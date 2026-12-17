@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WaveConfig" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/zombies/wave_config.gd" id="1_cfg"]
+[ext_resource type="Resource" path="res://data/zombies/walker.tres" id="2_walker"]
+[ext_resource type="Resource" path="res://data/zombies/runner.tres" id="3_runner"]
+
+[resource]
+script = ExtResource("1_cfg")
+base_count = 4
+count_per_day = 2.0
+max_count = 40
+runner_start_day = 2
+runner_ratio_base = 0.15
+runner_ratio_per_day = 0.05
+runner_ratio_max = 0.5
+spawn_window_fraction = 0.3
+walker_stats = ExtResource("2_walker")
+runner_stats = ExtResource("3_runner")

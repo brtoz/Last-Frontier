@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://scenes/systems/wave_manager.tscn" id="2_wave"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 64)
@@ -61,6 +62,8 @@ position = Vector2(1900, 0)
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Systems" type="Node" parent="."]
+
+[node name="WaveManager" parent="Systems" instance=ExtResource("2_wave")]
 
 [node name="Player" type="Node2D" parent="."]
 
