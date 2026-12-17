@@ -1,0 +1,52 @@
+GIMP Palette
+Name: Son Sinir Ana Palet
+Columns: 8
+#
+ 13  11  20	ink #0d0b14
+ 26  22  38	night_shadow #1a1626
+ 43  36  56	dusk_shadow #2b2438
+ 67  58  82	stone_dark #433a52
+106  95 114	stone_mid #6a5f72
+154 143 149	stone_light #9a8f95
+207 196 184	bone #cfc4b8
+242 234 216	paper #f2ead8
+ 42  31  26	earth_0 #2a1f1a
+ 74  53  38	earth_1 #4a3526
+110  78  52	earth_2 #6e4e34
+154 116  72	earth_3 #9a7448
+201 164 106	earth_4 #c9a46a
+ 30  43  34	moss_0 #1e2b22
+ 47  74  51	moss_1 #2f4a33
+ 79 122  68	moss_2 #4f7a44
+134 168  90	moss_3 #86a85a
+185 207 122	moss_4 #b9cf7a
+ 44  58  54	zombie_0 #2c3a36
+ 74  90  82	zombie_1 #4a5a52
+111 133 116	zombie_2 #6f8574
+157 176 160	zombie_3 #9db0a0
+122  31  43	wound_dark #7a1f2b
+184  50  60	wound_red #b8323c
+107  68  48	skin_0 #6b4430
+165 107  72	skin_1 #a56b48
+212 154 110	skin_2 #d49a6e
+240 201 160	skin_3 #f0c9a0
+ 47  79 122	cloth_blue_d #2f4f7a
+ 79 134 184	cloth_blue_l #4f86b8
+196  98  45	cloth_orange_d #c4622d
+232 146  58	cloth_orange_l #e8923a
+ 59  70  80	metal_d #3b4650
+127 147 160	metal_l #7f93a0
+245 197  66	lamp #f5c542
+255 233 160	lamp_light #ffe9a0
+232 116  42	fire #e8742a
+111 168 200	sky_day_d #6fa8c8
+169 208 220	sky_day_l #a9d0dc
+217 116  74	sky_dusk_o #d9744a
+138  74 106	sky_dusk_p #8a4a6a
+ 15  21  48	sky_night_0 #0f1530
+ 27  37  80	sky_night_1 #1b2550
+ 46  63 122	sky_night_2 #2e3f7a
+200 216 240	moon #c8d8f0
+111 191 115	ui_good #6fbf73
+232 184  74	ui_warn #e8b84a
+214  69  61	ui_bad #d6453d
