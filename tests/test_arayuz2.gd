@@ -195,6 +195,7 @@ func _test_menu_tabs_and_units() -> void:
 	# Sekme geçişi
 	menu.tab_button(ManagementMenu.TAB_RESOURCES).pressed.emit()
 	check(menu.current_tab() == ManagementMenu.TAB_RESOURCES and menu.page_visible(ManagementMenu.TAB_RESOURCES) and not menu.page_visible(ManagementMenu.TAB_UNITS), "sekme değişince sayfa değişir")
+	check(menu.tab_button(ManagementMenu.TAB_RESOURCES).button_pressed and not menu.tab_button(ManagementMenu.TAB_UNITS).button_pressed, "yalnız seçili sekme basılı görünür")
 	# get_units olmayan yönetici: yaralı/aç satırı gizlenir, hata yok
 	um.counts = {Const.ROLE_WORKER: 1}
 	menu.close()

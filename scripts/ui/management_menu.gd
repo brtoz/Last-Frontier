@@ -75,6 +75,8 @@ func _build() -> void:
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	_panel = PanelContainer.new()
+	# Arkadaki HUD görünmesin: panel tam opak.
+	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(UiStyle.DUSK_SHADOW, UiStyle.INK, 1, 6))
 	add_child(_panel)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 4)
@@ -212,8 +214,9 @@ func select_tab(id: StringName) -> void:
 	_tab = id
 	for key in _pages:
 		(_pages[key] as Control).get_parent().visible = key == id
-	if _tab_buttons.has(id):
-		(_tab_buttons[id] as Button).set_pressed_no_signal(true)
+	# set_pressed_no_signal ButtonGroup'taki diğerlerini bırakmaz: hepsini elle ayarla.
+	for key in _tab_buttons:
+		(_tab_buttons[key] as Button).set_pressed_no_signal(key == id)
 
 func current_tab() -> StringName:
 	return _tab
