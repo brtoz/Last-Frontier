@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ZombieStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/zombies/zombie_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+id = &"walker"
+display_name = "Walker"
+max_health = 60.0
+move_speed = 35.0
+damage = 8.0
+attack_range = 14.0
+attack_cooldown = 1.6
+detect_range = 80.0
+death_linger_sec = 0.4
+body_size = Vector2(12, 24)
+color = Color(0.35, 0.55, 0.3, 1)
