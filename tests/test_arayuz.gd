@@ -97,7 +97,7 @@ func _test_hud() -> void:
 	var hud2: Hud = load("res://scenes/ui/hud.tscn").instantiate()
 	hud2.shown_resources = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD]
 	add_child(hud2)
-	check(hud2.resource_text(Const.RES_FOOD) == "Yiyecek 0", "listeye eklenen kaynak görünür")
+	check(hud2.resource_text(Const.RES_FOOD) == "Yiyecek %d" % ResourceManager.get_amount(Const.RES_FOOD), "listeye eklenen kaynak görünür")
 	hud.queue_free()
 	hud2.queue_free()
 

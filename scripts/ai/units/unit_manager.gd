@@ -121,7 +121,7 @@ func rescue(survivor: Survivor) -> Unit:
 	var id := survivor.get_survivor_id()
 	if not rescued_ids.has(id):
 		rescued_ids.append(id)
-	var u := spawn_unit(Const.ROLE_WORKER, Vector2(survivor.global_position.x, 0.0))
+	var u := spawn_unit(survivor.role, Vector2(survivor.global_position.x, 0.0))
 	EventBus.survivor_rescued.emit(u)
 	return u
 

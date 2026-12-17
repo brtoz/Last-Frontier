@@ -23,6 +23,8 @@ func claim_nearest(worker: Node, from: Vector2, types: Array = []) -> Job:
 			continue
 		if not types.is_empty() and not types.has(job.type):
 			continue
+		if not job.accepts(worker):
+			continue
 		var d := from.distance_to(job.target.global_position)
 		if d < best_dist:
 			best = job

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -13,11 +13,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/management_menu.tscn" id="5_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="6_over"]
 [ext_resource type="PackedScene" path="res://scenes/systems/wave_manager.tscn" id="2_wave"]
+[ext_resource type="PackedScene" path="res://scenes/world/regions/orman.tscn" id="r_orman"]
+[ext_resource type="PackedScene" path="res://scenes/world/regions/baslangic.tscn" id="r_baslangic"]
+[ext_resource type="PackedScene" path="res://scenes/world/regions/kasaba.tscn" id="r_kasaba"]
+[ext_resource type="PackedScene" path="res://scenes/world/regions/askeri.tscn" id="r_askeri"]
 [ext_resource type="PackedScene" path="res://scenes/systems/unit_manager.tscn" id="d_units"]
 [ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="d_survivor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
-size = Vector2(4000, 64)
+size = Vector2(10500, 64)
 
 [node name="TestMap" type="Node2D"]
 script = ExtResource("1_map")
@@ -26,9 +30,9 @@ script = ExtResource("1_map")
 
 [node name="Sky" type="ColorRect" parent="."]
 z_index = -100
-offset_left = -2200.0
+offset_left = -4200.0
 offset_top = -600.0
-offset_right = 2200.0
+offset_right = 6700.0
 offset_bottom = 0.0
 mouse_filter = 2
 color = Color(0.45, 0.55, 0.65, 1)
@@ -38,12 +42,12 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
-position = Vector2(0, 32)
+position = Vector2(1250, 32)
 shape = SubResource("RectangleShape2D_ground")
 
 [node name="Visual" type="ColorRect" parent="Ground"]
-offset_left = -2200.0
-offset_right = 2200.0
+offset_left = -4200.0
+offset_right = 6700.0
 offset_bottom = 240.0
 mouse_filter = 2
 color = Color(0.23, 0.19, 0.15, 1)
@@ -51,10 +55,24 @@ color = Color(0.23, 0.19, 0.15, 1)
 [node name="WorldBounds" type="Node2D" parent="."]
 
 [node name="Left" type="Marker2D" parent="WorldBounds"]
-position = Vector2(-2000, 0)
+position = Vector2(-4000, 0)
 
 [node name="Right" type="Marker2D" parent="WorldBounds"]
-position = Vector2(2000, 0)
+position = Vector2(6500, 0)
+
+[node name="Regions" type="Node2D" parent="."]
+
+[node name="Orman" parent="Regions" instance=ExtResource("r_orman")]
+position = Vector2(-4000, 0)
+
+[node name="Baslangic" parent="Regions" instance=ExtResource("r_baslangic")]
+position = Vector2(-1000, 0)
+
+[node name="Kasaba" parent="Regions" instance=ExtResource("r_kasaba")]
+position = Vector2(1000, 0)
+
+[node name="Askeri" parent="Regions" instance=ExtResource("r_askeri")]
+position = Vector2(4000, 0)
 
 [node name="PlayerSpawn" type="Marker2D" parent="."]
 

@@ -58,7 +58,7 @@ var _tracer_left := 0.0
 func _ready() -> void:
 	add_to_group(Const.GROUP_UNITS)
 	collision_layer = Const.layer_bit(Const.LAYER_UNITS)
-	collision_mask = Const.layer_bit(Const.LAYER_WORLD)
+	collision_mask = Const.layer_bit(Const.LAYER_WORLD) | Const.layer_bit(Const.LAYER_OBSTACLES)
 	if stats == null:
 		stats = UnitStats.new()
 	health.max_health = stats.max_health

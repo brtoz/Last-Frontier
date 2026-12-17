@@ -15,6 +15,7 @@ GameState="*res://scripts/core/game_state.gd"
 ResourceManager="*res://scripts/economy/resource_manager.gd"
 DayNightManager="*res://scripts/core/day_night_manager.gd"
 JobBoard="*res://scripts/core/job_board.gd"
+RegionManager="*res://scripts/world/region_manager.gd"
 SaveManager="*res://scripts/save/save_manager.gd"
 
 [display]
@@ -63,6 +64,7 @@ pointing/emulate_touch_from_mouse=true
 2d_physics/layer_4="enemies"
 2d_physics/layer_5="buildings"
 2d_physics/layer_6="interactables"
+2d_physics/layer_7="obstacles"
 
 [rendering]
 

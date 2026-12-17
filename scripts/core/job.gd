@@ -6,7 +6,9 @@ signal progressed(job: Job, ratio: float)
 signal completed(job: Job)
 signal cancelled(job: Job)
 
-enum Type { BUILD, REPAIR, GATHER }
+## BUILD: inşaat. REPAIR: onarım. GATHER: toplama. CLEAR: bölge engeli (enkaz, köprü).
+## PRODUCE: üretim binasında çalışma; bitmez (work_required = INF), bina add_work'ü üretime çevirir.
+enum Type { BUILD, REPAIR, GATHER, CLEAR, PRODUCE }
 
 var type: Type
 ## İşin yapılacağı düğüm; işçi buraya yürür.
@@ -15,12 +17,18 @@ var target: Node2D
 var work_required := 1.0
 var work_done := 0.0
 var worker: Node = null
+## Boş değilse yalnızca bu roldeki birlik işi alabilir (ör. gelişmiş binalar için Const.ROLE_ENGINEER).
+var required_role: StringName = &""
 var is_done := false
 
 func _init(p_type: Type, p_target: Node2D, p_work_required: float) -> void:
 	type = p_type
 	target = p_target
 	work_required = maxf(p_work_required, 0.01)
+
+## Bu işçi bu işi alabilir mi (rol şartı).
+func accepts(p_worker: Node) -> bool:
+	return required_role == &"" or (p_worker != null and p_worker.get("role") == required_role)
 
 func is_claimed() -> bool:
 	return worker != null and is_instance_valid(worker)
@@ -37,4 +45,4 @@ func add_work(amount: float) -> bool:
 	return is_done
 
 func ratio() -> float:
-	return work_done / work_required
+	return 0.0 if is_inf(work_required) else work_done / work_required

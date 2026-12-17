@@ -2,12 +2,15 @@ extends Node
 ## Kaynak miktarlarını tutar (GDD 7). Maliyetler {Const.RES_WOOD: 5, Const.RES_METAL: 2} biçiminde sözlüktür.
 
 var _amounts: Dictionary = {}
+## Kaynak başına depo kapasitesi. Kayıt yoksa sınırsız. I (ekonomi) Depo binalarıyla ayarlar.
+var _capacity: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_SAVEABLE)
 	reset()
 
 func reset() -> void:
+	_capacity.clear()
 	for type in Const.ALL_RESOURCES:
 		_amounts[type] = int(Balance.STARTING_RESOURCES.get(type, 0))
 		EventBus.resource_changed.emit(type, _amounts[type])
@@ -24,8 +27,33 @@ func add(type: StringName, amount: int) -> void:
 		return
 	if amount <= 0:
 		return
-	_amounts[type] += amount
+	var cap := get_capacity(type)
+	var new_amount: int = _amounts[type] + amount
+	if cap >= 0:
+		new_amount = mini(new_amount, cap)
+	if new_amount == _amounts[type]:
+		return
+	_amounts[type] = new_amount
 	EventBus.resource_changed.emit(type, _amounts[type])
+
+## Depoya daha ne kadar sığar. Sınırsızsa -1.
+func free_space(type: StringName) -> int:
+	var cap := get_capacity(type)
+	return -1 if cap < 0 else maxi(cap - get_amount(type), 0)
+
+## Kapasite: -1 sınırsız. Mevcut miktar kapasiteyi aşarsa fazlası silinmez (yeni ekleme yapılamaz).
+func get_capacity(type: StringName) -> int:
+	return int(_capacity.get(type, -1))
+
+func set_capacity(type: StringName, capacity: int) -> void:
+	if not _amounts.has(type):
+		push_error("Bilinmeyen kaynak türü: %s" % type)
+		return
+	if capacity < 0:
+		_capacity.erase(type)
+	else:
+		_capacity[type] = capacity
+	EventBus.resource_capacity_changed.emit(type, get_capacity(type))
 
 func can_afford(cost: Dictionary) -> bool:
 	for type in cost:

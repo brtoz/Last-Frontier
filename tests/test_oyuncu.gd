@@ -29,7 +29,7 @@ func run() -> int:
 	add_child(player)
 	player.global_position = Vector2.ZERO
 	check(player.is_in_group(Const.GROUP_PLAYER), "oyuncu 'player' grubunda")
-	check(player.collision_layer == 2 and player.collision_mask == 1, "oyuncu katman 2, maske 1")
+	check(player.collision_layer == 2 and player.collision_mask == Const.layer_bit(Const.LAYER_WORLD) | Const.layer_bit(Const.LAYER_OBSTACLES), "oyuncu katman 2, maske world + obstacles")
 	check(is_equal_approx(player.health.max_health, Balance.PLAYER_MAX_HEALTH), "can = Balance.PLAYER_MAX_HEALTH")
 
 	# Etkileşim seçimi

@@ -114,7 +114,7 @@ func _test_start_units() -> void:
 	check(u.is_in_group(Const.GROUP_UNITS), "birlik units grubunda")
 	check(HealthComponent.of(u) != null, "birlikte HealthComponent var")
 	check(u.collision_layer == Const.layer_bit(Const.LAYER_UNITS), "birlik katman 3")
-	check(u.collision_mask == Const.layer_bit(Const.LAYER_WORLD), "birlik maskesi yalnızca world")
+	check(u.collision_mask == Const.layer_bit(Const.LAYER_WORLD) | Const.layer_bit(Const.LAYER_OBSTACLES), "birlik maskesi world + obstacles (duvardan geçer)")
 	await _free_manager(um)
 
 func _test_worker_job() -> void:

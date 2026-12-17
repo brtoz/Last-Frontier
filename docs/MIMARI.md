@@ -2,7 +2,22 @@
 
 ## Dünya
 - Ana sahne: `scenes/world/test_map.tscn`. Zemin üst yüzeyi **y = 0**; her şey y = 0 üzerinde durur (yukarısı negatif y).
-- Harita x = -2000 ile +2000 arası; yerleşim merkezi x = 0. Zombiler `ZombieSpawnLeft` (-1900) ve `ZombieSpawnRight` (+1900) noktalarından gelir.
+- Harita x = -4000 ile +6500 arası; yerleşim merkezi x = 0. Gece zombileri `ZombieSpawnLeft` (-1900) ve `ZombieSpawnRight` (+1900) noktalarından gelir (harita büyüse de değişmez).
+
+## Bölgeler (Aşama 5)
+`Regions` altında soldan sağa: Orman [-4000, -1000) kilitli · Başlangıç [-1000, 1000) · Kasaba [1000, 4000) · Askerî [4000, 6500) kilitli.
+- Her bölge `scenes/world/regions/<id>.tscn`, kökü `Region` (`scripts/world/region.gd`): `id`, `display_name`, `width`, `unlocked_by_default`, `is_unlocked`. Konum = sol kenar.
+- İçerik kapsayıcıları: `Background` (parallax/arka plan), `Pickups`, `Survivors`, `Obstacles`, `Caches` (terk edilmiş depolar), `Encounters` (L: gündüz zombi grupları).
+- `RegionManager` (autoload): `regions()`, `get_region(id)`, `region_at(x)`, `is_unlocked(id)`, `unlock(id)`, `current_region`. Oyuncuya 1200 px'ten uzak bölgeler (yerleşimi içeren hariç) devre dışı ve gizli olur: içindeki çarpışmalar da fizikten çıkar. Bu yüzden yerleşime ait genel düğümler (birlikler, zombiler, binalar) bölgelerin içine konmaz.
+- Kilitli bölgeye geçiş, sınırdaki **engel** ile kesilir: katman 7 (obstacles) `StaticBody2D`. Oyuncu ve birlikler bu katmanla çarpışır, zombiler çarpışmaz. Engel temizlenince `RegionManager.unlock(id)` ve `EventBus.obstacle_cleared`.
+
+## Depo ve tüketim (Aşama 5)
+- `ResourceManager.set_capacity(type, n)` / `get_capacity(type)` (-1 sınırsız) / `free_space(type)`. `add()` kapasiteyi aşmaz. Sinyal: `resource_capacity_changed(type, capacity)`.
+- Yiyecek (KARARLAR #19): I, gün doğumunda kişi başı 1 yiyecek harcar ve `food_distributed(fed, hungry)` yayar. J, `hungry` kadar birliği o gün "aç" yapar (yavaş çalışma, düşük hasar).
+- Mühimmat: askerler atış başına `ResourceManager.spend({Const.RES_AMMO: 1})`; başarısızsa zayıf yakın dövüş (J).
+
+## İş türleri (Aşama 5)
+`Job.Type`: `BUILD`, `REPAIR`, `GATHER`, `CLEAR` (bölge engeli), `PRODUCE` (üretim binası; `work_required = INF`, hiç bitmez, bina `job.progressed` ile üretir). `job.required_role` boş değilse yalnız o roldeki birlik alır (gelişmiş binalar: `Const.ROLE_ENGINEER`). `JobBoard.claim_nearest` bu şartı uygular.
 - Kapsayıcı düğümler: `Player`, `Pickups`, `BuildSites`, `Buildings`, `Units`, `Enemies`, `Systems`, `UI` (CanvasLayer). `TempCamera`, A bölümü kendi kamerasını ekleyince silinir.
 
 ## Autoload'lar (çekirdek, koordinatörün)
@@ -28,11 +43,13 @@
 | `build_sites`, `buildings` | B |
 | `zombies` | C |
 | `units`, `unit_manager` | D |
+| `regions` | `Region` otomatik |
+| `obstacles` | H |
 | `interactables` | `Interactable` otomatik |
 | `saveable` | Kaydedilecek her şey (bkz. Kayıt sözleşmesi) |
 
 ## Fizik katmanları
-1 world · 2 player · 3 units · 4 enemies · 5 buildings · 6 interactables
+1 world · 2 player · 3 units · 4 enemies · 5 buildings · 6 interactables · 7 obstacles (oyuncu ve birlik maskesinde)
 
 ## Hasar ve hedefleme
 - Hasar her zaman `HealthComponent.of(hedef).take_damage(miktar, saldıran)` ile verilir.
@@ -76,5 +93,8 @@ func load_save_data(data: Dictionary) -> void
 | D. Birlik | `scripts/ai/units/`, `scenes/units/`, `scenes/systems/unit_manager*`, `data/units/`, `assets/units/` |
 | E. Arayüz | `scripts/ui/` (touch_controls hariç), `scenes/ui/` (touch_controls hariç), `assets/ui/` |
 | F. Kayıt | `scripts/save/`, `scenes/systems/save*` |
+| H. Dünya | `scenes/world/regions/` (içerik; `region.gd` koordinatörün), `scripts/world/obstacles/`, `scenes/world/obstacles/`, `scripts/world/caches/`, `scenes/world/caches/`, `scenes/world/pickups/` (yeni kaynak türleri), `data/regions/`, `assets/environment/` |
+| I. Ekonomi | `scripts/economy/` (resource_manager hariç), `scripts/buildings/`, `scenes/buildings/`, `data/buildings/`, `data/economy/`, `scenes/systems/economy*` |
+| J. Birlikler | `scripts/ai/units/`, `scenes/units/`, `scenes/systems/unit_manager*`, `data/units/` |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.

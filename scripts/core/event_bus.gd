@@ -34,6 +34,23 @@ signal population_changed(counts: Dictionary)
 ## Bir hayatta kalan kurtarıldı (GameState.stats.rescued artar).
 signal survivor_rescued(unit: Node)
 
+# --- H. Dünya ve Bölgeler ---
+## Oyuncu yeni bir bölgeye girdi.
+signal region_entered(region: Node)
+signal region_unlocked(region: Node)
+## Bir bölge engeli (enkaz, köprü) temizlendi/onarıldı.
+signal obstacle_cleared(obstacle: Node)
+
+# --- I. Ekonomi Genişlemesi ---
+## Bir kaynağın depo kapasitesi değişti. capacity < 0: sınırsız.
+signal resource_capacity_changed(type: StringName, capacity: int)
+## Gün doğumunda yiyecek dağıtıldı. hungry > 0 ise o kadar kişi aç kaldı (KARARLAR #19).
+signal food_distributed(fed: int, hungry: int)
+
+# --- J. Birlikler Genişlemesi ---
+signal unit_injured(unit: Node)
+signal unit_healed(unit: Node)
+
 # --- E. Arayüz ---
 
 # --- F. Kayıt ---

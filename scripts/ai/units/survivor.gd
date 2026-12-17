@@ -8,6 +8,9 @@ const GROUP := &"survivors"
 
 ## Kayıt kimliği; boşsa düğüm adı kullanılır. Haritada benzersiz olmalı.
 @export var survivor_id := ""
+## Kurtarılınca katılacağı rol (KARARLAR #18: doktor ve mühendis adayları bölgelerde bulunur).
+## J, doktor ve mühendis davranışını yazana kadar bu roller işçi gibi davranır.
+@export var role: StringName = Const.ROLE_WORKER
 
 var rescued := false
 

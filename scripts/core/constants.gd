@@ -25,6 +25,8 @@ const GROUP_BUILD_SITES := &"build_sites"
 const GROUP_INTERACTABLES := &"interactables"
 const GROUP_SAVEABLE := &"saveable"
 const GROUP_UNIT_MANAGER := &"unit_manager"
+const GROUP_REGIONS := &"regions"
+const GROUP_OBSTACLES := &"obstacles"
 
 # Fizik katmanları (project.godot layer_names ile aynı sıra). Maske için: 1 << (LAYER - 1)
 const LAYER_WORLD := 1
@@ -33,6 +35,8 @@ const LAYER_UNITS := 3
 const LAYER_ENEMIES := 4
 const LAYER_BUILDINGS := 5
 const LAYER_INTERACTABLES := 6
+## Bölge engelleri (enkaz, yıkık köprü): oyuncu ve birlikler çarpışır, zombiler geçer.
+const LAYER_OBSTACLES := 7
 
 static func layer_bit(layer: int) -> int:
 	return 1 << (layer - 1)
