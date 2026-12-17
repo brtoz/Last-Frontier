@@ -17,3 +17,6 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 11 | 2026-12-17 | Yönetim ekranı | Açıkken oyun duraklar. Menü butonu bırakılınca açar/kapatır; ekranda ayrıca "Kapat" butonu var. | E |
 | 12 | 2026-12-17 | Game Over | "Toplam kaynak" o anki stoktur. Görev satırı yok (görev sistemi MVP'de yok). | E |
 | 13 | 2026-12-17 | Arayüz kenar boşluğu | Güvenli alan + 12 px (dokunmatik kontrollerle tutarlı). ART-BIBLE'daki 24 px önerisi yerine (koordinatör kararı, kullanıcıya ayrıca sorulmadı). | E |
+| 14 | 2026-12-17 | Game Over ve kayıt | Ölünce kayıt (ana, yedek) silinir; "Yeniden Başla" yeni oyun açar. Ölüm kalıcıdır. | Kullanıcı |
+| 15 | 2026-12-17 | Gece kaydı | Zombiler kaydedilmez. Gece kaydedilen oyun açılınca o gecenin dalgası baştan başlar. Manuel kayıt gece de serbest. | Kullanıcı |
+| 16 | 2026-12-17 | Otomatik kayıt | Gün doğumu, bina tamamlanması, kurtarma (en az 5 sn arayla) ve uygulama arka plana alınınca/kapanırken. Açılışta kayıt varsa kaldığı yerden devam. | F |
