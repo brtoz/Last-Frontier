@@ -20,3 +20,7 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 14 | 2026-12-17 | Game Over ve kayıt | Ölünce kayıt (ana, yedek) silinir; "Yeniden Başla" yeni oyun açar. Ölüm kalıcıdır. | Kullanıcı |
 | 15 | 2026-12-17 | Gece kaydı | Zombiler kaydedilmez. Gece kaydedilen oyun açılınca o gecenin dalgası baştan başlar. Manuel kayıt gece de serbest. | Kullanıcı |
 | 16 | 2026-12-17 | Otomatik kayıt | Gün doğumu, bina tamamlanması, kurtarma (en az 5 sn arayla) ve uygulama arka plana alınınca/kapanırken. Açılışta kayıt varsa kaldığı yerden devam. | F |
+| 17 | 2026-12-17 | Aşama 5 bölgeleri | Başlangıç Yerleşimi, Terk Edilmiş Kasaba, Orman, Askerî Kontrol Noktası. Diğer 5 bölge sonraki aşamada. | Kullanıcı |
+| 18 | 2026-12-17 | Doktor ve Mühendis | Aşama 5'te gelir (yaralanma, tedavi, onarım, gelişmiş binalar). | Kullanıcı |
+| 19 | 2026-12-17 | Yiyecek | Her gün doğumunda kişi başı 1 yiyecek. Yetmezse aç kalanlar o gün yavaş çalışır ve az hasar verir; açlıktan ölüm yok. | Kullanıcı |
+| 20 | 2026-12-17 | Brute ve Spitter | Sonraki aşamaya kaldı. Aşama 5'te bölgelerde yalnızca Walker/Runner grupları. | Kullanıcı |
