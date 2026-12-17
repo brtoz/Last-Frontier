@@ -102,6 +102,11 @@ pickup_id = "orman_food_6"
 
 [node name="Survivors" type="Node2D" parent="."]
 
+[node name="SurvivorL2" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(2520, 0)
+survivor_id = "SurvivorL2"
+role = &"worker"
+
 [node name="orman_isci_1" parent="Survivors" instance=ExtResource("4_survivor")]
 position = Vector2(1100, 0)
 survivor_id = "orman_isci_1"

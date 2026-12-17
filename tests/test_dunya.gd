@@ -410,9 +410,13 @@ func _test_map() -> void:
 	var debris := m.get_node("Regions/Orman/Obstacles/orman_enkaz") as RegionObstacle
 	check(wood >= 6 * 2 + int(debris.cost.get(&"wood", 0)), "Başlangıç'ta iki duvar ve enkaz için odun var (%d)" % wood)
 	check(metal >= 4, "Başlangıç'ta biraz metal var (%d)" % metal)
-	# Bölge dışında kalan eski genel içerik yok (F testinin kullandığı SurvivorL2 hariç).
+	# Bölge dışında kalan eski genel içerik yok.
 	for p in m.get_node("Pickups").get_children():
 		check(absf((p as Node2D).global_position.x) < 1000.0, "genel Pickups yalnız Başlangıç'ta: %s" % p.name)
+	for u in m.get_node("Units").get_children():
+		if u is Survivor:
+			check(absf((u as Node2D).global_position.x) < 1000.0, "genel Units'teki hayatta kalan Başlangıç'ta: %s" % u.name)
+	check(m.get_node_or_null("Regions/Orman/Survivors/SurvivorL2") is Survivor, "SurvivorL2 Orman'da")
 	m.free()
 	await get_tree().process_frame
 	RegionManager.reset()

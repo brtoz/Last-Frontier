@@ -155,9 +155,6 @@ building_data = ExtResource("i_hospital")
 [node name="SurvivorL1" parent="Units" instance=ExtResource("d_survivor")]
 position = Vector2(-760, 0)
 
-[node name="SurvivorL2" parent="Units" instance=ExtResource("d_survivor")]
-position = Vector2(-1480, 0)
-
 [node name="SurvivorR1" parent="Units" instance=ExtResource("d_survivor")]
 position = Vector2(880, 0)
 
