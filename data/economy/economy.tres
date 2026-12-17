@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EconomyConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/economy_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+base_capacity = {
+&"ammo": 60,
+&"food": 30,
+&"fuel": 15,
+&"medicine": 15,
+&"metal": 30,
+&"wood": 50
+}
+capacity_per_storage = {
+&"ammo": 50,
+&"food": 25,
+&"fuel": 10,
+&"medicine": 10,
+&"metal": 25,
+&"wood": 40
+}
+food_per_person = 1

@@ -11,6 +11,11 @@ enum State { EMPTY, BUILDING, BUILT }
 @export var debug_auto_build := false
 ## Otomatik inşada saniyedeki iş miktarı.
 @export var debug_build_speed := 1.0
+## İşçiler PRODUCE işini almıyorken (J gelene kadar): üretim binasının sahipsiz yuvaları gündüz
+## kendiliğinden çalışır (ProductionBuilding.debug_auto_produce).
+@export var debug_auto_produce := false
+## Otomatik üretimde yuva başına saniyedeki iş.
+@export var debug_produce_speed := 1.0
 ## Kayıt kimliği; boşsa düğüm adı kullanılır. Haritadaki her noktada benzersiz olmalı.
 @export var site_id := ""
 
@@ -47,6 +52,8 @@ func get_prompt() -> String:
 			return "%s inşa ediliyor (%%%d)" % [building_data.display_name, int(job.ratio() * 100.0) if job else 0]
 		State.BUILT:
 			return building_data.display_name
+	if not building_data.prerequisite_met(get_tree()):
+		return "%s: %s gerekli" % [building_data.display_name, building_data.prerequisite.display_name]
 	var missing := building_data.missing_resources()
 	if not missing.is_empty():
 		return "%s: %s eksik" % [building_data.display_name, BuildingData.format_cost(missing)]
@@ -54,6 +61,8 @@ func get_prompt() -> String:
 
 func _on_interact(_actor: Node) -> void:
 	if state != State.EMPTY or building_data == null:
+		return
+	if not building_data.prerequisite_met(get_tree()):
 		return
 	if not ResourceManager.spend(building_data.cost):
 		return
@@ -64,6 +73,7 @@ func _on_interact(_actor: Node) -> void:
 func _start_job(work_done: float) -> void:
 	job = Job.new(Job.Type.BUILD, self, building_data.work_required)
 	job.work_done = clampf(work_done, 0.0, job.work_required)
+	job.required_role = building_data.builder_role
 	job.progressed.connect(_on_job_progressed)
 	job.completed.connect(_on_job_completed)
 	job.cancelled.connect(_on_job_cancelled)
@@ -88,15 +98,20 @@ func _refund_cost() -> void:
 	for type in building_data.cost:
 		ResourceManager.add(StringName(type), int(building_data.cost[type]))
 
-## health < 0: tam can.
-func _spawn_building(health: float) -> void:
+## health < 0: tam can. state: binanın kendi kayıt verisi (üretim ilerlemesi vb.).
+func _spawn_building(health: float, building_state: Dictionary = {}) -> void:
 	building = building_data.scene.instantiate() as Building
 	building.setup(building_data, self)
+	if building is ProductionBuilding:
+		building.debug_auto_produce = debug_auto_produce
+		building.debug_produce_speed = debug_produce_speed
 	building.name = "%s_%s" % [building_data.id, get_save_id().replace(":", "_")]
 	_buildings_container().add_child(building)
 	building.global_position = global_position
 	if health >= 0.0:
 		building.health.set_health(health)
+	if not building_state.is_empty() and building.has_method("apply_state_data"):
+		building.apply_state_data(building_state)
 	building.destroyed.connect(_on_building_destroyed)
 	_set_state(State.BUILT)
 
@@ -145,6 +160,8 @@ func get_save_data() -> Dictionary:
 		d["work_done"] = job.work_done
 	elif state == State.BUILT and is_instance_valid(building):
 		d["health"] = building.health.health
+		if building.has_method("get_state_data"):
+			d["building"] = building.get_state_data()
 	return d
 
 func load_save_data(data: Dictionary) -> void:
@@ -153,7 +170,8 @@ func load_save_data(data: Dictionary) -> void:
 		State.BUILDING:
 			_start_job(float(data.get("work_done", 0.0)))
 		State.BUILT:
-			_spawn_building(float(data.get("health", building_data.max_health)))
+			var bs: Variant = data.get("building", {})
+			_spawn_building(float(data.get("health", building_data.max_health)), bs if bs is Dictionary else {})
 		_:
 			_set_state(State.EMPTY)
 
