@@ -10,3 +10,10 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 4 | 2026-12-17 | Görsel standartlar | Art Bible v1 onaylandı: oyuncu 32 px, 48x48 kare, 48 renkli palet, gündüz/gece tek görsel seti + renk filtresi. | G |
 | 5 | 2026-12-17 | MVP binaları | Savunma Duvarı ve Gözetleme Kulesi. | Koordinatör |
 | 6 | 2026-12-17 | İptal edilen inşaat | Maliyet tamamen iade edilir (varsayılan; kullanıcı itiraz etmedi). | B |
+| 7 | 2026-12-17 | Asker dağılımı | İki ve daha fazla asker sol/sağa dengeli dağılır; kule en çok 2 asker alır, fazlası duvar hattına. | D |
+| 8 | 2026-12-17 | Tek asker | Gece merkezde bekler, zombinin yaklaştığı yana geçer (duvarın iç tarafına kadar). Gündüz merkez. | Kullanıcı |
+| 9 | 2026-12-17 | Askerlerin gündüz ateşi | Askerler gündüz de menzildeki (geri çekilen) zombilere ateş eder. | D |
+| 10 | 2026-12-17 | Kurtarma | Kurtarılan kişi bulunduğu yerde işçi olarak katılır. Hayatta kalanlar x = -1480, -760, 880, 1620. | D |
+| 11 | 2026-12-17 | Yönetim ekranı | Açıkken oyun duraklar. Menü butonu bırakılınca açar/kapatır; ekranda ayrıca "Kapat" butonu var. | E |
+| 12 | 2026-12-17 | Game Over | "Toplam kaynak" o anki stoktur. Görev satırı yok (görev sistemi MVP'de yok). | E |
+| 13 | 2026-12-17 | Arayüz kenar boşluğu | Güvenli alan + 12 px (dokunmatik kontrollerle tutarlı). ART-BIBLE'daki 24 px önerisi yerine (koordinatör kararı, kullanıcıya ayrıca sorulmadı). | E |

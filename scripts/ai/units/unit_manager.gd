@@ -26,6 +26,11 @@ var rescued_ids: Array[String] = []
 
 var _rng := RandomNumberGenerator.new()
 var _defense_dirty := true
+## Tek asker kararı (KARARLAR #8): kaç saniyede bir saldırılan yan yeniden seçilir.
+const SOLO_REEVALUATE_SEC := 0.5
+var _solo_timer := 0.0
+## Tek askerin şu an savunduğu yan: 0 merkez, -1 sol, +1 sağ.
+var solo_side := 0.0
 ## Kayıt yüklendiyse başlangıç birlikleri doğmaz.
 var _loaded := false
 
@@ -50,10 +55,14 @@ func _ready() -> void:
 	if spawn_start_units:
 		_spawn_start_units.call_deferred()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _defense_dirty:
 		_defense_dirty = false
 		assign_defense()
+	_solo_timer -= delta
+	if _solo_timer <= 0.0:
+		_solo_timer = SOLO_REEVALUATE_SEC
+		_update_solo_soldier()
 
 # --- Sözleşme API'si ---
 ## Rol başına canlı birlik sayısı, ör. {&"worker": 2, &"soldier": 1}. MVP rolleri hep vardır.
@@ -149,6 +158,9 @@ func assign_defense() -> void:
 	var soldiers := get_units(Const.ROLE_SOLDIER)
 	if soldiers.is_empty():
 		return
+	if soldiers.size() == 1:
+		_apply_solo(soldiers[0], solo_side)
+		return
 	soldiers.sort_custom(func(a: Unit, b: Unit) -> bool: return a.global_position.x < b.global_position.x)
 	var n_left := ceili(soldiers.size() / 2.0)
 	var left := soldiers.slice(0, n_left)
@@ -156,6 +168,39 @@ func assign_defense() -> void:
 	right.reverse()  # en sağdaki en dış noktaya
 	_assign_side(left, -1.0)
 	_assign_side(right, 1.0)
+
+## Tek asker (KARARLAR #8): gece merkezde bekler, zombi yaklaşan yana geçer; o yanın duvarının
+## iç tarafına kadar gidebilir. Gündüz ve zombi yokken merkez.
+func _update_solo_soldier() -> void:
+	var soldiers := get_units(Const.ROLE_SOLDIER)
+	if soldiers.size() != 1:
+		solo_side = 0.0
+		return
+	var side := threatened_side() if DayNightManager.is_night() else 0.0
+	if side != solo_side:
+		solo_side = side
+		_apply_solo(soldiers[0], side)
+
+## Merkeze en yakın canlı zombinin yanı (-1 sol, +1 sağ); zombi yoksa 0.
+func threatened_side() -> float:
+	var best := INF
+	var side := 0.0
+	for z in get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES):
+		if not Targeting.is_alive(z):
+			continue
+		var dx: float = (z as Node2D).global_position.x - setup.settlement_x
+		if absf(dx) < best:
+			best = absf(dx)
+			side = signf(dx)
+	return side
+
+func _apply_solo(u: Unit, side: float) -> void:
+	if side == 0.0:
+		u.defend_x = setup.settlement_x
+		u.front_x = NAN
+	else:
+		u.defend_x = wall_inner_x(side)
+		u.front_x = u.defend_x
 
 func _assign_side(soldiers: Array, side: float) -> void:
 	var front := wall_inner_x(side)
