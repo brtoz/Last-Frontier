@@ -96,5 +96,7 @@ func load_save_data(data: Dictionary) -> void
 | H. Dünya | `scenes/world/regions/` (içerik; `region.gd` koordinatörün), `scripts/world/obstacles/`, `scenes/world/obstacles/`, `scripts/world/caches/`, `scenes/world/caches/`, `scenes/world/pickups/` (yeni kaynak türleri), `data/regions/`, `assets/environment/` |
 | I. Ekonomi | `scripts/economy/` (resource_manager hariç), `scripts/buildings/`, `scenes/buildings/`, `data/buildings/`, `data/economy/`, `scenes/systems/economy*` |
 | J. Birlikler | `scripts/ai/units/`, `scenes/units/`, `scenes/systems/unit_manager*`, `data/units/` |
+| K. Arayüz 2 | `scripts/ui/` (touch_controls hariç), `scenes/ui/` (touch_controls hariç), `assets/ui/` |
+| L. Keşif | `scripts/world/encounters/`, `scenes/world/encounters/`, `data/encounters/`; istisna: bölge sahnelerinde yalnız `Encounters` kapsayıcısı, `scripts/ai/zombies/` içinde geriye uyumlu küçük ekleme |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.
