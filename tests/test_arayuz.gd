@@ -67,7 +67,8 @@ func _test_hud() -> void:
 	add_child(hud)
 	check(hud.resource_text(Const.RES_WOOD) == "Odun %d" % Balance.STARTING_RESOURCES[Const.RES_WOOD], "HUD başlangıç odunu")
 	check(hud.resource_text(Const.RES_METAL) == "Metal 0", "HUD başlangıç metali")
-	check(hud.resource_text(Const.RES_FOOD) == "", "MVP'de gizli kaynak gösterilmiyor")
+	# K ile 6 kaynağın hepsi görünür (eski beklenti: yiyecek gizli).
+	check(hud.resource_text(Const.RES_FOOD) == "Yiyecek %d" % ResourceManager.get_amount(Const.RES_FOOD), "yiyecek HUD'da görünür")
 	ResourceManager.add(Const.RES_WOOD, 5)
 	check(hud.resource_text(Const.RES_WOOD) == "Odun %d" % (Balance.STARTING_RESOURCES[Const.RES_WOOD] + 5), "odun artınca HUD güncellenir")
 	ResourceManager.add(Const.RES_METAL, 3)
@@ -171,7 +172,7 @@ func _test_menu_units() -> void:
 	add_child(menu)
 	menu.open()
 	check(menu.pop_section_visible(), "UnitManager varken nüfus bölümü görünür")
-	check(menu.role_line_count() == 2, "işçi ve asker satırları")
+	check(menu.role_line_count() == 4, "4 rol satırı (K: doktor ve mühendis de listelenir)")
 	check(not menu.swap_button(0).disabled and not menu.swap_button(1).disabled, "can_change_role true: düğmeler aktif")
 	check(menu.swap_button(0).custom_minimum_size.y >= 32.0, "rol düğmesi dokunmatik boyutta")
 	menu.swap_button(0).pressed.emit()

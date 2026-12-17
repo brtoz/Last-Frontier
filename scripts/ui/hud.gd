@@ -1,11 +1,17 @@
 class_name Hud
 extends Control
-## Ana oyun ekranı bilgileri (GDD 15.1): gün, saat, gündüz/gece, kaynaklar, oyuncu canı.
-## Sol üst köşede durur; sağ üstte A'nın menü butonu, alt köşelerde kontroller var.
-## Aktif görev alanı yok (görev sistemi MVP'de yok).
+## Ana oyun ekranı bilgileri (GDD 15.1): gün, saat, gündüz/gece, 6 kaynak (kapasiteyle), oyuncu canı,
+## bulunulan bölge ve kısa bildirim satırı. Sol üst köşede durur; sağ üstte A'nın menü butonu,
+## alt köşelerde kontroller var. Aktif görev alanı yok (görev sistemi MVP'de yok).
 
-## Gösterilecek kaynaklar. Yeni kaynak göstermek için listeye eklemek yeter.
-@export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL]
+## Gösterilecek kaynaklar (iki satır, satırda RES_PER_ROW kaynak). Listeden çıkarılan gizlenir.
+@export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
+		Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]
+## Mühimmat bu değerin altına inince uyarı renginde görünür.
+@export var ammo_low_threshold := 10
+## Bildirim satırlarının ekranda kalma süresi (sn) ve en çok kaç satır görüneceği.
+@export var notice_duration := 4.0
+@export var max_notices := 3
 ## Güvenli alandan sonra kenar boşluğu (A'nın kontrolleriyle aynı).
 @export var edge_margin := 12.0
 
@@ -18,7 +24,12 @@ var _res_labels: Dictionary = {}
 var _hp_fill: ColorRect
 var _hp_label: Label
 var _hp_back: ColorRect
+var _region_label: Label
+var _notice_box: VBoxContainer
+## Görünen bildirimler: {label: Label, left: float}
+var _notices: Array[Dictionary] = []
 const HP_BAR_SIZE := Vector2(96, 8)
+const RES_PER_ROW := 3
 
 var _health := 0.0
 var _max_health := 1.0
@@ -30,9 +41,18 @@ func _ready() -> void:
 	_build()
 	EventBus.resource_changed.connect(_on_resource_changed)
 	EventBus.player_health_changed.connect(_on_health_changed)
+	EventBus.resource_capacity_changed.connect(func(type: StringName, _c: int) -> void: _refresh_resource(type))
+	EventBus.region_entered.connect(_on_region_entered)
+	EventBus.region_unlocked.connect(_on_region_unlocked)
+	EventBus.food_distributed.connect(_on_food_distributed)
+	EventBus.cache_opened.connect(_on_cache_opened)
+	EventBus.obstacle_cleared.connect(_on_obstacle_cleared)
+	EventBus.unit_injured.connect(_on_unit_injured)
+	EventBus.unit_died.connect(_on_unit_died)
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
-		_set_resource(type, ResourceManager.get_amount(type))
+		_refresh_resource(type)
+	_show_region(RegionManager.current_region)
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)
 	var hc := HealthComponent.of(player)
 	if hc != null:
@@ -43,8 +63,10 @@ func _ready() -> void:
 	layout()
 	refresh_time()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	refresh_time()
+	tick_notices(delta)
+	_notice_box.position = _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
 
 func _build() -> void:
 	_panel = PanelContainer.new()
@@ -72,11 +94,13 @@ func _build() -> void:
 	_phase_label = UiStyle.make_label("Gündüz", UiStyle.LAMP)
 	time_row.add_child(_phase_label)
 
-	# Kaynaklar
-	var res_row := HBoxContainer.new()
-	res_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	res_row.add_theme_constant_override("separation", 10)
-	col.add_child(res_row)
+	# Kaynaklar: iki satır, simge (renkli kare) + "Ad miktar/kapasite"
+	var res_grid := GridContainer.new()
+	res_grid.columns = RES_PER_ROW
+	res_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	res_grid.add_theme_constant_override("h_separation", 10)
+	res_grid.add_theme_constant_override("v_separation", 1)
+	col.add_child(res_grid)
 	for type in shown_resources:
 		var box := HBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -89,7 +113,7 @@ func _build() -> void:
 		box.add_child(sw)
 		var l := UiStyle.make_label("%s 0" % UiStyle.resource_name(type))
 		box.add_child(l)
-		res_row.add_child(box)
+		res_grid.add_child(box)
 		_res_labels[type] = l
 
 	# Can çubuğu
@@ -111,10 +135,21 @@ func _build() -> void:
 	_hp_label = UiStyle.make_label("")
 	hp_row.add_child(_hp_label)
 
+	# Bölge adı
+	_region_label = UiStyle.make_label("", UiStyle.BONE)
+	col.add_child(_region_label)
+
+	# Bildirim satırları (panelin altında, kendiliğinden kaybolur)
+	_notice_box = VBoxContainer.new()
+	_notice_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notice_box.add_theme_constant_override("separation", 1)
+	add_child(_notice_box)
+
 func layout() -> void:
 	var vp := get_viewport_rect().size
 	var ins := UiStyle.safe_insets(vp)
 	_panel.position = Vector2(ins.x + edge_margin, ins.y + edge_margin)
+	_notice_box.position = _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
 
 # --- Güncelleme ---
 func refresh_time() -> void:
@@ -128,13 +163,27 @@ func refresh_time() -> void:
 	_phase_label.add_theme_color_override("font_color", UiStyle.MOON if night else UiStyle.LAMP)
 	_phase_swatch.color = UiStyle.MOON if night else UiStyle.LAMP
 
-func _on_resource_changed(type: StringName, amount: int) -> void:
-	_set_resource(type, amount)
+func _on_resource_changed(type: StringName, _amount: int) -> void:
+	_refresh_resource(type)
 
-func _set_resource(type: StringName, amount: int) -> void:
+## Kaynak etiketini miktar, kapasite ve duruma göre günceller: kapasite varsa "Odun 12/50"
+## (dolu: LAMP renk), mühimmat eşiğin altındaysa uyarı rengi (BAD).
+func _refresh_resource(type: StringName) -> void:
 	var l: Label = _res_labels.get(type)
-	if l != null:
-		l.text = "%s %d" % [UiStyle.resource_name(type), amount]
+	if l == null:
+		return
+	var amount := ResourceManager.get_amount(type)
+	var cap := ResourceManager.get_capacity(type)
+	var text := "%s %d" % [UiStyle.resource_name(type), amount]
+	var color := UiStyle.PAPER
+	if cap >= 0:
+		text += "/%d" % cap
+		if amount >= cap:
+			color = UiStyle.LAMP
+	if type == Const.RES_AMMO and amount < ammo_low_threshold:
+		color = UiStyle.BAD
+	l.text = text
+	l.add_theme_color_override("font_color", color)
 
 func _on_health_changed(current: float, maximum: float) -> void:
 	_health = current
@@ -143,6 +192,72 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	_hp_fill.size.x = (HP_BAR_SIZE.x - 2.0) * ratio
 	_hp_fill.color = UiStyle.GOOD if ratio > 0.6 else (UiStyle.WARN if ratio > 0.3 else UiStyle.BAD)
 	_hp_label.text = "%d/%d" % [ceili(_health), int(_max_health)]
+
+# --- Bölge ve bildirimler ---
+func _on_region_entered(region: Node) -> void:
+	_show_region(region as Region)
+
+func _show_region(region: Region) -> void:
+	_region_label.visible = region != null
+	if region != null:
+		_region_label.text = "Bölge: %s" % region.display_name
+
+func _on_region_unlocked(region: Node) -> void:
+	var r := region as Region
+	notify("Bölge açıldı: %s" % (r.display_name if r != null else "?"), UiStyle.LAMP)
+
+func _on_food_distributed(fed: int, hungry: int) -> void:
+	if hungry > 0:
+		notify("Yiyecek yetmedi: %d kişi aç kaldı" % hungry, UiStyle.BAD)
+	elif fed > 0:
+		notify("Yiyecek dağıtıldı: %d kişi doydu" % fed, UiStyle.GOOD)
+
+func _on_cache_opened(_cache: Node, loot: Dictionary) -> void:
+	var parts: PackedStringArray = []
+	for type in loot:
+		parts.append("+%d %s" % [int(loot[type]), UiStyle.resource_name(StringName(type))])
+	notify("Depo açıldı: %s" % (", ".join(parts) if not parts.is_empty() else "boş"), UiStyle.WARN)
+
+func _on_obstacle_cleared(obstacle: Node) -> void:
+	var n = obstacle.get("display_name") if obstacle != null else null
+	notify("Engel temizlendi: %s" % n if n is String and n != "" else "Engel temizlendi", UiStyle.GOOD)
+
+func _on_unit_injured(unit: Node) -> void:
+	notify("%s yaralandı" % _unit_name(unit), UiStyle.WARN)
+
+func _on_unit_died(unit: Node) -> void:
+	notify("%s öldü" % _unit_name(unit), UiStyle.BAD)
+
+static func _unit_name(unit: Node) -> String:
+	var role = unit.get("role") if unit != null else null
+	return UiStyle.role_name(role) if role is StringName else "Birlik"
+
+## Kısa, kendiliğinden kaybolan bildirim satırı ekler. Aynı metin zaten görünüyorsa yalnızca süresini yeniler.
+func notify(text: String, color: Color = UiStyle.PAPER) -> void:
+	for n in _notices:
+		if (n.label as Label).text == text:
+			n.left = notice_duration
+			return
+	var l := UiStyle.make_label(text, color)
+	_notice_box.add_child(l)
+	_notices.append({"label": l, "left": notice_duration})
+	while _notices.size() > maxi(max_notices, 1):
+		_remove_notice(0)
+
+## Bildirim sürelerini ilerletir (_process çağırır; testler de doğrudan çağırabilir).
+func tick_notices(delta: float) -> void:
+	var i := _notices.size() - 1
+	while i >= 0:
+		_notices[i].left -= delta
+		if _notices[i].left <= 0.0:
+			_remove_notice(i)
+		i -= 1
+
+func _remove_notice(index: int) -> void:
+	var l: Label = _notices[index].label
+	_notices.remove_at(index)
+	_notice_box.remove_child(l)
+	l.queue_free()
 
 ## Testler için: gösterilen metinler.
 func resource_text(type: StringName) -> String:
@@ -166,3 +281,19 @@ func health_ratio() -> float:
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.get_combined_minimum_size())
+
+func region_text() -> String:
+	return _region_label.text if _region_label.visible else ""
+
+func notice_count() -> int:
+	return _notices.size()
+
+func notice_text(index: int) -> String:
+	return (_notices[index].label as Label).text
+
+func resource_color_now(type: StringName) -> Color:
+	var l: Label = _res_labels.get(type)
+	return l.get_theme_color("font_color") if l != null else Color.TRANSPARENT
+
+func notice_rect() -> Rect2:
+	return Rect2(_notice_box.position, _notice_box.get_combined_minimum_size())
