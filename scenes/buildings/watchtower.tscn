@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/watchtower.gd" id="1_tower"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
+
+[node name="Watchtower" type="StaticBody2D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_tower")
+
+[node name="LegLeft" type="ColorRect" parent="."]
+offset_left = -12.0
+offset_top = -72.0
+offset_right = -8.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.45, 0.33, 0.22, 1)
+
+[node name="LegRight" type="ColorRect" parent="."]
+offset_left = 8.0
+offset_top = -72.0
+offset_right = 12.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.45, 0.33, 0.22, 1)
+
+[node name="Platform" type="ColorRect" parent="."]
+offset_left = -16.0
+offset_top = -80.0
+offset_right = 16.0
+offset_bottom = -72.0
+mouse_filter = 2
+color = Color(0.35, 0.25, 0.17, 1)
+
+[node name="Roof" type="Polygon2D" parent="."]
+color = Color(0.3, 0.2, 0.15, 1)
+polygon = PackedVector2Array(-18, -96, 18, -96, 0, -108)
+
+[node name="DefendPoint" type="Marker2D" parent="."]
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hc")
