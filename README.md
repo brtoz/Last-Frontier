@@ -11,6 +11,7 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 | Bölüm planı | Onaylandı (`docs/bolumler/PLAN.md`) |
 | Ortak temel | Tamam: Godot projesi, autoload'lar, `docs/MIMARI.md` |
 | Dalga 1 | A, B, C oturumları |
+| Yan iş | G. Art Bible oturumu |
 
 ## Klasörler
 

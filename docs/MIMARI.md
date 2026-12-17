@@ -65,4 +65,5 @@ func load_save_data(data: Dictionary) -> void
 | D. Birlik | `scripts/ai/units/`, `scenes/units/`, `data/units/`, `assets/units/` |
 | E. Arayüz | `scripts/ui/` (touch_controls hariç), `scenes/ui/` (touch_controls hariç), `assets/ui/` |
 | F. Kayıt | `scripts/save/`, `scenes/systems/save*` |
+| G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.
