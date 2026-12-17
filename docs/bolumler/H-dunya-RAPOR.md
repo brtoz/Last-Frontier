@@ -42,7 +42,7 @@ Tehlike seviyeleri (L için): Başlangıç 0, Kasaba 1, Orman 2, Askerî 3.
 - Ön plan parallax katmanı (isteğe bağlı, 1,30) eklenmedi.
 
 ## Karar, onay bekliyor
-1. **Taşınan MVP içeriği eski kimliklerini korur:** B'nin 20 noktasından taşınanlar `pickup_id` olarak eski düğüm adını (ör. `WoodL1`), D'nin 4 hayatta kalanı `survivor_id` olarak eski adını taşır; eski kayıtlar uyumlu. Konumlar değişmedi (KARARLAR #10'daki x = -1480, -760, 880, 1620 geçerli).
+1. **Taşınan MVP içeriği eski kimliklerini korur:** B'nin 20 noktasından Başlangıç'taki 8'i ve Kasaba'daki 6'sı `pickup_id` olarak eski düğüm adını (ör. `WoodL1`) taşır; Orman'daki 6'sı yerine odun/yiyecek ağırlıklı yeni noktalar kuruldu (eski kayıttaki o 6 kimlik atlanır, zararsız), D'nin 4 hayatta kalanı `survivor_id` olarak eski adını taşır. Konumlar değişmedi (KARARLAR #10'daki x = -1480, -760, 880, 1620 geçerli).
 2. **Betik konumu:** H'nin sahiplik listesinde `scripts/world/regions/` yok (`scripts/world/` koordinatörün). Bu yüzden `region_background.gd` ve `region_pickups.gd` `scenes/world/regions/` altında, `region_data.gd` `data/regions/` altında. İstenirse MIMARI'ye bir klasör eklenip taşınır.
 3. Engel maliyetleri ve iş miktarları, bölge çarpanları, tehlike seviyeleri, depo içerikleri tahmin (GDD 21).
 4. Engeller açtıkları kilitli bölgenin sahnesinde (Orman'ın sağ ucu, Askerî'nin sol ucu); bölgeyi bulunduğu yerin değil, `region_id`'nin açtığı bölgenin içeriği saydım.
