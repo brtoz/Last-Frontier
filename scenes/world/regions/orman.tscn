@@ -1,5 +1,6 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_pickups.gd" id="3_pickups"]
@@ -136,3 +137,15 @@ display_name = "Avcı kulübesi"
 cache_id = "orman_avci_kulubesi"
 
 [node name="Encounters" type="Node2D" parent="."]
+
+[node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(600, 0)
+encounter_id = "orman_1"
+
+[node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(1400, 0)
+encounter_id = "orman_2"
+
+[node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(2200, 0)
+encounter_id = "orman_3"

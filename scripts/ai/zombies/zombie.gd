@@ -28,6 +28,21 @@ var state: State = State.IDLE
 ## Şu anki saldırı/kovalama hedefi (bina, birlik veya oyuncu). Yoksa null.
 var target: Node2D = null
 
+## Gündüz dolaşma kipi (L, Keşif Tehlikeleri): yerleşime yürümez, `roam_home_x` çevresinde dolaşır,
+## `roam_aggro_range` içine giren oyuncu/birliğe saldırır, `roam_leash` dışına çıkmaz ve hedefi
+## kaybettikten `roam_return_delay` sn sonra noktasına döner. Gün doğunca geri çekilmez.
+var roam_enabled := false
+var roam_home_x := 0.0
+var roam_wander_radius := 40.0
+var roam_aggro_range := 100.0
+var roam_leash := 180.0
+var roam_return_delay := 4.0
+var roam_speed_factor := 0.4
+var _roam_lost_time := 0.0
+var _roam_returning := false
+var _roam_goal_x := 0.0
+var _roam_wait := 0.0
+
 var _blocking_building: Node2D = null
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 
@@ -82,6 +97,9 @@ func _physics_process(delta: float) -> void:
 
 ## Hedef ve durum seçimi (öncelik sırası sınıf açıklamasında).
 func _think() -> void:
+	if roam_enabled:
+		_think_roam()
+		return
 	if Targeting.is_alive(_blocking_building):
 		target = _blocking_building
 		_set_state(State.ATTACK)
@@ -100,8 +118,11 @@ func _think() -> void:
 func _act() -> void:
 	match state:
 		State.WALK:
-			var goal_x := target.global_position.x if target else settlement_x
-			velocity.x = _dir_to(goal_x) * stats.move_speed
+			var goal_x := target.global_position.x if target else (_roam_goal_x if roam_enabled else settlement_x)
+			var speed := stats.move_speed
+			if roam_enabled and target == null:
+				speed *= roam_speed_factor if not _roam_returning else 1.0
+			velocity.x = _dir_to(goal_x) * speed
 		State.ATTACK:
 			if target and target.is_in_group(Const.GROUP_BUILDINGS):
 				# Duvara dayanmaya devam et ki temas (ve hedef) korunsun.
@@ -114,6 +135,52 @@ func _act() -> void:
 			velocity.x = 0.0
 	if velocity.x != 0.0:
 		_visual.scale.x = signf(velocity.x)
+
+## Gündüz dolaşma kipinde hedef/durum seçimi. Binalara saldırmaz, yerleşime yürümez.
+func _think_roam() -> void:
+	var delta := get_physics_process_delta_time()
+	var near := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, global_position, roam_aggro_range)
+	if near and absf(near.global_position.x - roam_home_x) > roam_leash:
+		near = null
+	if near:
+		target = near
+		_roam_lost_time = 0.0
+		_roam_returning = false
+		_set_state(State.ATTACK if attack.is_in_range(near) else State.WALK)
+		return
+	target = null
+	_roam_lost_time += delta
+	if _roam_lost_time >= roam_return_delay and absf(global_position.x - roam_home_x) > roam_wander_radius:
+		_roam_returning = true
+	if _roam_returning:
+		_roam_goal_x = roam_home_x
+		if absf(roam_home_x - global_position.x) <= ARRIVE_TOLERANCE + roam_wander_radius * 0.25:
+			_roam_returning = false
+			_roam_wait = 0.0
+		else:
+			_set_state(State.WALK)
+			return
+	# Noktanın çevresinde rastgele dolaş.
+	if _roam_wait > 0.0:
+		_roam_wait -= delta
+		_set_state(State.IDLE)
+		return
+	if absf(_roam_goal_x - global_position.x) <= ARRIVE_TOLERANCE or absf(_roam_goal_x - roam_home_x) > roam_wander_radius:
+		_roam_goal_x = roam_home_x + randf_range(-roam_wander_radius, roam_wander_radius)
+		_roam_wait = randf_range(0.5, 2.0)
+		_set_state(State.IDLE)
+		return
+	_set_state(State.WALK)
+
+## Gündüz dolaşma kipini açar (EncounterPoint çağırır).
+func enable_roam(home_x: float, wander_radius: float, aggro_range: float, leash: float, return_delay: float) -> void:
+	roam_enabled = true
+	roam_home_x = home_x
+	roam_wander_radius = wander_radius
+	roam_aggro_range = aggro_range
+	roam_leash = leash
+	roam_return_delay = return_delay
+	_roam_goal_x = home_x
 
 func _do_retreat() -> void:
 	target = null
@@ -148,6 +215,8 @@ func retreat() -> void:
 	attack.enabled = false
 
 func _on_day_started(_day: int) -> void:
+	if roam_enabled:
+		return
 	retreat()
 
 func _die() -> void:
