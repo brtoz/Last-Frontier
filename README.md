@@ -6,9 +6,9 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 
 | Konu | Durum |
 |---|---|
-| GDD | Bekleniyor (`docs/gdd/` klasörüne eklenecek) |
-| Oyun motoru | Seçilmedi |
-| Bölüm planı | GDD okunduktan sonra hazırlanacak |
+| GDD | v0.2 eklendi (`docs/gdd/gdd.md`) |
+| Oyun motoru | Godot 4.x, GDScript, Android |
+| Bölüm planı | Taslak, onay bekliyor (`docs/bolumler/PLAN.md`) |
 
 ## Klasörler
 
