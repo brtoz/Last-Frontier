@@ -19,6 +19,7 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 - `docs/bolumler/`: Her bölümün görev tanımı (hangi oturum, hangi model, neyi yapacak)
 - `docs/CALISMA-DUZENI.md`: Oturumlar arası çalışma ve birleştirme kuralları
 - `docs/MIMARI.md`: Sistemler arası sözleşmeler ve klasör sahipliği
+- `docs/KARARLAR.md`: Kullanıcının onayladığı tasarım kararları
 - `tools/check.sh`, `tools/test.sh`: Ekransız Godot kontrolü ve testler
 
 Godot 4.4 projesi kök klasördedir (`project.godot`). Ana sahne: `scenes/world/test_map.tscn`.

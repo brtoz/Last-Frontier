@@ -4,7 +4,7 @@ Bu repo birden çok oturumla geliştirilir. Kullanıcı yalnızca **koordinatör
 
 ## Önce oku
 1. `docs/gdd/gdd.md`: tasarımın tek kaynağı. GDD'de olmayan özellik ekleme; çelişki görürsen raporla.
-2. `docs/MIMARI.md`: sistemler arası sözleşmeler ve klasör sahipliği.
+2. `docs/MIMARI.md`: sistemler arası sözleşmeler ve klasör sahipliği. `docs/KARARLAR.md`: onaylı tasarım kararları.
 3. `docs/bolumler/<senin-bölümün>.md`: görev tanımın.
 
 ## Teknik
