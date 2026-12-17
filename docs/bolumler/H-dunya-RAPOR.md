@@ -31,12 +31,12 @@ Tehlike seviyeleri (L için): Başlangıç 0, Kasaba 1, Orman 2, Askerî 3.
 
 ## Nasıl test edildi
 - `tests/test_dunya.gd` (94 kontrol): oyuncu/birlik maskesinde katman 7 var, zombide yok; fizik gövdeleriyle engelin oyuncuyu durdurup zombiyi geçirmesi ve temizlenince oyuncunun geçmesi; yetersiz kaynakta ödeme/iş olmaması, prompt'ta eksik; maliyet ödemesi, CLEAR işi, hedefin yerleşim tarafındaki çalışma noktası olması, çift ödeme olmaması; iş bitince `is_unlocked`, `obstacle_cleared` bir kez; iptalde iade; `debug_auto_clear` (sahipliyken ilerlemez); engel kaydı (CLEARING+ilerleme, CLEARED → bölge açık, INTACT, tekrar yüklemede iş çoğalmaz); depo bir kez verir, bölge çarpanı, `cache_opened`, kayıt gidiş-dönüşü; her bölgenin verisi, arka planı, kaynak türleri, depoları; Kasaba'da doktor, Askerî'de mühendis, her keşif bölgesinde ≥2 işçi; Orman çarpanının uygulanması; test haritasında kayıt kimliklerinin ve `survivor_id`'lerin benzersizliği, Orman/Askerî kilitli, Başlangıç'ta iki duvar + enkaz için yeterli odun; genel `Pickups`/`Units`'te kaynak noktası ya da hayatta kalan olmaması, her birinin kendi bölgesinin sahnesinde olması.
-- **Yürüme denemesi** (geçici betik, commit'lenmedi): test haritasında oyuncu sola yürüdü **x=-1000**'de durdu (enkaz); sağa yürüdü **x=4000**'de durdu (köprü). Köprüde etkileşim (hedef doğru seçildi), `debug_auto_clear` ile onarıldı, sağa yürüyünce **x=6492**'ye (harita sonu) ulaştı. Geri dönüp enkazı temizleyince sola **x=-3992**'ye ulaştı.
+- **Yürüme denemesi** (geçici betik, commit'lenmedi): test haritasında oyuncu sola yürüdü **x=-1000**'de durdu (enkaz); sağa yürüdü **x=4000**'de durdu (köprü). Köprüde etkileşim (hedef doğru seçildi), `debug_auto_clear` ile onarıldı, sağa yürüyünce **x=6492**'ye (harita sonu) ulaştı. Geri dönüp enkazı temizleyince sola **x=-3992**'ye ulaştı. (Deneme bayrak açıkken yapıldı; bayrak sonradan kullanıcı isteğiyle kapatıldı.)
 - `tools/check.sh` TEMİZ, `tools/test.sh` TEMİZ (tüm bölümler).
 
 ## Bilinen eksikler
-- D'nin işçileri yalnız `BUILD` alıyor; engeller şu an `debug_auto_clear` ile (bölge sahnelerinde **açık**) temizleniyor. J `CLEAR` işini işçilere ekleyince kapatılmalı. Açık kalsa da çift sayım olmaz (iş sahipliyken otomatik ilerleme durur).
-- `debug_auto_clear` engelin `_process`'inde çalışır; oyuncu engelden 1200 px'ten uzaklaşırsa bölge devre dışı kalır ve otomatik ilerleme durur (işçi ile yapılan iş etkilenmez).
+- **`debug_auto_clear` haritada KAPALI** (kullanıcı isteği). D'nin işçileri yalnız `BUILD` aldığından, J `CLEAR` işini işçilere ekleyene kadar engeller oyunda temizlenemez: ödeme yapılır, iş panoda bekler. Hızlı deneme için bölge sahnelerinde `debug_auto_clear = true` yapılabilir (iş sahipliyken otomatik ilerleme durur, çift sayım olmaz).
+- `debug_auto_clear` açılırsa engelin `_process`'inde çalışır; oyuncu engelden 1200 px'ten uzaklaşırsa bölge devre dışı kalır ve otomatik ilerleme durur.
 - Depo kapasitesi doluysa depo/pickup fazlası kaybolur (`ResourceManager.add` kesiyor). Uyarı yok.
 - Görseller yer tutucu (`Polygon2D`/`draw_rect`); toplanabilirlerde ART-BIBLE'daki 1 px kontur ve süzülme yok. Onarılan köprü ayrı görsel almıyor, yalnız kayboluyor.
 - Ön plan parallax katmanı (isteğe bağlı, 1,30) eklenmedi.
@@ -54,7 +54,7 @@ Tehlike seviyeleri (L için): Başlangıç 0, Kasaba 1, Orman 2, Askerî 3.
 ## Diğer bölümlerin bilmesi gerekenler
 - **Yeni sinyal:** `EventBus.cache_opened(cache: Node, loot: Dictionary)`. Engeller mevcut `obstacle_cleared` ve (RegionManager üzerinden) `region_unlocked` yayar.
 - **Gruplar:** `obstacles` (RegionObstacle), `saveable` (RegionObstacle, SupplyCache). **Sınıflar:** `RegionObstacle`, `SupplyCache`, `RegionData`, `RegionBackground`, `RegionPickups`.
-- **J:** engel işi `Job.Type.CLEAR`, `job.target` = engelin `WorkPoint` (Marker2D, engelin yerleşim tarafında 32-40 px; işçi gövdesi engele takılmadan erişir). İşçiler `CLEAR` alınca bölge sahnelerindeki `debug_auto_clear = true` kaldırılmalı.
+- **J:** engel işi `Job.Type.CLEAR`, `job.target` = engelin `WorkPoint` (Marker2D, engelin yerleşim tarafında 32-40 px; işçi gövdesi engele takılmadan erişir). `debug_auto_clear` haritada kapalı; işçiler `CLEAR` almadan engeller açılmaz.
 - **L:** `RegionData.for_id(region.id).danger_level` (0-5); bölgelerin `Encounters` kapsayıcıları boş.
 - **K:** `RegionData.display_name`, `featured_resources`, `unlock_hint`; engel prompt'ları "Temizle: Yoldaki enkaz (12 odun)" / "Onar: Yıkık köprü (20 odun, 10 metal)"; depo "Ara: <ad>".
 - **F:** kimlikler `obstacle:<obstacle_id>` → `{state, work_done?}`, `cache:<cache_id>` → `{opened}`. Yeni pickup kimlikleri `pickup:<bölge>_<tür>_<n>` (taşınan MVP noktaları ve hayatta kalanlar eski kimliklerini korur). `load_save_data` tekrar çağrılabilir.
