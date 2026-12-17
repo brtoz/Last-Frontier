@@ -14,22 +14,23 @@
 | `scenes/world/regions/region_pickups.gd` | `RegionPickups`: bölgenin `Pickups` kapsayıcısı, açılışta içindeki kaynak noktalarının `amount`'unu `RegionData.resource_multiplier` ile çarpar. |
 | `data/regions/region_data.gd`, `data/regions/{baslangic,kasaba,orman,askeri}.tres` | `RegionData`: `id`, `display_name`, `danger_level` (0-5), `resource_multiplier`, `featured_resources`, `unlock_hint`. `RegionData.for_id(id)` (önbellekli). |
 | `scenes/world/regions/*.tscn` | Bölge içerikleri (aşağıda). |
-| `scenes/world/test_map.tscn` | Başlangıç dışındaki 12 kaynak noktası ve `SurvivorR2` genel kapsayıcılardan çıkarıldı, bölge sahnelerinde yeniden kuruldu. `BuildSites`, `Systems`, `UI`'a dokunulmadı. |
+| `scenes/world/test_map.tscn` | Başlangıç dışındaki 12 kaynak noktası, `SurvivorR2` ve `SurvivorL2` genel kapsayıcılardan çıkarıldı, bölge sahnelerinde yeniden kuruldu. `BuildSites`, `Systems`, `UI`'a dokunulmadı. |
 | `scripts/core/event_bus.gd` | H bloğuna `cache_opened(cache: Node, loot: Dictionary)` eklendi (izin verilen tek ortak değişiklik). |
 | `tests/test_dunya.gd` | Aşağıda. |
+| `tests/test_kayit.gd` (F) | Kullanıcı isteğiyle tek satır: `Units/SurvivorL2` yolu `Regions/Orman/Survivors/SurvivorL2` oldu. |
 
 ### Bölge içerikleri (x dünya koordinatı)
 | Bölge | Kaynak noktaları | Depolar | Hayatta kalanlar | Engel |
 |---|---|---|---|---|
 | Başlangıç [-1000, 1000) | B'nin 8 noktası genel `Pickups`'ta kaldı (6 odun, 2 metal: 36 odun + 6 metal) | Barınak sandığı (x=520): 4 odun, 3 yiyecek | `Units/SurvivorL1` (-760), `Units/SurvivorR1` (880) genelde kaldı | - |
-| Orman [-4000, -1000), çarpan 1,25 | 7 odun, 6 yiyecek, 1 metal; yerleşimden uzaklaştıkça miktar artar (2 → 5) | Avcı kulübesi (-3250): 8 odun, 8 yiyecek | `orman_isci_1` (-2900), `orman_isci_2` (-3650) + genelde kalan `SurvivorL2` (-1480) | Enkaz x≈-1024 (`orman_enkaz`) |
+| Orman [-4000, -1000), çarpan 1,25 | 7 odun, 6 yiyecek, 1 metal; yerleşimden uzaklaştıkça miktar artar (2 → 5) | Avcı kulübesi (-3250): 8 odun, 8 yiyecek | `SurvivorL2` (-1480, eski kimliğiyle), `orman_isci_1` (-2900), `orman_isci_2` (-3650) | Enkaz x≈-1024 (`orman_enkaz`) |
 | Kasaba [1000, 4000), çarpan 1,0 | B'nin 6 noktası (eski kimlikleriyle) + 3 yiyecek, 3 ilaç, 3 metal; uzakta daha çok | Market (2100), Eczane deposu (3000), Ev kileri (3750) | `SurvivorR2` (1620), `kasaba_isci_1`, `kasaba_isci_2`, **`kasaba_doktor`** (3550, `ROLE_DOCTOR`) | - |
 | Askerî [4000, 6500), çarpan 1,5 | 4 mühimmat, 3 yakıt, 3 metal; uzakta daha çok | Silah deposu (5100), Yakıt tankı (6050) | `askeri_isci_1`, **`askeri_muhendis`** (5600, `ROLE_ENGINEER`), `askeri_isci_2` | Köprü x≈4024 (`askeri_kopru`) |
 
 Tehlike seviyeleri (L için): Başlangıç 0, Kasaba 1, Orman 2, Askerî 3.
 
 ## Nasıl test edildi
-- `tests/test_dunya.gd` (≈90 kontrol): oyuncu/birlik maskesinde katman 7 var, zombide yok; fizik gövdeleriyle engelin oyuncuyu durdurup zombiyi geçirmesi ve temizlenince oyuncunun geçmesi; yetersiz kaynakta ödeme/iş olmaması, prompt'ta eksik; maliyet ödemesi, CLEAR işi, hedefin yerleşim tarafındaki çalışma noktası olması, çift ödeme olmaması; iş bitince `is_unlocked`, `obstacle_cleared` bir kez; iptalde iade; `debug_auto_clear` (sahipliyken ilerlemez); engel kaydı (CLEARING+ilerleme, CLEARED → bölge açık, INTACT, tekrar yüklemede iş çoğalmaz); depo bir kez verir, bölge çarpanı, `cache_opened`, kayıt gidiş-dönüşü; her bölgenin verisi, arka planı, kaynak türleri, depoları; Kasaba'da doktor, Askerî'de mühendis, her keşif bölgesinde ≥2 işçi; Orman çarpanının uygulanması; test haritasında kayıt kimliklerinin ve `survivor_id`'lerin benzersizliği, Orman/Askerî kilitli, Başlangıç'ta iki duvar + enkaz için yeterli odun.
+- `tests/test_dunya.gd` (92 kontrol): oyuncu/birlik maskesinde katman 7 var, zombide yok; fizik gövdeleriyle engelin oyuncuyu durdurup zombiyi geçirmesi ve temizlenince oyuncunun geçmesi; yetersiz kaynakta ödeme/iş olmaması, prompt'ta eksik; maliyet ödemesi, CLEAR işi, hedefin yerleşim tarafındaki çalışma noktası olması, çift ödeme olmaması; iş bitince `is_unlocked`, `obstacle_cleared` bir kez; iptalde iade; `debug_auto_clear` (sahipliyken ilerlemez); engel kaydı (CLEARING+ilerleme, CLEARED → bölge açık, INTACT, tekrar yüklemede iş çoğalmaz); depo bir kez verir, bölge çarpanı, `cache_opened`, kayıt gidiş-dönüşü; her bölgenin verisi, arka planı, kaynak türleri, depoları; Kasaba'da doktor, Askerî'de mühendis, her keşif bölgesinde ≥2 işçi; Orman çarpanının uygulanması; test haritasında kayıt kimliklerinin ve `survivor_id`'lerin benzersizliği, Orman/Askerî kilitli, Başlangıç'ta iki duvar + enkaz için yeterli odun.
 - **Yürüme denemesi** (geçici betik, commit'lenmedi): test haritasında oyuncu sola yürüdü **x=-1000**'de durdu (enkaz); sağa yürüdü **x=4000**'de durdu (köprü). Köprüde etkileşim (hedef doğru seçildi), `debug_auto_clear` ile onarıldı, sağa yürüyünce **x=6492**'ye (harita sonu) ulaştı. Geri dönüp enkazı temizleyince sola **x=-3992**'ye ulaştı.
 - `tools/check.sh` TEMİZ, `tools/test.sh` TEMİZ (tüm bölümler).
 
@@ -41,8 +42,7 @@ Tehlike seviyeleri (L için): Başlangıç 0, Kasaba 1, Orman 2, Askerî 3.
 - Ön plan parallax katmanı (isteğe bağlı, 1,30) eklenmedi.
 
 ## Karar, onay bekliyor
-1. **F'nin testi yüzünden Başlangıç içeriği genel kapsayıcılarda kaldı.** `tests/test_kayit.gd` `Pickups/WoodL1`, `Units/SurvivorL1`, `Units/SurvivorL2` yollarını sabit kullanıyor. Başlangıç bölgesi hiç devre dışı kalmadığı için onun 8 noktası ve 2 hayatta kalanı `test_map`'te durmaları davranışı değiştirmiyor. **`SurvivorL2` (x=-1480) aslında Orman'da** ama aynı sebeple `Units`'te kaldı (enkaz kalkana kadar erişilemez; bölge gizlenince gizlenmez).
-   **Koordinatöre istek:** `test_kayit.gd` bu yolları bölge yollarına (ör. `Regions/Orman/Survivors/...`) çevirirse SurvivorL2'yi Orman sahnesine taşıyabilirim.
+1. **Başlangıç içeriği genel kapsayıcılarda kaldı.** `tests/test_kayit.gd` `Pickups/WoodL1` ve `Units/SurvivorL1` yollarını kullanıyor. Başlangıç bölgesi hiç devre dışı kalmadığı için onun 8 noktasının ve 2 hayatta kalanının `test_map`'te durması davranışı değiştirmiyor. `SurvivorL2` kullanıcı isteğiyle Orman sahnesine taşındı. Bunun için `test_kayit.gd`'de onun yolu güncellendi.
 2. **Betik konumu:** H'nin sahiplik listesinde `scripts/world/regions/` yok (`scripts/world/` koordinatörün). Bu yüzden `region_background.gd` ve `region_pickups.gd` `scenes/world/regions/` altında, `region_data.gd` `data/regions/` altında. İstenirse MIMARI'ye bir klasör eklenip taşınır.
 3. Engel maliyetleri ve iş miktarları, bölge çarpanları, tehlike seviyeleri, depo içerikleri tahmin (GDD 21).
 4. Engeller açtıkları kilitli bölgenin sahnesinde (Orman'ın sağ ucu, Askerî'nin sol ucu); bölgeyi bulunduğu yerin değil, `region_id`'nin açtığı bölgenin içeriği saydım.

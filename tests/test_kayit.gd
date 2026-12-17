@@ -118,7 +118,7 @@ func _test_roundtrip() -> void:
 	check(xs_after == xs_before, "birlik konumları")
 	check(um2.rescued_ids.has("SurvivorL1"), "kurtarılan kimliği")
 	check((b.get_node("Units/SurvivorL1") as Survivor).rescued, "kurtarılan gizli")
-	check(not (b.get_node("Units/SurvivorL2") as Survivor).rescued, "diğer hayatta kalan kurtarılmamış")
+	check(not (b.get_node("Regions/Orman/Survivors/SurvivorL2") as Survivor).rescued, "diğer hayatta kalan kurtarılmamış")
 	var p2 := b.get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	check(is_equal_approx(p2.global_position.x, -310.0), "oyuncu konumu")
 	check(is_equal_approx(p2.health.health, 55.0), "oyuncu canı")
