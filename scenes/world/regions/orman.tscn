@@ -118,7 +118,6 @@ role = &"worker"
 position = Vector2(2976, 0)
 region_id = &"orman"
 obstacle_id = "orman_enkaz"
-debug_auto_clear = true
 
 [node name="Caches" type="Node2D" parent="."]
 

@@ -135,7 +135,6 @@ building_data = ExtResource("i_storage")
 [node name="Farm" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-40, 0)
 building_data = ExtResource("i_farm")
-debug_auto_produce = true
 
 [node name="EngineeringWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(70, 0)
@@ -144,15 +143,10 @@ building_data = ExtResource("i_eng")
 [node name="AmmoWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(170, 0)
 building_data = ExtResource("i_ammo")
-debug_auto_build = true
-debug_auto_produce = true
 
 [node name="Hospital" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(270, 0)
 building_data = ExtResource("i_hospital")
-debug_auto_build = true
-
-[node name="EconomyManager" parent="BuildSites" instance=ExtResource("i_eco")]
 
 [node name="Buildings" type="Node2D" parent="."]
 
@@ -174,6 +168,8 @@ position = Vector2(880, 0)
 [node name="WaveManager" parent="Systems" instance=ExtResource("2_wave")]
 
 [node name="UnitManager" parent="Systems" instance=ExtResource("d_units")]
+
+[node name="EconomyManager" parent="Systems" instance=ExtResource("i_eco")]
 
 [node name="Player" type="Node2D" parent="."]
 
