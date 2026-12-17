@@ -15,6 +15,7 @@ GameState="*res://scripts/core/game_state.gd"
 ResourceManager="*res://scripts/economy/resource_manager.gd"
 DayNightManager="*res://scripts/core/day_night_manager.gd"
 JobBoard="*res://scripts/core/job_board.gd"
+SaveManager="*res://scripts/save/save_manager.gd"
 
 [display]
 
