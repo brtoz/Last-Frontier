@@ -15,7 +15,7 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 | Dalga 2 | Tamam, main'e birleştirildi (D Birlikler, E Arayüz) |
 | Dalga 3 | Tamam, main'e birleştirildi (F Kayıt) |
 | MVP | Tüm bölümler tamam; Android cihaz testi bekliyor |
-| Aşama 5 | Dalga A (H Dünya, I Ekonomi, J Birlikler) `entegrasyon/asama5-a` dalında birleşti, onay bekliyor (`docs/bolumler/ENTEGRASYON-ASAMA5-A.md`); Dalga B: K Arayüz 2, L Keşif |
+| Aşama 5 | Dalga A (H Dünya, I Ekonomi, J Birlikler) main'de (`docs/bolumler/ENTEGRASYON-ASAMA5-A.md`); Dalga B: K Arayüz 2, L Keşif sürüyor |
 
 ## Klasörler
 
