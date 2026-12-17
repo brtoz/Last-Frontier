@@ -350,10 +350,15 @@ func _test_injury() -> void:
 	mark.name = "DoctorPoint"
 	mark.position = Vector2(12, 0)
 	hosp.add_child(mark)
+	var bed := Marker2D.new()
+	bed.name = "BedPoint"
+	bed.position = Vector2(-10, 0)
+	hosp.add_child(bed)
 	add_child(hosp)
 	check(is_equal_approx(um.hospital_x(), -208.0), "Hastane doktor noktası bulundu")
+	check(is_equal_approx(um.hospital_x(true), -230.0), "Hastane yatak noktası bulundu")
 	await _frames(60)
-	check(absf(s.global_position.x - (-208.0)) <= 6.0, "yaralı Hastaneye çekildi")
+	check(absf(s.global_position.x - (-230.0)) <= 6.0, "yaralı Hastane yatağına çekildi")
 	hosp.queue_free()
 	await _frames(1)
 	check(is_nan(um.hospital_x()), "Hastane yokken NAN")

@@ -21,10 +21,12 @@ const ROLE_CHANGES := {
 	Const.ROLE_WORKER: [Const.ROLE_SOLDIER],
 	Const.ROLE_SOLDIER: [Const.ROLE_WORKER],
 }
-## Hastanede doktor çalışma noktasını veren olası yöntemler (I'nin Hastane binası); yoksa bina konumu.
-const HOSPITAL_POINT_METHODS: Array[StringName] = [&"get_doctor_position", &"get_work_position", &"get_treat_position"]
-## Hastanede doktor çalışma noktası olabilecek alt düğüm adları.
-const HOSPITAL_POINT_NODES: Array[String] = ["DoctorPoint", "WorkPoint", "TreatPoint"]
+## I'nin Hastanesi (`Hospital`, grup `hospitals`): doktor noktası `get_doctor_position()` / "DoctorPoint",
+## yaralı yatağı `get_bed_position()` / "BedPoint". Bulunamazsa bina konumu.
+const DOCTOR_POINT_METHODS: Array[StringName] = [&"get_doctor_position"]
+const DOCTOR_POINT_NODES: Array[String] = ["DoctorPoint"]
+const BED_POINT_METHODS: Array[StringName] = [&"get_bed_position", &"get_doctor_position"]
+const BED_POINT_NODES: Array[String] = ["BedPoint", "DoctorPoint"]
 
 @export var setup: UnitSetup
 @export var unit_stats: UnitStats
@@ -308,16 +310,17 @@ func claim_patient(doctor: Unit) -> Unit:
 		best.caretaker = doctor
 	return best
 
-## Yaralıların çekildiği, doktorların beklediği x: en yakın Hastane, yoksa birliğin merkezdeki yeri.
+## Yaralıların çekildiği (Hastane yatağı), doktorların beklediği (doktor noktası) x;
+## Hastane yoksa birliğin merkezdeki yeri.
 func care_x(unit: Unit) -> float:
-	var h := hospital_x()
+	var h := hospital_x(unit != null and unit.injured)
 	if not is_nan(h):
 		return h
 	return setup.settlement_x + (unit.home_offset if unit != null else 0.0)
 
-## Merkeze en yakın Hastanenin doktor noktası (x); Hastane yoksa NAN.
+## Merkeze en yakın Hastanenin doktor noktası (`bed`: yatak noktası) x'i; Hastane yoksa NAN.
 ## I'nin Hastanesi `setup.hospital_group` grubundan, yoksa `setup.hospital_id` kimlikli binalardan bulunur.
-func hospital_x() -> float:
+func hospital_x(bed := false) -> float:
 	if not is_inside_tree():
 		return NAN
 	var found: Array = get_tree().get_nodes_in_group(setup.hospital_group)
@@ -331,18 +334,18 @@ func hospital_x() -> float:
 		var n := h as Node2D
 		if n == null or n.is_queued_for_deletion():
 			continue
-		var x := _hospital_point(n)
+		var x := _hospital_point(n, bed)
 		if is_nan(best) or absf(x - setup.settlement_x) < absf(best - setup.settlement_x):
 			best = x
 	return best
 
-func _hospital_point(h: Node2D) -> float:
-	for m in HOSPITAL_POINT_METHODS:
+func _hospital_point(h: Node2D, bed: bool) -> float:
+	for m in (BED_POINT_METHODS if bed else DOCTOR_POINT_METHODS):
 		if h.has_method(m):
 			var p: Variant = h.call(m)
 			if p is Vector2:
 				return (p as Vector2).x
-	for nm in HOSPITAL_POINT_NODES:
+	for nm in (BED_POINT_NODES if bed else DOCTOR_POINT_NODES):
 		var n := h.get_node_or_null(nm) as Node2D
 		if n != null:
 			return n.global_position.x
