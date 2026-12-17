@@ -1,0 +1,28 @@
+class_name UnitSetup
+extends Resource
+## UnitManager ayarları: başlangıç birlikleri ve savunma dağılımı. Veri: data/units/unit_setup.tres.
+## Değerler tahmindir (GDD 21).
+
+@export_group("Başlangıç")
+@export var start_workers := 2
+@export var start_soldiers := 1
+## Başlangıç birlikleri arasındaki yatay aralık (piksel).
+@export var start_spacing := 20.0
+
+@export_group("Yerleşim")
+## Yerleşim merkezi (MIMARI: x = 0).
+@export var settlement_x := 0.0
+## Birliklerin merkezde bekleme konumları bu kadar yayılır (± piksel).
+@export var home_spread := 30.0
+
+@export_group("Savunma")
+## Duvar sayılan bina kimliği (BuildingData.id).
+@export var wall_id := &"wall"
+## Askerler duvarın bu kadar içinde (merkez tarafında) durur.
+@export var wall_inset := 24.0
+## Hiç duvar ya da duvar noktası yoksa savunma hattı merkezden bu uzaklıkta.
+@export var fallback_defend_offset := 300.0
+## Bir kulede en çok kaç asker durur; fazlası duvara gider.
+@export var tower_capacity := 2
+## Aynı noktadaki askerler arasındaki aralık (piksel).
+@export var defend_spacing := 8.0

@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/units/unit.gd" id="1_unit"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/combat/attack_component.gd" id="3_attack"]
+[ext_resource type="Resource" path="res://data/units/unit_stats.tres" id="4_stats"]
+
+[node name="Unit" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_unit")
+stats = ExtResource("4_stats")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+
+[node name="Helmet" type="Polygon2D" parent="Visual"]
+
+[node name="Tracer" type="Line2D" parent="."]
+width = 1.0
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+
+[node name="AttackComponent" type="Node" parent="."]
+script = ExtResource("3_attack")
