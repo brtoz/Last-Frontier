@@ -30,7 +30,49 @@ seed_value = 11
 [node name="Pickups" type="Node2D" parent="."]
 script = ExtResource("3_pickups")
 
+[node name="MetalL1" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(50, 0)
+pickup_id = "MetalL1"
+
+[node name="WoodL3" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(180, 0)
+pickup_id = "WoodL3"
+
+[node name="WoodL2" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(400, 0)
+pickup_id = "WoodL2"
+
+[node name="WoodL1" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(760, 0)
+pickup_id = "WoodL1"
+
+[node name="WoodR1" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(1240, 0)
+pickup_id = "WoodR1"
+
+[node name="WoodR2" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(1620, 0)
+pickup_id = "WoodR2"
+
+[node name="MetalR1" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(1800, 0)
+pickup_id = "MetalR1"
+
+[node name="WoodR3" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(1950, 0)
+pickup_id = "WoodR3"
+
 [node name="Survivors" type="Node2D" parent="."]
+
+[node name="SurvivorL1" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(240, 0)
+survivor_id = "SurvivorL1"
+role = &"worker"
+
+[node name="SurvivorR1" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(1880, 0)
+survivor_id = "SurvivorR1"
+role = &"worker"
 
 [node name="Obstacles" type="Node2D" parent="."]
 

@@ -410,12 +410,16 @@ func _test_map() -> void:
 	var debris := m.get_node("Regions/Orman/Obstacles/orman_enkaz") as RegionObstacle
 	check(wood >= 6 * 2 + int(debris.cost.get(&"wood", 0)), "Başlangıç'ta iki duvar ve enkaz için odun var (%d)" % wood)
 	check(metal >= 4, "Başlangıç'ta biraz metal var (%d)" % metal)
-	# Bölge dışında kalan eski genel içerik yok.
-	for p in m.get_node("Pickups").get_children():
-		check(absf((p as Node2D).global_position.x) < 1000.0, "genel Pickups yalnız Başlangıç'ta: %s" % p.name)
+	# Haritadaki bütün kaynak noktaları ve hayatta kalanlar bölge sahnelerinde.
+	check(m.get_node("Pickups").get_child_count() == 0, "genel Pickups boş")
 	for u in m.get_node("Units").get_children():
-		if u is Survivor:
-			check(absf((u as Node2D).global_position.x) < 1000.0, "genel Units'teki hayatta kalan Başlangıç'ta: %s" % u.name)
+		check(not u is Survivor, "genel Units'te hayatta kalan yok: %s" % u.name)
+	for n in get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES):
+		if (n is ResourcePickup or n is Survivor) and m.is_ancestor_of(n):
+			var r := RegionManager.region_at((n as Node2D).global_position.x)
+			check(r != null and r.is_ancestor_of(n), "%s kendi bölgesinin sahnesinde" % n.name)
+	check(m.get_node_or_null("Regions/Baslangic/Pickups/WoodL1") is ResourcePickup, "WoodL1 Başlangıç'ta")
+	check(m.get_node_or_null("Regions/Baslangic/Survivors/SurvivorL1") is Survivor, "SurvivorL1 Başlangıç'ta")
 	check(m.get_node_or_null("Regions/Orman/Survivors/SurvivorL2") is Survivor, "SurvivorL2 Orman'da")
 	m.free()
 	await get_tree().process_frame

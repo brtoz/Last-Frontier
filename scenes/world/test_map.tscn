@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -10,8 +10,6 @@
 [ext_resource type="Resource" path="res://data/buildings/ammo_workshop.tres" id="i_ammo"]
 [ext_resource type="Resource" path="res://data/buildings/hospital.tres" id="i_hospital"]
 [ext_resource type="PackedScene" path="res://scenes/systems/economy_manager.tscn" id="i_eco"]
-[ext_resource type="PackedScene" path="res://scenes/world/pickups/wood_pickup.tscn" id="b_wood"]
-[ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="b_metal"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="3_touch"]
@@ -24,7 +22,6 @@
 [ext_resource type="PackedScene" path="res://scenes/world/regions/kasaba.tscn" id="r_kasaba"]
 [ext_resource type="PackedScene" path="res://scenes/world/regions/askeri.tscn" id="r_askeri"]
 [ext_resource type="PackedScene" path="res://scenes/systems/unit_manager.tscn" id="d_units"]
-[ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="d_survivor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(10500, 64)
@@ -90,30 +87,6 @@ position = Vector2(1900, 0)
 
 [node name="Pickups" type="Node2D" parent="."]
 
-[node name="WoodL1" parent="Pickups" instance=ExtResource("b_wood")]
-position = Vector2(-240, 0)
-
-[node name="WoodR1" parent="Pickups" instance=ExtResource("b_wood")]
-position = Vector2(240, 0)
-
-[node name="WoodL2" parent="Pickups" instance=ExtResource("b_wood")]
-position = Vector2(-600, 0)
-
-[node name="WoodL3" parent="Pickups" instance=ExtResource("b_wood")]
-position = Vector2(-820, 0)
-
-[node name="MetalL1" parent="Pickups" instance=ExtResource("b_metal")]
-position = Vector2(-950, 0)
-
-[node name="WoodR2" parent="Pickups" instance=ExtResource("b_wood")]
-position = Vector2(620, 0)
-
-[node name="MetalR1" parent="Pickups" instance=ExtResource("b_metal")]
-position = Vector2(800, 0)
-
-[node name="WoodR3" parent="Pickups" instance=ExtResource("b_wood")]
-position = Vector2(950, 0)
-
 [node name="BuildSites" type="Node2D" parent="."]
 
 [node name="WallLeft" parent="BuildSites" instance=ExtResource("b_site")]
@@ -151,12 +124,6 @@ building_data = ExtResource("i_hospital")
 [node name="Buildings" type="Node2D" parent="."]
 
 [node name="Units" type="Node2D" parent="."]
-
-[node name="SurvivorL1" parent="Units" instance=ExtResource("d_survivor")]
-position = Vector2(-760, 0)
-
-[node name="SurvivorR1" parent="Units" instance=ExtResource("d_survivor")]
-position = Vector2(880, 0)
 
 [node name="Enemies" type="Node2D" parent="."]
 
