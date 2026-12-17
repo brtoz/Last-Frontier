@@ -26,6 +26,9 @@ var _swap_buttons: Array[Button] = []
 var _res_labels: Dictionary = {}
 var _site_list: VBoxContainer
 var _close_button: Button
+var _save_button: Button
+var _load_button: Button
+var _save_label: Label
 var _open := false
 
 func _ready() -> void:
@@ -96,6 +99,20 @@ func _build() -> void:
 		left.add_child(l)
 		_res_labels[type] = l
 
+	# Kayıt satırı (F): Kaydet / Yükle ve kısa sonuç yazısı
+	var save_row := HBoxContainer.new()
+	save_row.add_theme_constant_override("separation", 6)
+	left.add_child(save_row)
+	_save_button = UiStyle.make_button("Kaydet", 80)
+	_save_button.pressed.connect(_on_save_pressed)
+	save_row.add_child(_save_button)
+	_load_button = UiStyle.make_button("Yükle", 80)
+	_load_button.pressed.connect(_on_load_pressed)
+	save_row.add_child(_load_button)
+	_save_label = UiStyle.make_label("", UiStyle.WARN)
+	_save_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	save_row.add_child(_save_label)
+
 	# Sağ sütun: bina listesi
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 3)
@@ -137,6 +154,7 @@ func open() -> void:
 		return
 	_open = true
 	visible = true
+	_save_label.text = ""
 	refresh()
 	get_tree().paused = true
 	opened.emit()
@@ -228,6 +246,30 @@ static func site_row_text(site: Node) -> Array:
 		2:
 			return ["%s (%s): tamam" % [name_text, side], UiStyle.GOOD]
 	return ["%s (%s): boş" % [name_text, side], UiStyle.STONE_LIGHT]
+
+# --- Kayıt ---
+func _on_save_pressed() -> void:
+	_save_label.text = "Kaydedildi" if SaveManager.save_game() else "Kaydedilemedi"
+
+func _on_load_pressed() -> void:
+	if not SaveManager.has_save():
+		_save_label.text = "Kayıt bulunamadı"
+		return
+	# Başarılıysa sahne yeniden yüklenir ve bu menü silinir; yalnızca hata yazısı gösterilebilir.
+	if SaveManager.read_save().is_empty():
+		_save_label.text = "Kayıt okunamadı"
+		return
+	close()
+	SaveManager.load_game()
+
+func save_label_text() -> String:
+	return _save_label.text
+
+func save_button() -> Button:
+	return _save_button
+
+func load_button() -> Button:
+	return _load_button
 
 # --- Testler için ---
 func swap_button(index: int) -> Button:

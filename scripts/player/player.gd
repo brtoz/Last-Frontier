@@ -25,6 +25,7 @@ var bounds_right := 2000.0
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_PLAYER)
+	add_to_group(Const.GROUP_SAVEABLE)
 	_find_world_nodes()
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
@@ -120,3 +121,18 @@ func _on_died() -> void:
 	velocity.x = 0.0
 	_set_target(null)
 	EventBus.player_died.emit()
+
+# --- Kayıt sözleşmesi (F) ---
+func get_save_id() -> String:
+	return "player"
+
+func get_save_data() -> Dictionary:
+	return {"x": global_position.x, "y": global_position.y, "health": health.health}
+
+func load_save_data(data: Dictionary) -> void:
+	global_position = Vector2(float(data.get("x", global_position.x)), float(data.get("y", global_position.y)))
+	velocity = Vector2.ZERO
+	var hp := float(data.get("health", health.max_health))
+	if hp > 0.0:
+		health.set_health(hp)
+	camera.reset_smoothing()
