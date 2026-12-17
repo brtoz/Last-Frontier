@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/units/unit_manager.gd" id="1_um"]
+[ext_resource type="Resource" path="res://data/units/unit_setup.tres" id="2_setup"]
+[ext_resource type="Resource" path="res://data/units/unit_stats.tres" id="3_stats"]
+
+[node name="UnitManager" type="Node"]
+script = ExtResource("1_um")
+setup = ExtResource("2_setup")
+unit_stats = ExtResource("3_stats")

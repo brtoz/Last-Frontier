@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="3_touch"]
 [ext_resource type="PackedScene" path="res://scenes/systems/wave_manager.tscn" id="2_wave"]
+[ext_resource type="PackedScene" path="res://scenes/systems/unit_manager.tscn" id="d_units"]
+[ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="d_survivor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 64)
@@ -138,27 +140,38 @@ amount = 2
 [node name="WallLeft" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-350, 0)
 building_data = ExtResource("b_wall")
-debug_auto_build = true
 
 [node name="Tower" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-120, 0)
 building_data = ExtResource("b_tower")
-debug_auto_build = true
 
 [node name="WallRight" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(350, 0)
 building_data = ExtResource("b_wall")
-debug_auto_build = true
 
 [node name="Buildings" type="Node2D" parent="."]
 
 [node name="Units" type="Node2D" parent="."]
+
+[node name="SurvivorL1" parent="Units" instance=ExtResource("d_survivor")]
+position = Vector2(-760, 0)
+
+[node name="SurvivorL2" parent="Units" instance=ExtResource("d_survivor")]
+position = Vector2(-1480, 0)
+
+[node name="SurvivorR1" parent="Units" instance=ExtResource("d_survivor")]
+position = Vector2(880, 0)
+
+[node name="SurvivorR2" parent="Units" instance=ExtResource("d_survivor")]
+position = Vector2(1620, 0)
 
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Systems" type="Node" parent="."]
 
 [node name="WaveManager" parent="Systems" instance=ExtResource("2_wave")]
+
+[node name="UnitManager" parent="Systems" instance=ExtResource("d_units")]
 
 [node name="Player" type="Node2D" parent="."]
 
