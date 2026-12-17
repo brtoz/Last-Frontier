@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/ammo_workshop.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/buildings/engineering_workshop.tres" id="3_pre"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ammo_workshop"
+display_name = "Mühimmat Atölyesi"
+cost = {
+&"metal": 6,
+&"wood": 8
+}
+work_required = 14.0
+max_health = 180.0
+scene = ExtResource("2_scene")
+prerequisite = ExtResource("3_pre")
+builder_role = &"engineer"
+produce_type = &"ammo"
+produce_amount = 5
+work_per_batch = 8.0
+batch_input = {
+&"metal": 1
+}
+worker_slots = 2

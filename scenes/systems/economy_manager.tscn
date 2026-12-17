@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/economy_manager.gd" id="1_eco"]
+[ext_resource type="Resource" path="res://data/economy/economy.tres" id="2_cfg"]
+
+[node name="EconomyManager" type="Node"]
+script = ExtResource("1_eco")
+config = ExtResource("2_cfg")

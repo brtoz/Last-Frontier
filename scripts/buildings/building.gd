@@ -28,3 +28,15 @@ func _on_died() -> void:
 	EventBus.building_destroyed.emit(self)
 	destroyed.emit(self)
 	queue_free()
+
+## Bu kimlikte (BuildingData.id) yıkılmamış bir bina var mı.
+static func exists(tree: SceneTree, id: String) -> bool:
+	return count_of(tree, id) > 0
+
+## Bu kimlikteki yıkılmamış bina sayısı.
+static func count_of(tree: SceneTree, id: String) -> int:
+	var n := 0
+	for b in tree.get_nodes_in_group(Const.GROUP_BUILDINGS):
+		if b is Building and not b.is_queued_for_deletion() and b.data != null and b.data.id == id:
+			n += 1
+	return n

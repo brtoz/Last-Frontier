@@ -1,0 +1,71 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/production_building.gd" id="1_bld"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
+
+[node name="Farm" type="StaticBody2D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_bld")
+
+[node name="Soil" type="ColorRect" parent="."]
+offset_left = -30.0
+offset_top = -4.0
+offset_right = 30.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.35, 0.25, 0.15, 1)
+
+[node name="Crop1" type="ColorRect" parent="."]
+offset_left = -26.0
+offset_top = -12.0
+offset_right = -20.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.4, 0.7, 0.3, 1)
+
+[node name="Crop2" type="ColorRect" parent="."]
+offset_left = -12.0
+offset_top = -14.0
+offset_right = -6.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.4, 0.7, 0.3, 1)
+
+[node name="Crop3" type="ColorRect" parent="."]
+offset_left = 4.0
+offset_top = -12.0
+offset_right = 10.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.4, 0.7, 0.3, 1)
+
+[node name="Crop4" type="ColorRect" parent="."]
+offset_left = 18.0
+offset_top = -14.0
+offset_right = 24.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.4, 0.7, 0.3, 1)
+
+[node name="Fence" type="ColorRect" parent="."]
+offset_left = -32.0
+offset_top = -10.0
+offset_right = -30.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.55, 0.4, 0.25, 1)
+
+[node name="WorkPoints" type="Node2D" parent="."]
+
+[node name="Slot1" type="Marker2D" parent="WorkPoints"]
+position = Vector2(-20, 0)
+
+[node name="Slot2" type="Marker2D" parent="WorkPoints"]
+position = Vector2(0, 0)
+
+[node name="Slot3" type="Marker2D" parent="WorkPoints"]
+position = Vector2(20, 0)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hc")
