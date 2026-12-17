@@ -13,7 +13,8 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 | Dalga 1 | Tamam, main'e birleştirildi (A Oyuncu, B İnşa, C Zombi) |
 | Art Bible | Tamam, onaylandı (`docs/ART-BIBLE.md`) |
 | Dalga 2 | Tamam, main'e birleştirildi (D Birlikler, E Arayüz) |
-| Dalga 3 | F Kayıt oturumu |
+| Dalga 3 | Tamam, main'e birleştirildi (F Kayıt) |
+| MVP | Tüm bölümler tamam; Android cihaz testi bekliyor |
 
 ## Klasörler
 
