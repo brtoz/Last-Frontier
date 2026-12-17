@@ -7,12 +7,26 @@ extends Node
 ##   get_counts() -> Dictionary, get_units(role) -> Array,
 ##   change_role(from, to) -> bool, can_change_role(from, to) -> bool
 ## Sinyaller (EventBus): unit_spawned, unit_died, unit_role_changed, population_changed, survivor_rescued.
-## Ayrıca: başlangıç birliklerini doğurur, kurtarmayı yürütür, askerlere gece savunma noktası dağıtır
-## ve `saveable` olarak birlikleri ve kurtarılmış hayatta kalanları kaydeder.
+## Ayrıca: başlangıç birliklerini doğurur, kurtarmayı yürütür, askerlere gece savunma noktası dağıtır,
+## doktorlara hasta verir, yaralıların bakım noktasını (Hastane / merkez) bulur, açlığı uygular
+## (`food_distributed`) ve `saveable` olarak birlikleri ve kurtarılmış hayatta kalanları kaydeder.
+## Alt düğüm `RepairManager` hasarlı binalar için onarım işi ilan eder.
 
 const UNIT_SCENE := preload("res://scenes/units/unit.tscn")
-## MVP'de yönetilebilen roller (doktor/mühendis MVP sonrası).
-const ROLES: Array[StringName] = [Const.ROLE_WORKER, Const.ROLE_SOLDIER]
+## Yönetilen roller (GDD 6). Sayılarda hepsi her zaman vardır.
+const ROLES: Array[StringName] = [Const.ROLE_WORKER, Const.ROLE_SOLDIER, Const.ROLE_DOCTOR, Const.ROLE_ENGINEER]
+## İzin verilen rol dönüşümleri: işçi ↔ asker serbest. Doktor ve mühendis yalnızca kurtarılarak gelir
+## ve başka role çevrilmez (uzmanlık kaybolmasın).
+const ROLE_CHANGES := {
+	Const.ROLE_WORKER: [Const.ROLE_SOLDIER],
+	Const.ROLE_SOLDIER: [Const.ROLE_WORKER],
+}
+## I'nin Hastanesi (`Hospital`, grup `hospitals`): doktor noktası `get_doctor_position()` / "DoctorPoint",
+## yaralı yatağı `get_bed_position()` / "BedPoint". Bulunamazsa bina konumu.
+const DOCTOR_POINT_METHODS: Array[StringName] = [&"get_doctor_position"]
+const DOCTOR_POINT_NODES: Array[String] = ["DoctorPoint"]
+const BED_POINT_METHODS: Array[StringName] = [&"get_bed_position", &"get_doctor_position"]
+const BED_POINT_NODES: Array[String] = ["BedPoint", "DoctorPoint"]
 
 @export var setup: UnitSetup
 @export var unit_stats: UnitStats
@@ -33,6 +47,8 @@ var _solo_timer := 0.0
 var solo_side := 0.0
 ## Kayıt yüklendiyse başlangıç birlikleri doğmaz.
 var _loaded := false
+## Sıradaki katılım numarası (açlıkta "en son katılanlar" seçimi için).
+var _next_join := 0
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_UNIT_MANAGER)
@@ -52,6 +68,9 @@ func _ready() -> void:
 	EventBus.day_started.connect(_on_phase_changed)
 	EventBus.building_completed.connect(_on_building_event)
 	EventBus.building_destroyed.connect(_on_building_event)
+	EventBus.unit_injured.connect(_on_injury_event)
+	EventBus.unit_healed.connect(_on_injury_event)
+	EventBus.food_distributed.connect(_on_food_distributed)
 	if spawn_start_units:
 		_spawn_start_units.call_deferred()
 
@@ -65,7 +84,8 @@ func _process(delta: float) -> void:
 		_update_solo_soldier()
 
 # --- Sözleşme API'si ---
-## Rol başına canlı birlik sayısı, ör. {&"worker": 2, &"soldier": 1}. MVP rolleri hep vardır.
+## Rol başına canlı birlik sayısı, ör. {&"worker": 2, &"soldier": 1, &"doctor": 0, &"engineer": 0}.
+## Dört rol hep vardır; yaralılar kendi rollerinde sayılır.
 func get_counts() -> Dictionary:
 	var counts := {}
 	for r in ROLES:
@@ -88,6 +108,8 @@ func get_units(role: StringName = &"") -> Array:
 func can_change_role(from_role: StringName, to_role: StringName) -> bool:
 	if from_role == to_role or not ROLES.has(from_role) or not ROLES.has(to_role):
 		return false
+	if not (ROLE_CHANGES.get(from_role, []) as Array).has(to_role):
+		return false
 	return _pick_for_change(from_role) != null
 
 ## `from_role` rolündeki bir birliği `to_role` yapar. Olmadıysa false.
@@ -105,10 +127,15 @@ func spawn_unit(role: StringName, pos: Vector2, health := -1.0, announce := true
 	u.role = role
 	u.settlement_x = setup.settlement_x
 	u.home_offset = _rng.randf_range(-setup.home_spread, setup.home_spread)
+	u.manager = self
+	u.join_index = _next_join
+	_next_join += 1
 	unit_container.add_child(u, true)
 	u.global_position = pos
 	if health >= 0.0:
+		u.silent = not announce
 		u.health.set_health(health)
+		u.silent = false
 	if announce:
 		EventBus.unit_spawned.emit(u)
 	return u
@@ -138,14 +165,15 @@ func _spawn_start_units() -> void:
 		var x := setup.settlement_x + (float(i) - float(n - 1) * 0.5) * setup.start_spacing
 		spawn_unit(roles[i], Vector2(x, 0.0))
 
-## Rol değişiminde seçilecek birlik: işçiden önce işsiz olan, askerden önce savaşmayan;
+## Rol değişiminde seçilecek birlik: işçiden önce işsiz olan, askerden önce savaşmayan, yaralı en son;
 ## eşitlikte merkeze en yakın.
 func _pick_for_change(from_role: StringName) -> Unit:
 	var best: Unit = null
 	var best_score := INF
 	for u: Unit in get_units(from_role):
 		var busy := u.job != null or u.state == Unit.State.FIGHTING
-		var score := absf(u.global_position.x - setup.settlement_x) + (100000.0 if busy else 0.0)
+		var score := absf(u.global_position.x - setup.settlement_x) + (100000.0 if busy else 0.0) \
+				+ (1000000.0 if u.injured else 0.0)
 		if score < best_score:
 			best = u
 			best_score = score
@@ -155,7 +183,7 @@ func _pick_for_change(from_role: StringName) -> Unit:
 ## Askerleri iki yana dengeli dağıtır (sol: ceil(n/2), sağ: floor(n/2)). Her yanda önce o yandaki
 ## kulelerin DefendPoint'i (kule başına `tower_capacity`), sonra duvarın iç tarafı kullanılır.
 func assign_defense() -> void:
-	var soldiers := get_units(Const.ROLE_SOLDIER)
+	var soldiers := _fit_soldiers()
 	if soldiers.is_empty():
 		return
 	if soldiers.size() == 1:
@@ -172,7 +200,7 @@ func assign_defense() -> void:
 ## Tek asker (KARARLAR #8): gece merkezde bekler, zombi yaklaşan yana geçer; o yanın duvarının
 ## iç tarafına kadar gidebilir. Gündüz ve zombi yokken merkez.
 func _update_solo_soldier() -> void:
-	var soldiers := get_units(Const.ROLE_SOLDIER)
+	var soldiers := _fit_soldiers()
 	if soldiers.size() != 1:
 		solo_side = 0.0
 		return
@@ -254,6 +282,86 @@ func _towers_on_side(side: float) -> Array[Watchtower]:
 		return absf(a.get_defend_position().x) < absf(b.get_defend_position().x))
 	return out
 
+## Savaşabilen (yaralı olmayan) askerler.
+func _fit_soldiers() -> Array:
+	return get_units(Const.ROLE_SOLDIER).filter(func(u: Unit) -> bool: return not u.injured)
+
+# --- Yaralılar ve doktorlar ---
+## Yaralı canlı birlikler.
+func get_injured() -> Array:
+	return get_units().filter(func(u: Unit) -> bool: return u.injured)
+
+## Bugün aç olan canlı birlikler.
+func get_hungry() -> Array:
+	return get_units().filter(func(u: Unit) -> bool: return u.hungry)
+
+## Doktora bakılmayan en yakın yaralıyı verir ve ona atar (yoksa null). Doktor kendine bakamaz.
+func claim_patient(doctor: Unit) -> Unit:
+	var best: Unit = null
+	var best_d := INF
+	for u: Unit in get_injured():
+		if u == doctor or is_instance_valid(u.caretaker):
+			continue
+		var d := absf(u.global_position.x - doctor.global_position.x)
+		if d < best_d:
+			best = u
+			best_d = d
+	if best != null:
+		best.caretaker = doctor
+	return best
+
+## Yaralıların çekildiği (Hastane yatağı), doktorların beklediği (doktor noktası) x;
+## Hastane yoksa birliğin merkezdeki yeri.
+func care_x(unit: Unit) -> float:
+	var h := hospital_x(unit != null and unit.injured)
+	if not is_nan(h):
+		return h
+	return setup.settlement_x + (unit.home_offset if unit != null else 0.0)
+
+## Merkeze en yakın Hastanenin doktor noktası (`bed`: yatak noktası) x'i; Hastane yoksa NAN.
+## I'nin Hastanesi `setup.hospital_group` grubundan, yoksa `setup.hospital_id` kimlikli binalardan bulunur.
+func hospital_x(bed := false) -> float:
+	if not is_inside_tree():
+		return NAN
+	var found: Array = get_tree().get_nodes_in_group(setup.hospital_group)
+	if found.is_empty():
+		for b in get_tree().get_nodes_in_group(Const.GROUP_BUILDINGS):
+			var d: Variant = b.get("data")
+			if d is BuildingData and (d as BuildingData).id == setup.hospital_id:
+				found.append(b)
+	var best := NAN
+	for h in found:
+		var n := h as Node2D
+		if n == null or n.is_queued_for_deletion():
+			continue
+		var x := _hospital_point(n, bed)
+		if is_nan(best) or absf(x - setup.settlement_x) < absf(best - setup.settlement_x):
+			best = x
+	return best
+
+func _hospital_point(h: Node2D, bed: bool) -> float:
+	for m in (BED_POINT_METHODS if bed else DOCTOR_POINT_METHODS):
+		if h.has_method(m):
+			var p: Variant = h.call(m)
+			if p is Vector2:
+				return (p as Vector2).x
+	for nm in (BED_POINT_NODES if bed else DOCTOR_POINT_NODES):
+		var n := h.get_node_or_null(nm) as Node2D
+		if n != null:
+			return n.global_position.x
+	return h.global_position.x
+
+# --- Açlık (KARARLAR #19) ---
+## Gün doğumunda I yayar: `hungry` kadar birlik o gün aç kalır (en son katılanlar). Diğerleri doyar.
+func _on_food_distributed(_fed: int, hungry: int) -> void:
+	apply_hunger(hungry)
+
+func apply_hunger(hungry: int) -> void:
+	var units := get_units()
+	units.sort_custom(func(a: Unit, b: Unit) -> bool: return a.join_index > b.join_index)
+	for i in units.size():
+		(units[i] as Unit).set_hungry(i < hungry)
+
 # --- Olaylar ---
 func _on_population_event(_unit: Node) -> void:
 	_defense_dirty = true
@@ -268,18 +376,26 @@ func _on_phase_changed(_day: int) -> void:
 func _on_building_event(_b: Node) -> void:
 	_defense_dirty = true
 
+func _on_injury_event(_u: Node) -> void:
+	_defense_dirty = true
+
 # --- Kayıt sözleşmesi ---
 func get_save_id() -> String:
 	return "unit_manager"
 
 func get_save_data() -> Dictionary:
 	var units: Array = []
-	for u: Unit in get_units():
+	var list := get_units()
+	list.sort_custom(func(a: Unit, b: Unit) -> bool: return a.join_index < b.join_index)
+	for u: Unit in list:
 		units.append({
 			"role": String(u.role),
 			"x": u.global_position.x,
 			"y": u.global_position.y,
 			"health": u.health.health,
+			"injured": u.injured,
+			"medicated": u.medicated,
+			"hungry": u.hungry,
 		})
 	return {"units": units, "rescued": rescued_ids.duplicate()}
 
@@ -301,6 +417,10 @@ func load_save_data(data: Dictionary) -> void:
 		if hp <= 0.0:
 			continue
 		var pos := Vector2(float(d.get("x", setup.settlement_x)), float(d.get("y", 0.0)))
-		spawn_unit(role, pos, hp, false)
+		var u := spawn_unit(role, pos, hp, false)
+		var injured := bool(d.get("injured", hp <= u.health.max_health * unit_stats.injury_ratio))
+		u.set_injured(injured, false)
+		u.medicated = injured and bool(d.get("medicated", false))
+		u.set_hungry(bool(d.get("hungry", false)))
 	_defense_dirty = true
 	EventBus.population_changed.emit(get_counts())

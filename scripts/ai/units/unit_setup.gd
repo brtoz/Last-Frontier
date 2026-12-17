@@ -26,3 +26,9 @@ extends Resource
 @export var tower_capacity := 2
 ## Aynı noktadaki askerler arasındaki aralık (piksel).
 @export var defend_spacing := 8.0
+
+@export_group("Hastane (I)")
+## Hastane binalarının grubu (I). Bulunamazsa `hospital_id` kimlikli binalar aranır.
+@export var hospital_group := &"hospitals"
+## Hastane sayılan bina kimliği (BuildingData.id).
+@export var hospital_id := &"hospital"

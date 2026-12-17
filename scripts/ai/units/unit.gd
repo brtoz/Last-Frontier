@@ -1,22 +1,29 @@
 class_name Unit
 extends CharacterBody2D
-## Yerleşimin birliği (GDD 6). Rolü (işçi/asker) çalışma anında değişebilir; sahne: scenes/units/unit.tscn.
-## Katman 3 (units), maske yalnızca 1 (world): duvarların içinden geçer.
+## Yerleşimin birliği (GDD 6). Rolü çalışma anında değişebilir; sahne: scenes/units/unit.tscn.
+## Katman 3 (units), maske 1 (world) + 7 (obstacles): duvarların içinden geçer, bölge engelinde durur.
 ##
-## Durumlar (GDD 6.5): IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD.
-## İşçi:
-##   Gündüz JobBoard'dan en yakın BUILD işini alır, hedefe yürür (MOVING), çalışır (WORKING).
-##   İş yoksa yerleşim merkezine döner (RETURNING) ve bekler (IDLE).
-##   Gece işi bırakır (JobBoard.release) ve merkeze döner; gündüz işi yeniden alır.
+## Durumlar (GDD 6.5): IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED.
+## İşçi (ve mühendis):
+##   Gündüz JobBoard'dan iş alır; öncelik `stats.job_priority` (BUILD > REPAIR > CLEAR > PRODUCE).
+##   Daha öncelikli bir iş açılırsa elindekini bırakıp ona geçer (PRODUCE hiç bitmez).
+##   Hedefe yürür (MOVING), çalışır (WORKING). İş yoksa merkeze döner (RETURNING) ve bekler (IDLE).
+##   Gece işi bırakır (JobBoard.release) ve merkeze döner; gündüz yeniden iş alır.
+## Mühendis: `required_role = engineer` işleri önce alır; onarımı `engineer_repair_mult` kat hızlı yapar.
 ## Asker:
-##   Menzildeki en yakın zombiye ateş eder (FIGHTING). Gece UnitManager'ın verdiği savunma noktasında
-##   durur (DEFENDING); fark ettiği zombiyi menzile almak için savunma hattı içinde yer değiştirir.
-##   Gündüz merkez çevresinde devriye gezer (MOVING / IDLE).
+##   Menzildeki en yakın zombiye ateş eder (FIGHTING); her atış `ammo_per_shot` mühimmat harcar.
+##   Mühimmat yoksa kısa menzilli, düşük hasarlı yakın dövüşe geçer (GDD 9.1).
+##   Gece UnitManager'ın verdiği savunma noktasında durur (DEFENDING); gündüz merkez çevresinde devriye.
+## Doktor: gündüz ve gece yaralıları tedavi eder (yanına gider, ilaç harcar, canı doldurur).
+##   Yaralı yokken bakım noktasında (Hastane, yoksa merkez) bekler.
+## Yaralı (her rol): can `injury_ratio` altına düşünce savaşmaz/çalışmaz, bakım noktasına çekilir
+##   (INJURED). Canı `recover_ratio`'ya dönünce iyileşir (EventBus.unit_healed).
+## Aç (KARARLAR #19): o gün iş hızı ve hasar düşer.
 ## Ölünce işini bırakır, EventBus.unit_died yayar ve kendini siler (GDD 6.6).
 
 signal state_changed(state: State)
 
-enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD }
+enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED }
 
 const ZOMBIE_GROUPS: Array[StringName] = [Const.GROUP_ZOMBIES]
 ## Ölü birliğin silinmeden önce görünür kalma süresi (sn).
@@ -34,12 +41,31 @@ var home_offset := 0.0
 var defend_x := NAN
 ## Savunma hattının dış sınırı (duvarın iç tarafı). Asker bunun dışına çıkmaz. NAN: defend_x.
 var front_x := NAN
+## Birliği doğuran yönetici (bakım noktası ve hasta arama için). Yoksa merkez kullanılır.
+var manager: Node = null
+## Katılım sırası (açlık seçimi için; büyük = daha yeni). UnitManager verir.
+var join_index := 0
 
 var state: State = State.IDLE
 ## İşçinin elindeki iş (yoksa null).
 var job: Job = null
 ## Askerin hedeflediği zombi (yoksa null).
 var target: Node2D = null
+
+## Yaralı mı (GDD 6.5-6.6).
+var injured := false
+## Bu yaralanmada ilaç harcandı mı (tedavi başına bir kez).
+var medicated := false
+## Bu yaralıya bakan doktor (yoksa null).
+var caretaker: Unit = null
+## Doktorun baktığı yaralı (yoksa null).
+var patient: Unit = null
+## Bugün aç mı (KARARLAR #19).
+var hungry := false
+## Asker şu an mühimmatsız yakın dövüşte mi.
+var melee := false
+## true iken can değişimi yaralanma/iyileşme sinyali yaymaz (kayıt yüklemesi).
+var silent := false
 
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 var _job_poll := 0.0
@@ -63,9 +89,9 @@ func _ready() -> void:
 		stats = UnitStats.new()
 	health.max_health = stats.max_health
 	health.health = stats.max_health
-	attack.configure(stats.damage, stats.attack_range, stats.attack_cooldown)
 	attack.attacked.connect(_on_attacked)
 	health.died.connect(_die)
+	health.health_changed.connect(_on_health_changed)
 	_tracer.visible = false
 	_patrol_dir = 1.0 if home_offset >= 0.0 else -1.0
 	_apply_role()
@@ -86,8 +112,12 @@ func _physics_process(delta: float) -> void:
 	if GameState.is_game_over:
 		velocity.x = 0.0
 		_set_state(State.IDLE)
+	elif injured:
+		_think_injured(delta)
 	elif role == Const.ROLE_SOLDIER:
 		_think_soldier(delta)
+	elif role == Const.ROLE_DOCTOR:
+		_think_doctor(delta)
 	else:
 		_think_worker(delta)
 	move_and_slide()
@@ -96,24 +126,38 @@ func _physics_process(delta: float) -> void:
 func is_alive() -> bool:
 	return state != State.DEAD and not is_queued_for_deletion()
 
-## Rolü değiştirir; işçinin işi varsa bırakılır. EventBus.unit_role_changed yayar.
+## Rolü değiştirir; işçinin işi ve doktorun hastası bırakılır. EventBus.unit_role_changed yayar.
 func set_role(new_role: StringName) -> void:
 	if new_role == role or not is_alive():
 		return
 	_drop_job()
+	_release_patient()
 	role = new_role
 	target = null
 	_patrol_wait = 0.0
 	_apply_role()
-	_set_state(State.IDLE)
+	_set_state(State.INJURED if injured else State.IDLE)
 	EventBus.unit_role_changed.emit(self, role)
 
 func _apply_role() -> void:
 	if not is_node_ready():
 		return
-	var soldier := role == Const.ROLE_SOLDIER
-	attack.enabled = soldier
-	var size := stats.soldier_body_size if soldier else stats.worker_body_size
+	var size := stats.worker_body_size
+	var color := stats.worker_color
+	var helmet := stats.worker_helmet_color
+	match role:
+		Const.ROLE_SOLDIER:
+			size = stats.soldier_body_size
+			color = stats.soldier_color
+			helmet = stats.soldier_helmet_color
+		Const.ROLE_DOCTOR:
+			size = stats.doctor_body_size
+			color = stats.doctor_color
+			helmet = stats.doctor_helmet_color
+		Const.ROLE_ENGINEER:
+			size = stats.engineer_body_size
+			color = stats.engineer_color
+			helmet = stats.engineer_helmet_color
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	_shape.shape = rect
@@ -121,11 +165,35 @@ func _apply_role() -> void:
 	var hw := size.x * 0.5
 	var h := size.y
 	_body.polygon = PackedVector2Array([Vector2(-hw, -h + 6), Vector2(hw, -h + 6), Vector2(hw, 0), Vector2(-hw, 0)])
-	_body.color = stats.soldier_color if soldier else stats.worker_color
+	_body.color = color
 	_helmet.polygon = PackedVector2Array([Vector2(-hw, -h), Vector2(hw, -h), Vector2(hw, -h + 6), Vector2(-hw, -h + 6)])
-	_helmet.color = stats.soldier_helmet_color if soldier else stats.worker_helmet_color
+	_helmet.color = helmet
+	_visual.modulate = stats.injured_tint if injured else Color.WHITE
+	_configure_attack()
 
-# --- İşçi ---
+## Saldırı değerleri: rol, mühimmat (menzilli / yakın dövüş) ve açlığa göre.
+func _configure_attack() -> void:
+	if not is_node_ready():
+		return
+	attack.enabled = role == Const.ROLE_SOLDIER and not injured and is_alive()
+	var mult := stats.hungry_damage_mult if hungry else 1.0
+	if melee:
+		attack.configure(stats.melee_damage * mult, stats.melee_range, stats.melee_cooldown)
+	else:
+		attack.configure(stats.damage * mult, stats.attack_range, stats.attack_cooldown)
+
+## Açlık (KARARLAR #19): o gün iş hızı ve hasar düşer.
+func set_hungry(value: bool) -> void:
+	if hungry == value:
+		return
+	hungry = value
+	_configure_attack()
+
+## Bu birliğin saniyelik iş miktarı (açlık dahil).
+func work_rate() -> float:
+	return stats.work_speed * (stats.hungry_work_mult if hungry else 1.0)
+
+# --- İşçi ve mühendis ---
 func _think_worker(delta: float) -> void:
 	if DayNightManager.is_night():
 		_drop_job()
@@ -133,11 +201,13 @@ func _think_worker(delta: float) -> void:
 		return
 	if job != null and not _job_valid():
 		_drop_job()
-	if job == null:
-		_job_poll -= delta
-		if _job_poll <= 0.0:
-			_job_poll = stats.job_poll_interval
-			_take_job(JobBoard.claim_nearest(self, global_position, [Job.Type.BUILD]))
+	_job_poll -= delta
+	if _job_poll <= 0.0:
+		_job_poll = stats.job_poll_interval
+		var better := _claim_job(_job_rank(job) if job != null else INF)
+		if better != null:
+			_drop_job()
+			_take_job(better)
 	if job == null:
 		_go_home()
 		return
@@ -145,9 +215,48 @@ func _think_worker(delta: float) -> void:
 	if absf(tx - global_position.x) <= stats.work_reach:
 		velocity.x = 0.0
 		_set_state(State.WORKING)
-		job.add_work(delta * stats.work_speed)
+		var amount := delta * work_rate()
+		if job.type == Job.Type.REPAIR and role == Const.ROLE_ENGINEER:
+			amount *= stats.engineer_repair_mult
+		job.add_work(amount)
 	else:
 		_move_to(tx, State.MOVING)
+
+## İşin önceliği (küçük = önce). Mühendise özel işler mühendis için en öncelikli (-1).
+func _job_rank(j: Job) -> float:
+	if role == Const.ROLE_ENGINEER and j.required_role == Const.ROLE_ENGINEER:
+		return -1.0
+	var i := stats.job_priority.find(j.type)
+	return INF if i < 0 else float(i)
+
+## `max_rank`'tan daha öncelikli bir iş alır (yoksa null). Alınan iş bu birliğe atanır.
+func _claim_job(max_rank: float) -> Job:
+	if role == Const.ROLE_ENGINEER and max_rank > -1.0:
+		var own := _claim_role_job()
+		if own != null:
+			return own
+	for i in stats.job_priority.size():
+		if float(i) >= max_rank:
+			break
+		var j := JobBoard.claim_nearest(self, global_position, [stats.job_priority[i]])
+		if j != null:
+			return j
+	return null
+
+## Bu rolün kendine özel (`required_role`) açık işlerinden en yakınını alır.
+func _claim_role_job() -> Job:
+	var best: Job = null
+	var best_d := INF
+	for j: Job in JobBoard.open_jobs():
+		if j.required_role != role or not stats.job_priority.has(j.type) or not is_instance_valid(j.target):
+			continue
+		var d := global_position.distance_to(j.target.global_position)
+		if d < best_d:
+			best = j
+			best_d = d
+	if best != null:
+		best.worker = self
+	return best
 
 func _job_valid() -> bool:
 	return job != null and not job.is_done and job.worker == self and is_instance_valid(job.target)
@@ -182,8 +291,92 @@ func _go_home() -> void:
 	if not _move_to(_home_x(), State.RETURNING):
 		_set_state(State.IDLE)
 
+# --- Doktor ---
+func _think_doctor(delta: float) -> void:
+	if patient != null and not _patient_valid(patient):
+		_release_patient()
+	if patient == null and manager != null and manager.has_method("claim_patient"):
+		patient = manager.claim_patient(self)
+	if patient == null:
+		if not _move_to(_care_x(), State.RETURNING):
+			_set_state(State.IDLE)
+		return
+	var px := patient.global_position.x
+	if absf(px - global_position.x) <= stats.treat_reach:
+		velocity.x = 0.0
+		_set_state(State.WORKING)
+		treat(patient, delta)
+	else:
+		_move_to(px, State.MOVING)
+
+## Parametre tipsiz: silinmiş birlik tipli parametreye verilince betik hatası olur.
+func _patient_valid(p: Variant) -> bool:
+	return is_instance_valid(p) and p.is_alive() and p.injured and p.caretaker == self
+
+## Yaralıyı `delta` saniye tedavi eder. İlk tedavide `medicine_per_treatment` ilaç harcar;
+## ilaç yoksa daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır).
+func treat(p: Unit, delta: float) -> void:
+	if not p.medicated and ResourceManager.spend({Const.RES_MEDICINE: stats.medicine_per_treatment}):
+		p.medicated = true
+	var rate := stats.heal_rate_medicine if p.medicated else stats.heal_rate_no_medicine
+	if hungry:
+		rate *= stats.hungry_work_mult
+	p.health.heal(rate * delta)
+
+func _release_patient() -> void:
+	if is_instance_valid(patient) and patient.caretaker == self:
+		patient.caretaker = null
+	patient = null
+
+## Yaralıların çekildiği ve doktorun beklediği nokta: Hastane, yoksa yerleşim merkezi.
+func _care_x() -> float:
+	if manager != null and manager.has_method("care_x"):
+		return manager.care_x(self)
+	return _home_x()
+
+# --- Yaralanma ---
+func _on_health_changed(current: float, maximum: float) -> void:
+	if silent or state == State.DEAD or current <= 0.0:
+		return
+	if not injured and current <= maximum * stats.injury_ratio:
+		set_injured(true)
+	elif injured and current >= maximum * stats.recover_ratio:
+		set_injured(false)
+
+## Yaralı durumunu değiştirir. `announce`: unit_injured / unit_healed yayılsın mı.
+func set_injured(value: bool, announce := true) -> void:
+	if injured == value or not is_alive():
+		return
+	injured = value
+	medicated = false
+	if value:
+		_drop_job()
+		_release_patient()
+		target = null
+		_set_state(State.INJURED)
+	else:
+		if is_instance_valid(caretaker) and caretaker.patient == self:
+			caretaker.patient = null
+		caretaker = null
+		_set_state(State.IDLE)
+	_apply_role()
+	if announce:
+		if value:
+			EventBus.unit_injured.emit(self)
+		else:
+			EventBus.unit_healed.emit(self)
+
+func _think_injured(delta: float) -> void:
+	if _move_to(_care_x(), State.INJURED):
+		return
+	velocity.x = 0.0
+	_set_state(State.INJURED)
+	if not is_instance_valid(caretaker):
+		health.heal(stats.rest_heal_rate * delta)
+
 # --- Asker ---
 func _think_soldier(delta: float) -> void:
+	_update_ammo_mode()
 	var night := DayNightManager.is_night()
 	target = Targeting.nearest_in_groups(get_tree(), ZOMBIE_GROUPS, global_position,
 			stats.detect_range if night else attack.attack_range, true, self)
@@ -192,7 +385,7 @@ func _think_soldier(delta: float) -> void:
 		if attack.is_in_range(target):
 			velocity.x = 0.0
 			_set_state(State.FIGHTING)
-			attack.try_attack(target)
+			_fire(target)
 			return
 		# Gece: menzile girmek için savunma hattı içinde ilerle.
 		var lim := _defense_limits()
@@ -205,6 +398,24 @@ func _think_soldier(delta: float) -> void:
 			_set_state(State.DEFENDING)
 	else:
 		_patrol(delta)
+
+## Mühimmat varsa menzilli, yoksa yakın dövüş.
+func _update_ammo_mode() -> void:
+	var want_melee := ResourceManager.get_amount(Const.RES_AMMO) < stats.ammo_per_shot
+	if want_melee != melee:
+		melee = want_melee
+		_configure_attack()
+
+## Saldırı hazırsa vurur. Menzilli atış mühimmat harcar; harcanamazsa yakın dövüşe geçer.
+func _fire(t: Node2D) -> void:
+	if not attack.can_attack(t):
+		return
+	if not melee and not ResourceManager.spend({Const.RES_AMMO: stats.ammo_per_shot}):
+		melee = true
+		_configure_attack()
+		if not attack.can_attack(t):
+			return
+	attack.try_attack(t)
 
 func _defend_anchor() -> float:
 	return _home_x() if is_nan(defend_x) else defend_x
@@ -234,7 +445,7 @@ func _patrol(delta: float) -> void:
 
 func _on_attacked(t: Node, _damage: float) -> void:
 	var t2 := t as Node2D
-	if t2 == null:
+	if t2 == null or melee:
 		return
 	var from := Vector2(0, -stats.soldier_body_size.y * 0.6)
 	_tracer.points = PackedVector2Array([from, to_local(t2.global_position + Vector2(0, -14))])
@@ -271,6 +482,7 @@ func _die() -> void:
 		return
 	_set_state(State.DEAD)
 	_drop_job()
+	_release_patient()
 	target = null
 	velocity = Vector2.ZERO
 	attack.enabled = false
@@ -283,6 +495,7 @@ func _die() -> void:
 ## Kayıt yüklenirken sinyal yaymadan kaldırılır.
 func remove_silently() -> void:
 	_drop_job()
+	_release_patient()
 	state = State.DEAD
 	remove_from_group(Const.GROUP_UNITS)
 	queue_free()

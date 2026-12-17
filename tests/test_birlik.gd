@@ -16,6 +16,10 @@ const S := Const.ROLE_SOLDIER
 var failures := 0
 var _ground: StaticBody2D
 
+## J ile sayılar dört rolü içerir (doktor ve mühendis 0).
+func _cnt(w: int, s: int) -> Dictionary:
+	return {W: w, S: s, Const.ROLE_DOCTOR: 0, Const.ROLE_ENGINEER: 0}
+
 func check(cond: bool, msg: String) -> void:
 	if not cond:
 		failures += 1
@@ -26,6 +30,9 @@ func run() -> int:
 	DayNightManager.reset()
 	DayNightManager.running = false
 	JobBoard.reset()
+	# J: askerler atış başına mühimmat harcar; menzilli atış testleri için mühimmat bol olsun.
+	ResourceManager.reset()
+	ResourceManager.add(Const.RES_AMMO, 1000)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_ground = _make_ground()
@@ -41,6 +48,7 @@ func run() -> int:
 	_ground.queue_free()
 	JobBoard.reset()
 	DayNightManager.reset()
+	ResourceManager.reset()
 	return failures
 
 # --- Yardımcılar ---
@@ -213,12 +221,12 @@ func _test_roles_and_counts() -> void:
 	var w1 := um.spawn_unit(W, Vector2(0, 0))
 	um.spawn_unit(W, Vector2(10, 0))
 	um.spawn_unit(S, Vector2(-10, 0))
-	check(um.get_counts() == {W: 2, S: 1}, "sayılar 2 işçi + 1 asker")
+	check(um.get_counts() == _cnt(2, 1), "sayılar 2 işçi + 1 asker")
 	check(um.get_units().size() == 3 and um.get_units(W).size() == 2, "get_units")
-	check(pops.size() == 3 and pops[-1] == {W: 2, S: 1}, "her doğumda population_changed")
+	check(pops.size() == 3 and pops[-1] == _cnt(2, 1), "her doğumda population_changed")
 	check(um.can_change_role(W, S), "işçi→asker yapılabilir")
 	check(not um.can_change_role(W, W), "aynı role değişim yok")
-	check(not um.can_change_role(W, Const.ROLE_DOCTOR), "MVP dışı rol yok")
+	check(not um.can_change_role(W, Const.ROLE_DOCTOR), "işçi doktora çevrilemez (J: yalnız kurtarılarak gelir)")
 	# İşi olan işçi en son seçilir; seçilen işçi işini bırakır.
 	var target := _make_target(300.0)
 	var job := Job.new(Job.Type.BUILD, target, 1000.0)
@@ -227,16 +235,16 @@ func _test_roles_and_counts() -> void:
 	var busy := job.worker as Unit
 	check(busy != null, "bir işçi işi aldı")
 	check(um.change_role(W, S), "change_role true")
-	check(um.get_counts() == {W: 1, S: 2}, "değişimden sonra 1 işçi + 2 asker")
+	check(um.get_counts() == _cnt(1, 2), "değişimden sonra 1 işçi + 2 asker")
 	check(roles.size() == 1 and roles[0][1] == S and roles[0][0] != busy, "işsiz işçi seçildi, unit_role_changed")
-	check(pops[-1] == {W: 1, S: 2}, "rol değişiminde population_changed")
+	check(pops[-1] == _cnt(1, 2), "rol değişiminde population_changed")
 	var changed := roles[0][0] as Unit
 	check(changed.attack.enabled and changed.role == S, "asker olunca saldırı açık")
 	check(um.change_role(W, S), "ikinci change_role")
 	check(busy.role == S and busy.job == null and job.worker == null, "işi olan işçi asker olunca işi bıraktı")
 	check(not um.can_change_role(W, S) and not um.change_role(W, S), "işçi kalmayınca değişim yok")
 	check(um.change_role(S, W), "asker→işçi")
-	check(um.get_counts() == {W: 1, S: 2}, "asker→işçi sonrası sayılar")
+	check(um.get_counts() == _cnt(1, 2), "asker→işçi sonrası sayılar")
 	var back := roles[-1][0] as Unit
 	check(not back.attack.enabled, "işçi olunca saldırı kapalı")
 	check(w1 != null, "birlik doğdu")
@@ -301,8 +309,8 @@ func _test_death() -> void:
 	check(worker.state == Unit.State.DEAD, "DEAD durumu")
 	check(not worker.is_in_group(Const.GROUP_UNITS), "ölü birlik gruptan çıktı")
 	check(job.worker == null and JobBoard.open_jobs().has(job), "ölen işçi işi bıraktı")
-	check(um.get_counts() == {W: 0, S: 1}, "ölümden sonra sayılar")
-	check(pops.size() == 1 and pops[0] == {W: 0, S: 1}, "ölümde population_changed")
+	check(um.get_counts() == _cnt(0, 1), "ölümden sonra sayılar")
+	check(pops.size() == 1 and pops[0] == _cnt(0, 1), "ölümde population_changed")
 	await get_tree().create_timer(Unit.DEATH_LINGER_SEC + 0.2).timeout
 	check(not is_instance_valid(worker), "ölü birlik silindi")
 	EventBus.unit_died.disconnect(on_died)
@@ -391,7 +399,7 @@ func _test_save_load() -> void:
 	um.load_save_data(data)
 	EventBus.unit_spawned.disconnect(on_spawned)
 	check(spawned[0] == 0, "yüklemede unit_spawned yayılmaz")
-	check(um.get_counts() == {W: 2, S: 1}, "yüklenen sayılar: %s" % [um.get_counts()])
+	check(um.get_counts() == _cnt(2, 1), "yüklenen sayılar: %s" % [um.get_counts()])
 	var soldier := um.get_units(S)[0] as Unit
 	var saved_x := 0.0
 	for d in data.units:
