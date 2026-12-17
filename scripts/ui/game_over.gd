@@ -1,0 +1,96 @@
+class_name GameOverScreen
+extends Control
+## Game Over ekranı (GDD 5.4). `EventBus.game_over(stats)` ile açılır, oyunu duraklatır.
+## "Yeniden Başla" `EventBus.game_restart_requested` yayar (GameState sahneyi yeniden yükler).
+## Görev sistemi MVP'de olmadığından "tamamlanan görev" satırı yok.
+
+@export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL]
+@export var edge_margin := 12.0
+
+var _dim: ColorRect
+var _panel: PanelContainer
+var _rows: VBoxContainer
+var _restart_button: Button
+var _row_labels: Dictionary = {}
+var _shown := false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	theme = UiStyle.make_theme()
+	_build()
+	EventBus.game_over.connect(show_stats)
+	get_viewport().size_changed.connect(layout)
+	visible = false
+	layout()
+
+func _build() -> void:
+	_dim = ColorRect.new()
+	_dim.color = Color(UiStyle.INK, 0.85)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dim)
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	_panel = PanelContainer.new()
+	add_child(_panel)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 8)
+	_panel.add_child(root)
+	var title := UiStyle.make_label("Oyun Bitti", UiStyle.BAD, UiStyle.TITLE_FONT_SIZE + 4)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(title)
+	_rows = VBoxContainer.new()
+	_rows.add_theme_constant_override("separation", 3)
+	root.add_child(_rows)
+	for key in ["day", "rescued", "resources", "zombies_killed", "time"]:
+		var l := UiStyle.make_label("")
+		_rows.add_child(l)
+		_row_labels[key] = l
+	_restart_button = UiStyle.make_button("Yeniden Başla", 160)
+	_restart_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_restart_button.pressed.connect(_on_restart_pressed)
+	root.add_child(_restart_button)
+
+func layout() -> void:
+	var vp := get_viewport_rect().size
+	var ins := UiStyle.safe_insets(vp)
+	var avail := Vector2(vp.x - ins.x - ins.z - edge_margin * 2.0, vp.y - ins.y - ins.w - edge_margin * 2.0)
+	var w := minf(avail.x, 300.0)
+	_panel.custom_minimum_size = Vector2(w, 0)
+	_panel.size = Vector2(w, 0)
+	# Yüksekliği içeriğe göre ayarlanır ve ortalanır (içerik yerleşince).
+	_panel.reset_size()
+	var h := minf(_panel.size.y, avail.y)
+	_panel.position = Vector2(ins.x + edge_margin + (avail.x - w) * 0.5, ins.y + edge_margin + (avail.y - h) * 0.5)
+
+func is_shown() -> bool:
+	return _shown
+
+## `stats`: GameState.game_over özeti (day, rescued, zombies_killed, play_time_sec, resources).
+func show_stats(stats: Dictionary) -> void:
+	_shown = true
+	_row_labels["day"].text = "Ulaşılan gün: %d" % int(stats.get("day", 1))
+	_row_labels["rescued"].text = "Kurtarılan insan: %d" % int(stats.get("rescued", 0))
+	_row_labels["resources"].text = "Toplam kaynak: %s" % _format_resources(stats.get("resources", {}))
+	_row_labels["zombies_killed"].text = "Öldürülen zombi: %d" % int(stats.get("zombies_killed", 0))
+	_row_labels["time"].text = "Hayatta kalma süresi: %s" % UiStyle.format_duration(float(stats.get("play_time_sec", 0.0)))
+	_restart_button.disabled = false
+	visible = true
+	layout.call_deferred()
+	get_tree().paused = true
+
+func _format_resources(res: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	for type in shown_resources:
+		parts.append("%s %d" % [UiStyle.resource_name(type), int(res.get(type, res.get(String(type), 0)))])
+	return ", ".join(parts)
+
+func _on_restart_pressed() -> void:
+	_restart_button.disabled = true
+	EventBus.game_restart_requested.emit()
+
+func row_text(key: String) -> String:
+	return (_row_labels[key] as Label).text
+
+func restart_button() -> Button:
+	return _restart_button

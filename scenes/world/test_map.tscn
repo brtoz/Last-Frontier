@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -9,6 +9,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="3_touch"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/management_menu.tscn" id="5_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="6_over"]
 [ext_resource type="PackedScene" path="res://scenes/systems/wave_manager.tscn" id="2_wave"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
@@ -167,4 +170,10 @@ debug_auto_build = true
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 10
 
+[node name="Hud" parent="UI" instance=ExtResource("4_hud")]
+
 [node name="TouchControls" parent="UI" instance=ExtResource("3_touch")]
+
+[node name="ManagementMenu" parent="UI" instance=ExtResource("5_menu")]
+
+[node name="GameOver" parent="UI" instance=ExtResource("6_over")]
