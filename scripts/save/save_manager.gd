@@ -7,7 +7,7 @@ extends Node
 const FORMAT_VERSION := 1
 const GAME_VERSION := "0.1.0"
 ## Yükleme sırası: önce autoload'lar, sonra inşa noktaları ve toplanabilirler, birlikler, oyuncu, kalanı.
-const LOAD_ORDER: Array[String] = ["resources", "game_state", "day_night", "regions", "obstacle:", "cache:", "build_site:", "pickup:", "economy", "unit_manager", "player"]
+const LOAD_ORDER: Array[String] = ["resources", "game_state", "day_night", "regions", "obstacle:", "cache:", "encounter:", "build_site:", "pickup:", "economy", "unit_manager", "player"]
 
 ## Aynı kayıt en az bu kadar saniye arayla yazılır (olay kaynaklı otomatik kayıt için).
 @export var min_autosave_interval_sec := 5.0

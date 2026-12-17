@@ -36,3 +36,12 @@ Dal: `entegrasyon/asama5-a` (main'e henüz birleşmedi, kullanıcı onayı bekli
 - HUD'da yalnız odun ve metal görünüyor; diğer kaynaklar, kapasite, roller ve bölge bilgisi Dalga B / K'da.
 - Gündüz bölgelerde tehlike yok (Dalga B / L).
 - APK derlenmedi.
+
+---
+
+# Dalga B (K, L): `entegrasyon/asama5-b`
+- **K. Arayüz 2:** HUD'da 6 kaynak + kapasite, düşük mühimmat uyarısı, bölge adı, bildirim satırı; 4 sekmeli yönetim ekranı (Birlikler, Kaynaklar, Binalar, Bölgeler).
+- **L. Keşif:** Orman, Kasaba ve Askerî'de 3'er gündüz karşılaşma noktası (Walker/Runner grupları, tehlikeye göre boyut), ödül, yenilenme, kayıt.
+- Koordinatör: `SaveManager.LOAD_ORDER`'a `encounter:` eklendi. Çakışma yok.
+- Test: check/test TEMİZ (14 test dosyası); 4 günlük simülasyonda betik hatası yok; ekran görüntüleri (HUD, menü sekmeleri).
+- **Bulgu:** GDD 1'e göre oyuncu doğrudan saldıramaz ve askerler yerleşimden çıkmaz; bu yüzden karşılaşma grupları temizlenemiyor, ödüllere ulaşılamıyor. Ayrıca kurtarılan hayatta kalanlar yerleşime yürürken bu gruplara yakalanabiliyor (simülasyonda Orman'dan kurtarılan 2 işçi öldü). Karar bekliyor.
