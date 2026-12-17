@@ -28,6 +28,11 @@ signal zombie_died(zombie: Node)
 # --- D. Birlikler ---
 signal unit_spawned(unit: Node)
 signal unit_died(unit: Node)
+signal unit_role_changed(unit: Node, role: StringName)
+## Rol başına birlik sayısı değişti, ör. {&"worker": 2, &"soldier": 1}.
+signal population_changed(counts: Dictionary)
+## Bir hayatta kalan kurtarıldı (GameState.stats.rescued artar).
+signal survivor_rescued(unit: Node)
 
 # --- E. Arayüz ---
 

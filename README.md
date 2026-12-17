@@ -12,7 +12,7 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 | Ortak temel | Tamam: Godot projesi, autoload'lar, `docs/MIMARI.md` |
 | Dalga 1 | Tamam, main'e birleştirildi (A Oyuncu, B İnşa, C Zombi) |
 | Art Bible | Tamam, onaylandı (`docs/ART-BIBLE.md`) |
-| Dalga 2 | Sırada: D Birlikler, E Arayüz |
+| Dalga 2 | D Birlikler, E Arayüz oturumları |
 
 ## Klasörler
 

@@ -27,7 +27,7 @@
 | `player` | A |
 | `build_sites`, `buildings` | B |
 | `zombies` | C |
-| `units` | D |
+| `units`, `unit_manager` | D |
 | `interactables` | `Interactable` otomatik |
 | `saveable` | Kaydedilecek her şey (bkz. Kayıt sözleşmesi) |
 
@@ -45,6 +45,17 @@
 3. D'nin işçileri `JobBoard.claim_nearest()` ile işi alır, hedefe yürür, her kare `job.add_work(delta * hız)` çağırır.
 4. `job.completed` → B binayı oluşturur, `building_completed` yayar.
 - D gelmeden test için B, hata ayıklama amaçlı "otomatik işçi" bayrağı (`@export var debug_auto_build`) kullanabilir.
+
+## Birlik yönetimi sözleşmesi (D yazar, E kullanır)
+`UnitManager` düğümü (`Systems/UnitManager`, `unit_manager` grubunda). E onu `get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)` ile bulur; yoksa (null) yönetim ekranı birlik bölümünü gizler.
+```gdscript
+func get_counts() -> Dictionary                 # {Const.ROLE_WORKER: 2, Const.ROLE_SOLDIER: 1}
+func get_units(role: StringName = &"") -> Array # boş rol: hepsi
+func change_role(from_role: StringName, to_role: StringName) -> bool  # bir birliği dönüştürür; olmadıysa false
+func can_change_role(from_role: StringName, to_role: StringName) -> bool
+```
+Sinyaller (`EventBus`): `unit_spawned`, `unit_died`, `unit_role_changed(unit, role)`, `population_changed(counts)`, `survivor_rescued(unit)`.
+Roller: `Const.ROLE_WORKER`, `Const.ROLE_SOLDIER` (doktor ve mühendis MVP sonrası).
 
 ## Kayıt sözleşmesi (F için)
 Kaydedilecek her düğüm `saveable` grubunda olur ve şunları yazar:
