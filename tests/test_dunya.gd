@@ -347,7 +347,7 @@ func _test_region_contents() -> void:
 	check(bridge != null and bridge.position.x < 64.0, "köprü Askerî'nin başında")
 	check(bridge != null and debris != null and bridge.work_required > debris.work_required, "köprü daha çok iş")
 	check(bridge != null and bridge.cost.has(&"metal") and debris != null and debris.cost.has(&"wood"), "köprü odun+metal, enkaz odun")
-	check(debris != null and debris.debug_auto_clear and bridge != null and bridge.debug_auto_clear, "test haritasında debug_auto_clear açık")
+	check(debris != null and not debris.debug_auto_clear and bridge != null and not bridge.debug_auto_clear, "haritada debug_auto_clear kapalı")
 	# Bölge çarpanı uzak bölgedeki toplanabilirlere uygulanır.
 	var base_amount := ((load("res://scenes/world/pickups/wood_pickup.tscn") as PackedScene).instantiate() as ResourcePickup)
 	var orman_wood := orman.get_node("Pickups/Wood1") as ResourcePickup
