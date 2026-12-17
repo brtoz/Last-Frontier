@@ -1,0 +1,19 @@
+extends Node
+## tests/ klasöründeki tüm test_*.gd dosyalarını (bu dosya hariç) çalıştırır.
+## Her test dosyası `func run() -> int` (başarısız kontrol sayısı) içermelidir.
+
+func _ready() -> void:
+	var total := 0
+	var dir := DirAccess.open("res://tests")
+	for file in dir.get_files():
+		if not file.begins_with("test_") or not file.ends_with(".gd") or file == "test_runner.gd":
+			continue
+		var script: GDScript = load("res://tests/" + file)
+		var node: Node = script.new()
+		add_child(node)
+		var failed: int = await node.run()
+		print("%s: %s" % [file, "TEMİZ" if failed == 0 else "%d BAŞARISIZ" % failed])
+		total += failed
+		node.queue_free()
+	print("TOPLAM: %s" % ("TEMİZ" if total == 0 else "%d BAŞARISIZ" % total))
+	get_tree().quit(1 if total > 0 else 0)

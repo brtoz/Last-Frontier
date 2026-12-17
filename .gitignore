@@ -7,4 +7,11 @@ desktop.ini
 *.swp
 *~
 
-# Oyun motoru seçilince motora özel kurallar eklenecek
+
+# Godot
+.godot/
+*.tmp
+export/
+*.apk
+*.aab
+*.keystore

@@ -8,12 +8,16 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 |---|---|
 | GDD | v0.2 eklendi (`docs/gdd/gdd.md`) |
 | Oyun motoru | Godot 4.x, GDScript, Android |
-| Bölüm planı | Taslak, onay bekliyor (`docs/bolumler/PLAN.md`) |
+| Bölüm planı | Onaylandı (`docs/bolumler/PLAN.md`) |
+| Ortak temel | Tamam: Godot projesi, autoload'lar, `docs/MIMARI.md` |
+| Dalga 1 | A, B, C oturumları |
 
 ## Klasörler
 
 - `docs/gdd/`: Oyun Tasarım Belgesi
 - `docs/bolumler/`: Her bölümün görev tanımı (hangi oturum, hangi model, neyi yapacak)
 - `docs/CALISMA-DUZENI.md`: Oturumlar arası çalışma ve birleştirme kuralları
+- `docs/MIMARI.md`: Sistemler arası sözleşmeler ve klasör sahipliği
+- `tools/check.sh`, `tools/test.sh`: Ekransız Godot kontrolü ve testler
 
-Kaynak kod klasörleri, oyun motoru seçildikten sonra eklenecek.
+Godot 4.4 projesi kök klasördedir (`project.godot`). Ana sahne: `scenes/world/test_map.tscn`.

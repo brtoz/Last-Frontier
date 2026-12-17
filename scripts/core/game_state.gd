@@ -1,0 +1,55 @@
+extends Node
+## Oturum geneli durum ve istatistikler (Game Over ekranı, GDD 5.4).
+
+var is_game_over := false
+var stats := {
+	"rescued": 0,
+	"quests_completed": 0,
+	"zombies_killed": 0,
+	"play_time_sec": 0.0,
+}
+
+func _ready() -> void:
+	add_to_group(Const.GROUP_SAVEABLE)
+	EventBus.player_died.connect(_on_player_died)
+	EventBus.zombie_died.connect(func(_z: Node) -> void: stats.zombies_killed += 1)
+	EventBus.game_restart_requested.connect(restart)
+
+func _process(delta: float) -> void:
+	if not is_game_over and not get_tree().paused:
+		stats.play_time_sec += delta
+
+func _on_player_died() -> void:
+	if is_game_over:
+		return
+	is_game_over = true
+	var summary := stats.duplicate()
+	summary["day"] = DayNightManager.day
+	summary["resources"] = ResourceManager.get_all()
+	EventBus.game_over.emit(summary)
+
+## Tüm autoload'ları sıfırlar ve ana sahneyi yeniden yükler.
+func restart() -> void:
+	reset()
+	ResourceManager.reset()
+	DayNightManager.reset()
+	JobBoard.reset()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func reset() -> void:
+	is_game_over = false
+	for key in stats:
+		stats[key] = 0.0 if key == "play_time_sec" else 0
+
+# --- Kayıt sözleşmesi ---
+func get_save_id() -> String:
+	return "game_state"
+
+func get_save_data() -> Dictionary:
+	return {"stats": stats.duplicate()}
+
+func load_save_data(data: Dictionary) -> void:
+	for key in data.get("stats", {}):
+		if stats.has(key):
+			stats[key] = data.stats[key]
