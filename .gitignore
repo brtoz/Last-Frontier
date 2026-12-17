@@ -1,0 +1,10 @@
+# İşletim sistemi ve editör dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Oyun motoru seçilince motora özel kurallar eklenecek
