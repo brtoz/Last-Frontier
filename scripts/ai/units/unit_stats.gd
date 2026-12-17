@@ -1,6 +1,6 @@
 class_name UnitStats
 extends Resource
-## Birlik (işçi/asker) denge değerleri. Veri: data/units/unit_stats.tres.
+## Birlik (işçi, asker, doktor, mühendis) denge değerleri. Veri: data/units/unit_stats.tres.
 ## Değerler tahmindir (GDD 21).
 
 @export_group("Genel")
@@ -17,6 +17,8 @@ extends Resource
 @export var work_reach := 10.0
 ## İş panosunu yoklama aralığı (sn).
 @export var job_poll_interval := 0.3
+## İş alma önceliği (Job.Type sırası; baştaki önce). Gece hiçbir iş yapılmaz.
+@export var job_priority: Array[int] = [Job.Type.BUILD, Job.Type.REPAIR, Job.Type.CLEAR, Job.Type.PRODUCE]
 @export var worker_body_size := Vector2(14, 30)
 ## Art Bible 3.3: işçi toprak tonu + lamp sarısı baret.
 @export var worker_color := Color("#9a7448")
@@ -41,3 +43,49 @@ extends Resource
 @export var soldier_helmet_color := Color("#7f93a0")
 ## Atış izi rengi.
 @export var tracer_color := Color("#ffe9a0")
+
+@export_group("Mühimmat (GDD 9.1)")
+## Atış başına harcanan mühimmat (Const.RES_AMMO).
+@export var ammo_per_shot := 1
+## Mühimmat yokken yakın dövüş: hasar, menzil (piksel, yatay), bekleme (sn).
+@export var melee_damage := 4.0
+@export var melee_range := 18.0
+@export var melee_cooldown := 1.0
+
+@export_group("Doktor")
+## Tedavi için hastaya bu yatay uzaklıkta olmalı.
+@export var treat_reach := 14.0
+## Tedavi başına harcanan ilaç (Const.RES_MEDICINE).
+@export var medicine_per_treatment := 1
+## İlaçlı tedavide saniyede geri gelen can.
+@export var heal_rate_medicine := 8.0
+## İlaç yokken saniyede geri gelen can.
+@export var heal_rate_no_medicine := 2.0
+@export var doctor_body_size := Vector2(14, 30)
+## Art Bible 3.3: doktor paper beyazı + kırmızı haç.
+@export var doctor_color := Color("#f2ead8")
+@export var doctor_helmet_color := Color("#d6453d")
+
+@export_group("Mühendis")
+## Mühendisin onarım işindeki hız çarpanı (işçiye göre).
+@export var engineer_repair_mult := 2.0
+@export var engineer_body_size := Vector2(16, 30)
+## Art Bible 3.3: mühendis turuncu + lamp gözlük.
+@export var engineer_color := Color("#c4622d")
+@export var engineer_helmet_color := Color("#f5c542")
+
+@export_group("Yaralanma (GDD 6.5-6.6)")
+## Can, azami canın bu oranına ya da altına düşünce birlik yaralanır.
+@export_range(0.0, 1.0) var injury_ratio := 0.35
+## Yaralı, canı bu orana dönünce iyileşmiş sayılır.
+@export_range(0.0, 1.0) var recover_ratio := 1.0
+## Doktor bakmıyorken yaralının dinlenerek saniyede kazandığı can (GDD 6.5 Resting).
+@export var rest_heal_rate := 0.2
+## Yaralının rengi (görünüm koyulaşır).
+@export var injured_tint := Color(0.75, 0.6, 0.6)
+
+@export_group("Açlık (KARARLAR #19)")
+## Aç birliğin iş hızı çarpanı (inşa, onarım, üretim, tedavi).
+@export var hungry_work_mult := 0.5
+## Aç birliğin hasar çarpanı.
+@export var hungry_damage_mult := 0.5
