@@ -9,7 +9,7 @@ Dal: `bolum/sanat`. Yalnızca sahip olunan yollara yazıldı; kod değişmedi.
 - Referanslar (Until We Die, Kingdom Two Crowns) yalnızca ruh/yaklaşım olarak anlatıldı; hiçbir varlık kopyalanmadı veya taklit edilmedi.
 
 ## Nasıl test edildi
-Belge işi. Paletin `.gpl/.hex/.png` dosyaları tek bir betikle üretildi (48 benzersiz renk doğrulandı). `tools/check.sh` ve `tools/test.sh` bu oturumda çalıştırılmadı: kod değişmediği için bozulma beklenmiyor, koordinatörün birleştirmede çalıştırması yeterli. Cihazda denenmedi.
+Belge işi. Paletin `.gpl/.hex/.png` dosyaları tek bir betikle üretildi (48 benzersiz renk doğrulandı). `tools/check.sh` çalıştırıldı: TEMİZ. `tools/test.sh` çalıştırılmadı (kod değişmedi). Cihazda denenmedi.
 
 ## Kararlar (onay bekliyor)
 1. Oyuncu gövdesi 32 px (kodun 16x32 yer tutucusuyla uyumlu); sprite karesi 48x48, çarpışma 16x32.
