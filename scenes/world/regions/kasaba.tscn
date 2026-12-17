@@ -1,6 +1,18 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
+[ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
+[ext_resource type="Script" path="res://scenes/world/regions/region_pickups.gd" id="3_pickups"]
+[ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="4_survivor"]
+[ext_resource type="PackedScene" path="res://scenes/world/caches/supply_cache.tscn" id="5_cache"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/wood_pickup.tscn" id="p_wood"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/food_pickup.tscn" id="p_food"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/medicine_pickup.tscn" id="p_medicine"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/ammo_pickup.tscn" id="p_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/fuel_pickup.tscn" id="p_fuel"]
+[ext_resource type="PackedScene" path="res://scenes/world/obstacles/debris.tscn" id="o_debris"]
+[ext_resource type="PackedScene" path="res://scenes/world/obstacles/broken_bridge.tscn" id="o_bridge"]
 
 [node name="Region_kasaba" type="Node2D"]
 script = ExtResource("1_region")
@@ -11,13 +23,140 @@ unlocked_by_default = true
 
 [node name="Background" type="Node2D" parent="."]
 z_index = -50
+script = ExtResource("2_bg")
+style = 1
+seed_value = 37
 
 [node name="Pickups" type="Node2D" parent="."]
+script = ExtResource("3_pickups")
+
+[node name="Wood1" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(150, 0)
+amount = 3
+pickup_id = "WoodR4"
+
+[node name="Metal1" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(300, 0)
+amount = 2
+pickup_id = "MetalR2"
+
+[node name="Wood2" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(440, 0)
+amount = 3
+pickup_id = "WoodR5"
+
+[node name="Metal2" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(580, 0)
+amount = 2
+pickup_id = "MetalR3"
+
+[node name="Wood3" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(720, 0)
+amount = 3
+pickup_id = "WoodR6"
+
+[node name="Metal3" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(840, 0)
+amount = 2
+pickup_id = "MetalR4"
+
+[node name="Food1" parent="Pickups" instance=ExtResource("p_food")]
+position = Vector2(1000, 0)
+amount = 2
+pickup_id = "kasaba_food_1"
+
+[node name="Medicine1" parent="Pickups" instance=ExtResource("p_medicine")]
+position = Vector2(1200, 0)
+amount = 1
+pickup_id = "kasaba_medicine_1"
+
+[node name="Metal4" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(1400, 0)
+amount = 3
+pickup_id = "kasaba_metal_4"
+
+[node name="Food2" parent="Pickups" instance=ExtResource("p_food")]
+position = Vector2(1650, 0)
+amount = 3
+pickup_id = "kasaba_food_2"
+
+[node name="Medicine2" parent="Pickups" instance=ExtResource("p_medicine")]
+position = Vector2(1900, 0)
+amount = 2
+pickup_id = "kasaba_medicine_2"
+
+[node name="Metal5" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(2150, 0)
+amount = 3
+pickup_id = "kasaba_metal_5"
+
+[node name="Food3" parent="Pickups" instance=ExtResource("p_food")]
+position = Vector2(2400, 0)
+amount = 3
+pickup_id = "kasaba_food_3"
+
+[node name="Medicine3" parent="Pickups" instance=ExtResource("p_medicine")]
+position = Vector2(2650, 0)
+amount = 2
+pickup_id = "kasaba_medicine_3"
+
+[node name="Metal6" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(2850, 0)
+amount = 4
+pickup_id = "kasaba_metal_6"
 
 [node name="Survivors" type="Node2D" parent="."]
+
+[node name="SurvivorR2" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(620, 0)
+survivor_id = "SurvivorR2"
+role = &"worker"
+
+[node name="kasaba_isci_1" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(1500, 0)
+survivor_id = "kasaba_isci_1"
+role = &"worker"
+
+[node name="kasaba_isci_2" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(2300, 0)
+survivor_id = "kasaba_isci_2"
+role = &"worker"
+
+[node name="kasaba_doktor" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(2550, 0)
+survivor_id = "kasaba_doktor"
+role = &"doctor"
 
 [node name="Obstacles" type="Node2D" parent="."]
 
 [node name="Caches" type="Node2D" parent="."]
+
+[node name="kasaba_market" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(1100, 0)
+contents = {
+&"food": 6,
+&"medicine": 1
+}
+display_name = "Terk edilmiş market"
+cache_id = "kasaba_market"
+
+[node name="kasaba_eczane" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(2000, 0)
+contents = {
+&"medicine": 4,
+&"food": 2
+}
+display_name = "Eczane deposu"
+cache_id = "kasaba_eczane"
+
+[node name="kasaba_kiler" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(2750, 0)
+contents = {
+&"food": 4,
+&"metal": 4,
+&"wood": 4
+}
+display_name = "Ev kileri"
+cache_id = "kasaba_kiler"
 
 [node name="Encounters" type="Node2D" parent="."]

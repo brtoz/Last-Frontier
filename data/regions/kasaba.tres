@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RegionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/regions/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"kasaba"
+display_name = "Terk Edilmiş Kasaba"
+danger_level = 1
+resource_multiplier = 1.0
+featured_resources = Array[StringName]([&"food", &"metal", &"medicine"])
+unlock_hint = ""

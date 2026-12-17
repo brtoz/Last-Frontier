@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/resource_pickup.gd" id="1_pickup"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
+size = Vector2(32, 24)
+
+[node name="AmmoPickup" type="Area2D"]
+script = ExtResource("1_pickup")
+prompt = "Topla"
+resource_type = "ammo"
+amount = 2
+uses = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_pickup")
+
+[node name="Base" type="Polygon2D" parent="."]
+color = Color(0.231, 0.275, 0.314, 1)
+polygon = PackedVector2Array(-8, 0, 8, 0, 8, -9, -8, -9)
+
+[node name="Detail" type="Polygon2D" parent="."]
+color = Color(0.961, 0.773, 0.259, 1)
+polygon = PackedVector2Array(-8, -6, 8, -6, 8, -4, -8, -4)
