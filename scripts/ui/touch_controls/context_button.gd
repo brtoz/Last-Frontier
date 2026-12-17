@@ -1,13 +1,35 @@
 class_name ContextButton
 extends TouchButton
-## Bağlama duyarlı etkileşim düğmesi: yakındaki nesnenin get_prompt() metnini gösterir,
-## nesne yoksa soluk ve etkisizdir.
+## Bağlama duyarlı etkileşim düğmesi. Yakındaki nesnenin get_prompt() metni düğmenin üstünde,
+## koyu bir şerit içinde gösterilir (uzun metinler daireye sığmadığı için); dairede kısa "Kullan" yazar.
+## Nesne yoksa düğme soluk ve etkisizdir.
+
+const BUTTON_TEXT := "Kullan"
+const PROMPT_WIDTH := 240.0
 
 var target: Node = null
+var _prompt: Label
 
 func _ready() -> void:
 	action = &"interact"
 	super._ready()
+	_prompt = Label.new()
+	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_prompt.add_theme_font_size_override("font_size", 10)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.05, 0.04, 0.08, 0.75)
+	bg.set_content_margin_all(3)
+	_prompt.add_theme_stylebox_override("normal", bg)
+	# Düğmenin sağ kenarına hizalı, üstünde.
+	_prompt.anchor_left = 1.0
+	_prompt.anchor_right = 1.0
+	_prompt.offset_left = -PROMPT_WIDTH
+	_prompt.offset_right = 0.0
+	_prompt.offset_top = -24.0
+	_prompt.offset_bottom = -6.0
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	add_child(_prompt)
 	EventBus.interaction_target_changed.connect(set_target)
 	set_target(null)
 
@@ -19,12 +41,15 @@ func _process(_delta: float) -> void:
 	if target != null:
 		_refresh()
 
+func get_prompt_text() -> String:
+	return _prompt.text if _prompt != null else ""
+
 func _refresh() -> void:
 	if target != null and not is_instance_valid(target):
 		target = null
-	if target != null and target.has_method("get_prompt"):
-		set_label_text(target.get_prompt())
-		enabled = true
-	else:
-		set_label_text("")
-		enabled = false
+	var has_target := target != null and target.has_method("get_prompt")
+	enabled = has_target
+	set_label_text(BUTTON_TEXT if has_target else "")
+	if _prompt != null:
+		_prompt.text = target.get_prompt() if has_target else ""
+		_prompt.visible = has_target

@@ -9,8 +9,9 @@ extends CharacterBody2D
 @export var use_spawn_marker := true
 ## Karakter yarı genişliği (harita sınırında durma payı).
 @export var half_width := 8.0
-## Kameranın karakterin yukarısına kayması (zemin ekranın alt kısmında görünsün).
-@export var camera_offset_y := -100.0
+## Kameranın karakterin yukarısına kayması. -90: zemin (y = 0) 640x360 ekranda ~%75 yüksekliğe gelir (ART-BIBLE).
+## Offset değil konum kullanılır: Camera2D offset'i limitlerden sonra uygulandığı için zemini ekran dışına itiyordu.
+@export var camera_offset_y := -90.0
 @export var camera_smoothing := 6.0
 
 var current_target: Interactable = null
@@ -29,7 +30,8 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	health.max_health = Balance.PLAYER_MAX_HEALTH
 	health.set_health(Balance.PLAYER_MAX_HEALTH)
-	camera.offset = Vector2(0, camera_offset_y)
+	camera.position = Vector2(0, camera_offset_y)
+	camera.limit_bottom = int(-camera_offset_y + 180.0)
 	camera.position_smoothing_enabled = camera_smoothing > 0.0
 	camera.position_smoothing_speed = camera_smoothing
 	camera.limit_left = int(bounds_left)

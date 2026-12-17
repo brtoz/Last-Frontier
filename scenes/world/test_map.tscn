@@ -42,9 +42,9 @@ position = Vector2(0, 32)
 shape = SubResource("RectangleShape2D_ground")
 
 [node name="Visual" type="ColorRect" parent="Ground"]
-offset_left = -2000.0
-offset_right = 2000.0
-offset_bottom = 64.0
+offset_left = -2200.0
+offset_right = 2200.0
+offset_bottom = 240.0
 mouse_filter = 2
 color = Color(0.23, 0.19, 0.15, 1)
 
