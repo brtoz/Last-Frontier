@@ -56,28 +56,29 @@ func reset_cooldown() -> void:
 	_cooldown_left = 0.0
 
 ## Sahipten hedefe uzaklık (horizontal_only'ye göre). Hedef Node2D değilse INF.
-func distance_to(target: Node) -> float:
+func distance_to(target: Variant) -> float:
 	var me := get_attacker()
-	var t := target as Node2D
-	if me == null or t == null or not is_instance_valid(t):
+	if me == null or not is_instance_valid(target) or not target is Node2D:
 		return INF
+	var t := target as Node2D
 	if horizontal_only:
 		return absf(t.global_position.x - me.global_position.x)
 	return me.global_position.distance_to(t.global_position)
 
 ## Hedef menzilde mi? `extra`: hedefin yarı genişliği gibi ek pay.
-func is_in_range(target: Node, extra := 0.0) -> bool:
+func is_in_range(target: Variant, extra := 0.0) -> bool:
 	return distance_to(target) <= attack_range + extra
 
 ## Hedef saldırılabilir mi (canlı, HealthComponent'i var, menzilde, bekleme bitti)?
 ## `ignore_range`: hedefe zaten temas ediliyorsa (ör. zombi duvara dayanmış) menzil atlanır.
-func can_attack(target: Node, ignore_range := false) -> bool:
+func can_attack(target: Variant, ignore_range := false) -> bool:
 	if not is_ready() or not Targeting.is_alive(target):
 		return false
 	return ignore_range or is_in_range(target)
 
 ## Uygunsa saldırır ve true döner; değilse hiçbir şey yapmaz ve false döner.
-func try_attack(target: Node, ignore_range := false) -> bool:
+## Hedef parametreleri tipsiz: silinmiş hedef güvenle false döner.
+func try_attack(target: Variant, ignore_range := false) -> bool:
 	if not can_attack(target, ignore_range):
 		return false
 	_cooldown_left = cooldown

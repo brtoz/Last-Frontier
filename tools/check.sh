@@ -15,11 +15,17 @@ if [ ! -x "$BIN" ]; then
     && unzip -oq "$CACHE/godot.zip" -d "$CACHE" && rm -f "$CACHE/godot.zip" || { echo "Godot indirilemedi"; exit 2; }
 fi
 
+IMPORT_LOG="$(mktemp)"
 LOG="$(mktemp)"
 echo "== İçe aktarma =="
-"$BIN" --headless --path "$ROOT" --import >"$LOG" 2>&1
+"$BIN" --headless --path "$ROOT" --import >"$IMPORT_LOG" 2>&1
+# İçe aktarmada yalnızca betik/yükleme hataları önemlidir; editörün çıkıştaki sızıntı uyarıları değil.
+if grep -E "SCRIPT ERROR|Parse Error|Failed to load" "$IMPORT_LOG"; then
+  echo "SONUÇ: HATA (içe aktarma günlüğü: $IMPORT_LOG)"
+  exit 1
+fi
 echo "== Çalıştırma ($FRAMES kare) =="
-"$BIN" --headless --path "$ROOT" --quit-after "$FRAMES" >>"$LOG" 2>&1
+"$BIN" --headless --path "$ROOT" --quit-after "$FRAMES" >"$LOG" 2>&1
 
 if grep -E "SCRIPT ERROR|Parse Error|ERROR:|Failed to load" "$LOG"; then
   echo "SONUÇ: HATA (tam günlük: $LOG)"

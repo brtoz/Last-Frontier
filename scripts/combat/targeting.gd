@@ -6,8 +6,9 @@ class_name Targeting
 ##   if z: $AttackComponent.try_attack(z)
 
 ## Düğüm geçerli, ağaçta ve HealthComponent'i ölü değilse true.
-static func is_alive(node: Node) -> bool:
-	if node == null or not is_instance_valid(node) or not node.is_inside_tree():
+## Parametre bilerek tipsiz: silinmiş (freed) bir nesne tipli parametreye verilince betik hatası olur.
+static func is_alive(node: Variant) -> bool:
+	if node == null or not is_instance_valid(node) or not node is Node or not node.is_inside_tree():
 		return false
 	if node.is_queued_for_deletion():
 		return false
