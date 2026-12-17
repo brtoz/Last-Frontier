@@ -69,14 +69,14 @@ func _test_roundtrip() -> void:
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	DayNightManager.phase_time = 42.0
 	GameState.stats.zombies_killed = 4
-	(a.get_node("Pickups/WoodL1") as ResourcePickup).remaining = 1
+	(a.get_node("Regions/Baslangic/Pickups/WoodL1") as ResourcePickup).remaining = 1
 	(a.get_node("BuildSites/WallLeft") as BuildSite).load_save_data({"state": BuildSite.State.BUILDING, "work_done": 2.0})
 	(a.get_node("BuildSites/Tower") as BuildSite).load_save_data({"state": BuildSite.State.BUILT, "health": 33.0})
 	check(um.change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER), "rol değişimi")
 	var some_unit: Unit = um.get_units()[0]
 	some_unit.global_position.x = 123.0
 	some_unit.health.set_health(20.0)
-	var surv := a.get_node("Units/SurvivorL1") as Survivor
+	var surv := a.get_node("Regions/Baslangic/Survivors/SurvivorL1") as Survivor
 	check(um.rescue(surv) != null, "hayatta kalan kurtarıldı")
 	var player := a.get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	player.global_position.x = -310.0
@@ -104,7 +104,7 @@ func _test_roundtrip() -> void:
 	check(DayNightManager.day == 3 and not DayNightManager.is_night(), "gün geri geldi")
 	check(is_equal_approx(DayNightManager.phase_time, 42.0), "saat geri geldi")
 	check(GameState.stats.zombies_killed == 4, "istatistik geri geldi")
-	check((b.get_node("Pickups/WoodL1") as ResourcePickup).remaining == 1, "toplanmış kaynak noktası")
+	check((b.get_node("Regions/Baslangic/Pickups/WoodL1") as ResourcePickup).remaining == 1, "toplanmış kaynak noktası")
 	var wall := b.get_node("BuildSites/WallLeft") as BuildSite
 	check(wall.state == BuildSite.State.BUILDING, "inşaat durumu")
 	check(wall.job != null and is_equal_approx(wall.job.work_done, 2.0), "inşaat ilerlemesi")
@@ -117,7 +117,7 @@ func _test_roundtrip() -> void:
 	xs_after.sort()
 	check(xs_after == xs_before, "birlik konumları")
 	check(um2.rescued_ids.has("SurvivorL1"), "kurtarılan kimliği")
-	check((b.get_node("Units/SurvivorL1") as Survivor).rescued, "kurtarılan gizli")
+	check((b.get_node("Regions/Baslangic/Survivors/SurvivorL1") as Survivor).rescued, "kurtarılan gizli")
 	check(not (b.get_node("Regions/Orman/Survivors/SurvivorL2") as Survivor).rescued, "diğer hayatta kalan kurtarılmamış")
 	var p2 := b.get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	check(is_equal_approx(p2.global_position.x, -310.0), "oyuncu konumu")
