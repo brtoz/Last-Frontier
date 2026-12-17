@@ -40,6 +40,8 @@ signal region_entered(region: Node)
 signal region_unlocked(region: Node)
 ## Bir bölge engeli (enkaz, köprü) temizlendi/onarıldı.
 signal obstacle_cleared(obstacle: Node)
+## Terk edilmiş depo arandı; loot: verilen kaynaklar {tür: miktar}.
+signal cache_opened(cache: Node, loot: Dictionary)
 
 # --- I. Ekonomi Genişlemesi ---
 ## Bir kaynağın depo kapasitesi değişti. capacity < 0: sınırsız.

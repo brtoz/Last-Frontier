@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/caches/supply_cache.gd" id="1_cache"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cache"]
+size = Vector2(40, 32)
+
+[node name="SupplyCache" type="Area2D"]
+script = ExtResource("1_cache")
+prompt = "Ara"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_cache")
+
+[node name="Box" type="Polygon2D" parent="."]
+color = Color(0.29, 0.208, 0.149, 1)
+polygon = PackedVector2Array(-16, -20, 16, -20, 16, 0, -16, 0)
+
+[node name="Band" type="Polygon2D" parent="."]
+color = Color(0.231, 0.275, 0.314, 1)
+polygon = PackedVector2Array(-16, -12, 16, -12, 16, -9, -16, -9)
+
+[node name="Full" type="Node2D" parent="."]
+
+[node name="Lid" type="Polygon2D" parent="Full"]
+color = Color(0.431, 0.306, 0.204, 1)
+polygon = PackedVector2Array(-17, -24, 17, -24, 17, -20, -17, -20)
+
+[node name="Mark" type="Polygon2D" parent="Full"]
+color = Color(0.961, 0.773, 0.259, 1)
+polygon = PackedVector2Array(-2, -36, 2, -36, 2, -28, -2, -28)
+
+[node name="Empty" type="Node2D" parent="."]
+visible = false
+
+[node name="OpenLid" type="Polygon2D" parent="Empty"]
+color = Color(0.431, 0.306, 0.204, 1)
+polygon = PackedVector2Array(-17, -20, -13, -20, -9, -34, -13, -34)
+
+[node name="Inside" type="Polygon2D" parent="Empty"]
+color = Color(0.051, 0.043, 0.078, 1)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, -17, -14, -17)

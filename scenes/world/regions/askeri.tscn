@@ -1,6 +1,18 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
+[ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
+[ext_resource type="Script" path="res://scenes/world/regions/region_pickups.gd" id="3_pickups"]
+[ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="4_survivor"]
+[ext_resource type="PackedScene" path="res://scenes/world/caches/supply_cache.tscn" id="5_cache"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/wood_pickup.tscn" id="p_wood"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/food_pickup.tscn" id="p_food"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/medicine_pickup.tscn" id="p_medicine"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/ammo_pickup.tscn" id="p_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/fuel_pickup.tscn" id="p_fuel"]
+[ext_resource type="PackedScene" path="res://scenes/world/obstacles/debris.tscn" id="o_debris"]
+[ext_resource type="PackedScene" path="res://scenes/world/obstacles/broken_bridge.tscn" id="o_bridge"]
 
 [node name="Region_askeri" type="Node2D"]
 script = ExtResource("1_region")
@@ -11,13 +23,106 @@ unlocked_by_default = false
 
 [node name="Background" type="Node2D" parent="."]
 z_index = -50
+script = ExtResource("2_bg")
+style = 3
+seed_value = 41
 
 [node name="Pickups" type="Node2D" parent="."]
+script = ExtResource("3_pickups")
+
+[node name="Metal1" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(250, 0)
+amount = 2
+pickup_id = "askeri_metal_1"
+
+[node name="Ammo1" parent="Pickups" instance=ExtResource("p_ammo")]
+position = Vector2(450, 0)
+amount = 2
+pickup_id = "askeri_ammo_1"
+
+[node name="Fuel1" parent="Pickups" instance=ExtResource("p_fuel")]
+position = Vector2(700, 0)
+amount = 2
+pickup_id = "askeri_fuel_1"
+
+[node name="Ammo2" parent="Pickups" instance=ExtResource("p_ammo")]
+position = Vector2(950, 0)
+amount = 3
+pickup_id = "askeri_ammo_2"
+
+[node name="Metal2" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(1200, 0)
+amount = 3
+pickup_id = "askeri_metal_2"
+
+[node name="Fuel2" parent="Pickups" instance=ExtResource("p_fuel")]
+position = Vector2(1450, 0)
+amount = 2
+pickup_id = "askeri_fuel_2"
+
+[node name="Ammo3" parent="Pickups" instance=ExtResource("p_ammo")]
+position = Vector2(1700, 0)
+amount = 3
+pickup_id = "askeri_ammo_3"
+
+[node name="Metal3" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(1950, 0)
+amount = 4
+pickup_id = "askeri_metal_3"
+
+[node name="Fuel3" parent="Pickups" instance=ExtResource("p_fuel")]
+position = Vector2(2200, 0)
+amount = 3
+pickup_id = "askeri_fuel_3"
+
+[node name="Ammo4" parent="Pickups" instance=ExtResource("p_ammo")]
+position = Vector2(2400, 0)
+amount = 4
+pickup_id = "askeri_ammo_4"
 
 [node name="Survivors" type="Node2D" parent="."]
 
+[node name="askeri_isci_1" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(800, 0)
+survivor_id = "askeri_isci_1"
+role = &"worker"
+
+[node name="askeri_muhendis" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(1600, 0)
+survivor_id = "askeri_muhendis"
+role = &"engineer"
+
+[node name="askeri_isci_2" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(2250, 0)
+survivor_id = "askeri_isci_2"
+role = &"worker"
+
 [node name="Obstacles" type="Node2D" parent="."]
 
+[node name="askeri_kopru" parent="Obstacles" instance=ExtResource("o_bridge")]
+position = Vector2(24, 0)
+region_id = &"askeri"
+obstacle_id = "askeri_kopru"
+
 [node name="Caches" type="Node2D" parent="."]
+
+[node name="askeri_silah_deposu" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(1100, 0)
+contents = {
+&"ammo": 8,
+&"metal": 4
+}
+display_name = "Silah deposu"
+cache_id = "askeri_silah_deposu"
+
+[node name="askeri_yakit_tanki" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(2050, 0)
+contents = {
+&"fuel": 6,
+&"ammo": 4,
+&"metal": 3
+}
+display_name = "Yakıt tankı"
+cache_id = "askeri_yakit_tanki"
 
 [node name="Encounters" type="Node2D" parent="."]
