@@ -20,9 +20,10 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - Ortak bayraklar (bölümler bunlara bağlanır; yenisini ekleyen raporda yazar):
   - Bölge: `askeri_kayitlari`, `anahtar_kart`, `yeralti_kayitlari`, `erdem_telsizi`.
   - Araç: `arac_onarildi` (P koyar).
-  - Karakter: `leyla_katildi` (P koyar, Dr. Leyla kurtarılınca; N'nin İlaç Üretimi araştırması ister).
+  - Karakter: `leyla_katildi` (Q koyar, Dr. Leyla kurtarılınca; N'nin İlaç Üretimi araştırması ister).
   - Zombi: `denek0_gecesi` (Q koyar → O sonraki gece Denek 0'ı gönderir), `denek0_olduruldu` (O koyar); `final_gecesi` (Q koyar → O en büyük dalgayı gönderir), `final_gecesi_tamam` (O koyar, o gece temizlenince).
   - Kararlar: `choice_1` = `help` | `force`, `choice_2` = `broadcast` | `surrender`.
+- Final: Q `EventBus.story_ending_reached(ending_id, title, epilogue)` yayar (`yeni_safak` | `kapali_kapilar`); R final ekranını gösterir.
 - Diyalog: `DialogueData` (`id`, `lines: [{speaker, text}]`, `choices`, `pauses_game`). Gösterme isteği `EventBus.dialogue_requested.emit(d)`, bitiş `EventBus.dialogue_finished(id, choice)` (seçenek yoksa -1). Kutuyu R yazar; arayüz yokken diyalog oyunu durdurmaz.
 - Görevler (M): `QuestManager` (grup `quest_manager`): `start(id)`, `is_active(id)`, `is_completed(id)`, `active_quests()`, `progress(id)`. Sinyaller `quest_started/progressed/completed/failed`, belge için `document_found`. Görev verisi `data/quests/`, diyalog verisi `data/dialogues/`.
 
@@ -135,5 +136,7 @@ func load_save_data(data: Dictionary) -> void
 | N. Teknoloji | `scripts/research/`, `scenes/systems/research*`, `data/research/`, `scripts/buildings/`, `scenes/buildings/`, `data/buildings/`; istisna: `test_map` → `BuildSites`'a nokta eklemek, `scripts/ai/units/` ve `scripts/economy/` içinde `TechManager.modifier` okutan küçük eklemeler |
 | O. Zombiler 2 | `scripts/ai/zombies/`, `scripts/combat/`, `scenes/enemies/`, `scenes/systems/wave_manager*`, `data/zombies/`, `scripts/world/encounters/`, `data/encounters/` |
 | P. Dünya 2 | `scenes/world/regions/`, `scripts/world/obstacles/`, `scenes/world/obstacles/`, `scripts/world/caches/`, `scenes/world/caches/`, `scenes/world/pickups/`, `data/regions/`, `scripts/world/vehicle/`, `scenes/world/vehicle/` |
+| Q. Hikâye İçeriği | `data/quests/`, `data/dialogues/`, `data/story/`, `scripts/story/`, `scenes/story/`, `scenes/systems/story*`; istisna: bölge sahnelerinde yalnız `StoryMarkers` altına belge/karakter eklemek ve `Survivors/<kemal,leyla,selim,erdem>` alanlarını ayarlamak, `test_map` → `Systems`'e StoryDirector ve kendi `Story` kapsayıcısı |
+| R. Arayüz 3 | `scripts/ui/` (touch_controls hariç), `scenes/ui/` (touch_controls hariç), `assets/ui/`; istisna: `scripts/world/vehicle/` ve `scenes/world/vehicle/` içinde hedef tabelasını arayüzle değiştiren küçük ekleme |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.

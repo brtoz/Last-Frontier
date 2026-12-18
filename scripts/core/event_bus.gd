@@ -17,6 +17,8 @@ signal tech_modifier_changed(key: StringName, value: float)
 signal dialogue_requested(dialogue: Resource)
 ## choice: seçilen seçeneğin sırası, seçenek yoksa -1.
 signal dialogue_finished(dialogue_id: StringName, choice: int)
+## Hikâye finali: Q yayar, R final ekranını gösterir (başlık + sonsöz metni + istatistikler).
+signal story_ending_reached(ending_id: StringName, title: String, epilogue: String)
 
 # --- A. Oyuncu ---
 signal player_health_changed(current: float, maximum: float)
@@ -81,6 +83,10 @@ signal building_upgraded(building: Node, level: int)
 # --- P. Yeni Bölgeler ve Araç ---
 ## Araçla hızlı yolculuk yapıldı.
 signal vehicle_traveled(region_id: StringName)
+
+# --- Q. Hikâye İçeriği ---
+
+# --- R. Arayüz 3 ---
 
 # --- E. Arayüz ---
 
