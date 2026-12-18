@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ölçüm sahnesini (scenes/bench/bench.tscn) çalıştırır: önce ekransız, sonra (varsa) xvfb ile çizimli.
 # Kullanım: tools/bench/run_bench.sh [saniye] [çıktı_klasörü]
-#   Ek ayar: QUALITY=0|1|2 (düşük/orta/yüksek), MODES="headless xvfb"
+#   Ek ayar: QUALITY=0|1|2 (düşük/orta/yüksek), MODES="headless xvfb", LEGACY=1 (T optimizasyonları kapalı)
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 VER="4.4.1-stable"
@@ -10,7 +10,8 @@ SECS="${1:-15}"
 OUT="${2:-${TMPDIR:-/tmp}/son-sinir-bench}"
 MODES="${MODES:-headless xvfb}"
 QARG=()
-[ -n "${QUALITY:-}" ] && QARG=("--quality=$QUALITY")
+[ -n "${LEGACY:-}" ] && QARG+=("--legacy")
+[ -n "${QUALITY:-}" ] && QARG+=("--quality=$QUALITY")
 [ -x "$BIN" ] || "$ROOT/tools/check.sh" 1 >/dev/null
 mkdir -p "$OUT"
 "$BIN" --headless --path "$ROOT" --import >/dev/null 2>&1

@@ -30,6 +30,9 @@ const ROLE_MIX := {Const.ROLE_WORKER: 0.4, Const.ROLE_SOLDIER: 0.4, Const.ROLE_D
 
 signal finished(result: Dictionary)
 
+## true: T optimizasyonları kapalı (hedef önbelleği yok, her karede arama). Önce/sonra karşılaştırması için.
+var legacy := false
+
 var map: Node = null
 var result: Dictionary = {}
 var out_path := ""
@@ -54,6 +57,9 @@ var _heal_timer := 0.0
 func _ready() -> void:
 	_rng.seed = 7
 	_parse_args()
+	if legacy:
+		TargetIndex.enabled = false
+		get_tree().node_added.connect(_on_node_added)
 	# Kayıt dosyasına dokunma: ölçüm ayrı klasöre yazar (zaten ana sahne değil, otomatik kayıt yapılmaz).
 	SaveManager.save_dir = "user://bench_save"
 	SaveManager.delete_save()
@@ -77,6 +83,8 @@ func _parse_args() -> void:
 				unit_count = maxi(int(val), 0)
 			"quality":
 				Settings.set_quality(int(val))
+			"legacy":
+				legacy = true
 
 func _setup() -> void:
 	Engine.max_fps = 0
@@ -142,6 +150,10 @@ func _spawn_zombie(i: int) -> void:
 	z.global_position = Vector2(x, 0.0)
 	z.set_meta(&"bench_index", i)
 
+func _on_node_added(n: Node) -> void:
+	if n is Zombie or n is Unit:
+		n.set(&"retarget_interval", 0.0)
+
 func _on_zombie_died(z: Node) -> void:
 	if _done or not is_instance_valid(z):
 		return
@@ -191,6 +203,7 @@ func _finish() -> void:
 	var frames := _frame_ms.size()
 	result = {
 		"display": DisplayServer.get_name(),
+		"legacy": legacy,
 		"quality": int(Settings.quality),
 		"seconds": snappedf(measure_sec, 0.01),
 		"frames": frames,
@@ -232,6 +245,9 @@ func cleanup() -> void:
 			get_tree().current_scene = null
 		map.queue_free()
 	map = null
+	TargetIndex.enabled = true
+	if get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
 	DayNightManager.reset()
 	DayNightManager.night_length = Balance.NIGHT_LENGTH_SEC
 	SaveManager.save_dir = "user://save"

@@ -36,6 +36,9 @@ const TRACER_SEC := 0.06
 
 @export var stats: UnitStats
 @export var role: StringName = Const.ROLE_WORKER
+## Askerin hedefi varken daha yakın zombi arama aralığı (sn, T: düşük frekanslı düşünme). Hedef yokken,
+## ölünce ya da menzilden çıkınca hemen aranır. 0: her fizik karesinde arar.
+@export var retarget_interval := 0.1
 ## Yerleşim merkezi; işçiler burada bekler, askerler çevresinde devriye gezer.
 var settlement_x := 0.0
 ## Merkezde bekleme konumunun kişisel kayması (birlikler üst üste durmasın).
@@ -78,6 +81,7 @@ var _tracer_left := 0.0
 ## Kesirli maliyet için peşin ödenmiş, henüz harcanmamış mühimmat/ilaç (teknoloji çarpanı < 1).
 var _ammo_credit := 0.0
 var _medicine_credit := 0.0
+var _retarget_left := 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var attack: AttackComponent = $AttackComponent
@@ -101,6 +105,7 @@ func _ready() -> void:
 	EventBus.tech_modifier_changed.connect(_on_tech_modifier_changed)
 	_tracer.visible = false
 	_patrol_dir = 1.0 if home_offset >= 0.0 else -1.0
+	_retarget_left = retarget_interval * float(get_instance_id() % 7) / 7.0
 	_apply_role()
 
 func _process(delta: float) -> void:
@@ -418,8 +423,7 @@ func _think_soldier(delta: float) -> void:
 	if not melee:
 		attack.attack_range = stats.attack_range * _range_mult()
 	var night := DayNightManager.is_night()
-	target = Targeting.nearest_in_groups(get_tree(), ZOMBIE_GROUPS, global_position,
-			stats.detect_range if night else attack.attack_range, true, self)
+	target = _find_zombie(stats.detect_range if night else attack.attack_range, delta)
 	if target != null:
 		_face(target.global_position.x)
 		if attack.is_in_range(target):
@@ -438,6 +442,17 @@ func _think_soldier(delta: float) -> void:
 			_set_state(State.DEFENDING)
 	else:
 		_patrol(delta)
+
+## Menzildeki en yakın zombi (T: düşük frekanslı arama). Hedef yokken her karede arar; hedef varken
+## `retarget_interval` dolunca (daha yakını için) ya da hedef ölmüş/menzilden çıkmışsa yeniden arar.
+func _find_zombie(max_distance: float, delta: float) -> Node2D:
+	_retarget_left -= delta
+	var t: Variant = target
+	if _retarget_left > 0.0 and t != null:
+		if Targeting.is_alive(t) and absf((t as Node2D).global_position.x - global_position.x) <= max_distance:
+			return t
+	_retarget_left = retarget_interval
+	return TargetIndex.nearest_in_groups(get_tree(), ZOMBIE_GROUPS, global_position, max_distance, self)
 
 ## Mühimmat varsa menzilli, yoksa yakın dövüş.
 func _update_ammo_mode() -> void:

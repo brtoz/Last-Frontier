@@ -19,12 +19,16 @@ enum State { IDLE, WALK, ATTACK, RETREAT, DEAD }
 const TARGET_GROUPS: Array[StringName] = [Const.GROUP_UNITS, Const.GROUP_PLAYER]
 ## Dolaşma kipinde yalnızca oyuncu hedeflenir (KARARLAR: kurtarılanlar ve işçiler güvende).
 const ROAM_TARGET_GROUPS: Array[StringName] = [Const.GROUP_PLAYER]
+const BUILDING_GROUPS: Array[StringName] = [Const.GROUP_BUILDINGS]
 ## Hedef x'e bu kadar yaklaşınca varılmış sayılır.
 const ARRIVE_TOLERANCE := 4.0
 
 @export var stats: ZombieStats
 ## Yürünecek yerleşim merkezi.
 @export var settlement_x := 0.0
+## Hedef varken daha yakın hedef arama aralığı (sn, T: düşük frekanslı düşünme). Hedef yokken, ölünce
+## ya da menzilden çıkınca hemen aranır. 0: her fizik karesinde arar.
+@export var retarget_interval := 0.1
 ## Geri çekilirken gidilecek kenar. WaveManager doğum noktasına ayarlar.
 var spawn_x := 0.0
 
@@ -53,6 +57,10 @@ var _haste_time := 0.0
 var _haste_mult := 1.0
 var _roar_timer := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
+## Düşük frekanslı hedef arama (T): kalan süre, bu karede yeni arama yapılacak mı, yuva başına son sonuç.
+var _retarget_left := 0.0
+var _retarget_now := true
+var _search_cache: Array = [null, null, null]
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var attack: AttackComponent = $AttackComponent
@@ -68,6 +76,8 @@ func _ready() -> void:
 	_apply_stats()
 	health.died.connect(_die)
 	_roar_timer = stats.roar_interval
+	# Aramalar zombiler arasında karelere yayılsın (hepsi aynı karede aramasın).
+	_retarget_left = retarget_interval * float(get_instance_id() % 7) / 7.0
 	if stats.ranged:
 		attack.deferred_damage = true
 		attack.fired.connect(_on_fired)
@@ -120,6 +130,10 @@ func _physics_process(delta: float) -> void:
 
 ## Hedef ve durum seçimi (öncelik sırası sınıf açıklamasında).
 func _think() -> void:
+	_retarget_left -= get_physics_process_delta_time()
+	_retarget_now = _retarget_left <= 0.0
+	if _retarget_now:
+		_retarget_left = retarget_interval
 	if roam_enabled:
 		_think_roam()
 		return
@@ -131,7 +145,7 @@ func _think() -> void:
 		_set_state(State.ATTACK)
 		return
 	var detect := stats.detect_range if stats.unit_detect_range < 0.0 else stats.unit_detect_range
-	var near := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, global_position, detect)
+	var near := _search(0, TARGET_GROUPS, detect)
 	if near:
 		target = near
 		_set_state(State.ATTACK if attack.is_in_range(near) else State.WALK)
@@ -147,17 +161,17 @@ func _think() -> void:
 ## Hedef yoksa yerleşime yürür.
 func _think_ranged() -> void:
 	var pos := global_position
-	var unit := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, pos, stats.attack_range)
+	var unit := _search(0, TARGET_GROUPS, stats.attack_range)
 	if unit:
 		target = unit
 		_set_state(State.ATTACK)
 		return
-	var building := Targeting.nearest_in_groups(get_tree(), [Const.GROUP_BUILDINGS], pos, stats.attack_range)
+	var building := _search(1, BUILDING_GROUPS, stats.attack_range)
 	if building:
 		target = building
 		_set_state(State.ATTACK)
 		return
-	var seen := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, pos, stats.detect_range)
+	var seen := _search(2, TARGET_GROUPS, stats.detect_range)
 	target = seen
 	var goal_x := seen.global_position.x if seen else settlement_x
 	if absf(goal_x - pos.x) > ARRIVE_TOLERANCE:
@@ -191,6 +205,18 @@ func _act() -> void:
 			velocity.x = 0.0
 	if velocity.x != 0.0:
 		_visual.scale.x = signf(velocity.x)
+
+## Düşük frekanslı en yakın hedef araması (T). Hedef yokken her karede arar (yeni gelene hemen tepki);
+## hedef varken yalnızca yeni arama karesinde (`_retarget_now`, daha yakını için) ya da hedef
+## ölmüş/menzilden çıkmışsa arar, aksi hâlde aynı hedefi döndürür.
+func _search(slot: int, groups: Array[StringName], max_distance: float) -> Node2D:
+	# Tipsiz: yuvadaki düğüm silinmiş olabilir (tipli değişkene atanınca betik hatası olur).
+	var c: Variant = _search_cache[slot]
+	if _retarget_now or c == null or not Targeting.is_alive(c) \
+			or absf((c as Node2D).global_position.x - global_position.x) > max_distance:
+		c = TargetIndex.nearest_in_groups(get_tree(), groups, global_position, max_distance)
+		_search_cache[slot] = c
+	return c
 
 ## Anlık yürüme hızı (kükreme hızlandırmasıyla).
 func _speed() -> float:
@@ -232,7 +258,7 @@ func _on_fired(t: Node, dmg: float) -> void:
 ## Gündüz dolaşma kipinde hedef/durum seçimi. Binalara saldırmaz, yerleşime yürümez.
 func _think_roam() -> void:
 	var delta := get_physics_process_delta_time()
-	var near := Targeting.nearest_in_groups(get_tree(), ROAM_TARGET_GROUPS, global_position, roam_aggro_range)
+	var near := TargetIndex.nearest_in_groups(get_tree(), ROAM_TARGET_GROUPS, global_position, roam_aggro_range)
 	if near and absf(near.global_position.x - roam_home_x) > roam_leash:
 		near = null
 	if near:
