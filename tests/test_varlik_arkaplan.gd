@@ -3,6 +3,7 @@ extends Node
 ## Parallax: 9 bölge × 3 katman PNG; boyut, alfa yalnızca 0/255, alt satır zemin (dolu), dikiş.
 ## Efektler: SpriteFrames yükleniyor, "default" animasyonu, kare sayısı/FPS/döngü, kare boyutu,
 ## alfa 0/255, boş kare yok, zemine oturan efektlerde son satır dolu. Bütçe: doku ≤ 1024.
+## UI ikonları: 16x16, alfa 0/255.
 
 var failures := 0
 
@@ -27,6 +28,8 @@ const EFFECTS := {
 	"blood_human": [Vector2i(16, 16), 4, 14.0, false, false],
 }
 
+const ICONS: Array[String] = ["wood", "metal", "food", "ammo", "medicine", "fuel", "health", "day", "night", "build", "upgrade"]
+
 func check(cond: bool, msg: String) -> void:
 	if not cond:
 		failures += 1
@@ -38,7 +41,19 @@ func run() -> int:
 			_check_layer(id, n)
 	for id in EFFECTS:
 		_check_effect(id, EFFECTS[id])
+	for n in ICONS:
+		_check_icon(n)
 	return failures
+
+func _check_icon(n: String) -> void:
+	var path := "res://assets/ui/icon_%s.png" % n
+	var img := _load_image(path)
+	check(img != null, "%s yüklenmeli" % path)
+	if img == null:
+		return
+	check(img.get_size() == Vector2i(16, 16), "%s 16x16 olmalı" % path)
+	check(_partial_alpha_count(img, Rect2i(Vector2i.ZERO, img.get_size())) == 0, "%s yarı saydam piksel içermemeli" % path)
+	check(_opaque_count(img, Rect2i(Vector2i.ZERO, img.get_size())) > 0, "%s boş olmamalı" % path)
 
 ## Yalnızca 0 ve 255 alfa; yarı saydam piksel sayısı.
 static func _partial_alpha_count(img: Image, rect: Rect2i) -> int:

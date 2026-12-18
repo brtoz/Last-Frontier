@@ -3,12 +3,16 @@
 #   1) tools/art/gen_arkaplan.mjs  -> art/pixelbolt/environment/<bölge>_layer_<n>.json (tarifler)
 #   2) Pixelbolt render            -> assets/environment/<bölge>/layer_<n>.png
 #   3) Önizlemeler (Pillow varsa)  -> art/onizleme/environment/
-# Kullanım: tools/art/build_arkaplan.sh [bölge ...]   (boşsa 9 bölge)
+# Kullanım: tools/art/build_arkaplan.sh [bölge ...]
+#   Bölge verilmezse V3'ün bütün varlıkları üretilir: 9 bölgenin katmanları, ardından
+#   tools/art/build_efekt.sh (efektler) ve tools/art/build_ikon.sh (UI ikonları).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PB="${PIXELBOLT:-npx -y pixelbolt@latest}"
 REGIONS=("$@")
-[ ${#REGIONS[@]} -gt 0 ] || REGIONS=(orman baslangic kasaba askeri yeralti hastane sanayi sehir siginak)
+ALL=0
+[ ${#REGIONS[@]} -gt 0 ] || ALL=1
+[ $ALL = 0 ] || REGIONS=(orman baslangic kasaba askeri yeralti hastane sanayi sehir siginak)
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -30,3 +34,7 @@ for r in "${REGIONS[@]}"; do
 	echo "tamam: $r"
 done
 [ $HAS_PIL = 1 ] || echo "uyarı: Pillow yok, önizlemeler atlandı"
+if [ $ALL = 1 ]; then
+	"$ROOT/tools/art/build_efekt.sh"
+	"$ROOT/tools/art/build_ikon.sh"
+fi
