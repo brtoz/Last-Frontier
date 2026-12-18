@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -11,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/wood_pickup.tscn" id="p_wood"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/barricade.tscn" id="o_scene"]
+[ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
+[ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_3.tres" id="q_doc_atlas_gunlugu_3"]
+[ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
+[ext_resource type="Resource" path="res://data/dialogues/selim_tanisma.tres" id="q_dlg_selim_tanisma"]
 
 [node name="Region_sanayi" type="Node2D"]
 script = ExtResource("1_region")
@@ -156,3 +160,23 @@ position = Vector2(1900, 0)
 
 [node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
 position = Vector2(2600, 0)
+
+[node name="Doc_atlas_gunlugu_3" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_atlas_gunlugu_3")
+
+[node name="SelimKonusma" parent="StoryMarkers/StorySpot1" instance=ExtResource("q_point_scene")]
+verb = "Konuş"
+title = "Selim"
+required_flags = PackedStringArray("askeri_kayitlari")
+set_flag = "selim_tanisildi"
+dialogue = ExtResource("q_dlg_selim_tanisma")
+
+[node name="ToplulukKampi" parent="StoryMarkers/StorySpot2" instance=ExtResource("q_point_scene")]
+verb = "Teslim et"
+title = "Topluluk kampı"
+required_flags = PackedStringArray("karar1_yardim")
+cost = {
+"food": 15,
+"medicine": 6
+}
+set_flag = "selim_ikmal"

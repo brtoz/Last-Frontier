@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/fuel_pickup.tscn" id="p_fuel"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/debris.tscn" id="o_debris"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/broken_bridge.tscn" id="o_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
+[ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_1.tres" id="q_doc_atlas_gunlugu_1"]
+[ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
 
 [node name="Region_orman" type="Node2D"]
 script = ExtResource("1_region")
@@ -157,3 +160,12 @@ position = Vector2(600, 0)
 
 [node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
 position = Vector2(1800, 0)
+
+[node name="Doc_atlas_gunlugu_1" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_atlas_gunlugu_1")
+
+[node name="GozetlemeKulesi" parent="StoryMarkers/StorySpot1" instance=ExtResource("q_point_scene")]
+verb = "Tırman"
+title = "Gözetleme kulesi"
+required_flags = PackedStringArray("bolum4_tamam")
+set_flag = "orman_kulesi"

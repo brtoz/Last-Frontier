@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -11,6 +11,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/medicine_pickup.tscn" id="p_medicine"]
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/locked_door.tscn" id="o_scene"]
+[ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
+[ext_resource type="Resource" path="res://data/quests/documents/sinir7_dosyasi.tres" id="q_doc_sinir7_dosyasi"]
+[ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_2.tres" id="q_doc_atlas_gunlugu_2"]
 
 [node name="Region_hastane" type="Node2D"]
 script = ExtResource("1_region")
@@ -147,3 +150,9 @@ position = Vector2(400, 0)
 
 [node name="StorySpot1" type="Marker2D" parent="StoryMarkers"]
 position = Vector2(1300, 0)
+
+[node name="Doc_sinir7_dosyasi" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_sinir7_dosyasi")
+
+[node name="Doc_atlas_gunlugu_2" parent="StoryMarkers/DocSpot2" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_atlas_gunlugu_2")

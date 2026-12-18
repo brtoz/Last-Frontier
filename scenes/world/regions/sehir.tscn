@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -13,6 +13,11 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/medicine_pickup.tscn" id="p_medicine"]
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/barricade.tscn" id="o_scene"]
+[ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
+[ext_resource type="Resource" path="res://data/quests/documents/erdem_emri.tres" id="q_doc_erdem_emri"]
+[ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_5.tres" id="q_doc_atlas_gunlugu_5"]
+[ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
+[ext_resource type="Resource" path="res://data/dialogues/erdem_telsiz.tres" id="q_dlg_erdem_telsiz"]
 
 [node name="Region_sehir" type="Node2D"]
 script = ExtResource("1_region")
@@ -167,3 +172,16 @@ position = Vector2(1450, 0)
 
 [node name="DocSpot2" type="Marker2D" parent="StoryMarkers"]
 position = Vector2(2400, 0)
+
+[node name="Doc_erdem_emri" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_erdem_emri")
+
+[node name="Doc_atlas_gunlugu_5" parent="StoryMarkers/DocSpot2" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_atlas_gunlugu_5")
+
+[node name="ErdemTelsiz" parent="StoryMarkers/StorySpot1" instance=ExtResource("q_point_scene")]
+verb = "Konuş"
+title = "Erdem'in telsizi"
+required_flags = PackedStringArray("yeralti_kayitlari")
+set_flag = "erdem_konusuldu"
+dialogue = ExtResource("q_dlg_erdem_telsiz")

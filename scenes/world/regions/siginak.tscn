@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -11,6 +11,11 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/food_pickup.tscn" id="p_food"]
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/medicine_pickup.tscn" id="p_medicine"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/checkpoint_gate.tscn" id="o_scene"]
+[ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
+[ext_resource type="Resource" path="res://data/quests/documents/siginak_gunlugu.tres" id="q_doc_siginak_gunlugu"]
+[ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
+[ext_resource type="Resource" path="res://data/dialogues/prototip.tres" id="q_dlg_prototip"]
+[ext_resource type="Resource" path="res://data/quests/documents/tedavi_prototipi_notu.tres" id="q_doc_tedavi_prototipi_notu"]
 
 [node name="Region_siginak" type="Node2D"]
 script = ExtResource("1_region")
@@ -106,3 +111,20 @@ position = Vector2(1850, 0)
 
 [node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
 position = Vector2(1000, 0)
+
+[node name="Doc_siginak_gunlugu" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_siginak_gunlugu")
+
+[node name="TedaviPrototipi" parent="StoryMarkers/StorySpot1" instance=ExtResource("q_point_scene")]
+verb = "Al"
+title = "Tedavi prototipi"
+required_flags = PackedStringArray("erdem_telsizi")
+set_flag = "tedavi_prototipi"
+dialogue = ExtResource("q_dlg_prototip")
+document = ExtResource("q_doc_tedavi_prototipi_notu")
+
+[node name="YayinOdasi" parent="StoryMarkers/StorySpot2" instance=ExtResource("q_point_scene")]
+verb = "Gir"
+title = "Yayın odası"
+required_flags = PackedStringArray("tedavi_prototipi")
+set_flag = "yayin_odasi"

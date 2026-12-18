@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -11,6 +11,13 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/medicine_pickup.tscn" id="p_medicine"]
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/locked_door.tscn" id="o_scene"]
+[ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
+[ext_resource type="Resource" path="res://data/quests/documents/denek0_raporu.tres" id="q_doc_denek0_raporu"]
+[ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_4.tres" id="q_doc_atlas_gunlugu_4"]
+[ext_resource type="Resource" path="res://data/quests/documents/atlas_tahliye_emri.tres" id="q_doc_atlas_tahliye_emri"]
+[ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
+[ext_resource type="Resource" path="res://data/dialogues/laboratuvar.tres" id="q_dlg_laboratuvar"]
+[ext_resource type="Resource" path="res://data/quests/documents/laboratuvar_kayitlari.tres" id="q_doc_laboratuvar_kayitlari"]
 
 [node name="Region_yeralti" type="Node2D"]
 script = ExtResource("1_region")
@@ -144,3 +151,29 @@ position = Vector2(1750, 0)
 
 [node name="StorySpot2" type="Marker2D" parent="StoryMarkers"]
 position = Vector2(400, 0)
+
+[node name="Doc_denek0_raporu" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_denek0_raporu")
+
+[node name="Doc_atlas_gunlugu_4" parent="StoryMarkers/DocSpot2" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_atlas_gunlugu_4")
+
+[node name="Doc_atlas_tahliye_emri" parent="StoryMarkers/DocSpot3" instance=ExtResource("q_doc_scene")]
+document = ExtResource("q_doc_atlas_tahliye_emri")
+
+[node name="Jenerator" parent="StoryMarkers/StorySpot1" instance=ExtResource("q_point_scene")]
+verb = "Çalıştır"
+title = "Jeneratör"
+required_flags = PackedStringArray("anahtar_kart")
+cost = {
+"fuel": 4
+}
+set_flag = "jenerator_calisti"
+
+[node name="Laboratuvar" parent="StoryMarkers/StorySpot2" instance=ExtResource("q_point_scene")]
+verb = "Al"
+title = "Laboratuvar kayıtları"
+required_flags = PackedStringArray("jenerator_calisti")
+set_flag = "lab_kayitlari_alindi"
+dialogue = ExtResource("q_dlg_laboratuvar")
+document = ExtResource("q_doc_laboratuvar_kayitlari")
