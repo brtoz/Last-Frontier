@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/zombies/zombie.gd" id="1_zombie"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/combat/attack_component.gd" id="3_attack"]
 [ext_resource type="Resource" path="res://data/zombies/walker.tres" id="4_walker"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/character_animator.gd" id="s_2_vis"]
 
 [node name="Zombie" type="CharacterBody2D"]
 collision_layer = 8
@@ -20,3 +22,12 @@ script = ExtResource("2_health")
 
 [node name="AttackComponent" type="Node" parent="."]
 script = ExtResource("3_attack")
+
+[node name="VisualComponent" type="Node2D" parent="."]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/zombies/walker/walker_frames.tres"
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("s_2_vis")
+kind = 2
+run_speed = 55.0

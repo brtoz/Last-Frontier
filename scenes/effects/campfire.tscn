@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/visual/night_light.gd" id="1_light"]
+[ext_resource type="Script" path="res://scripts/visual/flame.gd" id="2_flame"]
+
+[node name="Campfire" type="Node2D"]
+
+[node name="Logs" type="Polygon2D" parent="."]
+color = Color(0.29, 0.21, 0.15, 1)
+polygon = PackedVector2Array(-8, 0, -6, -3, 6, -3, 8, 0)
+
+[node name="Flame" type="Polygon2D" parent="."]
+color = Color(0.91, 0.455, 0.165, 1)
+polygon = PackedVector2Array(-4, -3, -2, -9, 0, -6, 2, -11, 4, -3)
+script = ExtResource("2_flame")
+
+[node name="Core" type="Polygon2D" parent="Flame"]
+color = Color(0.961, 0.773, 0.259, 1)
+polygon = PackedVector2Array(-2, -3, 0, -7, 2, -3)
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -8)
+color = Color(0.91, 0.455, 0.165, 1)
+script = ExtResource("1_light")
+max_energy = 1.1
+flicker = 0.25
+radius = 96.0

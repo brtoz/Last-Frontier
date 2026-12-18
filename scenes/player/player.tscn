@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/character_animator.gd" id="s_2_vis"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 32)
@@ -41,3 +43,12 @@ shape = SubResource("RectangleShape2D_interact")
 limit_top = -600
 limit_bottom = 64
 limit_smoothed = true
+
+[node name="VisualComponent" type="Node2D" parent="."]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/characters/player/player_frames.tres"
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("s_2_vis")
+kind = 0
+run_speed = 82.0

@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/story/story_point.gd" id="1_point"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/prop_visual.gd" id="s_2_vis"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_point"]
 size = Vector2(28, 36)
@@ -19,3 +21,10 @@ polygon = PackedVector2Array(-2, -28, 2, -28, 2, 0, -2, 0)
 [node name="Sign" type="Polygon2D" parent="."]
 color = Color(0.961, 0.773, 0.259, 1)
 polygon = PackedVector2Array(-9, -38, 9, -38, 9, -27, -9, -27)
+
+[node name="VisualComponent" type="Node2D" parent="."]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/environment/story_point/story_point_frames.tres"
+
+[node name="PropVisual" type="Node" parent="."]
+script = ExtResource("s_2_vis")

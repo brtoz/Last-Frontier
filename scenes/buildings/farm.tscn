@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/production_building.gd" id="1_bld"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/building_visual.gd" id="s_2_vis"]
 
 [node name="Farm" type="StaticBody2D"]
 collision_layer = 0
@@ -69,3 +71,11 @@ position = Vector2(20, 0)
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_hc")
+
+[node name="VisualComponent" type="Node2D" parent="."]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/buildings/farm/farm_frames.tres"
+
+[node name="BuildingVisual" type="Node2D" parent="."]
+script = ExtResource("s_2_vis")
+footprint = 64.0

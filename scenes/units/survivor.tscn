@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/units/survivor.gd" id="1_survivor"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/prop_visual.gd" id="s_2_vis"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_survivor"]
 size = Vector2(24, 32)
@@ -26,3 +28,14 @@ polygon = PackedVector2Array(-5, -30, 5, -30, 5, -24, -5, -24)
 [node name="Marker" type="Polygon2D" parent="."]
 color = Color(0.961, 0.773, 0.259, 1)
 polygon = PackedVector2Array(-2, -44, 2, -44, 2, -36, -2, -36)
+
+[node name="VisualComponent" type="Node2D" parent="."]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/units/worker/worker_frames.tres"
+placeholder = NodePath("../Body")
+
+[node name="PropVisual" type="Node" parent="."]
+script = ExtResource("s_2_vis")
+keep = PackedStringArray("Marker")
+frames_category = "units"
+frames_id_property = &"role"

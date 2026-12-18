@@ -6,6 +6,10 @@ extends Node2D
 ## ve yalnızca bölgenin x aralığına kırpılarak çizilir: iki bölgenin sınırında her biri kendi
 ## tarafını çizer. Doku yok; tek düğüm, kamera kıpırdayınca yeniden çizilir (mobil bütçesi).
 ## Bölge uzaktayken RegionManager onu gizler ve işlemeyi durdurur.
+## Aşama 7 (S): `assets/environment/<bölge>/layer_<n>.png` dokuları varsa çizim yerine onlar
+## kullanılır (n = 0 gökyüzü, kameraya sabit; 1.. uzaktan yakına parallax, ART-BIBLE 8). Doku alt
+## kenarı zemindir (y = 0), yatayda doku genişliğinde tekrar eder. Görünen parallax katman sayısı
+## grafik kalitesine bağlı (düşük 1, orta 2, yüksek hepsi; uzak katmanlar önce); gökyüzü hep çizilir.
 
 ## Aşama 6 (P): HOSPITAL, INDUSTRIAL, UNDERGROUND (Yer Altı Tesisi girişi), CITY (Şehir Merkezi),
 ## SHELTER (Son Sığınak). Yeni stiller sona eklenir (sahnelerdeki sayısal değerler değişmesin).
@@ -25,6 +29,12 @@ enum Style { SETTLEMENT, TOWN, FOREST, MILITARY, HOSPITAL, INDUSTRIAL, UNDERGROU
 @export var period := 512.0
 ## Rastgele siluet tohumu (bölgeler birbirinden farklı görünsün).
 @export var seed_value := 1
+## Doku katmanlarının hızları, katman numarasına göre (0 gökyüzü, 1-3 ART-BIBLE 8).
+@export var texture_speeds: PackedFloat32Array = PackedFloat32Array([0.0, 0.10, 0.30, 0.60, 0.80])
+## Doku klasörü kimliği; boşsa üst Region'un `id`'si.
+@export var region_id := ""
+## Aranacak en yüksek katman numarası.
+const MAX_TEXTURE_LAYERS := 6
 
 ## Stil başına varsayılan renkler (palet: assets/palette). Uzak katmanlar gökyüzüne yakın, açık.
 const STYLE_COLORS := {
@@ -53,9 +63,15 @@ const STYLE_DETAILS := {
 ## Katman başına şekiller: [[Rect2, ayrıntı mı (bool)], ...]; Rect2 desen koordinatında (y yukarı negatif).
 var _layers: Array = []
 var _last_cam_x := INF
+## Gökyüzü dokusu (layer_0) ve parallax dokuları (layer_1..), yoksa boş.
+var _sky_texture: Texture2D
+var _textures: Array[Texture2D] = []
 
 func _ready() -> void:
 	_build()
+	load_textures()
+	if not EventBus.settings_changed.is_connected(queue_redraw):
+		EventBus.settings_changed.connect(queue_redraw)
 
 func _process(_delta: float) -> void:
 	var cx := _camera_x()
@@ -65,6 +81,47 @@ func _process(_delta: float) -> void:
 
 func layer_count() -> int:
 	return _layers.size()
+
+## Doku klasörünün kimliği.
+func texture_region_id() -> String:
+	if region_id != "":
+		return region_id
+	var r := get_parent() as Region
+	return String(r.id) if r else ""
+
+static func texture_path(id: String, n: int) -> String:
+	return "res://assets/environment/%s/layer_%d.png" % [id, n]
+
+## Bölgenin doku katmanlarını yükler (layer_1'den başlayıp ilk eksikte durur).
+func load_textures() -> void:
+	_sky_texture = null
+	_textures.clear()
+	var id := texture_region_id()
+	if id == "":
+		return
+	var p0 := texture_path(id, 0)
+	if ResourceLoader.exists(p0):
+		_sky_texture = load(p0) as Texture2D
+	for n in range(1, MAX_TEXTURE_LAYERS + 1):
+		var p := texture_path(id, n)
+		if not ResourceLoader.exists(p):
+			break
+		var t := load(p) as Texture2D
+		if t:
+			_textures.append(t)
+	queue_redraw()
+
+## Doku katmanı kullanılıyor mu (yoksa yer tutucu çizim).
+func uses_textures() -> bool:
+	return not _textures.is_empty()
+
+func texture_layer_count() -> int:
+	return _textures.size()
+
+## Kaliteye göre çizilen parallax katman sayısı.
+func visible_layer_count() -> int:
+	var total := _textures.size() if uses_textures() else _layers.size()
+	return VisualKit.parallax_layers(total)
 
 func _camera_x() -> float:
 	var vp := get_viewport()
@@ -94,21 +151,27 @@ func _region_range() -> Vector2:
 	return Vector2(-INF, INF)
 
 func _draw() -> void:
-	if _layers.is_empty():
-		return
 	var rr := _region_range()
 	var cam_x := _last_cam_x if not is_inf(_last_cam_x) else _camera_x()
 	var half := _half_view_width()
-	var vmin := maxf(cam_x - half, rr.x)
-	var vmax := minf(cam_x + half, rr.y)
+	var vmin := floorf(maxf(cam_x - half, rr.x))
+	var vmax := ceilf(minf(cam_x + half, rr.y))
 	if vmin >= vmax:
 		return
 	var center := (rr.x + rr.y) * 0.5 if not is_inf(rr.x) else 0.0
 	var origin := global_position.x
 	var base := rr.x if not is_inf(rr.x) else 0.0
+	if _sky_texture:
+		_draw_texture_layer(_sky_texture, _texture_speed(0), cam_x, center, base, origin, vmin, vmax)
+	if uses_textures():
+		for i in visible_layer_count():
+			_draw_texture_layer(_textures[i], _texture_speed(i + 1), cam_x, center, base, origin, vmin, vmax)
+		return
+	if _layers.is_empty():
+		return
 	var colors := _colors(layer_colors, STYLE_COLORS)
 	var details := _colors(detail_colors, STYLE_DETAILS)
-	for i in _layers.size():
+	for i in mini(visible_layer_count(), _layers.size()):
 		var speed := layer_speeds[i] if i < layer_speeds.size() else 1.0
 		var shift := roundf((cam_x - center) * (1.0 - speed))
 		var u0 := vmin - base - shift
@@ -125,6 +188,28 @@ func _draw() -> void:
 					continue
 				var col: Color = details[i] if shape[1] else colors[i]
 				draw_rect(Rect2(x0 - origin, rect.position.y, x1 - x0, rect.size.y), col)
+
+func _texture_speed(n: int) -> float:
+	return texture_speeds[n] if n < texture_speeds.size() else 1.0
+
+## Dokuyu bölge aralığına kırparak yatayda tekrarlar; alt kenarı y = 0. Konumlar tam sayı.
+func _draw_texture_layer(tex: Texture2D, speed: float, cam_x: float, center: float, base: float,
+		origin: float, vmin: float, vmax: float) -> void:
+	var w := tex.get_width()
+	var h := tex.get_height()
+	if w <= 0 or h <= 0:
+		return
+	var period_px := float(w)
+	var shift := roundf((cam_x - center) * (1.0 - speed))
+	var k0 := floori((vmin - base - shift) / period_px)
+	var k1 := floori((vmax - base - shift) / period_px)
+	for k in range(k0, k1 + 1):
+		var off := base + float(k) * period_px + shift
+		var x0 := maxf(off, vmin)
+		var x1 := minf(off + period_px, vmax)
+		if x1 <= x0:
+			continue
+		draw_texture_rect_region(tex, Rect2(x0 - origin, -h, x1 - x0, h), Rect2(x0 - off, 0, x1 - x0, h))
 
 func _colors(custom: PackedColorArray, defaults: Dictionary) -> Array:
 	var out: Array = (defaults[style] as Array).duplicate()
