@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/vehicle/vehicle.gd" id="1_vehicle"]
 [ext_resource type="Script" path="res://scripts/world/vehicle/vehicle_point.gd" id="2_point"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/prop_visual.gd" id="s_2_vis"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_car"]
 size = Vector2(44, 32)
@@ -154,3 +156,36 @@ polygon = PackedVector2Array(10, -8, 18, -8, 18, 0, 10, 0)
 [node name="Light" type="Polygon2D" parent="ReturnPoint"]
 color = Color(0.961, 0.773, 0.259, 1)
 polygon = PackedVector2Array(20, -15, 23, -15, 23, -11, 20, -11)
+
+[node name="VisualComponent" type="Node2D" parent="Wreck"]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/environment/vehicle_wreck/vehicle_wreck_frames.tres"
+placeholder = NodePath("../Body")
+
+[node name="PropVisual" type="Node" parent="Wreck"]
+script = ExtResource("s_2_vis")
+keep = PackedStringArray("Progress")
+
+[node name="VisualComponent" type="Node2D" parent="Drive"]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/environment/vehicle/vehicle_frames.tres"
+placeholder = NodePath("../Body")
+
+[node name="PropVisual" type="Node" parent="Drive"]
+script = ExtResource("s_2_vis")
+
+[node name="VisualComponent" type="Node2D" parent="ReturnPoint"]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/environment/vehicle/vehicle_frames.tres"
+placeholder = NodePath("../Body")
+
+[node name="PropVisual" type="Node" parent="ReturnPoint"]
+script = ExtResource("s_2_vis")
+
+[node name="VisualComponent" type="Node2D" parent="Selector"]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/environment/vehicle_sign/vehicle_sign_frames.tres"
+placeholder = NodePath("../Board")
+
+[node name="PropVisual" type="Node" parent="Selector"]
+script = ExtResource("s_2_vis")

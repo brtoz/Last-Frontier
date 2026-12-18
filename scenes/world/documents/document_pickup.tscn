@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/documents/document_pickup.gd" id="1_doc"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/prop_visual.gd" id="s_2_vis"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_doc"]
 size = Vector2(24, 20)
@@ -28,3 +30,10 @@ polygon = PackedVector2Array(-5, -6, 3, -6, 3, -5, -5, -5)
 [node name="Mark" type="Polygon2D" parent="."]
 color = Color(0.961, 0.773, 0.259, 1)
 polygon = PackedVector2Array(-1, -22, 1, -22, 1, -16, -1, -16)
+
+[node name="VisualComponent" type="Node2D" parent="."]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/environment/document/document_frames.tres"
+
+[node name="PropVisual" type="Node" parent="."]
+script = ExtResource("s_2_vis")

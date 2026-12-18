@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/build_site.gd" id="1_site"]
+[ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
+[ext_resource type="Script" path="res://scripts/visual/build_site_visual.gd" id="s_2_vis"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_site"]
 size = Vector2(48, 40)
@@ -58,3 +60,11 @@ offset_right = 16.0
 offset_bottom = 2.0
 mouse_filter = 2
 color = Color(0.4, 0.85, 0.35, 1)
+
+[node name="VisualComponent" type="Node2D" parent="."]
+script = ExtResource("s_1_vis")
+placeholder = NodePath("")
+default_anim = &"construction"
+
+[node name="SiteVisual" type="Node" parent="."]
+script = ExtResource("s_2_vis")
