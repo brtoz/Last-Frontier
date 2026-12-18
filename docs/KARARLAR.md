@@ -32,3 +32,7 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 26 | 2026-12-18 | Teknoloji ağacı | Araştırma binası + kaynak + gündüz çalışmasıyla tamamlanan araştırmalar; bazı dallar görev/bölgeyle açılır. | Kullanıcı |
 | 27 | 2026-12-18 | Brute, Spitter, Denek 0 | Bu aşamada. Denek 0 hikâye gecesinde yerleşime saldırır (oyuncu saldıramaz). | Kullanıcı |
 | 28 | 2026-12-18 | Araç | Askerî'de bulunan araç mühendisçe onarılır; gündüz yakıt harcayarak açık bölgelere hızlı yolculuk. | Kullanıcı (plan onayı) |
+| 29 | 2026-12-18 | Dalga A varsayılanları | M/N/O/P raporlarındaki küçük kararlar onaylandı (ödül taşması kaybolur, araştırma iptalinde tam iade, yakıt 1/1500 px, Erdem asker, Hastane kapısı 12 metal + mühendis işi, Jeneratör günlük 1 yakıt vb.; ayrıntı `ENTEGRASYON-ASAMA6-A.md` ve bölüm raporları). | Kullanıcı |
+| 30 | 2026-12-18 | Denek 0 | Ortaya çıkınca öldürülene kadar her gece gelir. | Kullanıcı |
+| 31 | 2026-12-18 | Araştırma Masası maliyeti | Değişmez; ne zaman kurulacağı oyuncunun stratejik seçimi. | Kullanıcı |
+| 32 | 2026-12-18 | Final gecesi | Temizlenemezse üs ayakta kaldıkça ertesi gece tekrar gelir. | Kullanıcı |
