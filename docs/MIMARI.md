@@ -62,12 +62,14 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `TechManager` | Teknoloji etki çarpanları (Aşama 6). |
 | `Settings` | Oyuncu ayarları (Aşama 7): ses düzeyleri, grafik kalitesi, FPS sınırı; `user://settings.cfg`. |
 | `AudioManager` | Ses (Aşama 7): `play_sfx`, `play_ui`, `set_music`, `set_ambience`. Betik U'nun (`scripts/audio/`), kaydı koordinatörün. |
+| `App` | Uygulama katmanı (W): ana menü ↔ oyun geçişi, Android geri tuşu ve arka plana alınma. Ana sahne `scenes/ui/menu/main_menu.tscn`, oyun sahnesi `scenes/world/test_map.tscn`. |
+| `Perf` | `PerfRuntime` (T): ilk açılışta cihaza göre kalite tahmini, kalite değişince motor ayarları ve `perf_*` grupları. |
 
 ## Görsel sözleşmesi (Aşama 7)
 - Her görünen varlık sahnesine bir `VisualComponent` (`scripts/components/visual_component.gd`) çocuğu eklenir. `frames` (SpriteFrames) ya da `frames_path` atanır; dosya yoksa mevcut yer tutucu görünür kalır (`placeholder`, varsayılan `../Visual`).
-- API: `play(anim)` (yoksa `default_anim`), `face(dir)`, `has_frames()`, `VisualComponent.of(node)`, sinyal `animation_finished(anim)`.
+- API: `play(anim)` (yoksa `default_anim`), `face(dir)`, `has_frames()`, `set_frames(f)` (çalışma anında kare dosyası değiştirme; null: yer tutucu geri gelir), `VisualComponent.of(node)`, sinyal `animation_finished(anim)`.
 - Animasyon adları (GDD 13.3): oyuncu `idle, walk, run, interact, injured, death`; birlik `idle, walk, work, attack, defend, injured, death`; zombi `idle, walk, run, attack, hit, death`. Bina durumları: `construction, idle, damaged, destroyed` (+ seviye için `idle_2`, `idle_3`).
-- Varlık dosyaları (koordinatör üretir): `assets/<kat>/<id>/<id>.png` (yatay sprite sheet, her satır bir animasyon) ve `assets/<kat>/<id>/<id>_frames.tres`. Kat: `characters, units, zombies, buildings, environment, ui, effects`. Kimlikler: `player`; `worker, soldier, doctor, engineer`; `walker, runner, brute, spitter, denek0`; bina kimlikleri `BuildingData.id`; bölge arka planları `environment/<bölge>/layer_<n>.png`.
+- Varlık dosyaları (Pixelbolt ile üretilir, KARARLAR 43; tarifler `art/pixelbolt/`): `assets/<kat>/<id>/` altında PNG ve `assets/<kat>/<id>/<id>_frames.tres`. Kat: `characters, units, zombies, buildings, environment, ui, effects`. Kimlikler: `player`; `worker, soldier, doctor, engineer`; `walker, runner, brute, spitter, denek0`; bina kimlikleri `BuildingData.id`; bölge arka planları `environment/<bölge>/layer_<n>.png`.
 - Ayak hizası: karenin alt kenarı zemindir; `VisualComponent.offset` ile hizalanır. Ölçüler Art Bible 2.
 
 ## Ses sözleşmesi (Aşama 7)
@@ -77,7 +79,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - Sistemler sesi mümkünse EventBus olaylarından U'nun düzenleyicisi üzerinden alır; olay yoksa doğrudan `AudioManager.play_sfx(&"id", global_position)`.
 
 ## Ayarlar (Aşama 7)
-- `Settings.set_volume(bus, 0..1)`, `set_quality(Settings.Quality.LOW|MEDIUM|HIGH)`, `set_fps_limit(30|60)`; değişince `EventBus.settings_changed`. Kaliteye bağlı sistemler (ışık, parçacık, parallax katmanı) `Settings.quality`'yi okur.
+- `Settings.set_volume(bus, 0..1)`, `set_quality(Settings.Quality.LOW|MEDIUM|HIGH)`, `set_fps_limit(30|60)`; değişince `EventBus.settings_changed`. Kaliteye bağlı değerlerin tek tablosu `PerfQuality` (`scripts/perf/quality.gd`, T): ışık, gölge, parçacık çarpanı, efekt sınırı, parallax katmanı, düşük çözünürlük çizimi, fizik adımı. `VisualKit` (S) bu tablodan okur. Kodsuz bağlama için `perf_light`, `perf_particles`, `perf_parallax` grupları.
 
 ## Ortak sınıflar
 - `Const`: kaynak türleri, grup adları, fizik katmanları (`Const.layer_bit(Const.LAYER_ENEMIES)`).
@@ -101,6 +103,10 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `vehicle` | P |
 | `story_director` | Q |
 | `dialogue_box` | R |
+| `night_lights`, `fx_particles`, `fx_remains` | S (görsel) |
+| `perf_light`, `perf_particles`, `perf_parallax` | Kaliteye bağlanacak düğümler (T, `PerfRuntime` uygular) |
+| `audio_director` | U |
+| `main_menu`, `pause_menu`, `settings_screen` | W |
 | `saveable` | Kaydedilecek her şey (bkz. Kayıt sözleşmesi) |
 
 ## Fizik katmanları

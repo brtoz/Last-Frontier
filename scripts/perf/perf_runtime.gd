@@ -31,10 +31,12 @@ func _on_settings_changed() -> void:
 ## (gruba ekleme genelde düğümün kendi _ready'sinde olur).
 func _on_node_added(n: Node) -> void:
 	if n is Light2D or n is GPUParticles2D or n is CPUParticles2D or n is CanvasItem:
-		_apply_one.call_deferred(n)
+		_apply_one.call_deferred(n.get_instance_id())
 
-func _apply_one(n: Node) -> void:
-	if not is_instance_valid(n) or not n.is_inside_tree():
+func _apply_one(id: int) -> void:
+	# Düğüm bir kare içinde silinmiş olabilir: nesne yerine kimlik taşınır (silinmiş nesne ertelenmiş çağrıda hata verir).
+	var n := instance_from_id(id) as Node
+	if n == null or not n.is_inside_tree():
 		return
 	if n.is_in_group(PerfQuality.GROUP_LIGHTS):
 		PerfQuality.apply_light(n)

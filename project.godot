@@ -23,6 +23,7 @@ StoryState="*res://scripts/core/story_state.gd"
 TechManager="*res://scripts/core/tech_manager.gd"
 SaveManager="*res://scripts/save/save_manager.gd"
 App="*res://scripts/app/app.gd"
+Perf="*res://scripts/perf/perf_runtime.gd"
 
 [display]
 
@@ -78,3 +79,9 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+textures/vram_compression/import_etc2_astc=true
+
+[physics]
+
+common/max_physics_steps_per_frame=4

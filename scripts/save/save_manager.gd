@@ -18,6 +18,8 @@ var save_dir := "user://save"
 var save_name := "save.json"
 ## false: otomatik kayıt yalnızca ana oyun sahnesinde yapılır (testlerde kapatılır).
 var require_main_scene := true
+## Oyun sahnesi (ana sahne artık menü, W). `require_main_scene` açıkken otomatik kayıt/yükleme yalnızca bu sahnede.
+@export_file("*.tscn") var game_scene_path := "res://scenes/world/test_map.tscn"
 ## true: yükleme sahneyi yeniden yükler. Testlerde false (test sahnesi silinmesin).
 var reload_scene_on_load := true
 
@@ -212,7 +214,7 @@ func _is_game_scene() -> bool:
 	if not require_main_scene:
 		return true
 	var cs := get_tree().current_scene
-	return cs != null and cs.scene_file_path == String(ProjectSettings.get_setting("application/run/main_scene", ""))
+	return cs != null and cs.scene_file_path == game_scene_path
 
 func _can_autosave() -> bool:
 	return not _loading and not GameState.is_game_over and _is_game_scene()

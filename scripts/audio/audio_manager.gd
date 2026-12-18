@@ -276,3 +276,15 @@ func stop_all() -> void:
 	ambience_id = &""
 	weather_id = &""
 	night_ambience = false
+
+## Çıkışta çalan döngü seslerini bırak (yoksa Godot "resources still in use at exit" uyarısı verir).
+func _exit_tree() -> void:
+	stop_all()
+	for ch: Channel in [_music, _ambience, _weather]:
+		if ch == null:
+			continue
+		for v in ch.voices:
+			v.stream = null
+	bank = null
+	# Durdurulan çalma nesnelerini ses sunucusu kendi iş parçacığında bırakır; çıkıştan önce bir karışım turu bekle.
+	OS.delay_msec(60)

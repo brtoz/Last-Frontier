@@ -40,11 +40,13 @@ func _fake_bank() -> SoundBank:
 	return SoundCatalog.make_bank(true, _wav())
 
 func _test_bank_contents() -> void:
-	# Gerçek tabloda her kimlik var ama dosyasız: sessiz.
+	# Gerçek tabloda her kimlik var ve dosyası atanmış (ElevenLabs üretimi, koordinatör).
 	var real: SoundBank = load("res://data/audio/sound_bank.tres")
 	for id in SoundCatalog.ids():
 		check(real.entries.has(id), "sound_bank.tres kimliği içerir: %s" % id)
-	AudioManager.bank = real
+		check(real.has_sound(id), "sound_bank.tres kimliğinin dosyası var: %s" % id)
+	# Dosyasız kayıt: sessiz kalır.
+	AudioManager.bank = SoundCatalog.make_bank(false)
 	check(not AudioManager.play_sfx(&"sfx_build_start"), "dosyasız kimlik sessiz kalır")
 	check(not AudioManager.play_ui(&"ui_click"), "dosyasız arayüz sesi sessiz kalır")
 	AudioManager.set_music(&"day")

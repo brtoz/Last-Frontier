@@ -28,18 +28,38 @@ func _ready() -> void:
 		frames = load(frames_path) as SpriteFrames
 	if frames == null:
 		return
-	sprite = AnimatedSprite2D.new()
-	sprite.name = "Sprite"
-	sprite.sprite_frames = frames
-	sprite.centered = true
-	sprite.offset = offset
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(sprite)
-	sprite.animation_finished.connect(func() -> void: animation_finished.emit(current_anim))
-	var ph := get_node_or_null(placeholder) as CanvasItem
+	var f := frames
+	frames = null
+	set_frames(f)
+
+## Çalışma anında kare dosyasını değiştirir (rol değişimi, tek sahnede birden çok zombi türü, inşa noktası).
+## `f` null ise sprite kaldırılır ve yer tutucu geri gelir. Oynayan animasyon adı korunur.
+func set_frames(f: SpriteFrames, hide_placeholder := true) -> void:
+	var ph := get_node_or_null(placeholder) as CanvasItem if not placeholder.is_empty() else null
+	if f == null:
+		frames = null
+		if sprite:
+			sprite.queue_free()
+			sprite = null
+		if ph and hide_placeholder:
+			ph.visible = true
+		return
+	var anim := current_anim
+	frames = f
+	if sprite == null:
+		sprite = AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		sprite.centered = true
+		sprite.offset = offset
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(sprite)
+		sprite.animation_finished.connect(func() -> void: animation_finished.emit(current_anim))
+	sprite.sprite_frames = f
+	sprite.flip_h = (_facing < 0.0) != art_faces_left
 	if ph:
-		ph.visible = false
-	play(default_anim)
+		ph.visible = not hide_placeholder
+	current_anim = &""
+	play(anim if anim != &"" else default_anim)
 
 ## Kare dosyası yüklü mü?
 func has_frames() -> bool:
