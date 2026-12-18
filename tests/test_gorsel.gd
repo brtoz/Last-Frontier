@@ -23,6 +23,7 @@ func run() -> int:
 	await _test_zombie_mapping()
 	await _test_unit_mapping()
 	await _test_player_mapping()
+	await _test_survivor()
 	await _test_building_states()
 	await _test_construction()
 	_test_quality()
@@ -321,6 +322,35 @@ func _test_player_mapping() -> void:
 	await _wait(2)
 	check(is_instance_valid(p) and v.sprite.animation == &"death", "oyuncu ölünce death, düğüm kalır")
 	p.queue_free()
+	await _wait(1)
+
+# --- 5b. Hayatta kalan (kurtarılmayı bekleyen) ---
+func _test_survivor() -> void:
+	var scene := load("res://scenes/units/survivor.tscn") as PackedScene
+	check(_vc_path("res://scenes/units/survivor.tscn") == VisualKit.frames_path("units", "worker"), "hayatta kalan kare yolu")
+	check(_has_child("res://scenes/units/survivor.tscn", ".", "PropVisual"), "hayatta kalanda PropVisual")
+	# Kare yok: yer tutucu görünür.
+	var s0 := scene.instantiate()
+	add_child(s0)
+	check((s0.get_node("Body") as CanvasItem).visible and (s0.get_node("Head") as CanvasItem).visible,
+			"kare yokken hayatta kalan yer tutucusu görünür")
+	s0.queue_free()
+	# Rolüne göre kare dosyası; etkileşim vurgusu (Marker) kalır.
+	var doctor_sf := _unit_frames()
+	VisualKit.frames_override[VisualKit.frames_path("units", "doctor")] = doctor_sf
+	var s1 := scene.instantiate()
+	s1.role = Const.ROLE_DOCTOR
+	add_child(s1)
+	var v := VisualComponent.of(s1)
+	check(v.has_frames() and v.frames == doctor_sf, "doktor adayı doktor karesini kullanır")
+	check(v.sprite.animation == &"idle", "hayatta kalan idle")
+	check(not (s1.get_node("Body") as CanvasItem).visible and not (s1.get_node("Head") as CanvasItem).visible,
+			"kare varken gövde yer tutucusu gizli")
+	check((s1.get_node("Marker") as CanvasItem).visible, "etkileşim vurgusu görünür kalır")
+	s1.set_rescued(true)
+	check(not s1.visible, "kurtarılınca mevcut davranış: gizlenir")
+	s1.queue_free()
+	VisualKit.frames_override.clear()
 	await _wait(1)
 
 # --- 6. Binalar ---

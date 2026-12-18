@@ -95,6 +95,7 @@ Varlıkların kendi betiklerine dokunmadım. Görsel mantık `scripts/visual/` a
 - 6 toplanabilir kaynak
 - Terk edilmiş depo (açılınca `open`)
 - 5 engel (görsel `Visual` düğümünün içinde, temizlenince onunla birlikte gizlenir)
+- Kurtarılmayı bekleyen hayatta kalan (`scenes/units/survivor.tscn`, kullanıcı isteğiyle sonradan eklendi): kare dosyası rolüne göre seçilir (`units/<rol>`, ör. doktor adayı `units/doctor`), `idle` oynar. Lamba sarısı etkileşim vurgusu (`Marker`) kare varken de görünür kalır. Kurtarılınca eskisi gibi gizlenir.
 - Araç noktaları: hurda `vehicle_wreck`; onarılmış `vehicle` (Drive ve ReturnPoint); hedef tabelası `vehicle_sign`
 - Belge ve hikâye noktası
 
@@ -155,6 +156,8 @@ Taban (karenin son satırı) zemindir. Bütün animasyonlarda kare boyutu aynı 
 | `vehicle_wreck` (hurda), `vehicle` (onarılmış), `vehicle_sign` (hedef tabelası) | 64x28; tabela ~16x32 |
 | `document`, `story_point` | 16x16, 16x32 |
 
+Hayatta kalan ayrı dosya istemez: birlik kare dosyalarının (`units/<rol>`) `idle` animasyonunu kullanır.
+
 ### Parallax
 `environment/<bölge>/layer_0.png` (640x360 gökyüzü, isteğe bağlı), `layer_1.png`, `layer_2.png`, `layer_3.png`: 512 px genişlikte, dikişsiz tekrar eden; yükseklikler Art Bible 8'de (160/144/128). Bölge kimlikleri: `orman, baslangic, kasaba, askeri, yeralti, hastane, sanayi, sehir, siginak`.
 
@@ -169,6 +172,7 @@ Taban (karenin son satırı) zemindir. Bütün animasyonlarda kare boyutu aynı 
 - **İnşaat:** karesi ilerlemeye göre (0, %50, son); boş noktada ve iptalde gizli.
 - **Kalite:** parallax katman sayısı (gerçek bölge sahnesinde), ışık açık/kapalı ve gölge, parçacık sayısı, eşzamanlı efekt sınırı.
 - **Gece rengi:** anahtar saatlerde renk; gece ve gündüz CanvasModulate; ışığın yanıp sönmesi; düşük kalitede açılma.
+- **Hayatta kalan:** kare yolu; kare yokken yer tutucu; rolüne göre kare (doktor); etkileşim vurgusu kalır; kurtarılınca gizlenir.
 - **Kare dosyası yokken** zombi, bina ve toplanabilir yer tutucuları görünür.
 - **Piksel:** snap ayarı, nearest filtre, 48 ve 64 px ayak hizası.
 
@@ -209,5 +213,4 @@ Ek olarak Xvfb altında `test_map` açılıp gündüz, akşam, gece ve düşük 
   - Kendi eklediğim ışık, parçacık ve parallax katmanlarının kalite bağlantısını yaptım (`VisualKit.particle_scale/parallax_layers/lights_enabled/light_shadows`). T başka sistemleri bağlarken bunları kullanabilir.
   - Zombi nesne havuzu kurulursa ceset bağımsız olduğu için sorun çıkmaz. Ancak havuzdan dönen zombide `Animator._dead` sıfırlanmalı (gerekirse `CharacterAnimator`'a `reset()` eklerim).
 - **U (ses):** efektlerle aynı anlarda ses çalınacaksa olaylar şunlar: `AttackComponent.attacked/fired`, `HealthComponent.damaged/died`, `Zombie.roared`, `EventBus.construction_started/building_completed/building_destroyed`.
-- **Tanıtılmayan sahne:** `scenes/units/survivor.tscn` (kurtarılmayı bekleyen kişi) görev listemde yoktu; VisualComponent eklenmedi. İstenirse `units/worker` karesiyle `idle` gösterilebilir.
 - **Kare denemesi:** varlık gelmeden kodla üretilen kareleri denemek için `VisualKit.frames_override[yol] = sprite_frames`.

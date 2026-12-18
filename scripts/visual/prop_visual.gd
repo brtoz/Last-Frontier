@@ -14,6 +14,10 @@ extends Node
 @export var state_anim: StringName = &"open"
 ## Durumu okunacak düğüm (varsayılan: root).
 @export var state_owner: NodePath = ^""
+## Doluysa kare dosyası sahibin bu özelliğine göre seçilir: assets/<frames_category>/<değer>/...
+## (ör. hayatta kalan: kategori "units", özellik "role"). Dosya yoksa yer tutucu kalır.
+@export var frames_category := ""
+@export var frames_id_property: StringName = &""
 
 var visual: VisualComponent
 var _root: Node
@@ -25,11 +29,21 @@ func _ready() -> void:
 	if visual == null:
 		visual = VisualComponent.of(get_parent())
 	_owner_node = get_node_or_null(state_owner) if not state_owner.is_empty() else _root
+	if visual and frames_category != "" and frames_id_property != &"" and _owner_node:
+		var path := expected_frames_path()
+		if path != visual.frames_path or not visual.has_frames():
+			VisualKit.apply_frames(visual, VisualKit.load_frames(path))
 	if visual and visual.has_frames():
 		VisualKit.set_placeholders_visible(_root, false, keep)
 		VisualKit.fit_feet(visual)
 	set_process(visual != null and state_property != &"")
 	refresh()
+
+## `frames_category` doluyken sahibin özelliğine göre beklenen kare dosyası (yoksa "").
+func expected_frames_path() -> String:
+	if frames_category == "" or frames_id_property == &"" or _owner_node == null:
+		return visual.frames_path if visual else ""
+	return VisualKit.frames_path(frames_category, String(_owner_node.get(frames_id_property)))
 
 func _process(_delta: float) -> void:
 	refresh()
