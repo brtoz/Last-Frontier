@@ -8,7 +8,12 @@ func _ready() -> void:
 	for file in dir.get_files():
 		if not file.begins_with("test_") or not file.ends_with(".gd") or file == "test_runner.gd":
 			continue
-		var script: GDScript = load("res://tests/" + file)
+		var script := load("res://tests/" + file) as GDScript
+		if script == null or not script.can_instantiate():
+			# Yüklenemeyen (sözdizimi hatalı) test dosyası: beklemeden başarısız say.
+			print("%s: YÜKLENEMEDİ" % file)
+			total += 1
+			continue
 		var node: Node = script.new()
 		add_child(node)
 		var failed: int = await node.run()

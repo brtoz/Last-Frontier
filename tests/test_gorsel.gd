@@ -248,7 +248,7 @@ func _test_unit_mapping() -> void:
 	VisualKit.frames_override[VisualKit.frames_path("units", "soldier")] = soldier_sf
 	VisualKit.frames_override[VisualKit.frames_path("units", "doctor")] = null
 	var u := UNIT_SCENE.instantiate() as Unit
-	VisualComponent.of(u).frames_path = 
+	VisualComponent.of(u).frames_path = ""
 	var a := u.get_node("Animator") as CharacterAnimator
 	a.corpse_hold = 0.05
 	add_child(u)
