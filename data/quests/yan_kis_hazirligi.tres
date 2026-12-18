@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Obj_food"]
+script = ExtResource("2_obj")
+type = "collect"
+description = "Depoda 40 yiyecek biriktir"
+target = "food"
+amount = 40
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_kis_hazirligi"
+title = "Kış Hazırlığı"
+description = "(Yer tutucu) Soğuk günler gelmeden yiyecek stoku yap."
+prerequisite_quests = PackedStringArray("bolum1_ilk_siginak")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_food")])
+reward_resources = {"medicine": 3}
