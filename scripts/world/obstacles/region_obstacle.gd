@@ -5,6 +5,10 @@ extends Interactable
 ## Oyuncu etkileşince maliyet ödenir ve JobBoard'a CLEAR işi ilan edilir; iş bitince engel
 ## kalkar, `RegionManager.unlock(region_id)` ve `EventBus.obstacle_cleared` çağrılır.
 ## Temizlenen engel silinmez, gizlenir (kayıt durumu geri yükleyebilsin).
+## Aşama 6 (P): `required_flag` doluysa engel o hikâye bayrağı (StoryState) konana kadar kilitlidir:
+## etkileşim `locked_hint` ipucunu gösterir, maliyet alınmaz, iş açılmaz. `required_role` doluysa CLEAR
+## işini yalnız o roldeki birlik alır (ör. kilitli kapı için mühendis). `work_required <= 0` olan engel
+## ödeme yapılınca (ya da bayrakla) anında açılır (ör. anahtar kartla açılan kapı).
 
 enum State { INTACT, CLEARING, CLEARED }
 
@@ -18,6 +22,12 @@ enum State { INTACT, CLEARING, CLEARED }
 @export var cost: Dictionary = {}
 ## Temizlenmesi için gereken iş (işçi saniyesi).
 @export var work_required := 15.0
+## Hikâye bayrağı şartı (StoryState). Boşsa şart yok.
+@export var required_flag: StringName = &""
+## Bayrak yokken gösterilen ipucu, ör. "Kilitli kapı: anahtar kart gerekli". Boşsa "<ad>: kilitli".
+@export var locked_hint := ""
+## Boş değilse CLEAR işini yalnız bu roldeki birlik alır (Job.required_role), ör. &"engineer".
+@export var required_role: StringName = &""
 ## İşçiler CLEAR işini alana kadar (J): iş, sahipsizken kendiliğinden ilerler.
 @export var debug_auto_clear := false
 ## Otomatik temizlemede saniyedeki iş miktarı.
@@ -54,6 +64,10 @@ func _process(delta: float) -> void:
 func is_cleared() -> bool:
 	return state == State.CLEARED
 
+## Hikâye bayrağı eksik olduğu için kilitli mi?
+func is_locked() -> bool:
+	return required_flag != &"" and not StoryState.has_flag(required_flag)
+
 ## İşçinin yürüyeceği nokta (yerleşim tarafında).
 func get_work_point() -> Marker2D:
 	return _work_point
@@ -69,9 +83,13 @@ func get_prompt() -> String:
 			return "%s: çalışılıyor (%%%d)" % [display_name, int(job.ratio() * 100.0) if job else 0]
 		State.CLEARED:
 			return display_name
+	if is_locked():
+		return locked_hint if locked_hint != "" else "%s: kilitli" % display_name
 	var missing := missing_resources()
 	if not missing.is_empty():
 		return "%s: %s eksik" % [display_name, BuildingData.format_cost(missing)]
+	if cost.is_empty():
+		return "%s: %s" % [action_verb, display_name]
 	return "%s: %s (%s)" % [action_verb, display_name, BuildingData.format_cost(cost)]
 
 func missing_resources() -> Dictionary:
@@ -83,9 +101,12 @@ func missing_resources() -> Dictionary:
 	return out
 
 func _on_interact(_actor: Node) -> void:
-	if state != State.INTACT:
+	if state != State.INTACT or is_locked():
 		return
 	if not ResourceManager.spend(_cost_typed()):
+		return
+	if work_required <= 0.0:
+		_clear_obstacle(true)
 		return
 	_start_job(0.0)
 
@@ -99,6 +120,7 @@ func _cost_typed() -> Dictionary:
 func _start_job(work_done: float) -> void:
 	_place_work_point()
 	job = Job.new(Job.Type.CLEAR, _work_point, work_required)
+	job.required_role = required_role
 	job.work_done = clampf(work_done, 0.0, job.work_required)
 	job.progressed.connect(_on_job_progressed)
 	job.completed.connect(_on_job_completed)

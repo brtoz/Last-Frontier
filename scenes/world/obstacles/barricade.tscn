@@ -1,0 +1,81 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/obstacles/region_obstacle.gd" id="1_obstacle"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(112, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_block"]
+size = Vector2(32, 240)
+
+[node name="Barricade" type="Area2D"]
+script = ExtResource("1_obstacle")
+display_name = "Barikat"
+action_verb = "Sök"
+cost = {
+&"wood": 10,
+&"metal": 8
+}
+work_required = 40.0
+work_offset = 40.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_area")
+
+[node name="Blocker" type="StaticBody2D" parent="."]
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Blocker"]
+position = Vector2(0, -120)
+shape = SubResource("RectangleShape2D_block")
+
+[node name="WorkPoint" type="Marker2D" parent="."]
+position = Vector2(-40, 0)
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Bags" type="Polygon2D" parent="Visual"]
+color = Color(0.604, 0.455, 0.282, 1)
+polygon = PackedVector2Array(-30, -12, 30, -12, 30, 0, -30, 0)
+
+[node name="Bags2" type="Polygon2D" parent="Visual"]
+color = Color(0.431, 0.306, 0.204, 1)
+polygon = PackedVector2Array(-24, -22, 24, -22, 24, -12, -24, -12)
+
+[node name="Plank" type="Polygon2D" parent="Visual"]
+color = Color(0.431, 0.306, 0.204, 1)
+polygon = PackedVector2Array(-34, -44, -28, -46, 30, -18, 24, -14)
+
+[node name="Wreck" type="Polygon2D" parent="Visual"]
+color = Color(0.231, 0.275, 0.314, 1)
+polygon = PackedVector2Array(-18, -34, 20, -34, 20, -22, -18, -22)
+
+[node name="Wire" type="Polygon2D" parent="Visual"]
+color = Color(0.498, 0.576, 0.627, 1)
+polygon = PackedVector2Array(-32, -50, 32, -50, 32, -48, -32, -48)
+
+[node name="Post" type="Polygon2D" parent="Visual"]
+color = Color(0.231, 0.275, 0.314, 1)
+polygon = PackedVector2Array(-2, -56, 2, -56, 2, -22, -2, -22)
+
+[node name="Progress" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -64)
+
+[node name="Back" type="ColorRect" parent="Progress"]
+offset_left = -16.0
+offset_top = -2.0
+offset_right = 16.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.051, 0.043, 0.078, 1)
+
+[node name="Fill" type="ColorRect" parent="Progress"]
+offset_left = -16.0
+offset_top = -2.0
+offset_right = 16.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.435, 0.749, 0.451, 1)

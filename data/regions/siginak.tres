@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RegionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/regions/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"siginak"
+display_name = "Son Sığınak"
+danger_level = 3
+resource_multiplier = 1.5
+featured_resources = Array[StringName]([&"food", &"medicine", &"ammo"])
+unlock_hint = "Erdem'in telsiz koduyla kontrol noktasından geç"

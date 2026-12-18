@@ -149,3 +149,11 @@ encounter_id = "orman_2"
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2200, 0)
 encounter_id = "orman_3"
+
+[node name="StoryMarkers" type="Node2D" parent="."]
+
+[node name="StorySpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(600, 0)
+
+[node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1800, 0)

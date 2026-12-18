@@ -1,8 +1,16 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=12 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_pickups.gd" id="3_pickups"]
+[ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="4_survivor"]
+[ext_resource type="PackedScene" path="res://scenes/world/caches/supply_cache.tscn" id="5_cache"]
+[ext_resource type="Script" path="res://scenes/world/regions/story_survivor.gd" id="6_story"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/fuel_pickup.tscn" id="p_fuel"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/wood_pickup.tscn" id="p_wood"]
+[ext_resource type="PackedScene" path="res://scenes/world/obstacles/barricade.tscn" id="o_scene"]
 
 [node name="Region_sanayi" type="Node2D"]
 script = ExtResource("1_region")
@@ -14,16 +22,137 @@ unlocked_by_default = false
 [node name="Background" type="Node2D" parent="."]
 z_index = -50
 script = ExtResource("2_bg")
-style = 3
+style = 5
 seed_value = 73
 
 [node name="Pickups" type="Node2D" parent="."]
 script = ExtResource("3_pickups")
 
+[node name="Metal1" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(250, 0)
+amount = 2
+pickup_id = "sanayi_metal_1"
+
+[node name="Wood1" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(450, 0)
+amount = 2
+pickup_id = "sanayi_wood_1"
+
+[node name="Fuel1" parent="Pickups" instance=ExtResource("p_fuel")]
+position = Vector2(700, 0)
+amount = 2
+pickup_id = "sanayi_fuel_1"
+
+[node name="Metal2" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(950, 0)
+amount = 3
+pickup_id = "sanayi_metal_2"
+
+[node name="Wood2" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(1250, 0)
+amount = 3
+pickup_id = "sanayi_wood_2"
+
+[node name="Fuel2" parent="Pickups" instance=ExtResource("p_fuel")]
+position = Vector2(1500, 0)
+amount = 3
+pickup_id = "sanayi_fuel_2"
+
+[node name="Metal3" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(1950, 0)
+amount = 3
+pickup_id = "sanayi_metal_3"
+
+[node name="Wood3" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(2200, 0)
+amount = 4
+pickup_id = "sanayi_wood_3"
+
+[node name="Fuel3" parent="Pickups" instance=ExtResource("p_fuel")]
+position = Vector2(2500, 0)
+amount = 4
+pickup_id = "sanayi_fuel_3"
+
+[node name="Metal4" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(2800, 0)
+amount = 4
+pickup_id = "sanayi_metal_4"
+
 [node name="Survivors" type="Node2D" parent="."]
+
+[node name="sanayi_isci_1" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(850, 0)
+survivor_id = "sanayi_isci_1"
+role = &"worker"
+
+[node name="selim" parent="Survivors" instance=ExtResource("4_survivor")]
+script = ExtResource("6_story")
+position = Vector2(1750, 0)
+survivor_id = "selim"
+role = &"worker"
+interact_enabled = false
+
+[node name="sanayi_isci_2" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(2650, 0)
+survivor_id = "sanayi_isci_2"
+role = &"worker"
 
 [node name="Obstacles" type="Node2D" parent="."]
 
+[node name="sanayi_barikat" parent="Obstacles" instance=ExtResource("o_scene")]
+position = Vector2(24, 0)
+region_id = &"sanayi"
+obstacle_id = "sanayi_barikat"
+display_name = "Fabrika barikatı"
+required_flag = &"askeri_kayitlari"
+locked_hint = "Fabrika barikatı: önce Askerî kayıtları"
+cost = {
+&"wood": 12,
+&"metal": 10
+}
+work_required = 45.0
+
 [node name="Caches" type="Node2D" parent="."]
 
+[node name="sanayi_fabrika_deposu" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(1150, 0)
+contents = {
+&"metal": 8,
+&"wood": 6
+}
+display_name = "Fabrika deposu"
+cache_id = "sanayi_fabrika_deposu"
+
+[node name="sanayi_akaryakit" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(2350, 0)
+contents = {
+&"fuel": 10,
+&"metal": 2
+}
+display_name = "Akaryakıt istasyonu"
+cache_id = "sanayi_akaryakit"
+
 [node name="Encounters" type="Node2D" parent="."]
+
+[node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(650, 0)
+encounter_id = "sanayi_1"
+
+[node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(1400, 0)
+encounter_id = "sanayi_2"
+
+[node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(2450, 0)
+encounter_id = "sanayi_3"
+
+[node name="StoryMarkers" type="Node2D" parent="."]
+
+[node name="StorySpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1750, 0)
+
+[node name="StorySpot2" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1900, 0)
+
+[node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(2600, 0)

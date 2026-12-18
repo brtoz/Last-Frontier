@@ -173,3 +173,14 @@ encounter_id = "kasaba_2"
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2500, 0)
 encounter_id = "kasaba_3"
+
+[node name="StoryMarkers" type="Node2D" parent="."]
+
+[node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1300, 0)
+
+[node name="DocSpot2" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(2400, 0)
+
+[node name="DocSpot3" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(3300, 0)

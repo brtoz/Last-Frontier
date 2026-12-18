@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RegionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/regions/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"sehir"
+display_name = "Şehir Merkezi"
+danger_level = 5
+resource_multiplier = 2.25
+featured_resources = Array[StringName]([&"food", &"medicine", &"ammo", &"fuel"])
+unlock_hint = "Yer Altı kayıtlarını al, sonra şehir barikatını sök"

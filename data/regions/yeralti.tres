@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RegionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/regions/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"yeralti"
+display_name = "Yer Altı Tesisi"
+danger_level = 4
+resource_multiplier = 2.0
+featured_resources = Array[StringName]([&"medicine", &"ammo", &"metal"])
+unlock_hint = "Güvenlik kapısı için anahtar kart gerekli"
