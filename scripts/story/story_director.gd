@@ -57,6 +57,16 @@ var _night_wall_lost := false
 var _damaged_walls: Dictionary = {}     # instance_id -> true
 var _poll := 0.0
 
+func _enter_tree() -> void:
+	# QuestManager'dan önce bağlan: bölüm geçişinde telsiz yayını yeni bölümün ilk diyaloğundan önce gelsin
+	# (QuestManager bağlantısını _ready'de yapar; _enter_tree kardeşlerin _ready'sinden önce çalışır).
+	if not EventBus.story_chapter_changed.is_connected(_on_chapter_changed):
+		EventBus.story_chapter_changed.connect(_on_chapter_changed)
+
+func _exit_tree() -> void:
+	if EventBus.story_chapter_changed.is_connected(_on_chapter_changed):
+		EventBus.story_chapter_changed.disconnect(_on_chapter_changed)
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	add_to_group(Const.GROUP_SAVEABLE)
@@ -69,7 +79,6 @@ func _ready() -> void:
 	EventBus.population_changed.connect(_on_population_changed)
 	EventBus.quest_completed.connect(_on_quest_completed)
 	EventBus.story_flag_set.connect(_on_flag_set)
-	EventBus.story_chapter_changed.connect(_on_chapter_changed)
 	EventBus.night_started.connect(_on_night_started)
 	EventBus.day_started.connect(_on_day_started)
 	EventBus.building_destroyed.connect(_on_building_destroyed)

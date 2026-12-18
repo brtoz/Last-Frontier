@@ -87,12 +87,13 @@ func _setup(with_regions := true) -> void:
 	fake_units = FakeUnits.new()
 	add_child(fake_units)
 	fake_units.add_to_group(Const.GROUP_UNIT_MANAGER)
+	# Haritadaki sıra: StoryDirector bölüm sinyaline QuestManager'dan önce bağlanır.
+	director = DIRECTOR_SCENE.instantiate()
+	add_child(director)
 	var m: QuestManager = QM_SCENE.instantiate()
 	m.auto_begin = false
 	add_child(m)
 	qm = m
-	director = DIRECTOR_SCENE.instantiate()
-	add_child(director)
 	if with_regions:
 		for i in REGION_IDS.size():
 			var r := Region.new()
@@ -402,6 +403,10 @@ func _main_chain_to_7() -> void:
 	check(StoryState.has_flag(&"askeri_kayitlari"), "Bölüm 5: askeri_kayitlari")
 	check(StoryState.has_flag(&"leyla_katildi"), "Bölüm 6: Leyla kurtarılınca leyla_katildi")
 	check(_dialogue_ids().has(&"kemal_tanisma") and _dialogue_ids().has(&"leyla_tanisma"), "Kemal ve Leyla tanışma diyalogları")
+	var seq := _dialogue_ids()
+	check(seq.find(&"bolum1_bitis") < seq.find(&"telsiz_bolum2") and seq.find(&"telsiz_bolum2") < seq.find(&"bolum2_baslangic"),
+		"sıra: bölüm bitişi → telsiz yayını → yeni bölüm başlangıcı")
+	check(seq.find(&"telsiz_bolum1") < seq.find(&"bolum1_baslangic"), "ilk telsiz yayını Bölüm 1 diyaloğundan önce")
 	check(qm.is_active(&"yan_kis_hazirligi"), "Kış Hazırlığı Bölüm 3 sonrası etkin")
 	ResourceManager.add(Const.RES_FOOD, 100)
 	check(qm.is_active(&"yan_kis_hazirligi"), "Kış Hazırlığı yalnız yiyecekle bitmez (önce depo geliştirme)")
