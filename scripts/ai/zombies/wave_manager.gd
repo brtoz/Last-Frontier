@@ -3,8 +3,12 @@ extends Node
 ## Gece dalgaları (GDD 4.2, 4.3). Sahne: scenes/systems/wave_manager.tscn, test haritasında `Systems` altında.
 ##
 ## - `night_started(day)` gelince dalga başlar: `wave_started(day, sayı)` yayılır.
-## - Zombiler iki doğum noktasından sırayla (sol/sağ), gecenin ilk `spawn_window_fraction` kısmına
-##   yayılarak doğar. Sayı ve Runner oranı güne göre artar (WaveConfig).
+## - Zombiler iki doğum noktasından (0: sol, 1: sağ), gecenin ilk `spawn_window_fraction` kısmına
+##   yayılarak, birden çok GRUP hâlinde doğar. Sayı, tür karışımı (Walker/Runner/Brute/Spitter), iki
+##   yönden geliş oranı ve grup sayısı güne ve hikâye bölümüne göre artar (WaveConfig).
+## - `denek0_gecesi` bayrağı varsa ve `denek0_olduruldu` yoksa dalgaya Denek 0 katılır.
+## - `final_gecesi` bayrağı varsa (ve `final_gecesi_tamam` yoksa) o gece en büyük dalga gelir (iki yönden,
+##   tüm türler); dalga temizlenince `final_gecesi_tamam` bayrağı konur.
 ## - Dalganın tüm zombileri doğup öldürülünce `wave_cleared(day)` yayılır.
 ## - Gün doğunca kalan doğumlar iptal edilir; hayattakiler kendileri çekilir (Zombie.retreat).
 ##   Bu durumda `wave_cleared` yayılmaz (dalga temizlenmedi, atlatıldı).
@@ -28,11 +32,13 @@ var wave_active := false
 var spawned_count := 0
 ## Bu dalganın hâlâ sahnede olan zombileri (önceki gecelerden çekilmekte olanlar sayılmaz).
 var alive_count := 0
+## Bu dalga final dalgası mı?
+var is_final := false
+## Son başlatılan dalganın planı: [{stats, side, time}] (time: dalga başından sn, oyun süresiyle).
+var plan: Array[Dictionary] = []
+var denek0_in_wave := false
 var _wave_zombies: Array[Zombie] = []
-var _queue: Array[ZombieStats] = []
-var _spawn_interval := 1.0
-var _spawn_timer := 0.0
-var _next_point := 0
+var _elapsed := 0.0
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -56,44 +62,75 @@ func _ready() -> void:
 	EventBus.day_started.connect(_on_day_started)
 
 func wave_size_for_day(day: int) -> int:
-	return config.wave_size(day)
+	return config.wave_size(day, StoryState.chapter)
 
 func runner_count_for_day(day: int) -> int:
-	return config.runner_count(day)
+	return config.runner_count(day, StoryState.chapter)
+
+## Denek 0 bu gece gelir mi (bayrak kondu, henüz öldürülmedi)?
+func denek0_due() -> bool:
+	return StoryState.has_flag(&"denek0_gecesi") and not StoryState.has_flag(&"denek0_olduruldu")
+
+## Bu gece final dalgası mı?
+func final_due() -> bool:
+	return StoryState.has_flag(&"final_gecesi") and not StoryState.has_flag(&"final_gecesi_tamam")
+
+## Dalga planını kurar (saf hesap; sahneye dokunmaz). Normal dalga: gün + bölüm; final: en büyük dalga.
+func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_sec: float) -> Array[Dictionary]:
+	var comp: Dictionary = config.final_composition() if final else config.composition(day, chapter)
+	var kinds: Array[StringName] = []
+	for kind in [&"walker", &"runner", &"brute", &"spitter"]:
+		for i in int(comp.get(kind, 0)):
+			kinds.append(kind)
+	_shuffle_kinds(kinds)
+	var groups := config.final_groups if final else config.group_count(day)
+	groups = clampi(groups, 1, maxi(kinds.size(), 1))
+	var second := 0.5 if final else config.second_side_ratio(day, chapter)
+	var out: Array[Dictionary] = []
+	var group_len := window_sec / float(groups)
+	var per_group := int(ceil(float(kinds.size()) / float(groups)))
+	for g in groups:
+		var members := kinds.slice(g * per_group, mini((g + 1) * per_group, kinds.size()))
+		var n_second := int(round(float(members.size()) * second))
+		var primary := (day + g) % 2
+		for i in members.size():
+			var side := (1 - primary) if i < n_second else primary
+			# Grup üyeleri grup süresinin ilk yarısında art arda doğar.
+			var t := float(g) * group_len + group_len * 0.5 * float(i) / float(maxi(members.size(), 1))
+			out.append({"stats": config.stats_for(members[i]), "side": side, "time": t})
+	if with_denek0:
+		out.append({"stats": config.stats_for(&"denek0"), "side": day % 2, "time": window_sec * 0.5})
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["time"]) < float(y["time"]))
+	return out
 
 ## Dalgayı başlatır. Normalde night_started ile çağrılır; test için doğrudan çağrılabilir.
 ## `spawn_window_sec` < 0 ise gece süresinden hesaplanır.
 func start_wave(day: int, spawn_window_sec := -1.0) -> void:
 	current_day = day
-	var count := wave_size_for_day(day)
-	var runners := runner_count_for_day(day)
-	_queue.clear()
-	for i in count:
-		_queue.append(config.runner_stats if i < runners else config.walker_stats)
-	_shuffle(_queue)
 	if spawn_window_sec < 0.0:
 		spawn_window_sec = DayNightManager.night_length * config.spawn_window_fraction
-	_spawn_interval = spawn_window_sec / float(count)
-	_spawn_timer = 0.0
+	is_final = final_due()
+	denek0_in_wave = denek0_due()
+	plan = build_plan(day, StoryState.chapter, is_final, denek0_in_wave, spawn_window_sec)
+	_elapsed = 0.0
 	spawned_count = 0
 	alive_count = 0
 	_wave_zombies.clear()
 	wave_active = true
-	EventBus.wave_started.emit(day, count)
+	EventBus.wave_started.emit(day, plan.size())
 
 func _process(delta: float) -> void:
-	if not wave_active or _queue.is_empty():
+	if not wave_active or plan.is_empty():
 		return
-	_spawn_timer -= delta * DayNightManager.time_scale
-	while _spawn_timer <= 0.0 and not _queue.is_empty():
-		_spawn_one(_queue.pop_front())
-		_spawn_timer += _spawn_interval
+	_elapsed += delta * DayNightManager.time_scale
+	while not plan.is_empty() and float(plan[0]["time"]) <= _elapsed:
+		var e: Dictionary = plan.pop_front()
+		_spawn_one(e["stats"], int(e["side"]))
 
-func _spawn_one(stats: ZombieStats) -> Zombie:
+func _spawn_one(stats: ZombieStats, side := 0) -> Zombie:
 	var z := zombie_scene.instantiate() as Zombie
 	z.stats = stats
-	var p := spawn_points[_next_point % spawn_points.size()]
-	_next_point += 1
+	var p := spawn_points[side % spawn_points.size()]
 	z.position = p
 	z.spawn_x = p.x
 	z.tree_exiting.connect(_on_zombie_gone.bind(z))
@@ -111,18 +148,20 @@ func _on_zombie_gone(z: Zombie) -> void:
 		return
 	_wave_zombies.erase(z)
 	alive_count = _wave_zombies.size()
-	if wave_active and _queue.is_empty() and alive_count == 0 and z.state == Zombie.State.DEAD:
+	if wave_active and plan.is_empty() and alive_count == 0 and z.state == Zombie.State.DEAD:
 		wave_active = false
+		if is_final:
+			StoryState.set_flag(&"final_gecesi_tamam")
 		EventBus.wave_cleared.emit(current_day)
 
 func _on_day_started(_day: int) -> void:
 	# Gün doğdu: doğmamış zombiler iptal, yaşayanlar kendileri çekilir (Zombie._on_day_started).
 	wave_active = false
-	_queue.clear()
+	plan.clear()
 	_wave_zombies.clear()
 	alive_count = 0
 
-func _shuffle(arr: Array[ZombieStats]) -> void:
+func _shuffle_kinds(arr: Array[StringName]) -> void:
 	for i in range(arr.size() - 1, 0, -1):
 		var j := _rng.randi_range(0, i)
 		var t := arr[i]

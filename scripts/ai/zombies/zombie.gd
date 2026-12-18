@@ -11,6 +11,8 @@ extends CharacterBody2D
 ## (zombie_died yaymaz). Ölünce zombie_died yayar ve `death_linger_sec` sonra kendini siler.
 
 signal state_changed(state: State)
+## Kükreme (Denek 0) yayıldığında; etkilenen zombi sayısıyla.
+signal roared(affected: int)
 
 enum State { IDLE, WALK, ATTACK, RETREAT, DEAD }
 
@@ -46,6 +48,10 @@ var _roam_goal_x := 0.0
 var _roam_wait := 0.0
 
 var _blocking_building: Node2D = null
+## Kükremeyle gelen hız artışı (O): kalan süre ve çarpan.
+var _haste_time := 0.0
+var _haste_mult := 1.0
+var _roar_timer := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 
 @onready var health: HealthComponent = $HealthComponent
@@ -61,12 +67,17 @@ func _ready() -> void:
 		stats = ZombieStats.new()
 	_apply_stats()
 	health.died.connect(_die)
+	_roar_timer = stats.roar_interval
+	if stats.ranged:
+		attack.deferred_damage = true
+		attack.fired.connect(_on_fired)
 	EventBus.day_started.connect(_on_day_started)
 
 func _apply_stats() -> void:
 	health.max_health = stats.max_health
 	health.health = stats.max_health
 	attack.configure(stats.damage, stats.attack_range, stats.attack_cooldown)
+	attack.building_multiplier = stats.building_damage_mult
 	# Şekil örnekler arasında paylaşılmasın diye her zombiye yeni şekil.
 	var rect := RectangleShape2D.new()
 	rect.size = stats.body_size
@@ -85,6 +96,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
+	if _haste_time > 0.0:
+		_haste_time -= delta
+		if _haste_time <= 0.0:
+			_haste_mult = 1.0
+	if stats.roar_interval > 0.0 and state != State.RETREAT and not GameState.is_game_over:
+		_roar_timer -= delta
+		if _roar_timer <= 0.0:
+			_roar_timer = stats.roar_interval
+			roar()
+
 	if state == State.RETREAT:
 		_do_retreat()
 	elif GameState.is_game_over:
@@ -102,11 +123,15 @@ func _think() -> void:
 	if roam_enabled:
 		_think_roam()
 		return
+	if stats.ranged:
+		_think_ranged()
+		return
 	if Targeting.is_alive(_blocking_building):
 		target = _blocking_building
 		_set_state(State.ATTACK)
 		return
-	var near := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, global_position, stats.detect_range)
+	var detect := stats.detect_range if stats.unit_detect_range < 0.0 else stats.unit_detect_range
+	var near := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, global_position, detect)
 	if near:
 		target = near
 		_set_state(State.ATTACK if attack.is_in_range(near) else State.WALK)
@@ -117,18 +142,47 @@ func _think() -> void:
 	else:
 		_set_state(State.IDLE)
 
+## Menzilli tür (Spitter): menzildeki birlik/oyuncuyu (duvarın arkasında olsa da) önce vurur, yoksa
+## menzildeki en yakın binayı. Bina hedefken `hold_distance`'a kadar yaklaşır, yaklaşınca durur.
+## Hedef yoksa yerleşime yürür.
+func _think_ranged() -> void:
+	var pos := global_position
+	var unit := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, pos, stats.attack_range)
+	if unit:
+		target = unit
+		_set_state(State.ATTACK)
+		return
+	var building := Targeting.nearest_in_groups(get_tree(), [Const.GROUP_BUILDINGS], pos, stats.attack_range)
+	if building:
+		target = building
+		_set_state(State.ATTACK)
+		return
+	var seen := Targeting.nearest_in_groups(get_tree(), TARGET_GROUPS, pos, stats.detect_range)
+	target = seen
+	var goal_x := seen.global_position.x if seen else settlement_x
+	if absf(goal_x - pos.x) > ARRIVE_TOLERANCE:
+		_set_state(State.WALK)
+	else:
+		_set_state(State.IDLE)
+
 func _act() -> void:
 	match state:
 		State.WALK:
 			var goal_x := target.global_position.x if target else (_roam_goal_x if roam_enabled else settlement_x)
-			var speed := stats.move_speed
+			var speed := _speed()
 			if roam_enabled and target == null:
 				speed *= roam_speed_factor if not _roam_returning else 1.0
 			velocity.x = _dir_to(goal_x) * speed
 		State.ATTACK:
-			if target and target.is_in_group(Const.GROUP_BUILDINGS):
+			if stats.ranged and not roam_enabled:
+				# Bina hedefken hold_distance'a kadar yaklaşır; birlik hedefken durur.
+				var close_enough := target == null or not target.is_in_group(Const.GROUP_BUILDINGS) \
+					or absf(target.global_position.x - global_position.x) <= stats.hold_distance
+				velocity.x = 0.0 if close_enough else _dir_to(target.global_position.x) * _speed()
+				attack.try_attack(target)
+			elif target and target.is_in_group(Const.GROUP_BUILDINGS):
 				# Duvara dayanmaya devam et ki temas (ve hedef) korunsun.
-				velocity.x = _dir_to(target.global_position.x) * stats.move_speed
+				velocity.x = _dir_to(target.global_position.x) * _speed()
 				attack.try_attack(target, true)
 			else:
 				velocity.x = 0.0
@@ -137,6 +191,43 @@ func _act() -> void:
 			velocity.x = 0.0
 	if velocity.x != 0.0:
 		_visual.scale.x = signf(velocity.x)
+
+## Anlık yürüme hızı (kükreme hızlandırmasıyla).
+func _speed() -> float:
+	return stats.move_speed * (_haste_mult if _haste_time > 0.0 else 1.0)
+
+func apply_haste(mult: float, duration: float) -> void:
+	_haste_mult = maxf(_haste_mult if _haste_time > 0.0 else 1.0, mult)
+	_haste_time = maxf(_haste_time, duration)
+
+func is_hasted() -> bool:
+	return _haste_time > 0.0
+
+## Kükreme (Denek 0): yakındaki (dolaşmayan) zombileri hızlandırır. Döner: etkilenen sayısı.
+func roar() -> int:
+	var n := 0
+	for node in get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES):
+		var z := node as Zombie
+		if z == null or z == self or z.roam_enabled or not Targeting.is_alive(z):
+			continue
+		if absf(z.global_position.x - global_position.x) <= stats.roar_radius:
+			z.apply_haste(stats.roar_speed_mult, stats.roar_duration)
+			n += 1
+	roared.emit(n)
+	return n
+
+## Menzilli saldırı: yer tutucu asit topu hedefe uçar, varınca hasar verir.
+func _on_fired(t: Node, dmg: float) -> void:
+	var parent := get_parent()
+	if parent == null or not t is Node2D:
+		return
+	var ball := AcidProjectile.new()
+	ball.target = t as Node2D
+	ball.damage = dmg
+	ball.speed = stats.projectile_speed
+	ball.source = self
+	parent.add_child(ball)
+	ball.global_position = global_position + Vector2(0, -stats.body_size.y * 0.7)
 
 ## Gündüz dolaşma kipinde hedef/durum seçimi. Binalara saldırmaz, yerleşime yürümez.
 func _think_roam() -> void:
@@ -189,7 +280,7 @@ func _do_retreat() -> void:
 	if absf(spawn_x - global_position.x) <= ARRIVE_TOLERANCE:
 		queue_free()
 		return
-	velocity.x = _dir_to(spawn_x) * stats.move_speed
+	velocity.x = _dir_to(spawn_x) * _speed()
 
 ## Son move_and_slide'da çarpılan canlı bina; yoksa null.
 func _find_blocking_building() -> Node2D:
@@ -231,6 +322,8 @@ func _die() -> void:
 	remove_from_group(Const.GROUP_ZOMBIES)
 	_shape.set_deferred("disabled", true)
 	_visual.modulate = Color(0.4, 0.4, 0.4, 0.7)
+	if stats.death_flag != &"":
+		StoryState.set_flag(stats.death_flag)
 	EventBus.zombie_died.emit(self)
 	if stats.death_linger_sec <= 0.0:
 		queue_free()

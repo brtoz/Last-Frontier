@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ZombieStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/zombies/zombie_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+id = &"brute"
+display_name = "Brute"
+max_health = 400.0
+move_speed = 22.0
+damage = 14.0
+attack_range = 18.0
+attack_cooldown = 2.2
+detect_range = 80.0
+death_linger_sec = 0.5
+body_size = Vector2(22, 36)
+color = Color(0.3, 0.3, 0.38, 1)
+building_damage_mult = 4.0
+unit_detect_range = 24.0

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ZombieStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/zombies/zombie_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+id = &"spitter"
+display_name = "Spitter"
+max_health = 45.0
+move_speed = 30.0
+damage = 7.0
+attack_range = 150.0
+attack_cooldown = 2.4
+detect_range = 220.0
+death_linger_sec = 0.4
+body_size = Vector2(11, 25)
+color = Color(0.55, 0.75, 0.15, 1)
+building_damage_mult = 1.0
+ranged = true
+hold_distance = 100.0
+projectile_speed = 260.0

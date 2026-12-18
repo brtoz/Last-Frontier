@@ -1,18 +1,50 @@
-[gd_resource type="Resource" script_class="WaveConfig" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="WaveConfig" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/zombies/wave_config.gd" id="1_cfg"]
 [ext_resource type="Resource" path="res://data/zombies/walker.tres" id="2_walker"]
 [ext_resource type="Resource" path="res://data/zombies/runner.tres" id="3_runner"]
+[ext_resource type="Resource" path="res://data/zombies/brute.tres" id="4_brute"]
+[ext_resource type="Resource" path="res://data/zombies/spitter.tres" id="5_spitter"]
+[ext_resource type="Resource" path="res://data/zombies/denek0.tres" id="6_denek0"]
 
 [resource]
 script = ExtResource("1_cfg")
 base_count = 4
 count_per_day = 2.0
-max_count = 40
+late_start_day = 8
+count_per_day_late = 2.0
+count_per_chapter = 1.0
+max_count = 60
 runner_start_day = 2
 runner_ratio_base = 0.15
 runner_ratio_per_day = 0.05
 runner_ratio_max = 0.5
+brute_start_day = 5
+brute_start_chapter = 3
+brute_ratio_base = 0.08
+brute_ratio_per_day = 0.015
+brute_ratio_per_chapter = 0.01
+brute_ratio_max = 0.25
+spitter_start_day = 8
+spitter_start_chapter = 5
+spitter_ratio_base = 0.08
+spitter_ratio_per_day = 0.015
+spitter_ratio_per_chapter = 0.01
+spitter_ratio_max = 0.22
+side_ratio_base = 0.3
+side_ratio_per_day = 0.03
+side_ratio_per_chapter = 0.02
+side_ratio_max = 0.5
+group_every_days = 4
+max_groups = 4
 spawn_window_fraction = 0.3
+final_count = 80
+final_groups = 4
+final_runner_ratio = 0.25
+final_brute_ratio = 0.2
+final_spitter_ratio = 0.2
 walker_stats = ExtResource("2_walker")
 runner_stats = ExtResource("3_runner")
+brute_stats = ExtResource("4_brute")
+spitter_stats = ExtResource("5_spitter")
+denek0_stats = ExtResource("6_denek0")

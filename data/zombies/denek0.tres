@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ZombieStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/zombies/zombie_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+id = &"denek0"
+display_name = "Denek 0"
+max_health = 1500.0
+move_speed = 32.0
+damage = 28.0
+attack_range = 20.0
+attack_cooldown = 1.8
+detect_range = 120.0
+death_linger_sec = 0.8
+body_size = Vector2(20, 42)
+color = Color(0.75, 0.15, 0.2, 1)
+building_damage_mult = 3.0
+roar_interval = 10.0
+roar_radius = 350.0
+roar_speed_mult = 1.6
+roar_duration = 6.0
+death_flag = &"denek0_olduruldu"

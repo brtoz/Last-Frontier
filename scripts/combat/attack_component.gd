@@ -15,6 +15,8 @@ extends Node
 
 ## Her başarılı saldırıda yayılır (animasyon, ses, mühimmat düşürme için).
 signal attacked(target: Node, damage: float)
+## `deferred_damage` açıkken hasar doğrudan verilmez; mermiyi/saldırıyı sahibi gerçekleştirir.
+signal fired(target: Node, damage: float)
 
 ## Vuruş başına hasar.
 @export var damage := 10.0
@@ -26,6 +28,10 @@ signal attacked(target: Node, damage: float)
 @export var horizontal_only := true
 ## false iken hiç saldırmaz (ör. ölü, geri çekiliyor, mühimmatsız).
 @export var enabled := true
+## `buildings` grubundaki hedeflere hasar çarpanı (Brute: binalara ağır hasar).
+@export var building_multiplier := 1.0
+## true: try_attack hasarı vermez, yalnızca bekleme başlatır ve `fired` yayar (menzilli mermi, O bölümü).
+@export var deferred_damage := false
 
 var _cooldown_left := 0.0
 
@@ -82,6 +88,16 @@ func try_attack(target: Variant, ignore_range := false) -> bool:
 	if not can_attack(target, ignore_range):
 		return false
 	_cooldown_left = cooldown
-	HealthComponent.of(target).take_damage(damage, get_attacker())
-	attacked.emit(target, damage)
+	var dmg := damage_against(target)
+	if deferred_damage:
+		fired.emit(target, dmg)
+	else:
+		HealthComponent.of(target).take_damage(dmg, get_attacker())
+	attacked.emit(target, dmg)
 	return true
+
+## Hedefe verilecek hasar (binalara `building_multiplier` uygulanır).
+func damage_against(target: Variant) -> float:
+	if building_multiplier != 1.0 and target is Node and (target as Node).is_in_group(Const.GROUP_BUILDINGS):
+		return damage * building_multiplier
+	return damage
