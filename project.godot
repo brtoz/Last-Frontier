@@ -11,6 +11,8 @@ config/features=PackedStringArray("4.4", "Mobile")
 [autoload]
 
 EventBus="*res://scripts/core/event_bus.gd"
+Settings="*res://scripts/core/settings.gd"
+AudioManager="*res://scripts/audio/audio_manager.gd"
 GameState="*res://scripts/core/game_state.gd"
 ResourceManager="*res://scripts/economy/resource_manager.gd"
 DayNightManager="*res://scripts/core/day_night_manager.gd"

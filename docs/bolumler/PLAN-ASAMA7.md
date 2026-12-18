@@ -1,6 +1,6 @@
 # Bölme Planı: Aşama 7 (Grafik, Ses, Cila ve APK)
 
-Durum: **taslak, kullanıcı onayı bekliyor.**
+Durum: **onaylandı** (2026-12-18).
 
 Kapsam: GDD 19 Aşama 7 ve kullanıcı kararları.
 - Gerçek grafikler PixelLab ile (GDD 13, Art Bible).

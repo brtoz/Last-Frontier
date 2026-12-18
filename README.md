@@ -17,6 +17,7 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 | MVP | Tüm bölümler tamam; Android cihaz testi bekliyor |
 | Aşama 5 | Tamam: bölgeler, ekonomi, birlikler, arayüz, keşif tehlikeleri main'de (`docs/bolumler/ENTEGRASYON-ASAMA5-A.md`); cihazda denenmedi |
 | Aşama 6 | Tamam: görevler, teknoloji, yeni zombiler, 5 yeni bölge ve araç, 10 bölümlük hikâye ve iki final, arayüz 3 main'de (`docs/bolumler/ENTEGRASYON-ASAMA6-A.md`, `ENTEGRASYON-ASAMA6-B.md`); cihazda denenmedi |
+| Aşama 7 | Plan onaylandı; ortak temel tamam (görsel/ses sözleşmesi, Settings, AudioManager); Dalga A: S Görsel, U Ses, W Menü, T Performans (`docs/bolumler/PLAN-ASAMA7.md`) |
 
 ## Klasörler
 

@@ -20,6 +20,9 @@ signal dialogue_finished(dialogue_id: StringName, choice: int)
 ## Hikâye finali: Q yayar, R final ekranını gösterir (başlık + sonsöz metni + istatistikler).
 signal story_ending_reached(ending_id: StringName, title: String, epilogue: String)
 
+## Ayarlar değişti (Settings: ses düzeyi, kalite, FPS sınırı).
+signal settings_changed
+
 # --- A. Oyuncu ---
 signal player_health_changed(current: float, maximum: float)
 signal player_died
@@ -89,6 +92,16 @@ signal vehicle_traveled(region_id: StringName)
 # --- R. Arayüz 3 ---
 ## Araçtaki "Sür" noktasına dokunuldu: yolculuk hedef listesi açılsın (Vehicle yayar, VehicleMenu dinler).
 signal vehicle_menu_requested(vehicle: Node)
+
+# --- S. Görsel ---
+
+# --- U. Ses ---
+
+# --- W. Menü ve Android ---
+
+# --- T. Performans ---
+
+# --- X. Cila ---
 
 # --- E. Arayüz ---
 

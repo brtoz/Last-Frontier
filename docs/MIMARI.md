@@ -60,6 +60,24 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `SaveManager` | Kayıt/yükleme (F). |
 | `StoryState` | Hikâye bayrakları, bölüm, kararlar (Aşama 6). |
 | `TechManager` | Teknoloji etki çarpanları (Aşama 6). |
+| `Settings` | Oyuncu ayarları (Aşama 7): ses düzeyleri, grafik kalitesi, FPS sınırı; `user://settings.cfg`. |
+| `AudioManager` | Ses (Aşama 7): `play_sfx`, `play_ui`, `set_music`, `set_ambience`. Betik U'nun (`scripts/audio/`), kaydı koordinatörün. |
+
+## Görsel sözleşmesi (Aşama 7)
+- Her görünen varlık sahnesine bir `VisualComponent` (`scripts/components/visual_component.gd`) çocuğu eklenir. `frames` (SpriteFrames) ya da `frames_path` atanır; dosya yoksa mevcut yer tutucu görünür kalır (`placeholder`, varsayılan `../Visual`).
+- API: `play(anim)` (yoksa `default_anim`), `face(dir)`, `has_frames()`, `VisualComponent.of(node)`, sinyal `animation_finished(anim)`.
+- Animasyon adları (GDD 13.3): oyuncu `idle, walk, run, interact, injured, death`; birlik `idle, walk, work, attack, defend, injured, death`; zombi `idle, walk, run, attack, hit, death`. Bina durumları: `construction, idle, damaged, destroyed` (+ seviye için `idle_2`, `idle_3`).
+- Varlık dosyaları (koordinatör üretir): `assets/<kat>/<id>/<id>.png` (yatay sprite sheet, her satır bir animasyon) ve `assets/<kat>/<id>/<id>_frames.tres`. Kat: `characters, units, zombies, buildings, environment, ui, effects`. Kimlikler: `player`; `worker, soldier, doctor, engineer`; `walker, runner, brute, spitter, denek0`; bina kimlikleri `BuildingData.id`; bölge arka planları `environment/<bölge>/layer_<n>.png`.
+- Ayak hizası: karenin alt kenarı zemindir; `VisualComponent.offset` ile hizalanır. Ölçüler Art Bible 2.
+
+## Ses sözleşmesi (Aşama 7)
+- Kanallar (`default_bus_layout.tres`): Master → Music, SFX, Ambience, UI.
+- Ses tablosu `data/audio/sound_bank.tres` (`SoundBank`): `entries` (kimlik → `SoundEntry`: dosyalar, ses düzeyi, ton sapması, eşzamanlı sınır), `music` (durum → kimlik), `ambience` (bölge → kimlik). Dosyalar `assets/audio/<sfx|music|ambience>/`.
+- Müzik durumları: `menu, day, night, story, final`. Dosyası olmayan kimlik sessizce yok sayılır.
+- Sistemler sesi mümkünse EventBus olaylarından U'nun düzenleyicisi üzerinden alır; olay yoksa doğrudan `AudioManager.play_sfx(&"id", global_position)`.
+
+## Ayarlar (Aşama 7)
+- `Settings.set_volume(bus, 0..1)`, `set_quality(Settings.Quality.LOW|MEDIUM|HIGH)`, `set_fps_limit(30|60)`; değişince `EventBus.settings_changed`. Kaliteye bağlı sistemler (ışık, parçacık, parallax katmanı) `Settings.quality`'yi okur.
 
 ## Ortak sınıflar
 - `Const`: kaynak türleri, grup adları, fizik katmanları (`Const.layer_bit(Const.LAYER_ENEMIES)`).
@@ -141,5 +159,10 @@ func load_save_data(data: Dictionary) -> void
 | P. Dünya 2 | `scenes/world/regions/`, `scripts/world/obstacles/`, `scenes/world/obstacles/`, `scripts/world/caches/`, `scenes/world/caches/`, `scenes/world/pickups/`, `data/regions/`, `scripts/world/vehicle/`, `scenes/world/vehicle/` |
 | Q. Hikâye İçeriği | `data/quests/`, `data/dialogues/`, `data/story/`, `scripts/story/`, `scenes/story/`, `scenes/systems/story*`; istisna: bölge sahnelerinde yalnız `StoryMarkers` altına belge/karakter eklemek ve `Survivors/<kemal,leyla,selim,erdem>` alanlarını ayarlamak, `test_map` → `Systems`'e StoryDirector ve kendi `Story` kapsayıcısı |
 | R. Arayüz 3 | `scripts/ui/` (touch_controls hariç), `scenes/ui/` (touch_controls hariç), `assets/ui/`; istisna: `scripts/world/vehicle/` ve `scenes/world/vehicle/` içinde hedef tabelasını arayüzle değiştiren küçük ekleme |
+| S. Görsel | `scripts/visual/`, `scenes/effects/`, `shaders/`, `scenes/world/regions/region_background.gd`; istisna: oyuncu, birlik, zombi, bina, toplanabilir, depo, engel, araç sahnelerine `VisualComponent` eklemek ve betiklerinde `play()/face()` çağrıları, `test_map`'e ışık/parallax kapsayıcısı |
+| U. Ses | `scripts/audio/`, `data/audio/`, `scenes/systems/audio*`; istisna: olay sinyali olmayan yerlerde tek satırlık `AudioManager.play_sfx` çağrıları, `test_map` → `Systems`'e ses düzenleyicisi |
+| W. Menü ve Android | `scripts/ui/menu/`, `scenes/ui/menu/`, `scripts/app/`; istisna: `project.godot` ana sahne ve `App` autoload kaydı (raporda yazılır), `scripts/ui/` içinde duraklatma düğmesi için küçük ekleme |
+| T. Performans | `scripts/perf/`, `tools/bench/`, `scenes/bench/`; istisna: davranışı değiştirmeyen optimizasyonlar (zombi, birlik, bölge, dalga betikleri; `region_manager.gd`), kalite seviyesine bağlama |
+| X. Cila | (Dalga B'de belirlenecek) |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.

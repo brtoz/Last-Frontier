@@ -42,3 +42,7 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 36 | 2026-12-18 | Uzak işler | Duvar dışında işe gidip dönen birlikler 2,5 kat hızlı yürür (dövüş ve savunmada değil); uzak barikatlar bir gündüzde açılabilir. | Kullanıcı |
 | 37 | 2026-12-18 | Geç oyun dengesi | Final gecesi 80 → 45 zombi; 8. günden sonraki ek artış günde 2 → 1; normal dalga üst sınırı 60 → 44 (final en büyük dalga kalır). | Kullanıcı |
 | 38 | 2026-12-18 | Final gecesi süresi | Final gecesinde sabah, dalga tamamen öldürülene kadar gelmez (saat şafaktan önce bekler; güvenlik sınırı gece süresinin 2 katı, aşılırsa KARARLAR 32 gibi ertesi gece tekrar). | Kullanıcı |
+| 39 | 2026-12-18 | Aşama 7 grafik | Gerçek sprite'lar PixelLab ile üretilir (Art Bible'a göre, palete eşlenir); üretimi koordinatör yapar, önce örnekler onaya sunulur. | Kullanıcı |
+| 40 | 2026-12-18 | Aşama 7 ses | Ses efektleri, ortam ve müzik ElevenLabs ile üretilir; önce örnekler onaya sunulur. | Kullanıcı |
+| 41 | 2026-12-18 | APK | Aşamanın sonunda hazırlanır. | Kullanıcı |
+| 42 | 2026-12-18 | Google Play | Yayın sonraki aşamada, cihaz testlerinden sonra. | Kullanıcı |
