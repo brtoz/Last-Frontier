@@ -1,0 +1,83 @@
+class_name StoryPoint
+extends Interactable
+## Hikâye etkileşim noktası (Q). Bölge sahnelerinde `StoryMarkers/StorySpotN` altına konur.
+## Görev verisinin anlatamadığı "bir yerde bir şey yap" adımları için: Selim'le konuşmak, jeneratörü
+## yakıtla çalıştırmak, Erdem'in telsizi, tedavi prototipi, yayın odası, gözetleme kulesi.
+##
+## - `required_flags` hepsi konmadan görünmez ve etkileşilemez.
+## - Etkileşimde (varsa) `cost` harcanır, `document` arşive eklenir, `dialogue` istenir, `set_flag` konur.
+## - Durumunu kendisi kaydetmez: `set_flag` konmuşsa yapılmış sayılır (bayrak StoryState ile kaydedilir).
+
+## Etkileşim fiili (ör. "Konuş", "Çalıştır").
+@export var verb := "İncele"
+## Nesnenin adı (ör. "Selim", "Jeneratör").
+@export var title := ""
+## Görünmek ve etkileşilebilmek için gereken bayraklar.
+@export var required_flags: PackedStringArray = PackedStringArray()
+## Etkileşimin bedeli, ör. {"fuel": 4}.
+@export var cost: Dictionary = {}
+## Etkileşimde konan bayrak (yapıldı bilgisi de budur).
+@export var set_flag := ""
+## Etkileşimde istenen diyalog.
+@export var dialogue: DialogueData
+## Etkileşimde belge arşivine eklenen belge.
+@export var document: DocumentData
+## Yapıldıktan sonra gizlensin mi.
+@export var hide_when_done := true
+
+func _ready() -> void:
+	super._ready()
+	EventBus.story_flag_set.connect(func(_f: StringName) -> void: _sync())
+	EventBus.load_completed.connect(func(_ok: bool) -> void: _sync())
+	_sync.call_deferred()
+
+func is_done() -> bool:
+	return set_flag != "" and StoryState.has_flag(StringName(set_flag))
+
+func is_available() -> bool:
+	return StoryState.has_all(Array(required_flags))
+
+func get_prompt() -> String:
+	var text := verb if title == "" else "%s: %s" % [verb, title]
+	if cost.is_empty():
+		return text
+	var parts: Array[String] = []
+	for type in cost:
+		parts.append("%d %s" % [int(cost[type]), String(type)])
+	text += " (%s)" % ", ".join(parts)
+	if not ResourceManager.can_afford(_cost()):
+		text += " - yetersiz"
+	return text
+
+func can_interact(_actor: Node) -> bool:
+	return is_available() and not is_done() and ResourceManager.can_afford(_cost())
+
+func _on_interact(_actor: Node) -> void:
+	if not _cost().is_empty() and not ResourceManager.spend(_cost()):
+		return
+	if document:
+		var qm := QuestManager.find(get_tree())
+		if qm:
+			qm.add_document(document)
+	if dialogue:
+		EventBus.dialogue_requested.emit(dialogue)
+	if set_flag != "":
+		StoryState.set_flag(StringName(set_flag))
+	_sync()
+
+func _cost() -> Dictionary:
+	var out := {}
+	for type in cost:
+		out[StringName(type)] = int(cost[type])
+	return out
+
+func _sync() -> void:
+	if not is_inside_tree():
+		return
+	if document:
+		var qm := QuestManager.find(get_tree())
+		if qm:
+			qm.register_document(document)
+	var shown := is_available() and not (hide_when_done and is_done())
+	visible = shown
+	set_deferred("monitorable", shown and not is_done())

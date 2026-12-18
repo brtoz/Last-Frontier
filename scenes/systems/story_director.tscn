@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_director.gd" id="1_dir"]
+[ext_resource type="Resource" path="res://data/story/epilogue.tres" id="2_epi"]
+[ext_resource type="Resource" path="res://data/dialogues/final_teslim.tres" id="3_teslim"]
+
+[node name="StoryDirector" type="Node"]
+script = ExtResource("1_dir")
+epilogue = ExtResource("2_epi")
+surrender_dialogue = ExtResource("3_teslim")

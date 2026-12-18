@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_point.gd" id="1_point"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_point"]
+size = Vector2(28, 36)
+
+[node name="StoryPoint" type="Area2D"]
+script = ExtResource("1_point")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_point")
+
+[node name="Post" type="Polygon2D" parent="."]
+color = Color(0.31, 0.29, 0.26, 1)
+polygon = PackedVector2Array(-2, -28, 2, -28, 2, 0, -2, 0)
+
+[node name="Sign" type="Polygon2D" parent="."]
+color = Color(0.961, 0.773, 0.259, 1)
+polygon = PackedVector2Array(-9, -38, 9, -38, 9, -27, -9, -27)

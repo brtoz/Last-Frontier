@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EpilogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/epilogue_data.gd" id="1_epi"]
+
+[resource]
+script = ExtResource("1_epi")
+intro_yeni_safak = "Yayın üç gün boyunca hiç susmadı. Kuzey Kampı'ndan, limandan, adını bilmediğimiz köylerden cevaplar geldi: veriyi almışlardı. İlk ilaçlar aynı ay sahra masalarında üretildi."
+intro_kapali_kapilar = "Erdem sözünü tuttu. Kamyonlar geldi, yerleşim hattın arkasına taşındı. Duvarlar yüksek, nöbetler düzenli, yemek her gün dağıtılıyor. Telsiz artık yalnızca askerî frekansları çekiyor."
+outro_yeni_safak = "Dünya hâlâ tehlikeli. Ama sınırlar artık kapanmıyor, açılıyor. Telsizden her gece aynı ses geliyor: \"Son Sınır açık. Herkese.\""
+outro_kapali_kapilar = "Güvendeyiz. Dışarıda hâlâ tedaviden habersiz insanlar var. Kapılar kapalı. Biz içerideyiz."
+rescued_few = "Yanımızda %d kişi vardı. Az ama sağlam bir avuç insan; her biri bir duvar kadar değerliydi."
+rescued_mid = "Kurtardığımız %d kişi ilk sabahları birlikte karşıladı. Benzin istasyonundaki o küçük grup artık bir köy."
+rescued_many = "%d kişiyi karanlıktan çekip çıkardık. Benzin istasyonu artık bir kasabanın, belki de bir şehrin çekirdeği."
+choice1_help_yeni_safak = "Selim'in insanları ilk ilacı üreten fabrikayı kurdu. Sanayi'nin bacaları yeniden tütüyor, bu kez umutla."
+choice1_help_kapali_kapilar = "Selim hattın arkasına gelmeyi reddetti: \"Kapıların ardında yaşamak bana göre değil.\" Arada bir telsizden selam yolluyor."
+choice1_force_yeni_safak = "Selim'in topluluğu tedaviyi aldı ama bizi hiç affetmedi. Sanayi'nin kapıları bize hâlâ kapalı."
+choice1_force_kapali_kapilar = "Sanayi'den bir daha haber alınamadı. Bazı geceler hattın ötesindeki ışıklara bakıp Selim'in insanlarını düşünüyoruz."
+kemal_alive = "Usta Kemal hâlâ her sabah atölyede: aracı, jeneratörü, kapıları, bozulan her şeyi onarıyor. Çıraklarına \"acele işe şeytan karışır\" demeyi bırakmadı."
+kemal_dead = "Usta Kemal'in alet çantası atölyenin duvarında asılı. Kimse ona dokunmuyor; o hiçbir işi yarım bırakmazdı."
+kemal_missing = "Askerî kontrol noktasında, köprünün ötesinde bir makine ustasının beklediğini hiç öğrenemedik."
+leyla_alive_yeni_safak = "Dr. Leyla Kaya yaptığı hatayı her gün biraz daha onarıyor. Çadır hastanesinde iyileşen ilk çocuğun adını defterine yazdı."
+leyla_alive_kapali_kapilar = "Dr. Leyla Kaya ordu laboratuvarına götürüldü. Mektupları kısa ve sansürlü; son satır hep aynı: \"Yayınlamalıydık.\""
+leyla_dead = "Dr. Leyla Kaya tedavinin tamamlandığını göremedi. Notları onun yerine konuştu."
+leyla_missing = "Tedaviyi Leyla olmadan, yalnızca bulduğumuz notlarla tamamladık. Hastanedeki doktora ne olduğunu hiç bilmeyeceğiz."
