@@ -7,7 +7,7 @@ extends Node
 const FORMAT_VERSION := 1
 const GAME_VERSION := "0.1.0"
 ## Yükleme sırası: önce autoload'lar, sonra inşa noktaları ve toplanabilirler, birlikler, oyuncu, kalanı.
-const LOAD_ORDER: Array[String] = ["resources", "game_state", "day_night", "story", "regions", "obstacle:", "cache:", "encounter:", "build_site:", "pickup:", "economy", "unit_manager", "player"]
+const LOAD_ORDER: Array[String] = ["resources", "game_state", "day_night", "story", "research", "regions", "obstacle:", "cache:", "encounter:", "build_site:", "pickup:", "economy", "unit_manager", "vehicle", "player", "quests"]
 
 ## Aynı kayıt en az bu kadar saniye arayla yazılır (olay kaynaklı otomatik kayıt için).
 @export var min_autosave_interval_sec := 5.0
@@ -28,6 +28,7 @@ func _ready() -> void:
 	EventBus.day_started.connect(_on_day_started)
 	EventBus.building_completed.connect(func(_b: Node) -> void: request_autosave())
 	EventBus.survivor_rescued.connect(func(_u: Node) -> void: request_autosave())
+	EventBus.quest_completed.connect(func(_q: StringName) -> void: request_autosave())
 	EventBus.game_over.connect(func(_s: Dictionary) -> void: delete_save())
 	if load_on_start:
 		_load_on_start.call_deferred()

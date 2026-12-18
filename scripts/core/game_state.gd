@@ -14,6 +14,7 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.zombie_died.connect(func(_z: Node) -> void: stats.zombies_killed += 1)
 	EventBus.survivor_rescued.connect(func(_u: Node) -> void: stats.rescued += 1)
+	EventBus.quest_completed.connect(func(_q: StringName) -> void: stats.quests_completed += 1)
 	EventBus.game_restart_requested.connect(restart)
 
 func _process(delta: float) -> void:
