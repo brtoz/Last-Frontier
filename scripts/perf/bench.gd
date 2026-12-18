@@ -101,6 +101,8 @@ func _setup() -> void:
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
 	DayNightManager.phase_time = 0.0
 	DayNightManager.night_length = 1.0e9
+	PerfQuality.apply_engine(get_tree())
+	PerfQuality.apply_groups(get_tree())
 	_build_all()
 	_spawn_units()
 	for i in zombie_count:
@@ -252,6 +254,7 @@ func cleanup() -> void:
 	DayNightManager.night_length = Balance.NIGHT_LENGTH_SEC
 	SaveManager.save_dir = "user://save"
 	Settings.apply()
+	PerfQuality.apply_engine(get_tree())
 
 static func _avg(a: PackedFloat32Array) -> float:
 	if a.is_empty():

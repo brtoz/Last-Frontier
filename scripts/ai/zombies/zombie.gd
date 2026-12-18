@@ -247,12 +247,13 @@ func _on_fired(t: Node, dmg: float) -> void:
 	var parent := get_parent()
 	if parent == null or not t is Node2D:
 		return
-	var ball := AcidProjectile.new()
+	# T: asit topları havuzdan (her atışta yeni düğüm yerine).
+	var pool := NodePool.get_pool(self, &"acid", func() -> Node: return AcidProjectile.new())
+	var ball := pool.acquire() as AcidProjectile
 	ball.target = t as Node2D
 	ball.damage = dmg
 	ball.speed = stats.projectile_speed
 	ball.source = self
-	parent.add_child(ball)
 	ball.global_position = global_position + Vector2(0, -stats.body_size.y * 0.7)
 
 ## Gündüz dolaşma kipinde hedef/durum seçimi. Binalara saldırmaz, yerleşime yürümez.
