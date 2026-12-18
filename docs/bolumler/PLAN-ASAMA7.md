@@ -56,7 +56,9 @@ Bölümler, varlıklar gelene kadar aynı adlarla yer tutucu sprite sheet kullan
 ## Dalga B (Dalga A ve varlıklar birleştikten sonra)
 | Bölüm | Dal | - | Kapsam |
 |---|---|---|---|
-| X. Cila ve Arayüz İkonları | `bolum/cila` | - | Arayüzde ikonlar (kaynak, rol, bina). Diyalogda portreler. HUD düzeni. Bilinen eksikler: Leyla ölünce diyalog alternatifi; O'nun resmî ek saldırı API'si; HIKAYE'deki bölüm kilitleri (Çiftlik, Araştırma Masası). |
+| X1. Cila: Arayüz (KARARLAR 46) | `bolum/cila-arayuz` | - | İkonlar HUD'a, rol/bina ikonları, portreler, ana menü çizimi, HUD düzeni, ipucu bayrağı Settings'e. Görev: `X1-cila-arayuz.md` |
+| X2. Cila: Oyun (KARARLAR 46) | `bolum/cila-oyun` | - | Efekt kareleri, kamp ateşi/lamba, pencere ışıkları, zemin, Leyla'nın notları, `add_extra`, bölüm kilitleri, LOAD_ORDER. Görev: `X2-cila-oyun.md` |
+| ~~X. Cila ve Arayüz İkonları~~ (ikiye bölündü) | | | Arayüzde ikonlar (kaynak, rol, bina). Diyalogda portreler. HUD düzeni. Bilinen eksikler: Leyla ölünce diyalog alternatifi; O'nun resmî ek saldırı API'si; HIKAYE'deki bölüm kilitleri (Çiftlik, Araştırma Masası). |
 | APK (koordinatör) | | | Android dışa aktarma şablonu ve debug imzalı APK. Kullanıcı telefonda dener; bulgulara göre düzeltme turu. |
 
 ## Riskler ve notlar

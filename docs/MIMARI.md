@@ -169,6 +169,7 @@ func load_save_data(data: Dictionary) -> void
 | U. Ses | `scripts/audio/`, `data/audio/`, `scenes/systems/audio*`; istisna: olay sinyali olmayan yerlerde tek satırlık `AudioManager.play_sfx` çağrıları, `test_map` → `Systems`'e ses düzenleyicisi |
 | W. Menü ve Android | `scripts/ui/menu/`, `scenes/ui/menu/`, `scripts/app/`; istisna: `project.godot` ana sahne ve `App` autoload kaydı (raporda yazılır), `scripts/ui/` içinde duraklatma düğmesi için küçük ekleme |
 | T. Performans | `scripts/perf/`, `tools/bench/`, `scenes/bench/`; istisna: davranışı değiştirmeyen optimizasyonlar (zombi, birlik, bölge, dalga betikleri; `region_manager.gd`), kalite seviyesine bağlama |
-| X. Cila | (Dalga B'de belirlenecek) |
+| X1. Cila Arayüz | `scripts/ui/`, `scenes/ui/` (menu dahil), `assets/ui/`, `art/pixelbolt/ui/`, `tools/art/build_ui.sh`; istisna: `scripts/core/settings.gd` içinde ipucu API'si |
+| X2. Cila Oyun | `scripts/visual/`, `scenes/effects/`, `shaders/`, `scripts/story/`, `data/story/`, `data/dialogues/`, `assets/buildings/` (ışık katmanları), `art/pixelbolt/buildings/`, `tools/art/build_bina.sh`; istisna: `WaveManager.add_extra`, bina kilitleri (`scripts/buildings/`, `data/buildings/`), zemin karoları için `test_map`/bölge sahneleri, `save_manager.gd` LOAD_ORDER |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.
