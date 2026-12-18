@@ -20,6 +20,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - Ortak bayraklar (bölümler bunlara bağlanır; yenisini ekleyen raporda yazar):
   - Bölge: `askeri_kayitlari`, `anahtar_kart`, `yeralti_kayitlari`, `erdem_telsizi`.
   - Araç: `arac_onarildi` (P koyar).
+  - Karakter: `leyla_katildi` (P koyar, Dr. Leyla kurtarılınca; N'nin İlaç Üretimi araştırması ister).
   - Zombi: `denek0_gecesi` (Q koyar → O sonraki gece Denek 0'ı gönderir), `denek0_olduruldu` (O koyar); `final_gecesi` (Q koyar → O en büyük dalgayı gönderir), `final_gecesi_tamam` (O koyar, o gece temizlenince).
   - Kararlar: `choice_1` = `help` | `force`, `choice_2` = `broadcast` | `surrender`.
 - Diyalog: `DialogueData` (`id`, `lines: [{speaker, text}]`, `choices`, `pauses_game`). Gösterme isteği `EventBus.dialogue_requested.emit(d)`, bitiş `EventBus.dialogue_finished(id, choice)` (seçenek yoksa -1). Kutuyu R yazar; arayüz yokken diyalog oyunu durdurmaz.
@@ -28,7 +29,13 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 ## Teknoloji ve gelişim sözleşmesi (Aşama 6)
 - `TechManager` (autoload): `modifier(key) -> float` (varsayılan 1.0), `add(key, mult)` (çarparak), `set_modifier`, `clear()`. Sinyal `tech_modifier_changed`. Kayıt N'nin araştırma düğümünde; yüklenince etkileri yeniden kurar.
 - Anahtarlar (okuyan sistem değeriyle çarpar): `wall_health`, `tower_range`, `building_health`, `build_speed`, `repair_speed`, `production_speed`, `storage_capacity`, `heal_rate`, `medicine_per_treatment`, `soldier_damage`, `soldier_fire_rate`, `ammo_per_shot`, `vehicle_fuel_cost`. N bu anahtarları ilgili sistemlerde okutur.
-- Bina seviyesi (N): `Building.level` (1'den başlar), `BuildingData` seviye verisi; yükseltme kaynak + iş ister, `EventBus.building_upgraded(building, level)`.
+- Bina seviyesi (N): `Building.level` (1'den başlar), `BuildingData.levels: Array[BuildingLevel]` (`levels[0]` = 2. seviye); yükseltme kaynak + iş ister, `EventBus.building_upgraded(building, level)`. `BuildingData.health_modifier_key` (varsayılan `building_health`; duvar `wall_health`) canı ölçekler, oran korunur. `BuildingData.required_research`: o araştırma bitmeden inşa edilemez.
+- Araştırma (N): `ResearchManager` (grup `research_manager`, kayıt kimliği `research`): `start/cancel/is_done/available/status/block_reason`; iş türü `Job.Type.RESEARCH`, masa grubu `research_desks`. Veri `data/research/` (`ResearchData.required_flags`, ön koşullar, maliyet, süre). Sinyaller `research_started/completed`.
+
+## Araç ve hikâye işaretleri (Aşama 6, P)
+- `Vehicle` (grup `vehicle`, kayıt kimliği `vehicle`): `start_repair`, `destinations()`, `fuel_cost(id)`, `can_travel/travel_to(id)`, `can_return/return_home()`. Onarılınca `arac_onarildi` bayrağı; yolculukta `EventBus.vehicle_traveled(region_id)`. Yakıt: her 1500 px için 1 (`vehicle_fuel_cost` ile çarpılır).
+- Hikâye karakterleri bölge sahnelerinde `StoryMarkers` altında (`scenes/world/regions/story_survivor.gd`).
+- `RegionObstacle` ek alanları: `required_flag` (bayrak yoksa kilitli), `locked_hint` (kilitliyken gösterilen ipucu), `required_role` (işi yalnızca bu roldeki birlik yapar).
 
 ## Depo ve tüketim (Aşama 5)
 - `ResourceManager.set_capacity(type, n)` / `get_capacity(type)` (-1 sınırsız) / `free_space(type)`. `add()` kapasiteyi aşmaz. Sinyal: `resource_capacity_changed(type, capacity)`.
@@ -69,6 +76,9 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `regions` | `Region` otomatik |
 | `obstacles` | H |
 | `interactables` | `Interactable` otomatik |
+| `quest_manager` | M |
+| `research_manager`, `research_desks` | N |
+| `vehicle` | P |
 | `saveable` | Kaydedilecek her şey (bkz. Kayıt sözleşmesi) |
 
 ## Fizik katmanları
