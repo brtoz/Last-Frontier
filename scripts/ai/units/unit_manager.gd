@@ -313,7 +313,13 @@ func get_hungry() -> Array:
 func claim_patient(doctor: Unit) -> Unit:
 	var best: Unit = null
 	var best_d := INF
-	for u: Unit in get_injured():
+	if not is_inside_tree():
+		return null
+	# T: get_injured() ile aynı sıra ve süzgeç, ama ara dizi ve lambda olmadan (doktor her karede çağırır).
+	for n in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
+		var u := n as Unit
+		if u == null or not u.injured or not u.is_alive():
+			continue
 		if u == doctor or is_instance_valid(u.caretaker):
 			continue
 		var d := absf(u.global_position.x - doctor.global_position.x)
