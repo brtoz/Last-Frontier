@@ -2,7 +2,7 @@
 
 GDD 20.4: tarifler ve ayarlar projede saklanır. Standartlar: `docs/ART-BIBLE.md`. Palet: `assets/palette/palette.hex`.
 
-**Not (ayar adları):** Pixelbolt'un tam ayar adları bilinmiyor. Aşağıdaki "Ayarlar" tabloları genel adlarla yazıldı (boyut, palet, arka plan, kare sayısı). Araçtaki gerçek alan adlarıyla eşleştirilmeli. Eşleştirme yapılınca bu dosyaya "Alan eşleşmesi" bölümü eklenir.
+**Not:** KARARLAR 43: araç Pixelbolt (`npx -y pixelbolt@latest`), renkler serbest. Aşağıdaki istem kalıpları PixelLab döneminden kalma tasarım notlarıdır; gerçek tarifler `art/pixelbolt/` altındaki JSON kaynaklarıdır.
 
 ## Dosyalar
 - `karakter.md`: oyuncu, birlik, zombi (animasyonlu).

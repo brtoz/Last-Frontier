@@ -1,0 +1,24 @@
+# V3. Varlık: Arka Planlar ve Efektler
+
+**Dal:** `bolum/varlik-arkaplan` · **GDD:** 13.4, 13.5
+
+Önce oku: `docs/ART-BIBLE.md` (1-3, 8, 9), `docs/bolumler/S-gorsel-RAPOR.md` (Parallax ve Efektler bölümleri), `docs/pixelbolt/arkaplan-ui-efekt.md`, `docs/KARARLAR.md` (39-43), `docs/gdd/gdd.md` içinde bölge tanımları ve `data/regions/` (bölge kimlikleri, temalar).
+
+## Yapılacaklar
+1. **Parallax** 9 bölge (`orman, baslangic, kasaba, askeri, yeralti, hastane, sanayi, sehir, siginak`): `assets/environment/<bölge>/layer_1.png` (512x160), `layer_2.png` (512x144), `layer_3.png` (512x128); şeffaf, 512 px'de dikişsiz yatay tekrar, alt kenar zemin. `layer_0.png` (640x360 gökyüzü) isteğe bağlı: gökyüzü rengini kod (`DayNightVisual`) zaten çiziyor; doku eklersen günün her saatinde uyumlu kalmalı (nötr, yıldız/ay/bulut gibi), yoksa ekleme. Her bölge temasını taşısın (ölü orman, kasaba evleri, askerî çitler ve kuleler, yer altı tesisi girişi/borular, hastane binası, fabrika bacaları, şehir siluetleri, sığınak/bunker). Uzaktan yakına koyulaşan, atmosferik perspektif (Art Bible 8). Bu katmanlar `SpriteFrames` değil düz PNG'dir; testte boyut, şeffaflık ve dikiş (ilk ve son sütunun uyumu) kontrol edilir.
+2. **Efektler** `assets/effects/<id>/<id>_frames.tres`: kamp ateşi, lamba alevi (16x24, 4 kare @6, döngü), inşa tamamlandı parıltısı (48x48, 4 @10), toz/yıkım (48x48, 6 @12), vuruş kıvılcımı (16x16, 3 @16), tükürük (16x16, 4 @12), patlama/namlu ışığı ve kan sıçraması (uygun boyutta). Pixelbolt efekt ön ayarlarından (`campfire`, `dust-puff`, `effects`, `explosion`, `cannon-smoke` vb.) `--size`, `--frames` ve renkle türet. S efektleri şu an `CPUParticles2D` ile çiziyor; bu kareleri bağlamak entegrasyonda yapılacak; raporda hangi efektin hangi S tetikleyicisine karşılık geldiğini yaz.
+3. **UI ikonları (isteğe bağlı, sona bırak):** `assets/ui/icon_<ad>.png` (16x16: wood, metal, food, ammo, medicine, fuel, health, day, night, build, upgrade). Bağlamak Dalga B (X. Cila) işi.
+
+## Ortak kurallar (V1, V2, V3)
+- **Araç:** yalnızca Pixelbolt (`npx -y pixelbolt@latest ...`, Node 22 var, anahtar gerekmez). Önce `pixelbolt help`, `pixelbolt help guide`, kendi alanının konusunu (`help poses`, `help presets`, `help scenes`, `help autotile`) oku. Yapay zekâ görsel servisi kullanma (ElevenLabs/PixelLab yok, KARARLAR 43).
+- **Renk:** serbest renkler (48 renklik palete eşleme YOK, KARARLAR 43). Yine de Art Bible'daki renk kimlikleri geçerli: oyuncunun turuncu atkısı, zombilerde soğuk soluk ten ve sıcak parlak kumaş olmaması, binalarda yeşil olmaması, pencerelerde lamba sarısı, uzak katmanlar açık ve düşük kontrastlı. Anti-aliasing ve yarı saydam piksel yok (alfa 0/255).
+- **Sözleşme:** dosya yolları, kare boyutları, animasyon adları ve ayak hizası `docs/bolumler/S-gorsel-RAPOR.md` → "Koordinatör için: beklenen kare dosyaları" bölümünde. Kare sayısı, FPS ve döngü `docs/ART-BIBLE.md` bölüm 5. Her kare dosyası `assets/<kat>/<id>/<id>_frames.tres` (`SpriteFrames`), PNG'si aynı klasörde, `res://` yolları doğru. Çizimler sağa bakar; karenin son satırı ayak/taban; gövde yatayda ortada. Bir karakterin bütün animasyonlarında kare boyutu aynı.
+- **Tarifler saklanır (GDD 20.4):** her varlığın Pixelbolt kaynağı (pose/recipe JSON) `art/pixelbolt/<kat>/<id>.json` altında; tek komutla yeniden üretilebilmeli (`tools/art/build_<alan>.sh`). Üretim sonucu `docs/pixelbolt/URETIM-KAYDI.md`'ye (kendi bölümüne) yazılır.
+- **Deneme:** S'nin kodu henüz main'de değil. Oyunda görmek için `git fetch origin 'refs/heads/bolum/gorsel:refs/remotes/origin/bolum/gorsel'` ve yerelde ayrı bir dalda birleştirip xvfb ile ekran görüntüsü al; bu birleştirmeyi **gönderme**. Senin dalın yalnızca `assets/`, `art/`, `tools/art/`, `docs/` ve testini içerir; oyun koduna dokunma (gerekirse raporda iste).
+- **Test:** `tests/test_varlik_<alan>.gd`: beklenen her `.tres` yükleniyor, `SpriteFrames`, gereken animasyonlar var, kare sayısı/FPS/döngü Art Bible ile aynı, her karenin boyutu doğru, son satırda dolu piksel var (ayak/taban), yarı saydam piksel yok. `tools/check.sh` ve `tools/test.sh` TEMİZ.
+- **Bütçe (Art Bible 9):** tek doku ≤ 1024x1024; karakter başına ≤ 8 animasyon × 8 kare.
+- **Önizleme:** her varlık için büyütülmüş PNG/GIF önizlemeleri `art/onizleme/<kat>/` altına koy (8x, koyu gri arka plan). İlk varlığın (V1: oyuncu, V2: depo, V3: orman katmanları) önizlemesi hazır olunca koordinatöre `send_message` ile kısa haber ver ve **beklemeden devam et**.
+- Diğer iki varlık oturumu aynı anda çalışıyor; klasörler ayrı olduğu için çakışma yok. `docs/pixelbolt/URETIM-KAYDI.md`'de yalnızca kendi bölümünü düzenle.
+
+## Bitti ölçütü
+`tools/check.sh` ve `tools/test.sh` TEMİZ; rapor `docs/bolumler/<V>-RAPOR.md` (her varlık, animasyonlar, boyutlar, önizleme yolları, yeniden üretim komutu, varsa sapmalar ve "onay bekleyen kararlar"); oyun içi ekran görüntüleri (bolum/gorsel ile yerel birleştirmede) raporda anlatılır; dal gönderildi. Cihazda denenmedi diye belirt.
