@@ -31,7 +31,30 @@ func run() -> int:
 	await _test_solo_soldier()
 	await _test_encounter_decisions()
 	await _test_engineer_training()
+	await _test_outside_speed()
 	return failures
+
+## KARARLAR 36: duvar dışında işe gidip dönen birlik hızlı yürür; içeride ve savunmada normal.
+func _test_outside_speed() -> void:
+	var um: Node = load("res://scenes/systems/unit_manager.tscn").instantiate()
+	um.spawn_start_units = false
+	add_child(um)
+	var w: Unit = um.spawn_unit(Const.ROLE_WORKER, Vector2(0, 0), -1.0, false)
+	var base := w.stats.move_speed
+	w.settlement_x = 0.0
+	w.global_position.x = 100.0
+	w._move_to(3000.0, Unit.State.MOVING)
+	check(is_equal_approx(w.velocity.x, base), "duvar içinde normal hız")
+	w.global_position.x = 2000.0
+	w._move_to(3000.0, Unit.State.MOVING)
+	check(is_equal_approx(w.velocity.x, base * w.stats.outside_speed_mult), "duvar dışında işe giderken hızlı")
+	w._move_to(0.0, Unit.State.RETURNING)
+	check(is_equal_approx(w.velocity.x, -base * w.stats.outside_speed_mult), "dönerken de hızlı")
+	w._move_to(3000.0, Unit.State.FIGHTING)
+	check(is_equal_approx(w.velocity.x, base), "dövüşte normal hız")
+	um.queue_free()
+	w.queue_free()
+	await get_tree().process_frame
 
 ## KARARLAR 33: Mühendislik Atölyesi kuruluyken işçi mühendise çevrilebilir (tek yönlü).
 func _test_engineer_training() -> void:

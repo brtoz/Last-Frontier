@@ -7,6 +7,10 @@ extends Resource
 @export var max_health := 50.0
 ## Yürüme hızı (piksel/sn).
 @export var move_speed := 55.0
+## Yerleşim merkezinden bu uzaklığın (duvarların) dışında işe gidip dönerken hız çarpanı
+## (KARARLAR 36: uzak engellere bir gündüzde ulaşılabilsin). Dövüşte ve savunmada uygulanmaz.
+@export var outside_radius := 380.0
+@export var outside_speed_mult := 2.5
 ## Hedef x'e bu kadar yaklaşınca varılmış sayılır.
 @export var arrive_tolerance := 4.0
 

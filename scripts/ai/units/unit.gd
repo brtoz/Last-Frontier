@@ -513,7 +513,11 @@ func _move_to(x: float, moving_state: State) -> bool:
 	if absf(dx) <= stats.arrive_tolerance:
 		velocity.x = 0.0
 		return false
-	velocity.x = signf(dx) * stats.move_speed
+	var speed := stats.move_speed
+	if (moving_state == State.MOVING or moving_state == State.RETURNING) \
+			and absf(global_position.x - settlement_x) > stats.outside_radius:
+		speed *= stats.outside_speed_mult
+	velocity.x = signf(dx) * speed
 	_face(x)
 	_set_state(moving_state)
 	return true
