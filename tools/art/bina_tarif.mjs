@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// V2 tarif üreteci: bina ve nesne görüntülerini çizer, Pixelbolt tariflerini
+// (art/pixelbolt/<kat>/<id>.json) ve yıkım için bodies kaynaklarını yazar.
+// Kullanım: node tools/art/bina_tarif.mjs [id ...]   (boşsa hepsi)
+// Ardından tools/art/build_bina.sh tarifleri işler. İkisini birden: tools/art/build_bina.sh --tarif
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { PALETTE, RAMPS, rng, construction, damage, char, collapse, opsToImg, recipe, compactRecipe, writeJSON } from "./lib/piksel.mjs";
+import { BUILDINGS } from "./bina_binalar.mjs";
+import { OBJECTS } from "./bina_nesneler.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const ART = path.join(ROOT, "art/pixelbolt");
+const only = new Set(process.argv.slice(2));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "v2tarif-"));
+
+writeJSON(path.join(ART, "palette.json"), { palette: PALETTE, ramps: RAMPS });
+
+function building(def) {
+	const R = rng("bina:" + def.id);
+	const lv = (level) => Array.from({ length: def.idleFrames }, (_, i) => def.draw(level, R.fork(1000 + level), i));
+	const idle1 = lv(1);
+	const anims = [];
+	anims.push({ name: "construction", fps: 4, loop: false, frames: [0, 1, 2, 3].map((s) => construction(idle1[0], R.fork(200 + s), s, def.construction || {})) });
+	anims.push({ name: "idle", fps: def.idleFps, loop: true, frames: idle1 });
+	if (def.levels >= 3) {
+		anims.push({ name: "idle_2", fps: def.idleFps, loop: true, frames: lv(2) });
+		anims.push({ name: "idle_3", fps: def.idleFps, loop: true, frames: lv(3) });
+	}
+	const dmg = damage(idle1[0], R.fork(300), def.damage || {});
+	anims.push({ name: "damaged", fps: 1, loop: true, frames: [dmg] });
+	const ops = collapse(dmg, R.fork(400), {
+		name: `${def.id}-yikim`,
+		srcFile: path.join(ART, "buildings", `${def.id}.yikim.bodies.json`),
+		paletteRef: "../palette.json",
+		cell: def.cell || 8,
+		frames: 6,
+		simFrames: def.simFrames || 26,
+		tmpDir: tmp,
+	});
+	const wreck = ops.map((o, i) => {
+		const img = opsToImg(o, def.w, def.h);
+		return i >= 2 ? char(img, i >= 4 ? 2 : 1) : img;
+	});
+	anims.push({ name: "destroyed", fps: 12, loop: false, frames: wreck });
+	const r = compactRecipe(recipe(def.id, def.w, def.h, anims, "../palette.json"));
+	writeJSON(path.join(ART, "buildings", `${def.id}.json`), r);
+	console.log(`buildings/${def.id}: ${anims.map((a) => `${a.name}×${a.frames.length}`).join(" ")}`);
+}
+
+function object(def) {
+	const R = rng("nesne:" + def.id);
+	const anims = def.anims(R, tmp, ART);
+	const r = compactRecipe(recipe(def.id, def.w, def.h, anims, "../palette.json"));
+	writeJSON(path.join(ART, "environment", `${def.id}.json`), r);
+	console.log(`environment/${def.id}: ${anims.map((a) => `${a.name}×${a.frames.length}`).join(" ")}`);
+}
+
+for (const def of BUILDINGS) if (!only.size || only.has(def.id)) building(def);
+for (const def of OBJECTS) if (!only.size || only.has(def.id)) object(def);
+fs.rmSync(tmp, { recursive: true, force: true });

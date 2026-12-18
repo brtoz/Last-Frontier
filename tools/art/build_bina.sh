@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# V2 bina ve nesne varlıklarını Pixelbolt tariflerinden üretir.
+#   tools/art/build_bina.sh            art/pixelbolt/{buildings,environment}/*.json tariflerini işler
+#   tools/art/build_bina.sh --tarif    önce tarifleri yeniden yazar (tools/art/bina_tarif.mjs), sonra işler
+#   tools/art/build_bina.sh [--tarif] storage wall ...   yalnızca bu kimlikler
+# Çıktı: assets/<kat>/<id>/<id>.png + <id>_frames.tres, önizlemeler art/onizleme/<kat>/ (8x, koyu gri).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+PIXELBOLT="${PIXELBOLT:-npx -y pixelbolt@0.26.0}"
+export PIXELBOLT
+BG="#2b2b2e"
+
+TARIF=0
+IDS=()
+for a in "$@"; do
+	if [ "$a" = "--tarif" ]; then TARIF=1; else IDS+=("$a"); fi
+done
+if [ "$TARIF" = 1 ]; then node "$ROOT/tools/art/bina_tarif.mjs" "${IDS[@]}"; fi
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+want() {
+	[ ${#IDS[@]} -eq 0 ] && return 0
+	for i in "${IDS[@]}"; do [ "$i" = "$1" ] && return 0; done
+	return 1
+}
+
+for KAT in buildings environment; do
+	for RECIPE in "$ROOT"/art/pixelbolt/$KAT/*.json; do
+		NAME="$(basename "$RECIPE" .json)"
+		case "$NAME" in *.bodies|*.autotile|*.scene) continue ;; esac
+		want "$NAME" || continue
+		OUT="$ROOT/assets/$KAT/$NAME"
+		PREV="$ROOT/art/onizleme/$KAT"
+		mkdir -p "$OUT" "$PREV"
+		$PIXELBOLT render "$RECIPE" --out "$TMP/$NAME" --plain --name "$NAME" >"$TMP/$NAME.log" 2>&1 \
+			|| { cat "$TMP/$NAME.log"; exit 1; }
+		cp "$TMP/$NAME/$NAME.png" "$OUT/$NAME.png"
+		node "$ROOT/tools/art/lib/godot_tres.mjs" "$TMP/$NAME/$NAME.tres" "$OUT/${NAME}_frames.tres" "res://assets/$KAT/$NAME/$NAME.png"
+		# önizleme: bütün sayfa 8x koyu gri üstünde + çok kareli animasyonların GIF'leri
+		$PIXELBOLT render "$RECIPE" --out "$TMP/$NAME-8x" --plain --name "$NAME" --scale 8 \
+			--changes "[{\"set\":\"background\",\"value\":\"$BG\"}]" >/dev/null 2>&1
+		cp "$TMP/$NAME-8x/$NAME.png" "$PREV/$NAME.png"
+		rm -f "$PREV/${NAME}_"*.gif
+		node -e '
+			const r = require(process.argv[1]);
+			for (const [a, v] of Object.entries(r.animations)) if (v.frames.length > 1) console.log(a);
+		' "$RECIPE" | while read -r ANIM; do
+			$PIXELBOLT gif "$RECIPE" --animation "$ANIM" --scale 8 --background "$BG" --out "$PREV/${NAME}_${ANIM}.gif" >/dev/null 2>&1
+		done
+		echo "$KAT/$NAME"
+	done
+done
