@@ -15,10 +15,11 @@ extends Node
 const UNIT_SCENE := preload("res://scenes/units/unit.tscn")
 ## Yönetilen roller (GDD 6). Sayılarda hepsi her zaman vardır.
 const ROLES: Array[StringName] = [Const.ROLE_WORKER, Const.ROLE_SOLDIER, Const.ROLE_DOCTOR, Const.ROLE_ENGINEER]
-## İzin verilen rol dönüşümleri: işçi ↔ asker serbest. Doktor ve mühendis yalnızca kurtarılarak gelir
-## ve başka role çevrilmez (uzmanlık kaybolmasın).
+## İzin verilen rol dönüşümleri: işçi ↔ asker serbest. İşçi → mühendis yalnız Mühendislik Atölyesi
+## kuruluyken ve tek yönlü (KARARLAR 33: Kemal ölürse hikâye kilitlenmesin). Doktor ve mühendis başka
+## role çevrilmez (uzmanlık kaybolmasın).
 const ROLE_CHANGES := {
-	Const.ROLE_WORKER: [Const.ROLE_SOLDIER],
+	Const.ROLE_WORKER: [Const.ROLE_SOLDIER, Const.ROLE_ENGINEER],
 	Const.ROLE_SOLDIER: [Const.ROLE_WORKER],
 }
 ## I'nin Hastanesi (`Hospital`, grup `hospitals`): doktor noktası `get_doctor_position()` / "DoctorPoint",
@@ -110,7 +111,20 @@ func can_change_role(from_role: StringName, to_role: StringName) -> bool:
 		return false
 	if not (ROLE_CHANGES.get(from_role, []) as Array).has(to_role):
 		return false
+	if to_role == Const.ROLE_ENGINEER and not has_building(ENGINEER_TRAINING_BUILDING):
+		return false
 	return _pick_for_change(from_role) != null
+
+## Mühendis yetiştirmek için gereken bina (BuildingData.id).
+const ENGINEER_TRAINING_BUILDING := &"engineering_workshop"
+
+## Bu kimlikte kurulu (yıkılmamış) bir bina var mı.
+func has_building(building_id: StringName) -> bool:
+	for b in get_tree().get_nodes_in_group(Const.GROUP_BUILDINGS):
+		var d = b.get("data")
+		if d != null and StringName(d.id) == building_id:
+			return true
+	return false
 
 ## `from_role` rolündeki bir birliği `to_role` yapar. Olmadıysa false.
 func change_role(from_role: StringName, to_role: StringName) -> bool:

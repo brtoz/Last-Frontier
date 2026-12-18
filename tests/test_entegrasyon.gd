@@ -30,7 +30,31 @@ func run() -> int:
 	attacker.queue_free()
 	await _test_solo_soldier()
 	await _test_encounter_decisions()
+	await _test_engineer_training()
 	return failures
+
+## KARARLAR 33: Mühendislik Atölyesi kuruluyken işçi mühendise çevrilebilir (tek yönlü).
+func _test_engineer_training() -> void:
+	var um: Node = load("res://scenes/systems/unit_manager.tscn").instantiate()
+	um.spawn_start_units = false
+	add_child(um)
+	var w: Unit = um.spawn_unit(Const.ROLE_WORKER, Vector2(0, 0), -1.0, false)
+	check(not um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER), "atölye yokken işçi mühendis olamaz")
+	var ws := Node2D.new()
+	var sc := GDScript.new()
+	sc.source_code = "extends Node2D\nvar data: Resource\n"
+	sc.reload()
+	ws.set_script(sc)
+	ws.set("data", load("res://data/buildings/engineering_workshop.tres"))
+	ws.add_to_group(Const.GROUP_BUILDINGS)
+	add_child(ws)
+	check(um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER), "atölye varken işçi mühendis olabilir")
+	check(um.change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER) and w.role == Const.ROLE_ENGINEER, "dönüşüm yapılır")
+	check(not um.can_change_role(Const.ROLE_ENGINEER, Const.ROLE_WORKER), "mühendis geri çevrilmez")
+	ws.queue_free()
+	um.queue_free()
+	w.queue_free()
+	await get_tree().process_frame
 
 ## KARARLAR #8: tek asker gece merkezde bekler, zombi yaklaşan yana geçer.
 func _test_solo_soldier() -> void:

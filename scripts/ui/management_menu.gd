@@ -187,7 +187,7 @@ func _build_units_page(page: VBoxContainer) -> void:
 	_pop_box.add_child(_role_labels)
 	_status_label = UiStyle.make_label("")
 	_pop_box.add_child(_status_label)
-	# Dönüşüm düğmeleri UnitManager.ROLE_CHANGES'e göre (şu an yalnız işçi↔asker).
+	# Dönüşüm düğmeleri UnitManager.ROLE_CHANGES'e göre (işçi↔asker, işçi→mühendis).
 	var swap_row := HBoxContainer.new()
 	swap_row.add_theme_constant_override("separation", 6)
 	_pop_box.add_child(swap_row)

@@ -178,7 +178,7 @@ func _test_menu_units() -> void:
 	menu.swap_button(0).pressed.emit()
 	check(um.calls.size() == 1 and um.calls[0][0] == Const.ROLE_WORKER and um.calls[0][1] == Const.ROLE_SOLDIER, "işçi -> asker change_role çağrıldı")
 	check(um.counts[Const.ROLE_WORKER] == 1 and um.counts[Const.ROLE_SOLDIER] == 2, "sayılar değişti")
-	menu.swap_button(1).pressed.emit()
+	menu.swap_button(2).pressed.emit()
 	check(um.calls.size() == 2 and um.calls[1][0] == Const.ROLE_SOLDIER, "asker -> işçi change_role çağrıldı")
 	# can_change_role false: düğme pasif, basılsa bile dönüşüm olmaz.
 	um.allow = false
@@ -190,7 +190,7 @@ func _test_menu_units() -> void:
 	um.allow = true
 	um.counts = {Const.ROLE_WORKER: 1, Const.ROLE_SOLDIER: 0}
 	menu.refresh()
-	check(not menu.swap_button(0).disabled and menu.swap_button(1).disabled, "asker yokken Asker->İşçi pasif")
+	check(not menu.swap_button(0).disabled and menu.swap_button(2).disabled, "asker yokken Asker->İşçi pasif")
 	# Yönetici sahneden çıkınca bölüm gizlenir.
 	um.remove_from_group(Const.GROUP_UNIT_MANAGER)
 	menu.refresh()

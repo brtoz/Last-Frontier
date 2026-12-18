@@ -178,15 +178,15 @@ func _test_menu_tabs_and_units() -> void:
 	check(menu.current_tab() == ManagementMenu.TAB_UNITS, "ilk sekme Birlikler")
 	check(menu.role_line_count() == 4, "4 rol satırı (sayısı 0 olanlar dahil)")
 	check(menu.status_text() == "Yaralı: 2    Aç: 2", "yaralı ve aç sayıları: '%s'" % menu.status_text())
-	check(menu.swap_button_count() == 2, "ROLE_CHANGES kadar dönüşüm düğmesi")
+	check(menu.swap_button_count() == 3, "ROLE_CHANGES kadar dönüşüm düğmesi")
 	check(not menu.swap_button(0).disabled and not menu.swap_button(1).disabled, "dönüşüm düğmeleri aktif")
-	check(menu.swap_button(0).text == "İşçi → Asker" and menu.swap_button(1).text == "Asker → İşçi", "düğme metinleri: '%s'" % menu.swap_button(0).text)
+	check(menu.swap_button(0).text == "İşçi → Asker" and menu.swap_button(1).text == "İşçi → Mühendis" and menu.swap_button(2).text == "Asker → İşçi", "düğme metinleri: '%s'" % menu.swap_button(0).text)
 	menu.swap_button(0).pressed.emit()
 	check(um.calls.size() == 1 and um.calls[0] == [Const.ROLE_WORKER, Const.ROLE_SOLDIER], "işçi → asker çağrılır")
 	um.allow[Const.ROLE_SOLDIER] = false
 	menu.refresh()
-	check(not menu.swap_button(0).disabled and menu.swap_button(1).disabled, "can_change_role false olan yön pasif")
-	menu.swap_button(1).pressed.emit()
+	check(not menu.swap_button(0).disabled and menu.swap_button(2).disabled, "can_change_role false olan yön pasif")
+	menu.swap_button(2).pressed.emit()
 	check(um.calls.size() == 1, "pasif düğme dönüştürmez")
 	# Sinyalle yenileme: yaralı iyileşince sayı düşer
 	a.injured = false

@@ -36,3 +36,6 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 30 | 2026-12-18 | Denek 0 | Ortaya çıkınca öldürülene kadar her gece gelir. | Kullanıcı |
 | 31 | 2026-12-18 | Araştırma Masası maliyeti | Değişmez; ne zaman kurulacağı oyuncunun stratejik seçimi. | Kullanıcı |
 | 32 | 2026-12-18 | Final gecesi | Temizlenemezse üs ayakta kaldıkça ertesi gece tekrar gelir. | Kullanıcı |
+| 33 | 2026-12-18 | Mühendis yetiştirme | Mühendislik Atölyesi kuruluyken bir işçi mühendise çevrilebilir (tek yönlü). Kemal ölse de Hastane kapısı ve araç onarımı yapılabilir; hikâye kilitlenmez. | Kullanıcı |
+| 34 | 2026-12-18 | Dalga B varsayılanları | Q ve R raporlarındaki "onay bekliyor" kararları onaylandı (zorla dalında Sanayi'den 6 Walker + 4 Runner + 1 Brute, teslimde final hemen, jeneratör 4 yakıt, diyalogda dokunmatik kontroller gizli, "Yeni Oyun" kaydı siler vb.). | Kullanıcı |
+| 35 | 2026-12-18 | Hikâye metinleri | Q'nun taslak metinleri (55 diyalog, 17 belge, sonsöz) şimdilik kalır; sonra düzenlenebilir. | Kullanıcı |
