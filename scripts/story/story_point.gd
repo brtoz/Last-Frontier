@@ -41,16 +41,17 @@ func get_prompt() -> String:
 	var text := verb if title == "" else "%s: %s" % [verb, title]
 	if cost.is_empty():
 		return text
-	var parts: Array[String] = []
-	for type in cost:
-		parts.append("%d %s" % [int(cost[type]), String(type)])
-	text += " (%s)" % ", ".join(parts)
-	if not ResourceManager.can_afford(_cost()):
+	text += " (%s)" % BuildingData.format_cost(_cost())
+	if not can_afford():
 		text += " - yetersiz"
 	return text
 
+## Bedel yetmese de hedeflenebilir (istem "yetersiz" gösterir); etkileşim bedel ödenemezse bir şey yapmaz.
 func can_interact(_actor: Node) -> bool:
-	return is_available() and not is_done() and ResourceManager.can_afford(_cost())
+	return is_available() and not is_done()
+
+func can_afford() -> bool:
+	return ResourceManager.can_afford(_cost())
 
 func _on_interact(_actor: Node) -> void:
 	if not _cost().is_empty() and not ResourceManager.spend(_cost()):
