@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/regions/siginak.tscn" id="r_siginak"]
 [ext_resource type="PackedScene" path="res://scenes/systems/unit_manager.tscn" id="d_units"]
 [ext_resource type="PackedScene" path="res://scenes/systems/story_director.tscn" id="q_story"]
+[ext_resource type="PackedScene" path="res://scenes/systems/audio_director.tscn" id="u_audio"]
 [ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
 [ext_resource type="Resource" path="res://data/quests/documents/ece_telsiz_defteri.tres" id="q_doc_ece"]
 
@@ -173,6 +174,8 @@ building_data = ExtResource("n_desk")
 [node name="ResearchManager" parent="Systems" instance=ExtResource("n_research")]
 
 [node name="StoryDirector" parent="Systems" instance=ExtResource("q_story")]
+
+[node name="AudioDirector" parent="Systems" instance=ExtResource("u_audio")]
 
 [node name="Story" type="Node2D" parent="."]
 

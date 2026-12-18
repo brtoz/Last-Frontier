@@ -27,6 +27,7 @@ func get_prompt() -> String:
 
 func _on_interact(_actor: Node) -> void:
 	ResourceManager.add(StringName(resource_type), amount)
+	AudioManager.play_sfx(StringName("sfx_gather_" + resource_type), global_position)
 	remaining -= 1
 	_refresh()
 
