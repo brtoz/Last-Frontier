@@ -172,15 +172,20 @@ func _test_placeholder_without_frames() -> void:
 	for id in ["walker", "runner", "brute", "spitter", "denek0"]:
 		VisualKit.frames_override.erase(VisualKit.frames_path("zombies", id))
 	var wall := (load("res://scenes/buildings/wall.tscn") as PackedScene).instantiate() as Building
+	VisualComponent.of(wall).frames_path = ""
 	wall.setup(load("res://data/buildings/wall.tres") as BuildingData, null)
 	add_child(wall)
 	check((wall.get_node("Visual") as CanvasItem).visible and (wall.get_node("Top") as CanvasItem).visible,
 			"kare yokken bina yer tutucusu görünür")
 	wall.queue_free()
+	var wood_path := VisualKit.frames_path("environment", "wood_pickup")
+	VisualKit.frames_override[wood_path] = null
 	var p := (load("res://scenes/world/pickups/wood_pickup.tscn") as PackedScene).instantiate()
+	VisualComponent.of(p).frames_path = ""
 	add_child(p)
 	check((p.get_node("LogBottom") as CanvasItem).visible, "kare yokken toplanabilir yer tutucusu görünür")
 	p.queue_free()
+	VisualKit.frames_override.erase(wood_path)
 	await _wait(1)
 
 # --- 3. Zombi ---
@@ -405,6 +410,7 @@ func _test_building_states() -> void:
 			"yıkılınca enkaz (destroyed animasyonu) kalır")
 	# Kare yokken yer tutucu enkaz.
 	var wall2 := data.scene.instantiate() as Building
+	VisualComponent.of(wall2).frames_path = ""
 	wall2.setup(data, null)
 	add_child(wall2)
 	var before2 := _remains_nodes()
