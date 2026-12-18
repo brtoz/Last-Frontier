@@ -22,6 +22,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
   - Araç: `arac_onarildi` (P koyar).
   - Karakter: `leyla_katildi` (Q koyar, Dr. Leyla kurtarılınca; N'nin İlaç Üretimi araştırması ister).
   - Zombi: `denek0_gecesi` (Q koyar → O sonraki gece Denek 0'ı gönderir), `denek0_olduruldu` (O koyar); `final_gecesi` (Q koyar → O en büyük dalgayı gönderir), `final_gecesi_tamam` (O koyar, o gece temizlenince).
+  - Hikâye (Q, StoryDirector): `bolumN_tamam`, `bolum7_karar`, `bolum10_karar`, `karar1_yardim`/`karar1_zorla`, `selim_muttefik`, `sanayi_saldirisi`, `karar2_yayin`/`karar2_teslim`, `final_ulasildi`, `kemal_oldu`/`leyla_oldu`; StoryPoint bayrakları Q raporunda.
   - Kararlar: `choice_1` = `help` | `force`, `choice_2` = `broadcast` | `surrender`.
 - Final: Q `EventBus.story_ending_reached(ending_id, title, epilogue)` yayar (`yeni_safak` | `kapali_kapilar`); R final ekranını gösterir.
 - Diyalog: `DialogueData` (`id`, `lines: [{speaker, text}]`, `choices`, `pauses_game`). Gösterme isteği `EventBus.dialogue_requested.emit(d)`, bitiş `EventBus.dialogue_finished(id, choice)` (seçenek yoksa -1). Kutuyu R yazar; arayüz yokken diyalog oyunu durdurmaz.
@@ -80,6 +81,8 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `quest_manager` | M |
 | `research_manager`, `research_desks` | N |
 | `vehicle` | P |
+| `story_director` | Q |
+| `dialogue_box` | R |
 | `saveable` | Kaydedilecek her şey (bkz. Kayıt sözleşmesi) |
 
 ## Fizik katmanları
