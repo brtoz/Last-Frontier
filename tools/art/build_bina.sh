@@ -52,3 +52,17 @@ for KAT in buildings environment; do
 		echo "$KAT/$NAME"
 	done
 done
+
+# zemin karoları (isteğe bağlı, Art Bible 7): Pixelbolt autotile kaynağından 16x16 tek kareler
+if want ground; then
+	G="$ROOT/art/pixelbolt/environment/ground/ground.autotile.json"
+	GOUT="$ROOT/assets/environment/ground"
+	mkdir -p "$GOUT" "$ROOT/art/onizleme/environment"
+	$PIXELBOLT autotile "$G" --out "$TMP/ground.json" --preview "$TMP/ground_map.png" >/dev/null
+	# blob maskeleri: üst = D+GD+G+GB+B (124), dolgu 255, sol uç 28, sağ uç 112
+	for pair in top_a:124-a top_b:124-b top_c:124-c fill:255-a edge_l:28-a edge_r:112-a; do
+		$PIXELBOLT still "$TMP/ground.json" --frame "ground-${pair#*:}" --out "$GOUT/ground_${pair%%:*}.png" --force >/dev/null
+	done
+	cp "$TMP/ground_map.png" "$ROOT/art/onizleme/environment/ground_harita.png"
+	echo "environment/ground"
+fi
