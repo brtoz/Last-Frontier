@@ -1,0 +1,4172 @@
+{
+	"format": "pixelforge-poses",
+	"version": 1,
+	"name": "denek0",
+	"width": 64,
+	"height": 76,
+	"palette": {
+		"k": "#10121a",
+		"x": "#3c4852",
+		"y": "#62747e",
+		"z": "#8ea2aa",
+		"Z": "#bccbcc",
+		"r": "#ff3b30",
+		"R": "#8a1622",
+		"i": "#4a5358",
+		"j": "#6e787a",
+		"l": "#959e9c",
+		"p": "#2a2e36",
+		"q": "#3c424c",
+		"o": "#545a64",
+		"b": "#2a3238",
+		"c": "#3c4852",
+		"w": "#62747e",
+		"d": "#2a3038",
+		"e": "#3f4752",
+		"g": "#3b4650",
+		"h": "#7f93a0",
+		"n": "#b4c4cc",
+		"v": "#5a1a2a",
+		"V": "#9a2a3a"
+	},
+	"ramps": [
+		[
+			"x",
+			"y",
+			"z",
+			"Z"
+		],
+		[
+			"i",
+			"j",
+			"l"
+		],
+		[
+			"p",
+			"q",
+			"o"
+		],
+		[
+			"b",
+			"c",
+			"w"
+		],
+		[
+			"d",
+			"e"
+		],
+		[
+			"R",
+			"r"
+		],
+		[
+			"g",
+			"h",
+			"n"
+		],
+		[
+			"v",
+			"V"
+		]
+	],
+	"light": 225,
+	"parts": {
+		"hips": {
+			"mass": {
+				"size": [
+					9,
+					4
+				],
+				"ramp": 2,
+				"base": 1,
+				"outline": "k"
+			},
+			"points": {
+				"hip": [
+					0,
+					1
+				],
+				"waist": [
+					0,
+					-1
+				]
+			}
+		},
+		"chest": {
+			"bone": {
+				"length": 11,
+				"width": [
+					9,
+					11
+				],
+				"ramp": 1,
+				"base": 1,
+				"outline": "k",
+				"caps": [
+					"flat",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end",
+				"shoulder": [
+					9,
+					0
+				],
+				"neck": [
+					11,
+					0
+				],
+				"nape": [
+					10,
+					-3
+				],
+				"back": [
+					6,
+					-4
+				],
+				"front": [
+					6,
+					3
+				]
+			}
+		},
+		"head": {
+			"rows": [
+				"..kkkkkk..",
+				".kgzzzZZk.",
+				"kghzzzZZZk",
+				"kgyzzzzZZk",
+				"kyyzzzrrzk",
+				"kyyzzzzzzk",
+				"kxyzzkkkkk",
+				".kyzkVnVnk",
+				".kkyzkkkk.",
+				"...kkkk..."
+			],
+			"anchor": [
+				4,
+				9
+			]
+		},
+		"thigh": {
+			"bone": {
+				"length": 10,
+				"width": [
+					4,
+					4
+				],
+				"ramp": 2,
+				"base": 2,
+				"outline": "k",
+				"caps": [
+					"round",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"shin": {
+			"bone": {
+				"length": 10,
+				"width": [
+					4,
+					3
+				],
+				"ramp": 2,
+				"base": 2,
+				"outline": "k",
+				"caps": [
+					"socket",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"farThigh": {
+			"bone": {
+				"length": 10,
+				"width": [
+					4,
+					4
+				],
+				"ramp": 2,
+				"base": 1,
+				"outline": "k",
+				"caps": [
+					"round",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"farShin": {
+			"bone": {
+				"length": 10,
+				"width": [
+					4,
+					3
+				],
+				"ramp": 2,
+				"base": 1,
+				"outline": "k",
+				"caps": [
+					"socket",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"upper": {
+			"bone": {
+				"length": 8,
+				"width": [
+					3,
+					3
+				],
+				"ramp": 0,
+				"base": 2,
+				"outline": "k",
+				"caps": [
+					"round",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"fore": {
+			"bone": {
+				"length": 10,
+				"width": [
+					6,
+					5
+				],
+				"ramp": 0,
+				"base": 2,
+				"outline": "k",
+				"caps": [
+					"socket",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"farUpper": {
+			"bone": {
+				"length": 8,
+				"width": [
+					3,
+					3
+				],
+				"ramp": 0,
+				"base": 1,
+				"outline": "k",
+				"caps": [
+					"round",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"farFore": {
+			"bone": {
+				"length": 8,
+				"width": [
+					3,
+					3
+				],
+				"ramp": 0,
+				"base": 1,
+				"outline": "k",
+				"caps": [
+					"socket",
+					"round"
+				]
+			},
+			"points": {
+				"end": "end"
+			}
+		},
+		"hand": {
+			"rows": [
+				"...kkk..",
+				"..kZZzk.",
+				".kzzZZzk",
+				"kzzzzzzk",
+				"kZkZkZk.",
+				"kk.k.k..",
+				"k......."
+			],
+			"anchor": [
+				3,
+				1
+			]
+		},
+		"farHand": {
+			"rows": [
+				".kk.",
+				"kyzk",
+				"kxyk",
+				".kk."
+			],
+			"anchor": [
+				1,
+				1
+			]
+		},
+		"boot": {
+			"rows": [
+				"kyyk...",
+				"kyzzzk.",
+				"kZkZkZk",
+				"kkkkkkk"
+			],
+			"anchor": [
+				1,
+				1
+			]
+		},
+		"farBoot": {
+			"rows": [
+				"kxxk...",
+				"kxyyyk.",
+				"kykyky.",
+				"kkkkkkk"
+			],
+			"anchor": [
+				1,
+				1
+			]
+		},
+		"brace": {
+			"rows": [
+				"kkkkk",
+				"khnhk",
+				"kgggk",
+				"kkkkk"
+			],
+			"anchor": [
+				2,
+				1
+			]
+		},
+		"tube": {
+			"rows": [
+				"kk..",
+				"khk.",
+				".khk",
+				"..kk"
+			],
+			"anchor": [
+				0,
+				0
+			]
+		},
+		"flesh": {
+			"rows": [
+				".vV",
+				"vVv",
+				"Vv."
+			],
+			"anchor": [
+				1,
+				1
+			]
+		},
+		"spine": {
+			"rows": [
+				"kn",
+				"kh",
+				"kn",
+				"kh",
+				"kn"
+			],
+			"anchor": [
+				1,
+				2
+			]
+		}
+	},
+	"poses": [
+		{
+			"name": "stand",
+			"duration": 200,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 280
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -195
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "idle-1",
+			"duration": 200,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -187
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 280
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -195
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "idle-2",
+			"duration": 200,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -189
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 282
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -199
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "idle-3",
+			"duration": 200,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -187
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 280
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -195
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "idle-4",
+			"duration": 200,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 278
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -191
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-1",
+			"duration": 100,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 275
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 95
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -210
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-2",
+			"duration": 100,
+			"origin": [
+				30,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -230
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 262
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 110
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -250
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -50
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-3",
+			"duration": 100,
+			"origin": [
+				29,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -240
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 258
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 112
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -320
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -60
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-4",
+			"duration": 100,
+			"origin": [
+				30,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 270
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 95
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -340
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -20
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-5",
+			"duration": 100,
+			"origin": [
+				34,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 305
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 72
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -235
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-6",
+			"duration": 100,
+			"origin": [
+				34,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 310
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 70
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -200
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": 10
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-7",
+			"duration": 100,
+			"origin": [
+				32,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 298
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 80
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -195
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -10
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "attack-8",
+			"duration": 100,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 0
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 285
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -200
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -25
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-1",
+			"duration": 125,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -118
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": -16
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 270
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -130
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -30
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-2",
+			"duration": 125,
+			"origin": [
+				30,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -108
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -40
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 94
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 2
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": -22
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 265
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 86
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 6
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -120
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -40
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-3",
+			"duration": 125,
+			"origin": [
+				31,
+				64
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -148
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -40
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 70
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 40
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -200
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": -8
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 275
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 60
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 50
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -200
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -160
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -40
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-4",
+			"duration": 125,
+			"origin": [
+				31,
+				72
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -183
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -20
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": -3
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 85
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -180
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 8
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 280
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": -13
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 95
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -180
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -195
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -20
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-5",
+			"duration": 125,
+			"origin": [
+				31,
+				72
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -213
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -10
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": -40
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 85
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -180
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 45
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 270
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": -50
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 95
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -180
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -225
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -10
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-6",
+			"duration": 125,
+			"origin": [
+				31,
+				76
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -193
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 97
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 10
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 78
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 270
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 92
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 15
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -205
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-7",
+			"duration": 125,
+			"origin": [
+				31,
+				79
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -173
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 90
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 90
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 270
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 90
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -185
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		},
+		{
+			"name": "death-8",
+			"duration": 125,
+			"origin": [
+				31,
+				79
+			],
+			"parts": [
+				{
+					"name": "spine",
+					"part": "spine",
+					"attach": {
+						"part": "chest",
+						"point": "back"
+					}
+				},
+				{
+					"name": "farUpper",
+					"part": "farUpper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -168
+				},
+				{
+					"name": "farFore",
+					"part": "farFore",
+					"attach": {
+						"part": "farUpper",
+						"point": "end"
+					},
+					"angle": -10
+				},
+				{
+					"name": "farHand",
+					"part": "farHand",
+					"attach": {
+						"part": "farFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "farThigh",
+					"part": "farThigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 90
+				},
+				{
+					"name": "farShin",
+					"part": "farShin",
+					"attach": {
+						"part": "farThigh",
+						"point": "end"
+					},
+					"angle": 0
+				},
+				{
+					"name": "farBoot",
+					"part": "farBoot",
+					"attach": {
+						"part": "farShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "hips",
+					"part": "hips",
+					"at": [
+						0,
+						-23
+					],
+					"angle": 90
+				},
+				{
+					"name": "chest",
+					"part": "chest",
+					"attach": {
+						"part": "hips",
+						"point": "waist"
+					},
+					"angle": 270
+				},
+				{
+					"name": "flesh",
+					"part": "flesh",
+					"attach": {
+						"part": "chest",
+						"point": "front"
+					}
+				},
+				{
+					"name": "tube",
+					"part": "tube",
+					"attach": {
+						"part": "chest",
+						"point": "nape"
+					}
+				},
+				{
+					"name": "nearThigh",
+					"part": "thigh",
+					"attach": {
+						"part": "hips",
+						"point": "hip"
+					},
+					"angle": 90
+				},
+				{
+					"name": "nearShin",
+					"part": "shin",
+					"attach": {
+						"part": "nearThigh",
+						"point": "end"
+					},
+					"angle": 5
+				},
+				{
+					"name": "nearBoot",
+					"part": "boot",
+					"attach": {
+						"part": "nearShin",
+						"point": "end"
+					},
+					"angle": -90
+				},
+				{
+					"name": "head",
+					"part": "head",
+					"attach": {
+						"part": "chest",
+						"point": "neck"
+					},
+					"angle": 85
+				},
+				{
+					"name": "nearUpper",
+					"part": "upper",
+					"attach": {
+						"part": "chest",
+						"point": "shoulder"
+					},
+					"angle": -180
+				},
+				{
+					"name": "nearFore",
+					"part": "fore",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					},
+					"angle": -10
+				},
+				{
+					"name": "nearHand",
+					"part": "hand",
+					"attach": {
+						"part": "nearFore",
+						"point": "end"
+					}
+				},
+				{
+					"name": "brace",
+					"part": "brace",
+					"attach": {
+						"part": "nearUpper",
+						"point": "end"
+					}
+				}
+			]
+		}
+	],
+	"rig": {
+		"body": "hips",
+		"head": "head",
+		"ground": 62,
+		"rest": "stand",
+		"legs": [
+			[
+				"nearThigh",
+				"nearShin"
+			],
+			[
+				"farThigh",
+				"farShin"
+			]
+		],
+		"arms": [
+			[
+				"nearUpper",
+				"nearFore"
+			],
+			[
+				"farUpper",
+				"farFore"
+			]
+		]
+	},
+	"motions": {
+		"walk": {
+			"template": "walk",
+			"speed": 14,
+			"stride": 12,
+			"lift": 2,
+			"bob": 1,
+			"duration": 858,
+			"frames": 6
+		},
+		"run": {
+			"template": "run",
+			"speed": 44,
+			"stride": 14,
+			"lift": 3,
+			"bob": 2,
+			"lean": 12,
+			"duration": 498,
+			"frames": 6
+		},
+		"hit": {
+			"template": "hurt",
+			"duration": 200
+		}
+	},
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-1",
+				"idle-2",
+				"idle-3",
+				"idle-4"
+			],
+			"loop": true
+		},
+		"attack": {
+			"frames": [
+				"attack-1",
+				"attack-2",
+				"attack-3",
+				"attack-4",
+				"attack-5",
+				"attack-6",
+				"attack-7",
+				"attack-8"
+			],
+			"loop": false
+		},
+		"death": {
+			"frames": [
+				"death-1",
+				"death-2",
+				"death-3",
+				"death-4",
+				"death-5",
+				"death-6",
+				"death-7",
+				"death-8"
+			],
+			"loop": false
+		}
+	},
+	"sheet": {
+		"columns": 8
+	}
+}
