@@ -449,11 +449,11 @@ func _test_sample_quests() -> void:
 	_new_manager(true)
 	check(qm.get_quest(&"bolum1_ilk_siginak") != null, "Bölüm 1 verisi yüklenir")
 	check(qm.get_quest(&"yan_kis_hazirligi") != null, "yan görev verisi yüklenir")
-	check(qm.get_document(&"ornek_karantina_emri") != null, "örnek belge verisi yüklenir")
+	check(qm.get_document(&"karantina_emri") != null, "belge verisi yüklenir")
 	qm.begin()
 	check(qm.is_active(&"bolum1_ilk_siginak"), "oyun açılışında Bölüm 1 kendiliğinden başlar")
 	check(_dialogues.has(&"bolum1_baslangic"), "Bölüm 1 başlangıç diyaloğu istenir")
-	check(not qm.is_active(&"yan_kis_hazirligi"), "yan görev Bölüm 1 bitmeden başlamaz")
+	check(not qm.is_active(&"yan_eczaci"), "yan görev Bölüm 1 bitmeden başlamaz")
 	var walls := [_make_building("wall"), _make_building("wall")]
 	for w in walls:
 		EventBus.building_completed.emit(w)
@@ -466,10 +466,9 @@ func _test_sample_quests() -> void:
 	check(StoryState.chapter == 2, "Bölüm 1 ödülü: bölüm 2")
 	check(StoryState.has_flag(&"bolum1_tamam"), "bolum1_tamam bayrağı")
 	check(_dialogues.has(&"bolum1_bitis"), "Bölüm 1 bitiş diyaloğu")
-	check(qm.is_active(&"yan_kis_hazirligi"), "Bölüm 1 sonrası yan görev başlar")
-	ResourceManager.set_capacity(Const.RES_FOOD, -1)
-	ResourceManager.add(Const.RES_FOOD, 40)
-	check(qm.is_completed(&"yan_kis_hazirligi"), "40 yiyecek: yan görev biter")
+	# Q: "Kış Hazırlığı" artık Bölüm 3'ten sonra açılıyor; Bölüm 1 sonrası yan görev "Kasabanın Eczacısı".
+	check(qm.is_active(&"yan_eczaci"), "Bölüm 1 sonrası yan görev başlar")
+	check(not qm.is_active(&"yan_kis_hazirligi"), "Kış Hazırlığı Bölüm 1 sonrası başlamaz")
 	for b in walls + [tower]:
 		b.queue_free()
 	await get_tree().process_frame

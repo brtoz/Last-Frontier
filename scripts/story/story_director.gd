@@ -242,8 +242,14 @@ func _on_night_started(_day: int) -> void:
 	_night_building_lost = false
 	_night_wall_lost = false
 	if StoryState.has_flag(&"sanayi_saldirisi") and not StoryState.has_flag(&"sanayi_saldirisi_yapildi"):
-		if _add_force_attack():
-			StoryState.set_flag(&"sanayi_saldirisi_yapildi")
+		# WaveManager planı aynı sinyalde kurar; sıra bağımsız olsun diye kare sonunda ekle.
+		_apply_force_attack.call_deferred()
+
+func _apply_force_attack() -> void:
+	if StoryState.has_flag(&"sanayi_saldirisi_yapildi"):
+		return
+	if _add_force_attack():
+		StoryState.set_flag(&"sanayi_saldirisi_yapildi")
 
 ## Karar 1 = force ek saldırısı: WaveManager'ın bu geceki planına sağdan zombi ekler.
 ## (O'ya istek: resmî bir "ek saldırı" API'si; şimdilik herkese açık `plan` ve `config` kullanılıyor.)
