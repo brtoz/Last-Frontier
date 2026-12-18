@@ -423,6 +423,11 @@ func _test_map() -> void:
 		var hfuel := v.fuel_cost(&"hastane")
 		var sfuel := v.fuel_cost(&"siginak")
 		check(sfuel > hfuel and hfuel > v.fuel_cost(&"kasaba"), "uzaklığa göre yakıt (Kasaba %d, Hastane %d, Sığınak %d)" % [v.fuel_cost(&"kasaba"), hfuel, sfuel])
+		# Araç ve tabela inşa noktalarının üstünde değil (oyuncu en yakın etkileşimi seçer).
+		for site in m.get_node("BuildSites").get_children():
+			var sx := (site as Node2D).global_position.x
+			check(absf(sx - v.parking_x) >= 40.0, "araç %s inşa noktasından uzak" % site.name)
+			check(absf(sx - v.selector_x) >= 40.0, "tabela %s inşa noktasından uzak" % site.name)
 	for id: StringName in NEW_REGIONS:
 		check(not RegionManager.is_unlocked(id), "%s haritada kilitli" % id)
 	# Engeller haritada bölge sınırlarında.

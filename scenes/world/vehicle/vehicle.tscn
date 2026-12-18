@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/world/vehicle/vehicle_point.gd" id="2_point"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_car"]
-size = Vector2(56, 32)
+size = Vector2(44, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sign"]
 size = Vector2(24, 32)
@@ -25,23 +25,23 @@ shape = SubResource("RectangleShape2D_car")
 
 [node name="Body" type="Polygon2D" parent="Wreck"]
 color = Color(0.290, 0.208, 0.149, 1)
-polygon = PackedVector2Array(-28, -16, 26, -14, 28, -4, -28, -4)
+polygon = PackedVector2Array(-23, -16, 21, -14, 23, -4, -23, -4)
 
 [node name="Cabin" type="Polygon2D" parent="Wreck"]
 color = Color(0.431, 0.306, 0.204, 1)
-polygon = PackedVector2Array(-12, -28, 14, -24, 16, -14, -14, -16)
+polygon = PackedVector2Array(-10, -28, 11, -24, 13, -14, -11, -16)
 
 [node name="Rust" type="Polygon2D" parent="Wreck"]
 color = Color(0.604, 0.455, 0.282, 1)
-polygon = PackedVector2Array(-20, -12, -8, -12, -8, -8, -20, -8)
+polygon = PackedVector2Array(-16, -12, -7, -12, -7, -8, -16, -8)
 
 [node name="Tire" type="Polygon2D" parent="Wreck"]
 color = Color(0.051, 0.043, 0.078, 1)
-polygon = PackedVector2Array(10, -6, 20, -6, 20, 0, 10, 0)
+polygon = PackedVector2Array(8, -6, 16, -6, 16, 0, 8, 0)
 
 [node name="Block" type="Polygon2D" parent="Wreck"]
 color = Color(0.263, 0.227, 0.322, 1)
-polygon = PackedVector2Array(-24, -4, -14, -4, -14, 0, -24, 0)
+polygon = PackedVector2Array(-20, -4, -11, -4, -11, 0, -20, 0)
 
 [node name="WorkPoint" type="Marker2D" parent="Wreck"]
 position = Vector2(-40, 0)
@@ -79,27 +79,27 @@ shape = SubResource("RectangleShape2D_car")
 
 [node name="Body" type="Polygon2D" parent="Drive"]
 color = Color(0.310, 0.416, 0.267, 1)
-polygon = PackedVector2Array(-28, -18, 28, -18, 28, -6, -28, -6)
+polygon = PackedVector2Array(-23, -18, 23, -18, 23, -6, -23, -6)
 
 [node name="Cabin" type="Polygon2D" parent="Drive"]
 color = Color(0.310, 0.416, 0.267, 1)
-polygon = PackedVector2Array(-14, -30, 16, -30, 16, -18, -14, -18)
+polygon = PackedVector2Array(-11, -30, 13, -30, 13, -18, -11, -18)
 
 [node name="Glass" type="Polygon2D" parent="Drive"]
 color = Color(0.498, 0.576, 0.627, 1)
-polygon = PackedVector2Array(-10, -27, 12, -27, 12, -20, -10, -20)
+polygon = PackedVector2Array(-8, -27, 10, -27, 10, -20, -8, -20)
 
 [node name="WheelL" type="Polygon2D" parent="Drive"]
 color = Color(0.051, 0.043, 0.078, 1)
-polygon = PackedVector2Array(-22, -8, -12, -8, -12, 0, -22, 0)
+polygon = PackedVector2Array(-18, -8, -10, -8, -10, 0, -18, 0)
 
 [node name="WheelR" type="Polygon2D" parent="Drive"]
 color = Color(0.051, 0.043, 0.078, 1)
-polygon = PackedVector2Array(12, -8, 22, -8, 22, 0, 12, 0)
+polygon = PackedVector2Array(10, -8, 18, -8, 18, 0, 10, 0)
 
 [node name="Light" type="Polygon2D" parent="Drive"]
 color = Color(0.961, 0.773, 0.259, 1)
-polygon = PackedVector2Array(24, -15, 28, -15, 28, -11, 24, -11)
+polygon = PackedVector2Array(20, -15, 23, -15, 23, -11, 20, -11)
 
 [node name="Selector" type="Area2D" parent="."]
 collision_layer = 32
@@ -118,7 +118,7 @@ polygon = PackedVector2Array(-2, -30, 2, -30, 2, 0, -2, 0)
 
 [node name="Board" type="Polygon2D" parent="Selector"]
 color = Color(0.788, 0.643, 0.416, 1)
-polygon = PackedVector2Array(-10, -32, 8, -32, 13, -27, 8, -22, -10, -22)
+polygon = PackedVector2Array(-8, -32, 7, -32, 11, -27, 7, -22, -8, -22)
 
 [node name="ReturnPoint" type="Area2D" parent="."]
 collision_layer = 32
@@ -133,24 +133,24 @@ shape = SubResource("RectangleShape2D_car")
 
 [node name="Body" type="Polygon2D" parent="ReturnPoint"]
 color = Color(0.310, 0.416, 0.267, 1)
-polygon = PackedVector2Array(-28, -18, 28, -18, 28, -6, -28, -6)
+polygon = PackedVector2Array(-23, -18, 23, -18, 23, -6, -23, -6)
 
 [node name="Cabin" type="Polygon2D" parent="ReturnPoint"]
 color = Color(0.310, 0.416, 0.267, 1)
-polygon = PackedVector2Array(-14, -30, 16, -30, 16, -18, -14, -18)
+polygon = PackedVector2Array(-11, -30, 13, -30, 13, -18, -11, -18)
 
 [node name="Glass" type="Polygon2D" parent="ReturnPoint"]
 color = Color(0.498, 0.576, 0.627, 1)
-polygon = PackedVector2Array(-10, -27, 12, -27, 12, -20, -10, -20)
+polygon = PackedVector2Array(-8, -27, 10, -27, 10, -20, -8, -20)
 
 [node name="WheelL" type="Polygon2D" parent="ReturnPoint"]
 color = Color(0.051, 0.043, 0.078, 1)
-polygon = PackedVector2Array(-22, -8, -12, -8, -12, 0, -22, 0)
+polygon = PackedVector2Array(-18, -8, -10, -8, -10, 0, -18, 0)
 
 [node name="WheelR" type="Polygon2D" parent="ReturnPoint"]
 color = Color(0.051, 0.043, 0.078, 1)
-polygon = PackedVector2Array(12, -8, 22, -8, 22, 0, 12, 0)
+polygon = PackedVector2Array(10, -8, 18, -8, 18, 0, 10, 0)
 
 [node name="Light" type="Polygon2D" parent="ReturnPoint"]
 color = Color(0.961, 0.773, 0.259, 1)
-polygon = PackedVector2Array(24, -15, 28, -15, 28, -11, 24, -11)
+polygon = PackedVector2Array(20, -15, 23, -15, 23, -11, 20, -11)

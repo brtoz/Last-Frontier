@@ -19,10 +19,12 @@ const HOME := &"baslangic"
 
 ## Hurda aracın dünya x konumu (Askerî bölgesi).
 @export var wreck_x := 5350.0
-## Onarılan aracın yerleşimdeki dünya x konumu (duvarların içinde; duvarlar ±350).
-@export var parking_x := 315.0
-## Hedef seçme noktasının araca göre konumu (px).
-@export var selector_offset := -40.0
+## Onarılan aracın yerleşimdeki dünya x konumu (duvarların içinde; duvarlar ±350, inşa noktaları
+## -350, -250, -185, -120, -40, 70, 170, 270, 350: sol duvar ile Depo arasındaki boşluk).
+@export var parking_x := -300.0
+## Hedef seçme tabelasının dünya x konumu (Çiftlik ile Mühendislik Atölyesi arasındaki boşluk).
+## Araçla aynı yerde olamaz: oyuncu en yakın etkileşimi seçer, iki nokta ayrı durmalı.
+@export var selector_x := 15.0
 ## Onarım maliyeti.
 @export var repair_cost: Dictionary = {&"metal": 20, &"fuel": 6}
 ## Onarım işi (işçi saniyesi).
@@ -63,7 +65,7 @@ func _ready() -> void:
 		p.top_level = true
 	_wreck.global_position = Vector2(wreck_x, 0.0)
 	_drive.global_position = Vector2(parking_x, 0.0)
-	_selector.global_position = Vector2(parking_x + selector_offset, 0.0)
+	_selector.global_position = Vector2(selector_x, 0.0)
 	_work_point.position = Vector2(-40.0 if wreck_x > 0.0 else 40.0, 0.0)
 	EventBus.story_flag_set.connect(_on_story_flag_set)
 	if StoryState.has_flag(FLAG_REPAIRED):
@@ -194,7 +196,7 @@ func return_home() -> bool:
 	if not ResourceManager.spend({Const.RES_FUEL: fuel_cost(location)}):
 		return false
 	location = &""
-	_move_player(parking_x - 24.0)
+	_move_player(parking_x + 24.0)
 	_refresh()
 	EventBus.vehicle_traveled.emit(HOME)
 	return true
