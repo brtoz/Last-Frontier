@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"tedavi_prototipi_notu"
+title = "Tedavi prototipi etiketi"
+text = "SINIR-7 / TERS - PROTOTİP 3\nSoğuk zincirde saklayın. Laboratuvar kayıtlarıyla birlikte formül tamamlanır.\nUYARI: Verici tüm frekanslarda yüksek güç kullanır. Sinyal enfekte kitleleri çekebilir."
+region = &"siginak"

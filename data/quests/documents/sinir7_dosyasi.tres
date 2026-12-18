@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"sinir7_dosyasi"
+title = "SINIR-7 dosyası"
+text = "PROJE: SINIR-7 (Hücre Yenileme Tedavisi)\nAmaç: yaraların saatler içinde kapanması. Askerî sözleşme: \"Yaralanmayan Asker\".\nFaz II: Tedavi edilen doku yenilenmeyi durdurmuyor. Nöral doku etkileniyor: hafıza kaybı, saldırganlık, ağrı duyusunun yitimi.\nFaz III: Taşıyıcı ısırıkla bulaşıyor. Önerimiz: deneyler durdurulmalı.\nSözleşme makamının cevabı: \"Takvime uyun.\"\n- Dr. L. Kaya"
+region = &"hastane"

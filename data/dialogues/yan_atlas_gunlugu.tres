@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"yan_atlas_gunlugu"
+lines = Array[Dictionary]([{"speaker": "Ece", "text": "Belgelerin arasında yırtık bir günlük sayfası var, bir Atlas çalışanının. Başka sayfalar da olmalı."}])
+choices = PackedStringArray()
+pauses_game = false

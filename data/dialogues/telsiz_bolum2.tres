@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"telsiz_bolum2"
+lines = Array[Dictionary]([{"speaker": "Telsiz", "text": "...kasabadaki eczane... kimse var mı... hışırtı..."}, {"speaker": "Ece", "text": "Bir kadın sesi, Kasaba'dan geliyor. Biri yardım istiyor."}])
+choices = PackedStringArray()
+pauses_game = false

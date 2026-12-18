@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"komutanlik_kayitlari"
+title = "Komutanlık kayıtları"
+text = "KONTROL NOKTASI BRAVO - GÜNLÜK\nG+3: Hat tamamlandı. Kod adı: SON SINIR. Yer Altı Tesisi hattın içinde kaldı.\nG+9: Atlas ekibinden bir grup, hattın doğusundaki sığınağa geçirildi. Emir yukarıdan.\nG+15: Sürü baskısı arttı. Köprü havaya uçuruldu, Sanayi yolu barikatla kapatıldı.\nG+16: Geri çekilme. Sivil personel geride bırakıldı. (El yazısıyla: \"Usta, affet.\")"
+region = &"askeri"

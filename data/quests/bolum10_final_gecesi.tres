@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/final_gecesi_baslangic.tres" id="d_final_gecesi_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/final_gecesi_bitis.tres" id="d_final_gecesi_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Son geceden sağ çık"
+target = "final_gecesi_tamam"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum10_final_gecesi"
+title = "Son Gece"
+description = "Yayın bütün sürüleri çekiyor. Son ve en büyük geceden sağ çık."
+is_main = true
+chapter = 10
+prerequisite_flags = PackedStringArray("karar2_yayin")
+prerequisite_quests = PackedStringArray("bolum10_son_sinir")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])
+start_dialogue = ExtResource("d_final_gecesi_baslangic")
+complete_dialogue = ExtResource("d_final_gecesi_bitis")

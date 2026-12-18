@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"atlas_gunlugu_1"
+title = "Kayıp Atlas çalışanının günlüğü (1/5)"
+text = "Tesisten kaçalı iki gün oldu. Ormanda, eski kulenin dibinde saklanıyorum. Yanımda kimlik kartım ve bir şişe su var.\nDr. Kaya'nın uyarısını dinlemediler. Hiçbirimiz dinlemedik. Ücret iyiydi, soru sormadık."
+region = &"orman"

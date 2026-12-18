@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"bolum6_bitis"
+lines = Array[Dictionary]([{"speaker": "Leyla", "text": "SINIR-7 yaraları saatler içinde kapatan bir tedaviydi. Ordu \"yaralanmayan asker\" istedi, deneyleri hızlandırdık."}, {"speaker": "Leyla", "text": "Hücreler durmadan yenilenmeye başladı. Beyin de. Gördüğünüz her zombi, bir zamanlar iyileşmeye çalışan biri."}, {"speaker": "Leyla", "text": "Tersine çevirecek veriler Yer Altı Tesisi'nde. Kapıyı bir anahtar kart açar; son kart Sanayi'ye kaçan güvenlik şefindeydi."}])
+choices = PackedStringArray()
+pauses_game = false

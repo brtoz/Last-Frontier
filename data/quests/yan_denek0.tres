@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/yan_denek0.tres" id="d_yan_denek0"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Denek 0'ı öldür"
+target = "denek0_olduruldu"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_denek0"
+title = "Denek 0"
+description = "Her gece yerleşime saldıran Denek 0'ı durdur."
+prerequisite_flags = PackedStringArray("denek0_gecesi")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])
+reward_resources = {"medicine": 5}
+start_dialogue = ExtResource("d_yan_denek0")

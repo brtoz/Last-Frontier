@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum2_baslangic.tres" id="d_bolum2_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum2_bitis.tres" id="d_bolum2_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "reach_region"
+description = "Kasaba'ya git"
+target = "kasaba"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "rescue"
+description = "Kasaba girişindeki kişiyi kurtar"
+target = "SurvivorR2"
+
+[sub_resource type="Resource" id="Obj_3"]
+script = ExtResource("2_obj")
+type = "rescue"
+description = "Kasaba'daki ikinci kişiyi kurtar"
+target = "kasaba_isci_1"
+
+[sub_resource type="Resource" id="Obj_4"]
+script = ExtResource("2_obj")
+type = "rescue"
+description = "Kasaba'daki üçüncü kişiyi kurtar"
+target = "kasaba_isci_2"
+
+[sub_resource type="Resource" id="Obj_5"]
+script = ExtResource("2_obj")
+type = "build"
+description = "Depo kur"
+target = "storage"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum2_hayatta_kalanlar"
+title = "Hayatta Kalanlar"
+description = "Kasaba'da sıkışan insanları bul ve yerleşime kat. Artan nüfus için bir depo kur."
+is_main = true
+chapter = 2
+prerequisite_quests = PackedStringArray("bolum1_ilk_siginak")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3"), SubResource("Obj_4"), SubResource("Obj_5")])
+reward_resources = {"food": 10}
+reward_flags = PackedStringArray("bolum2_tamam")
+set_chapter = 3
+start_dialogue = ExtResource("d_bolum2_baslangic")
+complete_dialogue = ExtResource("d_bolum2_bitis")

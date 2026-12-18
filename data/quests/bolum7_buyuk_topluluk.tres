@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/karar1.tres" id="d_karar1"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum7_baslangic.tres" id="d_bolum7_baslangic"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "unlock_region"
+description = "Sanayi barikatını aç"
+target = "sanayi"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Selim'le konuş"
+target = "selim_tanisildi"
+
+[sub_resource type="Resource" id="Obj_3"]
+script = ExtResource("2_obj")
+type = "dialogue_choice"
+description = "Karar ver: yardım mı, zor mu?"
+target = "karar1"
+dialogue = ExtResource("d_karar1")
+choice_key = "choice_1"
+choice_values = PackedStringArray("help", "force")
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum7_buyuk_topluluk"
+title = "Büyük Topluluk"
+description = "Sanayi barikatını aç, Selim'le tanış ve anahtar kart için karar ver."
+is_main = true
+chapter = 7
+prerequisite_quests = PackedStringArray("bolum6_ipuclari")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3")])
+reward_flags = PackedStringArray("bolum7_karar")
+start_dialogue = ExtResource("d_bolum7_baslangic")

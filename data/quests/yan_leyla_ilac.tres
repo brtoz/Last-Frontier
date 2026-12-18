@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/yan_leyla_ilac.tres" id="d_yan_leyla_ilac"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "research"
+description = "İlaç Üretimi araştırmasını tamamla"
+target = "ilac_uretimi"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_leyla_ilac"
+title = "Leyla'nın İlaçları"
+description = "Dr. Leyla ile İlaç Üretimi araştırmasını tamamla."
+prerequisite_flags = PackedStringArray("leyla_katildi")
+prerequisite_quests = PackedStringArray("bolum6_ipuclari")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])
+reward_resources = {"medicine": 6}
+start_dialogue = ExtResource("d_yan_leyla_ilac")

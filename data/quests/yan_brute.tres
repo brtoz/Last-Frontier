@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/yan_brute.tres" id="d_yan_brute"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Duvar kaybetmeden bir Brute'u etkisiz hâle getir"
+target = "brute_duvarsiz"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_brute"
+title = "İri Olan"
+description = "Bir gece saldırısında, hiç duvar kaybetmeden bir Brute'u etkisiz hâle getir."
+prerequisite_quests = PackedStringArray("bolum3_buyuk_saldiri")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])
+reward_resources = {"metal": 15}
+start_dialogue = ExtResource("d_yan_brute")

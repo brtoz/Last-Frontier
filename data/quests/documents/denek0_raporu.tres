@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"denek0_raporu"
+title = "Denek 0 raporu"
+text = "DENEK 0 - GİZLİ\nİlk insan denemesi. Gönüllü: tesis güvenlik görevlisi, 34 yaşında.\nGün 2: Yaralar tamamen kapandı. Gün 6: Kas kütlesi %40 arttı. Uyumuyor.\nGün 11: İki personele saldırdı. Sakinleştiriciler etkisiz.\nGün 12: Hücre 0'a kapatıldı. Güç kesilirse kapılar kilitli KALMAZ."
+region = &"yeralti"

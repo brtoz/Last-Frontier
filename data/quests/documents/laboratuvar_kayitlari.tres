@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"laboratuvar_kayitlari"
+title = "Laboratuvar kayıtları"
+text = "SINIR-7 / TERS - VERİ ÖZETİ\nTers sekans yenilenme döngüsünü durduruyor. Hasarlı nöral doku kurtarılamıyor, ama yayılma duruyor.\nEksik: kararlı taşıyıcı formül (prototip Son Sığınak'ta).\nNot: Veri tek bir telsiz paketine sığar ve herhangi bir sahra laboratuvarında üretilebilir."
+region = &"yeralti"

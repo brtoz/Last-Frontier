@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum3_baslangic.tres" id="d_bolum3_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum3_bitis.tres" id="d_bolum3_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "upgrade"
+description = "Bir duvarı 2. seviyeye güçlendir"
+target = "wall"
+level = 2
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Dört askere ulaş"
+target = "dort_asker"
+
+[sub_resource type="Resource" id="Obj_3"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Beşinci gecenin büyük sürüsünden sağ çık"
+target = "besinci_gece"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum3_buyuk_saldiri"
+title = "İlk Büyük Saldırı"
+description = "Beşinci gece büyük bir sürü geliyor. Duvarları güçlendir, dört askerle hazırlan ve sabaha çık."
+is_main = true
+chapter = 3
+prerequisite_quests = PackedStringArray("bolum2_hayatta_kalanlar")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3")])
+reward_flags = PackedStringArray("bolum3_tamam")
+set_chapter = 4
+start_dialogue = ExtResource("d_bolum3_baslangic")
+complete_dialogue = ExtResource("d_bolum3_bitis")

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum9_baslangic.tres" id="d_bolum9_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum9_bitis.tres" id="d_bolum9_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "unlock_region"
+description = "Şehir Merkezi barikatını aç"
+target = "sehir"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Erdem'in telsiziyle konuş"
+target = "erdem_konusuldu"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum9_gercek"
+title = "Gerçek"
+description = "Şehir Merkezi'ni geç ve Yüzbaşı Erdem'in telsiziyle konuş."
+is_main = true
+chapter = 9
+prerequisite_quests = PackedStringArray("bolum8_yeralti")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2")])
+reward_flags = PackedStringArray("erdem_telsizi", "bolum9_tamam")
+set_chapter = 10
+start_dialogue = ExtResource("d_bolum9_baslangic")
+complete_dialogue = ExtResource("d_bolum9_bitis")

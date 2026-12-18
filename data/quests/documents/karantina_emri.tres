@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"karantina_emri"
+title = "Karantina emri"
+text = "GİZLİ - KOMUTANLIK EMRİ 14/C\nŞehir ve çevresi derhâl karantina altına alınmıştır. SON SINIR hattı 48 saat içinde kapatılacaktır.\nHattın içinden dışarı geçiş YASAKTIR. Sivil tahliye yapılmayacaktır.\nİmza: (okunmuyor)"
+region = &"kasaba"

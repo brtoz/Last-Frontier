@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/yan_kemal_arac.tres" id="d_yan_kemal_arac"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Hurda aracı onart"
+target = "arac_onarildi"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_kemal_arac"
+title = "Kemal'in Aracı"
+description = "Usta Kemal Askerî bölgedeki hurda aracı onarmak istiyor."
+prerequisite_quests = PackedStringArray("bolum5_askeri_bolge")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])
+reward_resources = {"fuel": 6}
+start_dialogue = ExtResource("d_yan_kemal_arac")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"telsiz_bolum6"
+lines = Array[Dictionary]([{"speaker": "Telsiz", "text": "...burası Merkez Hastanesi... Dr. Kaya... SINIR-7 numuneleri hâlâ bende... hışırtı..."}, {"speaker": "Ece", "text": "Hastanede biri var. Bir doktor. Batıda, ormanın da ötesinde."}])
+choices = PackedStringArray()
+pauses_game = false

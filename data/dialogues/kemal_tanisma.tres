@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"kemal_tanisma"
+lines = Array[Dictionary]([{"speaker": "Kemal", "text": "Hah! Sonunda biri. Usta Kemal, makine ustası. Emekliydim, şimdi hayatta kalma işindeyim."}, {"speaker": "Kemal", "text": "Askerler kaçarken buradaydım. Komutanlık çadırından dosyaları kucaklayıp gittiler, yarısını yolda düşürdüler. Bak bakalım."}])
+choices = PackedStringArray()
+pauses_game = false

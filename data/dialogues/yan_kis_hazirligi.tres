@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"yan_kis_hazirligi"
+lines = Array[Dictionary]([{"speaker": "Ece", "text": "Geceler soğumaya başladı. Kış gelmeden depoyu genişletip ambarı doldurmalıyız."}])
+choices = PackedStringArray()
+pauses_game = false

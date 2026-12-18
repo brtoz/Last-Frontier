@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum7_zorla_baslangic.tres" id="d_bolum7_zorla_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum7_zorla_bitis.tres" id="d_bolum7_zorla_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "survive_nights"
+description = "Sanayi yönünden gelen saldırıyı atlat"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum7_zorla"
+title = "Zorla Alınan Kart"
+description = "Kart elinde, ama Sanayi'nin öfkesi de. Bu geceki misillemeyi atlat."
+is_main = true
+chapter = 7
+prerequisite_flags = PackedStringArray("karar1_zorla")
+prerequisite_quests = PackedStringArray("bolum7_buyuk_topluluk")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])
+set_chapter = 8
+start_dialogue = ExtResource("d_bolum7_zorla_baslangic")
+complete_dialogue = ExtResource("d_bolum7_zorla_bitis")

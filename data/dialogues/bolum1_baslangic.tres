@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_dlg")
 id = &"bolum1_baslangic"
-lines = Array[Dictionary]([{"speaker": "Ece", "text": "(Yer tutucu) Gece yaklaşıyor. Önce iki duvar, sonra kule."}, {"speaker": "", "text": "(Yer tutucu) Telsizde aynı yayın: \"...Son Sınır açık...\""}])
+lines = Array[Dictionary]([{"speaker": "", "text": "Salgından üç ay sonra. Eski benzin istasyonu artık ev."}, {"speaker": "Ece", "text": "Lider, gece çökmeden çevreyi kapatmamız lazım. Önce iki duvar, sonra bir gözetleme kulesi."}, {"speaker": "Ece", "text": "Sonra bu geceyi atlatalım. Gerisini sabah düşünürüz."}])
 choices = PackedStringArray()
 pauses_game = false

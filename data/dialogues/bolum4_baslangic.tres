@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"bolum4_baslangic"
+lines = Array[Dictionary]([{"speaker": "Ece", "text": "Kasaba'daki terk edilmiş evleri ara. İnsanlar kaçarken bir şeyler bırakmış olmalı."}, {"speaker": "Ece", "text": "Batıdaki orman yolunu enkaz kapatıyor. Onu temizlersek yeni kaynaklara ulaşırız."}])
+choices = PackedStringArray()
+pauses_game = false

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"atlas_logosu"
+title = "Atlas Biyoteknik irsaliyesi"
+text = "ATLAS BİYOTEKNİK A.Ş. - SOĞUK ZİNCİR SEVKİYATI\nAlıcı: Kasaba Sağlık Ocağı\nİçerik: S7 klinik deneme kitleri (12 koli)\nNot: Gönüllü listesi ektedir. Yan etki görülürse yalnızca Atlas acil hattı aranacak. Yerel makamlara bilgi VERİLMEYECEK."
+region = &"kasaba"

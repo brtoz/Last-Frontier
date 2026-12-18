@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"telsiz_bolum7"
+lines = Array[Dictionary]([{"speaker": "Telsiz", "text": "...Sanayi Bölgesi'ne yaklaşmayın. Burası bizim. Selim konuşuyor... hışırtı..."}, {"speaker": "Ece", "text": "Sanayi'de büyük bir topluluk var. Başlarında Selim diye biri."}])
+choices = PackedStringArray()
+pauses_game = false

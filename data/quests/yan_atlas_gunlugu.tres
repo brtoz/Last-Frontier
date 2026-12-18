@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/yan_atlas_gunlugu.tres" id="d_yan_atlas_gunlugu"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "find_document"
+description = "Günlük 1/5 (Orman)"
+target = "atlas_gunlugu_1"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "find_document"
+description = "Günlük 2/5 (Hastane)"
+target = "atlas_gunlugu_2"
+
+[sub_resource type="Resource" id="Obj_3"]
+script = ExtResource("2_obj")
+type = "find_document"
+description = "Günlük 3/5 (Sanayi)"
+target = "atlas_gunlugu_3"
+
+[sub_resource type="Resource" id="Obj_4"]
+script = ExtResource("2_obj")
+type = "find_document"
+description = "Günlük 4/5 (Yer Altı)"
+target = "atlas_gunlugu_4"
+
+[sub_resource type="Resource" id="Obj_5"]
+script = ExtResource("2_obj")
+type = "find_document"
+description = "Günlük 5/5 (Şehir Merkezi)"
+target = "atlas_gunlugu_5"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_atlas_gunlugu"
+title = "Kayıp Atlas Çalışanı"
+description = "Bölgelere dağılmış günlüğün beş parçasını bul."
+prerequisite_quests = PackedStringArray("bolum4_kasabanin_sirlari")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3"), SubResource("Obj_4"), SubResource("Obj_5")])
+reward_resources = {"medicine": 5}
+reward_flags = PackedStringArray("atlas_gunlugu_tamam")
+start_dialogue = ExtResource("d_yan_atlas_gunlugu")

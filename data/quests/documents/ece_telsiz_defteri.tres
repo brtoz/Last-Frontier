@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"ece_telsiz_defteri"
+title = "Ece'nin telsiz defteri"
+text = "Gün 61. 147.300'de yine aynı yayın. Kadın sesi: \"Son Sınır açık. Hayatta kalanlar doğuya, sığınağa.\" Her seferinde \"sığınağa\" kelimesinden sonra kesiliyor.\nGün 74. Kayıt değil bu, biri her gece elle başlatıyor. Saat hep 03:10.\nGün 88. Pil bitti. Benzinlikte bir akü buldum. Yarın yine dinleyeceğim."
+region = &"baslangic"

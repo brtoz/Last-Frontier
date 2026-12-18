@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/karar2.tres" id="d_karar2"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum10_baslangic.tres" id="d_bolum10_baslangic"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "unlock_region"
+description = "Sığınak kapısını Erdem'in koduyla aç"
+target = "siginak"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Tedavi prototipini bul"
+target = "tedavi_prototipi"
+
+[sub_resource type="Resource" id="Obj_3"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Yayın odasına gir"
+target = "yayin_odasi"
+
+[sub_resource type="Resource" id="Obj_4"]
+script = ExtResource("2_obj")
+type = "dialogue_choice"
+description = "Karar ver: yayınla mı, teslim et mi?"
+target = "karar2"
+dialogue = ExtResource("d_karar2")
+choice_key = "choice_2"
+choice_values = PackedStringArray("broadcast", "surrender")
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum10_son_sinir"
+title = "Son Sınır"
+description = "Son Sığınak'a ulaş, tedavi prototipini bul ve tedavinin kaderine karar ver."
+is_main = true
+chapter = 10
+prerequisite_quests = PackedStringArray("bolum9_gercek")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3"), SubResource("Obj_4")])
+reward_flags = PackedStringArray("bolum10_karar")
+start_dialogue = ExtResource("d_bolum10_baslangic")

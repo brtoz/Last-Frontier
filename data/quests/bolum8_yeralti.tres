@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum8_baslangic.tres" id="d_bolum8_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum8_bitis.tres" id="d_bolum8_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "unlock_region"
+description = "Güvenlik kapısını kartla aç"
+target = "yeralti"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Jeneratörü yakıtla çalıştır"
+target = "jenerator_calisti"
+
+[sub_resource type="Resource" id="Obj_3"]
+script = ExtResource("2_obj")
+type = "find_document"
+description = "Laboratuvar kayıtlarını al"
+target = "laboratuvar_kayitlari"
+
+[sub_resource type="Resource" id="Obj_4"]
+script = ExtResource("2_obj")
+type = "reach_region"
+description = "Yerleşime kaç"
+target = "baslangic"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum8_yeralti"
+title = "Yer Altı Tesisi"
+description = "Kartla tesise gir, jeneratörü yakıtla çalıştır, laboratuvar kayıtlarını al ve yerleşime kaç."
+is_main = true
+chapter = 8
+prerequisite_flags = PackedStringArray("anahtar_kart")
+prerequisite_quests = PackedStringArray("bolum7_buyuk_topluluk")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3"), SubResource("Obj_4")])
+reward_flags = PackedStringArray("yeralti_kayitlari", "denek0_gecesi", "bolum8_tamam")
+set_chapter = 9
+start_dialogue = ExtResource("d_bolum8_baslangic")
+complete_dialogue = ExtResource("d_bolum8_bitis")

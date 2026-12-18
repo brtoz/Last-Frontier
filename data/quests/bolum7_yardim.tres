@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum7_yardim_baslangic.tres" id="d_bolum7_yardim_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum7_yardim_bitis.tres" id="d_bolum7_yardim_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Kampa yiyecek ve ilaç teslim et"
+target = "selim_ikmal"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "kill"
+description = "Topluluğu koru: 15 zombi etkisiz hâle getir"
+amount = 15
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum7_yardim"
+title = "Selim'in Topluluğu"
+description = "Selim'in kampına yiyecek ve ilaç götür, topluluğu sürülere karşı koru. Karşılığında anahtar kart."
+is_main = true
+chapter = 7
+prerequisite_flags = PackedStringArray("karar1_yardim")
+prerequisite_quests = PackedStringArray("bolum7_buyuk_topluluk")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2")])
+reward_resources = {"metal": 20, "fuel": 8}
+reward_flags = PackedStringArray("anahtar_kart", "selim_muttefik")
+set_chapter = 8
+start_dialogue = ExtResource("d_bolum7_yardim_baslangic")
+complete_dialogue = ExtResource("d_bolum7_yardim_bitis")

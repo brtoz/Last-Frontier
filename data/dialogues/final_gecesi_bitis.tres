@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"final_gecesi_bitis"
+lines = Array[Dictionary]([{"speaker": "Ece", "text": "Güneş doğuyor. Ve hâlâ buradayız."}, {"speaker": "Telsiz", "text": "...burası Kuzey Kampı, veriyi aldık... burası Liman, aldık... aldık..."}])
+choices = PackedStringArray()
+pauses_game = false

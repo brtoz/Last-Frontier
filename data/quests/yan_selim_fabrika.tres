@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/yan_selim_fabrika.tres" id="d_yan_selim_fabrika"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "kill"
+description = "İki Brute'u etkisiz hâle getir"
+target = "brute"
+amount = 2
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_selim_fabrika"
+title = "Fabrika Deposu"
+description = "Selim'in fabrika deposunu basan iki Brute'u etkisiz hâle getir."
+prerequisite_flags = PackedStringArray("selim_muttefik")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])
+reward_resources = {"metal": 25, "fuel": 10}
+start_dialogue = ExtResource("d_yan_selim_fabrika")

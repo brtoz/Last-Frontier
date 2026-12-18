@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"atlas_tahliye_emri"
+title = "Tesis tahliye emri"
+text = "ATLAS İÇ YAZI - ÇOK GİZLİ\nTüm SINIR-7 verisi ve ters prototip, askerî eskortla doğudaki Son Sığınak'a taşınacaktır.\nTesis mühürlenecek. Geride kalan personel için ikinci araç GÖNDERİLMEYECEKTİR."
+region = &"yeralti"

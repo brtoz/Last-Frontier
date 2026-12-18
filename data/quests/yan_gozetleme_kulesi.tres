@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/yan_gozetleme_kulesi.tres" id="d_yan_gozetleme_kulesi"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "reach_region"
+description = "Orman'a git"
+target = "orman"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "flag"
+description = "Gözetleme kulesine tırman"
+target = "orman_kulesi"
+
+[resource]
+script = ExtResource("1_quest")
+id = &"yan_gozetleme_kulesi"
+title = "Gözetleme Kulesi"
+description = "Orman'daki eski yangın gözetleme kulesine ulaş ve tırman."
+prerequisite_quests = PackedStringArray("bolum4_kasabanin_sirlari")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2")])
+reward_resources = {"ammo": 15, "food": 8}
+start_dialogue = ExtResource("d_yan_gozetleme_kulesi")

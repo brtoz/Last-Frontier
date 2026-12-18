@@ -1,40 +1,38 @@
-[gd_resource type="Resource" script_class="QuestData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="QuestData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
 [ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
-[ext_resource type="Resource" path="res://data/dialogues/bolum1_baslangic.tres" id="3_start"]
-[ext_resource type="Resource" path="res://data/dialogues/bolum1_bitis.tres" id="4_end"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum1_baslangic.tres" id="d_bolum1_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum1_bitis.tres" id="d_bolum1_bitis"]
 
-[sub_resource type="Resource" id="Obj_walls"]
+[sub_resource type="Resource" id="Obj_1"]
 script = ExtResource("2_obj")
 type = "build"
 description = "İki savunma duvarı kur"
 target = "wall"
 amount = 2
 
-[sub_resource type="Resource" id="Obj_tower"]
+[sub_resource type="Resource" id="Obj_2"]
 script = ExtResource("2_obj")
 type = "build"
 description = "Gözetleme kulesi kur"
 target = "watchtower"
-amount = 1
 
-[sub_resource type="Resource" id="Obj_night"]
+[sub_resource type="Resource" id="Obj_3"]
 script = ExtResource("2_obj")
 type = "survive_nights"
 description = "İlk geceyi geç"
-amount = 1
 
 [resource]
 script = ExtResource("1_quest")
 id = &"bolum1_ilk_siginak"
 title = "İlk Sığınak"
-description = "(Yer tutucu) Benzin istasyonunun çevresini güvenceye al ve ilk geceden sağ çık."
+description = "Benzin istasyonunun çevresini duvarlarla kapat, bir gözetleme kulesi kur ve ilk geceden sağ çık."
 is_main = true
 chapter = 1
 auto_start = true
-objectives = Array[ExtResource("2_obj")]([SubResource("Obj_walls"), SubResource("Obj_tower"), SubResource("Obj_night")])
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3")])
 reward_flags = PackedStringArray("bolum1_tamam")
 set_chapter = 2
-start_dialogue = ExtResource("3_start")
-complete_dialogue = ExtResource("4_end")
+start_dialogue = ExtResource("d_bolum1_baslangic")
+complete_dialogue = ExtResource("d_bolum1_bitis")

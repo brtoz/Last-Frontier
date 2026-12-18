@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"atlas_gunlugu_5"
+title = "Kayıp Atlas çalışanının günlüğü (5/5)"
+text = "Şehirdeyim. Askerler sığınağa giden yolu tutuyor. Erdem adında bir yüzbaşı \"tedaviyi kimse görmeyecek\" dedi.\nBu son sayfa. Kim bulursa: Son Sığınak'taki vericiyi kullanın, herkese gönderin. Biz saklamaya çalıştık ve bakın ne oldu."
+region = &"sehir"

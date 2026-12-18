@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://data/dialogues/kemal_tanisma.tres" id="d_kemal_tanisma"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum5_baslangic.tres" id="d_bolum5_baslangic"]
+[ext_resource type="Resource" path="res://data/dialogues/bolum5_bitis.tres" id="d_bolum5_bitis"]
+
+[sub_resource type="Resource" id="Obj_1"]
+script = ExtResource("2_obj")
+type = "unlock_region"
+description = "Köprüyü onar"
+target = "askeri"
+
+[sub_resource type="Resource" id="Obj_2"]
+script = ExtResource("2_obj")
+type = "rescue"
+description = "Usta Kemal'i kurtar"
+target = "kemal"
+
+[sub_resource type="Resource" id="Obj_3"]
+script = ExtResource("2_obj")
+type = "find_document"
+description = "Komutanlık kayıtlarını bul"
+target = "komutanlik_kayitlari"
+dialogue = ExtResource("d_kemal_tanisma")
+
+[resource]
+script = ExtResource("1_quest")
+id = &"bolum5_askeri_bolge"
+title = "Askerî Bölge"
+description = "Köprüyü onar, Askerî Kontrol Noktası'ndaki Usta Kemal'i kurtar ve komutanlık kayıtlarını bul."
+is_main = true
+chapter = 5
+prerequisite_quests = PackedStringArray("bolum4_kasabanin_sirlari")
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3")])
+reward_flags = PackedStringArray("askeri_kayitlari", "bolum5_tamam")
+set_chapter = 6
+start_dialogue = ExtResource("d_bolum5_baslangic")
+complete_dialogue = ExtResource("d_bolum5_bitis")

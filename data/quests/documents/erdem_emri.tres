@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"erdem_emri"
+title = "Hat komutanlığına emir"
+text = "KİME: Yzb. M. Erdem, Son Sınır Hattı\nSINIR-7 ters tedavisi ulusal güvenlik meselesidir. Veri hiçbir koşulda sivillerle paylaşılmayacak, telsizle yayınlanmayacaktır.\nVeriyi taşıyan sivil grup tespit edilirse veri alınacak, grup hattın arkasına alınacaktır.\n(Kenarda kurşun kalemle: \"Hattın arkasında kimse kalmadı ki.\")"
+region = &"sehir"

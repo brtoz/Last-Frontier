@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"siginak_gunlugu"
+title = "Son Sığınak nöbet defteri"
+text = "Gece 41: Vericiyi yine açtım, saat 03:10. Belki birileri duyar.\nGece 52: Ekipten üç kişi kaldı. Prototip soğutucuda ama veriler eksik; Kaya'nın notları olmadan tamamlayamıyoruz.\nGece 60: Yüzbaşı kapı kodunu değiştirdi. \"Kimse girmeyecek, kimse çıkmayacak\" dedi. Ben yine de yayını açık bırakıyorum."
+region = &"siginak"

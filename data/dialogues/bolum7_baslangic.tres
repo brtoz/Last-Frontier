@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"bolum7_baslangic"
+lines = Array[Dictionary]([{"speaker": "Ece", "text": "Anahtar kart Sanayi'deki toplulukta. Barikatı aç, Selim'le konuş."}, {"speaker": "Ece", "text": "Dikkatli ol. Bir topluluğu ayakta tutan insan, elindekini kolay kolay vermez."}])
+choices = PackedStringArray()
+pauses_game = false

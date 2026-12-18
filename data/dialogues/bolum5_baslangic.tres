@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"bolum5_baslangic"
+lines = Array[Dictionary]([{"speaker": "Ece", "text": "Askerî bölgeye köprü olmadan geçemeyiz. Onarmak için malzeme ve el lazım."}, {"speaker": "Ece", "text": "Telsizde bir adam söylenip duruyor, bir makineyi tamir etmeye çalışıyor gibi. Orada biri hâlâ yaşıyor."}])
+choices = PackedStringArray()
+pauses_game = false
