@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ResearchTree" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_tree.gd" id="1_tree"]
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/research/gelismis_duvarlar.tres" id="r0"]
+[ext_resource type="Resource" path="res://data/research/guclendirilmis_kuleler.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/research/celik_takviye.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/research/verimli_uretim.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/research/genis_depolar.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/research/seri_uretim.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/research/ilk_yardim.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/research/ilac_uretimi.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/research/gelismis_tedavi.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/research/insaat_teknikleri.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/research/jenerator.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/research/elektrik_sistemleri.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/research/mekanik_savunmalar.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/research/asker_egitimi.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/research/muhimmat_verimliligi.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/research/silah_gelistirme.tres" id="r15"]
+
+[resource]
+script = ExtResource("1_tree")
+researches = Array[ExtResource("2_data")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15")])

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"silah_gelistirme"
+branch = &"military"
+title = "Silah Geliştirmeleri"
+description = "Askerî kontrol noktasından çıkan parçalarla silahlar elden geçirilir. Asker hasarı %25, atış hızı %20 artar."
+cost = {
+&"metal": 15,
+&"ammo": 15
+}
+work_required = 50.0
+prerequisites = Array[StringName]([&"asker_egitimi"])
+required_flags = Array[StringName]([&"askeri_kayitlari"])
+effects = {
+&"soldier_damage": 1.25,
+&"soldier_fire_rate": 1.2
+}
+upkeep = {}

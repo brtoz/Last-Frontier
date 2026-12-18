@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"verimli_uretim"
+branch = &"production"
+title = "Verimli Üretim"
+description = "İş bölümü ve düzenli vardiyalar. Üretim %25 hızlanır."
+cost = {
+&"wood": 12,
+&"metal": 4
+}
+work_required = 30.0
+prerequisites = Array[StringName]([])
+required_flags = Array[StringName]([])
+effects = {
+&"production_speed": 1.25
+}
+upkeep = {}

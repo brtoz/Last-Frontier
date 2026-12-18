@@ -1,0 +1,51 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/research_desk.gd" id="1_bld"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
+
+[node name="ResearchDesk" type="StaticBody2D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_bld")
+
+[node name="Tent" type="Polygon2D" parent="."]
+color = Color(0.42, 0.46, 0.34, 1)
+polygon = PackedVector2Array(-22, 0, -22, -24, 0, -38, 22, -24, 22, 0)
+
+[node name="Table" type="ColorRect" parent="."]
+offset_left = -14.0
+offset_top = -12.0
+offset_right = 14.0
+offset_bottom = -9.0
+mouse_filter = 2
+color = Color(0.45, 0.32, 0.2, 1)
+
+[node name="TableLegs" type="ColorRect" parent="."]
+offset_left = -12.0
+offset_top = -9.0
+offset_right = 12.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.3, 0.22, 0.14, 1)
+
+[node name="Papers" type="ColorRect" parent="."]
+offset_left = -8.0
+offset_top = -15.0
+offset_right = 2.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.95, 0.92, 0.82, 1)
+
+[node name="Lamp" type="ColorRect" parent="."]
+offset_left = 6.0
+offset_top = -18.0
+offset_right = 10.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.96, 0.77, 0.26, 1)
+
+[node name="WorkPoint" type="Marker2D" parent="."]
+position = Vector2(-20, 0)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hc")

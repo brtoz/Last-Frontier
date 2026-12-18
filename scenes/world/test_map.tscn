@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://data/buildings/hospital.tres" id="i_hospital"]
 [ext_resource type="PackedScene" path="res://scenes/systems/economy_manager.tscn" id="i_eco"]
 [ext_resource type="PackedScene" path="res://scenes/systems/quest_manager.tscn" id="m_quest"]
+[ext_resource type="Resource" path="res://data/buildings/research_desk.tres" id="n_desk"]
+[ext_resource type="PackedScene" path="res://scenes/systems/research_manager.tscn" id="n_research"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="3_touch"]
@@ -142,6 +144,10 @@ building_data = ExtResource("i_ammo")
 position = Vector2(270, 0)
 building_data = ExtResource("i_hospital")
 
+[node name="ResearchDesk" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(-185, 0)
+building_data = ExtResource("n_desk")
+
 [node name="Buildings" type="Node2D" parent="."]
 
 [node name="Units" type="Node2D" parent="."]
@@ -157,6 +163,8 @@ building_data = ExtResource("i_hospital")
 [node name="EconomyManager" parent="Systems" instance=ExtResource("i_eco")]
 
 [node name="QuestManager" parent="Systems" instance=ExtResource("m_quest")]
+
+[node name="ResearchManager" parent="Systems" instance=ExtResource("n_research")]
 
 [node name="Player" type="Node2D" parent="."]
 

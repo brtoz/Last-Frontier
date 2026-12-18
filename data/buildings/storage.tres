@@ -1,7 +1,29 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1_data"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/storage.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/buildings/building_level.gd" id="lv_script"]
+
+[sub_resource type="Resource" id="lv2"]
+script = ExtResource("lv_script")
+cost = {
+&"wood": 14,
+&"metal": 6
+}
+work_required = 12.0
+health_mult = 1.3
+capacity_mult = 1.75
+
+[sub_resource type="Resource" id="lv3"]
+script = ExtResource("lv_script")
+cost = {
+&"wood": 18,
+&"metal": 12
+}
+work_required = 16.0
+required_research = &"genis_depolar"
+health_mult = 1.6
+capacity_mult = 2.5
 
 [resource]
 script = ExtResource("1_data")
@@ -14,3 +36,4 @@ cost = {
 work_required = 12.0
 max_health = 250.0
 scene = ExtResource("2_scene")
+levels = Array[ExtResource("lv_script")]([SubResource("lv2"), SubResource("lv3")])

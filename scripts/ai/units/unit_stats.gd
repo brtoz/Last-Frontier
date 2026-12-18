@@ -18,7 +18,8 @@ extends Resource
 ## İş panosunu yoklama aralığı (sn).
 @export var job_poll_interval := 0.3
 ## İş alma önceliği (Job.Type sırası; baştaki önce). Gece hiçbir iş yapılmaz.
-@export var job_priority: Array[int] = [Job.Type.BUILD, Job.Type.REPAIR, Job.Type.CLEAR, Job.Type.PRODUCE]
+## RESEARCH (Araştırma Masası, N) üretimden önce gelir.
+@export var job_priority: Array[int] = [Job.Type.BUILD, Job.Type.REPAIR, Job.Type.CLEAR, Job.Type.RESEARCH, Job.Type.PRODUCE]
 @export var worker_body_size := Vector2(14, 30)
 ## Art Bible 3.3: işçi toprak tonu + lamp sarısı baret.
 @export var worker_color := Color("#9a7448")
@@ -69,6 +70,8 @@ extends Resource
 @export_group("Mühendis")
 ## Mühendisin onarım işindeki hız çarpanı (işçiye göre).
 @export var engineer_repair_mult := 2.0
+## Mühendisin araştırma işindeki hız çarpanı (işçiye göre; N).
+@export var engineer_research_mult := 2.0
 @export var engineer_body_size := Vector2(16, 30)
 ## Art Bible 3.3: mühendis turuncu + lamp gözlük.
 @export var engineer_color := Color("#c4622d")

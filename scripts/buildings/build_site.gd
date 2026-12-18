@@ -2,6 +2,9 @@ class_name BuildSite
 extends Interactable
 ## Sabit inşa noktası (GDD 8.1). Oyuncu etkileşince maliyet ödenir, JobBoard'a BUILD işi
 ## ilan edilir; iş bitince bina oluşur. Bina yıkılınca nokta yeniden kullanılabilir olur.
+## Geliştirme (GDD 8.3, N): bina kuruluyken (BUILT) bir sonraki seviye varsa etkileşim "Geliştir" olur:
+## seviye maliyeti ödenir, yine BUILD işi ilan edilir (bina bu sırada çalışmaya devam eder); iş bitince
+## `Building.set_level()` ve `EventBus.building_upgraded(building, level)`. Seviye kayda girer.
 
 enum State { EMPTY, BUILDING, BUILT }
 
@@ -20,6 +23,7 @@ enum State { EMPTY, BUILDING, BUILT }
 @export var site_id := ""
 
 var state: State = State.EMPTY
+## İnşaat işi (BUILDING) ya da geliştirme işi (BUILT iken; `is_upgrading()`).
 var job: Job = null
 var building: Building = null
 
@@ -36,13 +40,15 @@ func _ready() -> void:
 	_refresh_visual()
 
 func _process(delta: float) -> void:
-	if debug_auto_build and state == State.BUILDING and job and not job.is_claimed():
-		job.add_work(delta * debug_build_speed)
+	if debug_auto_build and job and not job.is_claimed() and (state == State.BUILDING or is_upgrading()):
+		job.add_work(delta * debug_build_speed * TechManager.modifier(&"build_speed"))
 
 # --- Etkileşim ---
 func can_interact(_actor: Node) -> bool:
 	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact bir şey yapmaz.
-	return state == State.EMPTY and building_data != null
+	if building_data == null:
+		return false
+	return state == State.EMPTY or (state == State.BUILT and can_upgrade_now_or_later())
 
 func get_prompt() -> String:
 	if building_data == null:
@@ -51,23 +57,107 @@ func get_prompt() -> String:
 		State.BUILDING:
 			return "%s inşa ediliyor (%%%d)" % [building_data.display_name, int(job.ratio() * 100.0) if job else 0]
 		State.BUILT:
-			return building_data.display_name
+			return _upgrade_prompt()
 	if not building_data.prerequisite_met(get_tree()):
 		return "%s: %s gerekli" % [building_data.display_name, building_data.prerequisite.display_name]
+	if not building_data.research_met(get_tree()):
+		return "%s: %s araştırması gerekli" % [building_data.display_name, ResearchManager.title_of(get_tree(), building_data.required_research)]
 	var missing := building_data.missing_resources()
 	if not missing.is_empty():
 		return "%s: %s eksik" % [building_data.display_name, BuildingData.format_cost(missing)]
 	return "İnşa et: %s (%s)" % [building_data.display_name, BuildingData.format_cost(building_data.cost)]
 
 func _on_interact(_actor: Node) -> void:
-	if state != State.EMPTY or building_data == null:
+	if building_data == null:
 		return
-	if not building_data.prerequisite_met(get_tree()):
+	if state == State.BUILT:
+		start_upgrade()
+		return
+	if state != State.EMPTY:
+		return
+	if not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree()):
 		return
 	if not ResourceManager.spend(building_data.cost):
 		return
 	_start_job(0.0)
 	EventBus.construction_started.emit(self)
+
+# --- Geliştirme (GDD 8.3) ---
+## Bina seviyesi (bina yoksa 0).
+func level() -> int:
+	return building.level if is_instance_valid(building) else 0
+
+func is_upgrading() -> bool:
+	return state == State.BUILT and job != null
+
+## Bir sonraki seviyenin verisi (yoksa null).
+func next_level_data() -> BuildingLevel:
+	if state != State.BUILT or not is_instance_valid(building):
+		return null
+	return building_data.level_data(building.level + 1)
+
+## Geliştirme etkileşimi gösterilsin mi (sonraki seviye var ve şu an geliştirilmiyor).
+func can_upgrade_now_or_later() -> bool:
+	return not is_upgrading() and next_level_data() != null
+
+## Şu an geliştirilebilir mi: sonraki seviye var, araştırma şartı ve kaynak yeterli.
+func can_upgrade() -> bool:
+	var ld := next_level_data()
+	if ld == null or is_upgrading():
+		return false
+	if ld.required_research != &"" and not ResearchManager.is_research_done(get_tree(), ld.required_research):
+		return false
+	return ResourceManager.can_afford(ld.cost)
+
+## Geliştirmeyi başlatır (maliyeti öder, BUILD işi ilan eder). Olmadıysa false.
+func start_upgrade() -> bool:
+	if not can_upgrade():
+		return false
+	var ld := next_level_data()
+	if not ResourceManager.spend(ld.cost):
+		return false
+	_start_upgrade_job(ld, 0.0)
+	EventBus.construction_started.emit(self)
+	return true
+
+func _upgrade_prompt() -> String:
+	if is_upgrading():
+		return "%s geliştiriliyor (%%%d)" % [building_data.display_name, int(job.ratio() * 100.0)]
+	var ld := next_level_data()
+	if ld == null:
+		return building_data.display_name
+	var target := building.level + 1
+	if ld.required_research != &"" and not ResearchManager.is_research_done(get_tree(), ld.required_research):
+		return "%s Sv.%d: %s araştırması gerekli" % [building_data.display_name, target, ResearchManager.title_of(get_tree(), ld.required_research)]
+	var missing := building_data.missing_resources(ld.cost)
+	if not missing.is_empty():
+		return "%s Sv.%d: %s eksik" % [building_data.display_name, target, BuildingData.format_cost(missing)]
+	return "Geliştir: %s Sv.%d (%s)" % [building_data.display_name, target, BuildingData.format_cost(ld.cost)]
+
+func _start_upgrade_job(ld: BuildingLevel, work_done: float) -> void:
+	job = Job.new(Job.Type.BUILD, self, ld.work_required)
+	job.work_done = clampf(work_done, 0.0, job.work_required)
+	job.required_role = building_data.builder_role
+	job.progressed.connect(_on_job_progressed)
+	job.completed.connect(_on_upgrade_completed)
+	job.cancelled.connect(_on_upgrade_cancelled)
+	_set_state(State.BUILT)
+	JobBoard.post(job)
+
+func _on_upgrade_completed(_j: Job) -> void:
+	_disconnect_job()
+	if is_instance_valid(building):
+		building.set_level(building.level + 1)
+		EventBus.building_upgraded.emit(building, building.level)
+	_set_state(State.BUILT)
+
+## Geliştirme iptal edilirse (JobBoard.cancel, bina yıkılması) maliyet iade edilir (KARARLAR #6).
+func _on_upgrade_cancelled(_j: Job) -> void:
+	_disconnect_job()
+	var ld := next_level_data()
+	if ld != null:
+		_refund(ld.cost)
+	_refresh_visual()
 
 # --- İnşaat ---
 func _start_job(work_done: float) -> void:
@@ -95,20 +185,26 @@ func _on_job_cancelled(_j: Job) -> void:
 	_set_state(State.EMPTY)
 
 func _refund_cost() -> void:
-	for type in building_data.cost:
-		ResourceManager.add(StringName(type), int(building_data.cost[type]))
+	_refund(building_data.cost)
+
+func _refund(c: Dictionary) -> void:
+	for type in c:
+		ResourceManager.add(StringName(type), int(c[type]))
 
 ## health < 0: tam can. state: binanın kendi kayıt verisi (üretim ilerlemesi vb.).
-func _spawn_building(health: float, building_state: Dictionary = {}) -> void:
+## health_ratio >= 0 ise can, azami canın bu oranı olarak kurulur (seviye/teknoloji değişse de doğru kalır).
+func _spawn_building(health: float, building_state: Dictionary = {}, p_level := 1, health_ratio := -1.0) -> void:
 	building = building_data.scene.instantiate() as Building
-	building.setup(building_data, self)
+	building.setup(building_data, self, p_level)
 	if building is ProductionBuilding:
 		building.debug_auto_produce = debug_auto_produce
 		building.debug_produce_speed = debug_produce_speed
 	building.name = "%s_%s" % [building_data.id, get_save_id().replace(":", "_")]
 	_buildings_container().add_child(building)
 	building.global_position = global_position
-	if health >= 0.0:
+	if health_ratio >= 0.0:
+		building.health.set_health(building.health.max_health * health_ratio)
+	elif health >= 0.0:
 		building.health.set_health(health)
 	if not building_state.is_empty() and building.has_method("apply_state_data"):
 		building.apply_state_data(building_state)
@@ -116,6 +212,10 @@ func _spawn_building(health: float, building_state: Dictionary = {}) -> void:
 	_set_state(State.BUILT)
 
 func _on_building_destroyed(_b: Building) -> void:
+	if is_upgrading():
+		var j := job
+		JobBoard.cancel(j)  # _on_upgrade_cancelled maliyeti iade eder (bina henüz geçerli).
+	_disconnect_job()
 	building = null
 	_set_state(State.EMPTY)
 
@@ -132,20 +232,22 @@ func _disconnect_job() -> void:
 		return
 	if job.progressed.is_connected(_on_job_progressed):
 		job.progressed.disconnect(_on_job_progressed)
-		job.completed.disconnect(_on_job_completed)
-		job.cancelled.disconnect(_on_job_cancelled)
+	for pair in [[job.completed, _on_job_completed], [job.completed, _on_upgrade_completed],
+			[job.cancelled, _on_job_cancelled], [job.cancelled, _on_upgrade_cancelled]]:
+		if (pair[0] as Signal).is_connected(pair[1]):
+			(pair[0] as Signal).disconnect(pair[1])
 	job = null
 
 func _set_state(s: State) -> void:
 	state = s
-	# Yalnızca boşken oyuncunun etkileşim alanında görünür.
-	set_deferred("monitorable", s == State.EMPTY)
+	# Boşken ve geliştirilebilir binayla oyuncunun etkileşim alanında görünür.
+	set_deferred("monitorable", s == State.EMPTY or (s == State.BUILT and building_data != null and building_data.max_level() > 1))
 	_refresh_visual()
 
 func _refresh_visual() -> void:
 	if not is_node_ready():
 		return
-	_progress_root.visible = state == State.BUILDING
+	_progress_root.visible = state == State.BUILDING or is_upgrading()
 	_marker.visible = state != State.BUILT
 	if job:
 		_progress_fill.size.x = _progress_width * job.ratio()
@@ -160,6 +262,10 @@ func get_save_data() -> Dictionary:
 		d["work_done"] = job.work_done
 	elif state == State.BUILT and is_instance_valid(building):
 		d["health"] = building.health.health
+		d["health_ratio"] = building.health.health / building.health.max_health if building.health.max_health > 0.0 else 1.0
+		d["level"] = building.level
+		if is_upgrading():
+			d["upgrade_work"] = job.work_done
 		if building.has_method("get_state_data"):
 			d["building"] = building.get_state_data()
 	return d
@@ -171,7 +277,12 @@ func load_save_data(data: Dictionary) -> void:
 			_start_job(float(data.get("work_done", 0.0)))
 		State.BUILT:
 			var bs: Variant = data.get("building", {})
-			_spawn_building(float(data.get("health", building_data.max_health)), bs if bs is Dictionary else {})
+			_spawn_building(float(data.get("health", building_data.max_health)), bs if bs is Dictionary else {},
+					int(data.get("level", 1)), float(data.get("health_ratio", -1.0)))
+			if data.has("upgrade_work"):
+				var ld := next_level_data()
+				if ld != null:
+					_start_upgrade_job(ld, float(data["upgrade_work"]))
 		_:
 			_set_state(State.EMPTY)
 
@@ -182,7 +293,8 @@ func _clear() -> void:
 		_disconnect_job()
 		JobBoard.cancel(j)
 	if is_instance_valid(building):
-		building.destroyed.disconnect(_on_building_destroyed)
+		if building.destroyed.is_connected(_on_building_destroyed):
+			building.destroyed.disconnect(_on_building_destroyed)
 		building.queue_free()
 	building = null
 	_set_state(State.EMPTY)

@@ -19,6 +19,9 @@ extends CharacterBody2D
 ## Yaralı (her rol): can `injury_ratio` altına düşünce savaşmaz/çalışmaz, bakım noktasına çekilir
 ##   (INJURED). Canı `recover_ratio`'ya dönünce iyileşir (EventBus.unit_healed).
 ## Aç (KARARLAR #19): o gün iş hızı ve hasar düşer.
+## Teknoloji (N, TechManager): inşa `build_speed`, onarım `repair_speed`, tedavi `heal_rate` ve
+##   `medicine_per_treatment`, asker `soldier_damage`, `soldier_fire_rate`, `ammo_per_shot`; kuledeki
+##   askerin menzili `Watchtower.range_mult_at`. Kesirli ilaç/mühimmat maliyeti alacak olarak birikir.
 ## Ölünce işini bırakır, EventBus.unit_died yayar ve kendini siler (GDD 6.6).
 
 signal state_changed(state: State)
@@ -72,6 +75,9 @@ var _job_poll := 0.0
 var _patrol_dir := 1.0
 var _patrol_wait := 0.0
 var _tracer_left := 0.0
+## Kesirli maliyet için peşin ödenmiş, henüz harcanmamış mühimmat/ilaç (teknoloji çarpanı < 1).
+var _ammo_credit := 0.0
+var _medicine_credit := 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var attack: AttackComponent = $AttackComponent
@@ -92,6 +98,7 @@ func _ready() -> void:
 	attack.attacked.connect(_on_attacked)
 	health.died.connect(_die)
 	health.health_changed.connect(_on_health_changed)
+	EventBus.tech_modifier_changed.connect(_on_tech_modifier_changed)
 	_tracer.visible = false
 	_patrol_dir = 1.0 if home_offset >= 0.0 else -1.0
 	_apply_role()
@@ -176,11 +183,22 @@ func _configure_attack() -> void:
 	if not is_node_ready():
 		return
 	attack.enabled = role == Const.ROLE_SOLDIER and not injured and is_alive()
-	var mult := stats.hungry_damage_mult if hungry else 1.0
+	var mult := (stats.hungry_damage_mult if hungry else 1.0) * TechManager.modifier(&"soldier_damage")
+	var rate := maxf(TechManager.modifier(&"soldier_fire_rate"), 0.01)
 	if melee:
-		attack.configure(stats.melee_damage * mult, stats.melee_range, stats.melee_cooldown)
+		attack.configure(stats.melee_damage * mult, stats.melee_range, stats.melee_cooldown / rate)
 	else:
-		attack.configure(stats.damage * mult, stats.attack_range, stats.attack_cooldown)
+		attack.configure(stats.damage * mult, stats.attack_range * _range_mult(), stats.attack_cooldown / rate)
+
+func _on_tech_modifier_changed(key: StringName, _value: float) -> void:
+	if key == &"soldier_damage" or key == &"soldier_fire_rate":
+		_configure_attack()
+
+## Kuledeki askerin menzil çarpanı (N; kule yoksa 1.0).
+func _range_mult() -> float:
+	if role != Const.ROLE_SOLDIER or not is_inside_tree():
+		return 1.0
+	return Watchtower.range_mult_at(get_tree(), global_position.x)
 
 ## Açlık (KARARLAR #19): o gün iş hızı ve hasar düşer.
 func set_hungry(value: bool) -> void:
@@ -218,9 +236,20 @@ func _think_worker(delta: float) -> void:
 		var amount := delta * work_rate()
 		if job.type == Job.Type.REPAIR and role == Const.ROLE_ENGINEER:
 			amount *= stats.engineer_repair_mult
-		job.add_work(amount)
+		job.add_work(amount * _job_speed_mult(job))
 	else:
 		_move_to(tx, State.MOVING)
+
+## İş türüne göre teknoloji ve rol çarpanı (N).
+func _job_speed_mult(j: Job) -> float:
+	match j.type:
+		Job.Type.BUILD:
+			return TechManager.modifier(&"build_speed")
+		Job.Type.REPAIR:
+			return TechManager.modifier(&"repair_speed")
+		Job.Type.RESEARCH:
+			return stats.engineer_research_mult if role == Const.ROLE_ENGINEER else 1.0
+	return 1.0
 
 ## İşin önceliği (küçük = önce). Mühendise özel işler mühendis için en öncelikli (-1).
 func _job_rank(j: Job) -> float:
@@ -316,12 +345,21 @@ func _patient_valid(p: Variant) -> bool:
 ## Yaralıyı `delta` saniye tedavi eder. İlk tedavide `medicine_per_treatment` ilaç harcar;
 ## ilaç yoksa daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır).
 func treat(p: Unit, delta: float) -> void:
-	if not p.medicated and ResourceManager.spend({Const.RES_MEDICINE: stats.medicine_per_treatment}):
+	if not p.medicated and _spend_medicine():
 		p.medicated = true
 	var rate := stats.heal_rate_medicine if p.medicated else stats.heal_rate_no_medicine
 	if hungry:
 		rate *= stats.hungry_work_mult
-	p.health.heal(rate * delta)
+	p.health.heal(rate * delta * TechManager.modifier(&"heal_rate"))
+
+## Tedavi ilacını harcar (`medicine_per_treatment` × teknoloji; kesir alacak olarak birikir).
+func _spend_medicine() -> bool:
+	var need := stats.medicine_per_treatment * TechManager.modifier(&"medicine_per_treatment")
+	var pay := maxi(ceili(need - _medicine_credit - 0.0001), 0)
+	if pay > 0 and not ResourceManager.spend({Const.RES_MEDICINE: pay}):
+		return false
+	_medicine_credit = maxf(_medicine_credit + pay - need, 0.0)
+	return true
 
 func _release_patient() -> void:
 	if is_instance_valid(patient) and patient.caretaker == self:
@@ -372,11 +410,13 @@ func _think_injured(delta: float) -> void:
 	velocity.x = 0.0
 	_set_state(State.INJURED)
 	if not is_instance_valid(caretaker):
-		health.heal(stats.rest_heal_rate * delta)
+		health.heal(stats.rest_heal_rate * delta * TechManager.modifier(&"heal_rate"))
 
 # --- Asker ---
 func _think_soldier(delta: float) -> void:
 	_update_ammo_mode()
+	if not melee:
+		attack.attack_range = stats.attack_range * _range_mult()
 	var night := DayNightManager.is_night()
 	target = Targeting.nearest_in_groups(get_tree(), ZOMBIE_GROUPS, global_position,
 			stats.detect_range if night else attack.attack_range, true, self)
@@ -401,7 +441,7 @@ func _think_soldier(delta: float) -> void:
 
 ## Mühimmat varsa menzilli, yoksa yakın dövüş.
 func _update_ammo_mode() -> void:
-	var want_melee := ResourceManager.get_amount(Const.RES_AMMO) < stats.ammo_per_shot
+	var want_melee := ResourceManager.get_amount(Const.RES_AMMO) < ammo_cost()
 	if want_melee != melee:
 		melee = want_melee
 		_configure_attack()
@@ -410,12 +450,25 @@ func _update_ammo_mode() -> void:
 func _fire(t: Node2D) -> void:
 	if not attack.can_attack(t):
 		return
-	if not melee and not ResourceManager.spend({Const.RES_AMMO: stats.ammo_per_shot}):
+	if not melee and not _spend_ammo():
 		melee = true
 		_configure_attack()
 		if not attack.can_attack(t):
 			return
 	attack.try_attack(t)
+
+## Sonraki atışta ödenecek mühimmat (`ammo_per_shot` × teknoloji, alacak düşülmüş; 0 olabilir).
+func ammo_cost() -> int:
+	var need := stats.ammo_per_shot * TechManager.modifier(&"ammo_per_shot")
+	return maxi(ceili(need - _ammo_credit - 0.0001), 0)
+
+func _spend_ammo() -> bool:
+	var need := stats.ammo_per_shot * TechManager.modifier(&"ammo_per_shot")
+	var pay := ammo_cost()
+	if pay > 0 and not ResourceManager.spend({Const.RES_AMMO: pay}):
+		return false
+	_ammo_credit = maxf(_ammo_credit + pay - need, 0.0)
+	return true
 
 func _defend_anchor() -> float:
 	return _home_x() if is_nan(defend_x) else defend_x

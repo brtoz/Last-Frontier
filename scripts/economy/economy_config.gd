@@ -28,3 +28,10 @@ func capacity_for(type: StringName, storages: int) -> int:
 	if not base_capacity.has(type):
 		return -1
 	return int(base_capacity[type]) + int(capacity_per_storage.get(type, 0)) * maxi(storages, 0)
+
+## Depo katkısı kesirli olabilir (depo seviyeleri, N) ve teknoloji çarpanı uygulanır; -1 sınırsız.
+## storage_units: depoların toplam katkısı (Storage.total_capacity_units), mult: TechManager "storage_capacity".
+func capacity_for_units(type: StringName, storage_units: float, mult := 1.0) -> int:
+	if not base_capacity.has(type):
+		return -1
+	return roundi((float(base_capacity[type]) + float(capacity_per_storage.get(type, 0)) * maxf(storage_units, 0.0)) * mult)
