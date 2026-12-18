@@ -74,7 +74,7 @@ func run() -> int:
 	for d: BuildingData in [STORAGE, FARM, ENG, AMMO, HOSPITAL]:
 		check(d.scene != null and d.id != "" and not d.cost.is_empty(), "bina verisi: " + d.id)
 	check(AMMO.prerequisite == ENG and HOSPITAL.prerequisite == ENG, "gelişmiş binaların ön şartı Mühendislik Atölyesi")
-	check(AMMO.builder_role == Const.ROLE_ENGINEER and HOSPITAL.builder_role == Const.ROLE_ENGINEER, "gelişmiş binaları mühendis kurar")
+	check(AMMO.builder_role == &"" and HOSPITAL.builder_role == Const.ROLE_ENGINEER, "Hastane'yi mühendis, Mühimmat Atölyesi'ni işçi kurar (KARARLAR)")
 	check(FARM.is_producer() and AMMO.is_producer() and not STORAGE.is_producer(), "üretim binaları")
 
 	# --- Depo kapasitesi ---

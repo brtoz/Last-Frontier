@@ -4,8 +4,10 @@ extends Node2D
 ## Grup boyutu ve Runner oranı bölgenin `RegionData.danger_level` değerine göre artar
 ## (EncounterConfig). Zombiler noktanın altında doğar, dolaşma kipindedir (Zombie.enable_roam)
 ## ve gece dalgasına (WaveManager) karışmaz. Bölge devre dışı kalınca noktayla birlikte donarlar.
-## Temizlenince yakında küçük bir ödül (bölgenin öne çıkan kaynağı) çıkar; `respawn_days` gün
-## sonra grup yeniden dolar. Kayıt: `encounter:<id>`; canlı zombiler kaydedilmez.
+## Noktada grubun koruduğu küçük bir ödül (bölgenin öne çıkan kaynağı) durur: oyuncu saldıramadığı
+## için (GDD 1) grubu atlatıp ödülü kapabilir. Ödül alınınca `respawn_days` gün sonra yenisi çıkar.
+## Grup temizlenirse (ör. ileride askerlerle) `respawn_days` gün sonra yeniden dolar.
+## Dolaşan zombiler yalnızca oyuncuyu hedefler. Kayıt: `encounter:<id>`; canlı zombiler kaydedilmez.
 
 signal cleared(point: EncounterPoint)
 signal respawned(point: EncounterPoint)
@@ -27,6 +29,8 @@ const REWARD_OFFSET := 28.0
 
 var cleared_state := false
 var days_left := 0
+## Ödül alındıktan sonra yenisinin çıkmasına kalan gün.
+var reward_cooldown := 0
 var zombies: Array[Zombie] = []
 var reward: ResourcePickup = null
 var _reward_type: StringName = &""
@@ -93,6 +97,7 @@ func spawn_group() -> void:
 		z.enable_roam(global_position.x, config.wander_radius, config.aggro_range,
 			config.leash_range, config.return_delay)
 		zombies.append(z)
+	_ensure_reward()
 
 func alive_count() -> int:
 	return zombies.size()
@@ -114,7 +119,7 @@ func _on_zombie_died(z: Node) -> void:
 func _on_cleared() -> void:
 	cleared_state = true
 	days_left = config.respawn_days
-	_make_reward()
+	_ensure_reward()
 	cleared.emit(self)
 
 # --- Ödül ---
@@ -130,6 +135,11 @@ func _pick_reward_type() -> StringName:
 func _reward_multiplier() -> float:
 	var data := _region_data()
 	return data.resource_multiplier if data else 1.0
+
+## Bekleme süresi yoksa ve ödül yoksa yeni ödül çıkarır.
+func _ensure_reward() -> void:
+	if reward_cooldown <= 0 and not reward_pending():
+		_make_reward()
 
 func _make_reward() -> void:
 	_reward_type = _pick_reward_type()
@@ -149,7 +159,12 @@ func _spawn_reward() -> void:
 	add_child(p)
 	# Kaydı bu nokta tutar; ödül düğümü kendi kimliğiyle kaydedilmesin.
 	p.remove_from_group(Const.GROUP_SAVEABLE)
+	p.interacted.connect(_on_reward_interacted)
 	reward = p
+
+func _on_reward_interacted(_actor: Node) -> void:
+	if is_instance_valid(reward) and reward.is_depleted():
+		reward_cooldown = config.respawn_days
 
 func _free_reward() -> void:
 	if is_instance_valid(reward):
@@ -161,17 +176,20 @@ func reward_pending() -> bool:
 
 # --- Yenilenme ---
 func _on_day_started(_day: int) -> void:
+	if reward_cooldown > 0:
+		reward_cooldown -= 1
+		if reward_cooldown <= 0:
+			_ensure_reward()
 	if not cleared_state:
 		return
 	days_left = maxi(0, days_left - 1)
 	if days_left <= 0:
 		respawn()
 
-## Noktayı yeniden doldurur; kalan ödül silinir.
+## Noktayı yeniden doldurur; alınmamış ödül yerinde kalır.
 func respawn() -> void:
 	cleared_state = false
 	days_left = 0
-	_free_reward()
 	spawn_group()
 	respawned.emit(self)
 
@@ -180,8 +198,8 @@ func get_save_id() -> String:
 	return "encounter:" + (encounter_id if encounter_id != "" else String(name))
 
 func get_save_data() -> Dictionary:
-	var d := {"cleared": cleared_state, "days_left": days_left}
-	if cleared_state and reward_pending():
+	var d := {"cleared": cleared_state, "days_left": days_left, "reward_cooldown": reward_cooldown}
+	if reward_pending():
 		d["reward"] = {"type": String(_reward_type), "amount": _reward_amount}
 	return d
 
@@ -189,13 +207,13 @@ func load_save_data(data: Dictionary) -> void:
 	_pending_load = false
 	cleared_state = bool(data.get("cleared", false))
 	days_left = int(data.get("days_left", 0))
+	reward_cooldown = int(data.get("reward_cooldown", 0))
 	_free_reward()
 	_clear_zombies()
-	if cleared_state:
-		var r: Variant = data.get("reward")
-		if r is Dictionary:
-			_reward_type = StringName(String(r.get("type", "wood")))
-			_reward_amount = int(r.get("amount", 1))
-			_spawn_reward()
-	else:
+	var r: Variant = data.get("reward")
+	if r is Dictionary:
+		_reward_type = StringName(String(r.get("type", "wood")))
+		_reward_amount = int(r.get("amount", 1))
+		_spawn_reward()
+	if not cleared_state:
 		spawn_group()

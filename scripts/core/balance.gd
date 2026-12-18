@@ -8,6 +8,6 @@ const STARTING_RESOURCES := {
 	Const.RES_WOOD: 10,
 	Const.RES_METAL: 0,
 	Const.RES_FOOD: 10,
-	Const.RES_AMMO: 40,
+	Const.RES_AMMO: 80,
 }
 const PLAYER_MAX_HEALTH := 100.0

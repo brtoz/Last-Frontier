@@ -16,7 +16,6 @@ work_required = 14.0
 max_health = 180.0
 scene = ExtResource("2_scene")
 prerequisite = ExtResource("3_pre")
-builder_role = &"engineer"
 produce_type = &"ammo"
 produce_amount = 5
 work_per_batch = 8.0

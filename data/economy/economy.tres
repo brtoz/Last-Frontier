@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cfg")
 base_capacity = {
-&"ammo": 60,
+&"ammo": 100,
 &"food": 30,
 &"fuel": 15,
 &"medicine": 15,

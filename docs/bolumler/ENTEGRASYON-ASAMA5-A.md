@@ -45,3 +45,10 @@ Dal: `entegrasyon/asama5-a` (main'e henüz birleşmedi, kullanıcı onayı bekli
 - Koordinatör: `SaveManager.LOAD_ORDER`'a `encounter:` eklendi. Çakışma yok.
 - Test: check/test TEMİZ (14 test dosyası); 4 günlük simülasyonda betik hatası yok; ekran görüntüleri (HUD, menü sekmeleri).
 - **Bulgu:** GDD 1'e göre oyuncu doğrudan saldıramaz ve askerler yerleşimden çıkmaz; bu yüzden karşılaşma grupları temizlenemiyor, ödüllere ulaşılamıyor. Ayrıca kurtarılan hayatta kalanlar yerleşime yürürken bu gruplara yakalanabiliyor (simülasyonda Orman'dan kurtarılan 2 işçi öldü). Karar bekliyor.
+
+## Kullanıcı kararlarının uygulanması (KARARLAR 21-23)
+- `Balance.STARTING_RESOURCES` mühimmat 80; `data/economy/economy.tres` temel mühimmat kapasitesi 60 → 100 (aksi hâlde başlangıç kapasiteyi aşıp atölye üretemiyordu); `ammo_workshop.tres` `builder_role` kaldırıldı; `unit_stats.tres` `melee_damage = 6`.
+- `zombie.gd`: dolaşma kipinde `ROAM_TARGET_GROUPS = [player]`.
+- `encounter_point.gd`: ödül grup doğunca çıkar; alınınca `reward_cooldown = respawn_days`; kayıtta `reward_cooldown`.
+- Testler: `test_ekonomi`, `test_arayuz2` beklentileri yeni karara göre; `test_entegrasyon`'a karşılaşma ve kapasite gerileme testi.
+- Simülasyon (7 gün): Mühimmat Atölyesi 2. gün kuruldu, mühimmat hiç bitmedi (en düşük ~54), 8. güne ulaşıldı, duvar kaybı yok, 1 asker öldü. Not: oyun artık bot için kolay görünüyor; ileriki gecelerin zorluğu dalga ayarıyla izlenmeli.

@@ -29,6 +29,7 @@ func run() -> int:
 	check(atk.distance_to(ref) == INF, "silinmiş hedefe uzaklık INF")
 	attacker.queue_free()
 	await _test_solo_soldier()
+	await _test_encounter_decisions()
 	return failures
 
 ## KARARLAR #8: tek asker gece merkezde bekler, zombi yaklaşan yana geçer.
@@ -61,3 +62,30 @@ func _test_solo_soldier() -> void:
 	um.queue_free()
 	soldier.queue_free()
 	await get_tree().process_frame
+
+## Aşama 5 kararları: dolaşan zombiler yalnız oyuncuyu hedefler; ödül grup dururken alınabilir,
+## alınınca respawn_days gün sonra yenilenir; mühimmat başlangıcı kapasiteye sığar.
+func _test_encounter_decisions() -> void:
+	check(Zombie.ROAM_TARGET_GROUPS == [Const.GROUP_PLAYER], "dolaşan zombi yalnız oyuncuyu hedefler")
+	var p := EncounterPoint.new()
+	p.encounter_id = "test_enc"
+	p.danger_override = 2
+	p.reward_type = Const.RES_METAL
+	add_child(p)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(p.alive_count() > 0, "karşılaşma grubu doğdu")
+	check(p.reward_pending(), "ödül grup dururken noktada")
+	var before := ResourceManager.get_amount(Const.RES_METAL)
+	p.reward.interact(null)
+	check(ResourceManager.get_amount(Const.RES_METAL) > before, "ödül alındı")
+	check(not p.reward_pending() and p.reward_cooldown == p.config.respawn_days, "ödül alınınca bekleme başlar")
+	var saved := p.get_save_data()
+	check(int(saved.get("reward_cooldown", -1)) == p.config.respawn_days and not saved.has("reward"), "bekleme kayda yazılır")
+	for i in p.config.respawn_days:
+		EventBus.day_started.emit(50 + i)
+	check(p.reward_pending() and p.reward_cooldown == 0, "bekleme bitince ödül yenilenir")
+	p.queue_free()
+	await get_tree().process_frame
+	var eco_cfg: EconomyConfig = load("res://data/economy/economy.tres")
+	check(int(Balance.STARTING_RESOURCES[Const.RES_AMMO]) <= eco_cfg.capacity_for(Const.RES_AMMO, 0), "başlangıç mühimmatı temel kapasiteye sığar")
