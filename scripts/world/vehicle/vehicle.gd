@@ -5,7 +5,7 @@ extends Node2D
 ## Yerleşimdeki araç yalnız gündüz, yakıt harcayarak açık bölgelerden birinin girişine götürür; varış
 ## noktasında ikinci bir etkileşim (yakıtla) yerleşime geri getirir.
 ## Etkileşim noktaları (VehiclePoint) `top_level`'dır, dünya koordinatına yerleşir: Wreck (hurda),
-## Selector (hedef değiştir), Drive (yola çık), ReturnPoint (dönüş). Araç düğümü Başlangıç bölgesinin
+## Selector (eski hedef tabelası, R ile gizlendi; hedef yolculuk ekranından seçilir), Drive (yola çık), ReturnPoint (dönüş). Araç düğümü Başlangıç bölgesinin
 ## içindedir (yerleşimi içeren bölge hiç devre dışı kalmaz), böylece noktalar uzak bölgede de çalışır.
 ## Arayüz (R) için API: `destinations()`, `fuel_cost(id)`, `can_travel(id)`, `travel_to(id) -> bool`,
 ## `return_home() -> bool`, `is_repaired()`, `at_home()`, `location`. Bulmak için `Vehicle.find(tree)`.
@@ -242,7 +242,10 @@ func point_can_interact(kind: VehiclePoint.Kind) -> bool:
 	match kind:
 		VehiclePoint.Kind.WRECK:
 			return state == State.BROKEN
-		VehiclePoint.Kind.SELECT, VehiclePoint.Kind.DRIVE:
+		VehiclePoint.Kind.SELECT:
+			# R: hedef tabelası kaldırıldı; hedef, "Sür" noktasının açtığı yolculuk ekranında seçilir.
+			return false
+		VehiclePoint.Kind.DRIVE:
 			return is_repaired() and at_home()
 		VehiclePoint.Kind.RETURN:
 			return is_repaired() and not at_home()
@@ -268,6 +271,8 @@ func point_prompt(kind: VehiclePoint.Kind) -> String:
 			var dest := selected_destination()
 			if dest == &"":
 				return "Araç: açık bölge yok"
+			if menu_available():
+				return "Sür: hedef seç"
 			var cost := fuel_cost(dest)
 			var lack := cost - ResourceManager.get_amount(Const.RES_FUEL)
 			if lack > 0:
@@ -290,9 +295,17 @@ func point_interact(kind: VehiclePoint.Kind) -> void:
 		VehiclePoint.Kind.SELECT:
 			select_next()
 		VehiclePoint.Kind.DRIVE:
-			travel_to(selected_destination())
+			# R: yolculuk ekranı varsa hedef orada seçilir; yoksa (arayüzsüz sahne) seçili hedefe gider.
+			if menu_available():
+				EventBus.vehicle_menu_requested.emit(self)
+			else:
+				travel_to(selected_destination())
 		VehiclePoint.Kind.RETURN:
 			return_home()
+
+## Yolculuk ekranı (R) dinliyor mu.
+func menu_available() -> bool:
+	return not EventBus.vehicle_menu_requested.get_connections().is_empty()
 
 func _missing(cost: Dictionary) -> Dictionary:
 	var out := {}
@@ -312,7 +325,7 @@ func _refresh() -> void:
 		_progress_fill.size.x = _progress_width * job.ratio()
 	var home := is_repaired() and at_home()
 	_set_point(_drive, home, home)
-	_set_point(_selector, home, home)
+	_set_point(_selector, false, false)
 	var away := is_repaired() and not at_home()
 	if away:
 		_return.global_position = Vector2(entrance_x(location), 0.0)

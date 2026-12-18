@@ -87,6 +87,8 @@ signal vehicle_traveled(region_id: StringName)
 # --- Q. Hikâye İçeriği ---
 
 # --- R. Arayüz 3 ---
+## Araçtaki "Sür" noktasına dokunuldu: yolculuk hedef listesi açılsın (Vehicle yayar, VehicleMenu dinler).
+signal vehicle_menu_requested(vehicle: Node)
 
 # --- E. Arayüz ---
 

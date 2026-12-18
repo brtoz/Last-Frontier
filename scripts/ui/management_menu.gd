@@ -1,7 +1,8 @@
 class_name ManagementMenu
 extends Control
-## Yönetim ekranı (GDD 15.2). Dört sekme: Birlikler (4 rol, dönüşüm düğmeleri, yaralı/aç sayısı),
-## Kaynaklar (miktar / kapasite), Binalar (durum, üretim, inşaat ön şartı), Bölgeler (açık/kilitli, ipucu).
+## Yönetim ekranı (GDD 15.2-15.4). Altı sekme: Birlikler (4 rol, dönüşüm düğmeleri, yaralı/aç sayısı),
+## Kaynaklar (miktar / kapasite), Binalar (durum, üretim, inşaat ön şartı, geliştirme düğmeleri),
+## Bölgeler (açık/kilitli, ipucu), Görevler (görev + belge okuyucu), Araştırma (teknoloji ağacı).
 ## Açıkken oyun duraklar (process_mode = ALWAYS).
 ## `open_menu` eylemi BIRAKILDIĞINDA açılıp kapanır: A'nın menü butonu, bırakma olayını
 ## kendi durumunu temizledikten sonra yollar; basma anında duraklatmak butonu takılı bırakırdı.
@@ -13,12 +14,18 @@ const TAB_UNITS := &"units"
 const TAB_RESOURCES := &"resources"
 const TAB_BUILDINGS := &"buildings"
 const TAB_REGIONS := &"regions"
+const TAB_QUESTS := &"quests"
+const TAB_RESEARCH := &"research"
 const TABS := [
 	[TAB_UNITS, "Birlikler"],
 	[TAB_RESOURCES, "Kaynaklar"],
 	[TAB_BUILDINGS, "Binalar"],
 	[TAB_REGIONS, "Bölgeler"],
+	[TAB_QUESTS, "Görevler"],
+	[TAB_RESEARCH, "Araştırma"],
 ]
+## Kendi kaydırma alanını yöneten sekmeler (sayfa nesnesi doğrudan eklenir).
+const SELF_SCROLLING := [TAB_QUESTS, TAB_RESEARCH]
 const MAX_PANEL_WIDTH := 560.0
 ## Mühimmat bu değerin altındayken kaynak satırı uyarı renginde görünür (HUD ile aynı).
 const AMMO_LOW := 10
@@ -43,6 +50,10 @@ var _tab := TAB_UNITS
 var _region_list: VBoxContainer
 var _res_labels: Dictionary = {}
 var _site_list: VBoxContainer
+var _upgrade_buttons: Array[Button] = []
+var _upgrade_list: VBoxContainer
+var _quest_page: QuestPage
+var _research_page: ResearchPage
 var _close_button: Button
 var _save_button: Button
 var _load_button: Button
@@ -62,6 +73,14 @@ func _ready() -> void:
 	EventBus.unit_healed.connect(func(_u: Node) -> void: _refresh_population())
 	EventBus.food_distributed.connect(func(_f: int, _h: int) -> void: _refresh_population())
 	EventBus.region_unlocked.connect(func(_r: Node) -> void: _refresh_regions())
+	EventBus.quest_started.connect(func(_q: StringName) -> void: _refresh_quests())
+	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: _refresh_quests())
+	EventBus.quest_completed.connect(func(_q: StringName) -> void: _refresh_quests())
+	EventBus.quest_failed.connect(func(_q: StringName) -> void: _refresh_quests())
+	EventBus.document_found.connect(func(_d: StringName) -> void: _refresh_quests())
+	EventBus.research_started.connect(func(_r: StringName) -> void: _refresh_research())
+	EventBus.research_completed.connect(func(_r: StringName) -> void: _refresh_research())
+	EventBus.building_upgraded.connect(func(_b: Node, _l: int) -> void: _refresh_sites())
 	EventBus.game_over.connect(func(_s: Dictionary) -> void: close())
 	get_viewport().size_changed.connect(layout)
 	visible = false
@@ -121,6 +140,15 @@ func _build() -> void:
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(content)
 	for t in TABS:
+		if SELF_SCROLLING.has(t[0]):
+			var holder := VBoxContainer.new()
+			holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			holder.visible = false
+			content.add_child(holder)
+			var own: VBoxContainer = QuestPage.new() if t[0] == TAB_QUESTS else ResearchPage.new()
+			holder.add_child(own)
+			_pages[t[0]] = own
+			continue
 		var scroll := ScrollContainer.new()
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -131,6 +159,8 @@ func _build() -> void:
 		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(page)
 		_pages[t[0]] = page
+	_quest_page = _pages[TAB_QUESTS]
+	_research_page = _pages[TAB_RESEARCH]
 
 	_build_units_page(_pages[TAB_UNITS])
 	var res_page: VBoxContainer = _pages[TAB_RESOURCES]
@@ -138,7 +168,12 @@ func _build() -> void:
 		var l := UiStyle.make_label("")
 		res_page.add_child(l)
 		_res_labels[type] = l
-	_site_list = _pages[TAB_BUILDINGS]
+	_site_list = VBoxContainer.new()
+	_site_list.add_theme_constant_override("separation", 3)
+	_pages[TAB_BUILDINGS].add_child(_site_list)
+	_upgrade_list = VBoxContainer.new()
+	_upgrade_list.add_theme_constant_override("separation", 3)
+	_pages[TAB_BUILDINGS].add_child(_upgrade_list)
 	_region_list = _pages[TAB_REGIONS]
 	select_tab(TAB_UNITS)
 
@@ -230,6 +265,8 @@ func refresh() -> void:
 	_refresh_resources()
 	_refresh_sites()
 	_refresh_regions()
+	_refresh_quests()
+	_refresh_research()
 	# Bulunamayan sistemin sekmesi gizlenir; seçili sekme gizlendiyse ilk görünür sekmeye geçilir.
 	(_tab_buttons[TAB_UNITS] as Button).visible = _pop_box.visible
 	(_tab_buttons[TAB_REGIONS] as Button).visible = not RegionManager.regions().is_empty()
@@ -313,6 +350,96 @@ func _refresh_sites() -> void:
 		_site_list.add_child(UiStyle.make_label(row[0], row[1]))
 	if sites.is_empty():
 		_site_list.add_child(UiStyle.make_label("İnşa noktası yok", UiStyle.STONE_LIGHT))
+	_refresh_upgrades(sites)
+
+# --- Geliştirme (GDD 15.3, 8.3) ---
+func _refresh_upgrades(sites: Array) -> void:
+	for c in _upgrade_list.get_children():
+		_upgrade_list.remove_child(c)
+		c.queue_free()
+	_upgrade_buttons.clear()
+	var any := false
+	for site in sites:
+		if site.get("state") != 2 or not site.has_method("next_level_data") or site.get("building_data") == null:
+			continue
+		any = true
+		_add_upgrade_row(site)
+	if any:
+		_upgrade_list.move_child(_upgrade_heading(), 0)
+
+func _upgrade_heading() -> Label:
+	var h := UiStyle.make_label("Geliştirme", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+	_upgrade_list.add_child(h)
+	return h
+
+func _add_upgrade_row(site: Node) -> void:
+	var data: BuildingData = site.building_data
+	var level: int = site.level()
+	var max_lv := data.max_level()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	_upgrade_list.add_child(row)
+	var info := upgrade_info(site)
+	var label := UiStyle.make_label(info[0], info[1])
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	if level < max_lv:
+		var b := UiStyle.make_button("Geliştir", 80)
+		b.disabled = not site.can_upgrade()
+		b.pressed.connect(_on_upgrade_pressed.bind(site))
+		row.add_child(b)
+		_upgrade_buttons.append(b)
+
+func _on_upgrade_pressed(site: Node) -> void:
+	if is_instance_valid(site) and site.can_upgrade():
+		site.start_upgrade()
+	_refresh_sites()
+	_refresh_resources()
+
+## Bir binanın geliştirme satırı: [metin, renk]. Seviye, sonraki seviye maliyeti/etkisi ve eksik neden.
+static func upgrade_info(site: Node) -> Array:
+	var data: BuildingData = site.building_data
+	var side := "sol" if site.global_position.x < 0.0 else "sağ"
+	var level: int = site.level()
+	var head := "%s (%s) Sv.%d/%d" % [data.display_name, side, level, data.max_level()]
+	if site.is_upgrading():
+		var pct := int(site.job.ratio() * 100.0) if site.job != null else 0
+		return ["%s: geliştiriliyor %%%d" % [head, pct], UiStyle.WARN]
+	var ld: BuildingLevel = site.next_level_data()
+	if ld == null:
+		return ["%s: en üst seviye" % head, UiStyle.GOOD]
+	var text := "%s → Sv.%d\n  Maliyet: %s, etki: %s" % [head, level + 1, BuildingData.format_cost(ld.cost), level_effect_text(ld)]
+	var reason := upgrade_block_reason(site, ld)
+	if reason != "":
+		return [text + "\n  " + reason, UiStyle.BAD if site.is_inside_tree() else UiStyle.STONE_LIGHT]
+	return [text, UiStyle.PAPER]
+
+## Geliştirilemiyorsa neden (araştırma şartı, eksik kaynak), aksi hâlde "".
+static func upgrade_block_reason(site: Node, ld: BuildingLevel) -> String:
+	if ld.required_research != &"" and not ResearchManager.is_research_done(site.get_tree(), ld.required_research):
+		return "%s araştırması gerekli" % ResearchManager.title_of(site.get_tree(), ld.required_research)
+	var missing: Dictionary = site.building_data.missing_resources(ld.cost)
+	if not missing.is_empty():
+		return "%s eksik" % BuildingData.format_cost(missing)
+	return ""
+
+## Seviyenin 1. seviyeye göre etkileri: "can ×1.5, kapasite ×2" (1.0 olanlar yazılmaz).
+static func level_effect_text(ld: BuildingLevel) -> String:
+	var parts: PackedStringArray = []
+	for e in [["can", ld.health_mult], ["üretim", ld.production_mult], ["kapasite", ld.capacity_mult], ["menzil", ld.range_mult]]:
+		if not is_equal_approx(float(e[1]), 1.0):
+			parts.append("%s ×%s" % [e[0], str(snappedf(float(e[1]), 0.01))])
+	return ", ".join(parts) if not parts.is_empty() else "yok"
+
+func _refresh_quests() -> void:
+	if _open:
+		_quest_page.refresh()
+
+func _refresh_research() -> void:
+	if _open:
+		_research_page.refresh()
 
 func _refresh_regions() -> void:
 	for c in _region_list.get_children():
@@ -428,6 +555,18 @@ func close_button() -> Button:
 
 func pop_section_visible() -> bool:
 	return _pop_box.visible
+
+func upgrade_button_count() -> int:
+	return _upgrade_buttons.size()
+
+func upgrade_button(index: int) -> Button:
+	return _upgrade_buttons[index]
+
+func quest_page() -> QuestPage:
+	return _quest_page
+
+func research_page() -> ResearchPage:
+	return _research_page
 
 func site_row_count() -> int:
 	return _site_list.get_child_count()
