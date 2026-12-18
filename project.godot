@@ -5,7 +5,8 @@ config_version=5
 
 config/name="Son Sınır"
 config/description="2D yandan görünümlü hayatta kalma ve üs savunma oyunu (Android)."
-run/main_scene="res://scenes/world/test_map.tscn"
+run/main_scene="res://scenes/ui/menu/main_menu.tscn"
+run/quit_on_go_back=false
 config/features=PackedStringArray("4.4", "Mobile")
 
 [autoload]
@@ -21,6 +22,7 @@ RegionManager="*res://scripts/world/region_manager.gd"
 StoryState="*res://scripts/core/story_state.gd"
 TechManager="*res://scripts/core/tech_manager.gd"
 SaveManager="*res://scripts/save/save_manager.gd"
+App="*res://scripts/app/app.gd"
 
 [display]
 

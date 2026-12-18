@@ -98,6 +98,8 @@ signal vehicle_menu_requested(vehicle: Node)
 # --- U. Ses ---
 
 # --- W. Menü ve Android ---
+## Duraklatma menüsü istendi (yönetim ekranındaki Duraklat düğmesi).
+signal pause_menu_requested
 
 # --- T. Performans ---
 
