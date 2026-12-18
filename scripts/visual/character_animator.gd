@@ -76,6 +76,7 @@ func _ready() -> void:
 	notifier.screen_entered.connect(_set_on_screen.bind(true))
 	notifier.screen_exited.connect(_set_on_screen.bind(false))
 	sync_frames()
+	VisualKit.fit_feet(visual)
 	update_animation()
 
 func _process(delta: float) -> void:
@@ -175,8 +176,9 @@ func _horizontal_speed() -> float:
 	if body is CharacterBody2D:
 		var cb := body as CharacterBody2D
 		# Duvara dayanan zombi: hız var ama yer değiştirmiyor → yürümüyor.
-		var real := cb.get_real_velocity().x
-		return minf(absf(cb.velocity.x), absf(real)) if cb.is_inside_tree() else absf(cb.velocity.x)
+		if cb.is_on_wall() and absf(cb.get_real_velocity().x) < 1.0:
+			return 0.0
+		return absf(cb.velocity.x)
 	return 0.0
 
 func _update_facing() -> void:

@@ -27,6 +27,7 @@ func _ready() -> void:
 	_owner_node = get_node_or_null(state_owner) if not state_owner.is_empty() else _root
 	if visual and visual.has_frames():
 		VisualKit.set_placeholders_visible(_root, false, keep)
+		VisualKit.fit_feet(visual)
 	set_process(visual != null and state_property != &"")
 	refresh()
 

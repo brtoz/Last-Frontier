@@ -7,8 +7,14 @@ class_name VisualKit
 static func frames_path(category: String, id: String) -> String:
 	return "res://assets/%s/%s/%s_frames.tres" % [category, id, id]
 
+## Yol → SpriteFrames: dosya yerine kullanılacak kareler (test ve hata ayıklama; varlıklar gelmeden
+## kodla üretilen sprite sheet denemesi). Boşken etkisizdir.
+static var frames_override := {}
+
 ## Yol boşsa ya da dosya yoksa null.
 static func load_frames(path: String) -> SpriteFrames:
+	if frames_override.has(path):
+		return frames_override[path] as SpriteFrames
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	return load(path) as SpriteFrames
@@ -37,6 +43,7 @@ static func apply_frames(v: VisualComponent, f: SpriteFrames, hide_placeholder :
 		v.sprite.centered = true
 		v.sprite.offset = v.offset
 		v.sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		v.sprite.sprite_frames = f
 		v.add_child(v.sprite)
 		v.sprite.animation_finished.connect(func() -> void: v.animation_finished.emit(v.current_anim))
 	v.sprite.flip_h = (v.facing() < 0.0) != v.art_faces_left

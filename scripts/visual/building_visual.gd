@@ -32,6 +32,7 @@ func _ready() -> void:
 		return
 	if visual.has_frames():
 		VisualKit.set_placeholders_visible(building, false, keep)
+		VisualKit.fit_feet(visual)
 	if health:
 		health.health_changed.connect(func(_c: float, _m: float) -> void: refresh())
 		health.died.connect(_on_died)
