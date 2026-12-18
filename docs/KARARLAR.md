@@ -27,3 +27,8 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 21 | 2026-12-18 | Mühimmat dengesi | Başlangıç mühimmatı 80 (temel kapasite 100); Mühimmat Atölyesi'ni işçi kurar (ön şart Mühendislik Atölyesi), Hastane mühendis ister; mühimmatsız yakın dövüş 6 hasar. | Kullanıcı |
 | 22 | 2026-12-18 | Gündüz karşılaşmaları | Dolaşan zombi grupları yalnızca oyuncuyu hedefler (kurtarılanlar ve işçiler güvende). Ödül noktada grup dururken bekler; oyuncu atlatıp alabilir, alınınca 3 gün sonra yenilenir. Gruplar gece de dolaşır; Başlangıç'ta karşılaşma yok. | Kullanıcı |
 | 23 | 2026-12-18 | Dalga A/B bölüm kararları | H, I, J, K, L raporlarındaki "onay bekliyor" kararları olduğu gibi kabul edildi (mühimmat uyarı eşiği 10, "İşçi → Asker" metni dahil). | Kullanıcı |
+| 24 | 2026-12-18 | Hikâye | `docs/HIKAYE.md` taslağı onaylandı (SINIR-7, karakterler, 10 bölüm, iki karar, iki final). | Kullanıcı |
+| 25 | 2026-12-18 | Bölgeler (Aşama 6) | Kalan 5 bölge (Hastane, Sanayi, Yer Altı Tesisi, Şehir Merkezi, Son Sığınak) bu aşamada. | Kullanıcı |
+| 26 | 2026-12-18 | Teknoloji ağacı | Araştırma binası + kaynak + gündüz çalışmasıyla tamamlanan araştırmalar; bazı dallar görev/bölgeyle açılır. | Kullanıcı |
+| 27 | 2026-12-18 | Brute, Spitter, Denek 0 | Bu aşamada. Denek 0 hikâye gecesinde yerleşime saldırır (oyuncu saldıramaz). | Kullanıcı |
+| 28 | 2026-12-18 | Araç | Askerî'de bulunan araç mühendisçe onarılır; gündüz yakıt harcayarak açık bölgelere hızlı yolculuk. | Kullanıcı (plan onayı) |

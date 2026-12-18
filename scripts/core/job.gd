@@ -8,7 +8,7 @@ signal cancelled(job: Job)
 
 ## BUILD: inşaat. REPAIR: onarım. GATHER: toplama. CLEAR: bölge engeli (enkaz, köprü).
 ## PRODUCE: üretim binasında çalışma; bitmez (work_required = INF), bina add_work'ü üretime çevirir.
-enum Type { BUILD, REPAIR, GATHER, CLEAR, PRODUCE }
+enum Type { BUILD, REPAIR, GATHER, CLEAR, PRODUCE, RESEARCH }
 
 var type: Type
 ## İşin yapılacağı düğüm; işçi buraya yürür.

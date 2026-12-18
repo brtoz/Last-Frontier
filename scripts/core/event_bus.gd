@@ -8,6 +8,15 @@ signal night_started(day: int)
 signal game_over(stats: Dictionary)
 signal game_restart_requested
 signal resource_changed(type: StringName, amount: int)
+## Aşama 6: hikâye durumu (StoryState) ve teknoloji etkileri (TechManager).
+signal story_flag_set(flag: StringName)
+signal story_chapter_changed(chapter: int)
+signal story_choice_made(key: StringName, value: StringName)
+signal tech_modifier_changed(key: StringName, value: float)
+## Diyalog sözleşmesi (DialogueData): isteyen yayar, diyalog kutusu gösterir ve bitince yayar.
+signal dialogue_requested(dialogue: Resource)
+## choice: seçilen seçeneğin sırası, seçenek yoksa -1.
+signal dialogue_finished(dialogue_id: StringName, choice: int)
 
 # --- A. Oyuncu ---
 signal player_health_changed(current: float, maximum: float)
@@ -52,6 +61,26 @@ signal food_distributed(fed: int, hungry: int)
 # --- J. Birlikler Genişlemesi ---
 signal unit_injured(unit: Node)
 signal unit_healed(unit: Node)
+
+# --- M. Görev ve Diyalog ---
+signal quest_started(quest_id: StringName)
+## progress/goal: etkin hedefin ilerlemesi (ör. 2/3 kurtarma).
+signal quest_progressed(quest_id: StringName, progress: int, goal: int)
+signal quest_completed(quest_id: StringName)
+signal quest_failed(quest_id: StringName)
+## Hikâye belgesi bulundu (belge arşivine eklendi).
+signal document_found(document_id: StringName)
+
+# --- N. Teknoloji ve Gelişim ---
+signal research_started(research_id: StringName)
+signal research_completed(research_id: StringName)
+signal building_upgraded(building: Node, level: int)
+
+# --- O. Yeni Zombiler ---
+
+# --- P. Yeni Bölgeler ve Araç ---
+## Araçla hızlı yolculuk yapıldı.
+signal vehicle_traveled(region_id: StringName)
 
 # --- E. Arayüz ---
 

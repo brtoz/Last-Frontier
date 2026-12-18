@@ -1,4 +1,4 @@
-# Bölme Planı: Aşama 6 (Hikâye ve İlerleme) (onay bekliyor)
+# Bölme Planı: Aşama 6 (Hikâye ve İlerleme)
 
 Kapsam: GDD 19 Aşama 6 (ana ve yan görevler, diyalog sistemi, teknoloji ağacı, bölge açma, final senaryosu) ve kullanıcı kararları: hikâye taslağı (`docs/HIKAYE.md`), kalan 5 bölgenin tamamı, araştırma binası + süre, Brute ve Spitter bu aşamada.
 Ayrıca GDD 8.3 bina geliştirme ile 15.3 İnşaat ve 15.4 Görev ekranları da kapsamda.

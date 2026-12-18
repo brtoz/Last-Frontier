@@ -36,6 +36,8 @@ func restart() -> void:
 	DayNightManager.reset()
 	JobBoard.reset()
 	RegionManager.reset()
+	StoryState.reset()
+	TechManager.reset()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

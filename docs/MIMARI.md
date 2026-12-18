@@ -2,7 +2,7 @@
 
 ## Dünya
 - Ana sahne: `scenes/world/test_map.tscn`. Zemin üst yüzeyi **y = 0**; her şey y = 0 üzerinde durur (yukarısı negatif y).
-- Harita x = -4000 ile +6500 arası; yerleşim merkezi x = 0. Gece zombileri `ZombieSpawnLeft` (-1900) ve `ZombieSpawnRight` (+1900) noktalarından gelir (harita büyüse de değişmez).
+- Harita x = -10500 ile +14500 arası (Aşama 6); yerleşim merkezi x = 0. Gece zombileri `ZombieSpawnLeft` (-1900) ve `ZombieSpawnRight` (+1900) noktalarından gelir (harita büyüse de değişmez).
 
 ## Bölgeler (Aşama 5)
 `Regions` altında soldan sağa: Orman [-4000, -1000) kilitli · Başlangıç [-1000, 1000) · Kasaba [1000, 4000) · Askerî [4000, 6500) kilitli.
@@ -11,13 +11,32 @@
 - `RegionManager` (autoload): `regions()`, `get_region(id)`, `region_at(x)`, `is_unlocked(id)`, `unlock(id)`, `current_region`. Oyuncuya 1200 px'ten uzak bölgeler (yerleşimi içeren hariç) devre dışı ve gizli olur: içindeki çarpışmalar da fizikten çıkar. Bu yüzden yerleşime ait genel düğümler (birlikler, zombiler, binalar) bölgelerin içine konmaz.
 - Kilitli bölgeye geçiş, sınırdaki **engel** ile kesilir: katman 7 (obstacles) `StaticBody2D`. Oyuncu ve birlikler bu katmanla çarpışır, zombiler çarpışmaz. Engel temizlenince `RegionManager.unlock(id)` ve `EventBus.obstacle_cleared`.
 
+## Bölgeler (Aşama 6)
+Soldan sağa: Yer Altı Tesisi [-10500, -7500) · Hastane [-7500, -4000) · Orman · Başlangıç · Kasaba · Askerî · Sanayi [6500, 9500) · Şehir Merkezi [9500, 12500) · Son Sığınak [12500, 14500). Yeni beşi kilitli başlar; iskeletler koordinatörün, içerik P'nin.
+Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol kapısı (mühendis CLEAR işi + kaynak) · Sanayi: `askeri_kayitlari` bayrağı + kaynak/iş · Yer Altı: `anahtar_kart` · Şehir Merkezi: `yeralti_kayitlari` · Son Sığınak: `erdem_telsizi`.
+
+## Hikâye sözleşmesi (Aşama 6)
+- `StoryState` (autoload): `chapter` (1-10, `set_chapter`), `set_flag/has_flag/has_all/clear_flag`, `set_choice/get_choice/has_choice`. Sinyaller: `story_flag_set`, `story_chapter_changed`, `story_choice_made`. Kayıt kimliği `story`.
+- Ortak bayraklar (bölümler bunlara bağlanır; yenisini ekleyen raporda yazar):
+  - Bölge: `askeri_kayitlari`, `anahtar_kart`, `yeralti_kayitlari`, `erdem_telsizi`.
+  - Araç: `arac_onarildi` (P koyar).
+  - Zombi: `denek0_gecesi` (Q koyar → O sonraki gece Denek 0'ı gönderir), `denek0_olduruldu` (O koyar); `final_gecesi` (Q koyar → O en büyük dalgayı gönderir), `final_gecesi_tamam` (O koyar, o gece temizlenince).
+  - Kararlar: `choice_1` = `help` | `force`, `choice_2` = `broadcast` | `surrender`.
+- Diyalog: `DialogueData` (`id`, `lines: [{speaker, text}]`, `choices`, `pauses_game`). Gösterme isteği `EventBus.dialogue_requested.emit(d)`, bitiş `EventBus.dialogue_finished(id, choice)` (seçenek yoksa -1). Kutuyu R yazar; arayüz yokken diyalog oyunu durdurmaz.
+- Görevler (M): `QuestManager` (grup `quest_manager`): `start(id)`, `is_active(id)`, `is_completed(id)`, `active_quests()`, `progress(id)`. Sinyaller `quest_started/progressed/completed/failed`, belge için `document_found`. Görev verisi `data/quests/`, diyalog verisi `data/dialogues/`.
+
+## Teknoloji ve gelişim sözleşmesi (Aşama 6)
+- `TechManager` (autoload): `modifier(key) -> float` (varsayılan 1.0), `add(key, mult)` (çarparak), `set_modifier`, `clear()`. Sinyal `tech_modifier_changed`. Kayıt N'nin araştırma düğümünde; yüklenince etkileri yeniden kurar.
+- Anahtarlar (okuyan sistem değeriyle çarpar): `wall_health`, `tower_range`, `building_health`, `build_speed`, `repair_speed`, `production_speed`, `storage_capacity`, `heal_rate`, `medicine_per_treatment`, `soldier_damage`, `soldier_fire_rate`, `ammo_per_shot`, `vehicle_fuel_cost`. N bu anahtarları ilgili sistemlerde okutur.
+- Bina seviyesi (N): `Building.level` (1'den başlar), `BuildingData` seviye verisi; yükseltme kaynak + iş ister, `EventBus.building_upgraded(building, level)`.
+
 ## Depo ve tüketim (Aşama 5)
 - `ResourceManager.set_capacity(type, n)` / `get_capacity(type)` (-1 sınırsız) / `free_space(type)`. `add()` kapasiteyi aşmaz. Sinyal: `resource_capacity_changed(type, capacity)`.
 - Yiyecek (KARARLAR #19): I, gün doğumunda kişi başı 1 yiyecek harcar ve `food_distributed(fed, hungry)` yayar. J, `hungry` kadar birliği o gün "aç" yapar (yavaş çalışma, düşük hasar).
 - Mühimmat: askerler atış başına `ResourceManager.spend({Const.RES_AMMO: 1})`; başarısızsa zayıf yakın dövüş (J).
 
 ## İş türleri (Aşama 5)
-`Job.Type`: `BUILD`, `REPAIR`, `GATHER`, `CLEAR` (bölge engeli), `PRODUCE` (üretim binası; `work_required = INF`, hiç bitmez, bina `job.progressed` ile üretir). `job.required_role` boş değilse yalnız o roldeki birlik alır (gelişmiş binalar: `Const.ROLE_ENGINEER`). `JobBoard.claim_nearest` bu şartı uygular.
+`Job.Type`: `BUILD`, `REPAIR`, `GATHER`, `CLEAR` (bölge engeli), `PRODUCE` (üretim binası; `work_required = INF`, hiç bitmez, bina `job.progressed` ile üretir). `RESEARCH` (Aşama 6, Araştırma Masası; N). `job.required_role` boş değilse yalnız o roldeki birlik alır (gelişmiş binalar: `Const.ROLE_ENGINEER`). `JobBoard.claim_nearest` bu şartı uygular.
 - Kapsayıcı düğümler: `Player`, `Pickups`, `BuildSites`, `Buildings`, `Units`, `Enemies`, `Systems`, `UI` (CanvasLayer). `TempCamera`, A bölümü kendi kamerasını ekleyince silinir.
 
 ## Autoload'lar (çekirdek, koordinatörün)
@@ -28,6 +47,10 @@
 | `ResourceManager` | `add(type, n)`, `can_afford(cost)`, `spend(cost) -> bool`, `get_amount(type)`. Maliyet: `{Const.RES_WOOD: 5}`. |
 | `DayNightManager` | `day`, `is_night()`, `phase_progress()`, `clock_hours()`, `skip_phase()`, `time_scale`. |
 | `JobBoard` | İş panosu: `post(job)`, `claim_nearest(worker, pos, types)`, `release(job)`. |
+| `RegionManager` | Bölgeler (yukarıda). |
+| `SaveManager` | Kayıt/yükleme (F). |
+| `StoryState` | Hikâye bayrakları, bölüm, kararlar (Aşama 6). |
+| `TechManager` | Teknoloji etki çarpanları (Aşama 6). |
 
 ## Ortak sınıflar
 - `Const`: kaynak türleri, grup adları, fizik katmanları (`Const.layer_bit(Const.LAYER_ENEMIES)`).
@@ -98,5 +121,9 @@ func load_save_data(data: Dictionary) -> void
 | J. Birlikler | `scripts/ai/units/`, `scenes/units/`, `scenes/systems/unit_manager*`, `data/units/` |
 | K. Arayüz 2 | `scripts/ui/` (touch_controls hariç), `scenes/ui/` (touch_controls hariç), `assets/ui/` |
 | L. Keşif | `scripts/world/encounters/`, `scenes/world/encounters/`, `data/encounters/`; istisna: bölge sahnelerinde yalnız `Encounters` kapsayıcısı, `scripts/ai/zombies/` içinde geriye uyumlu küçük ekleme |
+| M. Görev ve Diyalog | `scripts/quests/`, `scenes/systems/quest*`, `data/quests/`, `data/dialogues/`, `scripts/world/documents/`, `scenes/world/documents/` |
+| N. Teknoloji | `scripts/research/`, `scenes/systems/research*`, `data/research/`, `scripts/buildings/`, `scenes/buildings/`, `data/buildings/`; istisna: `test_map` → `BuildSites`'a nokta eklemek, `scripts/ai/units/` ve `scripts/economy/` içinde `TechManager.modifier` okutan küçük eklemeler |
+| O. Zombiler 2 | `scripts/ai/zombies/`, `scripts/combat/`, `scenes/enemies/`, `scenes/systems/wave_manager*`, `data/zombies/`, `scripts/world/encounters/`, `data/encounters/` |
+| P. Dünya 2 | `scenes/world/regions/`, `scripts/world/obstacles/`, `scenes/world/obstacles/`, `scripts/world/caches/`, `scenes/world/caches/`, `scenes/world/pickups/`, `data/regions/`, `scripts/world/vehicle/`, `scenes/world/vehicle/` |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.

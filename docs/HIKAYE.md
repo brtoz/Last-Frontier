@@ -1,6 +1,6 @@
-# Son Sınır: Hikâye Taslağı (onay bekliyor)
+# Son Sınır: Hikâye
 
-GDD 11'in 10 adımlık çerçevesi üzerine kurulu ilk taslak. GDD 21'de açık bırakılan salgının nedeni, karakterler ve final burada öneriliyor. Kullanıcı onaylayınca bölüm oturumları bu metne göre çalışır.
+GDD 11'in 10 adımlık çerçevesi üzerine kurulu ilk taslak. GDD 21'de açık bırakılan salgının nedeni, karakterler ve final burada öneriliyor. Kullanıcı onayladı (KARARLAR 24); bölüm oturumları bu metne göre çalışır.
 
 ## Öncül
 Salgından üç ay sonra. Şehirden kaçan küçük bir grup, eski bir benzin istasyonunun çevresinde ilk sığınağını kurar. Telsizden ara sıra aynı yayın duyulur: "...Son Sınır açık. Hayatta kalanlar doğuya, sığınağa..." Yayın tekrar tekrar kesilir.

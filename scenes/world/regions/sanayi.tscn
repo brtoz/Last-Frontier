@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
+[ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
+[ext_resource type="Script" path="res://scenes/world/regions/region_pickups.gd" id="3_pickups"]
+
+[node name="Region_sanayi" type="Node2D"]
+script = ExtResource("1_region")
+id = &"sanayi"
+display_name = "Sanayi Bölgesi"
+width = 3000.0
+unlocked_by_default = false
+
+[node name="Background" type="Node2D" parent="."]
+z_index = -50
+script = ExtResource("2_bg")
+style = 3
+seed_value = 73
+
+[node name="Pickups" type="Node2D" parent="."]
+script = ExtResource("3_pickups")
+
+[node name="Survivors" type="Node2D" parent="."]
+
+[node name="Obstacles" type="Node2D" parent="."]
+
+[node name="Caches" type="Node2D" parent="."]
+
+[node name="Encounters" type="Node2D" parent="."]

@@ -16,6 +16,7 @@ Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır v
 | Dalga 3 | Tamam, main'e birleştirildi (F Kayıt) |
 | MVP | Tüm bölümler tamam; Android cihaz testi bekliyor |
 | Aşama 5 | Tamam: bölgeler, ekonomi, birlikler, arayüz, keşif tehlikeleri main'de (`docs/bolumler/ENTEGRASYON-ASAMA5-A.md`); cihazda denenmedi |
+| Aşama 6 | Plan ve hikâye onaylandı; ortak temel tamam; Dalga A: M Görev, N Teknoloji, O Zombiler 2, P Dünya 2 (`docs/bolumler/PLAN-ASAMA6.md`, `docs/HIKAYE.md`) |
 
 ## Klasörler
 
