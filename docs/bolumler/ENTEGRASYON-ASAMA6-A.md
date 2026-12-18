@@ -13,7 +13,7 @@ Dal: `entegrasyon/asama6-a` (main 7e18e74 + bolum/gorev + bolum/teknoloji + bolu
 - `tools/check.sh`: TEMİZ. `tools/test.sh`: TOPLAM TEMİZ.
 - Bot simülasyonu (10 gün, 6x hız): betik hatası yok.
   - Bölüm 1 görevi 1. gün başlıyor, 2. gün bitiyor; diyaloglar ve bayraklar geliyor.
-  - Araştırma: masa kurulunca 6 araştırma bitti (ilk yardım, asker eğitimi, gelişmiş duvarlar, güçlendirilmiş kuleler, mühimmat verimliliği).
+  - Araştırma: masa kurulunca 5 araştırma bitti (ilk yardım, asker eğitimi, gelişmiş duvarlar, güçlendirilmiş kuleler, mühimmat verimliliği).
   - Bot 9. geceye kadar dayandı, 10. gecede (28 zombi) kaybetti. Aşama 5'teki gibi 7. günden sonra açık bölgelerde toplanacak kaynak bitiyor; yeni bölgelere araç/hikâye ile geçmek gerekiyor (bot bunu yapmıyor).
   - Uyarı: bot Araştırma Masası'nı köprüden önce kurunca metal bitti, Askerî bölge bir gün geç açıldı ve 5. gecede kaybetti. Masa erken oyunda metal için köprüyle yarışıyor.
   - Brute ve Spitter görülmedi: bölüm şartı (3 ve 5) Dalga B'nin hikâye içeriğiyle gelecek; şimdilik bölüm 2'de kalınıyor.
