@@ -3,7 +3,7 @@
 	"version": 1,
 	"name": "player",
 	"width": 48,
-	"height": 48,
+	"height": 60,
 	"palette": {
 		"k": "#1a1420",
 		"x": "#8a5236",

@@ -126,21 +126,24 @@ const blank = (w, h, fill = [0, 0, 0, 0]) => {
 	return { w, h, data };
 };
 
-// alfa 0/255, ayak hizası (yalnızca aşağı kaydırma)
-function normalizeFrame(img) {
+// alfa 0/255; ayak hizası: en alttaki dolu satır son satır olacak biçimde size x size pencereye kırpılır.
+function normalizeFrame(img, size) {
 	const { w, h, data } = img;
-	let lowest = -1;
+	let lowest = -1, highest = h;
 	for (let i = 0; i < w * h; i++) {
 		data[i * 4 + 3] = data[i * 4 + 3] >= 128 ? 255 : 0;
 		if (data[i * 4 + 3] === 0) data.fill(0, i * 4, i * 4 + 3);
-		else lowest = Math.max(lowest, Math.floor(i / w));
+		else {
+			lowest = Math.max(lowest, Math.floor(i / w));
+			highest = Math.min(highest, Math.floor(i / w));
+		}
 	}
 	if (lowest < 0) throw new Error("boş kare");
-	const shift = h - 1 - lowest;
-	if (shift === 0) return { img, shift };
-	const out = blank(w, h);
-	data.copy(out.data, shift * w * 4, 0, (h - shift) * w * 4);
-	return { img: out, shift };
+	const top = lowest - size + 1;
+	if (highest < top) throw new Error(`kare ${size} px yüksekliğe sığmıyor (${lowest - highest + 1} satır)`);
+	const out = blank(w, size);
+	for (let y = Math.max(0, top); y <= lowest; y++) data.copy(out.data, (y - top) * w * 4, y * w * 4, (y + 1) * w * 4);
+	return { img: out, shift: lowest };
 }
 
 function blit(dst, src, ox, oy, scale = 1, bg = null) {
@@ -183,8 +186,7 @@ function spriteFramesTres(cat, id, size, anims) {
 export function pack(cat, id, recipeFile, framesDir) {
 	const recipe = JSON.parse(readFileSync(recipeFile, "utf8"));
 	const spec = ANIM[KIND[id]];
-	const size = recipe.width;
-	if (recipe.height !== size) throw new Error(`${id}: kare kare olmalı`);
+	const size = recipe.width; // tarifin yüksekliği size + PAD; kare size x size
 	const outDir = join(ROOT, "assets", cat, id);
 	mkdirSync(outDir, { recursive: true });
 	for (const f of readdirSync(outDir)) if (f.endsWith(".png") || f.endsWith(".tres")) rmSync(join(outDir, f));
@@ -199,7 +201,7 @@ export function pack(cat, id, recipeFile, framesDir) {
 		const frames = [];
 		const shifts = [];
 		a.frames.forEach((fname, i) => {
-			const { img, shift } = normalizeFrame(readPng(join(framesDir, `${fname}.png`)));
+			const { img, shift } = normalizeFrame(readPng(join(framesDir, `${fname}.png`)), size);
 			if (img.w !== size || img.h !== size) throw new Error(`${id}.${name}: kare boyutu ${img.w}x${img.h}`);
 			blit(strip, img, i * size, 0);
 			frames.push(img);
@@ -208,7 +210,7 @@ export function pack(cat, id, recipeFile, framesDir) {
 		writePng(join(outDir, `${id}_${name}.png`), strip);
 		anims.push({ name, count, fps, loop });
 		rows.push({ name, frames, fps, loop });
-		report.push(`${name}:${count}@${fps}${shifts.some((s) => s) ? ` (hiza +${shifts.join("/")})` : ""}`);
+		report.push(`${name}:${count}@${fps}`);
 	}
 	writeFileSync(join(outDir, `${id}_frames.tres`), spriteFramesTres(cat, id, size, anims));
 
