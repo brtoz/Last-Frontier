@@ -157,7 +157,11 @@ func _test_scene_contract() -> void:
 
 # --- 2. Kare yokken yer tutucu ---
 func _test_placeholder_without_frames() -> void:
+	# Varlıklar artık üretildi (V1-V3): "dosya yok" durumu override ile (null = dosya yok) taklit edilir.
+	for id in ["walker", "runner", "brute", "spitter", "denek0"]:
+		VisualKit.frames_override[VisualKit.frames_path("zombies", id)] = null
 	var z := ZOMBIE_SCENE.instantiate() as Zombie
+	VisualComponent.of(z).frames_path = ""
 	add_child(z)
 	z.set_physics_process(false)
 	await _wait(1)
@@ -165,6 +169,8 @@ func _test_placeholder_without_frames() -> void:
 	check(v != null and not v.has_frames(), "kare dosyası yok: sprite kurulmaz")
 	check((z.get_node("Visual") as CanvasItem).visible, "kare yokken zombi yer tutucusu görünür")
 	z.queue_free()
+	for id in ["walker", "runner", "brute", "spitter", "denek0"]:
+		VisualKit.frames_override.erase(VisualKit.frames_path("zombies", id))
 	var wall := (load("res://scenes/buildings/wall.tscn") as PackedScene).instantiate() as Building
 	wall.setup(load("res://data/buildings/wall.tres") as BuildingData, null)
 	add_child(wall)
@@ -240,7 +246,9 @@ func _test_unit_mapping() -> void:
 	var soldier_sf := _unit_frames()
 	VisualKit.frames_override[VisualKit.frames_path("units", "worker")] = worker_sf
 	VisualKit.frames_override[VisualKit.frames_path("units", "soldier")] = soldier_sf
+	VisualKit.frames_override[VisualKit.frames_path("units", "doctor")] = null
 	var u := UNIT_SCENE.instantiate() as Unit
+	VisualComponent.of(u).frames_path = 
 	var a := u.get_node("Animator") as CharacterAnimator
 	a.corpse_hold = 0.05
 	add_child(u)
@@ -329,12 +337,23 @@ func _test_survivor() -> void:
 	var scene := load("res://scenes/units/survivor.tscn") as PackedScene
 	check(_vc_path("res://scenes/units/survivor.tscn") == VisualKit.frames_path("units", "worker"), "hayatta kalan kare yolu")
 	check(_has_child("res://scenes/units/survivor.tscn", ".", "PropVisual"), "hayatta kalanda PropVisual")
-	# Kare yok: yer tutucu görünür.
+	# Kare yok (override null): yer tutucu görünür.
+	var worker_path := VisualKit.frames_path("units", "worker")
+	var had_override := VisualKit.frames_override.has(worker_path)
+	var old_override: Variant = VisualKit.frames_override.get(worker_path)
+	VisualKit.frames_override[worker_path] = null
 	var s0 := scene.instantiate()
+	var s0v := VisualComponent.of(s0)
+	if s0v:
+		s0v.frames_path = ""
 	add_child(s0)
 	check((s0.get_node("Body") as CanvasItem).visible and (s0.get_node("Head") as CanvasItem).visible,
 			"kare yokken hayatta kalan yer tutucusu görünür")
 	s0.queue_free()
+	if had_override:
+		VisualKit.frames_override[worker_path] = old_override
+	else:
+		VisualKit.frames_override.erase(worker_path)
 	# Rolüne göre kare dosyası; etkileşim vurgusu (Marker) kalır.
 	var doctor_sf := _unit_frames()
 	VisualKit.frames_override[VisualKit.frames_path("units", "doctor")] = doctor_sf
@@ -493,7 +512,7 @@ func _test_quality_nodes() -> void:
 	var bg := region.get_node("Background") as RegionBackground
 	check(bg.texture_region_id() == "orman", "arka plan doku klasörü bölge kimliği")
 	check(RegionBackground.texture_path("orman", 1) == "res://assets/environment/orman/layer_1.png", "katman dosya yolu")
-	check(not bg.uses_textures(), "doku yokken çizim kalır")
+	check(bg.uses_textures(), "orman dokuları (V3) yüklü: dokular çiziliyor")
 	Settings.quality = Settings.Quality.LOW
 	check(bg.visible_layer_count() == 1, "düşük: 1 parallax katmanı")
 	Settings.quality = Settings.Quality.MEDIUM
