@@ -1,13 +1,19 @@
 class_name WaveConfig
 extends Resource
 ## Gece dalgası ayarları (GDD 4.2, 4.3). Örnek: data/zombies/wave_config.tres.
-## Zorluk zombi SAYISI ve Runner ORANI ile artar; zombi canı artırılmaz (GDD 4.3).
+## Zorluk zombi SAYISI, TÜR KARIŞIMI, İKİ YÖNDEN GELİŞ ORANI ve GRUP SAYISI ile artar; zombi canı
+## artırılmaz (GDD 4.3). Gün (`DayNightManager.day`) ve hikâye bölümü (`StoryState.chapter`) birlikte etkiler.
 
 ## Gün 1'deki zombi sayısı.
 @export var base_count := 4
 ## Her yeni günde eklenen zombi sayısı.
 @export var count_per_day := 2.0
-@export var max_count := 40
+## `late_start_day`'den sonraki her gün için ek artış (8. günden sonra baskı artar).
+@export var late_start_day := 8
+@export var count_per_day_late := 2.0
+## Hikâye bölümü başına eklenen zombi.
+@export var count_per_chapter := 1.0
+@export var max_count := 60
 ## Runner'ların ilk görüldüğü gün.
 @export var runner_start_day := 2
 ## runner_start_day'deki Runner oranı (0..1).
@@ -15,18 +21,99 @@ extends Resource
 ## Sonraki her günde eklenen oran.
 @export var runner_ratio_per_day := 0.05
 @export var runner_ratio_max := 0.5
+## Brute: bu günden (ya da bu bölümden) itibaren görülür. HIKAYE bölüm 3: 5. gece ilk Brute.
+@export var brute_start_day := 5
+@export var brute_start_chapter := 3
+@export var brute_ratio_base := 0.08
+@export var brute_ratio_per_day := 0.015
+@export var brute_ratio_per_chapter := 0.01
+@export var brute_ratio_max := 0.25
+## Spitter: bu günden ya da bu bölümden itibaren.
+@export var spitter_start_day := 8
+@export var spitter_start_chapter := 5
+@export var spitter_ratio_base := 0.08
+@export var spitter_ratio_per_day := 0.015
+@export var spitter_ratio_per_chapter := 0.01
+@export var spitter_ratio_max := 0.22
+## Dalganın zıt (ikinci) yönden gelen payı: base + gün + bölüm, en çok `side_ratio_max` (0.5 = eşit).
+@export var side_ratio_base := 0.3
+@export var side_ratio_per_day := 0.03
+@export var side_ratio_per_chapter := 0.02
+@export var side_ratio_max := 0.5
+## Dalga içindeki grup sayısı: 1 + gün / group_every_days (en çok max_groups). Gruplar arasında ara verilir.
+@export var group_every_days := 4
+@export var max_groups := 4
 ## Doğumların yayıldığı süre, gece süresinin oranı olarak (0..1).
 @export_range(0.05, 1.0) var spawn_window_fraction := 0.3
+## Final gecesi (`final_gecesi` bayrağı): en büyük dalga, iki yönden eşit, tüm türler.
+@export var final_count := 80
+@export var final_groups := 4
+@export var final_runner_ratio := 0.25
+@export var final_brute_ratio := 0.2
+@export var final_spitter_ratio := 0.2
 @export var walker_stats: ZombieStats
 @export var runner_stats: ZombieStats
+@export var brute_stats: ZombieStats
+@export var spitter_stats: ZombieStats
+@export var denek0_stats: ZombieStats
 
-func wave_size(day: int) -> int:
-	return clampi(base_count + int(floor(count_per_day * float(maxi(day, 1) - 1))), 1, max_count)
+func wave_size(day: int, chapter := 0) -> int:
+	var d := maxi(day, 1)
+	var n := float(base_count) + count_per_day * float(d - 1) \
+		+ count_per_day_late * float(maxi(d - late_start_day, 0)) \
+		+ count_per_chapter * float(maxi(chapter, 0))
+	return clampi(int(floor(n)), 1, max_count)
 
 func runner_ratio(day: int) -> float:
 	if day < runner_start_day:
 		return 0.0
 	return minf(runner_ratio_base + runner_ratio_per_day * float(day - runner_start_day), runner_ratio_max)
 
-func runner_count(day: int) -> int:
-	return int(round(float(wave_size(day)) * runner_ratio(day)))
+func runner_count(day: int, chapter := 0) -> int:
+	return int(round(float(wave_size(day, chapter)) * runner_ratio(day)))
+
+func brute_ratio(day: int, chapter := 0) -> float:
+	return _special_ratio(day, chapter, brute_start_day, brute_start_chapter, brute_ratio_base,
+		brute_ratio_per_day, brute_ratio_per_chapter, brute_ratio_max)
+
+func spitter_ratio(day: int, chapter := 0) -> float:
+	return _special_ratio(day, chapter, spitter_start_day, spitter_start_chapter, spitter_ratio_base,
+		spitter_ratio_per_day, spitter_ratio_per_chapter, spitter_ratio_max)
+
+func _special_ratio(day: int, chapter: int, start_day: int, start_chapter: int, base: float,
+		per_day: float, per_chapter: float, max_ratio: float) -> float:
+	if day < start_day and chapter < start_chapter:
+		return 0.0
+	return minf(base + per_day * float(maxi(day - start_day, 0)) + per_chapter * float(maxi(chapter - start_chapter, 0)), max_ratio)
+
+## Tür karışımı: {walker, runner, brute, spitter} sayıları; toplamı wave_size'a eşit.
+## Brute ve Spitter, Runner'dan artan yerden (normalde Walker payından) alınır.
+func composition(day: int, chapter := 0) -> Dictionary:
+	var size := wave_size(day, chapter)
+	var runners := mini(runner_count(day, chapter), size)
+	var brutes := mini(int(round(float(size) * brute_ratio(day, chapter))), size - runners)
+	var spitters := mini(int(round(float(size) * spitter_ratio(day, chapter))), size - runners - brutes)
+	return {"walker": size - runners - brutes - spitters, "runner": runners, "brute": brutes, "spitter": spitters}
+
+## Final gecesinin karışımı.
+func final_composition() -> Dictionary:
+	var size := final_count
+	var runners := int(round(float(size) * final_runner_ratio))
+	var brutes := int(round(float(size) * final_brute_ratio))
+	var spitters := int(round(float(size) * final_spitter_ratio))
+	return {"walker": maxi(size - runners - brutes - spitters, 0), "runner": runners, "brute": brutes, "spitter": spitters}
+
+## Zıt (ikinci) yönden gelen pay (0..side_ratio_max).
+func second_side_ratio(day: int, chapter := 0) -> float:
+	return clampf(side_ratio_base + side_ratio_per_day * float(maxi(day - 1, 0)) + side_ratio_per_chapter * float(maxi(chapter, 0)), 0.0, side_ratio_max)
+
+func group_count(day: int) -> int:
+	return clampi(1 + maxi(day - 1, 0) / maxi(group_every_days, 1), 1, max_groups)
+
+func stats_for(kind: StringName) -> ZombieStats:
+	match kind:
+		&"runner": return runner_stats
+		&"brute": return brute_stats
+		&"spitter": return spitter_stats
+		&"denek0": return denek0_stats
+	return walker_stats

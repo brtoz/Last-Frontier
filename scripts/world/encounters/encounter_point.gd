@@ -16,6 +16,8 @@ const GROUP_ENCOUNTER_ZOMBIES := &"encounter_zombies"
 const ZOMBIE_SCENE := preload("res://scenes/enemies/zombie.tscn")
 const WALKER := preload("res://data/zombies/walker.tres")
 const RUNNER := preload("res://data/zombies/runner.tres")
+const BRUTE := preload("res://data/zombies/brute.tres")
+const SPITTER := preload("res://data/zombies/spitter.tres")
 const PICKUP_DIR := "res://scenes/world/pickups/"
 const REWARD_OFFSET := 28.0
 
@@ -68,6 +70,12 @@ func group_size() -> int:
 func runner_count() -> int:
 	return config.runner_count_for_danger(danger_level())
 
+func brute_count() -> int:
+	return config.brute_count_for_danger(danger_level())
+
+func spitter_count() -> int:
+	return config.spitter_count_for_danger(danger_level())
+
 func _region_data() -> RegionData:
 	var n: Node = get_parent()
 	while n:
@@ -86,9 +94,18 @@ func spawn_group() -> void:
 	_clear_zombies()
 	var count := group_size()
 	var runners := runner_count()
+	var brutes := brute_count()
+	var spitters := spitter_count()
 	for i in count:
 		var z := ZOMBIE_SCENE.instantiate() as Zombie
-		z.stats = RUNNER if i < runners else WALKER
+		if i < runners:
+			z.stats = RUNNER
+		elif i < runners + brutes:
+			z.stats = BRUTE
+		elif i < runners + brutes + spitters:
+			z.stats = SPITTER
+		else:
+			z.stats = WALKER
 		var spread := config.wander_radius * 0.5
 		z.position = Vector2(_rng.randf_range(-spread, spread), 0.0)
 		z.settlement_x = global_position.x
