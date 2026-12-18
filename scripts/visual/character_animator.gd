@@ -183,7 +183,7 @@ func _horizontal_speed() -> float:
 
 func _update_facing() -> void:
 	var t: Variant = body.get("target")
-	if t is Node2D and is_instance_valid(t):
+	if is_instance_valid(t) and t is Node2D:
 		var dx := (t as Node2D).global_position.x - body.global_position.x
 		if absf(dx) > 1.0:
 			visual.face(dx)

@@ -83,7 +83,7 @@ func _connect_simple(sig: StringName, id: StringName) -> void:
 
 func _play_simple(id: StringName, arg: Variant) -> void:
 	var pos: Variant = null
-	if arg is Node2D and is_instance_valid(arg):
+	if is_instance_valid(arg) and arg is Node2D:
 		pos = (arg as Node2D).global_position
 	AudioManager.play_sfx(id, pos)
 
