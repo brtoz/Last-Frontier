@@ -15,7 +15,29 @@ func run() -> int:
 	await _test_map()
 	StoryState.reset()
 	TechManager.reset()
+	_test_night_hold()
 	return failures
+
+## KARARLAR 38: gece tutulurken sabah olmaz; bırakılınca ya da güvenlik sınırında gün doğar.
+func _test_night_hold() -> void:
+	DayNightManager.reset()
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	DayNightManager.night_hold = true
+	DayNightManager.phase_time = DayNightManager.night_length - 0.1
+	DayNightManager._process(1.0)
+	check(DayNightManager.is_night() and DayNightManager.day == 1, "tutulan gece bitmez")
+	DayNightManager._process(5.0)
+	check(DayNightManager.is_night(), "tutma sürerken hâlâ gece")
+	DayNightManager.night_hold = false
+	DayNightManager._process(1.0)
+	check(not DayNightManager.is_night() and DayNightManager.day == 2, "bırakılınca gün doğar")
+	DayNightManager.reset()
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	DayNightManager.night_hold = true
+	DayNightManager.phase_time = DayNightManager.night_length
+	DayNightManager._process(DayNightManager.night_hold_max_sec + 1.0)
+	check(not DayNightManager.is_night() and not DayNightManager.night_hold, "güvenlik sınırında gün doğar")
+	DayNightManager.reset()
 
 func _test_story() -> void:
 	StoryState.reset()

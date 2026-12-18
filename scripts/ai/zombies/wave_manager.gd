@@ -8,7 +8,8 @@ extends Node
 ##   yönden geliş oranı ve grup sayısı güne ve hikâye bölümüne göre artar (WaveConfig).
 ## - `denek0_gecesi` bayrağı varsa ve `denek0_olduruldu` yoksa dalgaya Denek 0 katılır.
 ## - `final_gecesi` bayrağı varsa (ve `final_gecesi_tamam` yoksa) o gece en büyük dalga gelir (iki yönden,
-##   tüm türler); dalga temizlenince `final_gecesi_tamam` bayrağı konur.
+##   tüm türler); dalga temizlenince `final_gecesi_tamam` bayrağı konur. Final gecesi temizlenene kadar
+##   sabah olmaz (`DayNightManager.night_hold`, güvenlik sınırı aşılırsa ertesi gece tekrar).
 ## - Dalganın tüm zombileri doğup öldürülünce `wave_cleared(day)` yayılır.
 ## - Gün doğunca kalan doğumlar iptal edilir; hayattakiler kendileri çekilir (Zombie.retreat).
 ##   Bu durumda `wave_cleared` yayılmaz (dalga temizlenmedi, atlatıldı).
@@ -117,6 +118,8 @@ func start_wave(day: int, spawn_window_sec := -1.0) -> void:
 	alive_count = 0
 	_wave_zombies.clear()
 	wave_active = true
+	# KARARLAR 38: final gecesi, dalga temizlenene kadar sabaha geçmez.
+	DayNightManager.night_hold = is_final
 	EventBus.wave_started.emit(day, plan.size())
 
 func _process(delta: float) -> void:
@@ -151,12 +154,14 @@ func _on_zombie_gone(z: Zombie) -> void:
 	if wave_active and plan.is_empty() and alive_count == 0 and z.state == Zombie.State.DEAD:
 		wave_active = false
 		if is_final:
+			DayNightManager.night_hold = false
 			StoryState.set_flag(&"final_gecesi_tamam")
 		EventBus.wave_cleared.emit(current_day)
 
 func _on_day_started(_day: int) -> void:
 	# Gün doğdu: doğmamış zombiler iptal, yaşayanlar kendileri çekilir (Zombie._on_day_started).
 	wave_active = false
+	DayNightManager.night_hold = false
 	plan.clear()
 	_wave_zombies.clear()
 	alive_count = 0

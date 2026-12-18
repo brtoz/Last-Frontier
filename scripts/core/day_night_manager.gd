@@ -12,6 +12,11 @@ var night_length := Balance.NIGHT_LENGTH_SEC
 ## Test için hızlandırma çarpanı.
 var time_scale := 1.0
 var running := true
+## Gece tutma (KARARLAR 38): true iken gece bitmez, saat şafaktan hemen önce bekler (ör. final
+## dalgası temizlenene kadar). Güvenlik için en fazla `night_hold_max_sec` (oyun süresi) tutulur.
+var night_hold := false
+var night_hold_max_sec := Balance.NIGHT_LENGTH_SEC * 2.0
+var _night_held := 0.0
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_SAVEABLE)
@@ -21,7 +26,14 @@ func _process(delta: float) -> void:
 	if not running or GameState.is_game_over:
 		return
 	phase_time += delta * time_scale
+	if phase == Phase.NIGHT and night_hold and phase_time >= night_length:
+		_night_held += delta * time_scale
+		if _night_held < night_hold_max_sec:
+			phase_time = night_length - 0.001
+			return
+		night_hold = false
 	if phase_time >= current_phase_length():
+		_night_held = 0.0
 		phase_time = 0.0
 		if phase == Phase.DAY:
 			phase = Phase.NIGHT
@@ -57,6 +69,8 @@ func reset() -> void:
 	phase_time = 0.0
 	time_scale = 1.0
 	running = true
+	night_hold = false
+	_night_held = 0.0
 
 # --- Kayıt sözleşmesi ---
 func get_save_id() -> String:

@@ -41,3 +41,4 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 35 | 2026-12-18 | Hikâye metinleri | Q'nun taslak metinleri (55 diyalog, 17 belge, sonsöz) şimdilik kalır; sonra düzenlenebilir. | Kullanıcı |
 | 36 | 2026-12-18 | Uzak işler | Duvar dışında işe gidip dönen birlikler 2,5 kat hızlı yürür (dövüş ve savunmada değil); uzak barikatlar bir gündüzde açılabilir. | Kullanıcı |
 | 37 | 2026-12-18 | Geç oyun dengesi | Final gecesi 80 → 45 zombi; 8. günden sonraki ek artış günde 2 → 1; normal dalga üst sınırı 60 → 44 (final en büyük dalga kalır). | Kullanıcı |
+| 38 | 2026-12-18 | Final gecesi süresi | Final gecesinde sabah, dalga tamamen öldürülene kadar gelmez (saat şafaktan önce bekler; güvenlik sınırı gece süresinin 2 katı, aşılırsa KARARLAR 32 gibi ertesi gece tekrar). | Kullanıcı |
