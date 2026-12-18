@@ -6,7 +6,7 @@ extends Node
 ##   - tüm inşa noktalarında binalar hazır,
 ##   - `unit_count` birlik (işçi, asker, doktor, mühendis karışık),
 ##   - `zombie_count` zombi (tüm türler; ölen zombinin yerine yenisi doğar, sayı sabit kalır),
-##   - gece (sabah gelmez), oyuncu ve binalar ölmez (senaryo koşu boyunca aynı kalsın diye).
+##   - gece (sabah gelmez), oyuncu ve binalar ölmez, mühimmat bitmez (senaryo koşu boyunca aynı kalsın diye).
 ## `warmup_sec` ısınmadan sonra `measure_sec` boyunca ölçer ve sonucu yazdırır (isteğe bağlı JSON).
 ##
 ## Komut satırı (Godot'tan sonra `--` ile): `--seconds=15 --warmup=2 --out=/yol/sonuc.json --quality=0..2`
@@ -34,6 +34,7 @@ signal finished(result: Dictionary)
 var legacy := false
 
 var map: Node = null
+var _prev_scene: Node = null
 var result: Dictionary = {}
 var out_path := ""
 var _wave: WaveManager = null
@@ -90,8 +91,11 @@ func _setup() -> void:
 	Engine.max_fps = 0
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# Önceki sahnelerden kalan genel durum (test içinden koşunca) senaryoyu bozmasın.
+	_reset_globals()
 	map = (load(MAP_SCENE) as PackedScene).instantiate()
 	get_tree().root.add_child(map)
+	_prev_scene = get_tree().current_scene
 	get_tree().current_scene = map
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -188,12 +192,15 @@ func _process(delta: float) -> void:
 	if _elapsed >= measure_sec:
 		_finish()
 
-## Oyuncu ve binalar ölmesin: senaryo ölçüm boyunca aynı kalır (Game Over, AI'yı durdururdu).
+## Oyuncu ve binalar ölmesin, mühimmat bitmesin: senaryo ölçüm boyunca aynı kalır (Game Over, AI'yı durdururdu).
 func _keep_alive(delta: float) -> void:
 	_heal_timer -= delta
 	if _heal_timer > 0.0:
 		return
 	_heal_timer = 0.5
+	# Mühimmat bitmesin: askerler hep ateş etsin (geç oyun gecesi; öldürme sayısı karşılaştırılabilir kalsın).
+	if ResourceManager.get_amount(Const.RES_AMMO) < 50:
+		ResourceManager.add(Const.RES_AMMO, 50)
 	for g in [Const.GROUP_PLAYER, Const.GROUP_BUILDINGS]:
 		for n in get_tree().get_nodes_in_group(g):
 			var hc := HealthComponent.of(n)
@@ -244,10 +251,13 @@ func cleanup() -> void:
 		EventBus.zombie_died.disconnect(_on_zombie_died)
 	if is_instance_valid(map):
 		if get_tree().current_scene == map:
-			get_tree().current_scene = null
+			get_tree().current_scene = _prev_scene if is_instance_valid(_prev_scene) else null
+		# Hemen ağaçtan çıkar: aradaki karede RegionManager vb. silinecek düğümleri yeniden görmesin.
+		map.get_parent().remove_child(map)
 		map.queue_free()
 	map = null
 	TargetIndex.enabled = true
+	_reset_globals()
 	if get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.disconnect(_on_node_added)
 	DayNightManager.reset()
@@ -255,6 +265,14 @@ func cleanup() -> void:
 	SaveManager.save_dir = "user://save"
 	Settings.apply()
 	PerfQuality.apply_engine(get_tree())
+
+func _reset_globals() -> void:
+	ResourceManager.reset()
+	GameState.reset()
+	JobBoard.reset()
+	RegionManager.reset()
+	StoryState.reset()
+	TechManager.reset()
 
 static func _avg(a: PackedFloat32Array) -> float:
 	if a.is_empty():
