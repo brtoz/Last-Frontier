@@ -1,9 +1,533 @@
-[gd_resource type="Resource" script_class="SoundBank" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SoundBank" load_steps=59 format=3]
 
-[ext_resource type="Script" path="res://scripts/audio/sound_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://scripts/audio/sound_entry.gd" id="1_17eb1"]
+[ext_resource type="Script" path="res://scripts/audio/sound_bank.gd" id="2_mqede"]
+
+[sub_resource type="Resource" id="Resource_m82ne"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 3
+bus = &""
+
+[sub_resource type="Resource" id="Resource_nmqp8"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_ar3nv"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_5u2bi"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_jc1ro"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_7ahkm"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_7xwmv"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_ar03j"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_7hx3i"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_t2b07"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_2hs1k"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_2obti"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_y2vi5"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_es6rg"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 3
+bus = &""
+
+[sub_resource type="Resource" id="Resource_s2fju"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_7kifr"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_gg4jp"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_ii3yv"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_r7xlo"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_lqsaf"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 6
+bus = &""
+
+[sub_resource type="Resource" id="Resource_uw11l"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 4
+bus = &""
+
+[sub_resource type="Resource" id="Resource_7ru6g"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 4
+bus = &""
+
+[sub_resource type="Resource" id="Resource_rbjxk"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 3
+bus = &""
+
+[sub_resource type="Resource" id="Resource_2sadd"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 4
+bus = &""
+
+[sub_resource type="Resource" id="Resource_gdxse"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_j8m74"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_mv3sf"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_n46y7"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_sei3t"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_da57c"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_46htt"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_8pmpq"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_f5jwi"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_vim1x"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 2
+bus = &""
+
+[sub_resource type="Resource" id="Resource_4usny"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_xfp70"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_8c2j0"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_7h2cj"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_nkhbh"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 1
+bus = &""
+
+[sub_resource type="Resource" id="Resource_gul8s"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.05
+max_instances = 3
+bus = &"UI"
+
+[sub_resource type="Resource" id="Resource_fr0a0"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Music"
+
+[sub_resource type="Resource" id="Resource_tqfst"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Music"
+
+[sub_resource type="Resource" id="Resource_1s214"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Music"
+
+[sub_resource type="Resource" id="Resource_jk2hk"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Music"
+
+[sub_resource type="Resource" id="Resource_hp3oj"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Music"
+
+[sub_resource type="Resource" id="Resource_vg1ug"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_bc1vq"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_u7lm5"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_jja0c"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_0iqra"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_m2paq"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_f4igh"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_1h5gw"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_hbuc8"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_8y6ii"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
+
+[sub_resource type="Resource" id="Resource_136j5"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([])
+volume_db = 0.0
+pitch_jitter = 0.0
+max_instances = 1
+bus = &"Ambience"
 
 [resource]
-script = ExtResource("1_bank")
-entries = {}
-music = {}
-ambience = {}
+script = ExtResource("2_mqede")
+entries = {
+&"amb_city": SubResource("Resource_1h5gw"),
+&"amb_forest": SubResource("Resource_u7lm5"),
+&"amb_hospital": SubResource("Resource_0iqra"),
+&"amb_industry": SubResource("Resource_m2paq"),
+&"amb_military": SubResource("Resource_jja0c"),
+&"amb_night": SubResource("Resource_8y6ii"),
+&"amb_rain": SubResource("Resource_136j5"),
+&"amb_shelter": SubResource("Resource_hbuc8"),
+&"amb_town": SubResource("Resource_bc1vq"),
+&"amb_underground": SubResource("Resource_f4igh"),
+&"amb_wind": SubResource("Resource_vg1ug"),
+&"music_day": SubResource("Resource_tqfst"),
+&"music_final": SubResource("Resource_hp3oj"),
+&"music_menu": SubResource("Resource_fr0a0"),
+&"music_night": SubResource("Resource_1s214"),
+&"music_story": SubResource("Resource_jk2hk"),
+&"sfx_build_done": SubResource("Resource_nmqp8"),
+&"sfx_build_start": SubResource("Resource_m82ne"),
+&"sfx_building_collapse": SubResource("Resource_ar3nv"),
+&"sfx_cache_open": SubResource("Resource_7ahkm"),
+&"sfx_dawn": SubResource("Resource_xfp70"),
+&"sfx_denek0_death": SubResource("Resource_j8m74"),
+&"sfx_denek0_roar": SubResource("Resource_gdxse"),
+&"sfx_dialogue_open": SubResource("Resource_8pmpq"),
+&"sfx_document": SubResource("Resource_46htt"),
+&"sfx_ending": SubResource("Resource_nkhbh"),
+&"sfx_game_over": SubResource("Resource_7h2cj"),
+&"sfx_gather_ammo": SubResource("Resource_t2b07"),
+&"sfx_gather_food": SubResource("Resource_7hx3i"),
+&"sfx_gather_fuel": SubResource("Resource_2obti"),
+&"sfx_gather_medicine": SubResource("Resource_2hs1k"),
+&"sfx_gather_metal": SubResource("Resource_ar03j"),
+&"sfx_gather_wood": SubResource("Resource_7xwmv"),
+&"sfx_melee_hit": SubResource("Resource_uw11l"),
+&"sfx_nightfall": SubResource("Resource_8c2j0"),
+&"sfx_obstacle_cleared": SubResource("Resource_5u2bi"),
+&"sfx_player_death": SubResource("Resource_ii3yv"),
+&"sfx_player_hurt": SubResource("Resource_gg4jp"),
+&"sfx_quest_done": SubResource("Resource_sei3t"),
+&"sfx_quest_fail": SubResource("Resource_da57c"),
+&"sfx_quest_start": SubResource("Resource_n46y7"),
+&"sfx_region_unlocked": SubResource("Resource_jc1ro"),
+&"sfx_rescue": SubResource("Resource_y2vi5"),
+&"sfx_research_done": SubResource("Resource_f5jwi"),
+&"sfx_rifle_shot": SubResource("Resource_lqsaf"),
+&"sfx_spitter_spit": SubResource("Resource_rbjxk"),
+&"sfx_step": SubResource("Resource_r7xlo"),
+&"sfx_unit_death": SubResource("Resource_s2fju"),
+&"sfx_unit_healed": SubResource("Resource_7kifr"),
+&"sfx_unit_hurt": SubResource("Resource_es6rg"),
+&"sfx_upgrade": SubResource("Resource_vim1x"),
+&"sfx_vehicle_travel": SubResource("Resource_4usny"),
+&"sfx_wave_warning": SubResource("Resource_mv3sf"),
+&"sfx_zombie_attack": SubResource("Resource_7ru6g"),
+&"sfx_zombie_death": SubResource("Resource_2sadd"),
+&"ui_click": SubResource("Resource_gul8s")
+}
+music = {
+&"day": &"music_day",
+&"final": &"music_final",
+&"menu": &"music_menu",
+&"night": &"music_night",
+&"story": &"music_story"
+}
+ambience = {
+&"askeri": &"amb_military",
+&"baslangic": &"amb_wind",
+&"hastane": &"amb_hospital",
+&"kasaba": &"amb_town",
+&"night": &"amb_night",
+&"orman": &"amb_forest",
+&"rain": &"amb_rain",
+&"sanayi": &"amb_industry",
+&"sehir": &"amb_city",
+&"siginak": &"amb_shelter",
+&"yeralti": &"amb_underground"
+}
