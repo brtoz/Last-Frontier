@@ -1,0 +1,85 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/obstacles/region_obstacle.gd" id="1_obstacle"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(96, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_block"]
+size = Vector2(32, 240)
+
+[node name="LockedDoor" type="Area2D"]
+script = ExtResource("1_obstacle")
+display_name = "Kilitli kapı"
+action_verb = "Aç"
+cost = {
+&"metal": 12
+}
+work_required = 35.0
+required_role = &"engineer"
+work_offset = 40.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_area")
+
+[node name="Blocker" type="StaticBody2D" parent="."]
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Blocker"]
+position = Vector2(0, -120)
+shape = SubResource("RectangleShape2D_block")
+
+[node name="WorkPoint" type="Marker2D" parent="."]
+position = Vector2(-40, 0)
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="FrameLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.263, 0.227, 0.322, 1)
+polygon = PackedVector2Array(-20, -64, -14, -64, -14, 0, -20, 0)
+
+[node name="FrameRight" type="Polygon2D" parent="Visual"]
+color = Color(0.263, 0.227, 0.322, 1)
+polygon = PackedVector2Array(14, -64, 20, -64, 20, 0, 14, 0)
+
+[node name="Lintel" type="Polygon2D" parent="Visual"]
+color = Color(0.263, 0.227, 0.322, 1)
+polygon = PackedVector2Array(-20, -70, 20, -70, 20, -64, -20, -64)
+
+[node name="Door" type="Polygon2D" parent="Visual"]
+color = Color(0.231, 0.275, 0.314, 1)
+polygon = PackedVector2Array(-14, -64, 14, -64, 14, 0, -14, 0)
+
+[node name="Plate" type="Polygon2D" parent="Visual"]
+color = Color(0.498, 0.576, 0.627, 1)
+polygon = PackedVector2Array(-10, -58, 10, -58, 10, -52, -10, -52)
+
+[node name="Bar" type="Polygon2D" parent="Visual"]
+color = Color(0.498, 0.576, 0.627, 1)
+polygon = PackedVector2Array(-14, -34, 14, -34, 14, -30, -14, -30)
+
+[node name="Lock" type="Polygon2D" parent="Visual"]
+color = Color(0.839, 0.271, 0.239, 1)
+polygon = PackedVector2Array(6, -40, 10, -40, 10, -36, 6, -36)
+
+[node name="Progress" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -64)
+
+[node name="Back" type="ColorRect" parent="Progress"]
+offset_left = -16.0
+offset_top = -2.0
+offset_right = 16.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.051, 0.043, 0.078, 1)
+
+[node name="Fill" type="ColorRect" parent="Progress"]
+offset_left = -16.0
+offset_top = -2.0
+offset_right = 16.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.435, 0.749, 0.451, 1)

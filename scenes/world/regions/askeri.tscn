@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/fuel_pickup.tscn" id="p_fuel"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/debris.tscn" id="o_debris"]
 [ext_resource type="PackedScene" path="res://scenes/world/obstacles/broken_bridge.tscn" id="o_bridge"]
+[ext_resource type="Script" path="res://scenes/world/regions/story_survivor.gd" id="6_story"]
 
 [node name="Region_askeri" type="Node2D"]
 script = ExtResource("1_region")
@@ -88,9 +89,10 @@ position = Vector2(800, 0)
 survivor_id = "askeri_isci_1"
 role = &"worker"
 
-[node name="askeri_muhendis" parent="Survivors" instance=ExtResource("4_survivor")]
+[node name="kemal" parent="Survivors" instance=ExtResource("4_survivor")]
+script = ExtResource("6_story")
 position = Vector2(1600, 0)
-survivor_id = "askeri_muhendis"
+survivor_id = "kemal"
 role = &"engineer"
 
 [node name="askeri_isci_2" parent="Survivors" instance=ExtResource("4_survivor")]
@@ -139,3 +141,11 @@ encounter_id = "askeri_2"
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2200, 0)
 encounter_id = "askeri_3"
+
+[node name="StoryMarkers" type="Node2D" parent="."]
+
+[node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1900, 0)
+
+[node name="StorySpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1300, 0)

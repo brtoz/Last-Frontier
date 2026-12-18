@@ -7,7 +7,9 @@ extends Node2D
 ## tarafını çizer. Doku yok; tek düğüm, kamera kıpırdayınca yeniden çizilir (mobil bütçesi).
 ## Bölge uzaktayken RegionManager onu gizler ve işlemeyi durdurur.
 
-enum Style { SETTLEMENT, TOWN, FOREST, MILITARY }
+## Aşama 6 (P): HOSPITAL, INDUSTRIAL, UNDERGROUND (Yer Altı Tesisi girişi), CITY (Şehir Merkezi),
+## SHELTER (Son Sığınak). Yeni stiller sona eklenir (sahnelerdeki sayısal değerler değişmesin).
+enum Style { SETTLEMENT, TOWN, FOREST, MILITARY, HOSPITAL, INDUSTRIAL, UNDERGROUND, CITY, SHELTER }
 
 ## Siluet türü (bölgeye göre).
 @export var style: Style = Style.SETTLEMENT
@@ -30,12 +32,22 @@ const STYLE_COLORS := {
 	Style.TOWN: [Color("#9aa6b0"), Color("#6a5f72"), Color("#433a52")],
 	Style.FOREST: [Color("#7f9a86"), Color("#4f7a44"), Color("#2f4a33")],
 	Style.MILITARY: [Color("#97a084"), Color("#6f8574"), Color("#4a5a52")],
+	Style.HOSPITAL: [Color("#a9b4bc"), Color("#9a8f95"), Color("#6a5f72")],
+	Style.INDUSTRIAL: [Color("#9a8f95"), Color("#6e4e34"), Color("#3b4650")],
+	Style.UNDERGROUND: [Color("#7f93a0"), Color("#433a52"), Color("#2b2438")],
+	Style.CITY: [Color("#8a96a8"), Color("#433a52"), Color("#1a1626")],
+	Style.SHELTER: [Color("#97a084"), Color("#6a5f72"), Color("#3b4650")],
 }
 const STYLE_DETAILS := {
 	Style.SETTLEMENT: [Color("#9a8f95"), Color("#433a52"), Color("#2a1f1a")],
 	Style.TOWN: [Color("#cfc4b8"), Color("#2b2438"), Color("#1a1626")],
 	Style.FOREST: [Color("#86a85a"), Color("#2f4a33"), Color("#1e2b22")],
 	Style.MILITARY: [Color("#9db0a0"), Color("#3b4650"), Color("#2c3a36")],
+	Style.HOSPITAL: [Color("#cfc4b8"), Color("#2f4f7a"), Color("#b8323c")],
+	Style.INDUSTRIAL: [Color("#c9a46a"), Color("#2a1f1a"), Color("#e8923a")],
+	Style.UNDERGROUND: [Color("#9a8f95"), Color("#1a1626"), Color("#f5c542")],
+	Style.CITY: [Color("#cfc4b8"), Color("#1a1626"), Color("#0d0b14")],
+	Style.SHELTER: [Color("#9db0a0"), Color("#cfc4b8"), Color("#7f93a0")],
 }
 
 ## Katman başına şekiller: [[Rect2, ayrıntı mı (bool)], ...]; Rect2 desen koordinatında (y yukarı negatif).
@@ -135,6 +147,16 @@ func _build() -> void:
 				_town(shapes, rng, i, h)
 			Style.MILITARY:
 				_military(shapes, rng, i, h)
+			Style.HOSPITAL:
+				_hospital(shapes, rng, i, h)
+			Style.INDUSTRIAL:
+				_industrial(shapes, rng, i, h)
+			Style.UNDERGROUND:
+				_underground(shapes, rng, i, h)
+			Style.CITY:
+				_city(shapes, rng, i, h)
+			Style.SHELTER:
+				_shelter(shapes, rng, i, h)
 			_:
 				_settlement(shapes, rng, i, h)
 		_layers.append(shapes)
@@ -268,3 +290,215 @@ func _military(shapes: Array, rng: RandomNumberGenerator, layer: int, h: float) 
 					shapes.append([Rect2(x + 64.0, -30.0, 40.0, 2.0), false])
 					x += 104.0
 				x += rng.randf_range(40.0, 96.0)
+
+## Pencere sırası: (x, y) sol üstten başlayarak `cols` x `rows` kare pencere (ayrıntı rengi).
+func _windows(shapes: Array, x: float, top: float, w: float, bottom: float, size: float, gap: float) -> void:
+	var wy := top + gap
+	while wy + size < bottom - gap:
+		var wx := x + gap
+		while wx + size <= x + w - gap:
+			shapes.append([Rect2(wx, wy, size, size), true])
+			wx += size + gap
+		wy += size + gap
+
+func _hospital(shapes: Array, rng: RandomNumberGenerator, layer: int, h: float) -> void:
+	var x := 0.0
+	match layer:
+		0:
+			# Uzak şehir silueti, düz damlar.
+			while x < period:
+				var w := minf(rng.randf_range(32.0, 72.0), period - x)
+				shapes.append([_r(x, w, rng.randf_range(h * 0.3, h * 0.75)), false])
+				x += w
+		1:
+			# Hastane blokları: geniş, çok katlı, düzenli pencereler; çatıda haç levhası.
+			while x < period - 96.0:
+				var w := rng.randf_range(96.0, 160.0)
+				var bh := rng.randf_range(h * 0.6, h * 0.9)
+				shapes.append([_r(x, w, bh), false])
+				_windows(shapes, x, -bh, w, 0.0, 6.0, 8.0)
+				if rng.randf() < 0.5:
+					var cx := x + w * 0.5
+					shapes.append([Rect2(cx - 2.0, -bh - 14.0, 4.0, 12.0), true])
+					shapes.append([Rect2(cx - 6.0, -bh - 10.0, 12.0, 4.0), true])
+				x += w + rng.randf_range(24.0, 72.0)
+		_:
+			# Ambulans, sedye, devrik çit.
+			while x < period - 64.0:
+				if rng.randf() < 0.5:
+					shapes.append([_r(x, 56.0, 24.0), false])
+					shapes.append([Rect2(x + 36.0, -32.0, 20.0, 8.0), false])
+					shapes.append([Rect2(x + 8.0, -18.0, 20.0, 4.0), true])
+					x += 56.0
+				else:
+					shapes.append([_r(x, 72.0, 3.0), false])
+					var px := x
+					while px < x + 72.0:
+						shapes.append([_r(px, 2.0, 22.0), false])
+						px += 12.0
+					x += 72.0
+				x += rng.randf_range(48.0, 112.0)
+
+func _industrial(shapes: Array, rng: RandomNumberGenerator, layer: int, h: float) -> void:
+	var x := 0.0
+	match layer:
+		0:
+			# Fabrika bacaları ve testere dişi çatılar (uzak).
+			while x < period:
+				var w := minf(rng.randf_range(40.0, 80.0), period - x)
+				var bh := rng.randf_range(h * 0.25, h * 0.5)
+				shapes.append([_r(x, w, bh), false])
+				if rng.randf() < 0.4:
+					shapes.append([_r(x + w * 0.5, 8.0, rng.randf_range(h * 0.7, h)), false])
+				x += w
+		1:
+			# Testere dişi çatılı hangarlar, silolar, vinç.
+			while x < period - 80.0:
+				var pick := rng.randf()
+				if pick < 0.45:
+					var w := rng.randf_range(96.0, 144.0)
+					var bh := h * 0.4
+					shapes.append([_r(x, w, bh), false])
+					var tx := x
+					while tx < x + w - 8.0:
+						shapes.append([Rect2(tx, -bh - 12.0, 8.0, 12.0), false])
+						shapes.append([Rect2(tx + 8.0, -bh - 6.0, 8.0, 6.0), false])
+						shapes.append([Rect2(tx + 2.0, -bh - 10.0, 4.0, 4.0), true])
+						tx += 24.0
+					x += w
+				elif pick < 0.75:
+					# Silo ikilisi.
+					var sh := rng.randf_range(h * 0.55, h * 0.8)
+					shapes.append([_r(x, 24.0, sh), false])
+					shapes.append([_r(x + 28.0, 24.0, sh * 0.85), false])
+					shapes.append([Rect2(x + 4.0, -sh + 8.0, 16.0, 3.0), true])
+					x += 52.0
+				else:
+					# Vinç.
+					var ch := rng.randf_range(h * 0.8, h)
+					shapes.append([_r(x + 12.0, 6.0, ch), false])
+					shapes.append([Rect2(x - 24.0, -ch, 88.0, 4.0), false])
+					shapes.append([Rect2(x + 52.0, -ch + 4.0, 2.0, 28.0), true])
+					x += 64.0
+				x += rng.randf_range(32.0, 88.0)
+		_:
+			# Varil yığınları, konteynerler, boru hattı.
+			while x < period - 48.0:
+				if rng.randf() < 0.5:
+					shapes.append([_r(x, 64.0, 28.0), false])
+					shapes.append([Rect2(x + 4.0, -24.0, 56.0, 2.0), true])
+					shapes.append([Rect2(x + 4.0, -12.0, 56.0, 2.0), true])
+					x += 64.0
+				else:
+					for i in rng.randi_range(2, 4):
+						shapes.append([_r(x + float(i) * 12.0, 10.0, 14.0), true])
+					shapes.append([Rect2(x, -36.0, 80.0, 4.0), false])
+					x += 80.0
+				x += rng.randf_range(40.0, 104.0)
+
+func _underground(shapes: Array, rng: RandomNumberGenerator, layer: int, h: float) -> void:
+	var x := 0.0
+	match layer:
+		0:
+			# Kayalık sırt: tesis bir tepenin içine gömülü.
+			_hills(shapes, rng, h, 24.0)
+		1:
+			# Beton bunker girişleri, havalandırma kuleleri, uyarı lambaları.
+			while x < period - 72.0:
+				if rng.randf() < 0.55:
+					var w := rng.randf_range(80.0, 128.0)
+					var bh := h * 0.35
+					shapes.append([_r(x, w, bh), false])
+					shapes.append([Rect2(x - 8.0, -bh - 6.0, w + 16.0, 6.0), false])
+					shapes.append([_r(x + w * 0.35, w * 0.3, bh * 0.7), true])
+					x += w
+				else:
+					var vh := rng.randf_range(h * 0.45, h * 0.7)
+					shapes.append([_r(x, 16.0, vh), false])
+					shapes.append([Rect2(x - 4.0, -vh - 4.0, 24.0, 4.0), false])
+					shapes.append([Rect2(x + 6.0, -vh - 8.0, 4.0, 4.0), true])
+					x += 24.0
+				x += rng.randf_range(40.0, 112.0)
+		_:
+			# Güvenlik çiti ve uyarı tabelaları.
+			while x < period - 32.0:
+				shapes.append([_r(x, 3.0, 40.0), false])
+				shapes.append([Rect2(x, -40.0, 64.0, 2.0), false])
+				shapes.append([Rect2(x, -24.0, 64.0, 2.0), false])
+				if rng.randf() < 0.4:
+					shapes.append([Rect2(x + 24.0, -34.0, 16.0, 12.0), true])
+				x += 64.0 + rng.randf_range(0.0, 64.0)
+
+func _city(shapes: Array, rng: RandomNumberGenerator, layer: int, h: float) -> void:
+	var x := 0.0
+	match layer:
+		0:
+			# Gökdelen silueti; bazıları yıkık (eğik tepe).
+			while x < period:
+				var w := minf(rng.randf_range(20.0, 48.0), period - x)
+				var bh := rng.randf_range(h * 0.5, h)
+				shapes.append([_r(x, w, bh), false])
+				if rng.randf() < 0.3:
+					shapes.append([Rect2(x, -bh - 8.0, w * 0.5, 8.0), false])
+				x += w + rng.randf_range(0.0, 12.0)
+		1:
+			# Yüksek bloklar, sönük pencereler, kopuk dış cephe.
+			while x < period - 48.0:
+				var w := rng.randf_range(48.0, 88.0)
+				var bh := rng.randf_range(h * 0.65, h)
+				shapes.append([_r(x, w, bh), false])
+				_windows(shapes, x, -bh, w, -12.0, 4.0, 8.0)
+				if rng.randf() < 0.5:
+					shapes.append([Rect2(x + w - 16.0, -bh - 12.0, 16.0, 12.0), false])
+				x += w + rng.randf_range(8.0, 40.0)
+		_:
+			# Yanmış otobüs, devrik araçlar, moloz yığını, sokak lambası.
+			while x < period - 48.0:
+				var pick := rng.randf()
+				if pick < 0.35:
+					shapes.append([_r(x, 96.0, 28.0), false])
+					for i in 6:
+						shapes.append([Rect2(x + 6.0 + float(i) * 15.0, -24.0, 10.0, 8.0), true])
+					x += 96.0
+				elif pick < 0.7:
+					shapes.append([_r(x, 24.0, 12.0), false])
+					shapes.append([_r(x + 16.0, 40.0, 24.0), false])
+					shapes.append([_r(x + 48.0, 20.0, 8.0), false])
+					x += 72.0
+				else:
+					shapes.append([_r(x, 3.0, 64.0), false])
+					shapes.append([Rect2(x, -64.0, 14.0, 3.0), false])
+					x += 16.0
+				x += rng.randf_range(32.0, 96.0)
+
+func _shelter(shapes: Array, rng: RandomNumberGenerator, layer: int, h: float) -> void:
+	var x := 0.0
+	match layer:
+		0:
+			_hills(shapes, rng, h * 0.7, 48.0)
+		1:
+			# Karantina hattı: yüksek beton duvar, gözetleme kuleleri, anten.
+			var wall_h := h * 0.35
+			shapes.append([_r(0.0, period, wall_h), false])
+			while x < period - 32.0:
+				var th := rng.randf_range(h * 0.6, h * 0.8)
+				shapes.append([_r(x + 8.0, 4.0, th), false])
+				shapes.append([Rect2(x, -th, 20.0, 12.0), false])
+				shapes.append([Rect2(x + 4.0, -th + 3.0, 12.0, 4.0), true])
+				x += rng.randf_range(120.0, 200.0)
+			shapes.append([_r(period * 0.6, 3.0, h), false])
+			shapes.append([Rect2(period * 0.6 - 10.0, -h, 23.0, 2.0), true])
+		_:
+			# Çadırlar, jeneratör, beton bariyerler.
+			while x < period - 48.0:
+				if rng.randf() < 0.5:
+					shapes.append([_r(x, 56.0, 18.0), false])
+					shapes.append([Rect2(x + 8.0, -28.0, 40.0, 10.0), false])
+					shapes.append([Rect2(x + 24.0, -14.0, 8.0, 14.0), true])
+					x += 56.0
+				else:
+					for i in 3:
+						shapes.append([_r(x + float(i) * 22.0, 18.0, 14.0), false])
+						shapes.append([Rect2(x + float(i) * 22.0, -10.0, 18.0, 2.0), true])
+					x += 66.0
+				x += rng.randf_range(40.0, 104.0)

@@ -1,8 +1,16 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=12 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_pickups.gd" id="3_pickups"]
+[ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="4_survivor"]
+[ext_resource type="PackedScene" path="res://scenes/world/caches/supply_cache.tscn" id="5_cache"]
+[ext_resource type="Script" path="res://scenes/world/regions/story_survivor.gd" id="6_story"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/ammo_pickup.tscn" id="p_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/medicine_pickup.tscn" id="p_medicine"]
+[ext_resource type="PackedScene" path="res://scenes/world/pickups/metal_pickup.tscn" id="p_metal"]
+[ext_resource type="PackedScene" path="res://scenes/world/obstacles/locked_door.tscn" id="o_scene"]
 
 [node name="Region_yeralti" type="Node2D"]
 script = ExtResource("1_region")
@@ -14,16 +22,125 @@ unlocked_by_default = false
 [node name="Background" type="Node2D" parent="."]
 z_index = -50
 script = ExtResource("2_bg")
-style = 3
+style = 6
 seed_value = 71
 
 [node name="Pickups" type="Node2D" parent="."]
 script = ExtResource("3_pickups")
 
+[node name="Metal1" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(2750, 0)
+amount = 3
+pickup_id = "yeralti_metal_1"
+
+[node name="Ammo1" parent="Pickups" instance=ExtResource("p_ammo")]
+position = Vector2(2500, 0)
+amount = 3
+pickup_id = "yeralti_ammo_1"
+
+[node name="Medicine1" parent="Pickups" instance=ExtResource("p_medicine")]
+position = Vector2(2200, 0)
+amount = 3
+pickup_id = "yeralti_medicine_1"
+
+[node name="Metal2" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(1900, 0)
+amount = 4
+pickup_id = "yeralti_metal_2"
+
+[node name="Ammo2" parent="Pickups" instance=ExtResource("p_ammo")]
+position = Vector2(1550, 0)
+amount = 4
+pickup_id = "yeralti_ammo_2"
+
+[node name="Medicine2" parent="Pickups" instance=ExtResource("p_medicine")]
+position = Vector2(1250, 0)
+amount = 4
+pickup_id = "yeralti_medicine_2"
+
+[node name="Metal3" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(900, 0)
+amount = 5
+pickup_id = "yeralti_metal_3"
+
+[node name="Ammo3" parent="Pickups" instance=ExtResource("p_ammo")]
+position = Vector2(600, 0)
+amount = 5
+pickup_id = "yeralti_ammo_3"
+
+[node name="Medicine3" parent="Pickups" instance=ExtResource("p_medicine")]
+position = Vector2(300, 0)
+amount = 6
+pickup_id = "yeralti_medicine_3"
+
 [node name="Survivors" type="Node2D" parent="."]
+
+[node name="yeralti_isci_1" parent="Survivors" instance=ExtResource("4_survivor")]
+position = Vector2(1600, 0)
+survivor_id = "yeralti_isci_1"
+role = &"worker"
 
 [node name="Obstacles" type="Node2D" parent="."]
 
+[node name="yeralti_kapi" parent="Obstacles" instance=ExtResource("o_scene")]
+position = Vector2(2976, 0)
+region_id = &"yeralti"
+obstacle_id = "yeralti_kapi"
+display_name = "Güvenlik kapısı"
+action_verb = "Kartla aç"
+required_flag = &"anahtar_kart"
+locked_hint = "Güvenlik kapısı: anahtar kart gerekli"
+cost = {}
+work_required = 0.0
+required_role = &""
+
 [node name="Caches" type="Node2D" parent="."]
 
+[node name="yeralti_guvenlik_odasi" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(2150, 0)
+contents = {
+&"ammo": 10,
+&"metal": 4
+}
+display_name = "Güvenlik odası"
+cache_id = "yeralti_guvenlik_odasi"
+
+[node name="yeralti_laboratuvar" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(850, 0)
+contents = {
+&"medicine": 10,
+&"ammo": 4
+}
+display_name = "Laboratuvar dolabı"
+cache_id = "yeralti_laboratuvar"
+
 [node name="Encounters" type="Node2D" parent="."]
+
+[node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(2450, 0)
+encounter_id = "yeralti_1"
+
+[node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(1450, 0)
+encounter_id = "yeralti_2"
+
+[node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
+position = Vector2(550, 0)
+encounter_id = "yeralti_3"
+
+[node name="StoryMarkers" type="Node2D" parent="."]
+
+[node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(2000, 0)
+
+[node name="DocSpot2" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1150, 0)
+
+[node name="DocSpot3" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(300, 0)
+
+[node name="StorySpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(1750, 0)
+
+[node name="StorySpot2" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(400, 0)
