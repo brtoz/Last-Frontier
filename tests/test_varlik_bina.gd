@@ -68,6 +68,19 @@ func run() -> int:
 	# S'nin yedek kuralı: seviyesi olmayan binada idle_2/idle_3 yok
 	var hosp: SpriteFrames = load("res://assets/buildings/hospital/hospital_frames.tres")
 	check(hosp != null and not hosp.has_animation(&"idle_2"), "hastanede idle_2 olmamalı")
+	# zemin karoları (isteğe bağlı, Art Bible 7): 16x16, alfa 0/255
+	for t in ["top_a", "top_b", "top_c", "fill", "edge_l", "edge_r"]:
+		var gp := "res://assets/environment/ground/ground_%s.png" % t
+		var gi := Image.load_from_file(ProjectSettings.globalize_path(gp))
+		check(gi != null and gi.get_width() == 16 and gi.get_height() == 16, "%s 16x16 değil" % gp)
+		if gi:
+			var bad := 0
+			for y in gi.get_height():
+				for x in gi.get_width():
+					var a := gi.get_pixel(x, y).a8
+					if a != 0 and a != 255:
+						bad += 1
+			check(bad == 0, "%s: yarı saydam piksel" % gp)
 	return failures
 
 func _check_asset(kat: String, id: String, w: int, h: int, anims: Dictionary) -> void:
