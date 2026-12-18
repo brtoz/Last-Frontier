@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/buildings/ammo_workshop.tres" id="i_ammo"]
 [ext_resource type="Resource" path="res://data/buildings/hospital.tres" id="i_hospital"]
 [ext_resource type="PackedScene" path="res://scenes/systems/economy_manager.tscn" id="i_eco"]
+[ext_resource type="PackedScene" path="res://scenes/systems/quest_manager.tscn" id="m_quest"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="3_touch"]
@@ -154,6 +155,8 @@ building_data = ExtResource("i_hospital")
 [node name="UnitManager" parent="Systems" instance=ExtResource("d_units")]
 
 [node name="EconomyManager" parent="Systems" instance=ExtResource("i_eco")]
+
+[node name="QuestManager" parent="Systems" instance=ExtResource("m_quest")]
 
 [node name="Player" type="Node2D" parent="."]
 
