@@ -1,0 +1,43 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/lamp_flame/lamp_flame.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lamp_flame_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 16, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lamp_flame_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 0, 16, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lamp_flame_8"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 0, 16, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lamp_flame_12"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 16, 24)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lamp_flame_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lamp_flame_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lamp_flame_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lamp_flame_12")
+}],
+"loop": true,
+"name": &"default",
+"speed": 6.0
+}]

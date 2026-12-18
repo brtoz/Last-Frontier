@@ -1,0 +1,340 @@
+{
+ "version": 1,
+ "name": "icons",
+ "width": 16,
+ "height": 16,
+ "palette": {
+  "k": "#0d0b14",
+  "a": "#4a3526",
+  "b": "#6e4e34",
+  "c": "#9a7448",
+  "d": "#c9a46a",
+  "m": "#3b4650",
+  "n": "#7f93a0",
+  "o": "#c4ced6",
+  "y": "#f5c542",
+  "Y": "#ffe9a0",
+  "r": "#d6453d",
+  "R": "#8e2a34",
+  "p": "#f2ead8",
+  "P": "#cfc4b8",
+  "u": "#c8d8f0",
+  "U": "#8a9cc0",
+  "g": "#6fbf73",
+  "G": "#3f7a4a",
+  "f": "#e8742a",
+  "F": "#a8421e",
+  "e": "#e8923a"
+ },
+ "frames": [
+  {
+   "name": "wood",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "....kkkkkkkkkk..",
+      "...kdddkccccbbk.",
+      "..kdcbcdkcccbbk.",
+      "..kdbabdkbbbbbk.",
+      "..kdcbcdkcccccbk",
+      "kkkkdddkkkkkkkk.",
+      "kdddkccccccbbk..",
+      "kdcbcdkccccbbbk.",
+      "kdbabdkbbbbbbbk.",
+      "kdcbcdkcccccccbk",
+      ".kdddkbbbbbbbbk.",
+      "..kkkkkkkkkkkk..",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metal",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "................",
+      "......kkkkkk....",
+      ".....koooooonk..",
+      "....koooooonnk..",
+      "...kkkkkkkkknk..",
+      "...knnnnnnnnkk..",
+      "..kkkkkkkkkkkk..",
+      ".koooooooooonnk.",
+      "knnnnnnnnnnnnmk.",
+      "knnnnnnnnnnnmmk.",
+      "kmmmmmmmmmmmmk..",
+      ".kkkkkkkkkkkk...",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "food",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "....kkkkkkkk....",
+      "...koooooooonk..",
+      "...kkkkkkkkkkk..",
+      "...knnnnnnnnmk..",
+      "...kRrrrrrrrRk..",
+      "...kRrppppprRk..",
+      "...kRrpeeeprRk..",
+      "...kRrpeeeprRk..",
+      "...kRrppppprRk..",
+      "...kRrrrrrrrRk..",
+      "...knnnnnnnnmk..",
+      "...kkkkkkkkkkk..",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ammo",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "...k....k....k..",
+      "..knk..knk..knk.",
+      "..knk..knk..knk.",
+      ".konmkkonmkkonmk",
+      ".kyykk.kyykkkyyk",
+      ".kYyk..kYyk.kYyk",
+      ".kYyk..kYyk.kYyk",
+      ".kYyk..kYyk.kYyk",
+      ".kYyk..kYyk.kYyk",
+      ".kYyk..kYyk.kYyk",
+      ".kddk..kddk.kddk",
+      ".kkkk..kkkk.kkkk",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "medicine",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "......kkkk......",
+      ".....kk..kk.....",
+      "..kkkkkkkkkkkk..",
+      ".kppppppppppPPk.",
+      ".kpppprrrppppPk.",
+      ".kpppprrrppppPk.",
+      ".kprrrrrrrrrpPk.",
+      ".kprrrrrrrrrpPk.",
+      ".kpppprrrppppPk.",
+      ".kpppprrrppppPk.",
+      ".kPPPPPPPPPPPPk.",
+      "..kkkkkkkkkkkk..",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fuel",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "....kkk.........",
+      "...kfffkkkkkk...",
+      "...kkkkfffffk...",
+      "...kkfkkkkkfk...",
+      "..kfffffffffffk.",
+      "..kfeffffffffFk.",
+      "..kfekFfffkFfFk.",
+      "..kfeffkFkffFFk.",
+      "..kfeffFkFffFFk.",
+      "..kfefkFfffkFFk.",
+      "..kfeffffffffFk.",
+      "..kFFFFFFFFFFFk.",
+      "...kkkkkkkkkkk..",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "health",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "..kkkk...kkkk...",
+      ".kpprrk.krrrRk..",
+      "kpprrrrkrrrrrRk.",
+      "kprrrrrrrrrrrRk.",
+      "krrrrrrrrrrrrRk.",
+      "krrrrrrrrrrrRRk.",
+      ".krrrrrrrrrRRk..",
+      "..krrrrrrrRRk...",
+      "...krrrrrRRk....",
+      "....krrrRRk.....",
+      ".....krRRk......",
+      "......kkk.......",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      ".......k........",
+      "...k...y...k....",
+      "....y..y..y.....",
+      ".....kkkkk......",
+      "....kYYYyyk.....",
+      "..kkYYYYyyykk...",
+      "kyy.kYYyyyyk.yyk",
+      "....kYyyyyyk....",
+      "..kkyyyyyyykk...",
+      "....kyyyyyk.....",
+      ".....kkkkk......",
+      "....y..y..y.....",
+      "...k...y...k....",
+      ".......k........",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "night",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      ".....kkkk.......",
+      "....kuuuk...k...",
+      "...kuuuk...kuk..",
+      "..kuuuk.....k...",
+      "..kuuk..........",
+      ".kuuuk..........",
+      ".kuuuk......k...",
+      ".kuuuuk....kUk..",
+      "..kuuuukkkkUk...",
+      "..kUuuuuuuUUk...",
+      "...kUUuuUUUk....",
+      "....kkUUUkk.....",
+      "......kkk.......",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "..kkkkkkkkkkk...",
+      ".kooooooooonnk..",
+      ".knnnnnnnnnmmk..",
+      ".kmmmmmmmmmmmk..",
+      "..kkkkkdckkkk...",
+      "......kdck......",
+      "......kdck......",
+      "......kdck......",
+      "......kdck......",
+      "......kbak......",
+      "......kbak......",
+      "......kbak......",
+      "......kkkk......",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upgrade",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      ".......kk.......",
+      "......kggk......",
+      ".....kgggGk.....",
+      "....kgggggGk....",
+      "...kgggggggGk...",
+      "..kkkkgggGkkkk..",
+      ".....kgggGk.....",
+      ".....kgggGk.....",
+      ".....kgggGk.....",
+      ".....kgggGk.....",
+      ".....kgggGk.....",
+      ".....kGGGGk.....",
+      ".....kkkkkk.....",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  }
+ ],
+ "animations": {}
+}

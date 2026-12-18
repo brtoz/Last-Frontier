@@ -1,0 +1,205 @@
+{
+	"version": 1,
+	"name": "dust",
+	"width": 48,
+	"height": 48,
+	"palette": {
+		"k": "#16100f",
+		"d": "#695855",
+		"m": "#a8958a",
+		"l": "#dbcbb9",
+		"w": "#fbf7ed"
+	},
+	"frames": [
+		{
+			"name": "dust-0",
+			"duration": 180,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 19,
+					"y": 33,
+					"rows": [
+						"...kkkkk...",
+						"..kwwwwwk..",
+						".kwwwwwwmk.",
+						"kwwwwwllddk",
+						"kwwwllllddk",
+						"kwwwllllddk",
+						"kwwlllldddk",
+						"kwllllddddk",
+						".kmddddddk.",
+						"..kdddddk..",
+						"...kkkkk..."
+					]
+				}
+			]
+		},
+		{
+			"name": "dust-3",
+			"duration": 240,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 11,
+					"y": 26,
+					"rows": [
+						"...............kkk..........",
+						"..............kwwwkk........",
+						"......kkkkk..kwwwwwwk.......",
+						".....kwwwwwkkwwwwwllmk......",
+						"....kwwwwwmmmwwwllllldk.....",
+						"...kwwwwlllmmmwwlllllddk....",
+						"...kwwwlllllmmwllllldddk....",
+						"...kwwlllllllllllllldddk....",
+						"...kwwlllllllllllldddmk.....",
+						"...kwmllllllllllllllmmmkk...",
+						"..kkwmmllllllllllmmmmmmmmk..",
+						".kwwwmmmmllllllllmmmllwmmmk.",
+						"kwwwwlmmmmlllllllmmlllllldk.",
+						"kwwwlllllllllllllmlllllllddk",
+						"kwwlllllllllllllmllllllldddk",
+						"kwwllllllllllllmmllllllldddk",
+						"kwmllllllmmllllmmlllllldddk.",
+						".kmmlllldmmmlllmmmllllddddk.",
+						".kmmmlldddmmmmddmmmllddddk..",
+						"..kmddddddkmddddkmmdddddk...",
+						"...kkkddkk.kkkkk.kkdddkk....",
+						"......kk...........kkk......"
+					]
+				}
+			]
+		},
+		{
+			"name": "dust-7",
+			"duration": 180,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 11,
+					"y": 25,
+					"rows": [
+						"................kk..........",
+						"..............kkwwkk........",
+						"........k.k..kwwwwwwk.......",
+						"......kkwkwkkwwwwwmmmk......",
+						".....kwwwwwmwwwwlllmmmk.....",
+						"....kwwwwmmmmwwlllllmmdk....",
+						"...kwwwllmmmmmwllllllddk....",
+						"...kwwllllmmmllllllllddk....",
+						"..kwwwlllllmmllllllldddk....",
+						"..kwwmllllllmmllllddddmk....",
+						"...kwmlllllmmmmlllddmmkk....",
+						"..kwmmlmllmmmmmlllmmmmmmkk..",
+						"..kwmmmmllmmmmmmmlmmmmmmmmk.",
+						".kwwmmmmmmmmmmmmmmmmmmmmmmk.",
+						"kwwmmmmmmmmmmmmmmmmmmmllmddk",
+						"kwwmmmmmmmmmmmmmmmmlllllmddk",
+						"kwmmmmmmmmmmmmmmmmmllllldddk",
+						"kwmmmmmmmmmmmmmmmmmllllmddk.",
+						".kmmmmmmmmmmmmmmmmmmmmmdddk.",
+						".kmmmmmddmmmmmdmmmmmmmddddk.",
+						"..kmmddddkmmmdddmkmmdddddk..",
+						"...kkkdkdkkkkkdkk.kkddkkk...",
+						"......k.k.....k.....kk......"
+					]
+				}
+			]
+		},
+		{
+			"name": "dust-10",
+			"duration": 240,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 12,
+					"y": 26,
+					"rows": [
+						"..............kkk.........",
+						".............kwwwkk.......",
+						"......kkkk..kwwwwmmk......",
+						"....kkwwwwkkwwwmmmmmk.....",
+						"...kwwwwmmmkwwmmmmmmmk....",
+						"...kwwmmmmmmmwmmmmmmdk....",
+						"..kwwmmmmmmmmmmmmmmmdk....",
+						"..kwwmmmmmmmmmmllmmddk....",
+						"..kwmmmmmmmmmmmlmddddk....",
+						"..kwmmmmmmmmmmmmmddmk.....",
+						"...kmmmmmmmmmmmmmmmk.kkk..",
+						"....kmmmmmmmmmmmmmkkkmmmk.",
+						".kkkkmmmmmmmmmmmmmmmmmmmmk",
+						"kwmmmmmmmmmmmmmmmmmmmmmmdk",
+						"kwmmmmmmmmmmmmmmmmmmmmmmdk",
+						"kmmmmmmmmmmmmmmmmmmmmmmddk",
+						"kmmmmmmmmmmmmmmmmmmmmmmddk",
+						"kmmmmmmmmkmmmmmkmmmmmmddk.",
+						".kmmmmddk.kmmdk.kmmmmdddk.",
+						"..kkdddk...kkk...kkdddkk..",
+						"....kkk............kkk...."
+					]
+				}
+			]
+		},
+		{
+			"name": "dust-14",
+			"duration": 180,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 15,
+					"y": 28,
+					"rows": [
+						"...........kkkkk......",
+						"..........kwmmmmk.....",
+						"..kkkk...kwmmmmmmk....",
+						".kwmmmk..kwmmmmmmk....",
+						".kmmmmmk.kmmmmmmmk....",
+						"kwmmmmmk.kmmmmmmdk....",
+						"kmmmmmmk.kmmmmddk.....",
+						".kmmmmmk.kmmmmdk......",
+						"..kmmmk...kmmmk.......",
+						"...kkk.....kkk........",
+						"................kkkkk.",
+						"...............kmmmmmk",
+						".kk...........kmmmmmmk",
+						"kmmk.........kmmmmmmdk",
+						"kmmk..........kmmmmmk.",
+						".kk............kkkkk.."
+					]
+				}
+			]
+		},
+		{
+			"name": "dust-17",
+			"duration": 120,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 25,
+					"y": 30,
+					"rows": [
+						"..k..",
+						".kmk.",
+						"kmmmk",
+						"kmmmk",
+						"kmmmk",
+						".kkk."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"dust": {
+			"frames": [
+				"dust-0",
+				"dust-3",
+				"dust-7",
+				"dust-10",
+				"dust-14",
+				"dust-17"
+			],
+			"loop": false
+		}
+	}
+}
