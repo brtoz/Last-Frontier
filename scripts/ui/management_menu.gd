@@ -55,6 +55,7 @@ var _upgrade_list: VBoxContainer
 var _quest_page: QuestPage
 var _research_page: ResearchPage
 var _close_button: Button
+var _pause_button: Button
 var _save_button: Button
 var _load_button: Button
 var _save_label: Label
@@ -118,6 +119,9 @@ func _build() -> void:
 	_load_button = UiStyle.make_button("Yükle", 72)
 	_load_button.pressed.connect(_on_load_pressed)
 	title_row.add_child(_load_button)
+	_pause_button = UiStyle.make_button("Duraklat", 72)
+	_pause_button.pressed.connect(_on_pause_pressed)
+	title_row.add_child(_pause_button)
 	_close_button = UiStyle.make_button("Kapat", 72)
 	_close_button.pressed.connect(close)
 	title_row.add_child(_close_button)
@@ -238,6 +242,14 @@ func close() -> void:
 	if not GameState.is_game_over:
 		get_tree().paused = false
 	closed.emit()
+
+## W: yönetim ekranını kapatıp duraklatma menüsünü açar.
+func _on_pause_pressed() -> void:
+	close()
+	EventBus.pause_menu_requested.emit()
+
+func pause_button() -> Button:
+	return _pause_button
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_released(&"open_menu"):

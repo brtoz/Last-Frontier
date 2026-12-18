@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="r_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/vehicle_menu.tscn" id="r_vehicle"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ending_screen.tscn" id="r_ending"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/pause_menu.tscn" id="w_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/hint_overlay.tscn" id="w_hint"]
 [ext_resource type="PackedScene" path="res://scenes/systems/wave_manager.tscn" id="2_wave"]
 [ext_resource type="PackedScene" path="res://scenes/world/regions/orman.tscn" id="r_orman"]
 [ext_resource type="PackedScene" path="res://scenes/world/regions/baslangic.tscn" id="r_baslangic"]
@@ -191,6 +193,8 @@ layer = 10
 
 [node name="TouchControls" parent="UI" instance=ExtResource("3_touch")]
 
+[node name="HintOverlay" parent="UI" instance=ExtResource("w_hint")]
+
 [node name="ManagementMenu" parent="UI" instance=ExtResource("5_menu")]
 
 [node name="DialogueBox" parent="UI" instance=ExtResource("r_dialogue")]
@@ -198,5 +202,7 @@ layer = 10
 [node name="VehicleMenu" parent="UI" instance=ExtResource("r_vehicle")]
 
 [node name="EndingScreen" parent="UI" instance=ExtResource("r_ending")]
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("w_pause")]
 
 [node name="GameOver" parent="UI" instance=ExtResource("6_over")]

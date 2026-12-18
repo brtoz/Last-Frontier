@@ -17,7 +17,7 @@ const VOLUME_ROWS: Array = [
 ]
 const QUALITY_NAMES: Array[String] = ["Düşük", "Orta", "Yüksek"]
 const FPS_OPTIONS: Array[int] = [30, 60]
-const MAX_PANEL_WIDTH := 360.0
+const MAX_PANEL_WIDTH := 480.0
 const SLIDER_STEP := 0.05
 
 @export var edge_margin := MenuLayout.DEFAULT_MARGIN
@@ -57,68 +57,75 @@ func _build() -> void:
 	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(UiStyle.DUSK_SHADOW, UiStyle.INK, 1, 8))
 	add_child(_panel)
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 4)
+	root.add_theme_constant_override("separation", 6)
 	_panel.add_child(root)
 
 	var title := UiStyle.make_label("Ayarlar", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
 
+	# Alçak ekranlarda (360 px) sığması için iki sütun: solda ses, sağda grafik ve diğerleri.
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 12)
+	root.add_child(cols)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 2)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(left)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 4)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(right)
+
 	for row: Array in VOLUME_ROWS:
 		var bus: StringName = row[0]
 		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 6)
-		root.add_child(h)
+		h.add_theme_constant_override("separation", 4)
+		left.add_child(h)
 		var name_l := UiStyle.make_label(row[1], UiStyle.PAPER)
-		name_l.custom_minimum_size = Vector2(64, 0)
+		name_l.custom_minimum_size = Vector2(52, 0)
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(name_l)
 		var s := HSlider.new()
 		s.min_value = 0.0
 		s.max_value = 1.0
 		s.step = SLIDER_STEP
-		s.custom_minimum_size = Vector2(0, UiStyle.MIN_BUTTON_HEIGHT)
+		s.custom_minimum_size = Vector2(60, UiStyle.MIN_BUTTON_HEIGHT)
 		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		s.focus_mode = Control.FOCUS_NONE
 		s.value_changed.connect(_on_slider_changed.bind(bus))
 		h.add_child(s)
 		var v := UiStyle.make_label("100%", UiStyle.BONE)
-		v.custom_minimum_size = Vector2(32, 0)
+		v.custom_minimum_size = Vector2(30, 0)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(v)
 		_sliders[bus] = s
 		_value_labels[bus] = v
 
-	root.add_child(_choice_row("Grafik", QUALITY_NAMES, _quality_buttons, _on_quality_pressed))
+	right.add_child(UiStyle.make_label("Grafik kalitesi", UiStyle.BONE))
+	right.add_child(_choice_row(QUALITY_NAMES, _quality_buttons, _on_quality_pressed))
+	right.add_child(UiStyle.make_label("FPS sınırı", UiStyle.BONE))
 	var fps_names: Array[String] = []
 	for f in FPS_OPTIONS:
 		fps_names.append("%d" % f)
-	root.add_child(_choice_row("FPS sınırı", fps_names, _fps_buttons, _on_fps_pressed))
-
-	var hint_row := HBoxContainer.new()
-	hint_row.add_theme_constant_override("separation", 6)
-	root.add_child(hint_row)
-	_hint_button = UiStyle.make_button("İpuçlarını sıfırla", 128)
+	right.add_child(_choice_row(fps_names, _fps_buttons, _on_fps_pressed))
+	_hint_button = UiStyle.make_button("İpuçlarını sıfırla")
 	_hint_button.pressed.connect(_on_hint_reset_pressed)
-	hint_row.add_child(_hint_button)
+	right.add_child(_hint_button)
 	_hint_label = UiStyle.make_label("", UiStyle.WARN)
-	_hint_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hint_row.add_child(_hint_label)
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(_hint_label)
 
 	_back_button = UiStyle.make_button("Geri", 120)
 	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_back_button.pressed.connect(close)
 	root.add_child(_back_button)
 
-func _choice_row(title: String, names: Array[String], store: Array[Button], handler: Callable) -> HBoxContainer:
+func _choice_row(names: Array[String], store: Array[Button], handler: Callable) -> HBoxContainer:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	var l := UiStyle.make_label(title, UiStyle.PAPER)
-	l.custom_minimum_size = Vector2(64, 0)
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(l)
+	h.add_theme_constant_override("separation", 4)
 	var group := ButtonGroup.new()
 	for i in names.size():
 		var b := UiStyle.make_button(names[i])
