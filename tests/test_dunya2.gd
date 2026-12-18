@@ -262,7 +262,7 @@ func _test_vehicle_repair() -> void:
 	check(v.is_repaired() and v.at_home(), "onarılınca araç yerleşimde")
 	check(StoryState.has_flag(&"arac_onarildi") and flags.has(&"arac_onarildi"), "arac_onarildi bayrağı kondu")
 	await get_tree().process_frame
-	check(not v.get_node("Wreck").visible and v.get_node("Drive").visible and v.get_node("Selector").visible, "hurda kayboldu, araç yerleşimde")
+	check(not v.get_node("Wreck").visible and v.get_node("Drive").visible and not v.get_node("Selector").visible, "hurda kayboldu, araç yerleşimde, hedef tabelası gizli (R: hedef yolculuk ekranından seçilir)")
 	check(not v.get_node("ReturnPoint").visible, "dönüş noktası gizli")
 	v.free()
 	# Bayrak dışarıdan konarsa (Q/hata ayıklama) araç hazır olur.
@@ -318,8 +318,10 @@ func _test_vehicle_travel() -> void:
 	# Hedef seçimi: her dokunuşta sıradaki.
 	check(v.selected_destination() == &"p_right", "ilk hedef en yakın")
 	selector.interact(null)
-	check(v.selected_destination() == &"p_far" and selector.get_prompt().contains("2/2"), "dokunuş sıradaki hedefe geçer: %s" % selector.get_prompt())
-	selector.interact(null)
+	check(not selector.can_interact(null) and v.selected_destination() == &"p_right", "tabela artık etkileşimli değil (R)")
+	v.select_next()
+	check(v.selected_destination() == &"p_far", "select_next sıradaki hedefe geçer")
+	v.select_next()
 	check(v.selected_destination() == &"p_right", "liste başa döner")
 	# Teknoloji çarpanı.
 	var base := v.fuel_cost(&"p_far")

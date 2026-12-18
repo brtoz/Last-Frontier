@@ -91,7 +91,7 @@ func _build() -> void:
 	_dim.color = Color(UiStyle.INK, 0.7)
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dim)
-	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_panel = PanelContainer.new()
 	# Arkadaki HUD görünmesin: panel tam opak.
@@ -387,6 +387,7 @@ func _add_upgrade_row(site: Node) -> void:
 	row.add_child(label)
 	if level < max_lv:
 		var b := UiStyle.make_button("Geliştir", 80)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.disabled = not site.can_upgrade()
 		b.pressed.connect(_on_upgrade_pressed.bind(site))
 		row.add_child(b)

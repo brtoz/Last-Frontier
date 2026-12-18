@@ -41,7 +41,7 @@ func _build() -> void:
 	_dim.color = Color(0, 0, 0, 0.96)
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dim)
-	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_panel)
@@ -82,6 +82,10 @@ func layout() -> void:
 	var avail := Vector2(vp.x - left - ins.z - edge_margin, vp.y - top - ins.w - edge_margin)
 	var w := minf(avail.x, 460.0)
 	_panel.custom_minimum_size = Vector2(w, 0)
+	# Kaydırma alanındaki metin genişliği bilinmeli; yoksa otomatik satır kaydırma dar genişlikte çok uzun olur.
+	_epilogue.custom_minimum_size.x = w - 16.0
+	_stats.custom_minimum_size.x = w - 16.0
+	_scroll.custom_minimum_size.y = 40.0
 	_panel.size = Vector2(w, avail.y)
 	_panel.position = Vector2(left + (avail.x - w) * 0.5, top)
 
@@ -178,3 +182,6 @@ func epilogue_scroll() -> ScrollContainer:
 
 func ending_id() -> StringName:
 	return _ending_id
+
+func panel_rect() -> Rect2:
+	return Rect2(_panel.position, _panel.size)

@@ -64,6 +64,7 @@ func _init() -> void:
 	_doc_text = UiStyle.make_label("", UiStyle.PAPER, 11)
 	_doc_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_doc_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_doc_text.custom_minimum_size.x = 200.0
 	_doc_scroll.add_child(_doc_text)
 	select_sub(SUB_QUESTS)
 

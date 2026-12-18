@@ -103,6 +103,7 @@ func _add_row(rm: ResearchManager, r: ResearchData) -> void:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(info)
 	var b := UiStyle.make_button("Başlat", 72)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(start_research.bind(r.id))
 	b.visible = st == ResearchManager.Status.AVAILABLE
 	b.disabled = not rm.can_start(r.id)

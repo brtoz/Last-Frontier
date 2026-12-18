@@ -29,7 +29,7 @@ func _build() -> void:
 	_dim.color = Color(UiStyle.INK, 0.85)
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dim)
-	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_panel = PanelContainer.new()
 	add_child(_panel)
