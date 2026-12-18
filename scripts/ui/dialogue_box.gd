@@ -1,0 +1,305 @@
+class_name DialogueBox
+extends Control
+## Diyalog kutusu (GDD 15, hikâye sözleşmesi). `EventBus.dialogue_requested(DialogueData)` isteklerini
+## kuyruğa alır ve sırayla gösterir. Konuşan adı + metin + yer tutucu portre; ekrana dokunmak ilerletir,
+## `choices` varsa son satırdan sonra düğmeler çıkar. Bitince `EventBus.dialogue_finished(id, choice)`
+## (seçenek yoksa -1). `pauses_game` ise oyun duraklar (kutu PROCESS_MODE_ALWAYS).
+## Açıkken dokunmatik kontroller (kardeş `TouchControls`) gizlenir ve basılı eylemler bırakılır;
+## `open_menu` yutulur. Bitince kontroller geri gelir.
+
+signal started(dialogue_id: StringName)
+signal finished(dialogue_id: StringName, choice: int)
+## Kuyruk bitti, kutu kapandı.
+signal idle
+
+const GROUP := &"dialogue_box"
+const PORTRAIT_SIZE := 48.0
+const PORTRAIT_COLORS: Array[Color] = [Color("c9a46a"), Color("7f93a0"), Color("b9cf7a"), Color("e8923a"), Color("9a8f95"), Color("c8d8f0")]
+## Bu eylemler açıkken bırakılır (dokunmatik kontrollerin bastığı).
+const RELEASED_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"interact"]
+
+@export var edge_margin := 12.0
+@export var box_height := 104.0
+
+var _queue: Array[DialogueData] = []
+var _current: DialogueData = null
+var _line := 0
+var _choosing := false
+var _paused_by_me := false
+var _hidden_controls: Control = null
+
+var _panel: PanelContainer
+var _portrait: ColorRect
+var _portrait_letter: Label
+var _name_label: Label
+var _text_label: Label
+var _hint_label: Label
+var _choice_box: VBoxContainer
+var _choice_buttons: Array[Button] = []
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	theme = UiStyle.make_theme()
+	_build()
+	EventBus.dialogue_requested.connect(_on_requested)
+	EventBus.game_over.connect(func(_s: Dictionary) -> void: abort())
+	get_viewport().size_changed.connect(layout)
+	visible = false
+	layout()
+
+func _build() -> void:
+	_panel = PanelContainer.new()
+	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.NIGHT_SHADOW, 0.96), UiStyle.STONE_MID, 1, 6))
+	add_child(_panel)
+	var root := VBoxContainer.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_theme_constant_override("separation", 4)
+	_panel.add_child(root)
+
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(row)
+	_portrait = ColorRect.new()
+	_portrait.custom_minimum_size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_portrait)
+	_portrait_letter = UiStyle.make_label("", UiStyle.INK, UiStyle.TITLE_FONT_SIZE + 6)
+	_portrait_letter.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_portrait_letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_portrait_letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_portrait.add_child(_portrait_letter)
+
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 2)
+	row.add_child(col)
+	_name_label = UiStyle.make_label("", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+	col.add_child(_name_label)
+	_text_label = UiStyle.make_label("", UiStyle.PAPER, 12)
+	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(_text_label)
+	_hint_label = UiStyle.make_label("Devam için dokun ▼", UiStyle.STONE_LIGHT)
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(_hint_label)
+
+	_choice_box = VBoxContainer.new()
+	_choice_box.add_theme_constant_override("separation", 3)
+	root.add_child(_choice_box)
+
+func layout() -> void:
+	var vp := get_viewport_rect().size
+	var ins := UiStyle.safe_insets(vp)
+	var w := minf(vp.x - ins.x - ins.z - edge_margin * 2.0, 560.0)
+	_panel.custom_minimum_size = Vector2(w, box_height)
+	_panel.reset_size()
+	_place_panel()
+
+## Panel yüksekliği içeriğe göre değişir (seçenekler); alt kenara yaslı tutulur.
+func _place_panel() -> void:
+	var vp := get_viewport_rect().size
+	var ins := UiStyle.safe_insets(vp)
+	var w := _panel.custom_minimum_size.x
+	_panel.size = Vector2(w, 0)
+	_panel.reset_size()
+	_panel.position = Vector2((vp.x - w) * 0.5, vp.y - ins.w - edge_margin - _panel.size.y)
+
+# --- Kuyruk ---
+func _on_requested(d: Resource) -> void:
+	var dd := d as DialogueData
+	if dd == null:
+		return
+	_queue.append(dd)
+	_show_next()
+
+func is_busy() -> bool:
+	return _current != null or not _queue.is_empty()
+
+func is_showing() -> bool:
+	return _current != null
+
+func queue_size() -> int:
+	return _queue.size()
+
+func current_id() -> StringName:
+	return _current.id if _current != null else &""
+
+func _show_next() -> void:
+	if _current != null:
+		return
+	if _queue.is_empty():
+		_close()
+		return
+	_current = _queue.pop_front()
+	_line = 0
+	_choosing = false
+	if _current.lines.is_empty() and _current.choices.is_empty():
+		# Gösterecek bir şey yok: bekleyen akışlar takılmasın diye hemen bitir.
+		_finish(-1)
+		return
+	started.emit(_current.id)
+	visible = true
+	_set_controls_hidden(true)
+	_update_pause()
+	if _current.lines.is_empty():
+		_enter_choices()
+	else:
+		_show_line()
+
+func _show_line() -> void:
+	var line: Dictionary = _current.lines[_line]
+	var speaker := String(line.get("speaker", ""))
+	_name_label.text = speaker
+	_name_label.visible = speaker != ""
+	_portrait.visible = speaker != ""
+	if speaker != "":
+		_portrait.color = PORTRAIT_COLORS[absi(speaker.hash()) % PORTRAIT_COLORS.size()]
+		_portrait_letter.text = speaker.substr(0, 1).to_upper()
+	_text_label.text = String(line.get("text", ""))
+	_text_label.add_theme_color_override("font_color", UiStyle.PAPER if speaker != "" else UiStyle.BONE)
+	_clear_choices()
+	var last := _line >= _current.lines.size() - 1
+	_hint_label.visible = not (last and not _current.choices.is_empty())
+	_hint_label.text = "Devam için dokun ▼" if not last or _current.choices.is_empty() else ""
+	_place_panel.call_deferred()
+
+## Mevcut satırdan ilerler: sonraki satır, seçenekler ya da bitiş. Dokunma/klavye bunu çağırır.
+func advance() -> void:
+	if _current == null or _choosing:
+		return
+	if _line < _current.lines.size() - 1:
+		_line += 1
+		_show_line()
+	elif not _current.choices.is_empty():
+		_enter_choices()
+	else:
+		_finish(-1)
+
+func _enter_choices() -> void:
+	_choosing = true
+	_hint_label.visible = false
+	_clear_choices()
+	for i in _current.choices.size():
+		var b := UiStyle.make_button(_current.choices[i])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(choose.bind(i))
+		_choice_box.add_child(b)
+		_choice_buttons.append(b)
+	_place_panel.call_deferred()
+
+## Seçenek düğmesi ya da test: seçimi bitirir.
+func choose(index: int) -> void:
+	if _current == null or not _choosing:
+		return
+	if index < 0 or index >= _current.choices.size():
+		return
+	_finish(index)
+
+func _clear_choices() -> void:
+	for b in _choice_buttons:
+		_choice_box.remove_child(b)
+		b.queue_free()
+	_choice_buttons.clear()
+
+func _finish(choice: int) -> void:
+	var id := _current.id
+	_current = null
+	_choosing = false
+	_clear_choices()
+	finished.emit(id, choice)
+	EventBus.dialogue_finished.emit(id, choice)
+	# Bitiş işleyicileri yeni diyalog isteyebilir; _show_next tekrar girişe dayanıklıdır.
+	_show_next()
+
+func _close() -> void:
+	visible = false
+	_set_controls_hidden(false)
+	_update_pause()
+	idle.emit()
+
+## Oyun bitince (ya da test) kuyruğu ve açık diyaloğu `dialogue_finished` yaymadan bırakır.
+func abort() -> void:
+	_queue.clear()
+	_current = null
+	_choosing = false
+	_clear_choices()
+	visible = false
+	_set_controls_hidden(false)
+	_paused_by_me = false
+
+# --- Duraklatma ve kontroller ---
+func _update_pause() -> void:
+	var want := _current != null and _current.pauses_game
+	if want:
+		get_tree().paused = true
+		_paused_by_me = true
+	elif _paused_by_me:
+		_paused_by_me = false
+		if not GameState.is_game_over and not _menu_open():
+			get_tree().paused = false
+
+func _menu_open() -> bool:
+	var menu := get_parent().get_node_or_null("ManagementMenu") if get_parent() != null else null
+	return menu is ManagementMenu and (menu as ManagementMenu).is_open()
+
+func _set_controls_hidden(hide_it: bool) -> void:
+	if hide_it:
+		if _hidden_controls != null:
+			return
+		var tc := get_parent().get_node_or_null("TouchControls") if get_parent() != null else null
+		if tc is Control and (tc as Control).visible:
+			_hidden_controls = tc
+			_hidden_controls.visible = false
+		for a in RELEASED_ACTIONS:
+			Input.action_release(a)
+	elif _hidden_controls != null:
+		if is_instance_valid(_hidden_controls):
+			_hidden_controls.visible = true
+		_hidden_controls = null
+
+func controls_hidden() -> bool:
+	return _hidden_controls != null
+
+# --- Girdi ---
+func _gui_input(event: InputEvent) -> void:
+	if _current == null:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		advance()
+		accept_event()
+	elif event is InputEventScreenTouch and event.pressed:
+		advance()
+		accept_event()
+
+func _input(event: InputEvent) -> void:
+	if _current == null:
+		return
+	# Açık diyalog sırasında yönetim ekranı açılmaz (oyun duraklıysa menü kapanınca devam ettirirdi).
+	if event.is_action(&"open_menu"):
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"interact") and not _choosing:
+		advance()
+		get_viewport().set_input_as_handled()
+
+# --- Testler için ---
+func speaker_text() -> String:
+	return _name_label.text
+
+func body_text() -> String:
+	return _text_label.text
+
+func choice_count() -> int:
+	return _choice_buttons.size()
+
+func choice_button(index: int) -> Button:
+	return _choice_buttons[index]
+
+func panel_rect() -> Rect2:
+	return Rect2(_panel.position, _panel.size)

@@ -1,8 +1,9 @@
 class_name Hud
 extends Control
 ## Ana oyun ekranı bilgileri (GDD 15.1): gün, saat, gündüz/gece, 6 kaynak (kapasiteyle), oyuncu canı,
-## bulunulan bölge ve kısa bildirim satırı. Sol üst köşede durur; sağ üstte A'nın menü butonu,
-## alt köşelerde kontroller var. Aktif görev alanı yok (görev sistemi MVP'de yok).
+## bulunulan bölge, aktif ana görev satırı ve kısa bildirim satırı. Sol üst köşede durur; sağ üstte
+## A'nın menü butonu, alt köşelerde kontroller var. Görev satırı: etkin hedef ve ilerlemesi
+## ("Kasaba'da 3 kişiyi kurtar 1/3"); görev başlayınca/bitince kısa bildirim.
 
 ## Gösterilecek kaynaklar (iki satır, satırda RES_PER_ROW kaynak). Listeden çıkarılan gizlenir.
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
@@ -25,11 +26,13 @@ var _hp_fill: ColorRect
 var _hp_label: Label
 var _hp_back: ColorRect
 var _region_label: Label
+var _quest_label: Label
 var _notice_box: VBoxContainer
 ## Görünen bildirimler: {label: Label, left: float}
 var _notices: Array[Dictionary] = []
 const HP_BAR_SIZE := Vector2(96, 8)
 const RES_PER_ROW := 3
+const QUEST_LINE_WIDTH := 240.0
 
 var _health := 0.0
 var _max_health := 1.0
@@ -49,10 +52,15 @@ func _ready() -> void:
 	EventBus.obstacle_cleared.connect(_on_obstacle_cleared)
 	EventBus.unit_injured.connect(_on_unit_injured)
 	EventBus.unit_died.connect(_on_unit_died)
+	EventBus.quest_started.connect(_on_quest_started)
+	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())
+	EventBus.quest_completed.connect(_on_quest_completed)
+	EventBus.quest_failed.connect(func(_q: StringName) -> void: refresh_quest())
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
 		_refresh_resource(type)
 	_show_region(RegionManager.current_region)
+	refresh_quest()
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)
 	var hc := HealthComponent.of(player)
 	if hc != null:
@@ -139,6 +147,13 @@ func _build() -> void:
 	_region_label = UiStyle.make_label("", UiStyle.BONE)
 	col.add_child(_region_label)
 
+	# Görev satırı (etkin ana görevin hedefi)
+	_quest_label = UiStyle.make_label("", UiStyle.LAMP)
+	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quest_label.custom_minimum_size = Vector2(QUEST_LINE_WIDTH, 0)
+	_quest_label.visible = false
+	col.add_child(_quest_label)
+
 	# Bildirim satırları (panelin altında, kendiliğinden kaybolur)
 	_notice_box = VBoxContainer.new()
 	_notice_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -192,6 +207,50 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	_hp_fill.size.x = (HP_BAR_SIZE.x - 2.0) * ratio
 	_hp_fill.color = UiStyle.GOOD if ratio > 0.6 else (UiStyle.WARN if ratio > 0.3 else UiStyle.BAD)
 	_hp_label.text = "%d/%d" % [ceili(_health), int(_max_health)]
+
+# --- Görev ---
+## Etkin ana görev (yoksa ilk etkin görev); QuestManager yoksa null.
+func _tracked_quest(qm: QuestManager) -> StringName:
+	var first: StringName = &""
+	for id in qm.active_quests():
+		var q := qm.get_quest(id)
+		if q != null and q.is_main:
+			return id
+		if first == &"":
+			first = id
+	return first
+
+## Görev satırını günceller: "<hedef> p/g" (hedef tek adımlıksa yalnız hedef); görev yoksa gizlenir.
+func refresh_quest() -> void:
+	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
+	var id: StringName = _tracked_quest(qm) if qm != null else &""
+	if id == &"":
+		_quest_label.visible = false
+		_quest_label.text = ""
+		return
+	var q := qm.get_quest(id)
+	var p := qm.progress(id)
+	var text: String = String(p.get("description", ""))
+	if text == "":
+		text = q.title if q != null else String(id)
+	_quest_label.text = "Görev: %s" % QuestPage.objective_progress_text(text, int(p.get("progress", 0)), int(p.get("goal", 1)))
+	_quest_label.visible = true
+
+func _on_quest_started(id: StringName) -> void:
+	refresh_quest()
+	notify("Yeni görev: %s" % _quest_title(id), UiStyle.LAMP)
+
+func _on_quest_completed(id: StringName) -> void:
+	refresh_quest()
+	notify("Görev tamamlandı: %s" % _quest_title(id), UiStyle.GOOD)
+
+func _quest_title(id: StringName) -> String:
+	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
+	var q := qm.get_quest(id) if qm != null else null
+	return q.title if q != null and q.title != "" else String(id)
+
+func quest_text() -> String:
+	return _quest_label.text if _quest_label.visible else ""
 
 # --- Bölge ve bildirimler ---
 func _on_region_entered(region: Node) -> void:
