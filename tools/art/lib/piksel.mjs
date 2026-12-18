@@ -371,6 +371,9 @@ export function construction(idle, R, stage, opt = {}) {
 		out.vline(px + 1, top, y1, "b");
 	}
 	for (let yy = y1 - 10; yy >= frameTop; yy -= 12) {
+		let filled = 0;
+		for (let x = x0; x <= x1; x++) if (idle.get(x, yy) !== ".") filled++;
+		if (filled < (x1 - x0 + 1) * 0.6) continue;
 		for (let x = x0; x <= x1; x++) if (idle.get(x, yy) !== "." && idle.get(x, yy - 1) !== ".") out.set(x, yy, "c");
 	}
 	// görünen duvar bölümü
@@ -492,6 +495,13 @@ export function pb(args, opt = {}) {
 // Pixelbolt bodies kaynağıyla yıkım: görüntü 8x8 parçalara bölünür, parçalar fizikle çöker.
 // Derlenen tarifin karelerindeki `grid` işlemleri olduğu gibi döner.
 export function collapse(img, R, { name, srcFile, paletteRef, cell = 8, frames = 6, simFrames = 40, tmpDir }) {
+	// Pixelbolt en çok 64 cisim alır: gerekirse parçalar büyür
+	const count = (c) => {
+		let n = 0;
+		for (let cy = 0; cy < img.h; cy += c) for (let cx = 0; cx < img.w; cx += c) if (img.sub(cx, cy, c, c).px.filter((v) => v !== ".").length >= 6) n++;
+		return n;
+	};
+	while (count(cell) > 64) cell += 2;
 	const symbols = {};
 	const bodies = [];
 	let idx = 0;

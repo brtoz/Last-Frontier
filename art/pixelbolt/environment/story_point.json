@@ -1,0 +1,113 @@
+{
+	"version": 1,
+	"name": "story_point",
+	"width": 16,
+	"height": 32,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 5,
+					"rows": [
+						".....c......",
+						".....cc.....",
+						"....cccc....",
+						".....cb.....",
+						".....cb.....",
+						"pppppMpppppP",
+						"pppppppppppP",
+						"ppqqqqqqqqpP",
+						"pppppppppppP",
+						"ppqqqqqqqqpP",
+						"pppppppppppP",
+						"ppqqqqqqqqpP",
+						"pppppppppppP",
+						"ppqqqqqppppP",
+						"PPPPPPPPPPPP",
+						".....cb.....",
+						".....cb.....",
+						"....Yyyy....",
+						"....yyyy....",
+						"...y.cb.y...",
+						".....cb.....",
+						".....cb.....",
+						".....cb.....",
+						".....cb.....",
+						".....cb.....",
+						".....cb.....",
+						".....cb....."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

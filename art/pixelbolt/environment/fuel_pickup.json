@@ -1,0 +1,130 @@
+{
+	"version": 1,
+	"name": "fuel_pickup",
+	"width": 16,
+	"height": 16,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 2,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 1,
+					"y": 1,
+					"rows": [
+						".........kk..",
+						"...k...kkMmk.",
+						"..krkkkrkmmk.",
+						".kkrrrrrkmmk.",
+						"kORRRRRRRRRrk",
+						"kORRRRRRRRRrk",
+						"kORrRRRRRrRrk",
+						"kORRrRRRrRRrk",
+						"kORRRrRrRRRrk",
+						"kORRRRrRRRRrk",
+						"kORRRrRrRRRrk",
+						"kORRrRRRrRRrk",
+						"kORrRRRRRrRrk",
+						"kORRRRRRRRRrk",
+						".kkkkkkkkkkk."
+					]
+				}
+			]
+		},
+		{
+			"name": "idle-1",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 1,
+					"y": 1,
+					"rows": [
+						".........kk.y.",
+						"...k...kkYykYy",
+						"..krkkkrkmmky.",
+						".kkrrrrrkmmk..",
+						"kORRRRRRRRRrk.",
+						"kORRRRRRRRRrk.",
+						"kORrRRRRRrRrk.",
+						"kORRrRRRrRRrk.",
+						"kORRRrRrRRRrk.",
+						"kORRRRrRRRRrk.",
+						"kORRRrRrRRRrk.",
+						"kORRrRRRrRRrk.",
+						"kORrRRRRRrRrk.",
+						"kORRRRRRRRRrk.",
+						".kkkkkkkkkkk.."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0",
+				"idle-1"
+			],
+			"loop": true
+		}
+	}
+}

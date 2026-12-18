@@ -300,19 +300,16 @@ function engineering_workshop(level, R, phase) {
 	const img = new Img(80, 64);
 	const r2 = R.fork(7);
 	// gövde: sol ahşap, sağ metal yamalı
-	planksV(img, r2, 4, 22, 40, 42);
-	corrugated(img, r2, 44, 22, 32, 42, { rust: 0.3 });
-	img.vline(44, 22, 63, "a");
+	planksV(img, r2, 4, 16, 40, 48);
+	corrugated(img, r2, 44, 16, 32, 48, { rust: 0.3 });
+	img.vline(44, 16, 63, "a");
 	// tek eğimli çatı (sol yüksek)
-	img.poly([[0, 13], [80, 21], [80, 25], [0, 17]], "M");
-	corrugatedH(img, r2, 0, 13, 80, 12, { rust: 0.3 });
-	img.clear(0, 0, 80, 13);
 	for (let x = 0; x < 80; x++) {
 		const top = 13 + Math.round((x * 8) / 80);
 		img.clear(x, 0, 1, top);
-		img.clear(x, top + 5, 1, Math.max(0, 22 - (top + 5)));
-		img.set(x, top, "N");
-		img.set(x, top + 4, "a");
+		const band = ["N", "M", "M", "m", "a"];
+		band.forEach((c, j) => img.set(x, top + j, c));
+		if (r2.chance(0.12)) img.set(x, top + r2.int(1, 3), r2.pick(["R", "r"]));
 	}
 	// garaj açıklığı ve iç
 	img.rect(30, 33, 28, 31, "n");
@@ -347,10 +344,10 @@ function engineering_workshop(level, R, phase) {
 	// pencere
 	windowLit(img, 10, 32, 8, 8);
 	// baca borusu ve duman
-	img.rect(66, 6, 4, 14, "m");
-	img.vline(66, 6, 19, "M");
-	img.hline(65, 70, 6, "N");
-	smoke(img, r2, 67, 3, phase);
+	img.rect(66, 13, 4, 7, "m");
+	img.vline(66, 13, 19, "M");
+	img.hline(65, 70, 13, "N");
+	smoke(img, r2, 67, 10, phase);
 	// sandık ve varil
 	img.rect(6, 56, 8, 8, "c");
 	img.frame(6, 56, 8, 8, "a");
@@ -370,10 +367,10 @@ function ammo_workshop(level, R, phase) {
 	const r2 = R.fork(level * 13);
 	stones(img, r2, 4, 24, 56, 40, { shades: ["2", "3", "2", "1"] });
 	// baca
-	stones(img, r2, 46, 4, 8, 20, { course: 3 });
-	img.rect(45, 3, 10, 2, "1");
-	img.hline(45, 54, 3, "3");
-	smoke(img, r2, 50, 0, phase);
+	stones(img, r2, 46, 13, 8, 11, { course: 3 });
+	img.rect(45, 12, 10, 2, "1");
+	img.hline(45, 54, 12, "3");
+	smoke(img, r2, 50, 9, phase);
 	// çatı
 	if (level >= 2) {
 		corrugatedH(img, r2, 2, 19, 60, 5, { rust: 0.35 });

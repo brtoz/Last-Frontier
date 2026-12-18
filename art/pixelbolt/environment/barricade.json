@@ -1,0 +1,138 @@
+{
+	"version": 1,
+	"name": "barricade",
+	"width": 64,
+	"height": 56,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 4,
+					"rows": [
+						".....dc..................................................db.....",
+						".....cc..................................................bb.....",
+						".....cc.N...N...N...N...N...N...N...N...N...N...N...N...Nbb.....",
+						".....mc.mm..mm..mm..mm..mm..mm..mm..mm..mm..mm..mm..mm..mmb.....",
+						".....cmmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmMbm.....",
+						".....cc..................................................bb.....",
+						".....cc..................................................bb.....",
+						".....cc.N...N...N...N...N...N...N...N...N...N...N...N...Nbb.....",
+						".....mc.mm..mm..mm..mm..mm..mm..mm..mm..mm..mm..mm..mm..mmb.....",
+						".....cmmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmM.mmMbm.....",
+						".....cc..................................................bb.....",
+						".....cc..................................................bb.....",
+						".....cc.................................cd...............bb.....",
+						".....cc................................cd................bb.....",
+						".....cc................cb.............cd.................bb.....",
+						".....cc.................cb...........cd..................bb.....",
+						".....cc..................cb.........cd...................bb.....",
+						".....cc...................cb........cd...................bb.....",
+						".....cc....................cb......cd....................bb.....",
+						".....cc.....................cb....cd.....................bb.....",
+						".....cc......................cb..cd......................bb.....",
+						".....cc.......................cbcd.......................bb.....",
+						".....cc.......................UUUUUUUUUUUUUUUUUm.........bb.....",
+						".....cc.......................uuuuuuuuuuuuuuuuum.........bb.....",
+						".....cc......................cuuunUnnnnnnnuuuuum.........bb.....",
+						".....cc.....................cduuunnnnnnnnnuuuuum.........bb.....",
+						".....cc.....WWWWWWWWWW......cduuunnnnnnnnnuuuuum.........bb.....",
+						".....cc.....WwkwwwwkwW.....cd.uuunnnnnnnnnuuuuum.........bb.....",
+						".....cc.....WwwkwwkwwW....cd..uuunnnnnnnnnuuuuum.........bb.....",
+						".....cc.....WwwwkkwwwW...cd...uuuuuuuuuuuuuuuuum.........bb.....",
+						".....cc.....WwwkwwkwwW..cd....uuuuuuuuuuuuuuuuum.........bb.....",
+						".....cc.....WwkwwwwkwW.cd.....RuuuuuuuuRuurruuum.........bb.....",
+						".....cc.....WWWWWWWWWWcd......uuruuuuuruuuuuuuum.........bb.....",
+						".....cc..............cd.......uuuuuuuuuuuuuruuum.........bb.....",
+						".....cc.............cd........uuuuuuuuuuuuRuuuum.........bb.....",
+						".....cc.............cd........uuuuuuuuuuuuuuuuum.........bb.....",
+						".....cc............cd.......................cb...........bb.....",
+						".....cc...TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT....bb.....",
+						".....cc..TTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTt...bb.....",
+						".....cc..TTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTt...bb.....",
+						".....cc..TTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTt...bb.....",
+						".....cc..TttttttttTttttttttTttttttttTttttttttTtttttttt...bb.....",
+						".....TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT.b.....",
+						"....TTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTtb.....",
+						"....TTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTtb.....",
+						"....TTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTtb.....",
+						"....TttttttttTttttttttTttttttttTttttttttTttttttttTttttttttb.....",
+						".TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT..TTTTTTT...TTTTTTT.",
+						"TTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTtTTpTTTTTtTTTpTTTTTt",
+						"TTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTtTTTtTTTTTtTTTt",
+						"TTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTtTTTTTTTTTt",
+						"TttttttttTttttttttTttttttttTttttttttTttttttttTttttttttTTtttttttt"
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

@@ -1,0 +1,140 @@
+{
+	"version": 1,
+	"name": "checkpoint_gate",
+	"width": 64,
+	"height": 64,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 10,
+					"rows": [
+						"........................................M.N..N..N..NM.N..N..N..N",
+						"........................................mm..mm..mm..mm..mm..mm.M",
+						"........................................M.mm..mm..mmM.mm..mm..mm",
+						"........................................M...........M..........M",
+						"........................................M.m...m...m.M.m...m...mM",
+						"MMMMMMMMMMMMMMMMMMMMMMMM................Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"mmmmmmmmmmmmmmmmmmmmmmmm................M...m...m...M...m...m..M",
+						"mmmmmmmmmmmmmmmmmmmmmmmm................Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"mmmmmmmmmmmmmmmmmmmmmmmm................M.m...m...m.M.m...m...mM",
+						"kkkkkkkkkkkkkkkkkkkkkkkk................Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..43333143331433331322..................M...m...m...M...m...m..M",
+						"..33333133331333331222..................Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..33333133331333331222..................M.m...m...m.M.m...m...mM",
+						"..33333133331333331222..................Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..11111111111111111qqq..................M...m...m...M...m...m..M",
+						"..31322214333132214222..................Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..3122bbbbbbbbbbbb3222..................M.m...m...m.M.m...m...mM",
+						"..3122bYYyyybyyyyb3222..................Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..3122bYyyyybyyyyb3222.mmmmmm...........M...m...m...M...m...m..M",
+						"..1111byyyyybyyyyb1qqq.mmmmmm...........Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..4333bbbbbbbbbbbb3222.mmmmmpppppxxxxxpppppxxxxxpppppxxxxxppppmM",
+						"..3333byyyyybyyyyb3222..Mmmmpppppxxxxxpppppxxxxxpppppxxxxxpppp.M",
+						"..3333byyyyybyyyyb3222..Mmmmpppppxxxxxpppppxxxxxpppppxxxxxpppp.M",
+						"..3333bbbbbbbbbbbb3222..Mmmmpppppxxxxxpppppxxxxxpppppxxxxxpppp.M",
+						"..111ccccccccccccccqqq..MmmmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmM",
+						"..22143331433333132111..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..22133331333333122111..Mmmm............M...m...m...M...m...m..M",
+						"..22133331333333122111..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..22133331333333122111..Mmmm............M.m...m...m.M.m...m...mM",
+						"..11111111111111111qqq..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..32213222214331322111..Mmmm............M...m...m...M...m...m..M",
+						"..22212222213331222111..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..222122Uuuuuuuu222111..Mmmm............M.m...m...m.M.m...m...mM",
+						"..222122Uuuuuuuu222111..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..111111Uuuuuuuu111qqq..Mmmm............M...m...m...M...m...m..M",
+						"..222132Uuuuuuuu221322..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..222122Uuuuuuuu221222..Mmmm............M.m...m...m.M.m...m...mM",
+						"..222122Uuuuuuuu221222..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..222122Uuuuuuuu221222..Mmmm............M...m...m...M...m...m..M",
+						"..111111Uuuuuuuu111qqq..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..433333Uuuuuuuu3332q2..Mmmm............M.m...m...m.M.m...m...mM",
+						"..333333Uuuuuuuu3332q1..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..333333Uuuuuuwu3332q1..Mmmm............M...m...m...M...m...m..M",
+						"..333333Uuuuuuuu3332q1..Mmmm............Mm.m.m.m.m.mMm.m.m.m.m.M",
+						"..111111Uuuuuuuu111qqq..Mmmm.....TTTTTTTtTTTTTTTtTTTTTTTt.m...mM",
+						"..314333Uuuuuuuu222q32..Mmmm.....TTTTTTTtTTTTTTTtTTTTTTTtm.m.m.M",
+						"..313333Uuuuuuuu222q22..Mmmm.....TTTTTTTtTTTTTTTtTTTTTTTt...m..M",
+						"..313333Uuuuuuuu222q22..Mmmm.....TTTTTTTtTTTTTTTtTTTTTTTtm.m.m.M",
+						"..313333Uuuuuuuu222q22..Mmmm.....TtttttttTtttttttTttttttt.m...mM",
+						"..111111Uuuuuuuu111qqq..Mmmm.TTTTTTTtTTTTTTTtTTTTTTTtTTTTTTTtm.M",
+						"..433314Uuuuuuuu331211..Mmmm.TTTTTTTtTTTTTTTtTTTTTTTtTTTTTTTt..M",
+						"..333313Uuuuuuuu331111..Mmmm.TTTTTTTtTTTTTTTtTTTTTTTtTTTTTTTtm.M",
+						"..333313Uuuuuuuu331111..Mmmm.TTTTTTTtTTTTTTTtTTTTTTTtTTTTTTTt.mM",
+						"..333313Uuuuuuuu331111..Mmmm.TtttttttTtttttttTtttttttTtttttttm.M"
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}
