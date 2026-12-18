@@ -1,0 +1,133 @@
+{
+	"format": "pixelforge-autotile",
+	"version": 1,
+	"name": "ground",
+	"tile": 16,
+	"palette": {
+		"$ref": "../../palette.json",
+		"G": "#86a85a",
+		"g": "#4f7a44",
+		"D": "#2f4a33"
+	},
+	"symbols": {
+		"stone": [
+			".33.",
+			"3332",
+			"2222"
+		],
+		"pebble": [
+			"32"
+		]
+	},
+	"terrain": {
+		"seed": 2,
+		"fill": {
+			"color": "b",
+			"speckle": [
+				{
+					"color": "a",
+					"amount": 0.16,
+					"size": 4
+				},
+				{
+					"color": "c",
+					"amount": 0.1,
+					"size": 3
+				},
+				{
+					"color": "1",
+					"amount": 0.03,
+					"size": 2
+				}
+			]
+		},
+		"edges": {
+			"all": {
+				"depth": 1,
+				"bands": [
+					"a",
+					"a"
+				]
+			},
+			"n": {
+				"depth": 3,
+				"jitter": 0,
+				"bands": [
+					"D",
+					"G",
+					"g",
+					"c"
+				],
+				"tufts": {
+					"colors": [
+						"g",
+						"G",
+						"G"
+					],
+					"amount": 0.55
+				}
+			},
+			"w": {
+				"bands": [
+					"a",
+					"c"
+				]
+			},
+			"s": {
+				"depth": 2,
+				"bands": [
+					"a",
+					"a"
+				]
+			}
+		},
+		"round": 1,
+		"inner": 1
+	},
+	"collision": true,
+	"frame": "ground-{mask}-{variant}",
+	"variants": [
+		{
+			"name": "a",
+			"weight": 3
+		},
+		{
+			"name": "b",
+			"weight": 3,
+			"terrain": {
+				"fill": {
+					"seed": 9
+				}
+			}
+		},
+		{
+			"name": "c",
+			"weight": 1,
+			"terrain": {
+				"fill": {
+					"seed": 17
+				}
+			},
+			"ops": [
+				{
+					"op": "stamp",
+					"symbol": "stone",
+					"x": 10,
+					"y": 26
+				},
+				{
+					"op": "stamp",
+					"symbol": "pebble",
+					"x": 19,
+					"y": 36
+				}
+			]
+		}
+	],
+	"preview": {
+		"background": "#6fa8c8"
+	},
+	"sheet": {
+		"columns": 16
+	}
+}

@@ -1,0 +1,110 @@
+{
+	"version": 1,
+	"name": "vehicle_wreck",
+	"width": 64,
+	"height": 28,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 4,
+					"rows": [
+						"............................uUUUUUUUUUUUUUUUUUUU............",
+						"............................uuuuuuuuuuuuuuuuuuuu............",
+						"............................uuunnnqnnnnmqnnnnuuu............",
+						"............................uuunnnnqnnnmnnnnnnuu............",
+						"............................uuunnnnqnnqmnnnnnnuu............",
+						"............................uuunnnnnqnqRnnnnnnuR............",
+						"............................uuunnnnnnqnmrnnnnnnu............",
+						"............................uuunnnnnnqRmnnnnnnnuUUURUU......",
+						"UUUUUUUUUUUUUUUUUUUUUUUUUUUUuuuuuuuruuqmuuuuuuuuuuuuuu......",
+						"uuuuuuuRuuuuuuuuuuuuuuuuuuuRuuuuuuuuuuumuuuuuuuuuurrrrrruunn",
+						"uuuuuuuuuuuuuuuuuuuuuuuuuuuRuuuuuuuuuuumuuMuuuuuuurrrrrruunn",
+						"uuuuuuuuuuuuuuuuuRuuRuuuuuuuuuuuuuuuuuuRuuuuuuuuuurrrrrruuuu",
+						"uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuruuuuumuuuuuuuuuuuuuuuuuuuu",
+						"uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuumuuuuuuuuuuuuuuuuuuuu",
+						"uuuuuuuuuuuRuuuuuuuuuuuuuRuuuuuuuuuuuuumuuuuuuuuuuuuRuuuuuuu",
+						"uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuruRrmuuuuuuuuuuuuuuuuuuuu",
+						"mmmmmmmmmmmmmrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmRmmmmmmmmmmmm",
+						"mmmmmmmmrmmmmmmmmmmmmmmmmmmmmmmmmmmmmRRmmmmmmmmmmmmmmmmmmmmm",
+						".....3222213222...............................kqqqqqqqqk....",
+						".....2222212222...............................kkkqqqqkkk....",
+						".....1111111111...............................kkkqmmqkkk....",
+						".....1322222132...............................kkkqqqqkkk....",
+						".....1222222122...............................kkkkkkkkkk....",
+						".....1111111111...............................kkkkkkkkkk...."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

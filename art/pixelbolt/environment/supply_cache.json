@@ -1,0 +1,160 @@
+{
+	"version": 1,
+	"name": "supply_cache",
+	"width": 32,
+	"height": 32,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 8,
+					"rows": [
+						"................Y...............",
+						"...............yyy..............",
+						"................................",
+						"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+						"dddddddddddddddddddddddddddddddd",
+						"dddddddddddddddddddddddddddddddd",
+						"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						".aaaaMmaaaaaaaYYYYaaaaaaaaMmaaa.",
+						".adddMmdddddddwkwwdddddaddMmcca.",
+						".adddMmdddddddwwwwdddddaddMmcca.",
+						".abbbMmbbbbbbbwwwwbbbbbabbMmaaa.",
+						".adddMmddddddddddddddddaddMmcca.",
+						".acccMmccccccccccccccccaccMmbba.",
+						".acccMmccccccccccccccccaccMmbba.",
+						".abbbMmbbbbbbbbbbbbbbbbabbMmaaa.",
+						".aeeeMmeeeeeeeeeeeeeeaeeeeMmdda.",
+						".adddMmddddddddddddddaddddMmcca.",
+						".adddMmddddddddddddddaddddMmcca.",
+						".abbbMmbbbbbbbbbbbbbbabbbbMmaaa.",
+						".aeeeMmeeeeeeeeeeeeaeeeeeeMmdda.",
+						".adddMmddddddddddddaddddddMmcca.",
+						".adddMmddddddddddddaddddddMmcca.",
+						".abbbMmbbbbbbbbbbbbabbbbbbMmaaa.",
+						".aaaaMmaaaaaaaaaaaaaaaaaaaMmaaa."
+					]
+				}
+			]
+		},
+		{
+			"name": "open-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 1,
+					"rows": [
+						"....ed.........................",
+						"....eddb.......................",
+						"...edddb.......................",
+						"...eddb........................",
+						"...eddb........................",
+						"..edddb........................",
+						"..eddb.........................",
+						"..eddb.........................",
+						".deddb.........................",
+						".eddb..........................",
+						".eddb..........................",
+						"deddb..........................",
+						"eddb...........................",
+						"eaabaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						".annnnnnnnnnnnnnnnnnnnnnnnnnnna",
+						".annnnnnnnnnnnnnnnnnnnnnnnnnnna",
+						".adddMmdddddddwwdddddddaddMmcca",
+						".abbbMmbbbbbbbbbbbbbbbbabbMmaaa",
+						".adddMmddddddddddddddddaddMmcca",
+						".acccMmccccccccccccccccaccMmbba",
+						".acccMmccccccccccccccccaccMmbba",
+						".abbbMmbbbbbbbbbbbbbbbbabbMmaaa",
+						".aeeeMmeeeeeeeeeeeeeeaeeeeMmdda",
+						".adddMmddddddddddddddaddddMmcca",
+						".adddMmddddddddddddddaddddMmcca",
+						".abbbMmbbbbbbbbbbbbbbabbbbMmaaa",
+						".aeeeMmeeeeeeeeeeeeaeeeeeeMmdda",
+						".adddMmddddddddddddaddddddMmcca",
+						".adddMmddddddddddddaddddddMmcca",
+						".abbbMmbbbbbbbbbbbbabbbbbbMmaaa",
+						".aaaaMmaaaaaaaaaaaaaaaaaaaMmaaa"
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		},
+		"open": {
+			"frames": [
+				"open-0"
+			],
+			"loop": true
+		}
+	}
+}

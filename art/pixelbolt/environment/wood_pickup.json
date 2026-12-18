@@ -1,0 +1,126 @@
+{
+	"version": 1,
+	"name": "wood_pickup",
+	"width": 16,
+	"height": 16,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 2,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 5,
+					"rows": [
+						"....kkkkkkk....",
+						"...kdddddeek...",
+						"...kcccbcedk...",
+						"..kkbbbbbeekk..",
+						".kdddddddddeek.",
+						".kcccbcccccedk.",
+						".kbbbbbbbbbeek.",
+						"kdddddddddddedk",
+						"kcccbcccccccedk",
+						"kbbbbbbbbbbbeek",
+						".kkkkkkkkkkkkk."
+					]
+				}
+			]
+		},
+		{
+			"name": "idle-1",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 1,
+					"rows": [
+						".............y.",
+						"............yYy",
+						".............y.",
+						"...............",
+						"....kkkkkkk....",
+						"...kYydddeek...",
+						"...kcccbcedk...",
+						"..kkbbbbbeekk..",
+						".kdddddddddeek.",
+						".kcccbcccccedk.",
+						".kbbbbbbbbbeek.",
+						"kdddddddddddedk",
+						"kcccbcccccccedk",
+						"kbbbbbbbbbbbeek",
+						".kkkkkkkkkkkkk."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0",
+				"idle-1"
+			],
+			"loop": true
+		}
+	}
+}

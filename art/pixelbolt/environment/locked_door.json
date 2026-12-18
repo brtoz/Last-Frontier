@@ -1,0 +1,156 @@
+{
+	"version": 1,
+	"name": "locked_door",
+	"width": 48,
+	"height": 72,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 2,
+					"rows": [
+						"44444444444444444444444444444444444444433344",
+						"33333333333333333333333333333333333333322233",
+						"33333333333333333333333333333333333333322233",
+						"33333333333333333333333333333333333333322233",
+						"33333333333333333333333333333333333333322233",
+						"111111111111111111111111111111111111111qqq11",
+						"..132214mmmmmmmmmmmmmmmmmmmmmmmmmmmm132111..",
+						"..122213mmmmmmmmmmmmmmmmmmmmmmmmmmmm122111..",
+						"..122213mmNNNNNNNNNNNNNNNNNNNNNNNmmm122111..",
+						"..122213mmNMMMMMMMMMMMMMMMMMMMMMMmmm122111..",
+						"..122213mmNMkMMMMkMMMMkMMMMkMMMMkmmm122111..",
+						"..111111mmNMMMMMMMMMMMMMMMMMRMMMMmmm111qqq..",
+						"..322221mmNMMMwwkkwwkkwwkkwwkkMMMmmm143222..",
+						"..222221mmNMMMwwkkwwkkwwkkwwkkMMMmmm133222..",
+						"..222221mmNMMMwwkkwwkkwwkkwwkkMMMmmm133222..",
+						"..222221mmNMMrwwkkwwkkwwkkwwkkMMMmmm133222..",
+						"..222221mmNMMMwwkkwwkkwwkkwwkkMMMmmm133222..",
+						"..111111mmNMMRwwkkwwkkwwkkwwkkMMMmmm111qqq..",
+						"..222143mmNMMMMMMMMMMMMMMMMMMMMMMmmm331211..",
+						"..222133mmNMMMMMMMMMMMMMMMMMMMMMMmmm331111..",
+						"..222133mmNMMMMMMMMMMMMMMMMMMMMMMmmm331111..",
+						"..222133mmNMMMMMMMRMMMMMMMMMMMMMMmmm331111..",
+						"..222133mmNMMMMMMMMMMMMMMMMMMMMMMmmm331111..",
+						"..111111mmNMMMMMMMMMRMMMMMMMMMMMMmmm111qqq..",
+						"..322213mmNMMMMMMMMMMMMMMMMMMMMMMmmm433q32..",
+						"..222212mmNMMMMMMMMMMMMMMMMMMRMMMmmm333q22..",
+						"..222212mmNMMMMMMMMMMMMMMMMMMMMMMmmm333q22..",
+						"..222212mmNMMMMMMMMMMMMMMMMMMMMRMmmm333q22..",
+						"..222212mmNMMMMMMMMMMMMMMMMMMMMMMmmm333q22..",
+						"..111111mmNMkMMMMkMMMMkMMMMkMMMMkmmm111qqq..",
+						"..313222mmNMMMMMMMMMMMRMMMMMMMRMMmmm143222..",
+						"..312222mmmmmmmmmmmmmmmmmmmmmmmmmmmm133222..",
+						"..312222mmmmmmmmmmmmmmmmmmmmmmmmmmmm133222..",
+						"..312222mmmmmmmmmmmmmmmmmmmmmmmmmmmm133222..",
+						"..31NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNM22..",
+						"..11mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmqq..",
+						"..43mmmmmmmmmmmmmmmmmmmmmmm.N.mmmmmmmmmm22..",
+						"..333333mmNMMMMMMMMMMMrMMMMN.NMMMmmm213222..",
+						"..333333mmNMkMMMMkMMMMkMMMM...MMkmmm213222..",
+						"..333333mmNrMMMMMMMMMMMMMMYYYYYMMmmm213222..",
+						"..333333mmNMMrMMMMMMMMMMMMwwwwwMMmmm213222..",
+						"..111111mmNMMMMMMMMMMMMMMMwwkwwMMmmm111qqq..",
+						"..213222mmNMMMMMMMMMMMMMMMwwwwwMMmmm221211..",
+						"..212222mmNMMMMMMMMMMMMMMMMMMMMMMmmm221111..",
+						"..212222mmNMMMMMMMMMMMMMMMMMMMMMMmmm221111..",
+						"..212222mmNMMMMMMMMMMMMMMMMMMMMMMmmm221111..",
+						"..212222mmNMMMMMMMMMMMMMMMMrMMMMMmmm221111..",
+						"..111111mmNMMMMMMMMMMMMMMMMMMMMMMmmm111qqq..",
+						"..322214mmNMMMMMMMMMMMMMMMMMMMMMMmmm33322q..",
+						"..222213mmNMMMMMMMMMMMMMMMMMMMMMMmmm33322q..",
+						"..222213mmNMMMMMMMMMMMMMMMMMMMMMMmmm33322q..",
+						"..222213mmNMMMMMMMMMMMMMMMMMMMMMMmmm33322q..",
+						"..222213mmNMMMMMMMMMMMMMMMMMMMMMMmmm33322q..",
+						"..111111mmNMMMMMMMMMMMMMMMMMMMMMMmmm111qqq..",
+						"..132214mmNMMMMMMMMMMMMMMMMMMMMMMmmm14322q..",
+						"..122213mmNMMMMMMMMMMMMMMMMMMMMMMmmm13322q..",
+						"..122213mmNMMMMMMMMMMMMMMMMMMMMMMmmm13322q..",
+						"..122213mmNMMMMMMMMMMMMMMMMMMMMMMmmm13322q..",
+						"..122213mmNMMMMMMMMMMMMMrMMMMMMMMmmm13322q..",
+						"..111111mmNMMMMMMMMMMMMMMMMMMMMMMmmm111qqq..",
+						"..322221mmNMMMMMMMMMMMMMMMMMMMMMMmmm3332q2..",
+						"..222221mmNMMMMMMMMMMMMMMMMMMMMMMmmm3332q1..",
+						"..222221mmNMMMMMMMMMMMMMMMMMMMMMMmmm3332q1..",
+						"..222221mmNMMMMMMMMMMMMMMMMMMMMMRmmm3332q1..",
+						"..222221mmNMMMMMMMMMMMMMMMMMMMMMMmmm3332q1..",
+						"..111111mmNMkMMMMkMMMMkMMMMkMMMMkmmm111qqq..",
+						"..331322mmNMMMMMMMMMMMMMMMMMMMMMMmmm221211..",
+						"..331222mmmmmmmmmmmmmmmmmmmmmmmmmmmm221111..",
+						"..331222mmmmmmmmmmmmmmmmmmmmmmmmmmmm221111..",
+						"..331222mmmmmmmmmmmmmmmmmmmmmmmmmmmm221111.."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

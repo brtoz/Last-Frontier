@@ -1,0 +1,110 @@
+{
+	"version": 1,
+	"name": "vehicle",
+	"width": 64,
+	"height": 28,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 4,
+					"rows": [
+						"............................UNNNNNNNNNNNNNNNNNNN..............",
+						"............................UUUUUUUUUUUUUUUUUUUU..............",
+						"............................UUUnnnnnnnnmnnnnnUUU..............",
+						"............................UUUnnUUUUnnmnnnnnnUU..............",
+						"............................UUUnnUnnnnnmnnnnnnUU..............",
+						"............................UUUnnnnnnnnmnnnnnnUU..............",
+						"............................UUUnnnnnnnnmnnnnnnnU..............",
+						"............................UUUnnnnnnnnmnnnnnnnUNNNNNNNNMMMM..",
+						"NNNNNNNNNNNNNNNNNNNNNNNNNNNNUUUUUUUUUUUmUUUUUUUUUUUUUUUUuuuu..",
+						"UUUUUUUUUUUUNMmNMmNMUUUUUUUUUUUUUUUUUUUmUUUUUUUUUUUUUUUUuuYy..",
+						"UUUUUUUUUUUUNMmNMmNMUUUUUUUUUUUUUUUUUUUmUUMUUUUUUUUUUUUUuuYY..",
+						"UUUUUUUUUUUUNMmNMmNMUUUUUUUUUUUUUUUUUUUmUUUUUUUUUUUUUUUUuuuu..",
+						"OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOoooo..",
+						"oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo..",
+						"UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUmUUUUUUUUUUUUUUUUuuuu..",
+						"UUUUUUUUkkkkUUUUUUUUUUUUUUUUUUUUUUUUUUUmUUUUUUUUUkkkkUUUuuummm",
+						"mmmmmmmkkkkkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkkkkmmmmmmmm",
+						"mmmmmmkkqqqqkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkqqqqkkmmmmm..",
+						"......kqqNMqqk.................................kqqNMqqk.......",
+						"......kqqMMqqk.................................kqqMMqqk.......",
+						"......kqqMMqqk.................................kqqMMqqk.......",
+						"......kkqqqqkk.................................kkqqqqkk.......",
+						".......kkkkkk...................................kkkkkk........",
+						"........kkkk.....................................kkkk........."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

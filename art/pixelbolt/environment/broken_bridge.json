@@ -1,0 +1,106 @@
+{
+	"version": 1,
+	"name": "broken_bridge",
+	"width": 80,
+	"height": 32,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 12,
+					"rows": [
+						"dddddddddddddddddddddddd............................dddddddddddddddddddddddddd..",
+						"bbbbbbbbbbbbbbbbbbbbbbbb...........................Tbbbbbbbbbbbbbbbbbbbbbbbbbb..",
+						".cc........cc........cc...........................T..cc........cc........cc.....",
+						".cc........cc........cc...........................T..cc........cc........cc.....",
+						".cc........cc........cc..........................T...cc........cc........cc.....",
+						".cc........cc........cc..........................T...cc........cc........cc.....",
+						"cccccccccccccccccccccccccT......................T...cccccccccccccccccccccccccc..",
+						".cc........cc........cc...T.....................T....cc........cc........cc.....",
+						".cc........cc........cc....T...................T.....cc........cc........cc.....",
+						".cc........cc........cc....T...................T.....cc........cc........cc.....",
+						".cc........cc........cc.....T........................cc........cc........cc.....",
+						".cc........cc........cc......T.......................cc........cc........cc.....",
+						"eeeeeeeeeeeeeeeeeeeeeeee...............................eeeeeeeeeeeeeeeeeeeeeeeee",
+						"ddcdddcdddcdddcdddcdddcddd.dc........................dcdddcdddcdddcdddcdddcdddcd",
+						"ddcdddcdddcdddcdddcdddcdddcddc......................cbcdddcdddcdddcdddcdddcdddcd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbb.dc....................cbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"..bbb.......bbbb..............dc..................cb...bbb........bbb.bbb...bbb.",
+						"..bbb.......bbbb...............dc................cb....bbb........bbb.bbb...bbb.",
+						"..bbb.......bbbb................dc..............cb.....bbb........bbb.bbb...bbb.",
+						"..bbb.......bbbb.................dc....................bbb........bbb.bbb...bbb."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

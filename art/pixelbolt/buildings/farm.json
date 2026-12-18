@@ -1,0 +1,922 @@
+{
+	"version": 1,
+	"name": "farm",
+	"width": 80,
+	"height": 48,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 6,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "construction-0",
+			"duration": 250,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 31,
+					"rows": [
+						".d............................................................................c.",
+						".d............................................................................c.",
+						".db......................cb..........cb..........cb...........................c.",
+						".db......................cb..........cb..........cb...........................c.",
+						".db......................cb..........cb..........cb...........................c.",
+						".db..........cb..........cb..........cb..........cb..........cb..........cb..cc.",
+						"cdcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+						".db..........cb..........cb..........cb..........cb..........cb..........cb..cc.",
+						".ddddddddddb.cb..........cb..........cb..........cb..........cb.....bdddddddddd.",
+						".bbbbbbbbbbb.cb..........cb..........cb..........cb..........cb.....bbbbbbbbbbb.",
+						".db.....bb...cb..........cb..........cb..........cb..........cb.......bb.cb..cc.",
+						".db....b.....cb..........cb..........cb..........cb..........cb.........bcb..cc.",
+						".db...b......cb..........cb..........cb..........cb..........cb..........bb..cc.",
+						".db..b.......cb..........cb.........cccccc.......cb..........cb..........cb..cc.",
+						".dbbb........cb..........cb........eeeeeeee......cb..........cb..........cbbbcc.",
+						"1db32132231223213232122221322212222dddddddd3212232122221233313222122221322212bc2",
+						"2b2323222222322222232222222222222323222322222322232322223222222232232223233232b2"
+					]
+				}
+			]
+		},
+		{
+			"name": "construction-1",
+			"duration": 250,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 24,
+					"rows": [
+						".....................................cb.........................................",
+						".....................................cb.........................................",
+						".....................................cb.........................................",
+						".........................cb..........cb.........................................",
+						".........................cb..........cb.........................................",
+						".........................cb..........cb.........................................",
+						".........................cb..........cb..........cb.............................",
+						".d.......................cb..........cb..........cb...........................c.",
+						".d.......................cb..........cb..........cb...........................c.",
+						".db......................cb..........cb..........cb...........................c.",
+						".db......................cb..........cb..........cb...........................c.",
+						".db......................cb..........cb..........cb...........................c.",
+						".db..........cb..........cb..........cb..........cb..........cb..........cb..cc.",
+						"bdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbcb",
+						"cdb...d...d..cd.b.d...d..cd...d.b.d..cd...c...d.bcd...d...d..cd.b.d.dcccccb..ccc",
+						"cddddddddddb.cd.b.d...d..cd...d.b.d..cd...c...d.bcd...d...d..cd.b.d.bddddddddddc",
+						"dbbbbbbbbbbbddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbdddbbbbbbbbbbbd",
+						"cdb...d.bbd..cd.b.d...d..cd...d.b.d..cd...c...d.bcd...d...d..cd.b.d.dcbbccb..ccc",
+						"cdcccccbccccccccbcccccccccccccccbcccccccccccccccbcccccccccccccccbcccdcccbcbccccc",
+						"cdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbdccccbbbbbcc",
+						"cdbadbbbbbbdbbbbbadbbbabbdbabbbbbbbbccccccbbbbdbbbbbbdbbbbbbdbbbbbbdMMMMMMbbbbcc",
+						"cdbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbeeeeeeeebbbbbbbbbbbbbbbbbbbabbbbbdcccccbbbbcc",
+						"1db33122221222312332122221222313222dddddddd2212323122321222212222122331233212bc2",
+						"2b2232223332233332222222222222222332322222222232333233233222322322232222232223b2"
+					]
+				}
+			]
+		},
+		{
+			"name": "construction-2",
+			"duration": 250,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 20,
+					"rows": [
+						".d............................................................................c.",
+						".ddddddddddb........................................................bdddddddddd.",
+						".bbbbbbbbbbb........................................................bbbbbbbbbbb.",
+						".d......bb............................................................bb......c.",
+						".d.....b.............................cb.................................b.....c.",
+						".d....b..............................cb..................................b....c.",
+						".d...b................eY.............cb...c...................eY..........b...c.",
+						".d.bb.........eY......ee.eY..........cb...c...................ee...........bb.c.",
+						".db...........ee.eY...ee.ee...eY.....cb...c...eY..............ee.............bc.",
+						".b....eY.eY...ee.ee...ed.ee...ee.eY..ceY..c...ee......eY.eY...ed..............b.",
+						".ddddddddddb..ed.ee....d.ed...ee.ee..cee.ec...ee.eY...ee.ee....d.eY.bdddddddddd.",
+						".bbbbbbbbbbb...d.ed....ddcd...ed.ee..cee.ec...ed.ee...ee.ee....ddee.bbbbbbbbbbb.",
+						".d....edbbd....dd.d....d.cdd...d.ed..ced.ec....d.ee...ed.ed....d.ee...bb......c.",
+						"cdb....b..d....d..dd...d.cd....dd.d..cbd.ec....dded....d..d....d.ed.....b.....cc",
+						"cdb...bdd.d....d..d....d.cd....d..d..cbdd.c....d.cd....d..d....d..d......b....cc",
+						"cdb..b.d..d....db.d....d.cd....db.d..cbd..c....dbcd....d..d....db.d.......b...cc",
+						"dddbbdddddddddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbddddddddddbbdcd",
+						"bdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbcb",
+						"cbb...d...d..cd.b.d...d..cd...d.b.d..cd...c...d.bcd...d...d..cd.b.d.dcccccb..cbc",
+						"cddddddddddb.cd.b.d...d..cd...d.b.d..cd...c...d.bcd...d...d..cd.b.d.bddddddddddc",
+						"dbbbbbbbbbbbddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbdddbbbbbbbbbbbd",
+						"cdb...d.bbd..cd.b.d...d..cd...d.b.d..cd...c...d.bcd...d...d..cd.b.d.dcbbccb..ccc",
+						"cdcccccbccccccccbcccccccccccccccbcccccccccccccccbcccccccccccccccbcccdcccbcbccccc",
+						"cdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbdccccbbbbbcc",
+						"cdbadbbbbbbdbbbbbadbbbabbdbabbbbbbbbccccccbbbbdbbbbbbdbbbbbbdbbbbbbdMMMMMMbbbbcc",
+						"cdbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbeeeeeeeebbbbbbbbbbbbbbbbbbbabbbbbdcccccbbbbcc",
+						"1db22122331323212232132221222212322dddddddd3312232122221332212223122221222212bc2",
+						"3b3223222223232222323223222233222223222222232322232222232223222222233232222222b2"
+					]
+				}
+			]
+		},
+		{
+			"name": "construction-3",
+			"duration": 250,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 14,
+					"rows": [
+						"........................................bbbbb...................................",
+						".......................................bbbbbbb..................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................TkTkT...................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................ooooo...................................",
+						"........................................ooooo...................................",
+						"..........................................c.....................................",
+						".....................................ccccccccccc................................",
+						".....................................T....c....T................................",
+						"......................eY..................c...................eY................",
+						"..............eY......ee.eY...............c...................ee................",
+						"..............ee.eY...ee.ee...eY..........c...eY..............ee................",
+						"......eY.eY...ee.ee...ed.ee...ee.eY...eY..c...ee......eY.eY...ed................",
+						"......ee.ee...ed.ee....d.ed...ee.ee...ee.ec...ee.eY...ee.ee....d.eY.............",
+						"......ee.ee....d.ed....dd.d...ed.ee...ee.ec...ed.ee...ee.ee....ddee.............",
+						"......ed.ed....dd.d....d..dd...d.ed...ed.ec....d.ee...ed.ed....d.ee.............",
+						"cc.....d..d....d..dd...d..d....dd.d....d.ec....dded....d..d....d.ed...........cc",
+						"cc.....dd.d....d..d....d..d....d..d....dd.c....d..d....d..d....d..d...........cc",
+						"cc.....d..d....db.d....d..d....db.d....d..c....db.d....d..d....db.d...........cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dcccccb...cc",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.MMMMMMM...cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbddddcccccbddddd",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dcccccb...cc",
+						"ccccccccccccccccbcccccccccccccccbcccccccccccccccbcccccccccccccccbcccdcccccbccccc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbadbbbbbbdbbbbbadbbbabbdbabbbbbbbbbbbdbbbbbbdbbbbbbdbbbbbbdbbbbbbdMMMMMMMbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbdcccccbbbbcc",
+						"ccbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbabbbabbbabbbbbabbbbbbbbbbbabbbbbabbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "bos-0",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-1",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "idle-0",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 14,
+					"rows": [
+						"........................................bbbbb...................................",
+						".......................................bbbbbbb..................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................TkTkT...................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................ooooo...................................",
+						"........................................ooooo...................................",
+						"..........................................c.....................................",
+						".....................................ccccccccccc................................",
+						".....................................T....c....T................................",
+						"......................eY..................c...................eY................",
+						"..............eY......ee.eY...............c...................ee................",
+						"..............ee.eY...ee.ee...eY..........c...eY..............ee................",
+						"......eY.eY...ee.ee...ed.ee...ee.eY...eY..c...ee......eY.eY...ed................",
+						"......ee.ee...ed.ee....d.ed...ee.ee...ee.ec...ee.eY...ee.ee....d.eY.............",
+						"......ee.ee....d.ed....dd.d...ed.ee...ee.ec...ed.ee...ee.ee....ddee.............",
+						"......ed.ed....dd.d....d..dd...d.ed...ed.ec....d.ee...ed.ed....d.ee.............",
+						"cc.....d..d....d..dd...d..d....dd.d....d.ec....dded....d..d....d.ed...........cc",
+						"cc.....dd.d....d..d....d..d....d..d....dd.c....d..d....d..d....d..d...........cc",
+						"cc.....d..d....db.d....d..d....db.d....d..c....db.d....d..d....db.d...........cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dcccccb...cc",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.MMMMMMM...cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbddddcccccbddddd",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dcccccb...cc",
+						"ccccccccccccccccbcccccccccccccccbcccccccccccccccbcccccccccccccccbcccdcccccbccccc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbadbbbbbbdbbbbbadbbbabbdbabbbbbbbbbbbdbbbbbbdbbbbbbdbbbbbbdbbbbbbdMMMMMMMbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbdcccccbbbbcc",
+						"ccbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbabbbabbbabbbbbabbbbbbbbbbbabbbbbabbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "idle-1",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 14,
+					"rows": [
+						"........................................bbbbb...................................",
+						".......................................bbbbbbb..................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................TkTkT...................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................ooooo...................................",
+						"........................................ooooo...................................",
+						"..........................................c.....................................",
+						".....................................ccccccccccc................................",
+						"......................................T...c...T.................................",
+						".....................eY...................c..................eY.................",
+						".............eY......ee...eY..............c..................ee.................",
+						".............ee...eY.ee...ee.eY...........c..eY..............ee.................",
+						".....eY...eY.ee...ee.ed...ee.ee...eY.eY...c..ee......eY...eY.ed.................",
+						".....ee...ee.ed...ee..d...ed.ee...ee.ee...cY.ee...eY.ee...ee..d...eY............",
+						".....ee...ee..d...ed..dd...d.ed...ee.ee...ce.ed...ee.ee...ee..dd..ee............",
+						".....ed...ed..dd...d..d....dd.d...ed.ed...ce..d...ee.ed...ed..d...ee............",
+						"cc....d....d..d....dd.d....d..dd...d..d...cd..dd..ed..d....d..d...ed..........cc",
+						"cc....dd...d..d....d..d....d..d....d..dd..cd..d....d..d....d..d....d..........cc",
+						"cc....d....d..d.b..d..d....d..d.b..d..d...cd..d.b..d..d....d..d.b..d..........cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dcccccb...cc",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.MMMMMMM...cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddcdddddbdddddddddddddddbddddcccccbddddd",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dcccccb...cc",
+						"ccccccccccccccccbcccccccccccccccbcccccccccccccccbcccccccccccccccbcccdcccccbccccc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbadbbbbbbdbbbbbadbbbabbdbabbbbbbbbbbbdbbbbbbdbbbbbbdbbbbbbdbbbbbbdMMMMMMMbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbdcccccbbbbcc",
+						"ccbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbabbbabbbabbbbbabbbbbbbbbbbabbbbbabbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "bos-2",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-3",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-4",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-5",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "idle_2-0",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 16,
+					"rows": [
+						"....................eee.........................................................",
+						"................eeeecc..........................................................",
+						"............eeeecccccc..........................................................",
+						"........eeeecccccccccc..........................................................",
+						"....eeeecccccccccccc............................................................",
+						".eeecccccccccccc................................................................",
+						".ccccccccccccbdccadcb...........................................................",
+						".cccccccMbadMbdMcadMb...........................................................",
+						".ccdccacbbadcbdccadcb...........................................................",
+						"...dccacbbadcbdccadcb...........................................................",
+						"...dccacbbadcbdccadcb...............................eY..........................",
+						"...dccacbbadcbdccadcb...............................ee..........................",
+						"...dccacbbadcbdccadcb..eY......eY...eY.eY...eY......ee..........................",
+						"...dccacbbadcbdccadcb..ee......ee...ee.ee...ee.eY...ed.eY...eY.eY...............",
+						"...dccacnnnnnndccadcb..ee...eY.ee...ee.ee...ee.ee....d.ee...ee.ee...............",
+						"...dccacnYyyyndccadcb..ed...ee.ed...ed.ed...ed.ee....ddee...ee.ee...............",
+						"...dccacnyyyyndccadcb...d...ee..d....d..d....d.ed....d.ed...ed.ed...............",
+						"cc.dccacnyyyyndccadcb...d...ed..dd...d..dd...d..d....d..d....d..d.............cc",
+						"cc.dbcacnnnnnndccadcb...d....d..d....d..d....d..d....d..d....dd.dd............cc",
+						"cc.dccacnnnnnndcbadcb...d....dd.b....d..d....d..b....d..d....d..b.............cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc.dccacnnnnnndcbadcb...doOoo...b...d.oOoo..d...b.oOoo..d...d...b...dcccccb...cc",
+						"cc.dccacnnnnnndcbadcb...oooooo..b...doooooo.d...boooooo.d...d...b...MMMMMMM...cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddcccccbddddd",
+						"cc.dccacnnnnnndcbadcb...doooo...b...d.oooo..d...b.oooo..d...d...b...dcccccb...cc",
+						"ccccccccccccccccbcccccccccooccccbccccccoocccccccbccoocccccccccccbcccdcccccbccccc",
+						"ccbabbbbbbbbbbbbbbabbbbbbbbbbabbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbabbdcccccbbbbcc",
+						"ccbbdbbbbbbdabbbbbdbbbbbbdbbbbbbbabbbbadbbbbbbdbbbbbbdbbbbbbdabbbbbdMMMMMMMbbbcc",
+						"ccbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbabbbbbbbbbbbdcccccbbbacc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "idle_2-1",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 16,
+					"rows": [
+						"....................eee.........................................................",
+						"................eeeecc..........................................................",
+						"............eeeecccccc..........................................................",
+						"........eeeecccccccccc..........................................................",
+						"....eeeecccccccccccc............................................................",
+						".eeecccccccccccc................................................................",
+						".ccccccccccccbdccadcb...........................................................",
+						".cccccccMbadMbdMcadMb...........................................................",
+						".ccdccacbbadcbdccadcb...........................................................",
+						"...dccacbbadcbdccadcb...........................................................",
+						"...dccacbbadcbdccadcb..............................eY...........................",
+						"...dccacbbadcbdccadcb..............................ee...........................",
+						"...dccacbbadcbdccadcb...eY......eY.eY...eY.eY......ee...........................",
+						"...dccacbbadcbdccadcb...ee......ee.ee...ee.ee...eY.ed...eY.eY...eY..............",
+						"...dccacnnnnnndccadcb...ee.eY...ee.ee...ee.ee...ee..d...ee.ee...ee..............",
+						"...dccacnYyyyndccadcb...ed.ee...ed.ed...ed.ed...ee..dd..ee.ee...ee..............",
+						"...dccacnyyyyndccadcb....d.ee....d..d....d..d...ed..d...ed.ed...ed..............",
+						"cc.dccacnyyyyndccadcb....d.ed....dd.d....dd.d....d..d....d..d....d............cc",
+						"cc.dbcacnnnnnndccadcb....d..d....d..d....d..d....d..d....d..dd...dd...........cc",
+						"cc.dccacnnnnnndcbadcb....d..dd..bd..d....d..d...bd..d....d..d...bd............cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc.dccacnnnnnndcbadcb...doOoo...b...d.oOoo..d...b.oOoo..d...d...b...dcccccb...cc",
+						"cc.dccacnnnnnndcbadcb...oooooo..b...doooooo.d...boooooo.d...d...b...MMMMMMM...cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddcccccbddddd",
+						"cc.dccacnnnnnndcbadcb...doooo...b...d.oooo..d...b.oooo..d...d...b...dcccccb...cc",
+						"ccccccccccccccccbcccccccccooccccbccccccoocccccccbccoocccccccccccbcccdcccccbccccc",
+						"ccbabbbbbbbbbbbbbbabbbbbbbbbbabbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbabbdcccccbbbbcc",
+						"ccbbdbbbbbbdabbbbbdbbbbbbdbbbbbbbabbbbadbbbbbbdbbbbbbdbbbbbbdabbbbbdMMMMMMMbbbcc",
+						"ccbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbabbbbbbbbbbbdcccccbbbacc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "bos-6",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-7",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-8",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-9",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "idle_3-0",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 5,
+					"rows": [
+						"............................................................mmmmmmmmmmmmmmmmmmmm",
+						".............................................................NMmNMmNMmNMmNmmMmm.",
+						".............................................................NkmNMkNMmkMmNkmMmm.",
+						".............................................................NMmNMmNMRNMmNmmMmm.",
+						".............................................................NMmNMmRMrNMmNmmMmm.",
+						".............................................................RMmNMmrMmNMmNmmMmm.",
+						".............................................................rMmNMmNRmNMmNmmMmm.",
+						".............................................................NMmNMmNrmNMmNmmMmm.",
+						".............................................................NMmNMmNMmNMmNmmMmm.",
+						".............................................................NMmNMmNMmNMmNmmMmr.",
+						".............................................................NMmNMmNMmNMmNmmMmr.",
+						"....................eee......................................NMmNMmNMRrMmNmmMmrr",
+						"................eeeecc.......................................NMmNMmNMrNMmNmmMmm.",
+						"............eeeecccccc.......................................NkmNMkNMmkMmNkmMmm.",
+						"........eeeecccccccccc.......................................NMmNMmNMmNMmNmmMmm.",
+						"....eeeecccccccccccc.........................................mmmmmmmmmmmmmmmmmm.",
+						".eeecccccccccccc................................................cc.........bb...",
+						".ccccccccccccbdccacbb...........................................ccb.......bbb...",
+						".ccccccdMcadMbdMcacMb...........................................ccb.......bbb...",
+						".ccdcbadccadcbdccacbb...........................................cc.b.....b.bb...",
+						"...dccadccadcbdccacbb...........................................cc.b.....b.bb...",
+						"...dccadccadcbdccacbb............eY....eYeY..............eY.....cc..b...b..bb...",
+						"...dccadccadcbdbcacbb............ee....eeee..............ee.....cc..b...b..bb...",
+						"...dccadccadcbdccacbb........eY..ee....eeee..eY....eYeY..ee.....cc...b.b...bb...",
+						"...dccadccadcbdccacbb..eY....ee..ed....eded..ee....eeee..ed.....cc...b.b...bb...",
+						"...dccadnnnnnndccacbb..ee..eYee...deY...d.d..eeeY..eeee...d.....ccm...b....bb...",
+						"...dccadnYyyyndccacbb..ee..eeed...dee...d.dd.edee..eded...d.....ccm...b....bb...",
+						"...dccadnyyyyndccacbb..ed..ee.d...dee...d.d...dee...d.d...d.....ccm...b....bb...",
+						"cc.dccadnyyyyndccacbb...d..ed.dd..ded...d.d...ded...ddd...d.....ccm..b.b...bb.cc",
+						"cc.dccadnnnnnndccacbb...dd..d.d...d.d...d.d...d.d...d.d...d.....ccm..b.b...bb.cc",
+						"cc.dccadnnnnnndcbacbb...d...ddd.b.d.d...d.d...d.bd..d.d...d.....bcm.b...b..bb.cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc.dccadnnnnnndcbacbb...doOoo.d.bd..d.oOood..d..b.oOood..d......bcmbdcccccbbb.cc",
+						"cc.dccadnnnnnndcbacbb...ooooood.bd..doooooo..d..boooooo..d......bcm.MMMMMMMbb.cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddcccccbddddd",
+						"cc.dccadmmmmmmmmbmmmmmmmdoooomdmbdmmdmoooodmmdmmbmoooodmmdmmmmmmbmm.dcccccbbb.cc",
+						"ccccccccccccccccbcccccccccooccccbccccccoocccccccbccoocccccccccccbcccdcccccbccccc",
+						"ccbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbabbbbbbbdcccccbbbbcc",
+						"ccbadbbbbbbdbbbbbbdbbbbabdbbbbbbbbbbbbbdbbbbbbdbbbbbbdbbbbbbdbbabbbdMMMMMMMabbcc",
+						"ccbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbabbbbbbbbbbbbbbabbbabbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "idle_3-1",
+			"duration": 333,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 5,
+					"rows": [
+						"............................................................mmmmmmmmmmmmmmmmmmmm",
+						".............................................................NMmNMmNMmNMmNmmMmm.",
+						".............................................................NkmNMkNMmkMmNkmMmm.",
+						".............................................................NMmNMmNMRNMmNmmMmm.",
+						".............................................................NMmNMmRMrNMmNmmMmm.",
+						".............................................................RMmNMmrMmNMmNmmMmm.",
+						".............................................................rMmNMmNRmNMmNmmMmm.",
+						".............................................................NMmNMmNrmNMmNmmMmm.",
+						".............................................................NMmNMmNMmNMmNmmMmm.",
+						".............................................................NMmNMmNMmNMmNmmMmr.",
+						".............................................................NMmNMmNMmNMmNmmMmr.",
+						"....................eee......................................NMmNMmNMRrMmNmmMmrr",
+						"................eeeecc.......................................NMmNMmNMrNMmNmmMmm.",
+						"............eeeecccccc.......................................NkmNMkNMmkMmNkmMmm.",
+						"........eeeecccccccccc.......................................NMmNMmNMmNMmNmmMmm.",
+						"....eeeecccccccccccc.........................................mmmmmmmmmmmmmmmmmm.",
+						".eeecccccccccccc................................................cc.........bb...",
+						".ccccccccccccbdccacbb...........................................ccb.......bbb...",
+						".ccccccdMcadMbdMcacMb...........................................ccb.......bbb...",
+						".ccdcbadccadcbdccacbb...........................................cc.b.....b.bb...",
+						"...dccadccadcbdccacbb...........................................cc.b.....b.bb...",
+						"...dccadccadcbdccacbb...........eY....eY..eY............eY......cc..b...b..bb...",
+						"...dccadccadcbdbcacbb...........ee....ee..ee............ee......cc..b...b..bb...",
+						"...dccadccadcbdccacbb.........eYee....ee..eeeY....eY..eYee......cc...b.b...bb...",
+						"...dccadccadcbdccacbb...eY....eeed....ed..edee....ee..eeed......cc...b.b...bb...",
+						"...dccadnnnnnndccacbb...eeeY..ee.d..eY.d...dee..eYee..ee.d......ccm...b....bb...",
+						"...dccadnYyyyndccacbb...eeee..ed.d..ee.d...ded..eeed..ed.d......ccm...b....bb...",
+						"...dccadnyyyyndccacbb...edee...d.d..ee.d...d.d..ee.d...d.d......ccm...b....bb...",
+						"cc.dccadnyyyyndccacbb....ded...ddd..ed.d...d.d..ed.dd..d.d......ccm..b.b...bb.cc",
+						"cc.dccadnnnnnndccacbb....ddd...d.d...d.d...d.d...d.d...d.d......ccm..b.b...bb.cc",
+						"cc.dccadnnnnnndcbacbb....d.dd..dbd...d.d...d.d..bddd...d.d......bcm.b...b..bb.cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc.dccadnnnnnndcbacbb...doOoo.d.bd..d.oOood..d..b.oOood..d......bcmbdcccccbbb.cc",
+						"cc.dccadnnnnnndcbacbb...ooooood.bd..doooooo..d..boooooo..d......bcm.MMMMMMMbb.cc",
+						"ddddddddddddddddbdddddddddddddddbdddddddddddddddbdddddddddddddddbddddcccccbddddd",
+						"cc.dccadmmmmmmmmbmmmmmmmdoooomdmbdmmdmoooodmmdmmbmoooodmmdmmmmmmbmm.dcccccbbb.cc",
+						"ccccccccccccccccbcccccccccooccccbccccccoocccccccbccoocccccccccccbcccdcccccbccccc",
+						"ccbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbabbbbbbbdcccccbbbbcc",
+						"ccbadbbbbbbdbbbbbbdbbbbabdbbbbbbbbbbbbbdbbbbbbdbbbbbbdbbbbbbdbbabbbdMMMMMMMabbcc",
+						"ccbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbabbbbbbbbbbbbbbabbbabbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbdcccccbbbbcc",
+						"ccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "bos-10",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-11",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-12",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-13",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "damaged-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 14,
+					"rows": [
+						"........................................bbbbb...................................",
+						".......................................bbbbbbb..................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................tkTkT...................................",
+						"........................................tTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................ooooo...................................",
+						"........................................ooooo...................................",
+						"..........................................c.....................................",
+						".....................................ccccccccccc................................",
+						".....................................T....c....T................................",
+						"......................en..................c...................en................",
+						"..............ey......ee.en...............c...................ee................",
+						"..............ee.en...ee.ee...en..........c...ey..............ee................",
+						"......ey.ey...ee.ee...ed.ee...........en..c...ee......ey.ey...ed................",
+						"......ee.ee...ed.ee....d.ed...e.......ee.ec...........ee.ee....d.ey.............",
+						"......ee.ee....d.ed....dd.d...ed......ee.ec...........ee.ee....ddee.............",
+						"......ed.ed....dd.d....d..dd...d.ed...ed.ec...........ed.ed....d.ee.............",
+						"cc.....d..d....q..dd...d..d....dd.d....d.ec....d.......d..d....d.ed...........cc",
+						"cc.....dd.d....d..d....d..d....d..d....dd.c....d..d....d..d....d..d...........cc",
+						"cc.....d..b....kb.d....d..d....db.d....d..c....db.d....d..d....db.d...........cc",
+						"ddddddddddbddddqbddddddd.........dddddddddcdddddbddddddddddddbbdbddddddddddddddd",
+						"bbbbbbbbbaaabbbbkbbbbbbbb.......bbbbbbbbbbcbbbbbbbbbbqbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc....d...d...d.b.d...d.........b.d...d...c...d.b.d...d...d...b.b.d.baqcccb...cc",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.MkMMMMM...cc",
+						"dkddddddddddddddkdddddddddddddddbdddddddddcdddddbdddqdddddddddddbddbbkccccbddddd",
+						"cc....d...d...d.k.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dqccccb...cc",
+						"cccqccccccccccccqcccccccccccccccbcccccccccccccccbccckcccccccccccbcccdkccccbccccc",
+						"cckbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabqbbbbbbbbbbbbbbbkcccccbbbacc",
+						"ckbadbbbbbbdbbbbbadbbbabbdbabbbbbbbbbbbdbbbbbbdbbbbbbkbbbbbbdbbbbbbdMqMMMMMbabcc",
+						"ccbabbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbdcccccbabacc",
+						"ccbbbababbbbbbbbbbbbbbbbbbbbbbbbbabbbabbbabbbbbabbbbbbbbbbbabbbbbabbdcccccbbbbcc",
+						"ccbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "bos-14",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-15",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-16",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-17",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "bos-18",
+			"duration": 100,
+			"ops": []
+		},
+		{
+			"name": "destroyed-0",
+			"duration": 83,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 14,
+					"rows": [
+						"........................................bbbbb...................................",
+						"........................................bbbbbb..................................",
+						"........................................TTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................tkTkT...................................",
+						"........................................tTTTT...................................",
+						"........................................TTTTT...................................",
+						"........................................ooooo...................................",
+						"........................................ooooo...................................",
+						"..........................................c.....................................",
+						".....................................ccccccccccc................................",
+						".....................................T....c....T................................",
+						"......................en..................c...................en................",
+						"..............ey......ee.en...............c...................ee................",
+						"..............ee.en...ee.ee...en..........c...ey..............ee................",
+						"......ey.ey...ee.ee...ed.ee...........en..c...ee......ey.ey...ed................",
+						"......ee.ee...ed.ee....d.ed...e.......ee.ec...........ee.ee....d................",
+						"......ee.ee....d.ed....dd.d...ed......ee.ec...........ee.ee....d................",
+						"......ed.ed....dd.d....d..dd...d.ed...ed.ec...........ed.ed....d.ee.............",
+						"cc.....d..d....q..dd...d..d....dd.d....d.ec....d.......d..d....d.ed...........cc",
+						"cc.....dd.d....d..d....d..d....d..d....dd.c....d..d....d..d....d..d...........cc",
+						"cc.....d..b....kb.d....d..d....db.d....d..c....db.d....d..d....db.d...........cc",
+						"ddddddddddbddddqbddddddd.........dddddddddcdddddbddddddddddddbbdbddddddddddddddd",
+						"bbbbbbbbbaaabbbbkbbbbbbbb.......bbbbbbbbbbcbbbbbbbbbbqbbbbbbbbbbbbbbaaaaaaabbbbb",
+						"cc....d...d...d.b.d...d.........b.d...d...c...d.b.d...d...d...b.b.d.baqcccb...cc",
+						"cc....d...d...d.b.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.MkMMMMM...cc",
+						"dkddddddddddddddkdddddddddddddddbdddddddddcdddddbdddqdddddddddddbddbbkccccbddddd",
+						"cc....d...d...d.k.d...d...d...d.b.d...d...c...d.b.d...d...d...d.b.d.dqccccb...cc",
+						"cccqccccccccccccqcccccccccccccccbcccccccccccccccbccckcccccccccccbcccdkccccbccccc",
+						"cckbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabqbbbbbbbbbbbbbbbkcccccbbbacc",
+						"ckbadbbbbbbdbbbbbadbbbabbdbabbbbbbbbbbbdbbbbbbdbbbbbbkbbbbbbdbbbbbbdMqMMMMMbabcc",
+						"ccbabbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbbbdcccccbabacc",
+						"ccbbbababbbbbbbbbbbbbbbbbbbbbbbbbabbbabbbabbbbbabbbbbbbbbbbabbbbbabbdcccccbbbbcc",
+						"ccbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaabbbbcc"
+					]
+				}
+			]
+		},
+		{
+			"name": "destroyed-1",
+			"duration": 83,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 15,
+					"rows": [
+						"..........................................bbb...................................",
+						"..........................................bbbbb.................................",
+						".............................................bb.................................",
+						"..............................................bb................................",
+						"................................................................................",
+						"................................................................................",
+						"...............................................TT...............................",
+						"..............................................TTT...............................",
+						"............................................TTTTkT..............................",
+						"............................................TTTTTTT.............................",
+						".............................................tkTTToo............................",
+						"..............................................tTTooo............................",
+						"...............................................oooc.............................",
+						"................................................ooc.............................",
+						"...................nn..............cc...........ccT.............................",
+						"...................ee.............TTcc........ccc.......yy........en............",
+						"...................eed..en...................cc....yy...ey........ee............",
+						"....................ed..en..................ccc....ey...eee.......ee............",
+						"..........ey...en.....deee.................cc.cc...ee....ee..ey...ed............",
+						"....ey...eee...ee......ede..een.dden...........c.............ee....d............",
+						"....ee...ee.....eed...d.d.d.e...eeen.........decc............ee....d............",
+						".cc.ee...ed.ddd.edd.....d.dde....eddd........d.cc............ed..ee.............",
+						"cdc....ed.d..qdd...d...d..dded...ee.db.....bd.ccec.......ed..dd..edd...........c",
+						"cc.....dd....dd....d..dd....d......dbb.....bccc.ee........d..d....dd...........c",
+						"dc....ddd...bkd....d..dd.....edd..dbbdd....cbcd......d....dddd..b.d............c",
+						"bbdddd.db.dddddd..dd...d.....e.dd.db..d...cc.bd..ddb.d....dbbdddbddd.....ddddddd",
+						"c.bbbbddbdbbbbbdddd..........d..ddbb.........bbddddbddddddd.dbbbbbbadddcbaaabbbb",
+						"cdkdddbbaaaddddbbbbdddd..dddddddbddddddd..ddcddddd.dbbbbqbddddddbddbaaacbccbcc.c",
+						".cc..d.d.d.bdd.kdd...d.bb..d...dbbddd.d.....cddbdbccckcccdd.d.dbbddbdqccbccccc.c",
+						".cccqccccdccccccccccccc..dccccccbccccccc..ccccccccbabqbbbcccccccbcccdkccbbbacc..",
+						".cckbbbbb.bbbbbbbbbbbbb..bbbbbbbbbbbbbbb..bbbbbbbbbbbbkbbbbbbbbbbbbbkccMMbabcc..",
+						".ckbadbbb.bbbdbbbdbbbab..bdbabbbbbbbbbbd..bbbbbbdbbbbbbbbbbbdbbbbbbdMqMcbabacc..",
+						".ccbabbbb.bbbbbbbbbbbbb..bbbbbbabbbbbbbb..bbbbbbbbbbbbbbbbbbbbabbbbbdcccbbbbcc.."
+					]
+				}
+			]
+		},
+		{
+			"name": "destroyed-2",
+			"duration": 83,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 26,
+					"rows": [
+						"..............................................aaa...............................",
+						"..............................................aaa...............................",
+						"...............................................aa...............................",
+						"...............................................aaa..............................",
+						"................................................aa..............................",
+						".................dn..............................a..............................",
+						".................ddd.............bbb............................................",
+						"..................dcc............t................ttt........ndd................",
+						"...................dcc............................ttktt......ddd....dn..........",
+						"..........dn..dnn......dd.................db.....btttttrr...........dd..........",
+						"..........dd..ddd......dn.................db.....bbkttrrr....dc.....dd..........",
+						".....dnc..dq.c.ddcc.c.dd....cccccadn....c.bb.....bttttrrb.....cdn.dddc..........",
+						"bb...ddc..dc.cc.dcc...ccc...d...cacd......b....cbb..tddr....dccdd.dc.c.........b",
+						"bb...dcc...kqc....c...c.ccdd....cadd....ccb....cb...accc....cccdd..c.c.........b",
+						"bb...c.c..caqc....c.c...........ca......abbccc.cbbbbbaccc..ccccc.acc...........b",
+						"cccccccaccaaacccccccc...........ca......abaaaacb...bb.cacc.caaacaacccccccccccccc",
+						"aaaaaaaaaacccaaaaaccccc..ccccccccacccccc.bccbccccccccbccaacccccaaaaaaaaaacaaaaaa",
+						"bbb...ccc..acc.kcc...cc....cd..caac...c..b..bc..ca.c.ddc.cac.c.caacccqbbabbabb.b",
+						"bbbbqbbbc.bbbbbbbbbbbbb..bbbbbbbabbbbbbb..bbbbbbbbbbbkbbbcbbbbbbbbbbckbbabbbbb.b",
+						".bbkaaaaa.aaaaaaaaaaaaa..caaaaaaaaaaaaaa..aaaaaaaaaaaqaaaaaaaaaaaaaakbbbaaaabb..",
+						".bkaacaaa.aaacaaacaaaaa..acaaaaaaaaaaaac..aaaaaacaaaaakaaaaaacaaaaacmqmmmaaabb..",
+						".bbaaaaaa.aaaaaaaaaaaaa..aaaaaaaaaaaaaaa..aaaaaaaaaaaaaaaaaaaaaaaaaacbbbaaaabb.."
+					]
+				}
+			]
+		},
+		{
+			"name": "destroyed-3",
+			"duration": 83,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 32,
+					"rows": [
+						"..................dn.............bbb............................................",
+						"..................ddd............t..........aa..................................",
+						"...................dd.......................aaaa...tt..........ndd....dn........",
+						"..........dn.......dc...dd....................aaa..tttttr.....dddd....dd........",
+						"..........dd...dd....c..dn.....................aa..ttkttrr....dcdn.dddd.........",
+						".....dnc..dq.c.dd.c..c.dd...cccccadn..........bta.ntttttrr....ccdd.dcdc.........",
+						"bb...ddc..dc.ccdc.c....cc...d...cacd.....cc...b...ddkttrrbb...c.dd.cc.c.........",
+						"bb...dcc...kqc....c....ccc.dd...cadd......cc..b.....tttarc..ccc...acc.c.........",
+						"bb...c.c..caqc....c.c...........ca.........cc.b......aacc...aacccacccc...ccccc..",
+						"cccccccaccaaacccccccc...........ca..bb....caa.b.....aaaacc...caaaaaaaacccaaaaccc",
+						"aaaaaaaaaacccaaaaaccccc..ccccccccacccbbc.caacccbbbbbbqccaccccccccaaccaaabbbacaaa",
+						"bbb...ccc..acc.kcc...cc....cd..caac...bbcba.bcb.ca.cddcc.qaccc..cabbkcqbbabm.bbb",
+						"bbbbqbbbc.bbbbbbbbbbbbb..bbbbbbbabbbbbbbbabbbbbbbbbbbkbbb.abbbbbbaaakkbbbaabbbbb",
+						".bbkaaaaa.aaaaaaaaaaaaa..caaaaaaaaaaaaababaaaaaaaaaaaqaaacaaaaaaaaaamkbbmaaaabb.",
+						".bkaacaaa.aaacaaacaaaaa..acaaaaaaaaaaaaa.baaaaaacaaaaakaa.aaaacaaaaacqmbaaaabb..",
+						".bbaaaaaa.aaaaaaaaaaaaa..aaaaaaaaaaaaaaa..aaaaaaaaaaaaaaa.aaaaaaaaaacbbbaaaabb.."
+					]
+				}
+			]
+		},
+		{
+			"name": "destroyed-4",
+			"duration": 83,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 32,
+					"rows": [
+						".................................aaa............................................",
+						".................................t..............................................",
+						"...................................................tt..........ncc....cn........",
+						"..........cn.....cn.....cc........................ttttt.......cccc....cc........",
+						"..........cc....ccn.....cn........................ttttttr.....cbcn.cccc.........",
+						".....cnb..cq.b.cccb..bccc...bbbbbacn..........atatnttttrr.....bbcc.cbcb.........",
+						"aa...ccb..cb.bbbb.b.cccbb...c...babc.....bb...aaatcctttrr.....b.cc.bb.b.........",
+						"aa...cbb...kqb....b.cccbbb.cc...bacc......bb..aa....ttrrab..bbb...abb.b.........",
+						"aa...b.b..baqb....b.bbc.........ba.........bbaa......aabb...aabbbabbbb...bbbbb..",
+						"bbbbbbbabbaaabbbbbbbbb..........ba..aa....baaaa.....aaaabb...baaaaaaaabbbaaaabbb",
+						"aaaaaaaaaabbbaaaaabbbbb..bbbbbbbbabbbaab.baabbbaaaaaaqbbabbbbbbbbaabbaaaaaaabaaa",
+						"aaa...bbb..abb.kbb...bb....bc..baab...aabaa.aba.ba.bccbb.qabbb..baaakbqaaaam.aaa",
+						"aaaaqaaab.aaaaaaaaaaaaa..aaaaaaaaaaaaaaaaaaaaaaaaaaaakaaa.aaaaaaaaaakkaaaaaaaaaa",
+						".aakaaaaa.aaaaaaaaaaaaa..baaaaaaaaaaaaaaaaaaaaaaaaaaaqaaabaaaaaaaaaamkaamaaaaaa.",
+						".akaabaaa.aaabaaabaaaaa..abaaaaaaaaaaaaa.aaaaaaabaaaaakaa.aaaabaaaaabqmaaaaaaa..",
+						".aaaaaaaa.aaaaaaaaaaaaa..aaaaaaaaaaaaaaa..aaaaaaaaaaaaaaa.aaaaaaaaaabaaaaaaaaa.."
+					]
+				}
+			]
+		},
+		{
+			"name": "destroyed-5",
+			"duration": 83,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 0,
+					"y": 32,
+					"rows": [
+						"...................................aaa..........................................",
+						"...................................t............................................",
+						"...................................................tt..........ncc....cn........",
+						"..........cn.......cc.............................ttttt.......cccc....cc........",
+						"..........cc......ccn....cn.......................ttttttr.....cbcn.cccc.........",
+						".....cnb..cq.b...ccc...b.cn..bbbbba.cn........at.tnttttrr.....bbcc.cbcb.........",
+						"aa...ccb..cb.bb..bb....ccc...c...babcc...bb...a.atcctttrr.....b.cc.bb.b.........",
+						"aa...cbb...kqb....b...ccbc.......ba.cc....bb..aaa...ttrrab..bbb...abb.b.........",
+						"aa...b.b..baqb....b.bcbcb...ccn..ba........bb.aa.....aabb...aabbbabbbb...bbbbb..",
+						"bbbbbbbabbaaabbbbbbbbbb.....c....ba.aa....baaaa.....aaaabb...baaaaaaaabbbaaaabbb",
+						"aaaaaaaaaabbbaaaaabbbbb..bbbbbbbbbabcaa..baababaaaaaaqbbabbbbbbbbaabbaaaaaaabaaa",
+						"aaa...bbb..abb.kbb...bb....bbc.b.ba..baabaa.aaa.ba.bccbb.qabbb..baaakbqaaaam.aaa",
+						"aaaaqaaab.aaaaaaaaaaaaa..aaaaaaaaaaaaaaaaaaaaaaaaaaaakaaa.aaaaaaaaaakkaaaaaaaaaa",
+						".aakaaaaa.aaaaaaaaaaaaa..baaaaaaaaaaaaaaaaaaaaaaaaaaaqaaabaaaaaaaaaamkaamaaaaaa.",
+						".akaabaaa.aaabaaabaaaaa..abaaaaaaaaaaaba.aaaaaaabaaaaakaa.aaaabaaaaabqmaaaaaaa..",
+						".aaaaaaaa.aaaaaaaaaaaaa..aaaaaaaaaaaaaa...aaaaaaaaaaaaaaa.aaaaaaaaaabaaaaaaaaa.."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"construction": {
+			"frames": [
+				"construction-0",
+				"construction-1",
+				"construction-2",
+				"construction-3"
+			],
+			"loop": false
+		},
+		"idle": {
+			"frames": [
+				"idle-0",
+				"idle-1"
+			],
+			"loop": true
+		},
+		"idle_2": {
+			"frames": [
+				"idle_2-0",
+				"idle_2-1"
+			],
+			"loop": true
+		},
+		"idle_3": {
+			"frames": [
+				"idle_3-0",
+				"idle_3-1"
+			],
+			"loop": true
+		},
+		"damaged": {
+			"frames": [
+				"damaged-0"
+			],
+			"loop": true
+		},
+		"destroyed": {
+			"frames": [
+				"destroyed-0",
+				"destroyed-1",
+				"destroyed-2",
+				"destroyed-3",
+				"destroyed-4",
+				"destroyed-5"
+			],
+			"loop": false
+		}
+	}
+}
