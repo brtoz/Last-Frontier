@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "muzzle_flash",
+  "width": 16,
+  "height": 16,
+  "palette": { "W": "#fff4d6", "y": "#ffe9a0", "o": "#f5c542", "r": "#e8742a" },
+  "symbols": {
+    "mf-0": [
+      "....o.......",
+      ".....o..o...",
+      "..oyyyo.....",
+      "oyWWWWyyyoo.",
+      "oyWWWWyyyyoo",
+      "..oyyyo.....",
+      ".....o..o...",
+      "....o......."
+    ],
+    "mf-1": [
+      "......r.....",
+      "..o....o....",
+      ".oyyo.......",
+      "oyWyyoo.r...",
+      "oyyyoor.....",
+      ".oyo....r...",
+      "..o...o.....",
+      "............"
+    ],
+    "mf-2": [
+      "............",
+      "............",
+      ".r.o........",
+      "roor..r.....",
+      ".or.........",
+      "..r.r.......",
+      "............",
+      "............"
+    ]
+  },
+  "anchor": [0, 8],
+  "frames": [
+    { "name": "default-0", "duration": 42, "ops": [{ "op": "stamp", "symbol": "mf-0", "x": 0, "y": 4 }] },
+    { "name": "default-1", "duration": 42, "ops": [{ "op": "stamp", "symbol": "mf-1", "x": 0, "y": 4 }] },
+    { "name": "default-2", "duration": 42, "ops": [{ "op": "stamp", "symbol": "mf-2", "x": 0, "y": 4 }] }
+  ],
+  "animations": { "default": { "frames": ["default-0", "default-1", "default-2"], "loop": false } }
+}

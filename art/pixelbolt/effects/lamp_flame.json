@@ -1,0 +1,140 @@
+{
+	"version": 1,
+	"name": "lamp_flame",
+	"width": 16,
+	"height": 24,
+	"palette": {
+		"r": "#c23b2e",
+		"o": "#f57f2a",
+		"y": "#ffd257",
+		"W": "#fff7d6",
+		"b": "#5c3a24",
+		"B": "#8c5a32",
+		"g": "#8a8f99",
+		"G": "#c4c8cf",
+		"k": "#221a1c"
+	},
+	"symbols": {
+		"torch": [
+			"kGGGGGk",
+			"kgGGGgk",
+			".kgggk.",
+			".kBbbk.",
+			".kBbbk.",
+			".kBbbk.",
+			".kBbbk.",
+			".kBbbk.",
+			".kBbbk.",
+			"..kkk.."
+		]
+	},
+	"frames": [
+		{
+			"name": "lamp_flame-0",
+			"duration": 280,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 5,
+					"y": 10,
+					"rows": [
+						".......",
+						".......",
+						".......",
+						".......",
+						".....r.",
+						".......",
+						"...rrr.",
+						"..rrrr.",
+						".roooo.",
+						"royyyo.",
+						"ryyyyy.",
+						"ryyyyyr",
+						".yyWWyo",
+						".oyyyyr"
+					]
+				}
+			]
+		},
+		{
+			"name": "lamp_flame-4",
+			"duration": 280,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 5,
+					"y": 14,
+					"rows": [
+						"...W.r",
+						"..ryr.",
+						".rryr.",
+						"..ooo.",
+						".oyyo.",
+						".oyyyr",
+						".yyWyo",
+						"ryyyyo",
+						".yyWyo",
+						"ryyyyo"
+					]
+				}
+			]
+		},
+		{
+			"name": "lamp_flame-8",
+			"duration": 280,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 6,
+					"y": 13,
+					"rows": [
+						".r....",
+						".r....",
+						".r....",
+						".ror..",
+						".ooor.",
+						".ryyy.",
+						".yyyyr",
+						"oyWyyr",
+						"oyyyor",
+						"yyyyo.",
+						"oyooo."
+					]
+				}
+			]
+		},
+		{
+			"name": "lamp_flame-12",
+			"duration": 280,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 6,
+					"y": 14,
+					"rows": [
+						"...W..",
+						"..yr..",
+						"..rrr.",
+						"..ro..",
+						"royyo.",
+						"oyyyy.",
+						"yyWyy.",
+						"oyyyyr",
+						"yyyyo.",
+						"oyyyo."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"lamp_flame": {
+			"frames": [
+				"lamp_flame-0",
+				"lamp_flame-4",
+				"lamp_flame-8",
+				"lamp_flame-12"
+			]
+		}
+	}
+}

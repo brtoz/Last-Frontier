@@ -1,0 +1,97 @@
+{
+  "format": "pixelforge-fx",
+  "version": 1,
+  "name": "spit",
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "d": "#4f6a2e",
+    "m": "#8aa346",
+    "l": "#c8d878"
+  },
+  "symbols": {
+    "glob": [
+      "..ll.",
+      ".lmmm",
+      "lmmmd",
+      ".mmd.",
+      "..d.."
+    ],
+    "blob": [
+      ".l.",
+      "lmm",
+      ".md"
+    ],
+    "drop": [
+      "lm",
+      "md"
+    ],
+    "drop-dark": [
+      "d"
+    ]
+  },
+  "anchor": [
+    2,
+    8
+  ],
+  "effects": {
+    "default": {
+      "frames": 4,
+      "duration": 83,
+      "seed": 5,
+      "emitters": [
+        {
+          "at": [
+            3,
+            8
+          ],
+          "name": "mouth",
+          "burst": 1,
+          "life": 2,
+          "shapes": [
+            "glob",
+            "blob"
+          ],
+          "play": "once"
+        },
+        {
+          "at": [
+            3,
+            8
+          ],
+          "name": "spray",
+          "area": [
+            1,
+            2
+          ],
+          "burst": 8,
+          "angle": [
+            -35,
+            35
+          ],
+          "speed": [
+            1.8,
+            3.2
+          ],
+          "gravity": [
+            0,
+            0.25
+          ],
+          "drag": 0.06,
+          "life": [
+            3,
+            4
+          ],
+          "shapes": [
+            "blob",
+            "drop",
+            "drop",
+            "drop-dark"
+          ]
+        }
+      ],
+      "specks": true,
+      "residue": true
+    }
+  }
+}

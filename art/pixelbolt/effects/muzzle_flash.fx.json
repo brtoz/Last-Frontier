@@ -1,0 +1,78 @@
+{
+  "format": "pixelforge-fx",
+  "version": 1,
+  "name": "muzzle_flash",
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "W": "#fff4d6",
+    "y": "#ffe9a0",
+    "o": "#f5c542",
+    "r": "#e8742a"
+  },
+  "symbols": {
+    "mf-0": [
+      "....o.......",
+      ".....o..o...",
+      "..oyyyo.....",
+      "oyWWWWyyyoo.",
+      "oyWWWWyyyyoo",
+      "..oyyyo.....",
+      ".....o..o...",
+      "....o......."
+    ],
+    "mf-1": [
+      "......r.....",
+      "..o....o....",
+      ".oyyo.......",
+      "oyWyyoo.r...",
+      "oyyyoor.....",
+      ".oyo....r...",
+      "..o...o.....",
+      "............"
+    ],
+    "mf-2": [
+      "............",
+      "............",
+      ".r.o........",
+      "roor..r.....",
+      ".or.........",
+      "..r.r.......",
+      "............",
+      "............"
+    ]
+  },
+  "anchor": [
+    0,
+    8
+  ],
+  "effects": {
+    "default": {
+      "frames": 3,
+      "duration": 42,
+      "seed": 3,
+      "emitters": [
+        {
+          "at": [
+            6,
+            8
+          ],
+          "name": "flash",
+          "burst": 1,
+          "life": 3,
+          "shapes": [
+            "mf-0",
+            "mf-1",
+            "mf-2"
+          ],
+          "play": "once"
+        }
+      ],
+      "specks": true,
+      "residue": true,
+      "edges": [
+        "left"
+      ]
+    }
+  }
+}

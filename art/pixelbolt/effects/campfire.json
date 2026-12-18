@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "name": "campfire",
+  "width": 16,
+  "height": 24,
+  "palette": {
+    "u": "#4d4558",
+    "S": "#6e6678",
+    "r": "#b8322f",
+    "o": "#f0772b",
+    "y": "#ffcc4d",
+    "W": "#fff6d1",
+    "b": "#5a3825",
+    "B": "#8a5a36",
+    "k": "#2a1c18"
+  },
+  "symbols": {
+    "ground": [
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    ],
+    "logs": [
+      "....kk..............kk....",
+      "...kBBkk..........kkBBk...",
+      "..kBbbBBkk......kkBBbbBk..",
+      "..kbbbbbBBkk..kkBBbbbbbk..",
+      "...kkbbbbbBBkkBBbbbbbkk...",
+      ".....kkkbbbbBBbbbbkkk.....",
+      ".......kkkkbbbbkkkk.......",
+      "...........kkkk..........."
+    ]
+  },
+  "frames": [
+    {
+      "name": "campfire-0",
+      "duration": 420,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 1,
+          "y": 0,
+          "rows": [
+            ".uu..uyu......",
+            "uu...uyuu....u",
+            ".uu..uyru..uuu",
+            ".uu..uyuu..uu.",
+            ".....rWru.....",
+            ".....ryrr.....",
+            "....uryouu....",
+            "....royr......",
+            "....ooor......",
+            "...uooor......",
+            "...royoou.....",
+            "...uyyyyW.....",
+            "...ryWyWyo....",
+            "...yyyWyyyy...",
+            "..ryyWyyyWyo..",
+            "..ryyyyyyyyy..",
+            ".royyWyyyyyyu.",
+            "..yyyyyyyyyy..",
+            "....yWyyyy....",
+            "......Wy......"
+          ]
+        },
+        { "op": "copy", "symbol": "logs", "x": 0, "y": 16, "sx": 5, "sy": 0, "w": 16, "h": 8 }
+      ]
+    },
+    {
+      "name": "campfire-6",
+      "duration": 420,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 2,
+          "y": 0,
+          "rows": [
+            "...........",
+            "...u.......",
+            "...yy......",
+            "..uoo......",
+            "..uuoo.....",
+            "..uuuuuuy..",
+            "....rrWuy..",
+            "....uryyu..",
+            "....royoWu.",
+            "....ryyyyr.",
+            "...ryyWyyo.",
+            "...oyWWWyo.",
+            "..yyWWWWWo.",
+            ".yWWyWyWyo.",
+            ".WWyWyWWWr.",
+            ".yWWyWWWyr.",
+            "ryWWWWWyyrr",
+            ".WWWyWWWyyo",
+            "...WWyWWW..",
+            ".....yy...."
+          ]
+        },
+        { "op": "copy", "symbol": "logs", "x": 0, "y": 16, "sx": 5, "sy": 0, "w": 16, "h": 8 }
+      ]
+    },
+    {
+      "name": "campfire-12",
+      "duration": 420,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 2,
+          "y": 0,
+          "rows": [
+            "..uuuuuuo...",
+            "..u..uuuyu..",
+            ".uu...uuouu.",
+            "......uuSuuu",
+            "......uurrru",
+            "......urrruu",
+            "......urorru",
+            "...W.urou.u.",
+            "...yuuoo....",
+            ".uuyrroo....",
+            ".ryoyyyo....",
+            ".ryyyyyo....",
+            ".uyyyyWyo...",
+            "..yWyyyWyo..",
+            ".rWWyyWWWy..",
+            ".yWWyyWWWyu.",
+            "ryWWyyWWWWyr",
+            ".WWWWWWWWWW.",
+            "...WWWWWW...",
+            ".....Wy....."
+          ]
+        },
+        { "op": "copy", "symbol": "logs", "x": 0, "y": 16, "sx": 5, "sy": 0, "w": 16, "h": 8 }
+      ]
+    },
+    {
+      "name": "campfire-18",
+      "duration": 420,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 2,
+          "y": 0,
+          "rows": [
+            "......o......",
+            ".......uuuuuu",
+            "....uuuuuuuuu",
+            "..uyuuuu.uuu.",
+            ".uryruu...uu.",
+            ".uuyuru......",
+            ".urWru.......",
+            ".uuyrr.......",
+            ".uuoyrr......",
+            "...ooooo.....",
+            "...Wyyyor....",
+            "...oyyyyy....",
+            "..ryyyyyyu...",
+            "..oyyyyWyy...",
+            ".ryyWyyWWy...",
+            ".oyWyyyWyy...",
+            "roWWWyWyyyo..",
+            ".yWWWWyyyyo..",
+            "...yWWyyy....",
+            ".....Wy......"
+          ]
+        },
+        { "op": "copy", "symbol": "logs", "x": 0, "y": 16, "sx": 5, "sy": 0, "w": 16, "h": 8 }
+      ]
+    }
+  ],
+  "animations": { "campfire": { "frames": ["campfire-0", "campfire-6", "campfire-12", "campfire-18"] } }
+}

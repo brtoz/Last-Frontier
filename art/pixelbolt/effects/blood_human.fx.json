@@ -1,0 +1,81 @@
+{
+  "format": "pixelforge-fx",
+  "version": 1,
+  "name": "blood_human",
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "d": "#7a1f2b",
+    "m": "#b8323c",
+    "l": "#d6453d"
+  },
+  "symbols": {
+    "drop-big": [
+      "lm",
+      "md"
+    ],
+    "drop": [
+      "m"
+    ],
+    "drop-dark": [
+      "d"
+    ],
+    "splat": [
+      "mmd"
+    ]
+  },
+  "anchor": [
+    8,
+    15
+  ],
+  "effects": {
+    "default": {
+      "frames": 4,
+      "duration": 71,
+      "seed": 7,
+      "residue": true,
+      "emitters": [
+        {
+          "at": [
+            8,
+            10
+          ],
+          "area": [
+            2,
+            2
+          ],
+          "burst": 10,
+          "angle": [
+            200,
+            340
+          ],
+          "speed": [
+            1.4,
+            2.6
+          ],
+          "gravity": [
+            0,
+            0.8
+          ],
+          "drag": 0.05,
+          "life": [
+            4,
+            5
+          ],
+          "floor": 15,
+          "bounce": 0,
+          "shapes": [
+            "drop-big",
+            "drop",
+            "drop",
+            "drop-dark"
+          ]
+        }
+      ],
+      "specks": true,
+      "edges": [
+        "bottom"
+      ]
+    }
+  }
+}

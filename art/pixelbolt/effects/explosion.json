@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "name": "explosion",
+  "width": 48,
+  "height": 48,
+  "palette": {
+    "W": "#fffbe6",
+    "y": "#ffd34d",
+    "o": "#ff8a2b",
+    "r": "#d6402b",
+    "R": "#8f2a2e",
+    "s": "#b3a5ad",
+    "S": "#867882",
+    "k": "#5a4e5b"
+  },
+  "frames": [
+    {
+      "name": "explosion-0",
+      "duration": 240,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 18,
+          "y": 26,
+          "rows": [
+            "...royyyyor...",
+            "..ryyWyyyyyo..",
+            ".ryyWWWWWWyyr.",
+            "ryWWWWWWWWWyyR",
+            "oWWWWWWWWWWyyo",
+            "oWWWWWWWWWyyyo",
+            "yWWWWWWWWWWWyy",
+            "yWWWWWWWWWWWyy",
+            "yWWWWWWWWWWWyo",
+            "oWWWWWWWWWWWyo",
+            "ryWWWWWWWWWWyR",
+            ".oWWWWWWWWWWo.",
+            ".RoyWWWWWWWoR.",
+            "...royyyyyr...",
+            ".......k......"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explosion-4",
+      "duration": 300,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 0,
+          "y": 8,
+          "rows": [
+            "...............yy...............................",
+            "...............yy...............................",
+            "................Wy..............................",
+            "................yy..............................",
+            ".................yysssssss....W.................",
+            ".................sysRRRRRss...y.................",
+            "...............ssRRrrrrrrrRsssy.W...............",
+            "..............sRrrooooooorrrRSyy................",
+            "......W......srooooooooooooorryk.........y......",
+            ".......y....srooooyyyyyoooooorrRk.......y.......",
+            "........y..sRroooyyyyyyyyooooorrR.......y.......",
+            ".....yy..y.srooyyyyyyyyyyyyoooorrrR....y.yWW....",
+            ".....Wyyy..srrooyyyyyyyyyyyyoooorrrrR..yyyy.....",
+            "........yy.sRrooyyyyyyyyyyyyooooooorrrR.y.......",
+            "...........sRrooyyyyyyyyyyyyyyoooooooorrk.......",
+            "..........RRrrooyyyyyyyyyyyyyyyyyyooooorR.......",
+            "........srrrooooyyyyyyyyyyyyyyyyyyyyyoorrk......",
+            ".......srrooooyyyyyyyyyyyyyyyyyWWyyyyyoorRk....y",
+            "......sRroooooyyyyyyyyyyyyyyyyWWWWyyyyyorrk..yy.",
+            "......RrroooyyyyyyyyyyyyyyyyyyWWWyyyyyyorrk.y...",
+            "Wyy..srroooyyyyyyyyyyyyyyyyyyyWWWyyyyyyoorR.....",
+            ".WyyyRrroooyWyyyyyyyyyyyyyyyyyyyyyyyyyyyorR.....",
+            "....sRroooyyWWyyyyyyyyyyyyyyyyyyyyyyyyyyoryyyyy.",
+            "yyy.sRroooyWWWyyyyyyyyyyyyyyyyyyyyyyyyyyorR.....",
+            "....srroooyWWWWyyyyyyyyyyyyyyyyyyyyyyyyyorR.....",
+            "....RrooooyWWWWyyyyyyyyyyyyyyyyyyyyyyyyorrk.....",
+            "....RroooyyyWWWWyyyyyyyyyyyyyyyyyyyyooorrk......",
+            "....srooooyyyyWWWyyyyyyyyyyyyyyyyyyyoorrk.......",
+            "....sRroooyyyyyyyyyyyyyyyyyyyyyyyyyooorR........",
+            ".....sroooyyyyyyyyyyyyyyyyyyyyyyyyyoorRk........",
+            ".....sRroooyyyyyyyyyyyyyyyyyyyyyyyyoorRk........",
+            "......krroooyyyyyyyyyyyyyyyyyyyyyyyoorR.........",
+            ".......SRroooyyyyyyyyyyyyyyyyyyyyyyoorRk........",
+            "........kRRrooyyyyyyyyyyyyyyyyyyyyooorR.........",
+            ".........kkRrooyyyyyyyyyyyyyyyyyyoooorRk........",
+            "............RrrooyyyyyyyyyyyyoooooooorR.........",
+            ".............kRrrooooyyyyyyoooooooooorRk........",
+            "................RRRrroooyoooooooooooork.........",
+            ".................kkkRRrroooooooooooorR..........",
+            ".....................kkRRrrrrrrorrrrR..........."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explosion-9",
+      "duration": 240,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 0,
+          "y": 0,
+          "rows": [
+            "............o...................o...............",
+            ".............o..................o...............",
+            "................................................",
+            "................................................",
+            "................................................",
+            "................................................",
+            ".......................................o........",
+            "........................s.............r.........",
+            ".................ssssssssss.....................",
+            "..............ssssssssRRssSk....................",
+            ".............sssRRssRRRRRRsSkk..................",
+            "............sRRRRrRRRRRrrRRRsSk.................",
+            "...........sRRrrrrrrrrrrrrrRRRSk................",
+            "..........ssRrrrrrrrrrrrrrrrrRRkk...............",
+            ".........ssRRrrrrrrrrrrrrrrrrrRkkk..............",
+            ".........ssRRRrrrrrroorrrrrrrrRRk...............",
+            ".........ssRRRRrrrrooorrrrrrrrRRkk..............",
+            ".........ssRSSRrrrooooorrrrrrrrRkkk.............",
+            ".........sSSSSRrrrrooooorrrrrrrRRRkk............",
+            "..........kkSRrrrrroooorrrrrrrrrRRRRk...........",
+            "...........kRrrrrrroooorrrrrrrrrrrrRRRss........",
+            ".........ssRrrrrrrroooorrrrrrrrrrrrrrrRRs.......",
+            "........sRRrrrrrrrroooorrrrroooooorrrrrRRk......",
+            ".......sRRrrrrrroooooooorrroooooooooorrRRk......",
+            "......ssRrrrrrrroooooooorrrooooooooooorrRk......",
+            "......ssRrrrrrooooooooorrrrroooooooooorrRkk.....",
+            "......ssRrrrrooooooooooorrrrrooooooooorrrR......",
+            "......sRRrrrrooooooorroorrrrrrooorrrrrrrrRk.....",
+            ".....ssRRrrrrooooooorroorrrrrrrorrrrrrrrrRk.....",
+            "......sRrrrrrooooooorrrrrrrrrrrrrrrrrrrrrRk.....",
+            ".....ssRrrrroooorroorrrrrrrrrrrrrrrrrrrrrR......",
+            "......sRrrrroooorrroorrrrrrrrrrrrrrrrrrrrR......",
+            ".....ssRrrrrooorrrrroorrrrrrrrrrrrrrrrRRRR......",
+            ".....ssRRrrroorrrrrooorrrrrrrrrrrrrrrRRRRk......",
+            ".....ssSRrrrrrrrrooooorroorrrrrrrrrrRkkkk.......",
+            "......sSSRRrrrrroorrrroooorrrrrrrrrrRk..........",
+            "......kkSRRRrrrrrrrrrrrooorrrrrrrrrrRk..........",
+            "........kRkSRrrrrrrrrrrrrrrrrrrrrrrrRk..........",
+            ".......kkkkRRRrrrRRRrrrrrrrrrrrrrrrrRk..........",
+            "..........kkkRRrRRRRRrrrrrrrrrrrrrrrR...........",
+            "...........k.kRRRkkkRRRrrrrRRRRrrrrRRk..........",
+            "..............kkkkk.kkRRrrrRRRRRRRRRk...........",
+            ".....................kkRRRRRkkkkRRRRkk..........",
+            ".......................kkRRkkkkkkRkkk...........",
+            ".........................kkk.k.kkkkk............",
+            "..........................k.......k............."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explosion-13",
+      "duration": 240,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 5,
+          "y": 4,
+          "rows": [
+            "................sssss..................",
+            "...........s.sssssssss.................",
+            "........sssssssssssssSSk...............",
+            ".......sssssssssRRRsSSSSk..............",
+            "......sssRRRRRRRRRRRRRsSSSk............",
+            ".....sssRRRRRRRRRRRRRRRsSSSk...........",
+            "....sssRRRRRRRRRRRRRRRRRRsSkk..........",
+            "...sssRRRRRRRRRRRRRRRRRRRRRkk..........",
+            "...sssRRRRRRRRRRRRRRRRRRRRRRkk.........",
+            "...sskSSRRRRRRRRRRRRRRRRRkkkkk.........",
+            "..sssSSSSRRRRRRrrRRRRRRRRkkkk..........",
+            "...sSSSSSRRRRrrrrRRRRRRRRSkk...........",
+            "..sskSSSRRRRRrrrrrRRRRRRRRRkkkk........",
+            "...skkkSRRRRrrrrrrRRRRRRRRRkkkk........",
+            "....kkSRRrrRrrrrrrrRRRRRRRRRRRRS.......",
+            ".....sRRrrrRRrrrrrrRRRRRRRRRRRRRSk.....",
+            "....sRRRrrrRRrrrrrrRRRRRRRRRRRrRRRRss..",
+            "...sRRRRrrrrrrrrrrrRRRRRRrrrrrrrrRRRkk.",
+            "..sRRRRRRrrrrrrrrrrRRRRrrrrrrrrrrRRRkkk",
+            ".ssRRRRRRRrrrrrrrrrRRRrrrrrrrrrrrRRRkk.",
+            ".sssRRRRRRrrrrrrrrrRRRrrrrrrrrrrrRRRkk.",
+            ".sssRRRRRrrrrrrrrrRRRRRrrrrrrrrrrRRRRk.",
+            "sssSRRRRRrrrrrrrrrrRRRRRRRrrrRRRRRRRkk.",
+            ".ssSRRRRrrrrrrrRRrrRRRRRRrrRRRRRRRRkkk.",
+            "sskSRRRRrrrrrrrRRrrRRRRRRrrRRRRRRRRkkk.",
+            ".skSSRRRrrRrrrrRRRRRRRRRRrrRRRRRRRkkkk.",
+            "..ksSRRrrRRRRRRRRRRRRRRRRRRRRRRRRkkkk..",
+            "..ssSRRRrRRRRRRRRRRRRRRRRRRRRRRRkkkk...",
+            ".ssSSSRRRRRRSRRRRRRRRRRRRRRRRRRkkkkk...",
+            ".sskSSSRRRRRRSRRRRRRRRRRRRRRRRkk.kkk...",
+            "..kkkkSSSRRRkRSRRRRRRRRRRRRRSkkkk.k....",
+            "...kkkkkkSRRRSkSSRRRRRRSSRSSSkkk.......",
+            "....kkkkkkRRkkkkkRRRRRkkkkkkkkk........",
+            ".....k.k.kkkkk.kkSRRRRkkkkkkkkk........",
+            "..........kkk.k.kkkkkkkkkkkkkkk........",
+            "..................kkkk.k.kkkkk.........",
+            "..................kkkkk.k.kkkkk........",
+            ".....................k.....k.k.........",
+            "............................k.........."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explosion-17",
+      "duration": 240,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 5,
+          "y": 2,
+          "rows": [
+            "..............s.ssssssk................",
+            ".........s.s.sssssssskkk...............",
+            "......ssssssssssssSSSSkkk..............",
+            ".....ssssssssSsssSSSSSSkkk.............",
+            "....ssssssSSSSSsRRRsSSSSkkk............",
+            "....ssssRSSRRssRRRRSSssSSSSS...........",
+            "...sssSRSSRSsRsRRRsRRRRsSSSkk..........",
+            "...sskSRSRRSSSSRRRRsSSRRkkkkkk.........",
+            "..sskkSSSRRSSSSSSRRRsSkkkkSkkk.........",
+            "..ssSkSSRRSSSSSSSSSRRkkkkkSkkk.........",
+            "..skkkSSRRSSSSSSSSSRRkkkkkkkkkk........",
+            "..skkkSSRSSSSSSSSSSSSkSkkkkkkk.........",
+            "..skkkkSSSSSSSRRRSSSSSSkkkkkk..........",
+            "...kkkkSSSRRRRRRRSSSSSSkkkkk.k.........",
+            "..kkkkkSSSRRRRRRRSSSSSSkkkkkkkk........",
+            ".....kSSSSRRRRRRRRSSSSSkkSkkkkRk.......",
+            ".....ssSSSSSSRRRRRRSSSSkkSkkkSRS.......",
+            "....sssSSSSSSRRRRRSSSSkkkkkkkSRRSk.s...",
+            "....ssSSSSSSSSRRRRSSSSSkkSkkkSRRRRRss..",
+            "...sssSSSSSSSSRRRRSSSSSSSSSSSSRRRRSkkk.",
+            "..sssSSSSSSSSSRRRRSSSSRSSRRRRRRRRSkkkkk",
+            ".ssssSSSSSSSSRRRRRSSSRRRRRRRRRRRRSkkkk.",
+            "ssssSSSSSSSSSRRRRRSSSRRRRRRRRRRRRSkkk..",
+            ".ssSSSSSSSSSSRRRSSSSSSSRRRRRRRRRRkkkk..",
+            ".skkSSSSSSRRRRSSSSSSSSSSRRRRRSSRkkkkk..",
+            ".skkSSSSSSSRRSSSSSSSSSSSSRRSSSkkkkkkk..",
+            "..kkSSSSSSSkSSSSSSSSSSSSSRRSSkkkkkk.k..",
+            "...kkSSSkSkkSSSkkSSSSSSSSSSSSkkkkk.....",
+            "..kskkSkkkkkkkkkkSSSkSSSSSSkkkkkkkk....",
+            "...skkkkkkkkkkkkkSSkkkkkkkkkkkk..k.....",
+            "..sskkkkkkkkkkkkkkkkkkkkkkkkkkk.k......",
+            "...k.kkkkkkkkk.kkkkkkkkkkkkkkk.........",
+            "......k.k.kkk.k.k.kkkkkkkkkkkkk........",
+            "...........k.......kkk...k.k.k.........",
+            "............k.....kkkk..k.k.k..........",
+            ".....................k................."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explosion-21",
+      "duration": 300,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 5,
+          "y": 0,
+          "rows": [
+            "................sss.s.s................",
+            "...............sskkkkkkk...............",
+            "........sssssssssSSSSkkkk..............",
+            ".......ssssssssssSSSSSkkk..............",
+            "....ssssssSSSSSSSSSSSSSkkk.............",
+            ".....ssSSSSSSSSSSSSSSSSSkk.............",
+            "...sskSSSSSSSSSSSSSSSSSSSkkkk..........",
+            "...skkkSSSSSSSSSSSSSSSkkkkSSk..........",
+            "..sskkkSSSSSSSSSSSSkkSkkkkSkkk.........",
+            "..skkkkSSSSSSSSSSSSSSkkkkkkkkk.........",
+            "..skkkkSSSSSSkkSSSSSSkkkk.kkkkk........",
+            "..kkkkkSSSSSSkkkkkkSSSkk.k.kkk.........",
+            "..kkkkkSSSSSSSkkkkkSSSkkk.k.k..........",
+            "...kkkkSSSSSSSSSSkkkkkkkkk.............",
+            "..kkk.kkkSSSSSSSSkkkkkkkkkk.k..........",
+            ".....kkkkSSSSSSSSkkkkkkkkkkk.k.........",
+            "....kkkkkSSSSSSSSkkkkkkkkkkkkkk........",
+            ".....kkkkSSSSSSSSSkkkkkkkkkkkk.........",
+            "......skkSkkkSSSSSSkkkkkkkkkkkkS.......",
+            ".....skkSSkkkkSSSSkkkkkkkkkkkkSSk..s...",
+            "....sskkSSkkkkSSSSkkkkkkkkkkkkSSSkk.k..",
+            "....sskkSkkkkkSSSSkkkkkkkkkkkkSSSk.k.k.",
+            "..ssskkkkkkkkkSSSSkkkkSkkkSSSkSSSkkkk.k",
+            "...ssSkkkkkkkkkSSSkkkSSSSSSSSSkSSkkk...",
+            "s.ssSSkkkkkkkkkSSSkkkSSSSSSSSSkSkkkkk..",
+            ".s.kkkkkkkkkkkkkkkkkkkkSSSSSSSkkkk.k...",
+            "..k.kkkkkkkkkkkkkkkkkkkkkkSSSkkkkkk.k..",
+            ".....kkkkkkk.kkkkkkkkkkkkkkkkkkk.k.....",
+            "....kkkkkkkkk.kkkkkkkkkkkkkkkkk.k.k....",
+            ".....kkkkkkk.k.k.kkkkk.kkk.kkk.........",
+            "....skkkk.kkk.k.k.kkk.k.k.k.k..........",
+            ".....k.k...k.......k.......k...........",
+            "....k.k.k...k.....k.k.......k.........."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explosion-26",
+      "duration": 240,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 7,
+          "y": 0,
+          "rows": [
+            "..........k...skkkkkk.k......",
+            ".......s.k.k.kkkkkkkkk.......",
+            "....s.kkkkkkkkkkkkkkkkk......",
+            ".....k.kkkSkkSSkkkkkkkk......",
+            "..s.kkkkkSSkkSSkkkkkkkkkk....",
+            "..kk.kkkkkSkkkkkkkkkkk.k.....",
+            "ssk.kkkkkkkkkkkkkkkkkkk.k....",
+            ".k.k.kkkkkkkkkkk.k.k.k.......",
+            "k.kkkkSkkkkkkkkkk.kkk.k......",
+            "...k.kkSkkkkkkkk.k.k.........",
+            "..k.kkSSkkkkkkk.k.k.k........",
+            ".....SSkkkkkkk.k.k...........",
+            "....kkSkkkkkkkkkk.k.k........",
+            ".....kkkkkkkkkkk.k.k.........",
+            "....kkkkkkkkkkk.k.k.k.k......",
+            ".....k.kkkkkkk.k.k...k.......",
+            "......kkkkkkkkkkk.k.k.k.k....",
+            ".......kkk.k.k.k.k.k.k.k.....",
+            "......kkkkk.kkk.k.k.k.k.k.k..",
+            ".....s.k.k.k.k.k.k...k...k...",
+            "....s.kkk.k.k.kkk.k.k.k.k.k.k",
+            "...s.kkk.k.k.k.k.k.k.k.k.k.k.",
+            "..s.kkk.k.k.k.k.k.k.k.k.k.k.k",
+            "...k.k.k.....k...k...k...k...",
+            "..k.kkk.k...k.k.k.k.k.k.k.k..",
+            "...k.k.k...............k.....",
+            "....k.k.k.............k.k...."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explosion-30",
+      "duration": 120,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 13,
+          "y": 0,
+          "rows": [
+            "....k...k.k.k.k",
+            ".....k...k...k.",
+            "......k.k.k.k.k",
+            "...............",
+            "...............",
+            "...............",
+            "...............",
+            "...............",
+            "k.k............",
+            ".k.............",
+            "k.k............",
+            "...............",
+            "k.k............",
+            ".k.............",
+            "..k............"
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": {
+    "explosion": {
+      "frames": [
+        "explosion-0",
+        "explosion-4",
+        "explosion-9",
+        "explosion-13",
+        "explosion-17",
+        "explosion-21",
+        "explosion-26",
+        "explosion-30"
+      ],
+      "loop": false
+    }
+  }
+}

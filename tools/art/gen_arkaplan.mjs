@@ -35,26 +35,28 @@ class Layer {
 		this.ops = [];
 		this.r = rng(seed);
 	}
-	// Bir şekli üç kopya (x-512, x, x+512) çizer: tuval kenarında kesilen parça öbür kenarda devam eder.
-	wrap(fn) {
-		for (const dx of [-W, 0, W]) fn(dx);
+	// Bir şekli x-512, x, x+512 kopyalarıyla çizer (yalnızca tuvale değenler): tuval kenarında kesilen
+	// parça öbür kenarda devam eder, böylece doku 512 px'de dikişsiz tekrar eder.
+	wrap(x0, x1, fn) {
+		for (const dx of [-W, 0, W]) if (x1 + dx >= 0 && x0 + dx < W) fn(dx);
 	}
 	rect(x, y, w, h, c) {
 		if (w <= 0 || h <= 0) return;
-		this.wrap((dx) => this.ops.push({ op: "rect", x: x + dx, y, w, h, color: c }));
+		this.wrap(x, x + w - 1, (dx) => this.ops.push({ op: "rect", x: x + dx, y, w, h, color: c }));
 	}
 	line(x, y, x2, y2, c) {
-		this.wrap((dx) => this.ops.push({ op: "line", x: x + dx, y, x2: x2 + dx, y2, color: c }));
+		this.wrap(Math.min(x, x2), Math.max(x, x2), (dx) => this.ops.push({ op: "line", x: x + dx, y, x2: x2 + dx, y2, color: c }));
 	}
 	px(x, y, c) {
 		x = ((x % W) + W) % W;
 		this.ops.push({ op: "pixel", x, y, color: c });
 	}
 	poly(points, c) {
-		this.wrap((dx) => this.ops.push({ op: "polygon", points: points.map(([x, y]) => [x + dx, y]), color: c }));
+		const xs = points.map((p) => p[0]);
+		this.wrap(Math.min(...xs), Math.max(...xs), (dx) => this.ops.push({ op: "polygon", points: points.map(([x, y]) => [x + dx, y]), color: c }));
 	}
 	ellipse(x, y, w, h, c) {
-		this.wrap((dx) => this.ops.push({ op: "ellipse", x: x + dx, y, w, h, color: c }));
+		this.wrap(x, x + w - 1, (dx) => this.ops.push({ op: "ellipse", x: x + dx, y, w, h, color: c }));
 	}
 	// Zemin y'si: tuvalin alt satırı.
 	get g() {
@@ -344,7 +346,7 @@ const REGIONS = {
 			for (let x = 0; x < W; x += 4) L.rect(x, L.g - ri(L.r, 22, 26), 3, 30, x % 64 < 4 ? "c" : "b");
 			L.rect(0, L.g - 18, W, 2, "c");
 			L.rect(0, L.g - 8, W, 2, "c");
-			for (let x = 30; x < W; x += ri(L.r, 100, 150)) house(L, x, ri(L.r, 34, 46), ri(L.r, 30, 40), ri(L.r, 12, 16), "a", "c", "c", { light: "l", lit: 0.5, litColor: "y", door: true, win: 4 });
+			for (let x = 30; x < W; x += ri(L.r, 100, 150)) house(L, x, ri(L.r, 34, 46), ri(L.r, 30, 40), ri(L.r, 12, 16), "a", "c", "c", { light: "l", lit: 0.3, litColor: "y", door: true, win: 4 });
 			for (let x = 80; x < W; x += 170) deadTree(L, x, ri(L.r, 70, 100), "c", 3);
 		},
 	},
@@ -357,7 +359,7 @@ const REGIONS = {
 		},
 		1: (L) => {
 			L.hills(30, 8, "b", 121, [1, 2]);
-			for (let x = 0; x < W; x += ri(L.r, 14, 24)) house(L, x, ri(L.r, 14, 20), ri(L.r, 16, 30), ri(L.r, 6, 10), "a", "a", null, { broken: L.r() < 0.4 });
+			for (let x = -9; x < W - 9; x += ri(L.r, 14, 24)) house(L, x, ri(L.r, 14, 20), ri(L.r, 16, 30), ri(L.r, 6, 10), "a", "a", null, { broken: L.r() < 0.4 });
 			// cami/kilise kulesi yerine nötr su kulesi
 			tank(L, 300, 12, 10, "a", null, L.g - 46);
 			L.rect(302, L.g - 46, 1, 46, "a");
@@ -365,13 +367,13 @@ const REGIONS = {
 		},
 		2: (L) => {
 			L.ground(5, "a");
-			for (let x = 0; x < W; x += ri(L.r, 30, 44)) house(L, x, ri(L.r, 26, 34), ri(L.r, 26, 48), ri(L.r, 10, 16), "a", "b", "c", { broken: L.r() < 0.45, chimney: L.r() < 0.4, win: 3 });
+			for (let x = -9; x < W - 9; x += ri(L.r, 30, 44)) house(L, x, ri(L.r, 26, 34), ri(L.r, 26, 48), ri(L.r, 10, 16), "a", "b", "c", { broken: L.r() < 0.45, chimney: L.r() < 0.4, win: 3 });
 			powerLine(L, [10, 138, 266, 394], 60, "c");
 		},
 		3: (L) => {
 			L.ground(5, "a");
-			for (let x = 0; x < W; x += ri(L.r, 60, 90)) {
-				house(L, x, ri(L.r, 40, 54), ri(L.r, 44, 70), ri(L.r, 14, 20), "a", "c", "c", { broken: L.r() < 0.5, light: "l", lit: 0.12, litColor: "y", door: true, win: 4 });
+			for (let x = -9; x < W - 9; x += ri(L.r, 60, 90)) {
+				house(L, x, ri(L.r, 40, 54), ri(L.r, 44, 70), ri(L.r, 14, 20), "a", "c", "c", { broken: L.r() < 0.5, light: "l", lit: 0.04, litColor: "y", door: true, win: 4 });
 			}
 			// devrik araba siluetleri ve moloz
 			for (let x = 50; x < W; x += 180) {
@@ -466,7 +468,7 @@ const REGIONS = {
 		},
 		1: (L) => {
 			L.hills(24, 6, "b", 151, [1, 2]);
-			for (let x = 0; x < W; x += ri(L.r, 26, 40)) block(L, x, ri(L.r, 18, 30), ri(L.r, 30, 60), "a", null, { broken: L.r() < 0.3 });
+			for (let x = -9; x < W - 9; x += ri(L.r, 26, 40)) block(L, x, ri(L.r, 18, 30), ri(L.r, 30, 60), "a", null, { broken: L.r() < 0.3 });
 		},
 		2: (L) => {
 			L.ground(5, "a");
@@ -504,12 +506,12 @@ const REGIONS = {
 		},
 		1: (L) => {
 			L.hills(20, 6, "b", 161, [1, 3]);
-			for (let x = 0; x < W; x += ri(L.r, 40, 70)) chimney(L, x, ri(L.r, 5, 8), ri(L.r, 60, 100), "a", null);
+			for (let x = -3; x < W - 12; x += ri(L.r, 40, 70)) chimney(L, x, ri(L.r, 5, 8), ri(L.r, 60, 100), "a", null);
 			for (let x = 20; x < W; x += ri(L.r, 30, 50)) block(L, x, ri(L.r, 24, 40), ri(L.r, 16, 28), "a", null);
 		},
 		2: (L) => {
 			L.ground(5, "a");
-			for (let x = 0; x < W; x += 128) {
+			for (let x = -9; x < W - 9; x += 128) {
 				// testere dişi çatılı fabrika
 				const w = 90;
 				L.rect(x, L.g - 34, w, 35, "a");
@@ -521,8 +523,8 @@ const REGIONS = {
 		},
 		3: (L) => {
 			L.ground(5, "a");
-			pipe(L, 0, W, L.g - 40, 5, "b");
-			pipe(L, 0, W, L.g - 64, 3, "a");
+			pipe(L, 60, 250, L.g - 40, 5, "b");
+			pipe(L, 300, 470, L.g - 64, 3, "a");
 			for (let x = 20; x < W; x += 160) {
 				tank(L, x, 34, 56, "a", "c");
 				L.rect(x, L.g - 56, 1, 56, "l");
@@ -547,15 +549,15 @@ const REGIONS = {
 			3: { a: "#1e1a2a", b: "#2a2538", c: "#0d0b14", l: "#3a3448", y: LAMP },
 		},
 		1: (L) => {
-			for (let x = 0; x < W; x += ri(L.r, 14, 26)) block(L, x, ri(L.r, 14, 26), ri(L.r, 50, 140), "a", null, { broken: L.r() < 0.4, antenna: L.r() < 0.2 ? 12 : 0 });
+			for (let x = -9; x < W - 9; x += ri(L.r, 14, 26)) block(L, x, ri(L.r, 14, 26), ri(L.r, 50, 140), "a", null, { broken: L.r() < 0.4, antenna: L.r() < 0.2 ? 12 : 0 });
 			L.ground(10, "b");
 		},
 		2: (L) => {
-			for (let x = 0; x < W; x += ri(L.r, 26, 40)) block(L, x, ri(L.r, 22, 34), ri(L.r, 50, 130), L.r() < 0.5 ? "a" : "b", "c", { broken: L.r() < 0.5, holes: 0.2, lit: 0.04, litColor: "y" });
+			for (let x = -9; x < W - 9; x += ri(L.r, 26, 40)) block(L, x, ri(L.r, 22, 34), ri(L.r, 50, 130), L.r() < 0.5 ? "a" : "b", "c", { broken: L.r() < 0.5, holes: 0.2, lit: 0.04, litColor: "y" });
 		},
 		3: (L) => {
 			L.ground(5, "a");
-			for (let x = 0; x < W; x += ri(L.r, 50, 80)) block(L, x, ri(L.r, 36, 50), ri(L.r, 50, 110), "a", "c", { broken: L.r() < 0.6, light: "l", win: 3, gap: 3, holes: 0.3, lit: 0.05, litColor: "y" });
+			for (let x = -9; x < W - 9; x += ri(L.r, 50, 80)) block(L, x, ri(L.r, 36, 50), ri(L.r, 50, 110), "a", "c", { broken: L.r() < 0.6, light: "l", win: 3, gap: 3, holes: 0.3, lit: 0.05, litColor: "y" });
 			// devrik otobüs, trafik lambası direkleri
 			L.rect(300, L.g - 18, 64, 16, "b");
 			for (let wx = 304; wx < 360; wx += 8) L.rect(wx, L.g - 15, 5, 5, "c");
@@ -620,6 +622,7 @@ for (const [id, def] of Object.entries(REGIONS)) {
 		def[n](L);
 		// Alt satır zemin: tamamen dolu olsun (katman kendi tabanını taşır).
 		L.ops.push({ op: "rect", x: 0, y: L.g, w: W, h: 1, color: "a" });
+		if (L.ops.length > 2048) throw new Error(`${id} katman ${n}: ${L.ops.length} işlem (Pixelbolt sınırı 2048)`);
 		const file = join(OUT, `${id}_layer_${n}.json`);
 		writeFileSync(file, JSON.stringify(L.recipe(), null, "\t") + "\n");
 		written.push(file);

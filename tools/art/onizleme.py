@@ -6,6 +6,7 @@ Kullanım:
   onizleme.py bilesik <bölge_klasörü> <çıktı.png>   gökyüzü + 3 katman, 640x360 kesit, 2x;
                                                    gündüz/akşam/gece (CanvasModulate benzetimi) alt alta
   onizleme.py serit <png> <kare_g> <kare_y> <çıktı.png>   efekt şeridi, 8x, koyu gri zemin
+  onizleme.py gif <png> <kare_g> <kare_y> <fps> <çıktı.gif> efekt animasyonu, 8x, koyu gri zemin
 Pillow gerekir (pip install pillow).
 """
 import sys
@@ -63,6 +64,16 @@ def strip(path: str, fw: int, fh: int) -> Image.Image:
 	return out.resize((out.width * 8, out.height * 8), Image.NEAREST)
 
 
+def gif(path: str, fw: int, fh: int, fps: int, out: str) -> None:
+	im = Image.open(path).convert("RGBA")
+	frames = []
+	for i in range(im.width // fw):
+		f = Image.new("RGBA", (fw, fh), BG)
+		f.alpha_composite(im.crop((i * fw, 0, (i + 1) * fw, fh)))
+		frames.append(f.convert("RGB").resize((fw * 8, fh * 8), Image.NEAREST))
+	frames[0].save(out, save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0)
+
+
 def main() -> None:
 	kind = sys.argv[1]
 	if kind == "katman":
@@ -71,6 +82,8 @@ def main() -> None:
 		composite(sys.argv[2]).save(sys.argv[3])
 	elif kind == "serit":
 		strip(sys.argv[2], int(sys.argv[3]), int(sys.argv[4])).save(sys.argv[5])
+	elif kind == "gif":
+		gif(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6])
 	else:
 		sys.exit(__doc__)
 
