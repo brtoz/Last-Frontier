@@ -1,8 +1,30 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1_data"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/ammo_workshop.tscn" id="2_scene"]
 [ext_resource type="Resource" path="res://data/buildings/engineering_workshop.tres" id="3_pre"]
+[ext_resource type="Script" path="res://scripts/buildings/building_level.gd" id="lv_script"]
+
+[sub_resource type="Resource" id="lv2"]
+script = ExtResource("lv_script")
+cost = {
+&"wood": 8,
+&"metal": 6
+}
+work_required = 12.0
+health_mult = 1.2
+production_mult = 1.4
+
+[sub_resource type="Resource" id="lv3"]
+script = ExtResource("lv_script")
+cost = {
+&"wood": 10,
+&"metal": 10
+}
+work_required = 16.0
+required_research = &"seri_uretim"
+health_mult = 1.4
+production_mult = 1.8
 
 [resource]
 script = ExtResource("1_data")
@@ -23,3 +45,4 @@ batch_input = {
 &"metal": 1
 }
 worker_slots = 2
+levels = Array[ExtResource("lv_script")]([SubResource("lv2"), SubResource("lv3")])

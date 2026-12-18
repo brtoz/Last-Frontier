@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"gelismis_tedavi"
+branch = &"health"
+title = "Gelişmiş Tedavi"
+description = "SINIR-7 kayıtlarındaki tedavi yöntemleri. Tedavi yarı ilaçla yapılır, iyileşme %25 hızlanır."
+cost = {
+&"metal": 6,
+&"medicine": 4
+}
+work_required = 45.0
+prerequisites = Array[StringName]([&"ilac_uretimi"])
+required_flags = Array[StringName]([&"yeralti_kayitlari"])
+effects = {
+&"medicine_per_treatment": 0.5,
+&"heal_rate": 1.25
+}
+upkeep = {}

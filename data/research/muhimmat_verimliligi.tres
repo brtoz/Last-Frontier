@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"muhimmat_verimliligi"
+branch = &"military"
+title = "Mühimmat Verimliliği"
+description = "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
+cost = {
+&"metal": 8,
+&"ammo": 10
+}
+work_required = 35.0
+prerequisites = Array[StringName]([])
+required_flags = Array[StringName]([])
+effects = {
+&"ammo_per_shot": 0.75
+}
+upkeep = {}

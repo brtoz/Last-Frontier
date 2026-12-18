@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/buildings/hospital.tres" id="2_bld"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ilac_uretimi"
+branch = &"health"
+title = "İlaç Üretimi"
+description = "Dr. Leyla'nın notlarıyla basit ilaçlar hazırlanır. Hastane'de işçiler ilaç üretir."
+cost = {
+&"wood": 10,
+&"metal": 6,
+&"medicine": 2
+}
+work_required = 40.0
+prerequisites = Array[StringName]([&"ilk_yardim"])
+required_flags = Array[StringName]([&"leyla_katildi"])
+effects = {}
+unlocks_building = ExtResource("2_bld")
+upkeep = {}

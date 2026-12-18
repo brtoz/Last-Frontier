@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"celik_takviye"
+branch = &"defense"
+title = "Çelik Takviye"
+description = "Çelik kirişlerle sağlamlaştırılmış yapılar. Duvar canı %30, diğer binaların canı %20 artar; duvarlar 3. seviyeye geliştirilebilir."
+cost = {
+&"wood": 10,
+&"metal": 15
+}
+work_required = 50.0
+prerequisites = Array[StringName]([&"gelismis_duvarlar"])
+required_flags = Array[StringName]([])
+effects = {
+&"wall_health": 1.3,
+&"building_health": 1.2
+}
+upkeep = {}

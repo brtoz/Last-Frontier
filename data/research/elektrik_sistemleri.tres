@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"elektrik_sistemleri"
+branch = &"engineering"
+title = "Elektrik Sistemleri"
+description = "Yerleşime kablo ve projektör çekilir. Üretim %15, onarım %25 hızlanır; kule menzili %10 artar."
+cost = {
+&"metal": 15,
+&"fuel": 6
+}
+work_required = 55.0
+prerequisites = Array[StringName]([&"jenerator"])
+required_flags = Array[StringName]([])
+effects = {
+&"production_speed": 1.15,
+&"repair_speed": 1.25,
+&"tower_range": 1.1
+}
+upkeep = {}

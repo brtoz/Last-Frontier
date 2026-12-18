@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mekanik_savunmalar"
+branch = &"engineering"
+title = "Mekanik Savunmalar"
+description = "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar."
+cost = {
+&"metal": 18,
+&"wood": 12
+}
+work_required = 60.0
+prerequisites = Array[StringName]([&"elektrik_sistemleri"])
+required_flags = Array[StringName]([])
+effects = {
+&"wall_health": 1.2,
+&"building_health": 1.2
+}
+upkeep = {}

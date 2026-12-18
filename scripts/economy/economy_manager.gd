@@ -23,6 +23,7 @@ func _ready() -> void:
 	if config == null:
 		config = DEFAULT_CONFIG
 	EventBus.day_started.connect(_on_day_started)
+	EventBus.tech_modifier_changed.connect(_on_tech_modifier_changed)
 	apply_capacity()
 
 func _process(_delta: float) -> void:
@@ -43,11 +44,17 @@ func apply_capacity() -> void:
 	_capacity_dirty = false
 	if not is_inside_tree():
 		return
-	var n := Storage.count(get_tree())
+	# Depo seviyeleri ve "storage_capacity" teknolojisi (N) dahil.
+	var units := Storage.total_capacity_units(get_tree())
+	var mult := TechManager.modifier(&"storage_capacity")
 	for type in Const.ALL_RESOURCES:
-		var cap := config.capacity_for(type, n)
+		var cap := config.capacity_for_units(type, units, mult)
 		if cap != ResourceManager.get_capacity(type):
 			ResourceManager.set_capacity(type, cap)
+
+func _on_tech_modifier_changed(key: StringName, _value: float) -> void:
+	if key == &"storage_capacity":
+		mark_capacity_dirty()
 
 # --- Yiyecek ---
 func _on_day_started(day: int) -> void:

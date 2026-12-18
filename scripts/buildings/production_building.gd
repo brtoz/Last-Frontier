@@ -5,6 +5,7 @@ extends Building
 ## dolunca `data.batch_input` harcanır ve `data.produce_amount` kadar `data.produce_type` eklenir.
 ## Depo doluysa veya girdi yoksa iş birikmez (üretim durur). Gece işçiler işi bırakır.
 ## Yuvalar: "WorkPoints" altındaki Marker2D'ler (yoksa binanın kendisi).
+## Hız (N): çalışma × seviye üretim çarpanı × `TechManager.modifier("production_speed")`.
 
 const GROUP := &"production_buildings"
 
@@ -30,6 +31,10 @@ func _ready() -> void:
 	super._ready()
 	add_to_group(GROUP)
 	_post_jobs()
+
+## Üretim hızı çarpanı (seviye × teknoloji).
+func production_multiplier() -> float:
+	return level_mult(&"production_mult") * TechManager.modifier(&"production_speed")
 
 func _exit_tree() -> void:
 	for j in jobs:
@@ -75,7 +80,7 @@ func add_production_work(amount: float) -> void:
 		return
 	if not can_produce():
 		return
-	stored_work = minf(stored_work + amount, data.work_per_batch)
+	stored_work = minf(stored_work + amount * production_multiplier(), data.work_per_batch)
 	if stored_work >= data.work_per_batch and can_produce():
 		ResourceManager.spend(data.batch_input)
 		ResourceManager.add(data.produce_type, data.produce_amount)

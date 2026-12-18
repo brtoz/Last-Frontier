@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"asker_egitimi"
+branch = &"military"
+title = "Asker Eğitimi"
+description = "Düzenli atış talimi. Asker hasarı %20 artar."
+cost = {
+&"food": 10,
+&"wood": 6
+}
+work_required = 30.0
+prerequisites = Array[StringName]([])
+required_flags = Array[StringName]([])
+effects = {
+&"soldier_damage": 1.2
+}
+upkeep = {}

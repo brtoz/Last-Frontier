@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_manager.gd" id="1_rm"]
+[ext_resource type="Resource" path="res://data/research/research_tree.tres" id="2_tree"]
+
+[node name="ResearchManager" type="Node"]
+script = ExtResource("1_rm")
+tree = ExtResource("2_tree")

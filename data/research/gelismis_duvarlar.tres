@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ResearchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/research/research_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"gelismis_duvarlar"
+branch = &"defense"
+title = "Gelişmiş Duvarlar"
+description = "Kazıklar ve hurda levhalarla takviye edilmiş duvarlar. Duvar canı %50 artar."
+cost = {
+&"wood": 15,
+&"metal": 5
+}
+work_required = 30.0
+prerequisites = Array[StringName]([])
+required_flags = Array[StringName]([])
+effects = {
+&"wall_health": 1.5
+}
+upkeep = {}
