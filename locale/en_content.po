@@ -1075,6 +1075,9 @@ msgstr "Barricade"
 msgid "Barınak sandığı"
 msgstr "Shelter crate"
 
+msgid "Hurda yığını"
+msgstr "Scrap heap"
+
 msgid "Eczane deposu"
 msgstr "Pharmacy depot"
 

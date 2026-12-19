@@ -79,6 +79,15 @@ role = &"worker"
 
 [node name="Caches" type="Node2D" parent="."]
 
+[node name="baslangic_hurda" parent="Caches" instance=ExtResource("5_cache")]
+position = Vector2(620, 0)
+contents = {
+&"metal": 12,
+&"ammo": 20
+}
+display_name = "Hurda yığını"
+cache_id = "baslangic_hurda"
+
 [node name="baslangic_sandik" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(1520, 0)
 contents = {
