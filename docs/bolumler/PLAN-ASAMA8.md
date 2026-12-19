@@ -25,7 +25,10 @@ Kapsam: GDD 19 Aşama 7'nin kalan maddeleri (cihaz testleri, AAB, Google Play ya
 | Y2. İçerik Çevirisi | `bolum/dil-icerik` | - | `en_content.po`: 55 diyalog, 10 not diyaloğu, 17 belge, görevler, araştırmalar, binalar, bölgeler, sonsözler, telsiz yayınları. Ton: kısa, sade, gerilimli (HIKAYE). Karakter adları korunur. Test: `.tres` içindeki her görünen metnin `.po`'da karşılığı var. Y1'in betiği gelmeden kendi çıkarma betiğiyle başlar, sonra uyumlar. |
 | Yayın paketi (koordinatör) | | | Kalıcı yayın anahtarı (kullanıcıya teslim, yedeklenmeli). Gradle ile AAB, hedef SDK Play'in güncel şartına göre. Mağaza metinleri TR/EN (kısa ve uzun açıklama). 512 px simge, 1024x500 tanıtım görseli, ekran görüntüleri. Gizlilik politikası (veri toplanmıyor). İçerik derecelendirmesi yanıt taslağı (şiddet: çizgi film tarzı zombi). Play Console adım adım yükleme rehberi (`docs/YAYIN.md`). |
 
-## Dalga B (kullanıcının cihaz bulgularından sonra)
+## Dalga B (KARARLAR 54: cihaz bulgusu olmadan)
+Kullanıcı cihaz testi yapmadan devam etmeyi seçti. Z1 (cihaz düzeltmeleri) yalnızca bilinen yükleme döngüsü olarak koordinatörde yapıldı. Z2 yerine **Z. Denge** oturumu (`Z-denge.md`, `bolum/denge`) bota göre hafif denge yapar.
+
+### Eski plan
 | Bölüm | Kapsam |
 |---|---|
 | Z1. Cihaz düzeltmeleri | Dokunma, akıcılık, okunabilirlik, çentik/güvenli alan bulguları. Gerekirse kalite eşikleri. |

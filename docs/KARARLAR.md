@@ -57,3 +57,4 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 51 | 2026-12-19 | Google Play | Play Console hesabı şimdilik yok: yayın paketi hazırlanır, yüklemeyi hesap açılınca kullanıcı yapar. | Kullanıcı |
 | 52 | 2026-12-19 | İngilizce ad | Oyun adı her dilde ve mağazada "Son Sınır". | Kullanıcı |
 | 53 | 2026-12-19 | Aşama 8 Dalga A varsayılanları | Y1 ve Y2 raporlarındaki çeviri kararları onaylandı (Base, Lv., Ammo, Cache, Use, Keep Playing; shelter / Last Refuge, Depot, Farm, Master Kemal, New Dawn / Closed Gates, bölge adları, Leyla "she" ve diğerlerinde tarafsız anlatım; ayrıntı `ENTEGRASYON-ASAMA8-A.md` ve bölüm raporları). | Kullanıcı |
+| 54 | 2026-12-19 | Dalga B cihaz testsiz | Kullanıcı cihaz bulgusu vermeden devam etmeyi seçti (50'nin yerine): bilinen yükleme döngüsü düzeltilir, denge bota göre hafifçe yumuşatılır (Z oturumu), ardından 1.0.0. Cihaz bulguları sonraki bir güncellemede ele alınır. | Kullanıcı |

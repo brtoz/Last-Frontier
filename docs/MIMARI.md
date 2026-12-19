@@ -182,5 +182,6 @@ func load_save_data(data: Dictionary) -> void
 | X2. Cila Oyun | `scripts/visual/`, `scenes/effects/`, `shaders/`, `scripts/story/`, `data/story/`, `data/dialogues/`, `assets/buildings/` (ışık katmanları), `art/pixelbolt/buildings/`, `tools/art/build_bina.sh`; istisna: `WaveManager.add_extra`, bina kilitleri (`scripts/buildings/`, `data/buildings/`), zemin karoları için `test_map`/bölge sahneleri, `save_manager.gd` LOAD_ORDER |
 | Y1. Dil: Altyapı ve Arayüz | `scripts/ui/` (menu dahil), `scenes/ui/`, `tools/i18n/`, `locale/en_ui.po`; istisna: diğer klasörlerde görünen metni `tr()` ile saran küçük değişiklikler (davranış değişmez) |
 | Y2. Dil: İçerik | `locale/en_content.po`, `tools/i18n/content_*`; `data/` yalnız okunur (metin hatası bulunursa raporda) |
+| Z. Denge | `data/zombies/`, `data/units/`, `data/buildings/` (sayılar), `data/research/` (etkiler), `data/economy/`; istisna: bulunan davranış hatasının düzeltilmesi (raporda) |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.
