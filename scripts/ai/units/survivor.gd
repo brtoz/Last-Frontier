@@ -25,7 +25,22 @@ func get_survivor_id() -> String:
 func can_interact(_actor: Node) -> bool:
 	return not rescued and _manager() != null
 
+## A2 (KARARLAR 63): hikâye karakteri mi? Hikâye karakterleri nüfus sınırını aşar (StorySurvivor true döner).
+func is_story_character() -> bool:
+	return false
+
+## A2: nüfus sınırı doluysa normal hayatta kalan kurtarılamaz.
+func has_room() -> bool:
+	return Settlement.can_accept_survivor(is_story_character())
+
+func get_prompt() -> String:
+	if not rescued and not has_room():
+		return tr("Yer yok: Karargâh'ı geliştir")
+	return super.get_prompt()
+
 func _on_interact(_actor: Node) -> void:
+	if not has_room():
+		return
 	var m := _manager()
 	if m:
 		m.rescue(self)
