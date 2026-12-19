@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dialogue_data.gd" id="1_dlg"]
+
+[resource]
+script = ExtResource("1_dlg")
+id = &"karar2"
+lines = Array[Dictionary]([{"speaker": "Leyla'nın Notları", "text": "Notlardaki adımları sırayla izledik; son satırda: \"Tedavi tamamlandığında verileri vericiyle bütün frekanslara gönderin.\""}, {"speaker": "Erdem", "text": "Yayınlarsan her sürü sinyalin kaynağına gelir. Sabahı göremeyebilirsiniz. Bana teslim edin, hattın arkasında güvende olursunuz."}, {"speaker": "Ece", "text": "Karar senin, Lider."}])
+choices = PackedStringArray()
+pauses_game = false

@@ -64,6 +64,8 @@ func _apply() -> void:
 	darkness = darkness_of(color_at(_hours()))
 	for l in get_tree().get_nodes_in_group(NightLight.GROUP):
 		(l as NightLight).set_darkness(darkness)
+	for w in get_tree().get_nodes_in_group(WindowLight.GROUP):
+		(w as WindowLight).set_darkness(darkness)
 
 func _hours() -> float:
 	# Gece tutma (KARARLAR 38): saat şafaktan önce bekler ama hava gece kalır.

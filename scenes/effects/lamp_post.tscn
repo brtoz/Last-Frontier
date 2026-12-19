@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/visual/night_light.gd" id="1_light"]
+[ext_resource type="Script" path="res://scripts/visual/flame_sprite.gd" id="2_sprite"]
 
 [node name="LampPost" type="Node2D"]
 
@@ -17,8 +18,15 @@ color = Color(0.961, 0.773, 0.259, 1)
 polygon = PackedVector2Array(3, -54, 7, -54, 7, -51, 3, -51)
 
 [node name="Light" type="PointLight2D" parent="."]
-position = Vector2(5, -50)
+position = Vector2(5, -60)
 color = Color(1, 0.914, 0.627, 1)
 script = ExtResource("1_light")
 max_energy = 0.9
 radius = 80.0
+
+[node name="FlameSprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(5, -53)
+script = ExtResource("2_sprite")
+effect_id = &"lamp_flame"
+light_path = NodePath("../Light")
+placeholders = Array[NodePath]([NodePath("../Lamp")])

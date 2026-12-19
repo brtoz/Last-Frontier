@@ -43,10 +43,10 @@ func refresh() -> void:
 	var ratio: float = job.ratio() if building and job is Job else 0.0
 	if building and not _was_building:
 		_last_dust = 0.0
-		Fx.spawn(site, &"dust", site.global_position)
+		Fx.effect(site, &"dust", site.global_position)
 	elif building and ratio - _last_dust >= dust_step:
 		_last_dust = ratio
-		Fx.spawn(site, &"dust", site.global_position)
+		Fx.effect(site, &"dust", site.global_position)
 	_was_building = building
 	var show := building and visual.has_frames() and visual.frames.has_animation(&"construction")
 	visual.visible = show

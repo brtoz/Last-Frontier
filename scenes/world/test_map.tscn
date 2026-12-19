@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/visual/day_night_visual.gd" id="s_daynight"]
 [ext_resource type="PackedScene" path="res://scenes/effects/campfire.tscn" id="s_campfire"]
 [ext_resource type="PackedScene" path="res://scenes/effects/lamp_post.tscn" id="s_lamp"]
+[ext_resource type="Script" path="res://scripts/visual/ground_tiles.gd" id="x2_ground"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(25400, 64)
@@ -75,6 +76,9 @@ offset_right = 14700.0
 offset_bottom = 240.0
 mouse_filter = 2
 color = Color(0.23, 0.19, 0.15, 1)
+
+[node name="Tiles" type="Node2D" parent="Ground"]
+script = ExtResource("x2_ground")
 
 [node name="WorldBounds" type="Node2D" parent="."]
 
@@ -144,6 +148,8 @@ building_data = ExtResource("i_storage")
 [node name="Farm" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-40, 0)
 building_data = ExtResource("i_farm")
+required_flag = &"bolum2_tamam"
+locked_reason = "Bölüm 2'yi bitir"
 
 [node name="EngineeringWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(70, 0)
@@ -160,6 +166,8 @@ building_data = ExtResource("i_hospital")
 [node name="ResearchDesk" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-185, 0)
 building_data = ExtResource("n_desk")
+required_flag = &"bolum3_tamam"
+locked_reason = "Bölüm 3'ü bitir"
 
 [node name="Buildings" type="Node2D" parent="."]
 

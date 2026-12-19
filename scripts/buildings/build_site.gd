@@ -22,6 +22,14 @@ enum State { EMPTY, BUILDING, BUILT }
 ## Kayıt kimliği; boşsa düğüm adı kullanılır. Haritadaki her noktada benzersiz olmalı.
 @export var site_id := ""
 
+@export_group("Hikâye kilidi (X2)")
+## Boş değilse bu hikâye bayrağı (StoryState) konana kadar nokta kilitli: inşa edilemez, istemde
+## "kilitli: <neden>" görünür (HIKAYE: Çiftlik `bolum2_tamam`, Araştırma Masası `bolum3_tamam`).
+## Bayrak kayda girdiği için yüklemede durum kendiliğinden doğru. Kurulmuş binaya etkisi yok.
+@export var required_flag: StringName = &""
+## Kilit nedeni (istem metni).
+@export var locked_reason := ""
+
 var state: State = State.EMPTY
 ## İnşaat işi (BUILDING) ya da geliştirme işi (BUILT iken; `is_upgrading()`).
 var job: Job = null
@@ -58,6 +66,8 @@ func get_prompt() -> String:
 			return "%s inşa ediliyor (%%%d)" % [building_data.display_name, int(job.ratio() * 100.0) if job else 0]
 		State.BUILT:
 			return _upgrade_prompt()
+	if is_locked():
+		return "%s kilitli: %s" % [building_data.display_name, locked_reason if locked_reason != "" else "hikâyede ilerle"]
 	if not building_data.prerequisite_met(get_tree()):
 		return "%s: %s gerekli" % [building_data.display_name, building_data.prerequisite.display_name]
 	if not building_data.research_met(get_tree()):
@@ -73,7 +83,7 @@ func _on_interact(_actor: Node) -> void:
 	if state == State.BUILT:
 		start_upgrade()
 		return
-	if state != State.EMPTY:
+	if state != State.EMPTY or is_locked():
 		return
 	if not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree()):
 		return
@@ -81,6 +91,10 @@ func _on_interact(_actor: Node) -> void:
 		return
 	_start_job(0.0)
 	EventBus.construction_started.emit(self)
+
+## Hikâye kilidi: `required_flag` konmadıysa true.
+func is_locked() -> bool:
+	return required_flag != &"" and not StoryState.has_flag(required_flag)
 
 # --- Geliştirme (GDD 8.3) ---
 ## Bina seviyesi (bina yoksa 0).

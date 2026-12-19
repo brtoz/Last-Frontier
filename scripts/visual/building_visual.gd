@@ -23,6 +23,8 @@ extends Node2D
 var building: Node2D
 var visual: VisualComponent
 var health: HealthComponent
+## X2: pencere ışığı katmanı (kare dosyası yoksa null).
+var window_light: WindowLight
 
 func _ready() -> void:
 	building = get_parent() as Node2D
@@ -42,16 +44,36 @@ func _ready() -> void:
 		var l := NightLight.create(light_color, light_radius)
 		l.position = p
 		add_child(l)
+	_add_window_light()
 	refresh()
-	# Tamamlanma tozu (kayıttan yüklenirken değil: yükleme sırasında oyun ilk karede değildir).
+	# Tamamlanma tozu ve parıltı (kayıttan yüklenirken değil: yükleme sırasında oyun ilk karede değildir).
 	if building.is_inside_tree() and building.get_tree().get_frame() > 2:
-		Fx.spawn(building, &"dust", building.global_position)
+		Fx.effect(building, &"dust", building.global_position)
+		Fx.sparkle(building, building.global_position)
+
+## X2: bina kare dosyası yüklüyse ve `<id>_light_frames.tres` varsa pencere ışığı katmanı.
+func _add_window_light() -> void:
+	if not visual.has_frames() or visual.sprite == null:
+		return
+	var d: Variant = building.get("data")
+	var id := String((d as Resource).get("id")) if d is Resource else ""
+	if id == "":
+		return
+	var f := VisualKit.load_frames(WindowLight.light_path(id))
+	if f == null:
+		return
+	window_light = WindowLight.create(f)
+	visual.sprite.add_child(window_light)
 
 ## Durumu animasyona yansıtır.
 func refresh() -> void:
 	if visual == null:
 		return
 	visual.play(desired_animation())
+	if window_light:
+		window_light.offset = visual.sprite.offset
+		window_light.flip_h = visual.sprite.flip_h
+		window_light.follow(visual.current_anim if visual.current_anim != &"" else desired_animation())
 
 func desired_animation() -> StringName:
 	var f := visual.frames
@@ -68,7 +90,9 @@ func desired_animation() -> StringName:
 	return &"idle"
 
 func _on_died() -> void:
-	Fx.spawn(building, &"dust", building.global_position)
+	if window_light:
+		window_light.turn_off()
+	Fx.effect(building, &"dust", building.global_position)
 	var off := visual.sprite.offset if visual.sprite else Vector2.ZERO
 	var r: Node = Fx.remains(building, visual.frames, &"destroyed", false, off, debris_hold)
 	if r == null:

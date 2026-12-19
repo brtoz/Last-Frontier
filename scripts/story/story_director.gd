@@ -26,6 +26,8 @@ const QUEST_BRUTE := &"yan_brute"
 const QUEST_WALL_REPAIR := &"yan_duvar_onarimi"
 
 const SPECIAL_CHARACTERS: Array[String] = ["kemal", "leyla"]
+const NOTES_SPEAKER := "Leyla'nın Notları"
+const FLAG_NOTES_INTRO := &"leyla_notlari_anildi"
 
 @export var epilogue: EpilogueData
 ## Karar 2 = surrender: finalden önce istenen diyalog.
@@ -44,6 +46,13 @@ const SPECIAL_CHARACTERS: Array[String] = ["kemal", "leyla"]
 ## Ek saldırı, gece doğum penceresinin bu oranında başlar.
 @export var force_attack_delay := 0.35
 
+## Leyla'nın Notları (X2, KARARLAR 45): Leyla öldüyse (`leyla_oldu`) onun konuştuğu diyalogların bu
+## klasördeki aynı adlı not sürümü kullanılır (konuşan `NOTES_SPEAKER`, metin "Notta: ..." diliyle).
+@export_dir var notes_dir := "res://data/dialogues/notlar"
+## İlk not diyaloğunda Ece'nin Leyla'nın ölümüne değinen satırı (bir kez; bayrak `leyla_notlari_anildi`).
+@export_multiline var notes_intro := "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
+@export var notes_intro_speaker := "Ece"
+
 ## Oynatılmış telsiz yayınlarının bölümleri.
 var played_broadcasts: Array[int] = []
 ## Ulaşılan final (boş: henüz yok).
@@ -56,16 +65,31 @@ var _night_building_lost := false
 var _night_wall_lost := false
 var _damaged_walls: Dictionary = {}     # instance_id -> true
 var _poll := 0.0
+## Karar 1 = force ek saldırısı sırada mı (WaveManager'da bekliyor ya da bu geceye eklendi).
+var _force_queued := false
+## Not sürümüne çevrilmiş diyaloglar: DialogueData → özgün satırlar (bitince geri konur).
+var _swapped: Dictionary = {}
 
 func _enter_tree() -> void:
 	# QuestManager'dan önce bağlan: bölüm geçişinde telsiz yayını yeni bölümün ilk diyaloğundan önce gelsin
 	# (QuestManager bağlantısını _ready'de yapar; _enter_tree kardeşlerin _ready'sinden önce çalışır).
 	if not EventBus.story_chapter_changed.is_connected(_on_chapter_changed):
 		EventBus.story_chapter_changed.connect(_on_chapter_changed)
+	# Leyla'nın Notları: diyalog kutusundan (R/X1, _ready'de bağlanır) önce bağlan ki satırlar kutu
+	# okumadan değişsin.
+	if not EventBus.dialogue_requested.is_connected(_on_dialogue_requested):
+		EventBus.dialogue_requested.connect(_on_dialogue_requested)
+	if not EventBus.dialogue_finished.is_connected(_on_dialogue_finished):
+		EventBus.dialogue_finished.connect(_on_dialogue_finished)
 
 func _exit_tree() -> void:
 	if EventBus.story_chapter_changed.is_connected(_on_chapter_changed):
 		EventBus.story_chapter_changed.disconnect(_on_chapter_changed)
+	if EventBus.dialogue_requested.is_connected(_on_dialogue_requested):
+		EventBus.dialogue_requested.disconnect(_on_dialogue_requested)
+	if EventBus.dialogue_finished.is_connected(_on_dialogue_finished):
+		EventBus.dialogue_finished.disconnect(_on_dialogue_finished)
+	restore_dialogues()
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -139,6 +163,8 @@ func _sync_state() -> void:
 	var um := _unit_manager()
 	if um != null and um.has_method("get_counts"):
 		_on_population_changed(um.call("get_counts"))
+	if is_inside_tree():
+		_queue_force_attack()
 
 # --- Kararlar ve final ---
 func _on_quest_completed(quest_id: StringName) -> void:
@@ -153,6 +179,7 @@ func apply_choice_1(value: StringName) -> void:
 		StoryState.set_flag(&"karar1_zorla")
 		StoryState.set_flag(&"anahtar_kart")
 		StoryState.set_flag(&"sanayi_saldirisi")
+		_queue_force_attack()
 	else:
 		if not StoryState.has_choice(&"choice_1"):
 			StoryState.set_choice(&"choice_1", &"help")
@@ -224,6 +251,62 @@ func epilogue_text(id: StringName) -> String:
 			clean.append(p.strip_edges())
 	return "\n\n".join(clean)
 
+# --- Leyla'nın Notları (X2, KARARLAR 45) ---
+## Diyaloğun not sürümü (yoksa null).
+func notes_dialogue(dialogue_id: StringName) -> DialogueData:
+	if dialogue_id == &"":
+		return null
+	var path := notes_dir.path_join("%s.tres" % dialogue_id)
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as DialogueData
+
+## Leyla öldüyse diyaloğun gösterilecek satırları: not sürümü (ilk seferde Ece'nin değinmesiyle);
+## değilse ya da not sürümü yoksa `d`nin özgün satırları. Saf değil: ilk değinme bayrağını koyar.
+func lines_for(d: DialogueData) -> Array[Dictionary]:
+	var original: Array[Dictionary] = _swapped.get(d, d.lines)
+	if not StoryState.has_flag(&"leyla_oldu"):
+		return original
+	var notes := notes_dialogue(d.id)
+	if notes == null:
+		return original
+	var out: Array[Dictionary] = []
+	var intro_done := StoryState.has_flag(FLAG_NOTES_INTRO)
+	for l in notes.lines:
+		if not intro_done and String(l.get("speaker", "")) == NOTES_SPEAKER:
+			out.append({"speaker": notes_intro_speaker, "text": notes_intro})
+			intro_done = true
+			StoryState.set_flag(FLAG_NOTES_INTRO)
+		out.append(l.duplicate())
+	return out
+
+func _on_dialogue_requested(res: Resource) -> void:
+	var d := res as DialogueData
+	if d == null:
+		return
+	var original: Array[Dictionary] = _swapped.get(d, d.lines)
+	var lines := lines_for(d)
+	if lines == original:
+		if _swapped.has(d):
+			d.lines = original
+			_swapped.erase(d)
+		return
+	_swapped[d] = original
+	d.lines = lines
+
+func _on_dialogue_finished(dialogue_id: StringName, _choice: int) -> void:
+	for d in _swapped.keys():
+		if (d as DialogueData).id == dialogue_id:
+			(d as DialogueData).lines = _swapped[d]
+			_swapped.erase(d)
+
+## Not sürümüne çevrilmiş diyalogların özgün satırlarını geri koyar (paylaşılan kaynaklar).
+func restore_dialogues() -> void:
+	for d in _swapped.keys():
+		if is_instance_valid(d):
+			(d as DialogueData).lines = _swapped[d]
+	_swapped.clear()
+
 # --- Telsiz yayınları ---
 func _on_chapter_changed(chapter: int) -> void:
 	play_broadcast(chapter)
@@ -251,7 +334,8 @@ func _on_night_started(_day: int) -> void:
 	_night_building_lost = false
 	_night_wall_lost = false
 	if StoryState.has_flag(&"sanayi_saldirisi") and not StoryState.has_flag(&"sanayi_saldirisi_yapildi"):
-		# WaveManager planı aynı sinyalde kurar; sıra bağımsız olsun diye kare sonunda ekle.
+		# Gündüz sıraya alındıysa WaveManager bu gecenin planına zaten kattı (wave_started sayısında).
+		# Alınmadıysa (WaveManager sonradan geldi) kare sonunda bu gecenin dalgasına eklenir.
 		_apply_force_attack.call_deferred()
 
 func _apply_force_attack() -> void:
@@ -260,25 +344,25 @@ func _apply_force_attack() -> void:
 	if _add_force_attack():
 		StoryState.set_flag(&"sanayi_saldirisi_yapildi")
 
-## Karar 1 = force ek saldırısı: WaveManager'ın bu geceki planına sağdan zombi ekler.
-## (O'ya istek: resmî bir "ek saldırı" API'si; şimdilik herkese açık `plan` ve `config` kullanılıyor.)
+## Karar 1 = force ek saldırısı: `WaveManager.add_extra` (X2, resmî API). Gece başlamadan çağrılırsa
+## bir sonraki dalgaya eklenir (sayıya girer); gece içinde çağrılırsa bu gecenin dalgasına.
 func _add_force_attack() -> bool:
+	if _force_queued:
+		return true
 	var wm := _wave_manager()
 	if wm == null or wm.get("config") == null:
 		return false
-	var plan: Array = wm.get("plan")
-	var window := DayNightManager.night_length * float(wm.config.spawn_window_fraction)
-	var start := window * force_attack_delay
-	var kinds: Array[StringName] = []
-	for kind in force_attack:
-		for i in int(force_attack[kind]):
-			kinds.append(StringName(kind))
-	for i in kinds.size():
-		var t := start + window * 0.3 * float(i) / float(maxi(kinds.size(), 1))
-		plan.append({"stats": wm.config.stats_for(kinds[i]), "side": force_attack_side, "time": t})
-	plan.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["time"]) < float(y["time"]))
-	wm.set("wave_active", true)
+	wm.add_extra(force_attack, force_attack_side, force_attack_delay)
+	_force_queued = true
 	return true
+
+## Gündüz (karar anında ya da yüklemede) ek saldırıyı sıradaki geceye alır.
+func _queue_force_attack() -> void:
+	if not StoryState.has_flag(&"sanayi_saldirisi") or StoryState.has_flag(&"sanayi_saldirisi_yapildi"):
+		return
+	if DayNightManager.is_night():
+		return
+	_add_force_attack()
 
 func _on_day_started(day: int) -> void:
 	if day > big_night:

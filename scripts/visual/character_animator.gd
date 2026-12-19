@@ -225,13 +225,13 @@ func _on_damaged(_amount: float, _source: Node) -> void:
 	match kind:
 		Kind.ZOMBIE:
 			play_transient(&"hit")
-			Fx.spawn(body, &"blood", body.global_position + Vector2(0, -16), -visual.facing())
+			Fx.effect(body, &"blood", body.global_position + Vector2(0, -16), -visual.facing())
 		Kind.PLAYER:
 			play_transient(&"injured", hurt_time)
-			Fx.spawn(body, &"blood_human", body.global_position + Vector2(0, -18), -visual.facing())
+			Fx.effect(body, &"blood_human", body.global_position + Vector2(0, -18), -visual.facing())
 		Kind.UNIT:
 			play_transient(&"hit")
-			Fx.spawn(body, &"blood_human", body.global_position + Vector2(0, -16), -visual.facing())
+			Fx.effect(body, &"blood_human", body.global_position + Vector2(0, -16), -visual.facing())
 
 func _on_attacked(target: Node, _damage: float) -> void:
 	play_transient(&"attack")
@@ -240,11 +240,11 @@ func _on_attacked(target: Node, _damage: float) -> void:
 	elif kind == Kind.ZOMBIE and target is Node and (target as Node).is_in_group(Const.GROUP_BUILDINGS):
 		var t2 := target as Node2D
 		var x := (body.global_position.x + t2.global_position.x) * 0.5 if t2 else body.global_position.x
-		Fx.spawn(body, &"spark", Vector2(x, body.global_position.y - 14.0), visual.facing())
+		Fx.effect(body, &"spark", Vector2(x, body.global_position.y - 14.0), visual.facing())
 
 func _on_fired(_target: Node, _damage: float) -> void:
 	play_transient(&"attack")
-	Fx.spawn(body, &"spit", body.global_position + Vector2(8.0 * visual.facing(), -22.0), visual.facing())
+	Fx.effect(body, &"spit", body.global_position + Vector2(8.0 * visual.facing(), -22.0), visual.facing())
 
 func _on_roared(_affected: int) -> void:
 	play_transient(&"attack")
@@ -262,7 +262,7 @@ func _on_died() -> void:
 		return
 	_dead = true
 	var blood := &"blood" if kind == Kind.ZOMBIE else &"blood_human"
-	Fx.spawn(body, blood, body.global_position + Vector2(0, -12), -visual.facing())
+	Fx.effect(body, blood, body.global_position + Vector2(0, -12), -visual.facing())
 	if not visual.has_frames():
 		return
 	var off := visual.sprite.offset

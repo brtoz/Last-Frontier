@@ -4,6 +4,8 @@
 #   tools/art/build_bina.sh --tarif    önce tarifleri yeniden yazar (tools/art/bina_tarif.mjs), sonra işler
 #   tools/art/build_bina.sh [--tarif] storage wall ...   yalnızca bu kimlikler
 # Çıktı: assets/<kat>/<id>/<id>.png + <id>_frames.tres, önizlemeler art/onizleme/<kat>/ (8x, koyu gri).
+# X2: binalar için ayrıca pencere ışığı katmanı assets/buildings/<id>/<id>_light.png + <id>_light_frames.tres
+#     (tools/art/bina_isik.mjs; tarifler art/pixelbolt/buildings/<id>_light.json).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PIXELBOLT="${PIXELBOLT:-npx -y pixelbolt@0.26.0}"
@@ -16,13 +18,15 @@ for a in "$@"; do
 	if [ "$a" = "--tarif" ]; then TARIF=1; else IDS+=("$a"); fi
 done
 if [ "$TARIF" = 1 ]; then node "$ROOT/tools/art/bina_tarif.mjs" "${IDS[@]}"; fi
+# X2: pencere ışığı katmanı tarifleri (<id>_light.json) bina tariflerinden türetilir.
+node "$ROOT/tools/art/bina_isik.mjs" "${IDS[@]}"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 want() {
 	[ ${#IDS[@]} -eq 0 ] && return 0
-	for i in "${IDS[@]}"; do [ "$i" = "$1" ] && return 0; done
+	for i in "${IDS[@]}"; do [ "$i" = "$1" ] || [ "${i}_light" = "$1" ] && return 0; done
 	return 1
 }
 
@@ -32,12 +36,14 @@ for KAT in buildings environment; do
 		case "$NAME" in *.bodies|*.autotile|*.scene) continue ;; esac
 		want "$NAME" || continue
 		OUT="$ROOT/assets/$KAT/$NAME"
+		# X2: ışık katmanı binanın kendi klasörüne (assets/buildings/<id>/<id>_light.png)
+		case "$NAME" in *_light) OUT="$ROOT/assets/$KAT/${NAME%_light}" ;; esac
 		PREV="$ROOT/art/onizleme/$KAT"
 		mkdir -p "$OUT" "$PREV"
 		$PIXELBOLT render "$RECIPE" --out "$TMP/$NAME" --plain --name "$NAME" >"$TMP/$NAME.log" 2>&1 \
 			|| { cat "$TMP/$NAME.log"; exit 1; }
 		cp "$TMP/$NAME/$NAME.png" "$OUT/$NAME.png"
-		node "$ROOT/tools/art/lib/godot_tres.mjs" "$TMP/$NAME/$NAME.tres" "$OUT/${NAME}_frames.tres" "res://assets/$KAT/$NAME/$NAME.png"
+		node "$ROOT/tools/art/lib/godot_tres.mjs" "$TMP/$NAME/$NAME.tres" "$OUT/${NAME}_frames.tres" "res://${OUT#$ROOT/}/$NAME.png"
 		# önizleme: bütün sayfa 8x koyu gri üstünde + çok kareli animasyonların GIF'leri
 		$PIXELBOLT render "$RECIPE" --out "$TMP/$NAME-8x" --plain --name "$NAME" --scale 8 \
 			--changes "[{\"set\":\"background\",\"value\":\"$BG\"}]" >/dev/null 2>&1
