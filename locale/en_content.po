@@ -138,7 +138,7 @@ msgid "Çok az kişi bizim için bu kadarını yapardı. Al, kart senin."
 msgstr "Few would do this much for us. Here, the card is yours."
 
 msgid "Bir şeye ihtiyacın olursa Sanayi'nin kapısı sana açık."
-msgstr "If you need anything, our door is open to you."
+msgstr "Need anything? The Industrial Zone's door is open to you."
 
 msgid "Kartı aldın. Ama bunu unutmayacağız, Lider."
 msgstr "You got the card. But we won't forget this, Leader."
@@ -429,7 +429,7 @@ msgid "Tedavi prototipini bul"
 msgstr "Find the cure prototype"
 
 msgid "Yayın odasına gir"
-msgstr "Enter the radio room"
+msgstr "Enter the broadcast room"
 
 msgid "Karar ver: yayınla mı, teslim et mi?"
 msgstr "Decide: broadcast or hand over?"
@@ -453,7 +453,7 @@ msgid "Hayatta Kalanlar"
 msgstr "Survivors"
 
 msgid "Kasaba'da sıkışan insanları bul ve yerleşime kat. Artan nüfus için bir depo kur."
-msgstr "Find the people trapped in the Town and bring them home. Build a depot for the newcomers."
+msgstr "Find the Town's trapped people and bring them to the settlement. Build a depot for the newcomers."
 
 msgid "Kasaba'ya git"
 msgstr "Go to the Town"
@@ -756,7 +756,7 @@ msgid "Kasabanın Eczacısı"
 msgstr "The Town Pharmacist"
 
 msgid "Kasaba eczanesinde saklanan eczacıyı bul ve yerleşime getir."
-msgstr "Find the pharmacist hiding in the Town pharmacy and bring her home."
+msgstr "Bring the pharmacist hiding in the Town pharmacy to the settlement."
 
 msgid "Eczacıyı kurtar"
 msgstr "Rescue the pharmacist"
@@ -807,7 +807,7 @@ msgid "Depoyu 2. seviyeye geliştir"
 msgstr "Upgrade the depot to level 2"
 
 msgid "Depoda 60 yiyecek biriktir"
-msgstr "Stockpile 60 food"
+msgstr "Stockpile 60 food in the depot"
 
 msgid "Leyla'nın İlaçları"
 msgstr "Leyla's Medicine"
@@ -927,7 +927,7 @@ msgid "İnşaat Teknikleri"
 msgstr "Construction Techniques"
 
 msgid "Usta işi iskele ve aletler. İnşaat ve onarım %30 hızlanır."
-msgstr "Proper scaffolding and tools. Construction and repairs 30% faster."
+msgstr "Master-grade scaffolding and tools. Construction and repairs 30% faster."
 
 msgid "Jeneratör"
 msgstr "Generator"
