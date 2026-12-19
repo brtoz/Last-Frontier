@@ -1,0 +1,1704 @@
+{
+	"format": "pixelforge-bodies",
+	"version": 1,
+	"name": "barracks-yikim",
+	"width": 80,
+	"height": 56,
+	"subpixels": 1,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"symbols": {
+		"p0": [
+			"........",
+			"........",
+			"..M.....",
+			"..MXXXX.",
+			"..MXXxx.",
+			"..MXxxx.",
+			"..M.....",
+			"..M....."
+		],
+		"p1": [
+			"........",
+			"........",
+			"........",
+			"........",
+			"........",
+			"........",
+			"......ee",
+			"eeeeeedd"
+		],
+		"p2": [
+			"........",
+			"........",
+			"........",
+			"........",
+			"........",
+			"........",
+			"eee.....",
+			"dddcee.."
+		],
+		"p3": [
+			"..M.....",
+			"..M.....",
+			"..M.....",
+			"..M.....",
+			"..M.....",
+			"..M.....",
+			"..M.....",
+			"..M....."
+		],
+		"p4": [
+			"........",
+			"........",
+			"........",
+			"........",
+			"..eeeeee",
+			".....ddd",
+			"....cccc",
+			"...ccccc"
+		],
+		"p5": [
+			"........",
+			"........",
+			"......ee",
+			"eeeeeedd",
+			"ddddddcc",
+			"cccccccc",
+			"ccccccaa",
+			"aaaaaabb"
+		],
+		"p6": [
+			"........",
+			"....eeee",
+			"eeeedddd",
+			"ddddcccc",
+			"cccccccc",
+			"ccccaaaa",
+			"aaaabbbb",
+			"bbbbbbbb"
+		],
+		"p7": [
+			"..eeeeee",
+			"eedddddd",
+			"ddcccccc",
+			"cccccccc",
+			"ccaaaaaa",
+			"aabbbbbb",
+			"bbbbbbbq",
+			"bbbbbbbk"
+		],
+		"p8": [
+			"ddddddcc",
+			"cccccccc",
+			"ccccccaa",
+			"aaaaaabb",
+			"bbbbbbbb",
+			"bbbbbbbb",
+			"bbbbbbbb",
+			"bbbbbbbb"
+		],
+		"p9": [
+			"cccdddd.",
+			"cccccccc",
+			"aaaccccc",
+			"bbbaaaaa",
+			"bbbbbbbb",
+			"bbbbbbbb",
+			"bbbbbbbb",
+			"bbbbbbbb"
+		],
+		"p10": [
+			"..eeeee.",
+			"cdddddde",
+			"cccccccd",
+			"accccccc",
+			"baaaaaac",
+			"bbbbbbba",
+			"bbbbbbbb",
+			"qbbbbbbb"
+		],
+		"p11": [
+			"........",
+			"eeeee...",
+			"dd......",
+			"cck.....",
+			"ccck....",
+			"aaaaq...",
+			"bbbaak..",
+			"bbbbbkbb"
+		],
+		"p12": [
+			"........",
+			"........",
+			"........",
+			"....eeee",
+			"...ddddd",
+			"..cccccc",
+			".aaccccc",
+			"bbbaaaaa"
+		],
+		"p13": [
+			"..M.....",
+			"..M.....",
+			"..M.....",
+			"e.M.....",
+			"deMeeee.",
+			"cdMdddde",
+			"ccMccccd",
+			"accccccc"
+		],
+		"p14": [
+			"ccaaaaaa",
+			"aa..dddd",
+			"....dddd",
+			"....bbbb",
+			"....dddd",
+			"....cccc",
+			"....cccc",
+			"....bbbb"
+		],
+		"p15": [
+			"eeeeeeee",
+			"dddddddd",
+			"dddddddd",
+			"bbbbbbbb",
+			"dddddddd",
+			"ccaaaacc",
+			"ccbnnbbb",
+			"bbbnnnbn"
+		],
+		"p16": [
+			"eqeeeeee",
+			"ddkddddd",
+			"dddkdddd",
+			"bbbqbbbb",
+			"dddkdddd",
+			"cccccccc",
+			"bbcccccc",
+			"nbbbbbbb"
+		],
+		"p17": [
+			"eeeaeeek",
+			"dddaddqd",
+			"dddaddkd",
+			"bbbabbbk",
+			"ddddddqd",
+			"cccccccc",
+			"cccccccc",
+			"bbbbbbbb"
+		],
+		"p18": [
+			"eeUUUUUU",
+			"dduwwuuu",
+			"dduuuwww",
+			"bbuuuwww",
+			"dduwwuuu",
+			"cccccccc",
+			"caaaaaaa",
+			"baaaaaaa"
+		],
+		"p19": [
+			"UUUUUUee",
+			"uuuwwudd",
+			"wwwuuudd",
+			"wwwuuubk",
+			"uuuwwudk",
+			"cccccccc",
+			"aaaaaaac",
+			"aaaaaaab"
+		],
+		"p20": [
+			"keeeeeee",
+			"dkdddddd",
+			"qddddddd",
+			"bbbbbbbb",
+			"ddaddddd",
+			"ccaccccc",
+			"ccaccccc",
+			"bbabbbbb"
+		],
+		"p21": [
+			"eeeeeeqe",
+			"dddddkdd",
+			"dddddkdd",
+			"bbbbqbbb",
+			"ddddkddd",
+			"cccccccc",
+			"ccccccbb",
+			"bbbbbbbn"
+		],
+		"p22": [
+			"eeeeeeee",
+			"dddddddd",
+			"dddddddd",
+			"bbbbbbbb",
+			"dddddddd",
+			"cccccccc",
+			"bbbbbbcc",
+			"nybnybbb"
+		],
+		"p23": [
+			"daaaaaac",
+			"cccc...a",
+			"cccc....",
+			"aaaa....",
+			"cccc....",
+			"bbbb....",
+			"bbbb....",
+			"aaaa...."
+		],
+		"p24": [
+			"....eeee",
+			"....dddd",
+			"....dddd",
+			"....bbbb",
+			"....dddd",
+			"....cccc",
+			"....cccc",
+			"....bbbb"
+		],
+		"p25": [
+			"eebnnybn",
+			"ddbnyaby",
+			"ddbbbbbb",
+			"bbbnnybn",
+			"ddbnynby",
+			"ccbbbabb",
+			"cccccacc",
+			"bbbbbbbb"
+		],
+		"p26": [
+			"ybeennnn",
+			"nbdccccc",
+			"bbddnnnn",
+			"ybbbnnnn",
+			"nbdccccc",
+			"bbccnnnn",
+			"cccccccc",
+			"bbbbbbbb"
+		],
+		"p27": [
+			"ccccceea",
+			"nnnnddda",
+			"nnnnddda",
+			"cccccbba",
+			"nnnnddad",
+			"nnnnccac",
+			"ccccccac",
+			"bbbbbbab"
+		],
+		"p28": [
+			"eaacbbaa",
+			"daacbbaa",
+			"daacbbaa",
+			"baacbbaa",
+			"daacbbaa",
+			"caacbbaa",
+			"caacbbaa",
+			"baacbbaa"
+		],
+		"p29": [
+			"adccaaae",
+			"adccaaad",
+			"adccaaad",
+			"adccaaab",
+			"adccaaad",
+			"adccaaac",
+			"adccaaac",
+			"adaaaaab"
+		],
+		"p30": [
+			"eeeeeeee",
+			"dddddddd",
+			"dddddddd",
+			"bbbbbbbb",
+			"dddddddd",
+			"cccccccc",
+			"cccccccc",
+			"bbbbabbb"
+		],
+		"p31": [
+			"eeeeeebn",
+			"ddddddby",
+			"ddddddbb",
+			"bbbbbbbn",
+			"ddddddby",
+			"ccccccbb",
+			"cccccccc",
+			"bbbbbbbb"
+		],
+		"p32": [
+			"ynbynbee",
+			"nnbnnbdd",
+			"bbbbbbdd",
+			"ynbynbbb",
+			"nnbnnbdd",
+			"bbbbbbcc",
+			"cccccccc",
+			"bbbbbbbb"
+		],
+		"p33": [
+			"dddd....",
+			"cccc....",
+			"cccc....",
+			"aaaa....",
+			"cccc....",
+			"bbbb....",
+			"bbbb....",
+			"aaaa...."
+		],
+		"p34": [
+			"....dddd",
+			"....cccc",
+			"....cccc",
+			"....bbbb",
+			"....3333",
+			"....2222",
+			"....2222",
+			"....1111"
+		],
+		"p35": [
+			"dddddddd",
+			"cccccccc",
+			"cccccccc",
+			"bbbbbbbb",
+			"33333333",
+			"12221222",
+			"12221222",
+			"11111111"
+		],
+		"p36": [
+			"dddddddd",
+			"cccccccc",
+			"cccccccc",
+			"bbbbbbbb",
+			"33333333",
+			"12222221",
+			"12222221",
+			"11111111"
+		],
+		"p37": [
+			"dddddddd",
+			"cccccccc",
+			"cccccccc",
+			"bbbbbbbb",
+			"33333aaa",
+			"333312nn",
+			"333312nn",
+			"111111nn"
+		],
+		"p38": [
+			"daacbbaa",
+			"caacbbaa",
+			"caacbbaa",
+			"baacbwaa",
+			"aaacbbaa",
+			"2aacbbaa",
+			"2aacbbaa",
+			"1aacbbaa"
+		],
+		"p39": [
+			"adacaaad",
+			"adacaaac",
+			"adccaaac",
+			"adcwaaab",
+			"adccaaa3",
+			"adccaaa2",
+			"adccaaaa",
+			"adcbaann"
+		],
+		"p40": [
+			"ddbdmddM",
+			"ccccmccm",
+			"ccccmccm",
+			"bbbbmbbm",
+			"3333m33m",
+			"2213m33m",
+			"a213m33m",
+			"1111m11m"
+		],
+		"p41": [
+			"ddMddddd",
+			"ccmccccc",
+			"ccmccccc",
+			"bbmbbbbb",
+			"33m33333",
+			"12m22221",
+			"12m22221",
+			"11m11111"
+		],
+		"p42": [
+			"dddddddd",
+			"cccccccc",
+			"cccccccc",
+			"bbbbbbbb",
+			"33333333",
+			"22212222",
+			"22212222",
+			"11111111"
+		],
+		"p43": [
+			"cccc....",
+			"bbbb....",
+			"bbbb....",
+			"aaaa....",
+			"2222....",
+			"q111....",
+			"q111....",
+			"qqqq...."
+		],
+		"p44": [
+			"....2221",
+			"....2221",
+			"....2221",
+			"....1111",
+			"....4331",
+			"....3331",
+			"....3331",
+			"....1111"
+		],
+		"p45": [
+			"32221322",
+			"22221222",
+			"22221222",
+			"11111111",
+			"32221322",
+			"22221222",
+			"22221222",
+			"11111111"
+		],
+		"p46": [
+			"22213222",
+			"22212222",
+			"22212222",
+			"11111111",
+			"14333131",
+			"13333131",
+			"1333333q",
+			"11111111"
+		],
+		"p47": [
+			"22132222",
+			"22122222",
+			"22122222",
+			"11111111",
+			"43313222",
+			"33312222",
+			"33312222",
+			"11111111"
+		],
+		"p48": [
+			"aaacbbaa",
+			"2aacbbaa",
+			"2aacbbaa",
+			"1aacbbaa",
+			"2aacbbaa",
+			"2aacbbaa",
+			"2aacbbaa",
+			"22222222"
+		],
+		"p49": [
+			"adccaann",
+			"adccaaa2",
+			"adccaaa2",
+			"adccaaa1",
+			"adccaaa2",
+			"adccaaa2",
+			"adccaaa2",
+			"22222222"
+		],
+		"p50": [
+			"1322m22m",
+			"a22bbbbb",
+			"1222m22m",
+			"11111111",
+			"13222221",
+			"12222221",
+			"12222221",
+			"11111111"
+		],
+		"p51": [
+			"32m13222",
+			"bbbb2222",
+			"22m12222",
+			"11111111",
+			"32222132",
+			"22222122",
+			"22222122",
+			"11111111"
+		],
+		"p52": [
+			"13222221",
+			"12222221",
+			"12222221",
+			"11111111",
+			"22213222",
+			"22212222",
+			"22212222",
+			"11111111"
+		],
+		"p53": [
+			"322q....",
+			"2222....",
+			"2222....",
+			"qqqq....",
+			"1q21....",
+			"1q11....",
+			"1q11....",
+			"qqqq...."
+		]
+	},
+	"effects": {
+		"barracks-yikim": {
+			"frames": 26,
+			"duration": 40,
+			"gravity": [
+				0,
+				0.45
+			],
+			"walls": [
+				"left",
+				"right",
+				"bottom"
+			],
+			"bodies": [
+				{
+					"name": "p0",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						76,
+						4
+					],
+					"velocity": [
+						0.62,
+						-0.11
+					],
+					"spin": -6.07,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p0"
+				},
+				{
+					"name": "p1",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						36,
+						12
+					],
+					"velocity": [
+						-0.39,
+						-0.29
+					],
+					"spin": -2.99,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p1"
+				},
+				{
+					"name": "p2",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						44,
+						12
+					],
+					"velocity": [
+						-0.06,
+						-0.26
+					],
+					"spin": -2.33,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p2"
+				},
+				{
+					"name": "p3",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						76,
+						12
+					],
+					"velocity": [
+						0.28,
+						-0.12
+					],
+					"spin": 10.97,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p3"
+				},
+				{
+					"name": "p4",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						4,
+						20
+					],
+					"velocity": [
+						-1.06,
+						-0.27
+					],
+					"spin": 0.79,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p4"
+				},
+				{
+					"name": "p5",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						12,
+						20
+					],
+					"velocity": [
+						-0.05,
+						-0.34
+					],
+					"spin": -7.23,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p5"
+				},
+				{
+					"name": "p6",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						20,
+						20
+					],
+					"velocity": [
+						-0.74,
+						-0.24
+					],
+					"spin": 2.94,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p6"
+				},
+				{
+					"name": "p7",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						28,
+						20
+					],
+					"velocity": [
+						-1.32,
+						-0.27
+					],
+					"spin": -8.87,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p7"
+				},
+				{
+					"name": "p8",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						36,
+						20
+					],
+					"velocity": [
+						-0.72,
+						-0.44
+					],
+					"spin": -5.57,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p8"
+				},
+				{
+					"name": "p9",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						44,
+						20
+					],
+					"velocity": [
+						0.08,
+						-0.39
+					],
+					"spin": -10.1,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p9"
+				},
+				{
+					"name": "p10",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						52,
+						20
+					],
+					"velocity": [
+						0.73,
+						-0.21
+					],
+					"spin": 0.44,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p10"
+				},
+				{
+					"name": "p11",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						60,
+						20
+					],
+					"velocity": [
+						1.27,
+						-0.14
+					],
+					"spin": 11.23,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p11"
+				},
+				{
+					"name": "p12",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						68,
+						20
+					],
+					"velocity": [
+						0.52,
+						-0.16
+					],
+					"spin": -0.27,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p12"
+				},
+				{
+					"name": "p13",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						76,
+						20
+					],
+					"velocity": [
+						0.41,
+						-0.11
+					],
+					"spin": 6.75,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p13"
+				},
+				{
+					"name": "p14",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						4,
+						28
+					],
+					"velocity": [
+						-0.85,
+						-0.06
+					],
+					"spin": -0.2,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p14"
+				},
+				{
+					"name": "p15",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						12,
+						28
+					],
+					"velocity": [
+						-0.25,
+						-0.1
+					],
+					"spin": -1.19,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p15"
+				},
+				{
+					"name": "p16",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						20,
+						28
+					],
+					"velocity": [
+						0.1,
+						-0.02
+					],
+					"spin": 8.08,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p16"
+				},
+				{
+					"name": "p17",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						28,
+						28
+					],
+					"velocity": [
+						-0.87,
+						-0.29
+					],
+					"spin": -4.84,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p17"
+				},
+				{
+					"name": "p18",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						36,
+						28
+					],
+					"velocity": [
+						0.11,
+						-0.07
+					],
+					"spin": -3.79,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p18"
+				},
+				{
+					"name": "p19",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						44,
+						28
+					],
+					"velocity": [
+						0.7,
+						-0.13
+					],
+					"spin": 6.02,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p19"
+				},
+				{
+					"name": "p20",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						52,
+						28
+					],
+					"velocity": [
+						-0.26,
+						-0.15
+					],
+					"spin": -4.94,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p20"
+				},
+				{
+					"name": "p21",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						60,
+						28
+					],
+					"velocity": [
+						-0.27,
+						-0.1
+					],
+					"spin": -4.02,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p21"
+				},
+				{
+					"name": "p22",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						68,
+						28
+					],
+					"velocity": [
+						0.94,
+						-0.07
+					],
+					"spin": -4.39,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p22"
+				},
+				{
+					"name": "p23",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						76,
+						28
+					],
+					"velocity": [
+						-0.32,
+						-0.04
+					],
+					"spin": 5.94,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p23"
+				},
+				{
+					"name": "p24",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						4,
+						36
+					],
+					"velocity": [
+						-0.68,
+						-0.19
+					],
+					"spin": 9.45,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p24"
+				},
+				{
+					"name": "p25",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						12,
+						36
+					],
+					"velocity": [
+						-0.92,
+						-0.04
+					],
+					"spin": -3.17,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p25"
+				},
+				{
+					"name": "p26",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						20,
+						36
+					],
+					"velocity": [
+						-0.11,
+						-0.09
+					],
+					"spin": -2.54,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p26"
+				},
+				{
+					"name": "p27",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						28,
+						36
+					],
+					"velocity": [
+						-0.91,
+						-0.15
+					],
+					"spin": -5.5,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p27"
+				},
+				{
+					"name": "p28",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						36,
+						36
+					],
+					"velocity": [
+						-0.47,
+						-0.22
+					],
+					"spin": -2.66,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p28"
+				},
+				{
+					"name": "p29",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						44,
+						36
+					],
+					"velocity": [
+						0.43,
+						-0.16
+					],
+					"spin": 3.52,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p29"
+				},
+				{
+					"name": "p30",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						52,
+						36
+					],
+					"velocity": [
+						0.93,
+						-0.09
+					],
+					"spin": 4.67,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p30"
+				},
+				{
+					"name": "p31",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						60,
+						36
+					],
+					"velocity": [
+						0.07,
+						-0.16
+					],
+					"spin": -4.97,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p31"
+				},
+				{
+					"name": "p32",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						68,
+						36
+					],
+					"velocity": [
+						1.1,
+						-0.21
+					],
+					"spin": -11.03,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p32"
+				},
+				{
+					"name": "p33",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						76,
+						36
+					],
+					"velocity": [
+						0.62,
+						0
+					],
+					"spin": -11.41,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p33"
+				},
+				{
+					"name": "p34",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						4,
+						44
+					],
+					"velocity": [
+						-0.86,
+						-0.1
+					],
+					"spin": -2.24,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p34"
+				},
+				{
+					"name": "p35",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						12,
+						44
+					],
+					"velocity": [
+						0.15,
+						-0.11
+					],
+					"spin": 8.12,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p35"
+				},
+				{
+					"name": "p36",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						20,
+						44
+					],
+					"velocity": [
+						-0.12,
+						-0.01
+					],
+					"spin": 5.87,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p36"
+				},
+				{
+					"name": "p37",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						28,
+						44
+					],
+					"velocity": [
+						-0.89,
+						-0.13
+					],
+					"spin": -2.34,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p37"
+				},
+				{
+					"name": "p38",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						36,
+						44
+					],
+					"velocity": [
+						-0.44,
+						-0.02
+					],
+					"spin": -1.18,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p38"
+				},
+				{
+					"name": "p39",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						44,
+						44
+					],
+					"velocity": [
+						-0.43,
+						-0.14
+					],
+					"spin": 7.51,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p39"
+				},
+				{
+					"name": "p40",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						52,
+						44
+					],
+					"velocity": [
+						0.51,
+						-0.13
+					],
+					"spin": 5.46,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p40"
+				},
+				{
+					"name": "p41",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						60,
+						44
+					],
+					"velocity": [
+						0.53,
+						-0.07
+					],
+					"spin": -1.85,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p41"
+				},
+				{
+					"name": "p42",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						68,
+						44
+					],
+					"velocity": [
+						-0.32,
+						-0.13
+					],
+					"spin": -10.62,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p42"
+				},
+				{
+					"name": "p43",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						76,
+						44
+					],
+					"velocity": [
+						-0.13,
+						-0.05
+					],
+					"spin": -8.7,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p43"
+				},
+				{
+					"name": "p44",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						4,
+						52
+					],
+					"velocity": [
+						0.09,
+						-0.04
+					],
+					"spin": -9.1,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p44"
+				},
+				{
+					"name": "p45",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						12,
+						52
+					],
+					"velocity": [
+						-0.56,
+						-0.04
+					],
+					"spin": 5.04,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p45"
+				},
+				{
+					"name": "p46",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						20,
+						52
+					],
+					"velocity": [
+						-0.04,
+						-0.03
+					],
+					"spin": 4.03,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p46"
+				},
+				{
+					"name": "p47",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						28,
+						52
+					],
+					"velocity": [
+						0.24,
+						-0.04
+					],
+					"spin": 1.31,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p47"
+				},
+				{
+					"name": "p48",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						36,
+						52
+					],
+					"velocity": [
+						0.26,
+						-0.03
+					],
+					"spin": -7.03,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p48"
+				},
+				{
+					"name": "p49",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						44,
+						52
+					],
+					"velocity": [
+						0.45,
+						-0.06
+					],
+					"spin": -6.03,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p49"
+				},
+				{
+					"name": "p50",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						52,
+						52
+					],
+					"velocity": [
+						0.52,
+						-0.06
+					],
+					"spin": -0.72,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p50"
+				},
+				{
+					"name": "p51",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						60,
+						52
+					],
+					"velocity": [
+						0.49,
+						-0.06
+					],
+					"spin": -8.88,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p51"
+				},
+				{
+					"name": "p52",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						68,
+						52
+					],
+					"velocity": [
+						0.82,
+						-0.05
+					],
+					"spin": 2.42,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p52"
+				},
+				{
+					"name": "p53",
+					"shape": "box",
+					"size": [
+						5,
+						5
+					],
+					"at": [
+						76,
+						52
+					],
+					"velocity": [
+						0.46,
+						-0.03
+					],
+					"spin": 0.84,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p53"
+				}
+			]
+		}
+	}
+}
