@@ -1,0 +1,400 @@
+{
+ "version": 1,
+ "name": "icons_x1",
+ "width": 16,
+ "height": 16,
+ "palette": {
+  "k": "#0d0b14",
+  "a": "#4a3526",
+  "b": "#6e4e34",
+  "c": "#9a7448",
+  "d": "#c9a46a",
+  "m": "#3b4650",
+  "n": "#7f93a0",
+  "o": "#c4ced6",
+  "y": "#f5c542",
+  "Y": "#ffe9a0",
+  "r": "#d6453d",
+  "R": "#8e2a34",
+  "p": "#f2ead8",
+  "P": "#cfc4b8",
+  "B": "#4f86b8",
+  "i": "#2f4f7a",
+  "g": "#6fbf73",
+  "G": "#3f7a4a",
+  "f": "#e8742a",
+  "e": "#e8923a",
+  "F": "#a8421e",
+  "s": "#433a52",
+  "t": "#6a5f72",
+  "w": "#e4c060",
+  "W": "#b08a30"
+ },
+ "animations": {},
+ "frames": [
+  {
+   "name": "role_worker",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "................",
+      "......kkkk......",
+      "....kkYyyykk....",
+      "...kYyykkyyyk...",
+      "...kYyykyyyyk...",
+      "..kYyyykyyyyWk..",
+      "..kyyyykyyyyWk..",
+      "..kyyyykyyyWWk..",
+      "kkkkkkkkkkkkkkkk",
+      "kYyyyyyyyyyyyWWk",
+      "kkkkkkkkkkkkkkkk",
+      "................",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "role_soldier",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "...........kk...",
+      "..........knk...",
+      ".....kkkkknk....",
+      "...kkoonnkk.....",
+      "..konnnnkmk.....",
+      "..knnnnkmmmk....",
+      ".knnnnkmmmmmk...",
+      ".knnnmmmmmmmk...",
+      "kkkkkkkkkkkkkk..",
+      "knnnnnnnnnmmmk..",
+      "kkkkkkkkkkkkkk..",
+      ".....kak........",
+      "....kbak........",
+      "....kkk.........",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "role_doctor",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "..kk......kk....",
+      "..kok....kok....",
+      "..kmk....kmk....",
+      "..kmk....kmk....",
+      "..kmk....kmk....",
+      "...kmk..kmk.....",
+      "....kmkkmk......",
+      ".....kmmk.......",
+      "......kmk.......",
+      "......kmk...kkk.",
+      "......kmkkkkonok",
+      ".......kmmmmkonk",
+      "........kkkk.kk.",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "role_engineer",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "...........kkk..",
+      "..........konk..",
+      "..........kok.k.",
+      ".........knnkknk",
+      "........knnnnnnk",
+      ".......knnnnmmk.",
+      "......kenkkkkk..",
+      ".....keFk.......",
+      "....keFk........",
+      "...keFk.........",
+      "..keFk..........",
+      ".keFk...........",
+      ".kFk............",
+      "..k.............",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_wall",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "..k...k...k...k.",
+      ".kdk.kdk.kdk.kdk",
+      ".kdk.kdk.kdk.kdk",
+      ".kdbkkdbkkdbkkdb",
+      ".kdbkkdbkkdbkkdb",
+      "kkkkkkkkkkkkkkkk",
+      "knnnnnnnnnnnnnmk",
+      "kkkkkkkkkkkkkkkk",
+      ".kdbkkdbkkdbkkdb",
+      ".kdbkkdbkkdbkkdb",
+      ".kcbkkcbkkcbkkcb",
+      ".kcbkkcbkkcbkkcb",
+      ".kkkkkkkkkkkkkkk",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_watchtower",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "......kkkk......",
+      "....kkbbbbkk....",
+      "...kbbbbbbbbk...",
+      "..kkkkkkkkkkkk..",
+      "...kdk.yy.kdk...",
+      "...kdk.yy.kdk...",
+      "..kkkkkkkkkkkk..",
+      "...kdcbk.kdcbk..",
+      "....kdk...kdk...",
+      "....kdkkkkkdk...",
+      "....kdk.k.kdk...",
+      "....kdkk.kkdk...",
+      "...kdk.k.k.kdk..",
+      "...kdkk...kkdk..",
+      "..kdk.......kdk.",
+      "..kkk.......kkk."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_storage",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "................",
+      "..kkkkkkkkkkkk..",
+      "..kddddddddcck..",
+      "..kkkkkkkkkkkk..",
+      "..kdckddddkcbk..",
+      "..kdcckddkccbk..",
+      "..kdcddkkdccbk..",
+      "..kdcdkkkkccbk..",
+      "..kdckddddkcbk..",
+      "..kdkcccccckbk..",
+      "..kkkkkkkkkkkk..",
+      "..kddddddddcck..",
+      "..kkkkkkkkkkkk..",
+      "................",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_farm",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "....kk.kk.kk....",
+      "...kwkkwkkwk....",
+      "...kwYkwYkwYk...",
+      "....kwkwkkwk....",
+      "....kWkwkwWk....",
+      ".....kWkWkWk....",
+      "......kWWWk.....",
+      "......kkkkk.....",
+      "......kbebk.....",
+      "......kkkkk.....",
+      ".....kWkWkWk....",
+      "....kWk.W.kWk...",
+      "....kk..W..kk...",
+      "........k.......",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_engineering_workshop",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "......kkkk......",
+      "..kk..konk..kk..",
+      ".konkkonnkkonk..",
+      ".knnnnnnnnnnnk..",
+      "..knnnkkkknnk...",
+      ".kknnkk..kknnkk.",
+      "konnnk....knnnmk",
+      "knnnnk....knnmmk",
+      ".kknnkk..kknmkk.",
+      "..knnnkkkknnmk..",
+      ".knnnnnnnnnmmmk.",
+      ".knmkknnmmkkmk..",
+      "..kk..kmmk..kk..",
+      "......kkkk......",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_ammo_workshop",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "...........k....",
+      "..........kok...",
+      "..........knk...",
+      ".........kyyyk..",
+      ".........kYyyk..",
+      ".........kYyyk..",
+      "..kkkkkkkkddkk..",
+      ".kooonnnnnnnnmk.",
+      "..kknnnnnnnmmk..",
+      "....kknnnnmkk...",
+      ".....knnnnmk....",
+      "....kknnnnmkk...",
+      "...knnnnnnnmmk..",
+      "...kkkkkkkkkkk..",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_hospital",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      ".......kk.......",
+      ".....kkPPkk.....",
+      "...kkPPPPPPkk...",
+      ".kkpppppppppPkk.",
+      "kkkkkkkkkkkkkkkk",
+      ".kpppppppppppPk.",
+      ".kpppprrrppppPk.",
+      ".kppprrrrrpppPk.",
+      ".kpppprrrppppPk.",
+      ".kpppppppppppPk.",
+      ".kpkkkpppkkkpPk.",
+      ".kpkykpakkykpPk.",
+      ".kpkkkpakkkkpPk.",
+      ".kkkkkkkkkkkkkk.",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_research_desk",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "......kkkk......",
+      "......kppk......",
+      ".......kpk......",
+      ".......kpk......",
+      "......kpPk......",
+      "......kpPk......",
+      ".....kpppPk.....",
+      "....kpppppPk....",
+      "...kpgggggPPk...",
+      "...kgGgggggGk...",
+      "..kggggYggggGk..",
+      "..kgggggggYgGk..",
+      "..kGGGGGGGGGGk..",
+      "...kkkkkkkkkk...",
+      "................"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bld_site",
+   "ops": [
+    {
+     "op": "grid",
+     "x": 0,
+     "y": 0,
+     "rows": [
+      "................",
+      "....kkkkkk......",
+      "....kbkyyyk.....",
+      "....kbkyYyyk....",
+      "....kbkyyyyyk...",
+      "....kbkyyyk.....",
+      "....kbkkkk......",
+      "....kbk.........",
+      "....kbk.........",
+      "....kbk.........",
+      "....kbk.........",
+      "....kbk.........",
+      ".kkkkbkkkkkkkk..",
+      "kcccccccccccbbk.",
+      ".kkkkkkkkkkkkk..",
+      "................"
+     ]
+    }
+   ]
+  }
+ ]
+}

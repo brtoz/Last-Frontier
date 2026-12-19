@@ -101,22 +101,31 @@ func _add_row(rm: ResearchManager, r: ResearchData) -> void:
 	col.add_child(title)
 	var info := UiStyle.make_label(_info_text(rm, r, st), UiStyle.STONE_LIGHT)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.visible = info.text != ""
 	col.add_child(info)
+	# X1: maliyet ikonlarla (eksik kaynak kırmızı) + süre
+	var cost_box: HBoxContainer = null
+	if st != ResearchManager.Status.DONE:
+		var missing := {}
+		for type in r.cost:
+			if ResourceManager.get_amount(StringName(type)) < int(r.cost[type]):
+				missing[type] = true
+		cost_box = UiIcons.cost_box(r.cost, "Maliyet:", missing)
+		cost_box.add_child(UiStyle.make_label("  süre %s" % UiStyle.format_duration(r.work_required), UiStyle.STONE_LIGHT))
+		col.add_child(cost_box)
 	var b := UiStyle.make_button("Başlat", 72)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(start_research.bind(r.id))
 	b.visible = st == ResearchManager.Status.AVAILABLE
 	b.disabled = not rm.can_start(r.id)
 	row.add_child(b)
-	_rows[r.id] = {"title": title, "info": info, "button": b}
+	_rows[r.id] = {"title": title, "info": info, "button": b, "cost": cost_box}
 
 ## Satırın alt metni: açıklama + maliyet/süre; başlatılamıyorsa neden (renkli değil, ayrı satır).
 func _info_text(rm: ResearchManager, r: ResearchData, st: int) -> String:
 	var parts: PackedStringArray = []
 	if r.description != "":
 		parts.append(r.description)
-	if st != ResearchManager.Status.DONE:
-		parts.append("Maliyet: %s, süre %s" % [BuildingData.format_cost(r.cost) if not r.cost.is_empty() else "yok", UiStyle.format_duration(r.work_required)])
 	if st == ResearchManager.Status.AVAILABLE or st == ResearchManager.Status.LOCKED:
 		var reason := rm.block_reason(r.id)
 		if reason != "":
@@ -165,6 +174,11 @@ func row_title(id: StringName) -> Label:
 
 func row_info(id: StringName) -> String:
 	return (_rows[id].info as Label).text
+
+## X1: satırın maliyet ikonları (bitmiş araştırmada 0).
+func row_cost_icons(id: StringName) -> int:
+	var cb = _rows[id].cost
+	return UiIcons.count_icons(cb) if cb != null else 0
 
 func warning_text() -> String:
 	return _warning.text if _warning.visible else ""

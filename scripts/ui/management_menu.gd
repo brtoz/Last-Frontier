@@ -96,7 +96,7 @@ func _build() -> void:
 
 	_panel = PanelContainer.new()
 	# Arkadaki HUD görünmesin: panel tam opak.
-	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(UiStyle.DUSK_SHADOW, UiStyle.INK, 1, 6))
+	_panel.add_theme_stylebox_override("panel", UiStyle.frame_box(7))
 	add_child(_panel)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 4)
@@ -169,8 +169,13 @@ func _build() -> void:
 	_build_units_page(_pages[TAB_UNITS])
 	var res_page: VBoxContainer = _pages[TAB_RESOURCES]
 	for type in shown_resources:
+		var rrow := HBoxContainer.new()
+		rrow.add_theme_constant_override("separation", 4)
+		rrow.add_child(UiIcons.make_icon(UiIcons.resource_icon(type)))
 		var l := UiStyle.make_label("")
-		res_page.add_child(l)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rrow.add_child(l)
+		res_page.add_child(rrow)
 		_res_labels[type] = l
 	_site_list = VBoxContainer.new()
 	_site_list.add_theme_constant_override("separation", 3)
@@ -314,7 +319,13 @@ func _refresh_population() -> void:
 		if not roles.has(role) and int(counts[role]) > 0:
 			roles.append(role)
 	for role in roles:
-		_role_labels.add_child(UiStyle.make_label("%s: %d" % [UiStyle.role_name(role), int(counts.get(role, 0))]))
+		var rrow := HBoxContainer.new()
+		rrow.add_theme_constant_override("separation", 4)
+		rrow.add_child(UiIcons.make_icon(UiIcons.role_icon(role)))
+		var rl := UiStyle.make_label("%s: %d" % [UiStyle.role_name(role), int(counts.get(role, 0))])
+		rl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rrow.add_child(rl)
+		_role_labels.add_child(rrow)
 	# Yaralı ve aç sayıları (get_units() yoksa satır gizlenir).
 	_status_label.visible = um.has_method("get_units")
 	if _status_label.visible:
@@ -359,7 +370,14 @@ func _refresh_sites() -> void:
 	sites.sort_custom(func(a: Node, b: Node) -> bool: return a.global_position.x < b.global_position.x)
 	for site in sites:
 		var row := site_row_text(site)
-		_site_list.add_child(UiStyle.make_label(row[0], row[1]))
+		var srow := HBoxContainer.new()
+		srow.add_theme_constant_override("separation", 4)
+		var data = site.get("building_data")
+		srow.add_child(UiIcons.make_icon(UiIcons.building_icon(data.id if data != null else &"")))
+		var sl := UiStyle.make_label(row[0], row[1])
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		srow.add_child(sl)
+		_site_list.add_child(srow)
 	if sites.is_empty():
 		_site_list.add_child(UiStyle.make_label("İnşa noktası yok", UiStyle.STONE_LIGHT))
 	_refresh_upgrades(sites)
@@ -391,12 +409,22 @@ func _add_upgrade_row(site: Node) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	_upgrade_list.add_child(row)
-	var info := upgrade_info(site)
+	row.add_child(UiIcons.make_icon(UiIcons.building_icon(data.id)))
+	var info := upgrade_info(site, false)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(col)
 	var label := UiStyle.make_label(info[0], info[1])
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(label)
+	col.add_child(label)
+	# X1: maliyet ikonlarla (eksik kaynak kırmızı)
+	var ld: BuildingLevel = site.next_level_data()
+	if ld != null and not site.is_upgrading():
+		var cb := UiIcons.cost_box(ld.cost, "  Maliyet:", data.missing_resources(ld.cost))
+		cb.add_child(UiIcons.make_icon(UiIcons.icon(&"upgrade")))
+		col.add_child(cb)
 	if level < max_lv:
 		var b := UiStyle.make_button("Geliştir", 80)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -412,7 +440,8 @@ func _on_upgrade_pressed(site: Node) -> void:
 	_refresh_resources()
 
 ## Bir binanın geliştirme satırı: [metin, renk]. Seviye, sonraki seviye maliyeti/etkisi ve eksik neden.
-static func upgrade_info(site: Node) -> Array:
+## `with_cost` false ise maliyet metni yazılmaz (satır maliyeti ikonlarla ayrıca gösterir).
+static func upgrade_info(site: Node, with_cost := true) -> Array:
 	var data: BuildingData = site.building_data
 	var side := "sol" if site.global_position.x < 0.0 else "sağ"
 	var level: int = site.level()
@@ -424,6 +453,8 @@ static func upgrade_info(site: Node) -> Array:
 	if ld == null:
 		return ["%s: en üst seviye" % head, UiStyle.GOOD]
 	var text := "%s → Sv.%d\n  Maliyet: %s, etki: %s" % [head, level + 1, BuildingData.format_cost(ld.cost), level_effect_text(ld)]
+	if not with_cost:
+		text = "%s → Sv.%d\n  Etki: %s" % [head, level + 1, level_effect_text(ld)]
 	var reason := upgrade_block_reason(site, ld)
 	if reason != "":
 		return [text + "\n  " + reason, UiStyle.BAD if site.is_inside_tree() else UiStyle.STONE_LIGHT]
@@ -594,7 +625,17 @@ func status_text() -> String:
 	return _status_label.text if _status_label.visible else ""
 
 func site_row_label(index: int) -> String:
-	return (_site_list.get_child(index) as Label).text
+	var row := _site_list.get_child(index)
+	if row is Label:
+		return (row as Label).text
+	for c in row.get_children():
+		if c is Label:
+			return (c as Label).text
+	return ""
+
+## X1: yönetim ekranındaki dolu ikon sayısı (açık sekmelerden bağımsız, tüm sayfalar).
+func icon_count() -> int:
+	return UiIcons.count_icons(_panel)
 
 func resource_line(type: StringName) -> String:
 	var l: Label = _res_labels.get(type)

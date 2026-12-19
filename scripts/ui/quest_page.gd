@@ -150,6 +150,11 @@ func _add_active_quest(qm: QuestManager, id: StringName, is_main: bool) -> void:
 				_quest_list.add_child(UiStyle.make_label("  ► %s" % objective_progress_text(text, int(p.get("progress", 0)), int(p.get("goal", 1))), UiStyle.LAMP))
 			else:
 				_quest_list.add_child(UiStyle.make_label("  · %s" % text, UiStyle.STONE_MID))
+	# X1: kaynak ödülü ikonlarla
+	if q != null and not q.reward_resources.is_empty():
+		var rb := UiIcons.cost_box(q.reward_resources, "  Ödül:", {}, "", UiStyle.GOOD)
+		rb.name = "RewardBox"
+		_quest_list.add_child(rb)
 
 ## "Kurtar" + 1/3 → "Kurtar 1/3"; hedef tek adımlıksa ilerleme yazılmaz.
 static func objective_progress_text(text: String, progress: int, goal: int) -> String:
@@ -204,6 +209,14 @@ func quest_lines() -> PackedStringArray:
 		if c is Label:
 			out.append((c as Label).text)
 	return out
+
+## X1: görev listesindeki ödül satırlarının ikon sayısı.
+func reward_icon_count() -> int:
+	var n := 0
+	for c in _quest_list.get_children():
+		if c.name.begins_with("RewardBox"):
+			n += UiIcons.count_icons(c)
+	return n
 
 func document_count() -> int:
 	return _doc_buttons.size()
