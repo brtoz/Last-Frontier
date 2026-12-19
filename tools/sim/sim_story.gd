@@ -132,9 +132,9 @@ func _act() -> void:
 		var c2d: Dictionary = um.get_counts()
 		var tot := 0
 		for k in c2d: tot += int(c2d[k])
-		# Ekonomi kipinde üretim için en az 4 işçi kalır, asker payı %40.
+		# Ekonomi kipinde üretim için en az 3 işçi kalır, asker payı %40.
 		var share := 0.4 if economy else 0.5
-		var workers_ok := not economy or int(c2d.get(Const.ROLE_WORKER, 0)) > 4
+		var workers_ok := not economy or int(c2d.get(Const.ROLE_WORKER, 0)) > 3
 		if workers_ok and int(c2d.get(Const.ROLE_SOLDIER, 0)) < int(ceil(tot * share)) and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER):
 			um.change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER)
 	if um and int(um.get_counts().get(Const.ROLE_ENGINEER, 0)) == 0 and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER):
@@ -200,8 +200,8 @@ func _act() -> void:
 # --- Ekonomi kipi ---
 ## Ekonomi kipinde kurma sırası: sıradaki bina karşılanamıyorsa kaynak biriktirilir (alttakiler kurulmaz).
 ## "+" eki: o binayı bir seviye geliştir (araştırma şartı karşılanmamışsa atla).
-const ECO_ORDER: Array[String] = ["WallLeft", "WallRight", "Storage", "Farm", "EngineeringWorkshop", "AmmoWorkshop",
-	"Headquarters", "Headquarters+", "WallLeft+", "WallRight+", "Barracks", "Tower", "Hospital", "MetalWorkshop",
+const ECO_ORDER: Array[String] = ["WallLeft", "WallRight", "Storage", "Farm", "Barracks", "EngineeringWorkshop",
+	"AmmoWorkshop", "Headquarters", "Headquarters+", "WallLeft+", "WallRight+", "Tower", "Hospital", "MetalWorkshop",
 	"WoodWorkshop", "ResearchDesk", "MedicineDepot", "Generator", "RepairStation"]
 const ECO_CORE := 8
 const ECO_UPGRADES: Array[String] = ["WallLeft", "WallRight", "Storage", "Headquarters"]
