@@ -1,0 +1,905 @@
+# Son Sınır kaynak metinleri (tools/i18n/extract.gd ile üretildi; elle düzenlemeyin).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: scripts/ui/vehicle_menu.gd:127
+msgid "%d yakıt eksik"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:461
+msgid "%s (%s) Sv.%d/%d"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:530
+msgid "%s (%s): boş"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:520
+msgid "%s (%s): inşa ediliyor %%%d"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:526
+msgid "%s (%s): tamam"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:525
+msgid "%s (%s): tamam, %s"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:145
+msgid "%s Sv.%d: %s araştırması gerekli"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:148
+msgid "%s Sv.%d: %s eksik"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:479
+msgid "%s araştırması gerekli"
+msgstr ""
+
+#: scripts/research/research_manager.gd:169 scripts/ui/management_menu.gd:482
+msgid "%s eksik"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:139
+msgid "%s geliştiriliyor (%%%d)"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:542 scripts/ui/management_menu.gd:547
+msgid "%s gerekli"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:66
+msgid "%s inşa ediliyor (%%%d)"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:70
+msgid "%s kilitli: %s"
+msgstr ""
+
+#: scripts/ui/hud.gd:312
+msgid "%s yaralandı"
+msgstr ""
+
+#: scripts/ui/hud.gd:315
+msgid "%s öldü"
+msgstr ""
+
+#: scripts/ui/vehicle_menu.gd:147
+msgid "%s — %d yakıt"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:470
+msgid "%s → Sv.%d\n  Etki: %s"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:468
+msgid "%s → Sv.%d\n  Maliyet: %s, etki: %s"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:566
+msgid "%s, işçi %d/%d, parti %%%d"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:370
+msgid "%s: %d / %s"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:74
+msgid "%s: %s araştırması gerekli"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:77 scripts/world/obstacles/region_obstacle.gd:90
+msgid "%s: %s eksik"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:72
+msgid "%s: %s gerekli"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:574
+msgid "%s: açık"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:574
+msgid "%s: açık (buradasın)"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:467
+msgid "%s: en üst seviye"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:464
+msgid "%s: geliştiriliyor %%%d"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:579 scripts/world/obstacles/region_obstacle.gd:87
+msgid "%s: kilitli"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:578
+msgid "%s: kilitli — %s"
+msgstr ""
+
+#: scripts/world/obstacles/region_obstacle.gd:83
+msgid "%s: çalışılıyor (%%%d)"
+msgstr ""
+
+#: scripts/ui/research_page.gd:148
+msgid "Aktif araştırma yok"
+msgstr ""
+
+#: scenes/world/regions/siginak.tscn scenes/world/regions/yeralti.tscn
+msgid "Al"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:107
+msgid "Ana görev"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:12
+msgid "Ana ses"
+msgstr ""
+
+#: scenes/world/caches/supply_cache.tscn
+msgid "Ara"
+msgstr ""
+
+#: scripts/world/caches/supply_cache.gd:28
+msgid "Ara: %s"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:16
+msgid "Arayüz"
+msgstr ""
+
+#: scripts/ui/vehicle_menu.gd:122
+msgid "Araç yerleşimde değil"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:273
+msgid "Araç: açık bölge yok"
+msgstr ""
+
+#: scripts/ui/vehicle_menu.gd:50
+msgid "Araç: hedef seç"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:270 scripts/world/vehicle/vehicle.gd:283
+msgid "Araç: yalnız gündüz"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:25
+msgid "Araştırma"
+msgstr ""
+
+#: scripts/research/research_manager.gd:166
+msgid "Araştırma Masası gerekli"
+msgstr ""
+
+#: scripts/ui/research_page.gd:151
+msgid "Araştırma Masası yok: araştırma ilerlemez"
+msgstr ""
+
+#: scripts/ui/research_page.gd:77
+msgid "Araştırma sistemi yok"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:44
+msgid "Asker"
+msgstr ""
+
+#: scripts/research/research_tree.gd:12
+msgid "Askerî"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:84 scripts/ui/menu/pause_menu.gd:51 scripts/ui/menu/settings_screen.gd:67
+msgid "Ayarlar"
+msgstr ""
+
+#: scenes/world/obstacles/locked_door.tscn
+msgid "Aç"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:124
+msgid "Başarısız"
+msgstr ""
+
+#: scripts/research/research_manager.gd:159
+msgid "Başka araştırma sürüyor: %s"
+msgstr ""
+
+#: scripts/ui/research_page.gd:116
+msgid "Başlat"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:29
+msgid "Belgeler"
+msgstr ""
+
+#: scripts/research/research_manager.gd:155
+msgid "Bilinmeyen araştırma"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:22
+msgid "Binalar"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:186
+msgid "Bir belge seç"
+msgstr ""
+
+#: scripts/ui/hud.gd:319
+msgid "Birlik"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:20
+msgid "Birlikler"
+msgstr ""
+
+#: scripts/ui/hud.gd:293
+msgid "Bölge açıldı: %s"
+msgstr ""
+
+#: scripts/ui/hud.gd:289
+msgid "Bölge: %s"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:23
+msgid "Bölgeler"
+msgstr ""
+
+#: scenes/world/test_map.tscn
+msgid "Bölüm 2'yi bitir"
+msgstr ""
+
+#: scenes/world/test_map.tscn
+msgid "Bölüm 3'ü bitir"
+msgstr ""
+
+#: scripts/ui/hud.gd:305
+msgid "Depo açıldı: %s"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:82 scripts/ui/menu/pause_menu.gd:50
+msgid "Devam"
+msgstr ""
+
+#: scripts/ui/ending_screen.gd:70
+msgid "Devam Et"
+msgstr ""
+
+#: scripts/ui/dialogue_box.gd:98 scripts/ui/dialogue_box.gd:184
+msgid "Devam için dokun ▼"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:45
+msgid "Doktor"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:122
+msgid "Duraklat"
+msgstr ""
+
+#: scripts/ui/menu/pause_menu.gd:47
+msgid "Duraklatıldı"
+msgstr ""
+
+#: scenes/world/vehicle/vehicle.tscn
+msgid "Dön"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:287
+msgid "Dön: Yerleşim (%d yakıt eksik)"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:288
+msgid "Dön: Yerleşim (%d yakıt)"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:18
+msgid "Düşük"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:14
+msgid "Efekt"
+msgstr ""
+
+#: scripts/world/obstacles/region_obstacle.gd:18
+msgid "Engel"
+msgstr ""
+
+#: scripts/ui/hud.gd:309
+msgid "Engel temizlendi"
+msgstr ""
+
+#: scripts/ui/hud.gd:309
+msgid "Engel temizlendi: %s"
+msgstr ""
+
+#: scripts/components/interactable.gd:9
+msgid "Etkileşim"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:109
+msgid "Etkin ana görev yok"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:102
+msgid "Evet"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:119
+msgid "FPS sınırı"
+msgstr ""
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Fabrika barikatı: önce Askerî kayıtları"
+msgstr ""
+
+#: scripts/ui/hud.gd:201
+msgid "Gece"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:78
+msgid "Gece bastırmadan üssü ayakta tut."
+msgstr ""
+
+#: scripts/ui/management_menu.gd:442
+msgid "Geliştir"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:149
+msgid "Geliştir: %s Sv.%d (%s)"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:414
+msgid "Geliştirme"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:131
+msgid "Geri"
+msgstr ""
+
+#: scenes/world/obstacles/checkpoint_gate.tscn
+msgid "Geç"
+msgstr ""
+
+#: scripts/ui/vehicle_menu.gd:141
+msgid "Gidilecek açık bölge yok"
+msgstr ""
+
+#: scenes/world/regions/siginak.tscn
+msgid "Gir"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:117
+msgid "Grafik kalitesi"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:96
+msgid "Görev sistemi yok"
+msgstr ""
+
+#: scripts/ui/hud.gd:272
+msgid "Görev tamamlandı: %s"
+msgstr ""
+
+#: scripts/ui/hud.gd:263
+msgid "Görev: %s"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:24 scripts/ui/quest_page.gd:29
+msgid "Görevler"
+msgstr ""
+
+#: scripts/ui/hud.gd:102 scripts/ui/hud.gd:196
+msgid "Gün %d"
+msgstr ""
+
+#: scripts/ui/ending_screen.gd:152
+msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Tamamlanan görev %d · Süre %s"
+msgstr ""
+
+#: scripts/ui/hud.gd:106 scripts/ui/hud.gd:201
+msgid "Gündüz"
+msgstr ""
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Güvenlik kapısı: anahtar kart gerekli"
+msgstr ""
+
+#: scripts/ui/game_over.gd:92
+msgid "Hayatta kalma süresi: %s"
+msgstr ""
+
+#: scenes/world/vehicle/vehicle.tscn
+msgid "Hedef"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:267
+msgid "Hedef: %s (%d/%d) ›"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:266
+msgid "Hedef: açık bölge yok"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:170
+msgid "Henüz belge bulunmadı"
+msgstr ""
+
+#: scripts/research/research_manager.gd:164
+msgid "Henüz keşfedilmedi"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:261
+msgid "Hurda araç: %s eksik"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:258
+msgid "Hurda araç: onarılıyor (%%%d)"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:125 scripts/ui/vehicle_menu.gd:58
+msgid "Kapat"
+msgstr ""
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Kartla aç"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:583
+msgid "Kaydedildi"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:583 scripts/ui/menu/pause_menu.gd:116
+msgid "Kaydedilemedi"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:116
+msgid "Kaydet"
+msgstr ""
+
+#: scripts/ui/menu/pause_menu.gd:52
+msgid "Kaydet ve Ana Menü"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:21
+msgid "Kaynaklar"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:587
+msgid "Kayıt bulunamadı"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:591
+msgid "Kayıt okunamadı"
+msgstr ""
+
+#: scenes/world/regions/siginak.tscn
+msgid "Kontrol noktası: Erdem'in telsiz kodu gerekli"
+msgstr ""
+
+#: scenes/world/regions/sanayi.tscn scenes/world/regions/sehir.tscn
+msgid "Konuş"
+msgstr ""
+
+#: scripts/ui/touch_controls/context_button.gd:7
+msgid "Kullan"
+msgstr ""
+
+#: scenes/units/survivor.tscn
+msgid "Kurtar"
+msgstr ""
+
+#: scripts/ui/game_over.gd:89
+msgid "Kurtarılan insan: %d"
+msgstr ""
+
+#: scripts/story/story_director.gd:53
+msgid "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
+msgstr ""
+
+#: scripts/story/story_director.gd:29
+msgid "Leyla'nın Notları"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:438 scripts/ui/research_page.gd:113
+msgid "Maliyet:"
+msgstr ""
+
+#: scripts/ui/touch_controls/touch_controls.gd:17 scripts/ui/touch_controls/touch_controls.gd:24
+msgid "Menü"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:28
+msgid "Metal"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:263
+msgid "Mevcut kayıt silinecek.\nYeni oyun başlatılsın mı?"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:46
+msgid "Mühendis"
+msgstr ""
+
+#: scripts/research/research_tree.gd:11
+msgid "Mühendislik"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:30
+msgid "Mühimmat"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:13
+msgid "Müzik"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:27
+msgid "Odun"
+msgstr ""
+
+#: scripts/world/documents/document_pickup.gd:15 scenes/world/documents/document_pickup.tscn
+msgid "Oku"
+msgstr ""
+
+#: scenes/world/obstacles/broken_bridge.tscn scenes/world/vehicle/vehicle.tscn
+msgid "Onar"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:262
+msgid "Onar: Hurda araç (%s)"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:18
+msgid "Orta"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:15
+msgid "Ortam"
+msgstr ""
+
+#: scripts/ui/game_over.gd:40
+msgid "Oyun Bitti"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:271
+msgid "Oyundan çıkılsın mı?"
+msgstr ""
+
+#: scripts/research/research_tree.gd:8
+msgid "Savunma"
+msgstr ""
+
+#: scripts/ui/menu/hint_overlay.gd:9
+msgid "Sağ alttaki Kullan düğmesiyle nesnelerle etkileşime gir."
+msgstr ""
+
+#: scripts/ui/menu/hint_overlay.gd:11
+msgid "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."
+msgstr ""
+
+#: scripts/research/research_tree.gd:10
+msgid "Sağlık"
+msgstr ""
+
+#: scripts/ui/menu/hint_overlay.gd:8
+msgid "Sol alttaki çubuğu sürükleyerek yürü."
+msgstr ""
+
+#: scenes/world/obstacles/barricade.tscn
+msgid "Sök"
+msgstr ""
+
+#: scenes/world/vehicle/vehicle.tscn
+msgid "Sür"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:279
+msgid "Sür: %s (%d yakıt eksik)"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:280
+msgid "Sür: %s (%d yakıt)"
+msgstr ""
+
+#: scripts/world/vehicle/vehicle.gd:275
+msgid "Sür: hedef seç"
+msgstr ""
+
+#: scripts/research/research_manager.gd:159
+msgid "Sürüyor"
+msgstr ""
+
+#: scripts/ui/research_page.gd:144
+msgid "Sürüyor: %s"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:214 scripts/ui/menu/settings_screen.gd:220
+msgid "Sıfırlandı"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:118
+msgid "Tamamlananlar"
+msgstr ""
+
+#: scripts/research/research_manager.gd:157
+msgid "Tamamlandı"
+msgstr ""
+
+#: scripts/world/obstacles/region_obstacle.gd:20 scenes/world/obstacles/debris.tscn
+msgid "Temizle"
+msgstr ""
+
+#: scripts/world/caches/supply_cache.gd:10
+msgid "Terk edilmiş depo"
+msgstr ""
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Teslim et"
+msgstr ""
+
+#: scenes/world/pickups/ammo_pickup.tscn scenes/world/pickups/food_pickup.tscn scenes/world/pickups/fuel_pickup.tscn scenes/world/pickups/medicine_pickup.tscn scenes/world/pickups/metal_pickup.tscn scenes/world/pickups/wood_pickup.tscn
+msgid "Topla"
+msgstr ""
+
+#: scripts/economy/resource_pickup.gd:26
+msgid "Topla: %d %s"
+msgstr ""
+
+#: scripts/ui/game_over.gd:90
+msgid "Toplam kaynak: %s"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:325
+msgid "Toplam: %d"
+msgstr ""
+
+#: scenes/world/regions/orman.tscn
+msgid "Tırman"
+msgstr ""
+
+#: scripts/ui/game_over.gd:88
+msgid "Ulaşılan gün: %d"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:106
+msgid "Vazgeç"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:32
+msgid "Yakıt"
+msgstr ""
+
+#: scripts/ui/vehicle_menu.gd:138
+msgid "Yakıt: %d"
+msgstr ""
+
+#: scripts/ui/vehicle_menu.gd:124
+msgid "Yalnız gündüz"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:113
+msgid "Yan görevler"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:352
+msgid "Yaralı: %d    Aç: %d"
+msgstr ""
+
+#: scripts/ui/ending_screen.gd:73 scripts/ui/menu/main_menu.gd:83
+msgid "Yeni Oyun"
+msgstr ""
+
+#: scripts/ui/hud.gd:268
+msgid "Yeni görev: %s"
+msgstr ""
+
+#: scripts/ui/game_over.gd:50
+msgid "Yeniden Başla"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:29
+msgid "Yiyecek"
+msgstr ""
+
+#: scripts/ui/hud.gd:299
+msgid "Yiyecek dağıtıldı: %d kişi doydu"
+msgstr ""
+
+#: scripts/ui/hud.gd:297
+msgid "Yiyecek yetmedi: %d kişi aç kaldı"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:109
+msgid "Yönetim"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:119
+msgid "Yükle"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:18
+msgid "Yüksek"
+msgstr ""
+
+#: scripts/ui/research_page.gd:17
+msgid "bitti"
+msgstr ""
+
+#: scripts/ui/hud.gd:305
+msgid "boş"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:488
+msgid "can"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:561
+msgid "depo dolu"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:564
+msgid "girdi yok"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:70
+msgid "hikâyede ilerle"
+msgstr ""
+
+#: scripts/buildings/building_data.gd:11
+msgid "ilaç"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:558
+msgid "işçi bekliyor"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:488
+msgid "kapasite"
+msgstr ""
+
+#: scripts/ui/research_page.gd:14
+msgid "kilitli"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:540
+msgid "kilitli: %s"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:488
+msgid "menzil"
+msgstr ""
+
+#: scripts/buildings/building_data.gd:8
+msgid "metal"
+msgstr ""
+
+#: scripts/buildings/building_data.gd:10
+msgid "mühimmat"
+msgstr ""
+
+#: scripts/buildings/building_data.gd:7
+msgid "odun"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:459 scripts/ui/management_menu.gd:514
+msgid "sağ"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:459 scripts/ui/management_menu.gd:514
+msgid "sol"
+msgstr ""
+
+#: scripts/ui/research_page.gd:114
+msgid "süre %s"
+msgstr ""
+
+#: scripts/ui/research_page.gd:16
+msgid "sürüyor"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:370
+msgid "sınırsız"
+msgstr ""
+
+#: scripts/ui/research_page.gd:15
+msgid "uygun"
+msgstr ""
+
+#: scripts/buildings/building_data.gd:12
+msgid "yakıt"
+msgstr ""
+
+#: scripts/story/story_point.gd:46
+msgid "yetersiz"
+msgstr ""
+
+#: scripts/buildings/building_data.gd:9
+msgid "yiyecek"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:491 scripts/ui/ui_icons.gd:65
+msgid "yok"
+msgstr ""
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Çalıştır"
+msgstr ""
+
+#: scripts/ui/menu/main_menu.gd:85
+msgid "Çıkış"
+msgstr ""
+
+#: scripts/ui/quest_page.gd:155
+msgid "Ödül:"
+msgstr ""
+
+#: scripts/ui/game_over.gd:91
+msgid "Öldürülen zombi: %d"
+msgstr ""
+
+#: scripts/research/research_manager.gd:162
+msgid "Önce: %s"
+msgstr ""
+
+#: scripts/research/research_tree.gd:9
+msgid "Üretim"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:556
+msgid "çalışıyor"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:488
+msgid "üretim"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:31
+msgid "İlaç"
+msgstr ""
+
+#: scripts/story/story_point.gd:12
+msgid "İncele"
+msgstr ""
+
+#: scenes/buildings/build_site.tscn
+msgid "İnşa et"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:78
+msgid "İnşa et: %s (%s)"
+msgstr ""
+
+#: scripts/ui/menu/hint_overlay.gd:10
+msgid "İnşa noktalarında Kullan'a basarak bina kur."
+msgstr ""
+
+#: scripts/ui/management_menu.gd:513
+msgid "İnşa noktası"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:395
+msgid "İnşa noktası yok"
+msgstr ""
+
+#: scripts/ui/research_page.gd:54
+msgid "İptal"
+msgstr ""
+
+#: scripts/ui/menu/settings_screen.gd:124
+msgid "İpuçlarını sıfırla"
+msgstr ""
+
+#: scripts/ui/ui_style.gd:43
+msgid "İşçi"
+msgstr ""
+
+#: scenes/world/regions/sehir.tscn
+msgid "Şehir barikatı: önce Yer Altı kayıtları"
+msgstr ""
+

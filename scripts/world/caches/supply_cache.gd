@@ -7,7 +7,7 @@ extends Interactable
 ## İçerik: {"food": 4, "medicine": 2}
 @export var contents: Dictionary = {}
 ## Görünen ad, ör. "Terk edilmiş market".
-@export var display_name := "Terk edilmiş depo"
+@export var display_name := "Terk edilmiş depo"  # i18n
 ## Kayıt kimliği; boşsa düğüm adı kullanılır. Haritada benzersiz olmalı.
 @export var cache_id := ""
 

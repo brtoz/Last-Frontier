@@ -15,9 +15,9 @@ enum State { INTACT, CLEARING, CLEARED }
 ## Açacağı bölgenin kimliği (Region.id).
 @export var region_id: StringName = &""
 ## Görünen ad (prompt metinleri için), ör. "Enkaz".
-@export var display_name := "Engel"
+@export var display_name := "Engel"  # i18n
 ## Etkileşimdeki fiil, ör. "Temizle", "Onar".
-@export var action_verb := "Temizle"
+@export var action_verb := "Temizle"  # i18n
 ## Maliyet: {"wood": 8}
 @export var cost: Dictionary = {}
 ## Temizlenmesi için gereken iş (işçi saniyesi).

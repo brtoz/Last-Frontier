@@ -9,7 +9,7 @@ extends Interactable
 ## - Durumunu kendisi kaydetmez: `set_flag` konmuşsa yapılmış sayılır (bayrak StoryState ile kaydedilir).
 
 ## Etkileşim fiili (ör. "Konuş", "Çalıştır").
-@export var verb := "İncele"
+@export var verb := "İncele"  # i18n
 ## Nesnenin adı (ör. "Selim", "Jeneratör").
 @export var title := ""
 ## Görünmek ve etkileşilebilmek için gereken bayraklar.
