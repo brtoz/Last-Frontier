@@ -99,11 +99,11 @@ func _build() -> void:
 	col.add_child(time_row)
 	_phase_icon = UiIcons.make_icon(UiIcons.icon(&"day"))
 	time_row.add_child(_phase_icon)
-	_day_label = UiStyle.make_label("Gün 1", UiStyle.PAPER)
+	_day_label = UiStyle.make_label(tr("Gün %d") % 1, UiStyle.PAPER)
 	time_row.add_child(_day_label)
 	_clock_label = UiStyle.make_label("06:00", UiStyle.BONE)
 	time_row.add_child(_clock_label)
-	_phase_label = UiStyle.make_label("Gündüz", UiStyle.LAMP)
+	_phase_label = UiStyle.make_label(tr("Gündüz"), UiStyle.LAMP)
 	_phase_label.visible = show_phase_name
 	time_row.add_child(_phase_label)
 	# Can: kalp ikonu + çubuk + sayı (aynı satırda, saatin sağında)
@@ -142,6 +142,7 @@ func _build() -> void:
 		if tex != null:
 			var ic := UiIcons.make_icon(tex)
 			ic.tooltip_text = UiStyle.resource_name(type)
+			ic.set_meta(&"tr_tip", UiStyle.RESOURCE_NAMES.get(type, String(type)))
 			box.add_child(ic)
 			_res_icons[type] = ic
 		else:
@@ -180,15 +181,24 @@ func layout() -> void:
 	_panel.position = Vector2(ins.x + edge_margin, ins.y + edge_margin)
 	_notice_box.position = _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
 
+## Y1: dil değişince kodla yazılan metinler yenilenir (bildirimler kısa ömürlü, dokunulmaz).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		_night = not DayNightManager.is_night()
+		refresh_time()
+		_show_region(RegionManager.current_region)
+		refresh_quest()
+
 # --- Güncelleme ---
 func refresh_time() -> void:
 	var night := DayNightManager.is_night()
-	_day_label.text = "Gün %d" % DayNightManager.day
+	_day_label.text = tr("Gün %d") % DayNightManager.day
 	var clock := UiStyle.format_clock(DayNightManager.clock_hours())
 	if clock != _last_clock:
 		_last_clock = clock
 		_clock_label.text = clock
-	_phase_label.text = "Gece" if night else "Gündüz"
+	_phase_label.text = tr("Gece") if night else tr("Gündüz")
 	if night != _night or _phase_icon.texture == null:
 		_night = night
 		_phase_label.add_theme_color_override("font_color", UiStyle.MOON if night else UiStyle.LAMP)
@@ -250,21 +260,21 @@ func refresh_quest() -> void:
 	var text: String = String(p.get("description", ""))
 	if text == "":
 		text = q.title if q != null else String(id)
-	_quest_label.text = "Görev: %s" % QuestPage.objective_progress_text(text, int(p.get("progress", 0)), int(p.get("goal", 1)))
+	_quest_label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))
 	_quest_label.visible = true
 
 func _on_quest_started(id: StringName) -> void:
 	refresh_quest()
-	notify("Yeni görev: %s" % _quest_title(id), UiStyle.LAMP)
+	notify(tr("Yeni görev: %s") % _quest_title(id), UiStyle.LAMP)
 
 func _on_quest_completed(id: StringName) -> void:
 	refresh_quest()
-	notify("Görev tamamlandı: %s" % _quest_title(id), UiStyle.GOOD)
+	notify(tr("Görev tamamlandı: %s") % _quest_title(id), UiStyle.GOOD)
 
 func _quest_title(id: StringName) -> String:
 	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
 	var q := qm.get_quest(id) if qm != null else null
-	return q.title if q != null and q.title != "" else String(id)
+	return tr(q.title) if q != null and q.title != "" else String(id)
 
 func quest_text() -> String:
 	return _quest_label.text if _quest_label.visible else ""
@@ -276,37 +286,37 @@ func _on_region_entered(region: Node) -> void:
 func _show_region(region: Region) -> void:
 	_region_label.visible = region != null
 	if region != null:
-		_region_label.text = "Bölge: %s" % region.display_name
+		_region_label.text = tr("Bölge: %s") % tr(region.display_name)
 
 func _on_region_unlocked(region: Node) -> void:
 	var r := region as Region
-	notify("Bölge açıldı: %s" % (r.display_name if r != null else "?"), UiStyle.LAMP)
+	notify(tr("Bölge açıldı: %s") % (tr(r.display_name) if r != null else "?"), UiStyle.LAMP)
 
 func _on_food_distributed(fed: int, hungry: int) -> void:
 	if hungry > 0:
-		notify("Yiyecek yetmedi: %d kişi aç kaldı" % hungry, UiStyle.BAD)
+		notify(tr("Yiyecek yetmedi: %d kişi aç kaldı") % hungry, UiStyle.BAD)
 	elif fed > 0:
-		notify("Yiyecek dağıtıldı: %d kişi doydu" % fed, UiStyle.GOOD)
+		notify(tr("Yiyecek dağıtıldı: %d kişi doydu") % fed, UiStyle.GOOD)
 
 func _on_cache_opened(_cache: Node, loot: Dictionary) -> void:
 	var parts: PackedStringArray = []
 	for type in loot:
 		parts.append("+%d %s" % [int(loot[type]), UiStyle.resource_name(StringName(type))])
-	notify("Depo açıldı: %s" % (", ".join(parts) if not parts.is_empty() else "boş"), UiStyle.WARN)
+	notify(tr("Depo açıldı: %s") % (", ".join(parts) if not parts.is_empty() else tr("boş")), UiStyle.WARN)
 
 func _on_obstacle_cleared(obstacle: Node) -> void:
 	var n = obstacle.get("display_name") if obstacle != null else null
-	notify("Engel temizlendi: %s" % n if n is String and n != "" else "Engel temizlendi", UiStyle.GOOD)
+	notify(tr("Engel temizlendi: %s") % tr(n) if n is String and n != "" else tr("Engel temizlendi"), UiStyle.GOOD)
 
 func _on_unit_injured(unit: Node) -> void:
-	notify("%s yaralandı" % _unit_name(unit), UiStyle.WARN)
+	notify(tr("%s yaralandı") % _unit_name(unit), UiStyle.WARN)
 
 func _on_unit_died(unit: Node) -> void:
-	notify("%s öldü" % _unit_name(unit), UiStyle.BAD)
+	notify(tr("%s öldü") % _unit_name(unit), UiStyle.BAD)
 
 static func _unit_name(unit: Node) -> String:
 	var role = unit.get("role") if unit != null else null
-	return UiStyle.role_name(role) if role is StringName else "Birlik"
+	return UiStyle.role_name(role) if role is StringName else UiStyle.tx("Birlik")
 
 ## Kısa, kendiliğinden kaybolan bildirim satırı ekler. Aynı metin zaten görünüyorsa yalnızca süresini yeniler.
 func notify(text: String, color: Color = UiStyle.PAPER) -> void:

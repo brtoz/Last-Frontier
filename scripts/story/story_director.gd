@@ -26,7 +26,7 @@ const QUEST_BRUTE := &"yan_brute"
 const QUEST_WALL_REPAIR := &"yan_duvar_onarimi"
 
 const SPECIAL_CHARACTERS: Array[String] = ["kemal", "leyla"]
-const NOTES_SPEAKER := "Leyla'nın Notları"
+const NOTES_SPEAKER := "Leyla'nın Notları"  # i18n
 const FLAG_NOTES_INTRO := &"leyla_notlari_anildi"
 
 @export var epilogue: EpilogueData
@@ -50,7 +50,7 @@ const FLAG_NOTES_INTRO := &"leyla_notlari_anildi"
 ## klasördeki aynı adlı not sürümü kullanılır (konuşan `NOTES_SPEAKER`, metin "Notta: ..." diliyle).
 @export_dir var notes_dir := "res://data/dialogues/notlar"
 ## İlk not diyaloğunda Ece'nin Leyla'nın ölümüne değinen satırı (bir kez; bayrak `leyla_notlari_anildi`).
-@export_multiline var notes_intro := "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
+@export_multiline var notes_intro := "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."  # i18n
 @export var notes_intro_speaker := "Ece"
 
 ## Oynatılmış telsiz yayınlarının bölümleri.
@@ -214,7 +214,7 @@ func reach_ending(id: StringName) -> void:
 func ending_title(id: StringName) -> String:
 	if epilogue == null:
 		return String(id)
-	return epilogue.title_yeni_safak if id == ENDING_NEW_DAWN else epilogue.title_kapali_kapilar
+	return tr(epilogue.title_yeni_safak if id == ENDING_NEW_DAWN else epilogue.title_kapali_kapilar)
 
 ## Sonsöz metni: o anki duruma göre birleştirilir.
 func epilogue_text(id: StringName) -> String:
@@ -230,7 +230,7 @@ func epilogue_text(id: StringName) -> String:
 		rescued_text = e.rescued_few
 	elif rescued >= e.rescued_many_from:
 		rescued_text = e.rescued_many
-	parts.append(rescued_text.replace("%d", str(rescued)))
+	parts.append(tr(rescued_text).replace("%d", str(rescued)))
 	var force := StoryState.get_choice(&"choice_1") == &"force"
 	if force:
 		parts.append(e.choice1_force_yeni_safak if new_dawn else e.choice1_force_kapali_kapilar)
@@ -247,8 +247,9 @@ func epilogue_text(id: StringName) -> String:
 	parts.append(e.outro_yeni_safak if new_dawn else e.outro_kapali_kapilar)
 	var clean: Array[String] = []
 	for p in parts:
+		# Y1: her paragraf ekrana basılırken çevrilir (anahtar .tres'teki Türkçe metin).
 		if p.strip_edges() != "":
-			clean.append(p.strip_edges())
+			clean.append(tr(p.strip_edges()))
 	return "\n\n".join(clean)
 
 # --- Leyla'nın Notları (X2, KARARLAR 45) ---

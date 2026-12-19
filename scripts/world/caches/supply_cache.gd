@@ -25,7 +25,7 @@ func can_interact(_actor: Node) -> bool:
 	return not opened
 
 func get_prompt() -> String:
-	return display_name if opened else "Ara: %s" % display_name
+	return tr(display_name) if opened else tr("Ara: %s") % tr(display_name)
 
 ## Aranınca verilecek miktarlar (bölge çarpanı uygulanmış).
 func loot() -> Dictionary:

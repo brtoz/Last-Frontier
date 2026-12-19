@@ -24,12 +24,12 @@ const MIN_BUTTON_HEIGHT := 32.0
 
 ## Kaynak adları ve renkleri (MVP'de yalnızca odun ve metal gösterilir; diğerleri hazır).
 const RESOURCE_NAMES := {
-	Const.RES_WOOD: "Odun",
-	Const.RES_METAL: "Metal",
-	Const.RES_FOOD: "Yiyecek",
-	Const.RES_AMMO: "Mühimmat",
-	Const.RES_MEDICINE: "İlaç",
-	Const.RES_FUEL: "Yakıt",
+	Const.RES_WOOD: "Odun",  # i18n
+	Const.RES_METAL: "Metal",  # i18n
+	Const.RES_FOOD: "Yiyecek",  # i18n
+	Const.RES_AMMO: "Mühimmat",  # i18n
+	Const.RES_MEDICINE: "İlaç",  # i18n
+	Const.RES_FUEL: "Yakıt",  # i18n
 }
 const RESOURCE_COLORS := {
 	Const.RES_WOOD: Color("c9a46a"),
@@ -40,20 +40,57 @@ const RESOURCE_COLORS := {
 	Const.RES_FUEL: Color("e8742a"),
 }
 const ROLE_NAMES := {
-	Const.ROLE_WORKER: "İşçi",
-	Const.ROLE_SOLDIER: "Asker",
-	Const.ROLE_DOCTOR: "Doktor",
-	Const.ROLE_ENGINEER: "Mühendis",
+	Const.ROLE_WORKER: "İşçi",  # i18n
+	Const.ROLE_SOLDIER: "Asker",  # i18n
+	Const.ROLE_DOCTOR: "Doktor",  # i18n
+	Const.ROLE_ENGINEER: "Mühendis",  # i18n
 }
 
 static func resource_name(type: StringName) -> String:
-	return RESOURCE_NAMES.get(type, String(type))
+	return tx(RESOURCE_NAMES.get(type, String(type)))
 
 static func resource_color(type: StringName) -> Color:
 	return RESOURCE_COLORS.get(type, BONE)
 
 static func role_name(role: StringName) -> String:
-	return ROLE_NAMES.get(role, String(role))
+	return tx(ROLE_NAMES.get(role, String(role)))
+
+# --- Yerelleştirme (Y1) ---
+## Düğüm dışı/statik bağlamda `tr()` karşılığı: metni etkin dile çevirir (anahtar Türkçe kaynak metin).
+static func tx(text: String) -> String:
+	if text == "":
+		return ""
+	return String(TranslationServer.translate(text))
+
+## Çevrilecek anahtarı denetime yazar ve metni etkin dilde gösterir. Dil değişince `retranslate()` aynı
+## anahtardan yeniden çevirir (sabit başlık/düğme metinleri için).
+static func set_key(c: Control, key: String) -> void:
+	c.set_meta(&"tr_key", key)
+	if c is Label:
+		(c as Label).text = tx(key)
+	elif c is Button:
+		(c as Button).text = tx(key)
+
+## Sabit metinli etiket: `make_label(tr(key))` gibi, ama dil değişiminde kendini yeniler.
+static func label_t(key: String, color := PAPER, size := FONT_SIZE) -> Label:
+	var l := make_label("", color, size)
+	set_key(l, key)
+	return l
+
+## Sabit metinli düğme: dil değişiminde kendini yeniler.
+static func button_t(key: String, min_width := 0.0) -> Button:
+	var b := make_button("", min_width)
+	set_key(b, key)
+	return b
+
+## `root` altındaki anahtarlı (label_t/button_t/set_key) bütün denetimleri etkin dile çevirir.
+static func retranslate(root: Node) -> void:
+	if root is Control and root.has_meta(&"tr_key"):
+		set_key(root as Control, String(root.get_meta(&"tr_key")))
+	if root is Control and root.has_meta(&"tr_tip"):
+		(root as Control).tooltip_text = tx(String(root.get_meta(&"tr_tip")))
+	for c in root.get_children():
+		retranslate(c)
 
 ## Güvenli alan boşlukları (sol, üst, sağ, alt) görüntü biriminde. A'nın yardımcısını yeniden kullanır.
 static func safe_insets(vp: Vector2) -> Vector4:

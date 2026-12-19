@@ -44,20 +44,20 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	_panel.add_child(col)
-	var title := UiStyle.make_label("Duraklatıldı", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+	var title := UiStyle.label_t("Duraklatıldı", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
-	_resume_button = _button(col, "Devam", close)
-	_settings_button = _button(col, "Ayarlar", func() -> void: _settings.open())
-	_menu_button = _button(col, "Kaydet ve Ana Menü", _on_main_menu_pressed)
-	_status = UiStyle.make_label("", UiStyle.WARN)
+	_resume_button = _button(col, "Devam", close)  # i18n
+	_settings_button = _button(col, "Ayarlar", func() -> void: _settings.open())  # i18n
+	_menu_button = _button(col, "Kaydet ve Ana Menü", _on_main_menu_pressed)  # i18n
+	_status = UiStyle.label_t("", UiStyle.WARN)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_status)
 	_settings = (load("res://scenes/ui/menu/settings_screen.tscn") as PackedScene).instantiate() as SettingsScreen
 	add_child(_settings)
 
 func _button(parent: Control, text: String, handler: Callable) -> Button:
-	var b := UiStyle.make_button(text, 180)
+	var b := UiStyle.button_t(text, 180)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(handler)
 	parent.add_child(b)
@@ -70,6 +70,12 @@ func layout() -> void:
 	var r := MenuLayout.centered(area, _panel.get_combined_minimum_size())
 	_panel.position = r.position
 	_panel.size = r.size
+
+## Y1: dil değişince sabit metinler yeniden çevrilir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		layout.call_deferred()
 
 # --- Aç/kapa ---
 func is_open() -> bool:
@@ -86,7 +92,7 @@ func open() -> void:
 		return
 	_open = true
 	visible = true
-	_status.text = ""
+	UiStyle.set_key(_status, "")
 	layout.call_deferred()
 	if not get_tree().paused:
 		get_tree().paused = true
@@ -107,7 +113,7 @@ func close() -> void:
 
 func _on_main_menu_pressed() -> void:
 	if not SaveManager.save_game():
-		_status.text = "Kaydedilemedi"
+		UiStyle.set_key(_status, "Kaydedilemedi")
 		return
 	_open = false
 	visible = false

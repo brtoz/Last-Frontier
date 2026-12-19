@@ -11,10 +11,10 @@ const STATUS_COLORS := {
 	ResearchManager.Status.DONE: UiStyle.GOOD,
 }
 const STATUS_NAMES := {
-	ResearchManager.Status.LOCKED: "kilitli",
-	ResearchManager.Status.AVAILABLE: "uygun",
-	ResearchManager.Status.ACTIVE: "sürüyor",
-	ResearchManager.Status.DONE: "bitti",
+	ResearchManager.Status.LOCKED: "kilitli",  # i18n
+	ResearchManager.Status.AVAILABLE: "uygun",  # i18n
+	ResearchManager.Status.ACTIVE: "sürüyor",  # i18n
+	ResearchManager.Status.DONE: "bitti",  # i18n
 }
 
 var _warning: Label
@@ -51,7 +51,7 @@ func _init() -> void:
 	_bar_fill.position = Vector2(1, 1)
 	_bar_fill.size = Vector2(0, BAR_SIZE.y - 2)
 	_bar_back.add_child(_bar_fill)
-	_cancel_button = UiStyle.make_button("İptal", 64)
+	_cancel_button = UiStyle.button_t("İptal", 64)
 	_cancel_button.pressed.connect(cancel_active)
 	head.add_child(_cancel_button)
 	_scroll = ScrollContainer.new()
@@ -74,7 +74,7 @@ func refresh() -> void:
 	_rows.clear()
 	var rm := _rm()
 	if rm == null:
-		_warning.text = "Araştırma sistemi yok"
+		_warning.text = tr("Araştırma sistemi yok")
 		_active_label.text = ""
 		_bar_back.visible = false
 		_cancel_button.visible = false
@@ -83,7 +83,7 @@ func refresh() -> void:
 		var items := rm.research_in_branch(branch)
 		if items.is_empty():
 			continue
-		_list.add_child(UiStyle.make_label(ResearchTree.branch_title(branch), UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE))
+		_list.add_child(UiStyle.make_label(tr(ResearchTree.branch_title(branch)), UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE))
 		for r in items:
 			_add_row(rm, r)
 	update_progress()
@@ -97,7 +97,7 @@ func _add_row(rm: ResearchManager, r: ResearchData) -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 1)
 	row.add_child(col)
-	var title := UiStyle.make_label("%s  [%s]" % [r.title, STATUS_NAMES[st]], STATUS_COLORS[st], 11)
+	var title := UiStyle.make_label("%s  [%s]" % [tr(r.title), tr(STATUS_NAMES[st])], STATUS_COLORS[st], 11)
 	col.add_child(title)
 	var info := UiStyle.make_label(_info_text(rm, r, st), UiStyle.STONE_LIGHT)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -110,10 +110,10 @@ func _add_row(rm: ResearchManager, r: ResearchData) -> void:
 		for type in r.cost:
 			if ResourceManager.get_amount(StringName(type)) < int(r.cost[type]):
 				missing[type] = true
-		cost_box = UiIcons.cost_box(r.cost, "Maliyet:", missing)
-		cost_box.add_child(UiStyle.make_label("  süre %s" % UiStyle.format_duration(r.work_required), UiStyle.STONE_LIGHT))
+		cost_box = UiIcons.cost_box(r.cost, tr("Maliyet:"), missing)
+		cost_box.add_child(UiStyle.make_label("  " + tr("süre %s") % UiStyle.format_duration(r.work_required), UiStyle.STONE_LIGHT))
 		col.add_child(cost_box)
-	var b := UiStyle.make_button("Başlat", 72)
+	var b := UiStyle.button_t("Başlat", 72)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(start_research.bind(r.id))
 	b.visible = st == ResearchManager.Status.AVAILABLE
@@ -125,7 +125,7 @@ func _add_row(rm: ResearchManager, r: ResearchData) -> void:
 func _info_text(rm: ResearchManager, r: ResearchData, st: int) -> String:
 	var parts: PackedStringArray = []
 	if r.description != "":
-		parts.append(r.description)
+		parts.append(tr(r.description))
 	if st == ResearchManager.Status.AVAILABLE or st == ResearchManager.Status.LOCKED:
 		var reason := rm.block_reason(r.id)
 		if reason != "":
@@ -141,14 +141,18 @@ func update_progress() -> void:
 	_bar_back.visible = active != null
 	_cancel_button.visible = active != null
 	if active != null:
-		_active_label.text = "Sürüyor: %s" % active.title
+		_active_label.text = tr("Sürüyor: %s") % tr(active.title)
 		_bar_fill.size.x = (BAR_SIZE.x - 2.0) * rm.active_progress()
 		_active_label.add_theme_color_override("font_color", UiStyle.LAMP)
 	else:
-		_active_label.text = "Aktif araştırma yok"
+		_active_label.text = tr("Aktif araştırma yok")
 		_active_label.add_theme_color_override("font_color", UiStyle.STONE_LIGHT)
 	_warning.visible = not rm.has_desk()
-	_warning.text = "Araştırma Masası yok: araştırma ilerlemez" if not rm.has_desk() else ""
+	_warning.text = tr("Araştırma Masası yok: araştırma ilerlemez") if not rm.has_desk() else ""
+
+## Y1: dil değişince sabit metinler yeniden çevrilir (liste `refresh()` ile yenilenir).
+func retranslate() -> void:
+	UiStyle.retranslate(self)
 
 func start_research(id: StringName) -> void:
 	var rm := _rm()

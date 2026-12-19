@@ -9,14 +9,17 @@ signal closed
 const GROUP := &"settings_screen"
 ## Kanal → ekranda görünen ad (sıra ekrandaki sıradır).
 const VOLUME_ROWS: Array = [
-	[&"Master", "Ana ses"],
-	[&"Music", "Müzik"],
-	[&"SFX", "Efekt"],
-	[&"Ambience", "Ortam"],
-	[&"UI", "Arayüz"],
+	[&"Master", "Ana ses"],  # i18n
+	[&"Music", "Müzik"],  # i18n
+	[&"SFX", "Efekt"],  # i18n
+	[&"Ambience", "Ortam"],  # i18n
+	[&"UI", "Arayüz"],  # i18n
 ]
-const QUALITY_NAMES: Array[String] = ["Düşük", "Orta", "Yüksek"]
+const QUALITY_NAMES: Array[String] = ["Düşük", "Orta", "Yüksek"]  # i18n
 const FPS_OPTIONS: Array[int] = [30, 60]
+## Y1: dil seçenekleri (Settings.LANGUAGES sırasıyla). Dil adları kendi dilinde yazılır, çevrilmez.
+const LANGUAGE_NAMES := {"tr": "Türkçe", "en": "English"}
+const LANGUAGE_TITLE := "Dil / Language"
 const MAX_PANEL_WIDTH := 480.0
 const SLIDER_STEP := 0.05
 
@@ -29,6 +32,7 @@ var _sliders: Dictionary = {}
 var _value_labels: Dictionary = {}
 var _quality_buttons: Array[Button] = []
 var _fps_buttons: Array[Button] = []
+var _lang_buttons: Array[Button] = []
 var _hint_button: Button
 var _hint_label: Label
 var _back_button: Button
@@ -60,7 +64,7 @@ func _build() -> void:
 	root.add_theme_constant_override("separation", 6)
 	_panel.add_child(root)
 
-	var title := UiStyle.make_label("Ayarlar", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+	var title := UiStyle.label_t("Ayarlar", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
 
@@ -82,7 +86,7 @@ func _build() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 4)
 		left.add_child(h)
-		var name_l := UiStyle.make_label(row[1], UiStyle.PAPER)
+		var name_l := UiStyle.label_t(row[1], UiStyle.PAPER)
 		name_l.custom_minimum_size = Vector2(52, 0)
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(name_l)
@@ -104,31 +108,37 @@ func _build() -> void:
 		_sliders[bus] = s
 		_value_labels[bus] = v
 
-	right.add_child(UiStyle.make_label("Grafik kalitesi", UiStyle.BONE))
+	# Y1: dil seçimi (anında uygulanır). Başlık iki dilde, dil adları kendi dilinde.
+	right.add_child(UiStyle.make_label(LANGUAGE_TITLE, UiStyle.BONE))
+	var lang_names: Array[String] = []
+	for lang in Settings.LANGUAGES:
+		lang_names.append(String(LANGUAGE_NAMES.get(lang, lang)))
+	right.add_child(_choice_row(lang_names, _lang_buttons, _on_language_pressed, false))
+	right.add_child(UiStyle.label_t("Grafik kalitesi", UiStyle.BONE))
 	right.add_child(_choice_row(QUALITY_NAMES, _quality_buttons, _on_quality_pressed))
-	right.add_child(UiStyle.make_label("FPS sınırı", UiStyle.BONE))
+	right.add_child(UiStyle.label_t("FPS sınırı", UiStyle.BONE))
 	var fps_names: Array[String] = []
 	for f in FPS_OPTIONS:
 		fps_names.append("%d" % f)
-	right.add_child(_choice_row(fps_names, _fps_buttons, _on_fps_pressed))
-	_hint_button = UiStyle.make_button("İpuçlarını sıfırla")
+	right.add_child(_choice_row(fps_names, _fps_buttons, _on_fps_pressed, false))
+	_hint_button = UiStyle.button_t("İpuçlarını sıfırla")
 	_hint_button.pressed.connect(_on_hint_reset_pressed)
 	right.add_child(_hint_button)
 	_hint_label = UiStyle.make_label("", UiStyle.WARN)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	right.add_child(_hint_label)
 
-	_back_button = UiStyle.make_button("Geri", 120)
+	_back_button = UiStyle.button_t("Geri", 120)
 	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_back_button.pressed.connect(close)
 	root.add_child(_back_button)
 
-func _choice_row(names: Array[String], store: Array[Button], handler: Callable) -> HBoxContainer:
+func _choice_row(names: Array[String], store: Array[Button], handler: Callable, translate := true) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
 	var group := ButtonGroup.new()
 	for i in names.size():
-		var b := UiStyle.make_button(names[i])
+		var b := UiStyle.button_t(names[i]) if translate else UiStyle.make_button(names[i])
 		b.toggle_mode = true
 		b.button_group = group
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -178,6 +188,8 @@ func refresh() -> void:
 		_quality_buttons[i].set_pressed_no_signal(int(Settings.quality) == i)
 	for i in _fps_buttons.size():
 		_fps_buttons[i].set_pressed_no_signal(Settings.fps_limit == FPS_OPTIONS[i])
+	for i in _lang_buttons.size():
+		_lang_buttons[i].set_pressed_no_signal(Settings.language == Settings.LANGUAGES[i])
 	_syncing = false
 
 func _on_slider_changed(value: float, bus: StringName) -> void:
@@ -191,9 +203,21 @@ func _on_quality_pressed(index: int) -> void:
 func _on_fps_pressed(index: int) -> void:
 	Settings.set_fps_limit(FPS_OPTIONS[index])
 
+func _on_language_pressed(index: int) -> void:
+	Settings.set_language(Settings.LANGUAGES[index])
+
+## Y1: dil değişince sabit metinler yeniden çevrilir, yerleşim yeni metin genişliğine göre kurulur.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		if _hint_label.text != "":
+			_hint_label.text = tr("Sıfırlandı")
+		refresh()
+		layout.call_deferred()
+
 func _on_hint_reset_pressed() -> void:
 	HintStore.reset()
-	_hint_label.text = "Sıfırlandı"
+	_hint_label.text = tr("Sıfırlandı")
 
 # --- Test/dış erişim ---
 func slider(bus: StringName) -> HSlider:
@@ -207,6 +231,9 @@ func fps_button(fps: int) -> Button:
 
 func hint_reset_button() -> Button:
 	return _hint_button
+
+func language_button(lang: String) -> Button:
+	return _lang_buttons[Settings.LANGUAGES.find(lang)]
 
 func back_button() -> Button:
 	return _back_button

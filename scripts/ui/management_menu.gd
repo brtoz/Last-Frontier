@@ -17,12 +17,12 @@ const TAB_REGIONS := &"regions"
 const TAB_QUESTS := &"quests"
 const TAB_RESEARCH := &"research"
 const TABS := [
-	[TAB_UNITS, "Birlikler"],
-	[TAB_RESOURCES, "Kaynaklar"],
-	[TAB_BUILDINGS, "Binalar"],
-	[TAB_REGIONS, "Bölgeler"],
-	[TAB_QUESTS, "Görevler"],
-	[TAB_RESEARCH, "Araştırma"],
+	[TAB_UNITS, "Birlikler"],  # i18n
+	[TAB_RESOURCES, "Kaynaklar"],  # i18n
+	[TAB_BUILDINGS, "Binalar"],  # i18n
+	[TAB_REGIONS, "Bölgeler"],  # i18n
+	[TAB_QUESTS, "Görevler"],  # i18n
+	[TAB_RESEARCH, "Araştırma"],  # i18n
 ]
 ## Kendi kaydırma alanını yöneten sekmeler (sayfa nesnesi doğrudan eklenir).
 const SELF_SCROLLING := [TAB_QUESTS, TAB_RESEARCH]
@@ -106,23 +106,23 @@ func _build() -> void:
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 6)
 	root.add_child(title_row)
-	var title := UiStyle.make_label("Yönetim", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+	var title := UiStyle.label_t("Yönetim", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(title)
-	_save_label = UiStyle.make_label("", UiStyle.WARN)
+	_save_label = UiStyle.label_t("", UiStyle.WARN)
 	_save_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_save_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(_save_label)
-	_save_button = UiStyle.make_button("Kaydet", 72)
+	_save_button = UiStyle.button_t("Kaydet", 72)
 	_save_button.pressed.connect(_on_save_pressed)
 	title_row.add_child(_save_button)
-	_load_button = UiStyle.make_button("Yükle", 72)
+	_load_button = UiStyle.button_t("Yükle", 72)
 	_load_button.pressed.connect(_on_load_pressed)
 	title_row.add_child(_load_button)
-	_pause_button = UiStyle.make_button("Duraklat", 72)
+	_pause_button = UiStyle.button_t("Duraklat", 72)
 	_pause_button.pressed.connect(_on_pause_pressed)
 	title_row.add_child(_pause_button)
-	_close_button = UiStyle.make_button("Kapat", 72)
+	_close_button = UiStyle.button_t("Kapat", 72)
 	_close_button.pressed.connect(close)
 	title_row.add_child(_close_button)
 
@@ -131,7 +131,7 @@ func _build() -> void:
 	tab_row.add_theme_constant_override("separation", 4)
 	root.add_child(tab_row)
 	for t in TABS:
-		var b := UiStyle.make_button(t[1])
+		var b := UiStyle.button_t(t[1])
 		b.toggle_mode = true
 		b.button_group = _tab_group
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -203,6 +203,7 @@ func _build_units_page(page: VBoxContainer) -> void:
 	for from_role in UnitManager.ROLE_CHANGES:
 		for to_role in UnitManager.ROLE_CHANGES[from_role]:
 			var b := UiStyle.make_button("%s → %s" % [UiStyle.role_name(from_role), UiStyle.role_name(to_role)], 120)
+			b.set_meta(&"swap", [from_role, to_role])
 			b.pressed.connect(_on_swap_pressed.bind(from_role, to_role))
 			swap_row.add_child(b)
 			_swap_buttons.append(b)
@@ -219,6 +220,18 @@ func layout() -> void:
 	_panel.size = Vector2(w, avail.y)
 	_panel.position = Vector2(left + (avail.x - w) * 0.5, top)
 
+## Y1: dil değişince sabit metinler, dönüşüm düğmeleri ve içerik yeniden çevrilir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		for b in _swap_buttons:
+			var pair: Array = b.get_meta(&"swap")
+			b.text = "%s → %s" % [UiStyle.role_name(pair[0]), UiStyle.role_name(pair[1])]
+		_quest_page.retranslate()
+		_research_page.retranslate()
+		if _open:
+			refresh()
+
 # --- Aç/kapa ---
 func is_open() -> bool:
 	return _open
@@ -234,7 +247,7 @@ func open() -> void:
 		return
 	_open = true
 	visible = true
-	_save_label.text = ""
+	UiStyle.set_key(_save_label, "")
 	refresh()
 	get_tree().paused = true
 	opened.emit()
@@ -309,7 +322,7 @@ func _refresh_population() -> void:
 	var total := 0
 	for role in counts:
 		total += int(counts[role])
-	_pop_count_label.text = "Toplam: %d" % total
+	_pop_count_label.text = tr("Toplam: %d") % total
 	for c in _role_labels.get_children():
 		_role_labels.remove_child(c)
 		c.queue_free()
@@ -336,7 +349,7 @@ func _refresh_population() -> void:
 				injured += 1
 			if u.get("hungry") == true:
 				hungry += 1
-		_status_label.text = "Yaralı: %d    Aç: %d" % [injured, hungry]
+		_status_label.text = tr("Yaralı: %d    Aç: %d") % [injured, hungry]
 		_status_label.add_theme_color_override("font_color", UiStyle.BAD if (injured > 0 or hungry > 0) else UiStyle.PAPER)
 	for i in _swaps.size():
 		_swap_buttons[i].disabled = not um.can_change_role(_swaps[i][0], _swaps[i][1])
@@ -354,7 +367,7 @@ func _refresh_resources() -> void:
 		var l: Label = _res_labels[type]
 		var amount := ResourceManager.get_amount(type)
 		var cap := ResourceManager.get_capacity(type)
-		l.text = "%s: %d / %s" % [UiStyle.resource_name(type), amount, str(cap) if cap >= 0 else "sınırsız"]
+		l.text = tr("%s: %d / %s") % [UiStyle.resource_name(type), amount, str(cap) if cap >= 0 else tr("sınırsız")]
 		var color: Color = UiStyle.resource_color(type)
 		if cap >= 0 and amount >= cap:
 			color = UiStyle.LAMP
@@ -379,7 +392,7 @@ func _refresh_sites() -> void:
 		srow.add_child(sl)
 		_site_list.add_child(srow)
 	if sites.is_empty():
-		_site_list.add_child(UiStyle.make_label("İnşa noktası yok", UiStyle.STONE_LIGHT))
+		_site_list.add_child(UiStyle.label_t("İnşa noktası yok", UiStyle.STONE_LIGHT))
 	_refresh_upgrades(sites)
 
 # --- Geliştirme (GDD 15.3, 8.3) ---
@@ -398,7 +411,7 @@ func _refresh_upgrades(sites: Array) -> void:
 		_upgrade_list.move_child(_upgrade_heading(), 0)
 
 func _upgrade_heading() -> Label:
-	var h := UiStyle.make_label("Geliştirme", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+	var h := UiStyle.label_t("Geliştirme", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
 	_upgrade_list.add_child(h)
 	return h
 
@@ -422,11 +435,11 @@ func _add_upgrade_row(site: Node) -> void:
 	# X1: maliyet ikonlarla (eksik kaynak kırmızı)
 	var ld: BuildingLevel = site.next_level_data()
 	if ld != null and not site.is_upgrading():
-		var cb := UiIcons.cost_box(ld.cost, "  Maliyet:", data.missing_resources(ld.cost))
+		var cb := UiIcons.cost_box(ld.cost, "  " + tr("Maliyet:"), data.missing_resources(ld.cost))
 		cb.add_child(UiIcons.make_icon(UiIcons.icon(&"upgrade")))
 		col.add_child(cb)
 	if level < max_lv:
-		var b := UiStyle.make_button("Geliştir", 80)
+		var b := UiStyle.button_t("Geliştir", 80)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.disabled = not site.can_upgrade()
 		b.pressed.connect(_on_upgrade_pressed.bind(site))
@@ -443,18 +456,18 @@ func _on_upgrade_pressed(site: Node) -> void:
 ## `with_cost` false ise maliyet metni yazılmaz (satır maliyeti ikonlarla ayrıca gösterir).
 static func upgrade_info(site: Node, with_cost := true) -> Array:
 	var data: BuildingData = site.building_data
-	var side := "sol" if site.global_position.x < 0.0 else "sağ"
+	var side := UiStyle.tx("sol") if site.global_position.x < 0.0 else UiStyle.tx("sağ")
 	var level: int = site.level()
-	var head := "%s (%s) Sv.%d/%d" % [data.display_name, side, level, data.max_level()]
+	var head := UiStyle.tx("%s (%s) Sv.%d/%d") % [UiStyle.tx(data.display_name), side, level, data.max_level()]
 	if site.is_upgrading():
 		var pct := int(site.job.ratio() * 100.0) if site.job != null else 0
-		return ["%s: geliştiriliyor %%%d" % [head, pct], UiStyle.WARN]
+		return [UiStyle.tx("%s: geliştiriliyor %%%d") % [head, pct], UiStyle.WARN]
 	var ld: BuildingLevel = site.next_level_data()
 	if ld == null:
-		return ["%s: en üst seviye" % head, UiStyle.GOOD]
-	var text := "%s → Sv.%d\n  Maliyet: %s, etki: %s" % [head, level + 1, BuildingData.format_cost(ld.cost), level_effect_text(ld)]
+		return [UiStyle.tx("%s: en üst seviye") % head, UiStyle.GOOD]
+	var text := UiStyle.tx("%s → Sv.%d\n  Maliyet: %s, etki: %s") % [head, level + 1, BuildingData.format_cost(ld.cost), level_effect_text(ld)]
 	if not with_cost:
-		text = "%s → Sv.%d\n  Etki: %s" % [head, level + 1, level_effect_text(ld)]
+		text = UiStyle.tx("%s → Sv.%d\n  Etki: %s") % [head, level + 1, level_effect_text(ld)]
 	var reason := upgrade_block_reason(site, ld)
 	if reason != "":
 		return [text + "\n  " + reason, UiStyle.BAD if site.is_inside_tree() else UiStyle.STONE_LIGHT]
@@ -463,19 +476,19 @@ static func upgrade_info(site: Node, with_cost := true) -> Array:
 ## Geliştirilemiyorsa neden (araştırma şartı, eksik kaynak), aksi hâlde "".
 static func upgrade_block_reason(site: Node, ld: BuildingLevel) -> String:
 	if ld.required_research != &"" and not ResearchManager.is_research_done(site.get_tree(), ld.required_research):
-		return "%s araştırması gerekli" % ResearchManager.title_of(site.get_tree(), ld.required_research)
+		return UiStyle.tx("%s araştırması gerekli") % ResearchManager.title_of(site.get_tree(), ld.required_research)
 	var missing: Dictionary = site.building_data.missing_resources(ld.cost)
 	if not missing.is_empty():
-		return "%s eksik" % BuildingData.format_cost(missing)
+		return UiStyle.tx("%s eksik") % BuildingData.format_cost(missing)
 	return ""
 
 ## Seviyenin 1. seviyeye göre etkileri: "can ×1.5, kapasite ×2" (1.0 olanlar yazılmaz).
 static func level_effect_text(ld: BuildingLevel) -> String:
 	var parts: PackedStringArray = []
-	for e in [["can", ld.health_mult], ["üretim", ld.production_mult], ["kapasite", ld.capacity_mult], ["menzil", ld.range_mult]]:
+	for e in [["can", ld.health_mult], ["üretim", ld.production_mult], ["kapasite", ld.capacity_mult], ["menzil", ld.range_mult]]:  # i18n
 		if not is_equal_approx(float(e[1]), 1.0):
-			parts.append("%s ×%s" % [e[0], str(snappedf(float(e[1]), 0.01))])
-	return ", ".join(parts) if not parts.is_empty() else "yok"
+			parts.append("%s ×%s" % [UiStyle.tx(e[0]), str(snappedf(float(e[1]), 0.01))])
+	return ", ".join(parts) if not parts.is_empty() else UiStyle.tx("yok")
 
 func _refresh_quests() -> void:
 	if _open:
@@ -497,24 +510,24 @@ func _refresh_regions() -> void:
 ## Boş noktada ön şart karşılanmıyorsa neden yazılır ("Mühendislik Atölyesi gerekli", "Mühendis gerekli").
 static func site_row_text(site: Node) -> Array:
 	var data = site.get("building_data")
-	var name_text: String = data.display_name if data != null else "İnşa noktası"
-	var side := "sol" if site.global_position.x < 0.0 else "sağ"
+	var name_text: String = UiStyle.tx(data.display_name) if data != null else UiStyle.tx("İnşa noktası")
+	var side := UiStyle.tx("sol") if site.global_position.x < 0.0 else UiStyle.tx("sağ")
 	var state: int = site.get("state")
 	match state:
 		1:
 			var job = site.get("job")
 			var pct := int(job.ratio() * 100.0) if job != null else 0
-			return ["%s (%s): inşa ediliyor %%%d" % [name_text, side, pct], UiStyle.WARN]
+			return [UiStyle.tx("%s (%s): inşa ediliyor %%%d") % [name_text, side, pct], UiStyle.WARN]
 		2:
 			var b = site.get("building")
 			if b is ProductionBuilding and is_instance_valid(b):
 				var st := production_status_text(b)
-				return ["%s (%s): tamam, %s" % [name_text, side, st[0]], st[1]]
-			return ["%s (%s): tamam" % [name_text, side], UiStyle.GOOD]
+				return [UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, st[0]], st[1]]
+			return [UiStyle.tx("%s (%s): tamam") % [name_text, side], UiStyle.GOOD]
 	var reason := build_block_reason(site)
 	if reason != "":
 		return ["%s (%s): %s" % [name_text, side, reason], UiStyle.BAD]
-	return ["%s (%s): boş" % [name_text, side], UiStyle.STONE_LIGHT]
+	return [UiStyle.tx("%s (%s): boş") % [name_text, side], UiStyle.STONE_LIGHT]
 
 ## Boş inşa noktası neden kurulamıyor? Ön şart bina yoksa "<Bina> gerekli", inşaatçı rolde birlik yoksa
 ## "<Rol> gerekli"; engel yoksa "".
@@ -524,14 +537,14 @@ static func build_block_reason(site: Node) -> String:
 		return ""
 	var tree := site.get_tree()
 	if site.has_method("is_locked") and site.is_locked():  # X2: hikâye kilidi
-		return "kilitli: %s" % site.get("locked_reason")
+		return UiStyle.tx("kilitli: %s") % UiStyle.tx(String(site.get("locked_reason")))
 	if data.has_method("prerequisite_met") and not data.prerequisite_met(tree):
-		return "%s gerekli" % data.prerequisite.display_name
+		return UiStyle.tx("%s gerekli") % UiStyle.tx(data.prerequisite.display_name)
 	var role: StringName = data.builder_role
 	if role != &"":
 		var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
 		if um != null and um.has_method("get_counts") and int(um.get_counts().get(role, 0)) == 0:
-			return "%s gerekli" % UiStyle.role_name(role)
+			return UiStyle.tx("%s gerekli") % UiStyle.role_name(role)
 	return ""
 
 ## Üretim binasının durum metni: [metin, renk], ör. "çalışıyor, işçi 2/2, parti %40".
@@ -540,39 +553,42 @@ static func production_status_text(b: ProductionBuilding) -> Array:
 	var color: Color = UiStyle.GOOD
 	match b.get_status():
 		ProductionBuilding.Status.WORKING:
-			label = "çalışıyor"
+			label = UiStyle.tx("çalışıyor")
 		ProductionBuilding.Status.IDLE:
-			label = "işçi bekliyor"
+			label = UiStyle.tx("işçi bekliyor")
 			color = UiStyle.STONE_LIGHT
 		ProductionBuilding.Status.FULL:
-			label = "depo dolu"
+			label = UiStyle.tx("depo dolu")
 			color = UiStyle.LAMP
 		ProductionBuilding.Status.NO_INPUT:
-			label = "girdi yok"
+			label = UiStyle.tx("girdi yok")
 			color = UiStyle.BAD
-	return ["%s, işçi %d/%d, parti %%%d" % [label, b.active_workers(), b.jobs.size(), int(b.batch_ratio() * 100.0)], color]
+	return [UiStyle.tx("%s, işçi %d/%d, parti %%%d") % [label, b.active_workers(), b.jobs.size(), int(b.batch_ratio() * 100.0)], color]
 
 ## Bölge satırı: [metin, renk]. Kilitliyse açılma ipucu eklenir.
 static func region_row_text(r: Region) -> Array:
 	var data := RegionData.for_id(r.id)
-	var name_text := r.display_name if r.display_name != "" else String(r.id)
+	var name_text := UiStyle.tx(r.display_name) if r.display_name != "" else String(r.id)
 	if r.is_unlocked:
 		var here := RegionManager.current_region == r
-		return ["%s: açık%s" % [name_text, " (buradasın)" if here else ""], UiStyle.GOOD if here else UiStyle.PAPER]
-	var hint := data.unlock_hint if data != null else ""
-	return ["%s: kilitli%s" % [name_text, " — " + hint if hint != "" else ""], UiStyle.STONE_LIGHT]
+		var open_text := UiStyle.tx("%s: açık (buradasın)") if here else UiStyle.tx("%s: açık")
+		return [open_text % name_text, UiStyle.GOOD if here else UiStyle.PAPER]
+	var hint := UiStyle.tx(data.unlock_hint) if data != null else ""
+	if hint != "":
+		return [UiStyle.tx("%s: kilitli — %s") % [name_text, hint], UiStyle.STONE_LIGHT]
+	return [UiStyle.tx("%s: kilitli") % name_text, UiStyle.STONE_LIGHT]
 
 # --- Kayıt ---
 func _on_save_pressed() -> void:
-	_save_label.text = "Kaydedildi" if SaveManager.save_game() else "Kaydedilemedi"
+	UiStyle.set_key(_save_label, "Kaydedildi" if SaveManager.save_game() else "Kaydedilemedi")  # i18n
 
 func _on_load_pressed() -> void:
 	if not SaveManager.has_save():
-		_save_label.text = "Kayıt bulunamadı"
+		UiStyle.set_key(_save_label, "Kayıt bulunamadı")
 		return
 	# Başarılıysa sahne yeniden yüklenir ve bu menü silinir; yalnızca hata yazısı gösterilebilir.
 	if SaveManager.read_save().is_empty():
-		_save_label.text = "Kayıt okunamadı"
+		UiStyle.set_key(_save_label, "Kayıt okunamadı")
 		return
 	close()
 	SaveManager.load_game()

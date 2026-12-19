@@ -47,7 +47,7 @@ func _build() -> void:
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 6)
 	root.add_child(title_row)
-	var title := UiStyle.make_label("Araç: hedef seç", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+	var title := UiStyle.label_t("Araç: hedef seç", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(title)
 	_fuel_label = UiStyle.make_label("")
@@ -55,7 +55,7 @@ func _build() -> void:
 	_fuel_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_fuel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title_row.add_child(_fuel_label)
-	_close_button = UiStyle.make_button("Kapat", 72)
+	_close_button = UiStyle.button_t("Kapat", 72)
 	_close_button.pressed.connect(close)
 	title_row.add_child(_close_button)
 	var scroll := ScrollContainer.new()
@@ -109,15 +109,22 @@ func close() -> void:
 			get_tree().paused = false
 	closed.emit()
 
+## Y1: dil değişince sabit metinler ve (açıksa) hedef listesi yeniden çevrilir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		if _open:
+			refresh()
+
 ## Gidilemiyorsa nedeni (boşsa gidilebilir): gece, yakıt eksik, araç yerleşimde değil.
 static func block_reason(v: Vehicle, region_id: StringName) -> String:
 	if not v.at_home():
-		return "Araç yerleşimde değil"
+		return UiStyle.tx("Araç yerleşimde değil")
 	if DayNightManager.is_night():
-		return "Yalnız gündüz"
+		return UiStyle.tx("Yalnız gündüz")
 	var lack := v.fuel_cost(region_id) - ResourceManager.get_amount(Const.RES_FUEL)
 	if lack > 0:
-		return "%d yakıt eksik" % lack
+		return UiStyle.tx("%d yakıt eksik") % lack
 	return ""
 
 func refresh() -> void:
@@ -128,16 +135,16 @@ func refresh() -> void:
 	_reason_labels.clear()
 	if _vehicle == null:
 		return
-	_fuel_label.text = "Yakıt: %d" % ResourceManager.get_amount(Const.RES_FUEL)
+	_fuel_label.text = tr("Yakıt: %d") % ResourceManager.get_amount(Const.RES_FUEL)
 	var dests := _vehicle.destinations()
 	if dests.is_empty():
-		_list.add_child(UiStyle.make_label("Gidilecek açık bölge yok", UiStyle.STONE_LIGHT))
+		_list.add_child(UiStyle.label_t("Gidilecek açık bölge yok", UiStyle.STONE_LIGHT))
 		return
 	for id in dests:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 		_list.add_child(row)
-		var b := UiStyle.make_button("%s — %d yakıt" % [Vehicle._region_name(id), _vehicle.fuel_cost(id)])
+		var b := UiStyle.make_button(tr("%s — %d yakıt") % [Vehicle._region_name(id), _vehicle.fuel_cost(id)])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var reason := block_reason(_vehicle, id)

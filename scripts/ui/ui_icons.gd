@@ -62,7 +62,7 @@ static func make_icon(tex: Texture2D, scale := 1) -> TextureRect:
 
 ## Maliyet/ödül satırı: her kaynak için [ikon][miktar]. `missing` içindeki türler BAD renkte.
 ## Boş sözlükte `empty_text` yazılır. `prefix` verilirse en başa etiket konur ("Maliyet:").
-static func cost_box(cost: Dictionary, prefix := "", missing: Dictionary = {}, empty_text := "yok", color := UiStyle.PAPER) -> HBoxContainer:
+static func cost_box(cost: Dictionary, prefix := "", missing: Dictionary = {}, empty_text := "yok", color := UiStyle.PAPER) -> HBoxContainer:  # i18n
 	var box := HBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 2)
@@ -70,7 +70,7 @@ static func cost_box(cost: Dictionary, prefix := "", missing: Dictionary = {}, e
 	if prefix != "":
 		box.add_child(UiStyle.make_label(prefix, UiStyle.STONE_LIGHT))
 	if cost.is_empty():
-		box.add_child(UiStyle.make_label(empty_text, color))
+		box.add_child(UiStyle.make_label(UiStyle.tx(empty_text), color))
 		return box
 	var first := true
 	for type in cost:

@@ -38,12 +38,12 @@ func is_available() -> bool:
 	return StoryState.has_all(Array(required_flags))
 
 func get_prompt() -> String:
-	var text := verb if title == "" else "%s: %s" % [verb, title]
+	var text := tr(verb) if title == "" else "%s: %s" % [tr(verb), tr(title)]
 	if cost.is_empty():
 		return text
 	text += " (%s)" % BuildingData.format_cost(_cost())
 	if not can_afford():
-		text += " - yetersiz"
+		text += " - " + tr("yetersiz")
 	return text
 
 ## Bedel yetmese de hedeflenebilir (istem "yetersiz" gösterir); etkileşim bedel ödenemezse bir şey yapmaz.

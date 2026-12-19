@@ -4,7 +4,7 @@ extends TouchButton
 ## koyu bir şerit içinde gösterilir (uzun metinler daireye sığmadığı için); dairede kısa "Kullan" yazar.
 ## Nesne yoksa düğme soluk ve etkisizdir.
 
-const BUTTON_TEXT := "Kullan"
+const BUTTON_TEXT := "Kullan"  # i18n
 const PROMPT_WIDTH := 240.0
 
 var target: Node = null
@@ -49,7 +49,7 @@ func _refresh() -> void:
 		target = null
 	var has_target := target != null and target.has_method("get_prompt")
 	enabled = has_target
-	set_label_text(BUTTON_TEXT if has_target else "")
+	set_label_text(tr(BUTTON_TEXT) if has_target else "")
 	if _prompt != null:
 		_prompt.text = target.get_prompt() if has_target else ""
 		_prompt.visible = has_target

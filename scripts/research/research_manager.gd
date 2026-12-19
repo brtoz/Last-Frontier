@@ -65,7 +65,7 @@ static func is_research_done(scene_tree: SceneTree, id: StringName) -> bool:
 static func title_of(scene_tree: SceneTree, id: StringName) -> String:
 	var rm := find(scene_tree)
 	var r := rm.get_research(id) if rm else null
-	return r.title if r else String(id)
+	return TranslationServer.translate(r.title) if r else String(id)
 
 # --- Sorgular ---
 func all_research() -> Array[ResearchData]:
@@ -152,21 +152,21 @@ func has_desk() -> bool:
 func block_reason(id: StringName) -> String:
 	var r := get_research(id)
 	if r == null:
-		return "Bilinmeyen araştırma"
+		return tr("Bilinmeyen araştırma")
 	if is_done(id):
-		return "Tamamlandı"
+		return tr("Tamamlandı")
 	if _active != &"":
-		return "Sürüyor" if id == _active else "Başka araştırma sürüyor: %s" % active_data().title
+		return tr("Sürüyor") if id == _active else tr("Başka araştırma sürüyor: %s") % tr(active_data().title)
 	for p in r.prerequisites:
 		if not is_done(p):
-			return "Önce: %s" % title_of(get_tree(), p)
+			return tr("Önce: %s") % title_of(get_tree(), p)
 	if not flags_met(id):
-		return "Henüz keşfedilmedi"
+		return tr("Henüz keşfedilmedi")
 	if not has_desk():
-		return "Araştırma Masası gerekli"
+		return tr("Araştırma Masası gerekli")
 	var missing := _missing(r.cost)
 	if not missing.is_empty():
-		return "%s eksik" % BuildingData.format_cost(missing)
+		return tr("%s eksik") % BuildingData.format_cost(missing)
 	return ""
 
 func can_start(id: StringName) -> bool:

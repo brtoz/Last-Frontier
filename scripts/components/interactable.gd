@@ -6,7 +6,7 @@ extends Area2D
 signal interacted(actor: Node)
 
 ## Etkileşim butonunda gösterilecek kısa metin (ör. "Topla", "İnşa et: 5 odun").
-@export var prompt := "Etkileşim"
+@export var prompt := "Etkileşim"  # i18n
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_INTERACTABLES)
@@ -19,7 +19,7 @@ func can_interact(_actor: Node) -> bool:
 	return true
 
 func get_prompt() -> String:
-	return prompt
+	return tr(prompt)
 
 ## Oyuncu çağırır. Alt sınıflar bunu değil _on_interact'i değiştirir.
 func interact(actor: Node) -> void:

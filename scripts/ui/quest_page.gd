@@ -26,8 +26,8 @@ func _init() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	add_child(row)
-	for t in [[SUB_QUESTS, "Görevler"], [SUB_DOCS, "Belgeler"]]:
-		var b := UiStyle.make_button(t[1])
+	for t in [[SUB_QUESTS, "Görevler"], [SUB_DOCS, "Belgeler"]]:  # i18n
+		var b := UiStyle.button_t(t[1])
 		b.toggle_mode = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(select_sub.bind(t[0]))
@@ -93,7 +93,7 @@ func _refresh_quests() -> void:
 	_clear(_quest_list)
 	var qm := _qm()
 	if qm == null:
-		_quest_list.add_child(UiStyle.make_label("Görev sistemi yok", UiStyle.STONE_LIGHT))
+		_quest_list.add_child(UiStyle.label_t("Görev sistemi yok", UiStyle.STONE_LIGHT))
 		return
 	var active := qm.active_quests()
 	var main_ids: Array[StringName] = []
@@ -104,37 +104,37 @@ func _refresh_quests() -> void:
 			main_ids.append(id)
 		else:
 			side_ids.append(id)
-	_add_heading("Ana görev")
+	_add_heading("Ana görev")  # i18n
 	if main_ids.is_empty():
-		_quest_list.add_child(UiStyle.make_label("Etkin ana görev yok", UiStyle.STONE_LIGHT))
+		_quest_list.add_child(UiStyle.label_t("Etkin ana görev yok", UiStyle.STONE_LIGHT))
 	for id in main_ids:
 		_add_active_quest(qm, id, true)
 	if not side_ids.is_empty():
-		_add_heading("Yan görevler")
+		_add_heading("Yan görevler")  # i18n
 		for id in side_ids:
 			_add_active_quest(qm, id, false)
 	var done := qm.completed_quests()
 	if not done.is_empty():
-		_add_heading("Tamamlananlar")
+		_add_heading("Tamamlananlar")  # i18n
 		for id in done:
 			var q := qm.get_quest(id)
-			_quest_list.add_child(UiStyle.make_label("✓ %s" % (q.title if q != null else String(id)), UiStyle.GOOD))
+			_quest_list.add_child(UiStyle.make_label("✓ %s" % (tr(q.title) if q != null else String(id)), UiStyle.GOOD))
 	var failed := qm.failed_quests()
 	if not failed.is_empty():
-		_add_heading("Başarısız")
+		_add_heading("Başarısız")  # i18n
 		for id in failed:
 			var q := qm.get_quest(id)
-			_quest_list.add_child(UiStyle.make_label("✗ %s" % (q.title if q != null else String(id)), UiStyle.BAD))
+			_quest_list.add_child(UiStyle.make_label("✗ %s" % (tr(q.title) if q != null else String(id)), UiStyle.BAD))
 
 func _add_heading(text: String) -> void:
-	_quest_list.add_child(UiStyle.make_label(text, UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE))
+	_quest_list.add_child(UiStyle.label_t(text, UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE))
 
 func _add_active_quest(qm: QuestManager, id: StringName, is_main: bool) -> void:
 	var q := qm.get_quest(id)
-	var title := q.title if q != null else String(id)
+	var title := tr(q.title) if q != null else String(id)
 	_quest_list.add_child(UiStyle.make_label(title, UiStyle.PAPER if is_main else UiStyle.BONE, 12))
 	if q != null and q.description != "":
-		var d := UiStyle.make_label(q.description, UiStyle.STONE_LIGHT)
+		var d := UiStyle.make_label(tr(q.description), UiStyle.STONE_LIGHT)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_quest_list.add_child(d)
 	var p := qm.progress(id)
@@ -143,7 +143,7 @@ func _add_active_quest(qm: QuestManager, id: StringName, is_main: bool) -> void:
 	if q != null:
 		for i in q.objectives.size():
 			var o := q.objectives[i]
-			var text := o.description if o.description != "" else String(o.type)
+			var text := tr(o.description) if o.description != "" else String(o.type)
 			if i < cur:
 				_quest_list.add_child(UiStyle.make_label("  ✓ %s" % text, UiStyle.GOOD))
 			elif i == cur:
@@ -152,7 +152,7 @@ func _add_active_quest(qm: QuestManager, id: StringName, is_main: bool) -> void:
 				_quest_list.add_child(UiStyle.make_label("  · %s" % text, UiStyle.STONE_MID))
 	# X1: kaynak ödülü ikonlarla
 	if q != null and not q.reward_resources.is_empty():
-		var rb := UiIcons.cost_box(q.reward_resources, "  Ödül:", {}, "", UiStyle.GOOD)
+		var rb := UiIcons.cost_box(q.reward_resources, "  " + tr("Ödül:"), {}, "", UiStyle.GOOD)
 		rb.name = "RewardBox"
 		_quest_list.add_child(rb)
 
@@ -167,7 +167,7 @@ func _refresh_docs() -> void:
 	var qm := _qm()
 	var docs: Array[DocumentData] = qm.documents() if qm != null else ([] as Array[DocumentData])
 	if docs.is_empty():
-		_doc_list.add_child(UiStyle.make_label("Henüz belge bulunmadı", UiStyle.STONE_LIGHT))
+		_doc_list.add_child(UiStyle.label_t("Henüz belge bulunmadı", UiStyle.STONE_LIGHT))
 		_doc_title.text = ""
 		_doc_text.text = ""
 		_selected_doc = &""
@@ -176,14 +176,14 @@ func _refresh_docs() -> void:
 	for d in docs:
 		if d.id == _selected_doc:
 			still_there = true
-		var b := UiStyle.make_button(d.title if d.title != "" else String(d.id))
+		var b := UiStyle.make_button(tr(d.title) if d.title != "" else String(d.id))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(read_document.bind(d.id))
 		_doc_list.add_child(b)
 		_doc_buttons.append(b)
 	if not still_there:
 		_selected_doc = &""
-		_doc_title.text = "Bir belge seç"
+		UiStyle.set_key(_doc_title, "Bir belge seç")
 		_doc_text.text = ""
 
 ## Belgeyi okuyucuda açar.
@@ -193,9 +193,18 @@ func read_document(id: StringName) -> void:
 	if d == null:
 		return
 	_selected_doc = id
-	_doc_title.text = d.title
-	_doc_text.text = d.text
+	UiStyle.set_key(_doc_title, d.title)
+	_doc_text.text = tr(d.text)
 	_doc_scroll.scroll_vertical = 0
+
+## Y1: dil değişince sabit metinler ve açık belge yeniden çevrilir (liste `refresh()` ile yenilenir).
+func retranslate() -> void:
+	UiStyle.retranslate(self)
+	if _selected_doc != &"":
+		var qm := _qm()
+		var d := qm.get_document(_selected_doc) if qm != null else null
+		if d != null:
+			_doc_text.text = tr(d.text)
 
 static func _clear(box: Control) -> void:
 	for c in box.get_children():

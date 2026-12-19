@@ -5,10 +5,10 @@ extends Control
 ## Ayarlar'dan sıfırlanabilir. Dokunuşları engellemez; oyun duraklıyken (menü, diyalog) ilerlemez.
 
 const HINTS: Array = [
-	[&"move", "Sol alttaki çubuğu sürükleyerek yürü."],
-	[&"interact", "Sağ alttaki Kullan düğmesiyle nesnelerle etkileşime gir."],
-	[&"build", "İnşa noktalarında Kullan'a basarak bina kur."],
-	[&"menu", "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."],
+	[&"move", "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
+	[&"interact", "Sağ alttaki Kullan düğmesiyle nesnelerle etkileşime gir."],  # i18n
+	[&"build", "İnşa noktalarında Kullan'a basarak bina kur."],  # i18n
+	[&"menu", "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."],  # i18n
 ]
 ## İlk ipucuna kadar ve ipuçları arası bekleme (oyun saniyesi).
 @export var first_delay := 3.0
@@ -85,13 +85,20 @@ func _process(delta: float) -> void:
 func show_hint(id: StringName) -> void:
 	for h: Array in HINTS:
 		if h[0] == id:
-			_label.text = h[1]
+			UiStyle.set_key(_label, h[1])
 			break
 	HintStore.mark_seen(id)
 	_shown_ids.append(id)
 	_left = show_time
 	_panel.visible = true
 	layout.call_deferred()
+
+## Y1: dil değişince görünen ipucu yeniden çevrilir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		if _panel.visible:
+			layout.call_deferred()
 
 func is_showing() -> bool:
 	return _panel.visible
