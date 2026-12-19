@@ -319,7 +319,10 @@ func _test_player_mapping() -> void:
 	check(v.sprite.animation == &"walk", "oyuncu yavaş: walk")
 	p.velocity = Vector2(110, 0)
 	a.update_animation()
-	check(v.sprite.animation == &"run", "oyuncu tam hız: run")
+	check(v.sprite.animation == &"walk", "oyuncu tam yürüyüş: walk (A3: koşu ayrı)")
+	p.velocity = Vector2(p.speed * p.run_multiplier, 0)
+	a.update_animation()
+	check(v.sprite.animation == &"run", "oyuncu koşu hızı: run")
 	p.velocity = Vector2.ZERO
 	p.health.take_damage(1.0)
 	a.update_animation()

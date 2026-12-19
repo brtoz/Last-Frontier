@@ -6,10 +6,14 @@ extends Control
 @export var joystick_size := Vector2(130, 110)
 @export var interact_size := Vector2(64, 64)
 @export var menu_size := Vector2(36, 36)
+## A3: dayanıklılık halkası + çanta göstergesi (joystick'in sağında, alt kenara hizalı).
+@export var gauges_size := Vector2(34, 44)
+@export var gauges_gap := 2.0
 
 @onready var joystick: VirtualJoystick = $Joystick
 @onready var interact_button: ContextButton = $InteractButton
 @onready var menu_button: TouchButton = $MenuButton
+@onready var gauges: PlayerGauges = $PlayerGauges
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -30,6 +34,8 @@ func layout() -> void:
 	var ins := current_insets(vp)
 	joystick.size = joystick_size
 	joystick.position = Vector2(ins.x + margin, vp.y - ins.w - margin - joystick_size.y)
+	gauges.size = gauges_size
+	gauges.position = Vector2(joystick.position.x + joystick_size.x + gauges_gap, vp.y - ins.w - margin - gauges_size.y)
 	interact_button.size = interact_size
 	interact_button.position = Vector2(vp.x - ins.z - margin - interact_size.x, vp.y - ins.w - margin - interact_size.y)
 	menu_button.size = menu_size

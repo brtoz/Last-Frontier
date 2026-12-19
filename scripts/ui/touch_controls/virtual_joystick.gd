@@ -5,6 +5,12 @@ extends Control
 
 @export var radius := 40.0
 
+## Koşu eşiği çizgisi (A3: Player.run_threshold ile aynı; yalnız çizim).
+@export var run_mark := 0.85
+
+## Etkin joystick'in değeri (oyuncu koşu eşiğini buradan okur; klavye A/D tam eksen verir).
+static var current_value := 0.0
+
 ## -1 (sol) .. +1 (sağ)
 var value := 0.0
 var _finger := -1
@@ -32,6 +38,7 @@ func _value_from(local: Vector2) -> float:
 
 func set_value(v: float) -> void:
 	value = clampf(v, -1.0, 1.0)
+	current_value = value
 	if value > 0.0:
 		Input.action_release("move_left")
 		Input.action_press("move_right", value)
@@ -47,6 +54,11 @@ func _draw() -> void:
 	var c := size * 0.5
 	draw_circle(c, radius, Color(0.1, 0.1, 0.12, 0.45))
 	draw_arc(c, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
+	# A3: koşu eşiği (iki yanda kısa çentik); eşik aşılınca çentikler parlar.
+	var run_on := absf(value) > run_mark
+	for side in [-1.0, 1.0]:
+		var x: float = c.x + side * radius * run_mark
+		draw_line(Vector2(x, c.y - 5.0), Vector2(x, c.y + 5.0), Color(1, 0.85, 0.45, 0.8 if run_on else 0.3), 1.0)
 	draw_circle(c + Vector2(value * radius, 0), radius * 0.45, Color(1, 1, 1, 0.6 if _finger != -1 else 0.35))
 
 func _exit_tree() -> void:

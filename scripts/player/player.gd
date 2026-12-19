@@ -2,8 +2,15 @@ class_name Player
 extends CharacterBody2D
 ## Oyuncu karakteri (GDD 5). Yalnızca sağa/sola yürür; saldıramaz.
 ## Girdi eylemleri: move_left, move_right, interact (dokunmatik kontroller de bu eylemleri tetikler).
+## Koşu (A3, GDD 5.3): joystick `run_threshold`'dan fazla itilince hız ×`run_multiplier`; dayanıklılık
+## `Stamina` çocuğunda (PlayerStamina). Masaüstünde Shift yalnızca test içindir (klavye A/D tam eksen
+## verdiği için koşu joystick değerinden okunur). Çanta `Bag` çocuğunda (PlayerBag).
 
 @export var speed := 110.0
+## Joystick bu oranın üstünde itilince koşar.
+@export var run_threshold := 0.85
+## Koşu hız çarpanı.
+@export var run_multiplier := 1.6
 @export var gravity := 900.0
 ## Doğuşta PlayerSpawn işaretçisinin konumuna yerleş.
 @export var use_spawn_marker := true
@@ -18,10 +25,16 @@ var current_target: Interactable = null
 var is_dead := false
 var bounds_left := -2000.0
 var bounds_right := 2000.0
+## Bu karede koşuyor mu.
+var is_running := false
+## Testler için: >= 0 ise joystick yerine bu koşu isteği kullanılır (0/1).
+var run_input_override := -1
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var interact_area: Area2D = $InteractArea
 @onready var camera: Camera2D = $Camera2D
+@onready var stamina: PlayerStamina = $Stamina
+@onready var bag: PlayerBag = $Bag
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_PLAYER)
@@ -56,10 +69,25 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
 	var axis := 0.0 if is_dead else Input.get_axis("move_left", "move_right")
-	velocity.x = axis * speed
+	step_movement(axis, wants_run(), delta)
 	move_and_slide()
 	apply_bounds()
+	bag.tick(delta, global_position.x)
 	_refresh_target()
+
+## Yatay hızı ve dayanıklılığı bir adım ilerletir (koşu yalnız hareket ederken).
+func step_movement(axis: float, run_request: bool, delta: float) -> void:
+	var moving := absf(axis) > 0.01
+	is_running = stamina.tick(delta, run_request and moving and not is_dead)
+	velocity.x = axis * speed * (run_multiplier if is_running else 1.0)
+
+## Koşma isteği: joystick eşiğin üstünde ya da (masaüstü testi) Shift basılı.
+func wants_run() -> bool:
+	if run_input_override >= 0:
+		return run_input_override > 0
+	if absf(VirtualJoystick.current_value) > run_threshold:
+		return true
+	return Input.is_key_pressed(KEY_SHIFT)
 
 ## Karakteri harita sınırları içinde tutar.
 func apply_bounds() -> void:
@@ -127,7 +155,7 @@ func get_save_id() -> String:
 	return "player"
 
 func get_save_data() -> Dictionary:
-	return {"x": global_position.x, "y": global_position.y, "health": health.health}
+	return {"x": global_position.x, "y": global_position.y, "health": health.health, "bag": bag.to_save()}
 
 func load_save_data(data: Dictionary) -> void:
 	global_position = Vector2(float(data.get("x", global_position.x)), float(data.get("y", global_position.y)))
@@ -135,4 +163,6 @@ func load_save_data(data: Dictionary) -> void:
 	var hp := float(data.get("health", health.max_health))
 	if hp > 0.0:
 		health.set_health(hp)
+	# A3: 1.1.0 öncesi kayıtta "bag" yok: çanta boş başlar.
+	bag.from_save(data.get("bag", {}))
 	camera.reset_smoothing()
