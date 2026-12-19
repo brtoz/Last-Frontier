@@ -14,6 +14,9 @@ extends Node2D
 
 var is_unlocked := true
 var is_active := true
+## Bölge etkinken uzak içerik parçalarını da uyutmak için taranan kapsayıcılar (B3, GDD 17.6).
+const CHUNK_CONTAINERS: Array[StringName] = [&"Pickups", &"Survivors", &"Obstacles", &"Caches", &"Encounters", &"StoryMarkers", &"Secrets"]
+const META_SLEEP := &"_region_sleep_mode"
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_REGIONS)
@@ -39,3 +42,35 @@ func set_active(value: bool) -> void:
 	is_active = value
 	process_mode = Node.PROCESS_MODE_INHERIT if value else Node.PROCESS_MODE_DISABLED
 	visible = value
+
+## Etkin bölgede, odaktan `margin` pikselden uzak içerik parçalarının (kapsayıcıların doğrudan
+## çocukları: karşılaşma noktası, pickup, sandık, engel...) işlemini durdurur, yakındakileri uyandırır.
+## Düğümler ağaçta kalır (kayıt değişmez), görünürlüğe dokunulmaz (oyun kodu kendi `visible` değerini
+## yönetiyor; ekran dışı çizim zaten kırpılır). `margin <= 0` hepsini uyandırır. Uyuyan parça sayısını döndürür.
+func update_chunks(focus_x: float, margin: float) -> int:
+	var sleeping := 0
+	for cname in CHUNK_CONTAINERS:
+		var c := get_node_or_null(NodePath(String(cname)))
+		if c == null:
+			continue
+		for n in c.get_children():
+			var n2 := n as Node2D
+			if n2 == null:
+				continue
+			var near := margin <= 0.0 or absf(n2.global_position.x - focus_x) <= margin
+			if set_chunk_awake(n2, near):
+				continue
+			sleeping += 1
+	return sleeping
+
+## Parçayı uyandırır ya da uyutur; uyanıksa true. Asıl `process_mode` meta olarak saklanır.
+static func set_chunk_awake(n: Node, awake: bool) -> bool:
+	if awake:
+		if n.has_meta(META_SLEEP):
+			n.process_mode = n.get_meta(META_SLEEP) as Node.ProcessMode
+			n.remove_meta(META_SLEEP)
+		return true
+	if not n.has_meta(META_SLEEP):
+		n.set_meta(META_SLEEP, n.process_mode)
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+	return false

@@ -2,6 +2,7 @@
 # Ölçüm sahnesini (scenes/bench/bench.tscn) çalıştırır: önce ekransız, sonra (varsa) xvfb ile çizimli.
 # Kullanım: tools/bench/run_bench.sh [saniye] [çıktı_klasörü]
 #   Ek ayar: QUALITY=0|1|2 (düşük/orta/yüksek), MODES="headless xvfb", LEGACY=1 (T optimizasyonları kapalı)
+#   B3: SCENARIO=night|explore, REGIONS=chunk|region|off (bölgesel yükleme), TAG=ad (çıktı dosyası eki)
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 VER="4.4.1-stable"
@@ -12,13 +13,16 @@ MODES="${MODES:-headless xvfb}"
 QARG=()
 [ -n "${LEGACY:-}" ] && QARG+=("--legacy")
 [ -n "${QUALITY:-}" ] && QARG+=("--quality=$QUALITY")
+[ -n "${SCENARIO:-}" ] && QARG+=("--scenario=$SCENARIO")
+[ -n "${REGIONS:-}" ] && QARG+=("--regions=$REGIONS")
+TAG="${TAG:-}"
 [ -x "$BIN" ] || "$ROOT/tools/check.sh" 1 >/dev/null
 mkdir -p "$OUT"
 "$BIN" --headless --path "$ROOT" --import >/dev/null 2>&1
 CODE=0
 for mode in $MODES; do
-  json="$OUT/bench_${mode}.json"
-  log="$OUT/bench_${mode}.log"
+  json="$OUT/bench_${mode}${TAG}.json"
+  log="$OUT/bench_${mode}${TAG}.log"
   rm -f "$json"
   case "$mode" in
     headless)

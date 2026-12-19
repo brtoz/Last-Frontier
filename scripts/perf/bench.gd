@@ -11,6 +11,11 @@ extends Node
 ##
 ## Komut satırı (Godot'tan sonra `--` ile): `--seconds=15 --warmup=2 --out=/yol/sonuc.json --quality=0..2`
 ## `--uncapped` (varsayılan açık): FPS sınırı ve dikey eşitleme kapatılır, kare süresi gerçek maliyeti gösterir.
+## B3 ekleri:
+##   `--scenario=night|explore`: `explore` gündüz keşfi: dalga yok, oyuncu `--from` ile `--to` arasında
+##     (varsayılan Sanayi-Şehir, 6600..12000) koşu hızında gidip gelir; bölge içerikleri uyanır/uyur.
+##   `--regions=chunk|region|off`: bölgesel yükleme (B3 parça düzeyi) / yalnız bölge düzeyi (önceki) / kapalı.
+## Sonuçta `active_nodes_avg` (işlem gören düğüm), `visible_items_avg`, `physics_active_avg` de yazılır.
 
 const MAP_SCENE := "res://scenes/world/test_map.tscn"
 const KINDS: Array[StringName] = [&"walker", &"runner", &"brute", &"spitter"]
@@ -32,6 +37,16 @@ signal finished(result: Dictionary)
 
 ## true: T optimizasyonları kapalı (hedef önbelleği yok, her karede arama). Önce/sonra karşılaştırması için.
 var legacy := false
+var scenario := "night"
+var regions_mode := "chunk"
+var explore_from := 6600.0
+var explore_to := 12000.0
+var explore_speed := 150.0
+var _explore_dir := 1.0
+var _active_nodes: PackedFloat32Array = []
+var _visible_items: PackedFloat32Array = []
+var _physics_active: PackedFloat32Array = []
+var _sample_timer := 0.0
 
 var map: Node = null
 var _prev_scene: Node = null
@@ -55,8 +70,11 @@ var _draw_calls: PackedFloat32Array = []
 var _respawned := 0
 var _heal_timer := 0.0
 
+var _default_chunk_margin := 900.0
+
 func _ready() -> void:
 	_rng.seed = 7
+	_default_chunk_margin = RegionManager.chunk_margin
 	_parse_args()
 	if legacy:
 		TargetIndex.enabled = false
@@ -86,6 +104,14 @@ func _parse_args() -> void:
 				Settings.set_quality(int(val))
 			"legacy":
 				legacy = true
+			"scenario":
+				scenario = val
+			"regions":
+				regions_mode = val
+			"from":
+				explore_from = float(val)
+			"to":
+				explore_to = float(val)
 
 func _setup() -> void:
 	Engine.max_fps = 0
@@ -101,16 +127,28 @@ func _setup() -> void:
 	await get_tree().process_frame
 	_wave = map.get_node_or_null("Systems/WaveManager") as WaveManager
 	_units = map.get_node_or_null("Systems/UnitManager")
-	# Gece, sabah gelmesin; dalga yöneticisi kendi dalgasını başlatmasın (sayıyı biz tutarız).
-	DayNightManager.phase = DayNightManager.Phase.NIGHT
-	DayNightManager.phase_time = 0.0
-	DayNightManager.night_length = 1.0e9
+	RegionManager.enabled = regions_mode != "off"
+	RegionManager.chunk_margin = 0.0 if regions_mode == "region" else _default_chunk_margin
 	PerfQuality.apply_engine(get_tree())
 	PerfQuality.apply_groups(get_tree())
 	_build_all()
 	_spawn_units()
-	for i in zombie_count:
-		_spawn_zombie(i)
+	if scenario == "explore":
+		# Gündüz, akşam gelmesin; dalga yok. Oyuncu bölgeler arasında koşar.
+		DayNightManager.phase = DayNightManager.Phase.DAY
+		DayNightManager.phase_time = 0.0
+		DayNightManager.day_length = 1.0e9
+		var p := _player()
+		if p:
+			p.global_position.x = explore_from
+		RegionManager.refresh()
+	else:
+		# Gece, sabah gelmesin; dalga yöneticisi kendi dalgasını başlatmasın (sayıyı biz tutarız).
+		DayNightManager.phase = DayNightManager.Phase.NIGHT
+		DayNightManager.phase_time = 0.0
+		DayNightManager.night_length = 1.0e9
+		for i in zombie_count:
+			_spawn_zombie(i)
 	EventBus.zombie_died.connect(_on_zombie_died)
 	_last_usec = Time.get_ticks_usec()
 
@@ -174,6 +212,8 @@ func _process(delta: float) -> void:
 	_last_usec = now
 	_elapsed += delta
 	_keep_alive(delta)
+	if scenario == "explore":
+		_move_player(delta)
 	if not _measuring:
 		if _elapsed >= warmup_sec:
 			_measuring = true
@@ -189,6 +229,15 @@ func _process(delta: float) -> void:
 	_peak_objects = maxi(_peak_objects, int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 	_peak_mem = maxf(_peak_mem, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)
 	_draw_calls.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	_physics_active.append(Performance.get_monitor(Performance.PHYSICS_2D_ACTIVE_OBJECTS))
+	# Düğüm sayımı pahalı (tüm ağaç): saniyede 2 kez örneklenir.
+	_sample_timer -= delta
+	if _sample_timer <= 0.0:
+		_sample_timer = 0.5
+		var acc := [0, 0]
+		_count_nodes(map, acc)
+		_active_nodes.append(acc[0])
+		_visible_items.append(acc[1])
 	if _elapsed >= measure_sec:
 		_finish()
 
@@ -234,6 +283,12 @@ func _finish() -> void:
 		"buildings": get_tree().get_nodes_in_group(Const.GROUP_BUILDINGS).size(),
 		"zombies_respawned": _respawned,
 		"game_over": GameState.is_game_over,
+		"scenario": scenario,
+		"regions": regions_mode,
+		"active_nodes_avg": _avg(_active_nodes),
+		"visible_items_avg": _avg(_visible_items),
+		"physics_active_avg": _avg(_physics_active),
+		"sleeping_chunks": RegionManager.sleeping_chunks,
 	}
 	print("BENCH ", JSON.stringify(result))
 	if out_path != "":
@@ -243,6 +298,35 @@ func _finish() -> void:
 	finished.emit(result)
 	if quit_when_done:
 		get_tree().quit()
+
+func _player() -> Node2D:
+	return get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
+
+## Keşif senaryosu: oyuncu iki nokta arasında koşu hızında gidip gelir (girdi yerine doğrudan konum).
+func _move_player(delta: float) -> void:
+	var p := _player()
+	if p == null:
+		return
+	var x := p.global_position.x + _explore_dir * explore_speed * delta
+	if x >= explore_to:
+		x = explore_to
+		_explore_dir = -1.0
+	elif x <= explore_from:
+		x = explore_from
+		_explore_dir = 1.0
+	p.global_position.x = x
+
+## İşlem gören düğüm ve ağaçta görünür çizim öğesi sayısı.
+static func _count_nodes(n: Node, acc: Array) -> void:
+	if n.can_process():
+		acc[0] += 1
+	var ci := n as CanvasItem
+	if ci:
+		if not ci.visible:
+			return
+		acc[1] += 1
+	for c in n.get_children():
+		_count_nodes(c, acc)
 
 ## Haritayı kaldırır ve değiştirilen genel durumu geri yükler (test içinden kısa koşu için).
 func cleanup() -> void:
@@ -262,6 +346,9 @@ func cleanup() -> void:
 		get_tree().node_added.disconnect(_on_node_added)
 	DayNightManager.reset()
 	DayNightManager.night_length = Balance.NIGHT_LENGTH_SEC
+	DayNightManager.day_length = Balance.DAY_LENGTH_SEC
+	RegionManager.enabled = true
+	RegionManager.chunk_margin = _default_chunk_margin
 	SaveManager.save_dir = "user://save"
 	Settings.apply()
 	PerfQuality.apply_engine(get_tree())
