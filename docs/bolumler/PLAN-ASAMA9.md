@@ -1,6 +1,6 @@
 # Bölme Planı: Aşama 9 (GDD Eksikleri, sürüm 1.1.0)
 
-Durum: **onaylandı** (2026-12-19). Aşama 0 ve Dalga A tamam (main, KARARLAR 64–65); Dalga B başladı.
+Durum: **onaylandı** (2026-12-19). Aşama 0 ve Dalga A tamam (main, KARARLAR 64–65). Dalga B entegre edildi (`entegrasyon/asama9-b`, ENTEGRASYON-ASAMA9-B.md); main onayı ve ekonomi denge kararı bekleniyor.
 
 Kapsam: 1.0.0'dan sonra GDD'de olup oyunda olmayan maddeler. Kullanıcı hepsini istedi (KARARLAR 56–63):
 - Moral (GDD 6.6)
