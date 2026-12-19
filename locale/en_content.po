@@ -1147,3 +1147,99 @@ msgstr "Broken bridge"
 msgid "Şehir barikatı"
 msgstr "City barricade"
 
+
+msgid "Fener"
+msgstr "Flashlight"
+
+msgid "Gece yanında taşıdığın güçlü bir el feneri. Karanlıkta çevreni aydınlatır."
+msgstr "A powerful flashlight you carry at night. It lights up your surroundings in the dark."
+
+msgid "Büyük Çanta"
+msgstr "Large Backpack"
+
+msgid "Sağlam kumaştan dağcı çantası. Çantaya 10 birim daha sığar."
+msgstr "A sturdy climbing pack. Holds 10 more units."
+
+msgid "Dürbün"
+msgstr "Binoculars"
+
+msgid "Askerî dürbün. Askerler hedefi daha uzaktan seçer (menzil +%10)."
+msgstr "Military binoculars. Soldiers pick targets from farther away (range +10%)."
+
+msgid "Alet Çantası"
+msgstr "Toolbox"
+
+msgid "Eksiksiz bir alet takımı. İnşa ve onarım %15 hızlanır."
+msgstr "A complete tool set. Building and repairs are 15% faster."
+
+msgid "Sağlam Botlar"
+msgstr "Sturdy Boots"
+
+msgid "Kalın tabanlı yürüyüş botları. Dayanıklılık +40."
+msgstr "Thick-soled hiking boots. Stamina +40."
+
+msgid "Sahra Çantası"
+msgstr "Field Medkit"
+
+msgid "Ordu sahra ilk yardım çantası. Tedavi %25 hızlanır."
+msgstr "An army field first-aid kit. Treatment is 25% faster."
+
+msgid "Gaz Maskesi"
+msgstr "Gas Mask"
+
+msgid "Filtreli maske. Tükürenlerin bulaştırma olasılığı yarıya iner."
+msgstr "A filtered mask. Halves the chance of infection from spitters."
+
+msgid "Telsiz Yükselticisi"
+msgstr "Radio Booster"
+
+msgid "Telsizin menzilini artıran anten. Gece sürünün hangi yönden geleceği önceden duyulur."
+msgstr "An antenna that extends the radio's range. You hear in advance which way the night horde will come."
+
+msgid "Yaprak örtülü kapak"
+msgstr "Leaf-covered hatch"
+
+msgid "Çatlak bodrum duvarı"
+msgstr "Cracked basement wall"
+
+msgid "Kilitli sığınak kapağı"
+msgstr "Locked bunker hatch"
+
+msgid "Çatlak morg duvarı"
+msgstr "Cracked morgue wall"
+
+msgid "Çökmüş havalandırma tüneli"
+msgstr "Collapsed ventilation tunnel"
+
+msgid "Çökmüş servis tüneli"
+msgstr "Collapsed service tunnel"
+
+msgid "Paslı metro bakım kapağı"
+msgstr "Rusty metro maintenance hatch"
+
+msgid "Çatlak depo duvarı"
+msgstr "Cracked depot wall"
+
+msgid "Avcı kulübesindeki not"
+msgstr "Note from the hunter's cabin"
+
+msgid "Nöbetçi defteri"
+msgstr "Sentry logbook"
+
+msgid "Hemşire Aydın'ın notu"
+msgstr "Nurse Aydın's note"
+
+msgid "Metro bakım kaydı"
+msgstr "Metro maintenance log"
+
+msgid "Kardeşim, bunu okursan yeraltı kilerine in. Konserveler ve fener orada.\nKapağı yaprakla örttüm; gece o şeyler ışığa geliyor, sakın yakma.\nAskerler köprüyü uçurmadan önce \"üç gün\" dediler. Bugün yedinci gün."
+msgstr "Brother, if you read this, go down to the root cellar. The canned food and the flashlight are there.\nI covered the hatch with leaves; at night those things come to the light, so don't light anything.\nBefore the soldiers blew the bridge they said \"three days.\" Today is the seventh day."
+
+msgid "Gece vardiyası. Morgdaki üç beden sabaha kadar ısınmaya devam etti.\nDr. Kaya ilaç kasasını duvarın arkasına sakladı, \"Ordu gelirse bulmasınlar\" dedi.\nBen bu duvarın ardında bekliyorum. Işığı kısık tutuyorum."
+msgstr "Night shift. The three bodies in the morgue kept getting warmer until morning.\nDr. Kaya hid the medicine case behind the wall. \"If the army comes, don't let them find it,\" she said.\nI'm waiting behind this wall. I keep the light low."
+
+msgid "Hat 2, bakım odası. Erdem'in adamları kapağı kaynakla kapattı ama kilit hâlâ eski tip.\nOdada telsiz yükselticisi var; ordu frekanslarını dinlemek için kurmuştuk.\nSürü her gece aynı yoldan geçiyor. Onları önceden duyabiliyoruz. Bu, yaşamak demek."
+msgstr "Line 2, maintenance room. Erdem's people welded the hatch shut, but the lock is still the old kind.\nThere's a radio booster in the room; we set it up to listen to army frequencies.\nThe horde takes the same route every night. We can hear them coming. That means staying alive."
+
+msgid "06.10 - Atlas'ın kamyonları yine geçti, kasalar mühürlü. Kimse içini sormuyor.\n22.40 - Komutan, sığınağın anahtarını yalnız mühendislere verin dedi.\n03.15 - Telsizde bağırışlar. Hattın kuzey ucu düştü. Kapıyı kilitliyorum, açmayın."
+msgstr "06.10 - Atlas trucks went by again, crates sealed. Nobody asks what's inside.\n22.40 - The commander said to give the bunker key to the engineers only.\n03.15 - Shouting on the radio. The north end of the line has fallen. I'm locking the door. Don't open it."

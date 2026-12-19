@@ -103,7 +103,7 @@ func _act() -> void:
 			if s is BuildSite:
 				if s.state == BuildSite.State.EMPTY and s.can_interact(pl):
 					s.interact(pl)
-				elif s.has_method("can_upgrade") and s.can_upgrade() and s.name in ["WallLeft", "WallRight", "Storage"]:
+				elif s.has_method("can_upgrade") and s.can_upgrade() and s.name in ["WallLeft", "WallRight", "Storage", "Headquarters"]:
 					s.start_upgrade()
 	# asker sayısı (%50)
 	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
@@ -150,6 +150,7 @@ func _act() -> void:
 		if not is_instance_valid(n) or not (n is Node2D): continue
 		var want: bool = n is DocumentPickup or n is StoryPoint or n.is_in_group(&"survivors")
 		if not want: continue
+		if n.has_method(&"has_room") and not n.has_room(): continue
 		var reg = RegionManager.region_at(n.global_position.x)
 		if reg and not RegionManager.is_unlocked(reg.id): continue
 		if n.can_interact(pl):

@@ -287,4 +287,4 @@ func _exit_tree() -> void:
 			v.stream = null
 	bank = null
 	# Durdurulan çalma nesnelerini ses sunucusu kendi iş parçacığında bırakır; çıkıştan önce bir karışım turu bekle.
-	OS.delay_msec(60)
+	OS.delay_msec(200)

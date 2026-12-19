@@ -21,7 +21,12 @@ func _exit_tree() -> void:
 
 ## Sahnedeki en yüksek Karargâh seviyesi (yoksa 0) `Settlement`'e bildirilir.
 static func sync_level(tree: SceneTree) -> void:
-	Settlement.set_hq_level(current_level(tree))
+	# Çıkışta ertelenmiş çağrı autoload'lar silindikten sonra gelebilir.
+	if tree == null or tree.root == null:
+		return
+	var s := tree.root.get_node_or_null(^"Settlement")
+	if s != null and is_instance_valid(s):
+		s.set_hq_level(current_level(tree))
 
 static func current_level(tree: SceneTree) -> int:
 	var lv := 0

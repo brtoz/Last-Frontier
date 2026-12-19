@@ -14,7 +14,8 @@ const NODE_NAME := "Bag"
 @export var base_capacity := 20
 ## Yerleşim merkezi (MIMARI: x = 0).
 @export var settlement_x := 0.0
-## Yerleşim alanının yarı genişliği: duvar inşa noktaları ±350 (test_map → BuildSites/WallLeft, WallRight).
+## Duvar inşa noktası bulunamazsa kullanılan yarı genişlik. Normalde sınır, sahnedeki duvar inşa
+## noktalarının (building_data.id == "wall") en sol ve en sağ x'idir (duvarlar simetrik olmayabilir).
 @export var settlement_half_width := 350.0
 ## Yerleşimdeyken depoya aktarma denetim aralığı (sn).
 @export var deposit_interval := 0.25
@@ -65,7 +66,23 @@ func add(type: StringName, amount: int) -> int:
 
 ## x konumu yerleşim alanında mı (duvarların içi).
 func is_in_settlement(x: float) -> bool:
-	return absf(x - settlement_x) <= settlement_half_width
+	var b := settlement_bounds()
+	return x >= b.x and x <= b.y
+
+## Yerleşim alanı (sol x, sağ x): duvar inşa noktalarından; yoksa settlement_x ± settlement_half_width.
+func settlement_bounds() -> Vector2:
+	var lo := INF
+	var hi := -INF
+	if is_inside_tree():
+		for site in get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES):
+			var d: Variant = site.get(&"building_data")
+			if d != null and String(d.get(&"id")) == "wall" and site is Node2D:
+				var sx: float = (site as Node2D).global_position.x
+				lo = minf(lo, sx)
+				hi = maxf(hi, sx)
+	if lo == INF or is_equal_approx(lo, hi):
+		return Vector2(settlement_x - settlement_half_width, settlement_x + settlement_half_width)
+	return Vector2(lo, hi)
 
 ## Çantayı depoya aktarır (sığdığı kadar). Aktarılanları döner; boşsa bag_deposited yayılmaz.
 func deposit() -> Dictionary:

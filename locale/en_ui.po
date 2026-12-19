@@ -920,3 +920,12 @@ msgstr "Moved to storage"
 #: scripts/ui/touch_controls/player_gauges.gd:8
 msgid "Topladıkların çantaya girer; yerleşime dönünce depoya geçer."
 msgstr "What you gather goes into your bag; it moves to storage when you return to the settlement."
+
+msgid "%s: karanlıkta açılamaz"
+msgstr "%s: too dark to open"
+
+msgid "%s: mühendis gerekli"
+msgstr "%s: needs an engineer"
+
+msgid "Çatlak duvar"
+msgstr "Cracked wall"
