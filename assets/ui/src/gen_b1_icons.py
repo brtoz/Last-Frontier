@@ -222,24 +222,6 @@ kddddddksskddddk
 kddddddddddddddk
 .kkkkkkkkkkkkkk.
 """,
-'hq': """
-.......kk.......
-......krrk......
-......krrrk.....
-......kkkk......
-......kk........
-....kkkkkkkk....
-...kssssssssk...
-..kssssssssssk..
-.kkkkkkkkkkkkkk.
-.kbbbbbbbbbbbbk.
-.kbkkbbbbbbkkbk.
-.kbkkbbbbbbkkbk.
-.kbbbbbkkbbbbbk.
-.kbbbbbkkbbbbbk.
-.kbbbbbkkbbbbbk.
-.kkkkkkkkkkkkkk.
-""",
 }
 
 def render(name, art):
