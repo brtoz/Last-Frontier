@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/repair_station.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/buildings/building_level.gd" id="lv_script"]
+
+[sub_resource type="Resource" id="lv2"]
+script = ExtResource("lv_script")
+cost = {
+&"metal": 14,
+&"wood": 14
+}
+work_required = 16.0
+health_mult = 1.3
+effect_mult = 1.6
+
+[resource]
+script = ExtResource("1_data")
+id = "repair_station"
+display_name = "Tamir İstasyonu"
+cost = {
+&"metal": 10,
+&"wood": 12
+}
+work_required = 18.0
+max_health = 220.0
+scene = ExtResource("2_scene")
+builder_role = &"engineer"
+effect_value = 1.5
+levels = Array[ExtResource("lv_script")]([SubResource("lv2")])

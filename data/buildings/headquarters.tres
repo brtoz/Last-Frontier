@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/headquarters.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/buildings/building_level.gd" id="lv_script"]
+
+[sub_resource type="Resource" id="lv2"]
+script = ExtResource("lv_script")
+cost = {
+&"metal": 15,
+&"wood": 30
+}
+work_required = 25.0
+health_mult = 1.3
+effect_mult = 2.0
+
+[sub_resource type="Resource" id="lv3"]
+script = ExtResource("lv_script")
+cost = {
+&"metal": 30,
+&"wood": 45
+}
+work_required = 35.0
+health_mult = 1.6
+effect_mult = 3.0
+
+[resource]
+script = ExtResource("1_data")
+id = "headquarters"
+display_name = "Karargâh"
+cost = {
+&"metal": 10,
+&"wood": 25
+}
+work_required = 30.0
+max_health = 600.0
+scene = ExtResource("2_scene")
+levels = Array[ExtResource("lv_script")]([SubResource("lv2"), SubResource("lv3")])
