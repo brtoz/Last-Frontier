@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/i18n/content_extract.gd" id="1_ext"]
+
+[node name="ContentExtract" type="Node"]
+script = ExtResource("1_ext")

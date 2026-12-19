@@ -1,6 +1,1042 @@
-# Son Sınır İngilizce çevirisi. Anahtar (msgid) Türkçe kaynak metindir (MIMARI: Yerelleştirme).
+# Son Sınır İngilizce çevirisi: içerik (data/). Anahtar (msgid) Türkçe kaynak metindir (MIMARI: Yerelleştirme).
+# Y2 yazar. Kaynak listesi: tools/i18n/content_extract.gd. Terimler: locale/SOZLUK.md.
 msgid ""
 msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Mühimmat Atölyesi"
+msgstr "Ammo Workshop"
+
+msgid "Mühendislik Atölyesi"
+msgstr "Engineering Workshop"
+
+msgid "Gıda Üretim Alanı"
+msgstr "Farm"
+
+msgid "Hastane"
+msgstr "Hospital"
+
+msgid "Araştırma Masası"
+msgstr "Research Desk"
+
+msgid "Depo"
+msgstr "Depot"
+
+msgid "Savunma Duvarı"
+msgstr "Defense Wall"
+
+msgid "Gözetleme Kulesi"
+msgstr "Watchtower"
+
+msgid "Ece"
+msgstr "Ece"
+
+msgid "Sığınağın kapısı Erdem'in koduyla açılır. İçeride tedavi prototipi olmalı."
+msgstr "The refuge door opens with Erdem's code. The cure prototype should be inside."
+
+msgid "Leyla"
+msgstr "Leyla"
+
+msgid "Prototiple verileri birleştirirsem tedavi tamamlanır. Sonra ne yapacağımıza karar vermemiz gerekecek."
+msgstr "If I combine the prototype with the data, the cure is complete. Then we'll have to decide what to do."
+
+msgid "Salgından üç ay sonra. Eski benzin istasyonu artık ev."
+msgstr "Three months after the outbreak. The gas station is home now."
+
+msgid "Lider, gece çökmeden çevreyi kapatmamız lazım. Önce iki duvar, sonra bir gözetleme kulesi."
+msgstr "Leader, we need to close the perimeter before dark. Two walls first, then a watchtower."
+
+msgid "Sonra bu geceyi atlatalım. Gerisini sabah düşünürüz."
+msgstr "Then we survive tonight. The rest can wait till morning."
+
+msgid "Sabah oldu ve hâlâ buradayız. Duvarlar dayandı."
+msgstr "It's morning and we're still here. The walls held."
+
+msgid "Dün gece Kasaba'da ışık gördüm. Orada başkaları da olabilir."
+msgstr "I saw a light in the Town last night. There could be others out there."
+
+msgid "Kasaba yolu açık. Orada sıkışmış insanlar olmalı. Kurtardığımız herkes bir el daha demek."
+msgstr "The road to the Town is open. People must be trapped there. Everyone we save is one more pair of hands."
+
+msgid "Daha çok insan, daha çok yiyecek ve malzeme demek. Bir depo da kurmalıyız."
+msgstr "More people means more food and supplies. We should build a depot too."
+
+msgid "Yeni yüzler, yeni ağızlar. Depo dolmaya başladı."
+msgstr "New faces, new mouths. The depot is filling up."
+
+msgid "Kasabalılardan biri, kuzeyden kocaman bir sürünün geçtiğini söylüyor. Bize doğru geliyormuş."
+msgstr "One of the townsfolk says a huge horde passed by up north. Heading our way."
+
+msgid "Kasabalılar haklıysa sürü beşinci gece burada olur."
+msgstr "If the townsfolk are right, the horde hits on night five."
+
+msgid "Duvarları güçlendirelim, en az dört kişiyi silah başına geçirelim. İçlerinde iri bir şey varmış. Çok iri."
+msgstr "Let's reinforce the walls and get at least four people on guns. There's something big with them. Very big."
+
+msgid "Gördün mü onu? Duvarı kâğıt gibi itiyordu."
+msgstr "Did you see it? It pushed the wall like paper."
+
+msgid "Ama durduk. Artık sadece hayatta kalmak yetmez, ne olduğunu anlamalıyız. Bir araştırma masası kuralım."
+msgstr "But we held. Surviving isn't enough anymore, we need to understand what this is. Let's build a research desk."
+
+msgid "Kasaba'daki terk edilmiş evleri ara. İnsanlar kaçarken bir şeyler bırakmış olmalı."
+msgstr "Search the abandoned houses in the Town. People must have left things behind when they fled."
+
+msgid "Batıdaki orman yolunu enkaz kapatıyor. Onu temizlersek yeni kaynaklara ulaşırız."
+msgstr "Debris blocks the forest road to the west. If we clear it, we reach new resources."
+
+msgid "Atlas Biyoteknik... ve ordu imzalı bir karantina emri. Bu salgın kendiliğinden çıkmamış."
+msgstr "Atlas Biotech... and a quarantine order signed by the army. This outbreak didn't start on its own."
+
+msgid "Emirde doğudaki askerî kontrol noktası geçiyor. Cevaplar orada olabilir."
+msgstr "The order mentions the military checkpoint to the east. The answers could be there."
+
+msgid "Askerî bölgeye köprü olmadan geçemeyiz. Onarmak için malzeme ve el lazım."
+msgstr "No bridge, no way into the military zone. Fixing it takes supplies and hands."
+
+msgid "Telsizde bir adam söylenip duruyor, bir makineyi tamir etmeye çalışıyor gibi. Orada biri hâlâ yaşıyor."
+msgstr "A man keeps grumbling on the radio, like he's trying to fix some machine. Someone's still alive there."
+
+msgid "\"Son Sınır\" bir yayın değilmiş. Şehri çevreleyen karantina hattının adıymış."
+msgstr "\"Son Sınır\" isn't a broadcast. It's the name of the quarantine line around the city."
+
+msgid "Kemal"
+msgstr "Kemal"
+
+msgid "Kayıtlarda Sanayi'ye giden yol da var. Barikatı açarsak oraya ulaşırız. Şu hurda aracı da bana bırakın."
+msgstr "The records show a road to the Industrial Zone too. Open the barricade and we're there. Leave that wreck of a truck to me."
+
+msgid "Hastane yolunu kilitli bir kapı kesiyor. Usta Kemal açabilir."
+msgstr "A locked gate cuts off the hospital road. Master Kemal can open it."
+
+msgid "Kilit kilittir, ben de ustayım. Metal getirin, gerisini bana bırakın."
+msgstr "A lock is a lock, and I'm a master. Bring metal, leave the rest to me."
+
+msgid "SINIR-7 yaraları saatler içinde kapatan bir tedaviydi. Ordu \"yaralanmayan asker\" istedi, deneyleri hızlandırdık."
+msgstr "SINIR-7 was a treatment that closed wounds within hours. The army wanted \"soldiers who can't be wounded\", so we rushed the trials."
+
+msgid "Hücreler durmadan yenilenmeye başladı. Beyin de. Gördüğünüz her zombi, bir zamanlar iyileşmeye çalışan biri."
+msgstr "The cells began renewing nonstop. The brain too. Every zombie you see was once someone trying to heal."
+
+msgid "Tersine çevirecek veriler Yer Altı Tesisi'nde. Kapıyı bir anahtar kart açar; son kart Sanayi'ye kaçan güvenlik şefindeydi."
+msgstr "The data to reverse it is in the Underground Facility. It takes a keycard; the last one went with the security chief to the Industrial Zone."
+
+msgid "Anahtar kart Sanayi'deki toplulukta. Barikatı aç, Selim'le konuş."
+msgstr "The keycard is in the Industrial Zone. Open the barricade, talk to Selim."
+
+msgid "Dikkatli ol. Bir topluluğu ayakta tutan insan, elindekini kolay kolay vermez."
+msgstr "Be careful. Someone who holds a community together doesn't give up what they have easily."
+
+msgid "Selim"
+msgstr "Selim"
+
+msgid "Söz sözdür. Kampa yiyecek ve ilaç getir, sonra gecelerimizi birlikte atlatalım."
+msgstr "A deal's a deal. Bring food and medicine to the camp, then we get through the nights together."
+
+msgid "Çok az kişi bizim için bu kadarını yapardı. Al, kart senin."
+msgstr "Few would do this much for us. Here, the card is yours."
+
+msgid "Bir şeye ihtiyacın olursa Sanayi'nin kapısı sana açık."
+msgstr "Need anything? The Industrial Zone's door is open to you."
+
+msgid "Kartı aldın. Ama bunu unutmayacağız, Lider."
+msgstr "You got the card. But we won't forget this, Leader."
+
+msgid "Sanayi tarafında hareketlilik var. Bu gece doğudan bir saldırı daha gelebilir."
+msgstr "There's movement on the Industrial side. Another attack could come from the east tonight."
+
+msgid "Geceyi atlattık. Sürüyü bize Selim'in insanları mı sürdü? Bunu hiç bilemeyeceğiz."
+msgstr "We made it through the night. Did Selim's people drive the horde at us? We'll never know."
+
+msgid "Tesiste güç yok. Jeneratörü yakıtla çalıştırırsan laboratuvar kapıları açılır."
+msgstr "There's no power in the facility. Fuel the generator and the lab doors will open."
+
+msgid "Kayıtları alıp hemen çık. Orada adını anmaya bile korktuğumuz şeyler var."
+msgstr "Grab the records and get out. There are things down there we're afraid to even name."
+
+msgid "Bu kayıtlarla tedaviyi tamamlayabilirim. Ama prototip burada değil; ekip onu doğudaki sığınağa götürmüş."
+msgstr "With these records I can complete the cure. But the prototype isn't here; the team took it to the eastern refuge."
+
+msgid "Lider... tesisten çıkarken bir şey bizi izledi. Bu gece nöbeti iki katına çıkaralım."
+msgstr "Leader... something watched us as we left the facility. Let's double the watch tonight."
+
+msgid "Erdem'in sinyali Şehir Merkezi'nden geliyor. Orası sürülerin yuvası."
+msgstr "Erdem's signal is coming from the City Center. That's where the hordes nest."
+
+msgid "Barikatı aş, telsiz noktasını bul. Ne istediğini öğrenelim."
+msgstr "Get past the barricade and find the radio post. Let's hear Erdem out."
+
+msgid "Ordu tedaviyi saklamak istiyor. Baştan beri biliyordum, ama söylemeye korktum."
+msgstr "The army wants to hide the cure. I knew it from the start, but I was afraid to say it."
+
+msgid "Kapı kodu geldi. Son Sığınak... yayının geldiği yer."
+msgstr "Got the door code. The Last Refuge... the broadcast's source."
+
+msgid "Erdem"
+msgstr "Erdem"
+
+msgid "Burası Yüzbaşı Murat Erdem, Son Sınır hattının son komutanı."
+msgstr "This is Captain Murat Erdem, last commander of the Son Sınır line."
+
+msgid "Laboratuvar kayıtlarını aldığını biliyorum. Emrim açık: tedavi orduya teslim edilecek, kimseyle paylaşılmayacak."
+msgstr "I know you took the lab records. My orders are clear: the cure goes to the army and is shared with no one."
+
+msgid "Bunu kötülükten yapmıyoruz. Tedavi kontrolsüz yayılırsa ne olacağını kim bilebilir?"
+msgstr "We don't do this out of malice. Who knows what happens if the cure spreads unchecked?"
+
+msgid "Sığınağın kapı kodunu gönderiyorum. Gel, yüz yüze konuşalım."
+msgstr "I'm sending the refuge door code. Come, let's talk face to face."
+
+msgid "Yayın başladı. Bütün frekanslarda, durmadan."
+msgstr "The broadcast is live. Every frequency, nonstop."
+
+msgid "Ve sürüler duydu. Hepsi buraya geliyor. Bu son gece, Lider. Sabaha kadar dayan."
+msgstr "And the hordes heard it. They're all coming here. It's the last night, Leader. Hold till dawn."
+
+msgid "Güneş doğuyor. Ve hâlâ buradayız."
+msgstr "The sun's rising. And we're still here."
+
+msgid "Telsiz"
+msgstr "Radio"
+
+msgid "...burası Kuzey Kampı, veriyi aldık... burası Liman, aldık... aldık..."
+msgstr "...this is North Camp, we got the data... this is the Harbor, got it... got it..."
+
+msgid "Doğru olanı yaptın, Lider. Kamyonlar sabah gelecek."
+msgstr "You did the right thing, Leader. Trucks come at dawn."
+
+msgid "Vericiyi kapatıyorum. Yayın... bitti."
+msgstr "Transmitter off. The broadcast... is over."
+
+msgid "Bize yardım et: yiyecek, ilaç ve gece saldırılarına karşı biraz koruma. Kart o zaman senin."
+msgstr "Help us: food, medicine and some protection against the night attacks. Then the card is yours."
+
+msgid "Lider, verecek çok şeyimiz yok. Ama kartı zorla alırsak bu insanlar bunu unutmaz."
+msgstr "Leader, we don't have much to give. But take the card by force and these people won't forget."
+
+msgid "Yardım et: kaynak ver ve topluluğu koru"
+msgstr "Help: give resources and protect the community"
+
+msgid "Kartı zorla al"
+msgstr "Seize the card"
+
+msgid "Tedavi tamamlandı. Verileri buradaki vericiyle bütün frekanslara gönderebiliriz."
+msgstr "The cure is complete. We can send the data to every frequency with the transmitter here."
+
+msgid "Yayınlarsan her sürü sinyalin kaynağına gelir. Sabahı göremeyebilirsiniz. Bana teslim edin, hattın arkasında güvende olursunuz."
+msgstr "If you broadcast, every horde will come to the signal's source. You may not see morning. Hand it to me and you'll be safe behind the line."
+
+msgid "Karar senin, Lider."
+msgstr "Your call, Leader."
+
+msgid "Tedaviyi herkese yayınla"
+msgstr "Broadcast the cure to all"
+
+msgid "Tedaviyi Erdem'e teslim et"
+msgstr "Hand the cure to Erdem"
+
+msgid "Hah! Sonunda biri. Usta Kemal, makine ustası. Emekliydim, şimdi hayatta kalma işindeyim."
+msgstr "Ha! Finally, someone. Master Kemal, mechanic. I was retired; now I'm in the survival business."
+
+msgid "Askerler kaçarken buradaydım. Komutanlık çadırından dosyaları kucaklayıp gittiler, yarısını yolda düşürdüler. Bak bakalım."
+msgstr "I was here when the soldiers ran. They grabbed the files from the command tent and dropped half on the road. Take a look."
+
+msgid "Laboratuvarın ekranları tek tek yanıyor. Kayıtlar bir sürücüye akıyor."
+msgstr "The lab screens light up one by one. The records stream onto a drive."
+
+msgid "Derinlerden, metal kapıların arkasından bir şey kükrüyor."
+msgstr "Something roars from the depths, behind the metal doors."
+
+msgid "Dr. Leyla Kaya. Atlas Biyoteknik'te viroloğum. Yani... viroloğdum."
+msgstr "Dr. Leyla Kaya. I'm a virologist at Atlas Biotech. I mean... I was."
+
+msgid "Bu salgını biz yaptık. Kasten değil, ama biz yaptık. Arşiv odasında SINIR-7 dosyası var. Onu bulun."
+msgstr "We made this outbreak. Not on purpose, but we made it. The SINIR-7 file is in the archive room. Find it."
+
+msgid "Leyla'nın Notları"
+msgstr "Leyla's Notes"
+
+msgid "Notta: \"Prototiple verileri birleştirin; adımlar bir sonraki sayfada. Tedavi bununla tamamlanır.\""
+msgstr "Note: \"Combine the prototype with the data; the steps are on the next page. That completes the cure.\""
+
+msgid "Notta: \"SINIR-7 yaraları saatler içinde kapatan bir tedaviydi. Ordu 'yaralanmayan asker' istedi, deneyleri hızlandırdık.\""
+msgstr "Note: \"SINIR-7 was a treatment that closed wounds within hours. The army wanted 'soldiers who can't be wounded', so we rushed the trials.\""
+
+msgid "Notta: \"Hücreler durmadan yenilenmeye başladı. Beyin de. Her zombi, bir zamanlar iyileşmeye çalışan biri.\""
+msgstr "Note: \"The cells began renewing nonstop. The brain too. Every zombie was once someone trying to heal.\""
+
+msgid "Notta: \"Tersine çevirecek veriler Yer Altı Tesisi'nde. Kapıyı bir anahtar kart açar; son kart Sanayi'ye kaçan güvenlik şefindeydi.\""
+msgstr "Note: \"The data to reverse it is in the Underground Facility. It takes a keycard; the last one went with the security chief to the Industrial Zone.\""
+
+msgid "Notta: \"Tesiste güç yok. Jeneratörü yakıtla çalıştırırsanız laboratuvar kapıları açılır.\""
+msgstr "Note: \"There's no power in the facility. Fuel the generator and the lab doors will open.\""
+
+msgid "Altı çizilmiş: \"Kayıtları alıp hemen çıkın. Orada adını anmaya bile korktuğumuz şeyler var.\""
+msgstr "Underlined: \"Grab the records and get out. There are things down there we're afraid to even name.\""
+
+msgid "Notta: \"Kayıtlar bulunursa tedavi tamamlanabilir. Ama prototip tesiste değil; ekip onu doğudaki sığınağa götürdü.\""
+msgstr "Note: \"With the records, the cure can be completed. But the prototype isn't at the facility; the team took it to the eastern refuge.\""
+
+msgid "Son sayfada, titrek bir yazıyla: \"Ordu tedaviyi saklamak istiyor. Baştan beri biliyordum, ama söylemeye korktum.\""
+msgstr "On the last page, in shaky writing: \"The army wants to hide the cure. I knew it from the start, but I was afraid to say it.\""
+
+msgid "Notlardaki adımları sırayla izledik; son satırda: \"Tedavi tamamlandığında verileri vericiyle bütün frekanslara gönderin.\""
+msgstr "We followed the steps in the notes; the last line says: \"When the cure is complete, send the data to every frequency with the transmitter.\""
+
+msgid "Soğutucunun içinde, buz tutmuş camın arkasında tek bir şırınga. Etiketinde: SINIR-7 / TERS."
+msgstr "Inside the cooler, behind frosted glass, a single syringe. Its label: SINIR-7 / REVERSE."
+
+msgid "Notta, şırınganın çizimiyle: \"Bu o. Verilerle birlikte çalışırsa salgını durdurabiliriz.\""
+msgstr "A note with a sketch of the syringe: \"This is it. Together with the data, it can stop the outbreak.\""
+
+msgid "...Yer Altı Tesisi... güç kesildi... Denek 0 tutulamıyor, tekrar ediyorum, tutulamıyor... hışırtı..."
+msgstr "...Underground Facility... power lost... Denek 0 can't be contained, repeat, can't be contained... static..."
+
+msgid "Bu eski bir kayıt, tesisin kendi yayını. \"Denek 0\"... Leyla'nın notlarında bu adı görmüştüm."
+msgstr "An old recording, the facility's own broadcast. \"Denek 0\"... I saw that name in Leyla's notes."
+
+msgid "Notta: \"Denek 0 ilk hastaydı, tedavinin en uzun etkisinde kalan kişi. Durmayacak. Öldürülene kadar her gece gelecek.\""
+msgstr "Note: \"Denek 0 was the first patient, under the treatment longer than anyone. It won't stop. It will come every night until it's killed.\""
+
+msgid "Notta, bir ilaç listesinin altında: \"Bir araştırma masası ve biraz zaman olursa basit ilaçları kendimiz üretebiliriz.\""
+msgstr "Note, under a list of drugs: \"With a research desk and some time, we could make basic medicine ourselves.\""
+
+msgid "Bu o. Verilerle birlikte çalışırsa salgını durdurabiliriz."
+msgstr "This is it. Together with the data, it can stop the outbreak."
+
+msgid "Demek \"Lider\" sensin. İnsanlarının sesi buraya kadar geliyor."
+msgstr "So you're the \"Leader\". Your people's voices carry all the way here."
+
+msgid "Kartı biliyorum. Güvenlik şefi burada öldü, kart da bende kaldı."
+msgstr "I know about the card. The security chief died here, and I kept it."
+
+msgid "Burada iki yüz kişi var ve kışa yiyeceğimiz yetmiyor. Neden sana vereyim?"
+msgstr "Two hundred people here, and not enough food for winter. Why give it to you?"
+
+msgid "...hışırtı... Son Sınır açık. Hayatta kalanlar doğuya, sığınağa... hışırtı..."
+msgstr "...static... Son Sınır is open. Survivors, head east, to the refuge... static..."
+
+msgid "Yine kesildi. Her seferinde aynı kelimede."
+msgstr "Cut off again. Always at the same word."
+
+msgid "...Son Sınır açık. Hayatta kalanlar doğuya, sığınağa. Kapı açık. Bekliyoruz."
+msgstr "...Son Sınır is open. Survivors, head east, to the refuge. The door is open. We're waiting."
+
+msgid "Aynı yayın. Ama bu sefer kesilmedi."
+msgstr "Same broadcast. But it didn't cut off."
+
+msgid "...kasabadaki eczane... kimse var mı... hışırtı..."
+msgstr "...the pharmacy in town... anyone there... static..."
+
+msgid "Bir kadın sesi, Kasaba'dan geliyor. Biri yardım istiyor."
+msgstr "A woman's voice, from the Town. Someone's asking for help."
+
+msgid "...tüm birliklere... sürü batıdan ilerliyor... hat geri çekiliyor... hışırtı..."
+msgstr "...all units... horde advancing from the west... the line is pulling back... static..."
+
+msgid "Askerî frekans! Bir sürüden söz ediyorlar. Hazırlanmamız gerek."
+msgstr "A military frequency! They're talking about a horde. We need to get ready."
+
+msgid "...Atlas... tesis mühürlendi... karantina hattı kapatılıyor... hışırtı..."
+msgstr "...Atlas... facility sealed... quarantine line closing... static..."
+
+msgid "\"Atlas\" dedi. Kasaba'daki evlerde bu isimde kutular görmüştüm."
+msgstr "It said \"Atlas.\" I saw boxes with that name in the houses in the Town."
+
+msgid "...kontrol noktası Bravo... köprü havaya uçuruldu... geride kalan sivil personel... hışırtı..."
+msgstr "...checkpoint Bravo... bridge demolished... remaining civilian staff... static..."
+
+msgid "Doğudaki köprü. Ordu onu kendi eliyle yıkmış."
+msgstr "The eastern bridge. The army blew it up themselves."
+
+msgid "...burası Merkez Hastanesi... Dr. Kaya... SINIR-7 numuneleri hâlâ bende... hışırtı..."
+msgstr "...this is Central Hospital... Dr. Kaya... I still have the SINIR-7 samples... static..."
+
+msgid "Hastanede biri var. Bir doktor. Batıda, ormanın da ötesinde."
+msgstr "There's someone at the hospital. A doctor. West, past the forest."
+
+msgid "...Sanayi Bölgesi'ne yaklaşmayın. Burası bizim. Selim konuşuyor... hışırtı..."
+msgstr "...stay away from the Industrial Zone. This place is ours. Selim speaking... static..."
+
+msgid "Sanayi'de büyük bir topluluk var. Başlarında Selim diye biri."
+msgstr "A big community in the Industrial Zone. Led by someone called Selim."
+
+msgid "Bu eski bir kayıt, tesisin kendi yayını. \"Denek 0\"... Leyla, bu ne demek?"
+msgstr "An old recording, the facility's own broadcast. \"Denek 0\"... Leyla, what does it mean?"
+
+msgid "...Yüzbaşı Erdem, Son Sınır hattı. Atlas verisini taşıyan grup, beni dinleyin... hışırtı..."
+msgstr "...Captain Erdem, Son Sınır line. Group carrying the Atlas data, listen to me... static..."
+
+msgid "Bizi biliyor. Ordu bizi biliyor."
+msgstr "They know. The army knows about us."
+
+msgid "Belgelerin arasında yırtık bir günlük sayfası var, bir Atlas çalışanının. Başka sayfalar da olmalı."
+msgstr "Among the documents is a torn diary page, from an Atlas employee. There must be other pages."
+
+msgid "O iri olanlardan biri yine gelecek. Duvarlarımızı yıkmasına fırsat vermeden onu yere serebilir miyiz?"
+msgstr "One of those big ones is coming again. Can we bring it down before it wrecks our walls?"
+
+msgid "Denek 0 ilk hastaydı, tedavinin en uzun etkisinde kalan kişi. Durmayacak, Lider. Öldürülene kadar her gece gelecek."
+msgstr "Denek 0 was the first patient, under the treatment longer than anyone. It won't stop, Leader. It will come every night until it's killed."
+
+msgid "Duvarlardan biri hasar aldı. Tam cana getirmezsek bir sonraki gece yıkılır."
+msgstr "One of the walls is damaged. If we don't repair it to full health, it falls tomorrow night."
+
+msgid "Kasaba'daki eczacı hâlâ eczanenin arka odasında saklanıyormuş. Onu getirirsek yaralılarımıza bakacak biri olur."
+msgstr "The pharmacist in the Town is still hiding in the pharmacy's back room. Bring her here and we'll have someone to tend our wounded."
+
+msgid "Şehirde tükürenler adamlarımı birer birer avladı. Beşini temizle, karakoldaki cephaneyi sana bırakırım."
+msgstr "The spitters in the city hunted my men one by one. Clear out five and I'll leave you the ammo at the outpost."
+
+msgid "Ormanda eski bir yangın gözetleme kulesi var. Tepesinden bütün vadiyi görürsün."
+msgstr "There's an old fire watchtower in the forest. From the top you can see the whole valley."
+
+msgid "Her gece bir şey kaybediyoruz. Bir gece olsun, tek bir bina kaybetmeden sabahı görelim."
+msgstr "We lose something every night. Just once, let's see morning without losing a single building."
+
+msgid "Askerî bölgedeki o hurda araç var ya? Metal ve yakıt getirin, onu yürütürüm. Bacaklarımız çok yoruldu."
+msgstr "You know that wrecked truck in the military zone? Bring metal and fuel and I'll get it running. Our legs are tired."
+
+msgid "Geceler soğumaya başladı. Kış gelmeden depoyu genişletip ambarı doldurmalıyız."
+msgstr "Nights are getting colder. We must expand the depot and fill the granary before winter."
+
+msgid "Bana bir araştırma masası ve biraz zaman verin. Basit ilaçları kendimiz üretebiliriz."
+msgstr "Give me a research desk and some time. We can make basic medicine ourselves."
+
+msgid "Fabrika deposunu iri olanlar bastı. İkisini temizlersen depodakileri paylaşırız."
+msgstr "The big ones raided the factory warehouse. Clear out two and we'll share what's inside."
+
+msgid "Son Gece"
+msgstr "The Last Night"
+
+msgid "Yayın bütün sürüleri çekiyor. Son ve en büyük geceden sağ çık."
+msgstr "The broadcast is drawing every horde. Survive the last and biggest night."
+
+msgid "Son geceden sağ çık"
+msgstr "Survive the last night"
+
+msgid "Son Sınır"
+msgstr "Son Sınır"
+
+msgid "Son Sığınak'a ulaş, tedavi prototipini bul ve tedavinin kaderine karar ver."
+msgstr "Reach the Last Refuge, find the cure prototype and decide the cure's fate."
+
+msgid "Sığınak kapısını Erdem'in koduyla aç"
+msgstr "Open the refuge door with Erdem's code"
+
+msgid "Tedavi prototipini bul"
+msgstr "Find the cure prototype"
+
+msgid "Yayın odasına gir"
+msgstr "Enter the broadcast room"
+
+msgid "Karar ver: yayınla mı, teslim et mi?"
+msgstr "Decide: broadcast or hand over?"
+
+msgid "İlk Sığınak"
+msgstr "First Shelter"
+
+msgid "Benzin istasyonunun çevresini duvarlarla kapat, bir gözetleme kulesi kur ve ilk geceden sağ çık."
+msgstr "Wall off the gas station, build a watchtower and survive the first night."
+
+msgid "İki savunma duvarı kur"
+msgstr "Build two defense walls"
+
+msgid "Gözetleme kulesi kur"
+msgstr "Build a watchtower"
+
+msgid "İlk geceyi geç"
+msgstr "Survive night one"
+
+msgid "Hayatta Kalanlar"
+msgstr "Survivors"
+
+msgid "Kasaba'da sıkışan insanları bul ve yerleşime kat. Artan nüfus için bir depo kur."
+msgstr "Bring the Town's trapped people to the settlement. Build a depot for the newcomers."
+
+msgid "Kasaba'ya git"
+msgstr "Go to the Town"
+
+msgid "Kasaba girişindeki kişiyi kurtar"
+msgstr "Rescue the person at the Town entrance"
+
+msgid "Kasaba'daki ikinci kişiyi kurtar"
+msgstr "Rescue the second person in the Town"
+
+msgid "Kasaba'daki üçüncü kişiyi kurtar"
+msgstr "Rescue the third person in the Town"
+
+msgid "Depo kur"
+msgstr "Build a depot"
+
+msgid "İlk Büyük Saldırı"
+msgstr "The First Big Attack"
+
+msgid "Beşinci gece büyük bir sürü geliyor. Duvarları güçlendir, dört askerle hazırlan ve sabaha çık."
+msgstr "A big horde comes on the fifth night. Reinforce the walls, ready four soldiers and make it to morning."
+
+msgid "Bir duvarı 2. seviyeye güçlendir"
+msgstr "Upgrade a wall to level 2"
+
+msgid "Dört askere ulaş"
+msgstr "Reach four soldiers"
+
+msgid "Beşinci gecenin büyük sürüsünden sağ çık"
+msgstr "Survive the great horde of the fifth night"
+
+msgid "Kasabanın Sırları"
+msgstr "Secrets of the Town"
+
+msgid "Kasaba'daki terk edilmiş evlerde üç belge bul ve orman yolundaki enkazı temizle."
+msgstr "Find three documents in the Town's abandoned houses and clear the debris on the forest road."
+
+msgid "Atlas logolu belgeyi bul"
+msgstr "Find the Atlas-logo document"
+
+msgid "Karantina emrini bul"
+msgstr "Find the quarantine order"
+
+msgid "Muhtarın notunu bul"
+msgstr "Find the headman's note"
+
+msgid "Orman yolundaki enkazı temizle"
+msgstr "Clear the debris on the forest road"
+
+msgid "Askerî Bölge"
+msgstr "Military Zone"
+
+msgid "Köprüyü onar, Askerî Kontrol Noktası'ndaki Usta Kemal'i kurtar ve komutanlık kayıtlarını bul."
+msgstr "Repair the bridge, rescue Master Kemal at the Military Checkpoint and find the command records."
+
+msgid "Köprüyü onar"
+msgstr "Repair the bridge"
+
+msgid "Usta Kemal'i kurtar"
+msgstr "Rescue Master Kemal"
+
+msgid "Komutanlık kayıtlarını bul"
+msgstr "Find the command records"
+
+msgid "İpuçları"
+msgstr "Clues"
+
+msgid "Hastane yolundaki kilitli kapıyı aç, Dr. Leyla Kaya'yı kurtarıp yerleşime getir ve SINIR-7 dosyasını bul."
+msgstr "Open the locked gate on the hospital road, rescue Dr. Leyla Kaya, bring her to the settlement and find the SINIR-7 file."
+
+msgid "Hastane yolundaki kapıyı aç"
+msgstr "Open the gate on the hospital road"
+
+msgid "Dr. Leyla'yı kurtar"
+msgstr "Rescue Dr. Leyla"
+
+msgid "SINIR-7 dosyasını bul"
+msgstr "Find the SINIR-7 file"
+
+msgid "Yerleşime dön"
+msgstr "Return to settlement"
+
+msgid "Büyük Topluluk"
+msgstr "The Great Community"
+
+msgid "Sanayi barikatını aç, Selim'le tanış ve anahtar kart için karar ver."
+msgstr "Open the Industrial Zone barricade, meet Selim and decide on the keycard."
+
+msgid "Sanayi barikatını aç"
+msgstr "Open the Industrial barricade"
+
+msgid "Selim'le konuş"
+msgstr "Talk to Selim"
+
+msgid "Karar ver: yardım mı, zor mu?"
+msgstr "Decide: help or force?"
+
+msgid "Selim'in Topluluğu"
+msgstr "Selim's Community"
+
+msgid "Selim'in kampına yiyecek ve ilaç götür, topluluğu sürülere karşı koru. Karşılığında anahtar kart."
+msgstr "Bring food and medicine to Selim's camp and protect the community from the hordes. In return: the keycard."
+
+msgid "Kampa yiyecek ve ilaç teslim et"
+msgstr "Deliver food and medicine to the camp"
+
+msgid "Topluluğu koru: 15 zombi etkisiz hâle getir"
+msgstr "Protect the community: take down 15 zombies"
+
+msgid "Zorla Alınan Kart"
+msgstr "The Stolen Card"
+
+msgid "Kart elinde, ama Sanayi'nin öfkesi de. Bu geceki misillemeyi atlat."
+msgstr "You have the card, and the Industrial Zone's rage. Survive tonight's reprisal."
+
+msgid "Sanayi yönünden gelen saldırıyı atlat"
+msgstr "Survive the attack from the Industrial Zone"
+
+msgid "Yer Altı Tesisi"
+msgstr "Underground Facility"
+
+msgid "Kartla tesise gir, jeneratörü yakıtla çalıştır, laboratuvar kayıtlarını al ve yerleşime kaç."
+msgstr "Enter the facility with the card, fuel the generator, take the lab records and escape to the settlement."
+
+msgid "Güvenlik kapısını kartla aç"
+msgstr "Use the card on the security door"
+
+msgid "Jeneratörü yakıtla çalıştır"
+msgstr "Fuel the generator"
+
+msgid "Laboratuvar kayıtlarını al"
+msgstr "Take the lab records"
+
+msgid "Yerleşime kaç"
+msgstr "Escape to settlement"
+
+msgid "Gerçek"
+msgstr "The Truth"
+
+msgid "Şehir Merkezi'ni geç ve Yüzbaşı Erdem'in telsiziyle konuş."
+msgstr "Cross the City Center and talk to Captain Erdem on the radio."
+
+msgid "Şehir Merkezi barikatını aç"
+msgstr "Open the City Center barricade"
+
+msgid "Erdem'in telsiziyle konuş"
+msgstr "Talk to Erdem on the radio"
+
+msgid "Kayıp Atlas çalışanının günlüğü (1/5)"
+msgstr "Diary of a missing Atlas employee (1/5)"
+
+msgid "Tesisten kaçalı iki gün oldu. Ormanda, eski kulenin dibinde saklanıyorum. Yanımda kimlik kartım ve bir şişe su var.\nDr. Kaya'nın uyarısını dinlemediler. Hiçbirimiz dinlemedik. Ücret iyiydi, soru sormadık."
+msgstr "Two days since I fled the facility. I'm hiding in the forest, at the foot of the old tower. I have my ID card and a bottle of water.\nThey didn't listen to Dr. Kaya's warning. None of us did. The pay was good, we asked no questions."
+
+msgid "Kayıp Atlas çalışanının günlüğü (2/5)"
+msgstr "Diary of a missing Atlas employee (2/5)"
+
+msgid "Hastaneye ulaştım. Dr. Kaya burada, çalışmaya devam ediyor. \"Tersini bulabiliriz\" dedi. Sanki bir düğmeymiş gibi.\nAma ilk kez biri umuttan söz etti."
+msgstr "I reached the hospital. Dr. Kaya is here, still working. \"We can find the reverse,\" she said. As if it were a switch.\nBut for the first time, someone spoke of hope."
+
+msgid "Kayıp Atlas çalışanının günlüğü (3/5)"
+msgstr "Diary of a missing Atlas employee (3/5)"
+
+msgid "Sanayi'deki insanlar beni içeri aldı. Selim adında biri yönetiyor. Atlas kartımı görünce yüzü değişti; kimseye nereden geldiğimi söylemiyorum.\nGüvenlik şefimiz de buradaymış, ağır yaralı. Laboratuvar kartı hâlâ boynunda."
+msgstr "The people in the Industrial Zone let me in. Someone named Selim runs it. Selim's face changed at the sight of my Atlas card; I tell no one where I came from.\nOur security chief is here too, badly wounded. The lab card still hangs around the chief's neck."
+
+msgid "Kayıp Atlas çalışanının günlüğü (4/5)"
+msgstr "Diary of a missing Atlas employee (4/5)"
+
+msgid "Tesise geri döndüm. Kendi kartım yalnızca dış koridoru açıyor; laboratuvar katı şefin kartını istiyor.\nJeneratörde yakıt yok. Alt kattan sesler geliyor. Denek 0 hâlâ orada. Hepimizden uzun yaşayacak."
+msgstr "I went back to the facility. My own card only opens the outer corridor; the lab floor needs the chief's card.\nThe generator has no fuel. Sounds from the lower floor. Denek 0 is still down there. It will outlive us all."
+
+msgid "Kayıp Atlas çalışanının günlüğü (5/5)"
+msgstr "Diary of a missing Atlas employee (5/5)"
+
+msgid "Şehirdeyim. Askerler sığınağa giden yolu tutuyor. Erdem adında bir yüzbaşı \"tedaviyi kimse görmeyecek\" dedi.\nBu son sayfa. Kim bulursa: Son Sığınak'taki vericiyi kullanın, herkese gönderin. Biz saklamaya çalıştık ve bakın ne oldu."
+msgstr "I'm in the city. Soldiers hold the road to the refuge. A captain named Erdem said \"no one will ever see the cure.\"\nThis is the last page. Whoever finds it: use the transmitter at the Last Refuge, send it to everyone. We tried to hide it, and look what happened."
+
+msgid "Atlas Biyoteknik irsaliyesi"
+msgstr "Atlas Biotech waybill"
+
+msgid "ATLAS BİYOTEKNİK A.Ş. - SOĞUK ZİNCİR SEVKİYATI\nAlıcı: Kasaba Sağlık Ocağı\nİçerik: S7 klinik deneme kitleri (12 koli)\nNot: Gönüllü listesi ektedir. Yan etki görülürse yalnızca Atlas acil hattı aranacak. Yerel makamlara bilgi VERİLMEYECEK."
+msgstr "ATLAS BIOTECH INC. - COLD CHAIN SHIPMENT\nRecipient: Town Health Clinic\nContents: S7 clinical trial kits (12 boxes)\nNote: Volunteer list attached. Report side effects ONLY to the Atlas emergency line. Local authorities will NOT be informed."
+
+msgid "Tesis tahliye emri"
+msgstr "Facility evacuation order"
+
+msgid "ATLAS İÇ YAZI - ÇOK GİZLİ\nTüm SINIR-7 verisi ve ters prototip, askerî eskortla doğudaki Son Sığınak'a taşınacaktır.\nTesis mühürlenecek. Geride kalan personel için ikinci araç GÖNDERİLMEYECEKTİR."
+msgstr "ATLAS INTERNAL MEMO - TOP SECRET\nAll SINIR-7 data and the reversal prototype will be moved under military escort to the Last Refuge in the east.\nThe facility will be sealed. NO second vehicle will be sent for remaining staff."
+
+msgid "Denek 0 raporu"
+msgstr "Denek 0 report"
+
+msgid "DENEK 0 - GİZLİ\nİlk insan denemesi. Gönüllü: tesis güvenlik görevlisi, 34 yaşında.\nGün 2: Yaralar tamamen kapandı. Gün 6: Kas kütlesi %40 arttı. Uyumuyor.\nGün 11: İki personele saldırdı. Sakinleştiriciler etkisiz.\nGün 12: Hücre 0'a kapatıldı. Güç kesilirse kapılar kilitli KALMAZ."
+msgstr "DENEK 0 - CLASSIFIED\nFirst human trial. Volunteer: facility security guard, age 34.\nDay 2: Wounds fully closed. Day 6: Muscle mass up 40%. Does not sleep.\nDay 11: Attacked two staff members. Sedatives ineffective.\nDay 12: Locked in Cell 0. If power fails, the doors will NOT stay locked."
+
+msgid "Ece'nin telsiz defteri"
+msgstr "Ece's radio log"
+
+msgid "Gün 61. 147.300'de yine aynı yayın. Kadın sesi: \"Son Sınır açık. Hayatta kalanlar doğuya, sığınağa.\" Her seferinde \"sığınağa\" kelimesinden sonra kesiliyor.\nGün 74. Kayıt değil bu, biri her gece elle başlatıyor. Saat hep 03:10.\nGün 88. Pil bitti. Benzinlikte bir akü buldum. Yarın yine dinleyeceğim."
+msgstr "Day 61. Same broadcast again on 147.300. A woman's voice: \"Son Sınır is open. Survivors, head east, to the refuge.\" It always cuts off after the word \"refuge\".\nDay 74. It's not a recording, someone starts it by hand every night. Always at 03:10.\nDay 88. Battery's dead. Found a car battery at the gas station. I'll listen again tomorrow."
+
+msgid "Hat komutanlığına emir"
+msgstr "Order to line command"
+
+msgid "KİME: Yzb. M. Erdem, Son Sınır Hattı\nSINIR-7 ters tedavisi ulusal güvenlik meselesidir. Veri hiçbir koşulda sivillerle paylaşılmayacak, telsizle yayınlanmayacaktır.\nVeriyi taşıyan sivil grup tespit edilirse veri alınacak, grup hattın arkasına alınacaktır.\n(Kenarda kurşun kalemle: \"Hattın arkasında kimse kalmadı ki.\")"
+msgstr "TO: Capt. M. Erdem, Son Sınır Line\nThe SINIR-7 reversal cure is a matter of national security. Under no circumstances will the data be shared with civilians or broadcast by radio.\nIf the civilian group carrying the data is found, the data will be seized and the group moved behind the line.\n(In pencil in the margin: \"There's no one left behind the line.\")"
+
+msgid "Karantina emri"
+msgstr "Quarantine order"
+
+msgid "GİZLİ - KOMUTANLIK EMRİ 14/C\nŞehir ve çevresi derhâl karantina altına alınmıştır. SON SINIR hattı 48 saat içinde kapatılacaktır.\nHattın içinden dışarı geçiş YASAKTIR. Sivil tahliye yapılmayacaktır.\nİmza: (okunmuyor)"
+msgstr "CLASSIFIED - COMMAND ORDER 14/C\nThe city and its surroundings are under quarantine, effective immediately. The SON SINIR line will close within 48 hours.\nCrossing out of the line is FORBIDDEN. There will be no civilian evacuation.\nSignature: (illegible)"
+
+msgid "Muhtarın notu"
+msgstr "The headman's note"
+
+msgid "Askerler sabah geldi, yalnızca listedekileri aldılar. Listede hep aynı kişiler vardı: Atlas'ın aşı denemesine gidenler. \"Kontrol için\" dediler. Hiçbiri dönmedi.\nKalanlara \"evinizden çıkmayın\" dediler.\nDün gece Hüseyin'in oğlu kapıyı tırmaladı. Hüseyin açmadı. Ben de açmadım."
+msgstr "The soldiers came in the morning and took only those on the list. Always the same people: the ones who went to Atlas's vaccine trial. \"For a checkup,\" they said. None came back.\nThey told the rest of us: \"stay in your homes.\"\nLast night Hüseyin's son clawed at the door. Hüseyin didn't open it. Neither did I."
+
+msgid "Komutanlık kayıtları"
+msgstr "Command records"
+
+msgid "KONTROL NOKTASI BRAVO - GÜNLÜK\nG+3: Hat tamamlandı. Kod adı: SON SINIR. Yer Altı Tesisi hattın içinde kaldı.\nG+9: Atlas ekibinden bir grup, hattın doğusundaki sığınağa geçirildi. Emir yukarıdan.\nG+15: Sürü baskısı arttı. Köprü havaya uçuruldu, Sanayi yolu barikatla kapatıldı.\nG+16: Geri çekilme. Sivil personel geride bırakıldı. (El yazısıyla: \"Usta, affet.\")"
+msgstr "CHECKPOINT BRAVO - LOG\nD+3: Line complete. Code name: SON SINIR. Underground Facility left inside the line.\nD+9: A group of the Atlas team moved to the refuge east of the line. Orders from above.\nD+15: Horde pressure up. Bridge demolished, Industrial Zone road barricaded.\nD+16: Withdrawal. Civilian staff left behind. (Handwritten: \"Forgive me, Master.\")"
+
+msgid "Laboratuvar kayıtları"
+msgstr "Lab records"
+
+msgid "SINIR-7 / TERS - VERİ ÖZETİ\nTers sekans yenilenme döngüsünü durduruyor. Hasarlı nöral doku kurtarılamıyor, ama yayılma duruyor.\nEksik: kararlı taşıyıcı formül (prototip Son Sığınak'ta).\nNot: Veri tek bir telsiz paketine sığar ve herhangi bir sahra laboratuvarında üretilebilir."
+msgstr "SINIR-7 / REVERSE - DATA SUMMARY\nThe reverse sequence stops the renewal cycle. Damaged neural tissue can't be saved, but the spread stops.\nMissing: stable carrier formula (prototype at the Last Refuge).\nNote: The data fits in a single radio packet and can be produced in any field lab."
+
+msgid "Son Sığınak nöbet defteri"
+msgstr "Last Refuge watch log"
+
+msgid "Gece 41: Vericiyi yine açtım, saat 03:10. Belki birileri duyar.\nGece 52: Ekipten üç kişi kaldı. Prototip soğutucuda ama veriler eksik; Kaya'nın notları olmadan tamamlayamıyoruz.\nGece 60: Yüzbaşı kapı kodunu değiştirdi. \"Kimse girmeyecek, kimse çıkmayacak\" dedi. Ben yine de yayını açık bırakıyorum."
+msgstr "Night 41: Turned the transmitter on again, 03:10. Maybe someone will hear.\nNight 52: Three of the team left. The prototype is in the cooler but the data is incomplete; we can't finish without Kaya's notes.\nNight 60: The captain changed the door code: \"No one gets in, no one gets out.\" I'm leaving the broadcast on anyway."
+
+msgid "SINIR-7 dosyası"
+msgstr "SINIR-7 file"
+
+msgid "PROJE: SINIR-7 (Hücre Yenileme Tedavisi)\nAmaç: yaraların saatler içinde kapanması. Askerî sözleşme: \"Yaralanmayan Asker\".\nFaz II: Tedavi edilen doku yenilenmeyi durdurmuyor. Nöral doku etkileniyor: hafıza kaybı, saldırganlık, ağrı duyusunun yitimi.\nFaz III: Taşıyıcı ısırıkla bulaşıyor. Önerimiz: deneyler durdurulmalı.\nSözleşme makamının cevabı: \"Takvime uyun.\"\n- Dr. L. Kaya"
+msgstr "PROJECT: SINIR-7 (Cell Renewal Treatment)\nGoal: wounds closing within hours. Military contract: \"The Unwoundable Soldier\".\nPhase II: Treated tissue doesn't stop renewing. Neural tissue affected: memory loss, aggression, loss of pain sense.\nPhase III: Carrier spreads through bites. Our recommendation: halt the trials.\nContracting authority's reply: \"Stick to the schedule.\"\n- Dr. L. Kaya"
+
+msgid "Tedavi prototipi etiketi"
+msgstr "Cure prototype label"
+
+msgid "SINIR-7 / TERS - PROTOTİP 3\nSoğuk zincirde saklayın. Laboratuvar kayıtlarıyla birlikte formül tamamlanır.\nUYARI: Verici tüm frekanslarda yüksek güç kullanır. Sinyal enfekte kitleleri çekebilir."
+msgstr "SINIR-7 / REVERSE - PROTOTYPE 3\nKeep in cold chain. Combined with the lab records, the formula is complete.\nWARNING: The transmitter uses high power on all frequencies. The signal may draw infected masses."
+
+msgid "Kayıp Atlas Çalışanı"
+msgstr "The Missing Atlas Employee"
+
+msgid "Bölgelere dağılmış günlüğün beş parçasını bul."
+msgstr "Find all five diary pages across the regions."
+
+msgid "Günlük 1/5 (Orman)"
+msgstr "Diary 1/5 (Forest)"
+
+msgid "Günlük 2/5 (Hastane)"
+msgstr "Diary 2/5 (Hospital)"
+
+msgid "Günlük 3/5 (Sanayi)"
+msgstr "Diary 3/5 (Industrial)"
+
+msgid "Günlük 4/5 (Yer Altı)"
+msgstr "Diary 4/5 (Underground)"
+
+msgid "Günlük 5/5 (Şehir Merkezi)"
+msgstr "Diary 5/5 (City Center)"
+
+msgid "İri Olan"
+msgstr "The Big One"
+
+msgid "Bir gece saldırısında, hiç duvar kaybetmeden bir Brute'u etkisiz hâle getir."
+msgstr "During a night attack, take down a Brute without losing any walls."
+
+msgid "Duvar kaybetmeden bir Brute'u etkisiz hâle getir"
+msgstr "Take down a Brute without losing walls"
+
+msgid "Denek 0"
+msgstr "Denek 0"
+
+msgid "Her gece yerleşime saldıran Denek 0'ı durdur."
+msgstr "Stop Denek 0, who attacks the settlement every night."
+
+msgid "Denek 0'ı öldür"
+msgstr "Kill Denek 0"
+
+msgid "Çatlak Duvar"
+msgstr "Cracked Wall"
+
+msgid "Hasarlı bir duvarı tam cana getir."
+msgstr "Repair a damaged wall to full health."
+
+msgid "Hasarlı bir duvarı tam cana getir"
+msgstr "Repair a damaged wall to full health"
+
+msgid "Kasabanın Eczacısı"
+msgstr "The Town Pharmacist"
+
+msgid "Kasaba eczanesinde saklanan eczacıyı bul ve yerleşime getir."
+msgstr "Bring the pharmacist hiding in the Town pharmacy to the settlement."
+
+msgid "Eczacıyı kurtar"
+msgstr "Rescue the pharmacist"
+
+msgid "Hattın Son Askerleri"
+msgstr "Last Soldiers of the Line"
+
+msgid "Erdem'in adamlarını avlayan tükürenleri temizle."
+msgstr "Clear out the spitters hunting Erdem's men."
+
+msgid "Beş Spitter'ı etkisiz hâle getir"
+msgstr "Take down five Spitters"
+
+msgid "Orman'daki eski yangın gözetleme kulesine ulaş ve tırman."
+msgstr "Reach the old fire watchtower in the Forest and climb it."
+
+msgid "Orman'a git"
+msgstr "Go to the Forest"
+
+msgid "Gözetleme kulesine tırman"
+msgstr "Climb the watchtower"
+
+msgid "Kayıpsız Gece"
+msgstr "A Night Without Loss"
+
+msgid "Bir geceyi hiç bina kaybetmeden geçir."
+msgstr "Survive a night without losing a building."
+
+msgid "Bir geceyi bina kaybetmeden geçir"
+msgstr "Lose no buildings for a whole night"
+
+msgid "Kemal'in Aracı"
+msgstr "Kemal's Truck"
+
+msgid "Usta Kemal Askerî bölgedeki hurda aracı onarmak istiyor."
+msgstr "Master Kemal wants to fix the wrecked truck in the Military Zone."
+
+msgid "Hurda aracı onart"
+msgstr "Fix the wrecked truck"
+
+msgid "Kış Hazırlığı"
+msgstr "Winter Preparations"
+
+msgid "Kış gelmeden depoyu genişlet ve ambarı doldur."
+msgstr "Expand the depot and fill the granary before winter."
+
+msgid "Depoyu 2. seviyeye geliştir"
+msgstr "Upgrade the depot to level 2"
+
+msgid "Depoda 60 yiyecek biriktir"
+msgstr "Stockpile 60 food in the depot"
+
+msgid "Leyla'nın İlaçları"
+msgstr "Leyla's Medicine"
+
+msgid "Dr. Leyla ile İlaç Üretimi araştırmasını tamamla."
+msgstr "Complete the Medicine Production research with Dr. Leyla."
+
+msgid "İlaç Üretimi araştırmasını tamamla"
+msgstr "Complete the Medicine Production research"
+
+msgid "Fabrika Deposu"
+msgstr "Factory Warehouse"
+
+msgid "Selim'in fabrika deposunu basan iki Brute'u etkisiz hâle getir."
+msgstr "Take down the two Brutes raiding Selim's factory warehouse."
+
+msgid "İki Brute'u etkisiz hâle getir"
+msgstr "Take down two Brutes"
+
+msgid "Askerî Kontrol Noktası"
+msgstr "Military Checkpoint"
+
+msgid "Yıkık köprüyü onar"
+msgstr "Repair the ruined bridge"
+
+msgid "Başlangıç Yerleşimi"
+msgstr "Starting Settlement"
+
+msgid "Hastane yolundaki kilitli kapıyı mühendisle aç"
+msgstr "Open the locked hospital road gate with an engineer"
+
+msgid "Terk Edilmiş Kasaba"
+msgstr "Abandoned Town"
+
+msgid "Orman"
+msgstr "Forest"
+
+msgid "Yoldaki enkazı temizle"
+msgstr "Clear the debris on the road"
+
+msgid "Sanayi Bölgesi"
+msgstr "Industrial Zone"
+
+msgid "Askerî kayıtlarını bul, sonra fabrika barikatını sök"
+msgstr "Find the military records, then remove the factory barricade"
+
+msgid "Şehir Merkezi"
+msgstr "City Center"
+
+msgid "Yer Altı kayıtlarını al, sonra şehir barikatını sök"
+msgstr "Take the Underground records, then remove the city barricade"
+
+msgid "Son Sığınak"
+msgstr "Last Refuge"
+
+msgid "Erdem'in telsiz koduyla kontrol noktasından geç"
+msgstr "Pass the checkpoint with Erdem's radio code"
+
+msgid "Güvenlik kapısı için anahtar kart gerekli"
+msgstr "The security door requires a keycard"
+
+msgid "Asker Eğitimi"
+msgstr "Soldier Training"
+
+msgid "Düzenli atış talimi. Asker hasarı %20 artar."
+msgstr "Regular target practice. Soldier damage +20%."
+
+msgid "Çelik Takviye"
+msgstr "Steel Reinforcement"
+
+msgid "Çelik kirişlerle sağlamlaştırılmış yapılar. Duvar canı %30, diğer binaların canı %20 artar; duvarlar 3. seviyeye geliştirilebilir."
+msgstr "Structures braced with steel beams. Wall health +30%, other buildings' health +20%; walls can be upgraded to level 3."
+
+msgid "Elektrik Sistemleri"
+msgstr "Electrical Systems"
+
+msgid "Yerleşime kablo ve projektör çekilir. Üretim %15, onarım %25 hızlanır; kule menzili %10 artar."
+msgstr "Cables and floodlights run through the settlement. Production 15% and repairs 25% faster; tower range +10%."
+
+msgid "Gelişmiş Duvarlar"
+msgstr "Advanced Walls"
+
+msgid "Kazıklar ve hurda levhalarla takviye edilmiş duvarlar. Duvar canı %50 artar."
+msgstr "Walls reinforced with stakes and scrap plates. Wall health +50%."
+
+msgid "Gelişmiş Tedavi"
+msgstr "Advanced Treatment"
+
+msgid "SINIR-7 kayıtlarındaki tedavi yöntemleri. Tedavi yarı ilaçla yapılır, iyileşme %25 hızlanır."
+msgstr "Treatment methods from the SINIR-7 records. Treatment costs half the medicine, healing 25% faster."
+
+msgid "Geniş Depolar"
+msgstr "Large Depots"
+
+msgid "Raflar ve sıkı istifleme. Depo kapasitesi %30 artar; depolar 3. seviyeye geliştirilebilir."
+msgstr "Shelves and tight stacking. Depot capacity +30%; depots can be upgraded to level 3."
+
+msgid "Güçlendirilmiş Kuleler"
+msgstr "Reinforced Towers"
+
+msgid "Daha yüksek platformlar ve korkuluklar. Kuledeki askerlerin menzili %25 artar; kuleler 3. seviyeye geliştirilebilir."
+msgstr "Higher platforms and railings. Tower soldiers' range +25%; towers can be upgraded to level 3."
+
+msgid "İlaç Üretimi"
+msgstr "Medicine Production"
+
+msgid "Dr. Leyla'nın notlarıyla basit ilaçlar hazırlanır. Hastane'de işçiler ilaç üretir."
+msgstr "Basic medicine made from Dr. Leyla's notes. Workers produce medicine at the Hospital."
+
+msgid "İlk Yardım Eğitimi"
+msgstr "First Aid Training"
+
+msgid "Herkese temel yara bakımı öğretilir. Yaralılar %30 hızlı iyileşir."
+msgstr "Everyone learns basic wound care. The wounded heal 30% faster."
+
+msgid "İnşaat Teknikleri"
+msgstr "Construction Techniques"
+
+msgid "Usta işi iskele ve aletler. İnşaat ve onarım %30 hızlanır."
+msgstr "Master-grade scaffolds and tools. Building and repairs 30% faster."
+
+msgid "Jeneratör"
+msgstr "Generator"
+
+msgid "Askerî kayıtlardaki şemalarla bir jeneratör kurulur. İnşaat ve üretim %15 hızlanır; her gün 1 yakıt harcar, yakıt yoksa o gün çalışmaz."
+msgstr "A generator built from schematics in the military records. Construction and production 15% faster; uses 1 fuel per day, idle on days without fuel."
+
+msgid "Mekanik Savunmalar"
+msgstr "Mechanical Defenses"
+
+msgid "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar."
+msgstr "Barbed wire, pulley gates and traps. Wall and building health +20%."
+
+msgid "Mühimmat Verimliliği"
+msgstr "Ammo Efficiency"
+
+msgid "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
+msgstr "Casings are collected and rounds reloaded. Ammo per shot -25%."
+
+msgid "Seri Üretim"
+msgstr "Mass Production"
+
+msgid "Atölyelerde tekrar eden işler için kalıplar ve tezgâhlar. Üretim %20 hızlanır; üretim binaları 3. seviyeye geliştirilebilir."
+msgstr "Jigs and workbenches for repetitive workshop jobs. Production 20% faster; production buildings can be upgraded to level 3."
+
+msgid "Silah Geliştirmeleri"
+msgstr "Weapon Upgrades"
+
+msgid "Askerî kontrol noktasından çıkan parçalarla silahlar elden geçirilir. Asker hasarı %25, atış hızı %20 artar."
+msgstr "Weapons overhauled with parts from the military checkpoint. Soldier damage +25%, fire rate +20%."
+
+msgid "Verimli Üretim"
+msgstr "Efficient Production"
+
+msgid "İş bölümü ve düzenli vardiyalar. Üretim %25 hızlanır."
+msgstr "Division of labor and regular shifts. Production 25% faster."
+
+msgid "Yeni Şafak"
+msgstr "New Dawn"
+
+msgid "Kapalı Kapılar"
+msgstr "Closed Gates"
+
+msgid "Yayın üç gün boyunca hiç susmadı. Kuzey Kampı'ndan, limandan, adını bilmediğimiz köylerden cevaplar geldi: veriyi almışlardı. İlk ilaçlar aynı ay sahra masalarında üretildi."
+msgstr "The broadcast didn't stop for three days. Answers came from North Camp, the harbor, villages we didn't know by name: they had the data. The first doses were made in field labs that same month."
+
+msgid "Erdem sözünü tuttu. Kamyonlar geldi, yerleşim hattın arkasına taşındı. Duvarlar yüksek, nöbetler düzenli, yemek her gün dağıtılıyor. Telsiz artık yalnızca askerî frekansları çekiyor."
+msgstr "Erdem kept his word. The trucks came and the settlement moved behind the line. High walls, regular watches, food handed out every day. The radio only picks up military frequencies now."
+
+msgid "Dünya hâlâ tehlikeli. Ama sınırlar artık kapanmıyor, açılıyor. Telsizden her gece aynı ses geliyor: \"Son Sınır açık. Herkese.\""
+msgstr "The world is still dangerous. But the borders now open instead of closing. Each night the radio says: \"Son Sınır is open. To everyone.\""
+
+msgid "Güvendeyiz. Dışarıda hâlâ tedaviden habersiz insanlar var. Kapılar kapalı. Biz içerideyiz."
+msgstr "We're safe. Out there, people still don't know about the cure. The gates are closed. We're inside."
+
+msgid "Yanımızda %d kişi vardı. Az ama sağlam bir avuç insan; her biri bir duvar kadar değerliydi."
+msgstr "There were %d of us. A small but solid handful; each one worth a wall."
+
+msgid "Kurtardığımız %d kişi ilk sabahları birlikte karşıladı. Benzin istasyonundaki o küçük grup artık bir köy."
+msgstr "The %d people we saved greeted the first mornings together. That little group at the gas station is a village now."
+
+msgid "%d kişiyi karanlıktan çekip çıkardık. Benzin istasyonu artık bir kasabanın, belki de bir şehrin çekirdeği."
+msgstr "We pulled %d people out of the dark. The gas station is now the heart of a town, maybe a city."
+
+msgid "Selim'in insanları ilk ilacı üreten fabrikayı kurdu. Sanayi'nin bacaları yeniden tütüyor, bu kez umutla."
+msgstr "Selim's people built the factory that made the first doses. The Industrial Zone's chimneys smoke again, this time with hope."
+
+msgid "Selim hattın arkasına gelmeyi reddetti: \"Kapıların ardında yaşamak bana göre değil.\" Arada bir telsizden selam yolluyor."
+msgstr "Selim refused to come behind the line: \"Living behind gates isn't for me.\" Now and then Selim sends regards over the radio."
+
+msgid "Selim'in topluluğu tedaviyi aldı ama bizi hiç affetmedi. Sanayi'nin kapıları bize hâlâ kapalı."
+msgstr "Selim's community got the cure but never forgave us. The Industrial Zone's gates are still closed to us."
+
+msgid "Sanayi'den bir daha haber alınamadı. Bazı geceler hattın ötesindeki ışıklara bakıp Selim'in insanlarını düşünüyoruz."
+msgstr "We never heard from the Industrial Zone again. Some nights we look at the lights beyond the line and think of Selim's people."
+
+msgid "Usta Kemal hâlâ her sabah atölyede: aracı, jeneratörü, kapıları, bozulan her şeyi onarıyor. Çıraklarına \"acele işe şeytan karışır\" demeyi bırakmadı."
+msgstr "Master Kemal is still in the workshop every morning, fixing the truck, the generator, the gates, anything that breaks, and still telling the apprentices \"haste makes waste.\""
+
+msgid "Usta Kemal'in alet çantası atölyenin duvarında asılı. Kimse ona dokunmuyor; o hiçbir işi yarım bırakmazdı."
+msgstr "Master Kemal's toolbox hangs on the workshop wall. No one touches it; Kemal never left a job half done."
+
+msgid "Askerî kontrol noktasında, köprünün ötesinde bir makine ustasının beklediğini hiç öğrenemedik."
+msgstr "We never learned that a mechanic was waiting at the military checkpoint, beyond the bridge."
+
+msgid "Dr. Leyla Kaya yaptığı hatayı her gün biraz daha onarıyor. Çadır hastanesinde iyileşen ilk çocuğun adını defterine yazdı."
+msgstr "Dr. Leyla Kaya undoes a little more of her mistake every day. She wrote the name of the first child healed in the tent hospital in her notebook."
+
+msgid "Dr. Leyla Kaya ordu laboratuvarına götürüldü. Mektupları kısa ve sansürlü; son satır hep aynı: \"Yayınlamalıydık.\""
+msgstr "Dr. Leyla Kaya was taken to an army lab. Her letters are short and censored, always ending the same: \"We should have broadcast it.\""
+
+msgid "Dr. Leyla Kaya tedavinin tamamlandığını göremedi. Notları onun yerine konuştu."
+msgstr "Dr. Leyla Kaya didn't live to see the cure finished. Her notes spoke for her."
+
+msgid "Tedaviyi Leyla olmadan, yalnızca bulduğumuz notlarla tamamladık. Hastanedeki doktora ne olduğunu hiç bilmeyeceğiz."
+msgstr "We finished the cure without Leyla, with only the notes we found. We'll never know what happened to the doctor at the hospital."
+
+msgid "Brute"
+msgstr "Brute"
+
+msgid "Runner"
+msgstr "Runner"
+
+msgid "Spitter"
+msgstr "Spitter"
+
+msgid "Walker"
+msgstr "Walker"
+
+msgid "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
+msgstr "Leyla is gone. But her notes are with us; the answers we need are in them."
 
