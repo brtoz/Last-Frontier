@@ -22,6 +22,8 @@ const CONTEXT_HINTS: Array = [
 	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
 	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n
 ]
+## B1: sağ üstteki Menü düğmesi için ayrılan genişlik (balon HUD'un sağına kaçarken).
+const RIGHT_RESERVE := 56.0
 ## B1: bağlamsal ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
 @export var context_delay := 1.0
 ## İlk ipucuna kadar ve ipuçları arası bekleme (oyun saniyesi).
@@ -75,12 +77,18 @@ func layout() -> void:
 	var s := _panel.get_combined_minimum_size()
 	_panel.size = s
 	_panel.position = Vector2(area.position.x + (area.size.x - s.x) * 0.5, area.position.y + 4.0)
-	# X1: HUD paneliyle yatayda çakışıyorsa altına iner (dar ekranlarda HUD'un üstüne binmesin).
+	# X1: HUD paneliyle çakışıyorsa kaçar. B1: önce HUD'un sağına (yer varsa), yoksa HUD ve bildirim
+	# satırlarının altına iner (HUD'a durum satırı eklendi; bildirimlerin üstüne binmesin).
 	var hud := get_parent().get_node_or_null("Hud") if get_parent() != null else null
 	if hud is Hud:
 		var hr: Rect2 = (hud as Hud).panel_rect()
 		if Rect2(_panel.position, s).intersects(hr):
-			_panel.position.y = hr.end.y + 4.0
+			var right_x := hr.end.x + 8.0
+			if right_x + s.x <= area.end.x - RIGHT_RESERVE:
+				_panel.position.x = maxf(_panel.position.x, right_x)
+			else:
+				var nr: Rect2 = (hud as Hud).notice_rect()
+				_panel.position.y = maxf(hr.end.y, nr.end.y if nr.size.y > 0.0 else hr.end.y) + 4.0
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.size)
