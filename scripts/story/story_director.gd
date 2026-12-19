@@ -26,6 +26,8 @@ const QUEST_BRUTE := &"yan_brute"
 const QUEST_WALL_REPAIR := &"yan_duvar_onarimi"
 
 const SPECIAL_CHARACTERS: Array[String] = ["kemal", "leyla"]
+const NOTES_SPEAKER := "Leyla'nın Notları"
+const FLAG_NOTES_INTRO := &"leyla_notlari_anildi"
 
 @export var epilogue: EpilogueData
 ## Karar 2 = surrender: finalden önce istenen diyalog.
@@ -44,6 +46,13 @@ const SPECIAL_CHARACTERS: Array[String] = ["kemal", "leyla"]
 ## Ek saldırı, gece doğum penceresinin bu oranında başlar.
 @export var force_attack_delay := 0.35
 
+## Leyla'nın Notları (X2, KARARLAR 45): Leyla öldüyse (`leyla_oldu`) onun konuştuğu diyalogların bu
+## klasördeki aynı adlı not sürümü kullanılır (konuşan `NOTES_SPEAKER`, metin "Notta: ..." diliyle).
+@export_dir var notes_dir := "res://data/dialogues/notlar"
+## İlk not diyaloğunda Ece'nin Leyla'nın ölümüne değinen satırı (bir kez; bayrak `leyla_notlari_anildi`).
+@export_multiline var notes_intro := "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
+@export var notes_intro_speaker := "Ece"
+
 ## Oynatılmış telsiz yayınlarının bölümleri.
 var played_broadcasts: Array[int] = []
 ## Ulaşılan final (boş: henüz yok).
@@ -58,16 +67,29 @@ var _damaged_walls: Dictionary = {}     # instance_id -> true
 var _poll := 0.0
 ## Karar 1 = force ek saldırısı sırada mı (WaveManager'da bekliyor ya da bu geceye eklendi).
 var _force_queued := false
+## Not sürümüne çevrilmiş diyaloglar: DialogueData → özgün satırlar (bitince geri konur).
+var _swapped: Dictionary = {}
 
 func _enter_tree() -> void:
 	# QuestManager'dan önce bağlan: bölüm geçişinde telsiz yayını yeni bölümün ilk diyaloğundan önce gelsin
 	# (QuestManager bağlantısını _ready'de yapar; _enter_tree kardeşlerin _ready'sinden önce çalışır).
 	if not EventBus.story_chapter_changed.is_connected(_on_chapter_changed):
 		EventBus.story_chapter_changed.connect(_on_chapter_changed)
+	# Leyla'nın Notları: diyalog kutusundan (R/X1, _ready'de bağlanır) önce bağlan ki satırlar kutu
+	# okumadan değişsin.
+	if not EventBus.dialogue_requested.is_connected(_on_dialogue_requested):
+		EventBus.dialogue_requested.connect(_on_dialogue_requested)
+	if not EventBus.dialogue_finished.is_connected(_on_dialogue_finished):
+		EventBus.dialogue_finished.connect(_on_dialogue_finished)
 
 func _exit_tree() -> void:
 	if EventBus.story_chapter_changed.is_connected(_on_chapter_changed):
 		EventBus.story_chapter_changed.disconnect(_on_chapter_changed)
+	if EventBus.dialogue_requested.is_connected(_on_dialogue_requested):
+		EventBus.dialogue_requested.disconnect(_on_dialogue_requested)
+	if EventBus.dialogue_finished.is_connected(_on_dialogue_finished):
+		EventBus.dialogue_finished.disconnect(_on_dialogue_finished)
+	restore_dialogues()
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -228,6 +250,62 @@ func epilogue_text(id: StringName) -> String:
 		if p.strip_edges() != "":
 			clean.append(p.strip_edges())
 	return "\n\n".join(clean)
+
+# --- Leyla'nın Notları (X2, KARARLAR 45) ---
+## Diyaloğun not sürümü (yoksa null).
+func notes_dialogue(dialogue_id: StringName) -> DialogueData:
+	if dialogue_id == &"":
+		return null
+	var path := notes_dir.path_join("%s.tres" % dialogue_id)
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as DialogueData
+
+## Leyla öldüyse diyaloğun gösterilecek satırları: not sürümü (ilk seferde Ece'nin değinmesiyle);
+## değilse ya da not sürümü yoksa `d`nin özgün satırları. Saf değil: ilk değinme bayrağını koyar.
+func lines_for(d: DialogueData) -> Array[Dictionary]:
+	var original: Array[Dictionary] = _swapped.get(d, d.lines)
+	if not StoryState.has_flag(&"leyla_oldu"):
+		return original
+	var notes := notes_dialogue(d.id)
+	if notes == null:
+		return original
+	var out: Array[Dictionary] = []
+	var intro_done := StoryState.has_flag(FLAG_NOTES_INTRO)
+	for l in notes.lines:
+		if not intro_done and String(l.get("speaker", "")) == NOTES_SPEAKER:
+			out.append({"speaker": notes_intro_speaker, "text": notes_intro})
+			intro_done = true
+			StoryState.set_flag(FLAG_NOTES_INTRO)
+		out.append(l.duplicate())
+	return out
+
+func _on_dialogue_requested(res: Resource) -> void:
+	var d := res as DialogueData
+	if d == null:
+		return
+	var original: Array[Dictionary] = _swapped.get(d, d.lines)
+	var lines := lines_for(d)
+	if lines == original:
+		if _swapped.has(d):
+			d.lines = original
+			_swapped.erase(d)
+		return
+	_swapped[d] = original
+	d.lines = lines
+
+func _on_dialogue_finished(dialogue_id: StringName, _choice: int) -> void:
+	for d in _swapped.keys():
+		if (d as DialogueData).id == dialogue_id:
+			(d as DialogueData).lines = _swapped[d]
+			_swapped.erase(d)
+
+## Not sürümüne çevrilmiş diyalogların özgün satırlarını geri koyar (paylaşılan kaynaklar).
+func restore_dialogues() -> void:
+	for d in _swapped.keys():
+		if is_instance_valid(d):
+			(d as DialogueData).lines = _swapped[d]
+	_swapped.clear()
 
 # --- Telsiz yayınları ---
 func _on_chapter_changed(chapter: int) -> void:
