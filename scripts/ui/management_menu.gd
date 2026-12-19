@@ -492,6 +492,8 @@ static func build_block_reason(site: Node) -> String:
 	if data == null or not site.is_inside_tree():
 		return ""
 	var tree := site.get_tree()
+	if site.has_method("is_locked") and site.is_locked():  # X2: hikâye kilidi
+		return "kilitli: %s" % site.get("locked_reason")
 	if data.has_method("prerequisite_met") and not data.prerequisite_met(tree):
 		return "%s gerekli" % data.prerequisite.display_name
 	var role: StringName = data.builder_role

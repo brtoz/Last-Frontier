@@ -56,6 +56,8 @@ var _night_building_lost := false
 var _night_wall_lost := false
 var _damaged_walls: Dictionary = {}     # instance_id -> true
 var _poll := 0.0
+## Karar 1 = force ek saldırısı sırada mı (WaveManager'da bekliyor ya da bu geceye eklendi).
+var _force_queued := false
 
 func _enter_tree() -> void:
 	# QuestManager'dan önce bağlan: bölüm geçişinde telsiz yayını yeni bölümün ilk diyaloğundan önce gelsin
@@ -139,6 +141,8 @@ func _sync_state() -> void:
 	var um := _unit_manager()
 	if um != null and um.has_method("get_counts"):
 		_on_population_changed(um.call("get_counts"))
+	if is_inside_tree():
+		_queue_force_attack()
 
 # --- Kararlar ve final ---
 func _on_quest_completed(quest_id: StringName) -> void:
@@ -153,6 +157,7 @@ func apply_choice_1(value: StringName) -> void:
 		StoryState.set_flag(&"karar1_zorla")
 		StoryState.set_flag(&"anahtar_kart")
 		StoryState.set_flag(&"sanayi_saldirisi")
+		_queue_force_attack()
 	else:
 		if not StoryState.has_choice(&"choice_1"):
 			StoryState.set_choice(&"choice_1", &"help")
@@ -251,7 +256,8 @@ func _on_night_started(_day: int) -> void:
 	_night_building_lost = false
 	_night_wall_lost = false
 	if StoryState.has_flag(&"sanayi_saldirisi") and not StoryState.has_flag(&"sanayi_saldirisi_yapildi"):
-		# WaveManager planı aynı sinyalde kurar; sıra bağımsız olsun diye kare sonunda ekle.
+		# Gündüz sıraya alındıysa WaveManager bu gecenin planına zaten kattı (wave_started sayısında).
+		# Alınmadıysa (WaveManager sonradan geldi) kare sonunda bu gecenin dalgasına eklenir.
 		_apply_force_attack.call_deferred()
 
 func _apply_force_attack() -> void:
@@ -260,25 +266,25 @@ func _apply_force_attack() -> void:
 	if _add_force_attack():
 		StoryState.set_flag(&"sanayi_saldirisi_yapildi")
 
-## Karar 1 = force ek saldırısı: WaveManager'ın bu geceki planına sağdan zombi ekler.
-## (O'ya istek: resmî bir "ek saldırı" API'si; şimdilik herkese açık `plan` ve `config` kullanılıyor.)
+## Karar 1 = force ek saldırısı: `WaveManager.add_extra` (X2, resmî API). Gece başlamadan çağrılırsa
+## bir sonraki dalgaya eklenir (sayıya girer); gece içinde çağrılırsa bu gecenin dalgasına.
 func _add_force_attack() -> bool:
+	if _force_queued:
+		return true
 	var wm := _wave_manager()
 	if wm == null or wm.get("config") == null:
 		return false
-	var plan: Array = wm.get("plan")
-	var window := DayNightManager.night_length * float(wm.config.spawn_window_fraction)
-	var start := window * force_attack_delay
-	var kinds: Array[StringName] = []
-	for kind in force_attack:
-		for i in int(force_attack[kind]):
-			kinds.append(StringName(kind))
-	for i in kinds.size():
-		var t := start + window * 0.3 * float(i) / float(maxi(kinds.size(), 1))
-		plan.append({"stats": wm.config.stats_for(kinds[i]), "side": force_attack_side, "time": t})
-	plan.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["time"]) < float(y["time"]))
-	wm.set("wave_active", true)
+	wm.add_extra(force_attack, force_attack_side, force_attack_delay)
+	_force_queued = true
 	return true
+
+## Gündüz (karar anında ya da yüklemede) ek saldırıyı sıradaki geceye alır.
+func _queue_force_attack() -> void:
+	if not StoryState.has_flag(&"sanayi_saldirisi") or StoryState.has_flag(&"sanayi_saldirisi_yapildi"):
+		return
+	if DayNightManager.is_night():
+		return
+	_add_force_attack()
 
 func _on_day_started(day: int) -> void:
 	if day > big_night:

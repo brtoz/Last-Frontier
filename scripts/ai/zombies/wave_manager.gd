@@ -38,6 +38,10 @@ var is_final := false
 ## Son başlatılan dalganın planı: [{stats, side, time}] (time: dalga başından sn, oyun süresiyle).
 var plan: Array[Dictionary] = []
 var denek0_in_wave := false
+## Bu dalgaya `add_extra` ile eklenen zombi sayısı (X2).
+var extra_count := 0
+## Henüz başlamamış dalgaya bekleyen ek saldırılar: [{kinds, side, delay_frac}] (X2).
+var _pending_extra: Array[Dictionary] = []
 var _wave_zombies: Array[Zombie] = []
 var _elapsed := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -113,6 +117,10 @@ func start_wave(day: int, spawn_window_sec := -1.0) -> void:
 	is_final = final_due()
 	denek0_in_wave = denek0_due()
 	plan = build_plan(day, StoryState.chapter, is_final, denek0_in_wave, spawn_window_sec)
+	extra_count = 0
+	for e in _pending_extra:
+		extra_count += _append_extra(e["kinds"], int(e["side"]), float(e["delay_frac"]), spawn_window_sec, 0.0)
+	_pending_extra.clear()
 	_elapsed = 0.0
 	spawned_count = 0
 	alive_count = 0
@@ -121,6 +129,47 @@ func start_wave(day: int, spawn_window_sec := -1.0) -> void:
 	# KARARLAR 38: final gecesi, dalga temizlenene kadar sabaha geçmez.
 	DayNightManager.night_hold = is_final
 	EventBus.wave_started.emit(day, plan.size())
+
+## Resmî ek saldırı (X2, Q isteği): `kinds` = {"walker": 6, "runner": 4, ...}, `side` doğum noktası
+## (0 sol, 1 sağ), `delay_frac` gece doğum penceresinin hangi oranında başladığı (zombiler pencerenin
+## %30'una yayılır). Dalga henüz başlamadıysa bir sonraki `start_wave`'e eklenir ve `wave_started`
+## sayısına girer; bu gecenin dalgası sürüyorsa (ya da bu gece başlayıp temizlendiyse) hemen plana eklenir.
+## Döner: eklenen zombi sayısı.
+func add_extra(kinds: Dictionary, side: int, delay_frac: float) -> int:
+	var n := 0
+	for k in kinds:
+		n += maxi(int(kinds[k]), 0)
+	if n == 0:
+		return 0
+	var tonight := DayNightManager.is_night() and current_day == DayNightManager.day and current_day > 0
+	if not (wave_active or tonight):
+		_pending_extra.append({"kinds": kinds.duplicate(), "side": side, "delay_frac": delay_frac})
+		return n
+	var window := DayNightManager.night_length * config.spawn_window_fraction
+	n = _append_extra(kinds, side, delay_frac, window, _elapsed)
+	extra_count += n
+	wave_active = true
+	return n
+
+## Bekleyen (henüz başlamamış dalgaya eklenecek) ek zombi sayısı.
+func pending_extra_count() -> int:
+	var n := 0
+	for e in _pending_extra:
+		for k in e["kinds"]:
+			n += maxi(int(e["kinds"][k]), 0)
+	return n
+
+func _append_extra(kinds: Dictionary, side: int, delay_frac: float, window: float, now: float) -> int:
+	var list: Array[StringName] = []
+	for k in kinds:
+		for i in maxi(int(kinds[k]), 0):
+			list.append(StringName(k))
+	var start := maxf(window * delay_frac, now)
+	for i in list.size():
+		var t := start + window * 0.3 * float(i) / float(maxi(list.size(), 1))
+		plan.append({"stats": config.stats_for(list[i]), "side": side, "time": t})
+	plan.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["time"]) < float(y["time"]))
+	return list.size()
 
 func _process(delta: float) -> void:
 	if not wave_active or plan.is_empty():
