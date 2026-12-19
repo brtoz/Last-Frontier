@@ -592,3 +592,244 @@ write("icons_x1.json", {
 	frames: Object.entries(ICONS).map(([name, rows]) => ({ name, ops: [{ op: "grid", x: 0, y: 0, rows }] })),
 });
 console.log("ikonlar: " + Object.keys(ICONS).join(" "));
+
+// =====================================================================================
+// ANA MENÜ SAHNESİ (640x360): alacakaranlıkta duvarlı yerleşim, kule, barakalar, kamp ateşi.
+// Üst orta boş bırakılır (başlık ve düğmeler).
+// =====================================================================================
+{
+	const W = 640, H = 360, G = 300;
+	const sky = new L("sky");
+	const bands = [["sky0", 0], ["sky1", 70], ["sky2", 140], ["dusk0", 200], ["dusk1", 250], ["dusk2", 284]];
+	for (let i = 0; i < bands.length; i++) {
+		const [c, y] = bands[i];
+		const y2 = i + 1 < bands.length ? bands[i + 1][1] : G;
+		sky.rect(0, y, W, y2 - y, c);
+		if (i + 1 < bands.length) sky.dither(0, y2 - 14, W, 14, bands[i + 1][0], [0.0, 0.85], "down");
+	}
+	// yıldızlar (belirlenimci dağılım)
+	let s = 7;
+	const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+	for (let i = 0; i < 70; i++) {
+		const x = Math.floor(rnd() * W), y = Math.floor(rnd() * 120);
+		sky.px(x, y, rnd() < 0.2 ? "pa" : "c3");
+	}
+	// ay
+	sky.ell(524, 34, 24, 24, "moon").ell(530, 34, 20, 22, "sky1").ell(531, 35, 18, 20, "sky0");
+	sky.ell(524, 34, 24, 24, "moon", false);
+	sky.clear(0, 0, 1, 1);
+	const moonFix = new L("moon");
+	moonFix.ell(522, 32, 26, 26, "moon").ell(530, 30, 22, 24, "sky0");
+
+	// uzak tepeler ve yıkık şehir silueti
+	const far = new L("far");
+	far.poly([[0, 262], [60, 250], [130, 258], [210, 244], [300, 256], [380, 246], [470, 255], [560, 240], [640, 252], [640, G], [0, G]], "#5a3a5a");
+	const city = [[20, 40, 30], [70, 28, 22], [470, 46, 26], [505, 30, 18], [535, 58, 22], [570, 36, 30], [610, 24, 20]];
+	for (const [x, h, w] of city) far.rect(x, 262 - h + 20, w, h, "#4a3050");
+	far.pxs([[478, 252], [480, 244], [541, 240], [546, 256], [580, 250], [26, 256], [33, 248]], "#a0606a");
+	const mid = new L("mid");
+	mid.poly([[0, 276], [90, 268], [170, 278], [260, 270], [360, 280], [450, 268], [540, 276], [640, 270], [640, G], [0, G]], "#3a2440");
+	// ölü ağaçlar
+	for (const x of [40, 96, 560, 606]) {
+		mid.line(x, 276, x, 236, "#2a1a30").line(x, 252, x - 8, 242, "#2a1a30").line(x, 246, x + 7, 236, "#2a1a30").line(x, 262, x + 9, 254, "#2a1a30");
+	}
+
+	// yerleşim: barakalar (duvarın arkasında), kule, duvar
+	const set = new L("settlement");
+	const huts = [[200, 60, 60], [356, 70, 72], [440, 54, 56]];
+	for (const [x, w, h] of huts) {
+		set.rect(x, G - h, w, h, "e1");
+		set.poly([[x - 6, G - h], [x + w / 2, G - h - 20], [x + w + 6, G - h]], "e0");
+		set.line(x - 6, G - h, x + w / 2, G - h - 20, "e2");
+		set.rect(x + 8, G - h + 8, 6, 6, "y").px(x + 9, G - h + 9, "Y");
+		set.rect(x + w - 16, G - h + 8, 6, 6, "y");
+	}
+	// baca dumanı
+	// kule (sol)
+	const tx = 160;
+	set.line(tx, G, tx + 6, 200, "e0").line(tx + 1, G, tx + 7, 200, "e0");
+	set.line(tx + 30, G, tx + 24, 200, "e0").line(tx + 29, G, tx + 23, 200, "e0");
+	set.line(tx + 4, 270, tx + 27, 240, "e1").line(tx + 26, 270, tx + 4, 240, "e1");
+	set.rect(tx - 4, 194, 40, 8, "e1").rect(tx - 4, 194, 40, 2, "e2");
+	set.rect(tx - 2, 178, 2, 16, "e0").rect(tx + 32, 178, 2, 16, "e0");
+	set.poly([[tx - 8, 178], [tx + 15, 164], [tx + 38, 178]], "e0").line(tx - 8, 178, tx + 15, 164, "e2");
+	set.rect(tx + 12, 184, 6, 6, "y").px(tx + 13, 185, "Y");
+	// duvar (kazıklar)
+	for (let x = 120; x < 520; x += 8) {
+		const h = 38 + ((x * 7) % 5);
+		set.rect(x, G - h, 7, h, "e1").rect(x, G - h, 2, h, "e2");
+		set.poly([[x, G - h], [x + 3, G - h - 4], [x + 6, G - h]], "e1");
+	}
+	set.rect(120, G - 24, 400, 3, "e0").rect(120, G - 12, 400, 2, "e0");
+	// kapı (ortada açık)
+	set.clear(312, G - 44, 24, 44);
+	set.rect(312, G - 44, 24, 4, "e0");
+	set.rect(316, G - 40, 16, 40, "#2a1a1c");
+
+	// zemin
+	const gr = new L("ground");
+	gr.rect(0, G, W, H - G, "e0");
+	gr.rect(0, G, W, 2, "e1");
+	gr.dither(0, G + 2, W, 58, "k", [0.0, 0.7], "down");
+	// ateşin ışık halkası
+	gr.ell(250, G + 4, 140, 34, "e1").ell(266, G + 8, 108, 26, "#5a2e1c");
+	gr.ell(292, G + 12, 60, 16, "o0");
+
+	// kamp ateşi ve figürler
+	const fire = new L("fire");
+	const fx = 320, fy = G + 26;
+	fire.line(fx - 12, fy, fx + 12, fy - 4, "e2").line(fx - 12, fy - 4, fx + 12, fy, "e1");
+	fire.poly([[fx - 9, fy - 3], [fx - 5, fy - 16], [fx - 1, fy - 10], [fx + 2, fy - 22], [fx + 6, fy - 11], [fx + 9, fy - 3]], "f");
+	fire.poly([[fx - 5, fy - 3], [fx - 2, fy - 11], [fx + 1, fy - 8], [fx + 3, fy - 15], [fx + 6, fy - 3]], "y");
+	fire.poly([[fx - 2, fy - 3], [fx + 1, fy - 8], [fx + 3, fy - 3]], "Y");
+	fire.pxs([[fx - 3, fy - 26], [fx + 5, fy - 30], [fx + 1, fy - 34]], "y");
+	// Lider (ayakta, sağa bakar, turuncu atkı)
+	const fig = new L("figures");
+	const lx = 286, ly = G + 22;
+	fig.rect(lx, ly - 12, 3, 12, "n1").rect(lx + 4, ly - 12, 3, 12, "n1");
+	fig.rect(lx - 1, ly - 25, 9, 14, "n2").rect(lx - 4, ly - 24, 4, 9, "e1");
+	fig.rect(lx, ly - 33, 8, 8, "t1").rect(lx, ly - 34, 8, 3, "h1").px(lx + 7, ly - 30, "t2");
+	fig.rect(lx - 1, ly - 26, 10, 3, "o2").rect(lx - 2, ly - 24, 3, 8, "o1");
+	fig.rect(lx + 8, ly - 22, 4, 3, "n2");
+	// oturan iki kişi
+	const sitter = (x, flip, cloth) => {
+		const d = flip ? -1 : 1;
+		fig.rect(x, G + 14, 8, 12, cloth).rect(x + 1, G + 6, 7, 7, "t1").rect(x + 1, G + 5, 7, 2, "h0");
+		fig.rect(x + (flip ? -6 : 6), G + 22, 8, 4, "n1");
+		fig.px(x + (flip ? 1 : 6), G + 9, "t2");
+		return d;
+	};
+	sitter(352, true, "b1");
+	sitter(248, false, "e2");
+	fig.rect(340, G + 22, 14, 4, "e1").rect(244, G + 24, 16, 3, "e1");
+	fig.outline("k");
+
+	write("menu_bg.json", {
+		version: 1, name: "menu_bg", width: W, height: H, palette: PAL, animations: {},
+		frames: [{ name: "menu", layers: [sky.json(), moonFix.json(), far.json(), mid.json(), set.json(), gr.json(), fire.json(), fig.json()] }],
+	});
+}
+
+// Başlık: "SON SINIR" piksel yazı, 3x, turuncu-lamba renk, kalın kontur ve gölge.
+{
+	const t = new L("title");
+	t.text(2, 4, "SON SINIR", "o2", { scale: 3, spacing: 1 });
+	t.text(2, 4, "SON SINIR", "y", { scale: 3, spacing: 1 });
+	const sh = new L("hi");
+	// Alt yarıyı turuncuya çeviren bant: yazının üstünden kırpılmış kopya yerine basit gölge katmanı
+	const glow = new L("shade");
+	glow.text(2, 4, "SON SINIR", "o1", { scale: 3, spacing: 1 });
+	glow.clear(0, 0, 200, 15);
+	const top = new L("top");
+	top.text(2, 4, "SON SINIR", "y", { scale: 3, spacing: 1 });
+	top.clear(0, 15, 200, 20);
+	const all = new L("outline");
+	all.text(2, 4, "SON SINIR", "k", { scale: 3, spacing: 1 });
+	all.outline("k", { width: 1 }).outline("R", { directions: ["...", "...", ".x."] });
+	write("title.json", {
+		version: 1, name: "title", width: 146, height: 30, palette: PAL, animations: {},
+		frames: [{ name: "title", layers: [all.json(), glow.json(), top.json()] }],
+	});
+}
+
+// Panel çerçevesi (9 dilim, 24x24, köşe 8): koyu taş zemin, ink dış hat, perçinli köşeler.
+{
+	const p = new L("panel");
+	p.rect(0, 0, 24, 24, "k");
+	p.rect(1, 1, 22, 22, "s2");
+	p.rect(2, 2, 20, 20, "n2");
+	p.rect(1, 1, 22, 1, "s3").rect(1, 1, 1, 22, "s3");
+	p.rect(2, 22, 21, 1, "s1").rect(22, 2, 1, 21, "s1");
+	for (const [x, y] of [[3, 3], [19, 3], [3, 19], [19, 19]]) p.rect(x, y, 2, 2, "y").px(x, y, "Y");
+	write("panel.json", {
+		version: 1, name: "panel", width: 24, height: 24, palette: PAL, animations: {},
+		frames: [{ name: "panel", ops: p.ops }],
+	});
+}
+
+// =====================================================================================
+// ANDROID UYGULAMA SİMGESİ: 32x32 piksel tasarım (kazık duvar + kamp ateşi), grid ölçeğiyle büyütülür.
+//   icon_192.png     : arka plan + ön plan, 6x (192)
+//   icon_fg_432.png  : yalnız ön plan, 8x = 256 px, 432 tuvalin ortasında (264 güvenli alan içinde)
+//   icon_bg_432.png  : alacakaranlık gökyüzü + ay, 432x432
+// =====================================================================================
+{
+	const N = 32;
+	const cv = Array.from({ length: N }, () => Array(N).fill("."));
+	const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < N && y < N) cv[y][x] = c; };
+	const rect = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+	// kazıklar (ateşin arkasında)
+	for (let x = 1; x <= 29; x += 4) {
+		const top = 10 + ((x * 3) % 3);
+		rect(x, top + 1, 3, 23 - top, "b");
+		rect(x, top + 1, 1, 23 - top, "c");
+		set(x + 1, top, "b");
+	}
+	rect(1, 15, 30, 1, "a");
+	rect(1, 20, 30, 1, "a");
+	// ateş ışığının zemine vurduğu yer
+	rect(6, 24, 20, 3, "F");
+	rect(4, 25, 24, 1, "F");
+	// alev
+	const flame = [
+		"......f.........",
+		".....ff.....f...",
+		"....fff....ff...",
+		"....ffff..fff...",
+		"...fffyf.ffff...",
+		"...ffyyffffff...",
+		"..fffyyyfyyff...",
+		"..ffyyyyyyyfff..",
+		"..ffyyYYyyyyff..",
+		".fffyyYYYyyyff..",
+		".ffyyYYYYYyyfff.",
+		".ffyyYYYYYYyyff.",
+		".ffyyYYYYYYyyff.",
+		"..ffyyYYYYyyff..",
+		"...ffyyyyyyff...",
+	];
+	flame.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") set(8 + i, 8 + j, ch); }));
+	// kütükler
+	for (let i = 0; i < 16; i++) { set(8 + i, 24 + Math.floor(i / 8), "c"); set(8 + i, 25 + Math.floor(i / 8), "b"); }
+	for (let i = 0; i < 16; i++) { set(23 - i, 24 + Math.floor(i / 8), "d"); set(23 - i, 25 + Math.floor(i / 8), "a"); }
+	// kıvılcımlar
+	set(10, 5, "y"); set(20, 3, "Y"); set(16, 1, "y");
+	// dış kontur
+	const filled = (x, y) => x >= 0 && y >= 0 && x < N && y < N && cv[y][x] !== "." && cv[y][x] !== "k";
+	const out = cv.map((r) => r.slice());
+	for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+		if (cv[y][x] === "." && (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1))) out[y][x] = "k";
+	}
+	const rows = out.map((r) => r.join(""));
+	const IPAL = { ...ICON_PAL };
+	const fg = (scale, off) => ({ op: "grid", x: off, y: off, rows, scale });
+	const bg = (size, scale) => {
+		const b = new L("bg");
+		const u = scale; // tasarım pikseli
+		b.rect(0, 0, size, size, "#0f1530");
+		b.rect(0, Math.round(size * 0.35), size, size, "#1b2550");
+		b.rect(0, Math.round(size * 0.55), size, size, "#2e3f7a");
+		b.rect(0, Math.round(size * 0.70), size, size, "#8a4a6a");
+		b.rect(0, Math.round(size * 0.80), size, size, "#d9744a");
+		// ay (hilal)
+		const mx = Math.round(size * 0.70), my = Math.round(size * 0.12), mr = 4 * u;
+		b.ell(mx, my, mr * 2, mr * 2, "#c8d8f0").ell(mx + u * 2, my - u, mr * 2, mr * 2, "#0f1530");
+		// yıldızlar
+		for (const [x, y] of [[0.12, 0.10], [0.30, 0.22], [0.50, 0.08], [0.88, 0.32], [0.20, 0.40], [0.62, 0.30]]) {
+			b.rect(Math.round(size * x), Math.round(size * y), u, u, "#c8d8f0");
+		}
+		return b;
+	};
+	write("app_icon_192.json", {
+		version: 1, name: "app_icon_192", width: 192, height: 192, palette: IPAL, animations: {},
+		frames: [{ name: "icon", layers: [bg(192, 6).json(), { name: "fg", ops: [fg(6, 0)] }] }],
+	});
+	write("app_icon_fg_432.json", {
+		version: 1, name: "app_icon_fg_432", width: 432, height: 432, palette: IPAL, animations: {},
+		frames: [{ name: "icon", ops: [fg(8, 88)] }],
+	});
+	write("app_icon_bg_432.json", {
+		version: 1, name: "app_icon_bg_432", width: 432, height: 432, palette: IPAL, animations: {},
+		frames: [{ name: "icon", ops: bg(432, 8).ops }],
+	});
+}

@@ -1,0 +1,195 @@
+{
+ "version": 1,
+ "name": "app_icon_192",
+ "width": 192,
+ "height": 192,
+ "palette": {
+  "k": "#0d0b14",
+  "a": "#4a3526",
+  "b": "#6e4e34",
+  "c": "#9a7448",
+  "d": "#c9a46a",
+  "m": "#3b4650",
+  "n": "#7f93a0",
+  "o": "#c4ced6",
+  "y": "#f5c542",
+  "Y": "#ffe9a0",
+  "r": "#d6453d",
+  "R": "#8e2a34",
+  "p": "#f2ead8",
+  "P": "#cfc4b8",
+  "B": "#4f86b8",
+  "i": "#2f4f7a",
+  "g": "#6fbf73",
+  "G": "#3f7a4a",
+  "f": "#e8742a",
+  "e": "#e8923a",
+  "F": "#a8421e",
+  "s": "#433a52",
+  "t": "#6a5f72",
+  "w": "#e4c060",
+  "W": "#b08a30"
+ },
+ "animations": {},
+ "frames": [
+  {
+   "name": "icon",
+   "layers": [
+    {
+     "name": "bg",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 192,
+       "h": 192,
+       "color": "#0f1530"
+      },
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 67,
+       "w": 192,
+       "h": 192,
+       "color": "#1b2550"
+      },
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 106,
+       "w": 192,
+       "h": 192,
+       "color": "#2e3f7a"
+      },
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 134,
+       "w": 192,
+       "h": 192,
+       "color": "#8a4a6a"
+      },
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 154,
+       "w": 192,
+       "h": 192,
+       "color": "#d9744a"
+      },
+      {
+       "op": "ellipse",
+       "x": 134,
+       "y": 23,
+       "w": 48,
+       "h": 48,
+       "color": "#c8d8f0"
+      },
+      {
+       "op": "ellipse",
+       "x": 146,
+       "y": 17,
+       "w": 48,
+       "h": 48,
+       "color": "#0f1530"
+      },
+      {
+       "op": "rect",
+       "x": 23,
+       "y": 19,
+       "w": 6,
+       "h": 6,
+       "color": "#c8d8f0"
+      },
+      {
+       "op": "rect",
+       "x": 58,
+       "y": 42,
+       "w": 6,
+       "h": 6,
+       "color": "#c8d8f0"
+      },
+      {
+       "op": "rect",
+       "x": 96,
+       "y": 15,
+       "w": 6,
+       "h": 6,
+       "color": "#c8d8f0"
+      },
+      {
+       "op": "rect",
+       "x": 169,
+       "y": 61,
+       "w": 6,
+       "h": 6,
+       "color": "#c8d8f0"
+      },
+      {
+       "op": "rect",
+       "x": 38,
+       "y": 77,
+       "w": 6,
+       "h": 6,
+       "color": "#c8d8f0"
+      },
+      {
+       "op": "rect",
+       "x": 119,
+       "y": 58,
+       "w": 6,
+       "h": 6,
+       "color": "#c8d8f0"
+      }
+     ]
+    },
+    {
+     "name": "fg",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 0,
+       "y": 0,
+       "rows": [
+        "................k...............",
+        "...............kyk..............",
+        "................k...k...........",
+        "...................kYk..........",
+        "..........k.........k...........",
+        ".........kyk....................",
+        "..........k.....................",
+        "..............k.................",
+        ".............kfk....k...........",
+        "..k...k...k.kffk..kkfkk...k...k.",
+        ".kbk.kbk.kbkfffk.kbffkbk.kbk.kbk",
+        "kcbbkcbbkcbbffffkcfffcbbkcbbkcbb",
+        "kcbbkcbbkcbfffyfkffffcbbkcbbkcbb",
+        "kcbbkcbbkcbffyyffffffcbbkcbbkcbb",
+        "kcbbkcbbkcfffyyyfyyffcbbkcbbkcbb",
+        "kaaaaaaaaaffyyyyyyyfffaaaaaaaaab",
+        "kcbbkcbbkcffyyYYyyyyffbbkcbbkcbb",
+        "kcbbkcbbkfffyyYYYyyyffbbkcbbkcbb",
+        "kcbbkcbbkffyyYYYYYyyfffbkcbbkcbb",
+        "kcbbkcbbkffyyYYYYYYyyffbkcbbkcbb",
+        "kaaaaaaaaffyyYYYYYYyyffaaaaaaaab",
+        "kcbbkcbbkcffyyYYYYyyffbbkcbbkcbb",
+        "kcbbkcbbkcbffyyyyyyffcbbkcbbkcbb",
+        "kcbbkcbbkcbbkcbbkcbbkcbbkcbbkcbb",
+        ".kkkkkFFccccccccddddddddFFkk.kkk",
+        "...kFFFFddddddddaaaaaaaaFFFFk...",
+        "....kkFFaaaaaaaabbbbbbbbFFkk....",
+        "......kkkkkkkkkkkkkkkkkkkk......",
+        "................................",
+        "................................",
+        "................................",
+        "................................"
+       ],
+       "scale": 6
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
