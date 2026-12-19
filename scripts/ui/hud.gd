@@ -187,7 +187,8 @@ func _notification(what: int) -> void:
 		UiStyle.retranslate(self)
 		_night = not DayNightManager.is_night()
 		refresh_time()
-		_show_region(RegionManager.current_region)
+		var r: Variant = RegionManager.current_region
+		_show_region(r if is_instance_valid(r) else null)
 		refresh_quest()
 
 # --- Güncelleme ---
