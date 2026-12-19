@@ -67,3 +67,5 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 61 | 2026-12-19 | Yeni binalar | Kışla, Odun Atölyesi, Metal Atölyesi, İlaç Deposu, Tamir İstasyonu, Jeneratör, Karargâh. | Kullanıcı |
 | 62 | 2026-12-19 | Ara sahne ve ses kaydı | 5 ara sahne (Pixelbolt panoları + yazı); 8-10 ses kaydı ElevenLabs ile Türkçe ve İngilizce, önce örnekler onaya. | Kullanıcı |
 | 63 | 2026-12-19 | Nüfus sınırı | Karargâh başta kurulu (seviye 1); seviyesi nüfus sınırını belirler (10/16/24). Hikâye karakterleri sınırı aşabilir, kurtarma kilitlenmez. | Kullanıcı |
+| 64 | 2026-12-19 | Aşama 9 Dalga A kararları | Duvarlar geniş kalır (−640/700; savunma B3'te ölçülür). Jeneratör bina olarak tek model (günde 2 yakıt, yalnız atölyelere +%15; araştırma yalnız binayı açar). Yakın saldırıda enfeksiyon zarı yalnız yaralı eşiğine indiren darbede; ilaçsız enfeksiyon iyileşmez. | Kullanıcı |
+| 65 | 2026-12-19 | Aşama 9 Dalga A varsayılanları | A1, A2, A3, A4 raporlarındaki diğer "onay bekleyen" kararlar onaylandı (Kışla kilitsiz, 12 odun + 2 metal; bina sayıları; çanta ayrıntıları; hava ve gizli oda değerleri; ayrıntı `ENTEGRASYON-ASAMA9-A.md`). | Kullanıcı |
