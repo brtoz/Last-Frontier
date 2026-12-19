@@ -229,7 +229,7 @@ func _move_player(x: float) -> void:
 
 static func _region_name(region_id: StringName) -> String:
 	var data := RegionData.for_id(region_id)
-	return data.display_name if data and data.display_name != "" else String(region_id)
+	return TranslationServer.translate(data.display_name) if data and data.display_name != "" else String(region_id)
 
 func _typed(c: Dictionary) -> Dictionary:
 	var out := {}
@@ -255,37 +255,37 @@ func point_prompt(kind: VehiclePoint.Kind) -> String:
 	match kind:
 		VehiclePoint.Kind.WRECK:
 			if state == State.REPAIRING:
-				return "Hurda araç: onarılıyor (%%%d)" % [int(job.ratio() * 100.0) if job else 0]
+				return tr("Hurda araç: onarılıyor (%%%d)") % [int(job.ratio() * 100.0) if job else 0]
 			var missing := _missing(_typed(repair_cost))
 			if not missing.is_empty():
-				return "Hurda araç: %s eksik" % BuildingData.format_cost(missing)
-			return "Onar: Hurda araç (%s)" % BuildingData.format_cost(repair_cost)
+				return tr("Hurda araç: %s eksik") % BuildingData.format_cost(missing)
+			return tr("Onar: Hurda araç (%s)") % BuildingData.format_cost(repair_cost)
 		VehiclePoint.Kind.SELECT:
 			var d := destinations()
 			if d.is_empty():
-				return "Hedef: açık bölge yok"
-			return "Hedef: %s (%d/%d) ›" % [_region_name(selected_destination()), _dest_index + 1, d.size()]
+				return tr("Hedef: açık bölge yok")
+			return tr("Hedef: %s (%d/%d) ›") % [_region_name(selected_destination()), _dest_index + 1, d.size()]
 		VehiclePoint.Kind.DRIVE:
 			if DayNightManager.is_night():
-				return "Araç: yalnız gündüz"
+				return tr("Araç: yalnız gündüz")
 			var dest := selected_destination()
 			if dest == &"":
-				return "Araç: açık bölge yok"
+				return tr("Araç: açık bölge yok")
 			if menu_available():
-				return "Sür: hedef seç"
+				return tr("Sür: hedef seç")
 			var cost := fuel_cost(dest)
 			var lack := cost - ResourceManager.get_amount(Const.RES_FUEL)
 			if lack > 0:
-				return "Sür: %s (%d yakıt eksik)" % [_region_name(dest), lack]
-			return "Sür: %s (%d yakıt)" % [_region_name(dest), cost]
+				return tr("Sür: %s (%d yakıt eksik)") % [_region_name(dest), lack]
+			return tr("Sür: %s (%d yakıt)") % [_region_name(dest), cost]
 		VehiclePoint.Kind.RETURN:
 			if return_needs_day and DayNightManager.is_night():
-				return "Araç: yalnız gündüz"
+				return tr("Araç: yalnız gündüz")
 			var cost := fuel_cost(location)
 			var lack := cost - ResourceManager.get_amount(Const.RES_FUEL)
 			if lack > 0:
-				return "Dön: Yerleşim (%d yakıt eksik)" % lack
-			return "Dön: Yerleşim (%d yakıt)" % cost
+				return tr("Dön: Yerleşim (%d yakıt eksik)") % lack
+			return tr("Dön: Yerleşim (%d yakıt)") % cost
 	return ""
 
 func point_interact(kind: VehiclePoint.Kind) -> void:

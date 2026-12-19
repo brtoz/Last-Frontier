@@ -95,7 +95,7 @@ func _build() -> void:
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_text_label)
-	_hint_label = UiStyle.make_label("Devam için dokun ▼", UiStyle.STONE_LIGHT)
+	_hint_label = UiStyle.label_t("Devam için dokun ▼", UiStyle.STONE_LIGHT)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	col.add_child(_hint_label)
 
@@ -165,7 +165,8 @@ func _show_next() -> void:
 func _show_line() -> void:
 	var line: Dictionary = _current.lines[_line]
 	var speaker := String(line.get("speaker", ""))
-	_name_label.text = speaker
+	# Y1: konuşan adı ve satır ekrana basılırken çevrilir (portre özgün addan seçilir).
+	_name_label.text = tr(speaker)
 	_name_label.visible = speaker != ""
 	_portrait.visible = speaker != ""
 	_portrait_id = Portraits.id_for(speaker)
@@ -175,13 +176,23 @@ func _show_line() -> void:
 		_portrait_tex.visible = tex != null
 		_portrait.color = Color.TRANSPARENT if tex != null else PORTRAIT_COLORS[absi(speaker.hash()) % PORTRAIT_COLORS.size()]
 		_portrait_letter.text = "" if tex != null else speaker.substr(0, 1).to_upper()
-	_text_label.text = String(line.get("text", ""))
+	_text_label.text = tr(String(line.get("text", "")))
 	_text_label.add_theme_color_override("font_color", UiStyle.PAPER if speaker != "" else UiStyle.BONE)
 	_clear_choices()
 	var last := _line >= _current.lines.size() - 1
 	_hint_label.visible = not (last and not _current.choices.is_empty())
-	_hint_label.text = "Devam için dokun ▼" if not last or _current.choices.is_empty() else ""
+	UiStyle.set_key(_hint_label, "Devam için dokun ▼" if not last or _current.choices.is_empty() else "")
 	_place_panel.call_deferred()
+
+## Y1: dil değişince açık satır ve seçenekler yeniden çevrilir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		if _current != null and not _choosing and _line < _current.lines.size():
+			var line: Dictionary = _current.lines[_line]
+			_name_label.text = tr(String(line.get("speaker", "")))
+			_text_label.text = tr(String(line.get("text", "")))
+		_place_panel.call_deferred()
 
 ## Mevcut satırdan ilerler: sonraki satır, seçenekler ya da bitiş. Dokunma/klavye bunu çağırır.
 func advance() -> void:
@@ -200,7 +211,7 @@ func _enter_choices() -> void:
 	_hint_label.visible = false
 	_clear_choices()
 	for i in _current.choices.size():
-		var b := UiStyle.make_button(_current.choices[i])
+		var b := UiStyle.button_t(_current.choices[i])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(choose.bind(i))
 		_choice_box.add_child(b)

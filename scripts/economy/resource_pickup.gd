@@ -23,7 +23,7 @@ func can_interact(_actor: Node) -> bool:
 	return remaining > 0
 
 func get_prompt() -> String:
-	return "Topla: %d %s" % [amount, BuildingData.RESOURCE_NAMES.get(StringName(resource_type), resource_type)]
+	return tr("Topla: %d %s") % [amount, tr(BuildingData.RESOURCE_NAMES.get(StringName(resource_type), resource_type))]
 
 func _on_interact(_actor: Node) -> void:
 	ResourceManager.add(StringName(resource_type), amount)

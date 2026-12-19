@@ -14,9 +14,14 @@ extends Control
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_button.action = &"open_menu"
-	menu_button.set_label_text("Menü")
+	menu_button.set_label_text(tr("Menü"))
 	get_viewport().size_changed.connect(layout)
 	layout()
+
+## Y1: dil değişince düğme yazısı yeniden çevrilir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		menu_button.set_label_text(tr("Menü"))
 
 func layout() -> void:
 	var vp := get_viewport_rect().size

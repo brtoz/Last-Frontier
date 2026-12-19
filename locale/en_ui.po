@@ -1,8 +1,906 @@
-# Son Sınır İngilizce çevirisi. Anahtar (msgid) Türkçe kaynak metindir (MIMARI: Yerelleştirme).
+# Son Sınır İngilizce arayüz çevirisi (Y1). Anahtar (msgid) Türkçe kaynak metindir (MIMARI: Yerelleştirme).
+# Kaynak listesi: tools/i18n/extract.gd (arayüz kipi). Oyun adı ve özel adlar çevrilmez.
 msgid ""
 msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: scripts/ui/vehicle_menu.gd:127
+msgid "%d yakıt eksik"
+msgstr "%d fuel short"
+
+#: scripts/ui/management_menu.gd:461
+msgid "%s (%s) Sv.%d/%d"
+msgstr "%s (%s) Lv.%d/%d"
+
+#: scripts/ui/management_menu.gd:530
+msgid "%s (%s): boş"
+msgstr "%s (%s): empty"
+
+#: scripts/ui/management_menu.gd:520
+msgid "%s (%s): inşa ediliyor %%%d"
+msgstr "%s (%s): building %d%%"
+
+#: scripts/ui/management_menu.gd:526
+msgid "%s (%s): tamam"
+msgstr "%s (%s): done"
+
+#: scripts/ui/management_menu.gd:525
+msgid "%s (%s): tamam, %s"
+msgstr "%s (%s): done, %s"
+
+#: scripts/buildings/build_site.gd:145
+msgid "%s Sv.%d: %s araştırması gerekli"
+msgstr "%s Lv.%d: needs %s research"
+
+#: scripts/buildings/build_site.gd:148
+msgid "%s Sv.%d: %s eksik"
+msgstr "%s Lv.%d: need %s"
+
+#: scripts/ui/management_menu.gd:479
+msgid "%s araştırması gerekli"
+msgstr "Needs %s research"
+
+#: scripts/research/research_manager.gd:169 scripts/ui/management_menu.gd:482
+msgid "%s eksik"
+msgstr "Need %s"
+
+#: scripts/buildings/build_site.gd:139
+msgid "%s geliştiriliyor (%%%d)"
+msgstr "Upgrading %s (%d%%)"
+
+#: scripts/ui/management_menu.gd:542 scripts/ui/management_menu.gd:547
+msgid "%s gerekli"
+msgstr "Needs %s"
+
+#: scripts/buildings/build_site.gd:66
+msgid "%s inşa ediliyor (%%%d)"
+msgstr "Building %s (%d%%)"
+
+#: scripts/buildings/build_site.gd:70
+msgid "%s kilitli: %s"
+msgstr "%s locked: %s"
+
+#: scripts/ui/hud.gd:312
+msgid "%s yaralandı"
+msgstr "%s injured"
+
+#: scripts/ui/hud.gd:315
+msgid "%s öldü"
+msgstr "%s died"
+
+#: scripts/ui/vehicle_menu.gd:147
+msgid "%s — %d yakıt"
+msgstr "%s — %d fuel"
+
+#: scripts/ui/management_menu.gd:470
+msgid "%s → Sv.%d\n  Etki: %s"
+msgstr "%s → Lv.%d\n  Effect: %s"
+
+#: scripts/ui/management_menu.gd:468
+msgid "%s → Sv.%d\n  Maliyet: %s, etki: %s"
+msgstr "%s → Lv.%d\n  Cost: %s, effect: %s"
+
+#: scripts/ui/management_menu.gd:566
+msgid "%s, işçi %d/%d, parti %%%d"
+msgstr "%s, workers %d/%d, batch %d%%"
+
+#: scripts/ui/management_menu.gd:370
+msgid "%s: %d / %s"
+msgstr "%s: %d / %s"
+
+#: scripts/buildings/build_site.gd:74
+msgid "%s: %s araştırması gerekli"
+msgstr "%s: needs %s research"
+
+#: scripts/buildings/build_site.gd:77 scripts/world/obstacles/region_obstacle.gd:90
+msgid "%s: %s eksik"
+msgstr "%s: need %s"
+
+#: scripts/buildings/build_site.gd:72
+msgid "%s: %s gerekli"
+msgstr "%s: needs %s"
+
+#: scripts/ui/management_menu.gd:574
+msgid "%s: açık"
+msgstr "%s: open"
+
+#: scripts/ui/management_menu.gd:574
+msgid "%s: açık (buradasın)"
+msgstr "%s: open (you are here)"
+
+#: scripts/ui/management_menu.gd:467
+msgid "%s: en üst seviye"
+msgstr "%s: max level"
+
+#: scripts/ui/management_menu.gd:464
+msgid "%s: geliştiriliyor %%%d"
+msgstr "%s: upgrading %d%%"
+
+#: scripts/ui/management_menu.gd:579 scripts/world/obstacles/region_obstacle.gd:87
+msgid "%s: kilitli"
+msgstr "%s: locked"
+
+#: scripts/ui/management_menu.gd:578
+msgid "%s: kilitli — %s"
+msgstr "%s: locked — %s"
+
+#: scripts/world/obstacles/region_obstacle.gd:83
+msgid "%s: çalışılıyor (%%%d)"
+msgstr "%s: in progress (%d%%)"
+
+#: scripts/ui/research_page.gd:148
+msgid "Aktif araştırma yok"
+msgstr "No active research"
+
+#: scenes/world/regions/siginak.tscn scenes/world/regions/yeralti.tscn
+msgid "Al"
+msgstr "Take"
+
+#: scripts/ui/quest_page.gd:107
+msgid "Ana görev"
+msgstr "Main quest"
+
+#: scripts/ui/menu/settings_screen.gd:12
+msgid "Ana ses"
+msgstr "Master"
+
+#: scenes/world/caches/supply_cache.tscn
+msgid "Ara"
+msgstr "Search"
+
+#: scripts/world/caches/supply_cache.gd:28
+msgid "Ara: %s"
+msgstr "Search: %s"
+
+#: scripts/ui/menu/settings_screen.gd:16
+msgid "Arayüz"
+msgstr "Interface"
+
+#: scripts/ui/vehicle_menu.gd:122
+msgid "Araç yerleşimde değil"
+msgstr "Vehicle not at base"
+
+#: scripts/world/vehicle/vehicle.gd:273
+msgid "Araç: açık bölge yok"
+msgstr "Vehicle: no open region"
+
+#: scripts/ui/vehicle_menu.gd:50
+msgid "Araç: hedef seç"
+msgstr "Vehicle: choose destination"
+
+#: scripts/world/vehicle/vehicle.gd:270 scripts/world/vehicle/vehicle.gd:283
+msgid "Araç: yalnız gündüz"
+msgstr "Vehicle: daytime only"
+
+#: scripts/ui/management_menu.gd:25
+msgid "Araştırma"
+msgstr "Research"
+
+#: scripts/research/research_manager.gd:166
+msgid "Araştırma Masası gerekli"
+msgstr "Needs a Research Desk"
+
+#: scripts/ui/research_page.gd:151
+msgid "Araştırma Masası yok: araştırma ilerlemez"
+msgstr "No Research Desk: research won't progress"
+
+#: scripts/ui/research_page.gd:77
+msgid "Araştırma sistemi yok"
+msgstr "No research system"
+
+#: scripts/ui/ui_style.gd:44
+msgid "Asker"
+msgstr "Soldier"
+
+#: scripts/research/research_tree.gd:12
+msgid "Askerî"
+msgstr "Military"
+
+#: scripts/ui/menu/main_menu.gd:84 scripts/ui/menu/pause_menu.gd:51 scripts/ui/menu/settings_screen.gd:67
+msgid "Ayarlar"
+msgstr "Settings"
+
+#: scenes/world/obstacles/locked_door.tscn
+msgid "Aç"
+msgstr "Open"
+
+#: scripts/ui/quest_page.gd:124
+msgid "Başarısız"
+msgstr "Failed"
+
+#: scripts/research/research_manager.gd:159
+msgid "Başka araştırma sürüyor: %s"
+msgstr "Other research in progress: %s"
+
+#: scripts/ui/research_page.gd:116
+msgid "Başlat"
+msgstr "Start"
+
+#: scripts/ui/quest_page.gd:29
+msgid "Belgeler"
+msgstr "Documents"
+
+#: scripts/research/research_manager.gd:155
+msgid "Bilinmeyen araştırma"
+msgstr "Unknown research"
+
+#: scripts/ui/management_menu.gd:22
+msgid "Binalar"
+msgstr "Buildings"
+
+#: scripts/ui/quest_page.gd:186
+msgid "Bir belge seç"
+msgstr "Choose a document"
+
+#: scripts/ui/hud.gd:319
+msgid "Birlik"
+msgstr "Unit"
+
+#: scripts/ui/management_menu.gd:20
+msgid "Birlikler"
+msgstr "Units"
+
+#: scripts/ui/hud.gd:293
+msgid "Bölge açıldı: %s"
+msgstr "Region unlocked: %s"
+
+#: scripts/ui/hud.gd:289
+msgid "Bölge: %s"
+msgstr "Region: %s"
+
+#: scripts/ui/management_menu.gd:23
+msgid "Bölgeler"
+msgstr "Regions"
+
+#: scenes/world/test_map.tscn
+msgid "Bölüm 2'yi bitir"
+msgstr "Finish Chapter 2"
+
+#: scenes/world/test_map.tscn
+msgid "Bölüm 3'ü bitir"
+msgstr "Finish Chapter 3"
+
+#: scripts/ui/hud.gd:305
+msgid "Depo açıldı: %s"
+msgstr "Cache opened: %s"
+
+#: scripts/ui/menu/main_menu.gd:82 scripts/ui/menu/pause_menu.gd:50
+msgid "Devam"
+msgstr "Continue"
+
+#: scripts/ui/ending_screen.gd:70
+msgid "Devam Et"
+msgstr "Keep Playing"
+
+#: scripts/ui/dialogue_box.gd:98 scripts/ui/dialogue_box.gd:184
+msgid "Devam için dokun ▼"
+msgstr "Tap to continue ▼"
+
+#: scripts/ui/ui_style.gd:45
+msgid "Doktor"
+msgstr "Doctor"
+
+#: scripts/ui/management_menu.gd:122
+msgid "Duraklat"
+msgstr "Pause"
+
+#: scripts/ui/menu/pause_menu.gd:47
+msgid "Duraklatıldı"
+msgstr "Paused"
+
+#: scenes/world/vehicle/vehicle.tscn
+msgid "Dön"
+msgstr "Return"
+
+#: scripts/world/vehicle/vehicle.gd:287
+msgid "Dön: Yerleşim (%d yakıt eksik)"
+msgstr "Return: Settlement (%d fuel short)"
+
+#: scripts/world/vehicle/vehicle.gd:288
+msgid "Dön: Yerleşim (%d yakıt)"
+msgstr "Return: Settlement (%d fuel)"
+
+#: scripts/ui/menu/settings_screen.gd:18
+msgid "Düşük"
+msgstr "Low"
+
+#: scripts/ui/menu/settings_screen.gd:14
+msgid "Efekt"
+msgstr "Effects"
+
+#: scripts/world/obstacles/region_obstacle.gd:18
+msgid "Engel"
+msgstr "Obstacle"
+
+#: scripts/ui/hud.gd:309
+msgid "Engel temizlendi"
+msgstr "Obstacle cleared"
+
+#: scripts/ui/hud.gd:309
+msgid "Engel temizlendi: %s"
+msgstr "Obstacle cleared: %s"
+
+#: scripts/components/interactable.gd:9
+msgid "Etkileşim"
+msgstr "Interact"
+
+#: scripts/ui/quest_page.gd:109
+msgid "Etkin ana görev yok"
+msgstr "No active main quest"
+
+#: scripts/ui/menu/main_menu.gd:102
+msgid "Evet"
+msgstr "Yes"
+
+#: scripts/ui/menu/settings_screen.gd:119
+msgid "FPS sınırı"
+msgstr "FPS limit"
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Fabrika barikatı: önce Askerî kayıtları"
+msgstr "Factory barricade: Military records first"
+
+#: scripts/ui/hud.gd:201
+msgid "Gece"
+msgstr "Night"
+
+#: scripts/ui/menu/main_menu.gd:78
+msgid "Gece bastırmadan üssü ayakta tut."
+msgstr "Keep the base standing before night falls."
+
+#: scripts/ui/management_menu.gd:442
+msgid "Geliştir"
+msgstr "Upgrade"
+
+#: scripts/buildings/build_site.gd:149
+msgid "Geliştir: %s Sv.%d (%s)"
+msgstr "Upgrade: %s Lv.%d (%s)"
+
+#: scripts/ui/management_menu.gd:414
+msgid "Geliştirme"
+msgstr "Upgrades"
+
+#: scripts/ui/menu/settings_screen.gd:131
+msgid "Geri"
+msgstr "Back"
+
+#: scenes/world/obstacles/checkpoint_gate.tscn
+msgid "Geç"
+msgstr "Pass"
+
+#: scripts/ui/vehicle_menu.gd:141
+msgid "Gidilecek açık bölge yok"
+msgstr "No open region to travel to"
+
+#: scenes/world/regions/siginak.tscn
+msgid "Gir"
+msgstr "Enter"
+
+#: scripts/ui/menu/settings_screen.gd:117
+msgid "Grafik kalitesi"
+msgstr "Graphics quality"
+
+#: scripts/ui/quest_page.gd:96
+msgid "Görev sistemi yok"
+msgstr "No quest system"
+
+#: scripts/ui/hud.gd:272
+msgid "Görev tamamlandı: %s"
+msgstr "Quest complete: %s"
+
+#: scripts/ui/hud.gd:263
+msgid "Görev: %s"
+msgstr "Quest: %s"
+
+#: scripts/ui/management_menu.gd:24 scripts/ui/quest_page.gd:29
+msgid "Görevler"
+msgstr "Quests"
+
+#: scripts/ui/hud.gd:102 scripts/ui/hud.gd:196
+msgid "Gün %d"
+msgstr "Day %d"
+
+#: scripts/ui/ending_screen.gd:152
+msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Tamamlanan görev %d · Süre %s"
+msgstr "Day %d · Rescued %d · Zombies killed %d · Quests done %d · Time %s"
+
+#: scripts/ui/hud.gd:106 scripts/ui/hud.gd:201
+msgid "Gündüz"
+msgstr "Day"
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Güvenlik kapısı: anahtar kart gerekli"
+msgstr "Security gate: key card needed"
+
+#: scripts/ui/game_over.gd:92
+msgid "Hayatta kalma süresi: %s"
+msgstr "Time survived: %s"
+
+#: scenes/world/vehicle/vehicle.tscn
+msgid "Hedef"
+msgstr "Destination"
+
+#: scripts/world/vehicle/vehicle.gd:267
+msgid "Hedef: %s (%d/%d) ›"
+msgstr "Destination: %s (%d/%d) ›"
+
+#: scripts/world/vehicle/vehicle.gd:266
+msgid "Hedef: açık bölge yok"
+msgstr "Destination: no open region"
+
+#: scripts/ui/quest_page.gd:170
+msgid "Henüz belge bulunmadı"
+msgstr "No documents found yet"
+
+#: scripts/research/research_manager.gd:164
+msgid "Henüz keşfedilmedi"
+msgstr "Not discovered yet"
+
+#: scripts/world/vehicle/vehicle.gd:261
+msgid "Hurda araç: %s eksik"
+msgstr "Wrecked vehicle: need %s"
+
+#: scripts/world/vehicle/vehicle.gd:258
+msgid "Hurda araç: onarılıyor (%%%d)"
+msgstr "Wrecked vehicle: repairing (%d%%)"
+
+#: scripts/ui/management_menu.gd:125 scripts/ui/vehicle_menu.gd:58
+msgid "Kapat"
+msgstr "Close"
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Kartla aç"
+msgstr "Open with card"
+
+#: scripts/ui/management_menu.gd:583
+msgid "Kaydedildi"
+msgstr "Saved"
+
+#: scripts/ui/management_menu.gd:583 scripts/ui/menu/pause_menu.gd:116
+msgid "Kaydedilemedi"
+msgstr "Couldn't save"
+
+#: scripts/ui/management_menu.gd:116
+msgid "Kaydet"
+msgstr "Save"
+
+#: scripts/ui/menu/pause_menu.gd:52
+msgid "Kaydet ve Ana Menü"
+msgstr "Save & Main Menu"
+
+#: scripts/ui/management_menu.gd:21
+msgid "Kaynaklar"
+msgstr "Resources"
+
+#: scripts/ui/management_menu.gd:587
+msgid "Kayıt bulunamadı"
+msgstr "No save found"
+
+#: scripts/ui/management_menu.gd:591
+msgid "Kayıt okunamadı"
+msgstr "Couldn't read save"
+
+#: scenes/world/regions/siginak.tscn
+msgid "Kontrol noktası: Erdem'in telsiz kodu gerekli"
+msgstr "Checkpoint: Erdem's radio code needed"
+
+#: scenes/world/regions/sanayi.tscn scenes/world/regions/sehir.tscn
+msgid "Konuş"
+msgstr "Talk"
+
+#: scripts/ui/touch_controls/context_button.gd:7
+msgid "Kullan"
+msgstr "Use"
+
+#: scenes/units/survivor.tscn
+msgid "Kurtar"
+msgstr "Rescue"
+
+#: scripts/ui/game_over.gd:89
+msgid "Kurtarılan insan: %d"
+msgstr "People rescued: %d"
+
+#: scripts/story/story_director.gd:53
+msgid "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
+msgstr "Leyla is gone. But her notes are still with us, and the answers we need are in them."
+
+#: scripts/story/story_director.gd:29
+msgid "Leyla'nın Notları"
+msgstr "Leyla's Notes"
+
+#: scripts/ui/management_menu.gd:438 scripts/ui/research_page.gd:113
+msgid "Maliyet:"
+msgstr "Cost:"
+
+#: scripts/ui/touch_controls/touch_controls.gd:17 scripts/ui/touch_controls/touch_controls.gd:24
+msgid "Menü"
+msgstr "Menu"
+
+#: scripts/ui/ui_style.gd:28
+msgid "Metal"
+msgstr "Metal"
+
+#: scripts/ui/menu/main_menu.gd:263
+msgid "Mevcut kayıt silinecek.\nYeni oyun başlatılsın mı?"
+msgstr "Your current save will be deleted.\nStart a new game?"
+
+#: scripts/ui/ui_style.gd:46
+msgid "Mühendis"
+msgstr "Engineer"
+
+#: scripts/research/research_tree.gd:11
+msgid "Mühendislik"
+msgstr "Engineering"
+
+#: scripts/ui/ui_style.gd:30
+msgid "Mühimmat"
+msgstr "Ammo"
+
+#: scripts/ui/menu/settings_screen.gd:13
+msgid "Müzik"
+msgstr "Music"
+
+#: scripts/ui/ui_style.gd:27
+msgid "Odun"
+msgstr "Wood"
+
+#: scripts/world/documents/document_pickup.gd:15 scenes/world/documents/document_pickup.tscn
+msgid "Oku"
+msgstr "Read"
+
+#: scenes/world/obstacles/broken_bridge.tscn scenes/world/vehicle/vehicle.tscn
+msgid "Onar"
+msgstr "Repair"
+
+#: scripts/world/vehicle/vehicle.gd:262
+msgid "Onar: Hurda araç (%s)"
+msgstr "Repair: Wrecked vehicle (%s)"
+
+#: scripts/ui/menu/settings_screen.gd:18
+msgid "Orta"
+msgstr "Medium"
+
+#: scripts/ui/menu/settings_screen.gd:15
+msgid "Ortam"
+msgstr "Ambience"
+
+#: scripts/ui/game_over.gd:40
+msgid "Oyun Bitti"
+msgstr "Game Over"
+
+#: scripts/ui/menu/main_menu.gd:271
+msgid "Oyundan çıkılsın mı?"
+msgstr "Quit the game?"
+
+#: scripts/research/research_tree.gd:8
+msgid "Savunma"
+msgstr "Defense"
+
+#: scripts/ui/menu/hint_overlay.gd:9
+msgid "Sağ alttaki Kullan düğmesiyle nesnelerle etkileşime gir."
+msgstr "Use the Use button at bottom right to interact with things."
+
+#: scripts/ui/menu/hint_overlay.gd:11
+msgid "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."
+msgstr "The Menu button at top right shows your units and resources."
+
+#: scripts/research/research_tree.gd:10
+msgid "Sağlık"
+msgstr "Health"
+
+#: scripts/ui/menu/hint_overlay.gd:8
+msgid "Sol alttaki çubuğu sürükleyerek yürü."
+msgstr "Drag the stick at bottom left to walk."
+
+#: scenes/world/obstacles/barricade.tscn
+msgid "Sök"
+msgstr "Dismantle"
+
+#: scenes/world/vehicle/vehicle.tscn
+msgid "Sür"
+msgstr "Drive"
+
+#: scripts/world/vehicle/vehicle.gd:279
+msgid "Sür: %s (%d yakıt eksik)"
+msgstr "Drive: %s (%d fuel short)"
+
+#: scripts/world/vehicle/vehicle.gd:280
+msgid "Sür: %s (%d yakıt)"
+msgstr "Drive: %s (%d fuel)"
+
+#: scripts/world/vehicle/vehicle.gd:275
+msgid "Sür: hedef seç"
+msgstr "Drive: choose destination"
+
+#: scripts/research/research_manager.gd:159
+msgid "Sürüyor"
+msgstr "In progress"
+
+#: scripts/ui/research_page.gd:144
+msgid "Sürüyor: %s"
+msgstr "In progress: %s"
+
+#: scripts/ui/menu/settings_screen.gd:214 scripts/ui/menu/settings_screen.gd:220
+msgid "Sıfırlandı"
+msgstr "Reset done"
+
+#: scripts/ui/quest_page.gd:118
+msgid "Tamamlananlar"
+msgstr "Completed"
+
+#: scripts/research/research_manager.gd:157
+msgid "Tamamlandı"
+msgstr "Completed"
+
+#: scripts/world/obstacles/region_obstacle.gd:20 scenes/world/obstacles/debris.tscn
+msgid "Temizle"
+msgstr "Clear"
+
+#: scripts/world/caches/supply_cache.gd:10
+msgid "Terk edilmiş depo"
+msgstr "Abandoned cache"
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Teslim et"
+msgstr "Hand over"
+
+#: scenes/world/pickups/ammo_pickup.tscn scenes/world/pickups/food_pickup.tscn scenes/world/pickups/fuel_pickup.tscn scenes/world/pickups/medicine_pickup.tscn scenes/world/pickups/metal_pickup.tscn scenes/world/pickups/wood_pickup.tscn
+msgid "Topla"
+msgstr "Gather"
+
+#: scripts/economy/resource_pickup.gd:26
+msgid "Topla: %d %s"
+msgstr "Gather: %d %s"
+
+#: scripts/ui/game_over.gd:90
+msgid "Toplam kaynak: %s"
+msgstr "Total resources: %s"
+
+#: scripts/ui/management_menu.gd:325
+msgid "Toplam: %d"
+msgstr "Total: %d"
+
+#: scenes/world/regions/orman.tscn
+msgid "Tırman"
+msgstr "Climb"
+
+#: scripts/ui/game_over.gd:88
+msgid "Ulaşılan gün: %d"
+msgstr "Day reached: %d"
+
+#: scripts/ui/menu/main_menu.gd:106
+msgid "Vazgeç"
+msgstr "Cancel"
+
+#: scripts/ui/ui_style.gd:32
+msgid "Yakıt"
+msgstr "Fuel"
+
+#: scripts/ui/vehicle_menu.gd:138
+msgid "Yakıt: %d"
+msgstr "Fuel: %d"
+
+#: scripts/ui/vehicle_menu.gd:124
+msgid "Yalnız gündüz"
+msgstr "Daytime only"
+
+#: scripts/ui/quest_page.gd:113
+msgid "Yan görevler"
+msgstr "Side quests"
+
+#: scripts/ui/management_menu.gd:352
+msgid "Yaralı: %d    Aç: %d"
+msgstr "Injured: %d    Hungry: %d"
+
+#: scripts/ui/ending_screen.gd:73 scripts/ui/menu/main_menu.gd:83
 msgid "Yeni Oyun"
 msgstr "New Game"
+
+#: scripts/ui/hud.gd:268
+msgid "Yeni görev: %s"
+msgstr "New quest: %s"
+
+#: scripts/ui/game_over.gd:50
+msgid "Yeniden Başla"
+msgstr "Restart"
+
+#: scripts/ui/ui_style.gd:29
+msgid "Yiyecek"
+msgstr "Food"
+
+#: scripts/ui/hud.gd:299
+msgid "Yiyecek dağıtıldı: %d kişi doydu"
+msgstr "Food handed out: %d fed"
+
+#: scripts/ui/hud.gd:297
+msgid "Yiyecek yetmedi: %d kişi aç kaldı"
+msgstr "Not enough food: %d went hungry"
+
+#: scripts/ui/management_menu.gd:109
+msgid "Yönetim"
+msgstr "Base"
+
+#: scripts/ui/management_menu.gd:119
+msgid "Yükle"
+msgstr "Load"
+
+#: scripts/ui/menu/settings_screen.gd:18
+msgid "Yüksek"
+msgstr "High"
+
+#: scripts/ui/research_page.gd:17
+msgid "bitti"
+msgstr "done"
+
+#: scripts/ui/hud.gd:305
+msgid "boş"
+msgstr "empty"
+
+#: scripts/ui/management_menu.gd:488
+msgid "can"
+msgstr "health"
+
+#: scripts/ui/management_menu.gd:561
+msgid "depo dolu"
+msgstr "storage full"
+
+#: scripts/ui/management_menu.gd:564
+msgid "girdi yok"
+msgstr "no input"
+
+#: scripts/buildings/build_site.gd:70
+msgid "hikâyede ilerle"
+msgstr "advance the story"
+
+#: scripts/buildings/building_data.gd:11
+msgid "ilaç"
+msgstr "medicine"
+
+#: scripts/ui/management_menu.gd:558
+msgid "işçi bekliyor"
+msgstr "waiting for workers"
+
+#: scripts/ui/management_menu.gd:488
+msgid "kapasite"
+msgstr "capacity"
+
+#: scripts/ui/research_page.gd:14
+msgid "kilitli"
+msgstr "locked"
+
+#: scripts/ui/management_menu.gd:540
+msgid "kilitli: %s"
+msgstr "locked: %s"
+
+#: scripts/ui/management_menu.gd:488
+msgid "menzil"
+msgstr "range"
+
+#: scripts/buildings/building_data.gd:8
+msgid "metal"
+msgstr "metal"
+
+#: scripts/buildings/building_data.gd:10
+msgid "mühimmat"
+msgstr "ammo"
+
+#: scripts/buildings/building_data.gd:7
+msgid "odun"
+msgstr "wood"
+
+#: scripts/ui/management_menu.gd:459 scripts/ui/management_menu.gd:514
+msgid "sağ"
+msgstr "right"
+
+#: scripts/ui/management_menu.gd:459 scripts/ui/management_menu.gd:514
+msgid "sol"
+msgstr "left"
+
+#: scripts/ui/research_page.gd:114
+msgid "süre %s"
+msgstr "time %s"
+
+#: scripts/ui/research_page.gd:16
+msgid "sürüyor"
+msgstr "in progress"
+
+#: scripts/ui/management_menu.gd:370
+msgid "sınırsız"
+msgstr "unlimited"
+
+#: scripts/ui/research_page.gd:15
+msgid "uygun"
+msgstr "available"
+
+#: scripts/buildings/building_data.gd:12
+msgid "yakıt"
+msgstr "fuel"
+
+#: scripts/story/story_point.gd:46
+msgid "yetersiz"
+msgstr "not enough"
+
+#: scripts/buildings/building_data.gd:9
+msgid "yiyecek"
+msgstr "food"
+
+#: scripts/ui/management_menu.gd:491 scripts/ui/ui_icons.gd:65
+msgid "yok"
+msgstr "none"
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Çalıştır"
+msgstr "Start"
+
+#: scripts/ui/menu/main_menu.gd:85
+msgid "Çıkış"
+msgstr "Quit"
+
+#: scripts/ui/quest_page.gd:155
+msgid "Ödül:"
+msgstr "Reward:"
+
+#: scripts/ui/game_over.gd:91
+msgid "Öldürülen zombi: %d"
+msgstr "Zombies killed: %d"
+
+#: scripts/research/research_manager.gd:162
+msgid "Önce: %s"
+msgstr "First: %s"
+
+#: scripts/research/research_tree.gd:9
+msgid "Üretim"
+msgstr "Production"
+
+#: scripts/ui/management_menu.gd:556
+msgid "çalışıyor"
+msgstr "working"
+
+#: scripts/ui/management_menu.gd:488
+msgid "üretim"
+msgstr "production"
+
+#: scripts/ui/ui_style.gd:31
+msgid "İlaç"
+msgstr "Medicine"
+
+#: scripts/story/story_point.gd:12
+msgid "İncele"
+msgstr "Examine"
+
+#: scenes/buildings/build_site.tscn
+msgid "İnşa et"
+msgstr "Build"
+
+#: scripts/buildings/build_site.gd:78
+msgid "İnşa et: %s (%s)"
+msgstr "Build: %s (%s)"
+
+#: scripts/ui/menu/hint_overlay.gd:10
+msgid "İnşa noktalarında Kullan'a basarak bina kur."
+msgstr "Press Use at build spots to construct buildings."
+
+#: scripts/ui/management_menu.gd:513
+msgid "İnşa noktası"
+msgstr "Build spot"
+
+#: scripts/ui/management_menu.gd:395
+msgid "İnşa noktası yok"
+msgstr "No build spots"
+
+#: scripts/ui/research_page.gd:54
+msgid "İptal"
+msgstr "Cancel"
+
+#: scripts/ui/menu/settings_screen.gd:124
+msgid "İpuçlarını sıfırla"
+msgstr "Reset tips"
+
+#: scripts/ui/ui_style.gd:43
+msgid "İşçi"
+msgstr "Worker"
+
+#: scenes/world/regions/sehir.tscn
+msgid "Şehir barikatı: önce Yer Altı kayıtları"
+msgstr "City barricade: Underground records first"

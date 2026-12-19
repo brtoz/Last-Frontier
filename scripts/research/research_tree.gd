@@ -5,11 +5,11 @@ extends Resource
 
 ## Dal kimliği → görünen ad (sıra ekrandaki sıradır).
 const BRANCHES := {
-	&"defense": "Savunma",
-	&"production": "Üretim",
-	&"health": "Sağlık",
-	&"engineering": "Mühendislik",
-	&"military": "Askerî",
+	&"defense": "Savunma",  # i18n
+	&"production": "Üretim",  # i18n
+	&"health": "Sağlık",  # i18n
+	&"engineering": "Mühendislik",  # i18n
+	&"military": "Askerî",  # i18n
 }
 
 @export var researches: Array[ResearchData] = []

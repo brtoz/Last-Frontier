@@ -15,9 +15,9 @@ enum State { INTACT, CLEARING, CLEARED }
 ## Açacağı bölgenin kimliği (Region.id).
 @export var region_id: StringName = &""
 ## Görünen ad (prompt metinleri için), ör. "Enkaz".
-@export var display_name := "Engel"
+@export var display_name := "Engel"  # i18n
 ## Etkileşimdeki fiil, ör. "Temizle", "Onar".
-@export var action_verb := "Temizle"
+@export var action_verb := "Temizle"  # i18n
 ## Maliyet: {"wood": 8}
 @export var cost: Dictionary = {}
 ## Temizlenmesi için gereken iş (işçi saniyesi).
@@ -80,17 +80,17 @@ func can_interact(_actor: Node) -> bool:
 func get_prompt() -> String:
 	match state:
 		State.CLEARING:
-			return "%s: çalışılıyor (%%%d)" % [display_name, int(job.ratio() * 100.0) if job else 0]
+			return tr("%s: çalışılıyor (%%%d)") % [tr(display_name), int(job.ratio() * 100.0) if job else 0]
 		State.CLEARED:
-			return display_name
+			return tr(display_name)
 	if is_locked():
-		return locked_hint if locked_hint != "" else "%s: kilitli" % display_name
+		return tr(locked_hint) if locked_hint != "" else tr("%s: kilitli") % tr(display_name)
 	var missing := missing_resources()
 	if not missing.is_empty():
-		return "%s: %s eksik" % [display_name, BuildingData.format_cost(missing)]
+		return tr("%s: %s eksik") % [tr(display_name), BuildingData.format_cost(missing)]
 	if cost.is_empty():
-		return "%s: %s" % [action_verb, display_name]
-	return "%s: %s (%s)" % [action_verb, display_name, BuildingData.format_cost(cost)]
+		return "%s: %s" % [tr(action_verb), tr(display_name)]
+	return "%s: %s (%s)" % [tr(action_verb), tr(display_name), BuildingData.format_cost(cost)]
 
 func missing_resources() -> Dictionary:
 	var out := {}

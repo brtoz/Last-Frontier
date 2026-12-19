@@ -17,7 +17,7 @@ func can_interact(_actor: Node) -> bool:
 
 func get_prompt() -> String:
 	var v := _vehicle()
-	return v.point_prompt(kind) if v else prompt
+	return v.point_prompt(kind) if v else tr(prompt)
 
 func _on_interact(_actor: Node) -> void:
 	var v := _vehicle()

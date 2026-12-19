@@ -7,7 +7,7 @@ extends Interactable
 ## İçerik: {"food": 4, "medicine": 2}
 @export var contents: Dictionary = {}
 ## Görünen ad, ör. "Terk edilmiş market".
-@export var display_name := "Terk edilmiş depo"
+@export var display_name := "Terk edilmiş depo"  # i18n
 ## Kayıt kimliği; boşsa düğüm adı kullanılır. Haritada benzersiz olmalı.
 @export var cache_id := ""
 
@@ -25,7 +25,7 @@ func can_interact(_actor: Node) -> bool:
 	return not opened
 
 func get_prompt() -> String:
-	return display_name if opened else "Ara: %s" % display_name
+	return tr(display_name) if opened else tr("Ara: %s") % tr(display_name)
 
 ## Aranınca verilecek miktarlar (bölge çarpanı uygulanmış).
 func loot() -> Dictionary:

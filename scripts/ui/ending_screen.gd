@@ -67,12 +67,24 @@ func _build() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
 	root.add_child(row)
-	_continue_button = UiStyle.make_button("Devam Et", 130)
+	_continue_button = UiStyle.button_t("Devam Et", 130)
 	_continue_button.pressed.connect(_on_continue_pressed)
 	row.add_child(_continue_button)
-	_new_button = UiStyle.make_button("Yeni Oyun", 130)
+	_new_button = UiStyle.button_t("Yeni Oyun", 130)
 	_new_button.pressed.connect(_on_new_pressed)
 	row.add_child(_new_button)
+
+## Y1: dil değişince düğmeler, istatistik ve (StoryDirector varsa) başlık ile sonsöz yeniden çevrilir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		if _shown:
+			_stats.text = stats_text()
+			var sd := get_tree().get_first_node_in_group(&"story_director") if is_inside_tree() else null
+			if sd != null and sd.has_method("epilogue_text") and _ending_id != &"":
+				_title.text = sd.ending_title(_ending_id)
+				_epilogue.text = sd.epilogue_text(_ending_id)
+			layout.call_deferred()
 
 func layout() -> void:
 	var vp := get_viewport_rect().size
@@ -137,7 +149,7 @@ func show_ending(ending_id: StringName, title: String, epilogue: String) -> void
 ## `GameState.stats` özeti: gün, kurtarılan, öldürülen zombi, tamamlanan görev, süre.
 static func stats_text() -> String:
 	var s := GameState.stats
-	return "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Tamamlanan görev %d · Süre %s" % [
+	return UiStyle.tx("Gün %d · Kurtarılan %d · Öldürülen zombi %d · Tamamlanan görev %d · Süre %s") % [
 		DayNightManager.day, int(s.get("rescued", 0)), int(s.get("zombies_killed", 0)),
 		int(s.get("quests_completed", 0)), UiStyle.format_duration(float(s.get("play_time_sec", 0.0)))]
 

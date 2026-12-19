@@ -1,0 +1,1497 @@
+# Son Sınır kaynak metinleri (tools/i18n/extract.gd ile üretildi; elle düzenlemeyin).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: data/dialogues/telsiz_bolum4.tres
+msgid "\"Atlas\" dedi. Kasaba'daki evlerde bu isimde kutular görmüştüm."
+msgstr ""
+
+#: data/dialogues/bolum5_bitis.tres
+msgid "\"Son Sınır\" bir yayın değilmiş. Şehri çevreleyen karantina hattının adıymış."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "%d kişiyi karanlıktan çekip çıkardık. Benzin istasyonu artık bir kasabanın, belki de bir şehrin çekirdeği."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum4.tres
+msgid "...Atlas... tesis mühürlendi... karantina hattı kapatılıyor... hışırtı..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum7.tres
+msgid "...Sanayi Bölgesi'ne yaklaşmayın. Burası bizim. Selim konuşuyor... hışırtı..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum10.tres
+msgid "...Son Sınır açık. Hayatta kalanlar doğuya, sığınağa. Kapı açık. Bekliyoruz."
+msgstr ""
+
+#: data/dialogues/notlar/telsiz_bolum8.tres data/dialogues/telsiz_bolum8.tres
+msgid "...Yer Altı Tesisi... güç kesildi... Denek 0 tutulamıyor, tekrar ediyorum, tutulamıyor... hışırtı..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum9.tres
+msgid "...Yüzbaşı Erdem, Son Sınır hattı. Atlas verisini taşıyan grup, beni dinleyin... hışırtı..."
+msgstr ""
+
+#: data/dialogues/final_gecesi_bitis.tres
+msgid "...burası Kuzey Kampı, veriyi aldık... burası Liman, aldık... aldık..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum6.tres
+msgid "...burası Merkez Hastanesi... Dr. Kaya... SINIR-7 numuneleri hâlâ bende... hışırtı..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum1.tres
+msgid "...hışırtı... Son Sınır açık. Hayatta kalanlar doğuya, sığınağa... hışırtı..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum2.tres
+msgid "...kasabadaki eczane... kimse var mı... hışırtı..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum5.tres
+msgid "...kontrol noktası Bravo... köprü havaya uçuruldu... geride kalan sivil personel... hışırtı..."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum3.tres
+msgid "...tüm birliklere... sürü batıdan ilerliyor... hat geri çekiliyor... hışırtı..."
+msgstr ""
+
+#: data/quests/documents/atlas_logosu.tres
+msgid "ATLAS BİYOTEKNİK A.Ş. - SOĞUK ZİNCİR SEVKİYATI\nAlıcı: Kasaba Sağlık Ocağı\nİçerik: S7 klinik deneme kitleri (12 koli)\nNot: Gönüllü listesi ektedir. Yan etki görülürse yalnızca Atlas acil hattı aranacak. Yerel makamlara bilgi VERİLMEYECEK."
+msgstr ""
+
+#: data/quests/documents/atlas_tahliye_emri.tres
+msgid "ATLAS İÇ YAZI - ÇOK GİZLİ\nTüm SINIR-7 verisi ve ters prototip, askerî eskortla doğudaki Son Sığınak'a taşınacaktır.\nTesis mühürlenecek. Geride kalan personel için ikinci araç GÖNDERİLMEYECEKTİR."
+msgstr ""
+
+#: scenes/world/regions/hastane.tscn
+msgid "Acil servis dolabı"
+msgstr ""
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Akaryakıt istasyonu"
+msgstr ""
+
+#: data/dialogues/notlar/bolum8_baslangic.tres
+msgid "Altı çizilmiş: \"Kayıtları alıp hemen çıkın. Orada adını anmaya bile korktuğumuz şeyler var.\""
+msgstr ""
+
+#: data/dialogues/bolum3_bitis.tres
+msgid "Ama durduk. Artık sadece hayatta kalmak yetmez, ne olduğunu anlamalıyız. Bir araştırma masası kuralım."
+msgstr ""
+
+#: data/dialogues/bolum7_baslangic.tres
+msgid "Anahtar kart Sanayi'deki toplulukta. Barikatı aç, Selim'le konuş."
+msgstr ""
+
+#: data/buildings/research_desk.tres
+msgid "Araştırma Masası"
+msgstr ""
+
+#: data/research/asker_egitimi.tres
+msgid "Asker Eğitimi"
+msgstr ""
+
+#: data/dialogues/kemal_tanisma.tres
+msgid "Askerler kaçarken buradaydım. Komutanlık çadırından dosyaları kucaklayıp gittiler, yarısını yolda düşürdüler. Bak bakalım."
+msgstr ""
+
+#: data/quests/documents/kasaba_tahliye_listesi.tres
+msgid "Askerler sabah geldi, yalnızca listedekileri aldılar. Listede hep aynı kişiler vardı: Atlas'ın aşı denemesine gidenler. \"Kontrol için\" dediler. Hiçbiri dönmedi.\nKalanlara \"evinizden çıkmayın\" dediler.\nDün gece Hüseyin'in oğlu kapıyı tırmaladı. Hüseyin açmadı. Ben de açmadım."
+msgstr ""
+
+#: data/quests/bolum5_askeri_bolge.tres
+msgid "Askerî Bölge"
+msgstr ""
+
+#: data/regions/askeri.tres scenes/world/regions/askeri.tscn
+msgid "Askerî Kontrol Noktası"
+msgstr ""
+
+#: data/dialogues/yan_kemal_arac.tres
+msgid "Askerî bölgedeki o hurda araç var ya? Metal ve yakıt getirin, onu yürütürüm. Bacaklarımız çok yoruldu."
+msgstr ""
+
+#: data/dialogues/bolum5_baslangic.tres
+msgid "Askerî bölgeye köprü olmadan geçemeyiz. Onarmak için malzeme ve el lazım."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum3.tres
+msgid "Askerî frekans! Bir sürüden söz ediyorlar. Hazırlanmamız gerek."
+msgstr ""
+
+#: data/research/jenerator.tres
+msgid "Askerî kayıtlardaki şemalarla bir jeneratör kurulur. İnşaat ve üretim %15 hızlanır; her gün 1 yakıt harcar, yakıt yoksa o gün çalışmaz."
+msgstr ""
+
+#: data/regions/sanayi.tres
+msgid "Askerî kayıtlarını bul, sonra fabrika barikatını sök"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Askerî kontrol noktasında, köprünün ötesinde bir makine ustasının beklediğini hiç öğrenemedik."
+msgstr ""
+
+#: data/research/silah_gelistirme.tres
+msgid "Askerî kontrol noktasından çıkan parçalarla silahlar elden geçirilir. Asker hasarı %25, atış hızı %20 artar."
+msgstr ""
+
+#: data/quests/documents/atlas_logosu.tres
+msgid "Atlas Biyoteknik irsaliyesi"
+msgstr ""
+
+#: data/dialogues/bolum4_bitis.tres
+msgid "Atlas Biyoteknik... ve ordu imzalı bir karantina emri. Bu salgın kendiliğinden çıkmamış."
+msgstr ""
+
+#: data/quests/bolum4_kasabanin_sirlari.tres
+msgid "Atlas logolu belgeyi bul"
+msgstr ""
+
+#: data/research/seri_uretim.tres
+msgid "Atölyelerde tekrar eden işler için kalıplar ve tezgâhlar. Üretim %20 hızlanır; üretim binaları 3. seviyeye geliştirilebilir."
+msgstr ""
+
+#: scenes/world/regions/orman.tscn
+msgid "Avcı kulübesi"
+msgstr ""
+
+#: data/dialogues/telsiz_bolum10.tres
+msgid "Aynı yayın. Ama bu sefer kesilmedi."
+msgstr ""
+
+#: data/dialogues/yan_leyla_ilac.tres
+msgid "Bana bir araştırma masası ve biraz zaman verin. Basit ilaçları kendimiz üretebiliriz."
+msgstr ""
+
+#: scenes/world/obstacles/barricade.tscn
+msgid "Barikat"
+msgstr ""
+
+#: data/dialogues/bolum9_baslangic.tres
+msgid "Barikatı aş, telsiz noktasını bul. Ne istediğini öğrenelim."
+msgstr ""
+
+#: scenes/world/regions/baslangic.tscn
+msgid "Barınak sandığı"
+msgstr ""
+
+#: data/dialogues/bolum4_baslangic.tres
+msgid "Batıdaki orman yolunu enkaz kapatıyor. Onu temizlersek yeni kaynaklara ulaşırız."
+msgstr ""
+
+#: data/regions/baslangic.tres scenes/world/regions/baslangic.tscn
+msgid "Başlangıç Yerleşimi"
+msgstr ""
+
+#: data/dialogues/yan_atlas_gunlugu.tres
+msgid "Belgelerin arasında yırtık bir günlük sayfası var, bir Atlas çalışanının. Başka sayfalar da olmalı."
+msgstr ""
+
+#: data/quests/bolum1_ilk_siginak.tres
+msgid "Benzin istasyonunun çevresini duvarlarla kapat, bir gözetleme kulesi kur ve ilk geceden sağ çık."
+msgstr ""
+
+#: data/quests/yan_erdem_tukurenler.tres
+msgid "Beş Spitter'ı etkisiz hâle getir"
+msgstr ""
+
+#: data/quests/bolum3_buyuk_saldiri.tres
+msgid "Beşinci gece büyük bir sürü geliyor. Duvarları güçlendir, dört askerle hazırlan ve sabaha çık."
+msgstr ""
+
+#: data/quests/bolum3_buyuk_saldiri.tres
+msgid "Beşinci gecenin büyük sürüsünden sağ çık"
+msgstr ""
+
+#: data/quests/bolum3_buyuk_saldiri.tres
+msgid "Bir duvarı 2. seviyeye güçlendir"
+msgstr ""
+
+#: data/quests/yan_brute.tres
+msgid "Bir gece saldırısında, hiç duvar kaybetmeden bir Brute'u etkisiz hâle getir."
+msgstr ""
+
+#: data/quests/yan_kayipsiz_gece.tres
+msgid "Bir geceyi bina kaybetmeden geçir"
+msgstr ""
+
+#: data/quests/yan_kayipsiz_gece.tres
+msgid "Bir geceyi hiç bina kaybetmeden geçir."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum2.tres
+msgid "Bir kadın sesi, Kasaba'dan geliyor. Biri yardım istiyor."
+msgstr ""
+
+#: data/dialogues/bolum7_yardim_bitis.tres
+msgid "Bir şeye ihtiyacın olursa Sanayi'nin kapısı sana açık."
+msgstr ""
+
+#: data/dialogues/karar1.tres
+msgid "Bize yardım et: yiyecek, ilaç ve gece saldırılarına karşı biraz koruma. Kart o zaman senin."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum9.tres
+msgid "Bizi biliyor. Ordu bizi biliyor."
+msgstr ""
+
+#: data/zombies/brute.tres
+msgid "Brute"
+msgstr ""
+
+#: data/dialogues/notlar/telsiz_bolum8.tres
+msgid "Bu eski bir kayıt, tesisin kendi yayını. \"Denek 0\"... Leyla'nın notlarında bu adı görmüştüm."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum8.tres
+msgid "Bu eski bir kayıt, tesisin kendi yayını. \"Denek 0\"... Leyla, bu ne demek?"
+msgstr ""
+
+#: data/dialogues/bolum8_bitis.tres
+msgid "Bu kayıtlarla tedaviyi tamamlayabilirim. Ama prototip burada değil; ekip onu doğudaki sığınağa götürmüş."
+msgstr ""
+
+#: data/dialogues/prototip.tres
+msgid "Bu o. Verilerle birlikte çalışırsa salgını durdurabiliriz."
+msgstr ""
+
+#: data/dialogues/leyla_tanisma.tres
+msgid "Bu salgını biz yaptık. Kasten değil, ama biz yaptık. Arşiv odasında SINIR-7 dosyası var. Onu bulun."
+msgstr ""
+
+#: data/dialogues/erdem_telsiz.tres
+msgid "Bunu kötülükten yapmıyoruz. Tedavi kontrolsüz yayılırsa ne olacağını kim bilebilir?"
+msgstr ""
+
+#: data/dialogues/selim_tanisma.tres
+msgid "Burada iki yüz kişi var ve kışa yiyeceğimiz yetmiyor. Neden sana vereyim?"
+msgstr ""
+
+#: data/dialogues/erdem_telsiz.tres
+msgid "Burası Yüzbaşı Murat Erdem, Son Sınır hattının son komutanı."
+msgstr ""
+
+#: data/quests/yan_atlas_gunlugu.tres
+msgid "Bölgelere dağılmış günlüğün beş parçasını bul."
+msgstr ""
+
+#: data/quests/bolum7_buyuk_topluluk.tres
+msgid "Büyük Topluluk"
+msgstr ""
+
+#: data/quests/documents/denek0_raporu.tres
+msgid "DENEK 0 - GİZLİ\nİlk insan denemesi. Gönüllü: tesis güvenlik görevlisi, 34 yaşında.\nGün 2: Yaralar tamamen kapandı. Gün 6: Kas kütlesi %40 arttı. Uyumuyor.\nGün 11: İki personele saldırdı. Sakinleştiriciler etkisiz.\nGün 12: Hücre 0'a kapatıldı. Güç kesilirse kapılar kilitli KALMAZ."
+msgstr ""
+
+#: data/research/guclendirilmis_kuleler.tres
+msgid "Daha yüksek platformlar ve korkuluklar. Kuledeki askerlerin menzili %25 artar; kuleler 3. seviyeye geliştirilebilir."
+msgstr ""
+
+#: data/dialogues/bolum2_baslangic.tres
+msgid "Daha çok insan, daha çok yiyecek ve malzeme demek. Bir depo da kurmalıyız."
+msgstr ""
+
+#: data/dialogues/selim_tanisma.tres
+msgid "Demek \"Lider\" sensin. İnsanlarının sesi buraya kadar geliyor."
+msgstr ""
+
+#: data/quests/yan_denek0.tres data/zombies/denek0.tres
+msgid "Denek 0"
+msgstr ""
+
+#: data/dialogues/yan_denek0.tres
+msgid "Denek 0 ilk hastaydı, tedavinin en uzun etkisinde kalan kişi. Durmayacak, Lider. Öldürülene kadar her gece gelecek."
+msgstr ""
+
+#: data/quests/documents/denek0_raporu.tres
+msgid "Denek 0 raporu"
+msgstr ""
+
+#: data/quests/yan_denek0.tres
+msgid "Denek 0'ı öldür"
+msgstr ""
+
+#: data/buildings/storage.tres
+msgid "Depo"
+msgstr ""
+
+#: data/quests/bolum2_hayatta_kalanlar.tres
+msgid "Depo kur"
+msgstr ""
+
+#: data/quests/yan_kis_hazirligi.tres
+msgid "Depoda 60 yiyecek biriktir"
+msgstr ""
+
+#: data/quests/yan_kis_hazirligi.tres
+msgid "Depoyu 2. seviyeye geliştir"
+msgstr ""
+
+#: data/dialogues/laboratuvar.tres
+msgid "Derinlerden, metal kapıların arkasından bir şey kükrüyor."
+msgstr ""
+
+#: data/research/mekanik_savunmalar.tres
+msgid "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar."
+msgstr ""
+
+#: data/dialogues/bolum7_baslangic.tres
+msgid "Dikkatli ol. Bir topluluğu ayakta tutan insan, elindekini kolay kolay vermez."
+msgstr ""
+
+#: data/dialogues/final_teslim.tres
+msgid "Doğru olanı yaptın, Lider. Kamyonlar sabah gelecek."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum5.tres
+msgid "Doğudaki köprü. Ordu onu kendi eliyle yıkmış."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Dr. Leyla Kaya ordu laboratuvarına götürüldü. Mektupları kısa ve sansürlü; son satır hep aynı: \"Yayınlamalıydık.\""
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Dr. Leyla Kaya tedavinin tamamlandığını göremedi. Notları onun yerine konuştu."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Dr. Leyla Kaya yaptığı hatayı her gün biraz daha onarıyor. Çadır hastanesinde iyileşen ilk çocuğun adını defterine yazdı."
+msgstr ""
+
+#: data/dialogues/leyla_tanisma.tres
+msgid "Dr. Leyla Kaya. Atlas Biyoteknik'te viroloğum. Yani... viroloğdum."
+msgstr ""
+
+#: data/quests/yan_leyla_ilac.tres
+msgid "Dr. Leyla ile İlaç Üretimi araştırmasını tamamla."
+msgstr ""
+
+#: data/research/ilac_uretimi.tres
+msgid "Dr. Leyla'nın notlarıyla basit ilaçlar hazırlanır. Hastane'de işçiler ilaç üretir."
+msgstr ""
+
+#: data/quests/bolum6_ipuclari.tres
+msgid "Dr. Leyla'yı kurtar"
+msgstr ""
+
+#: data/quests/yan_brute.tres
+msgid "Duvar kaybetmeden bir Brute'u etkisiz hâle getir"
+msgstr ""
+
+#: data/dialogues/yan_duvar_onarimi.tres
+msgid "Duvarlardan biri hasar aldı. Tam cana getirmezsek bir sonraki gece yıkılır."
+msgstr ""
+
+#: data/dialogues/bolum3_baslangic.tres
+msgid "Duvarları güçlendirelim, en az dört kişiyi silah başına geçirelim. İçlerinde iri bir şey varmış. Çok iri."
+msgstr ""
+
+#: data/quests/bolum3_buyuk_saldiri.tres
+msgid "Dört askere ulaş"
+msgstr ""
+
+#: data/dialogues/bolum1_bitis.tres
+msgid "Dün gece Kasaba'da ışık gördüm. Orada başkaları da olabilir."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Dünya hâlâ tehlikeli. Ama sınırlar artık kapanmıyor, açılıyor. Telsizden her gece aynı ses geliyor: \"Son Sınır açık. Herkese.\""
+msgstr ""
+
+#: data/research/asker_egitimi.tres
+msgid "Düzenli atış talimi. Asker hasarı %20 artar."
+msgstr ""
+
+#: data/dialogues/bolum10_baslangic.tres data/dialogues/bolum1_baslangic.tres data/dialogues/bolum1_bitis.tres data/dialogues/bolum2_baslangic.tres data/dialogues/bolum2_bitis.tres data/dialogues/bolum3_baslangic.tres data/dialogues/bolum3_bitis.tres data/dialogues/bolum4_baslangic.tres data/dialogues/bolum4_bitis.tres data/dialogues/bolum5_baslangic.tres data/dialogues/bolum5_bitis.tres data/dialogues/bolum6_baslangic.tres data/dialogues/bolum7_baslangic.tres data/dialogues/bolum7_zorla_baslangic.tres data/dialogues/bolum7_zorla_bitis.tres data/dialogues/bolum8_bitis.tres data/dialogues/bolum9_baslangic.tres data/dialogues/bolum9_bitis.tres data/dialogues/final_gecesi_baslangic.tres data/dialogues/final_gecesi_bitis.tres data/dialogues/final_teslim.tres data/dialogues/karar1.tres data/dialogues/karar2.tres data/dialogues/notlar/bolum10_baslangic.tres data/dialogues/notlar/bolum8_bitis.tres data/dialogues/notlar/bolum9_bitis.tres data/dialogues/notlar/karar2.tres data/dialogues/notlar/telsiz_bolum8.tres data/dialogues/telsiz_bolum1.tres data/dialogues/telsiz_bolum10.tres data/dialogues/telsiz_bolum2.tres data/dialogues/telsiz_bolum3.tres data/dialogues/telsiz_bolum4.tres data/dialogues/telsiz_bolum5.tres data/dialogues/telsiz_bolum6.tres data/dialogues/telsiz_bolum7.tres data/dialogues/telsiz_bolum8.tres data/dialogues/telsiz_bolum9.tres data/dialogues/yan_atlas_gunlugu.tres data/dialogues/yan_brute.tres data/dialogues/yan_duvar_onarimi.tres data/dialogues/yan_eczaci.tres data/dialogues/yan_gozetleme_kulesi.tres data/dialogues/yan_kayipsiz_gece.tres data/dialogues/yan_kis_hazirligi.tres
+msgid "Ece"
+msgstr ""
+
+#: data/quests/documents/ece_telsiz_defteri.tres
+msgid "Ece'nin telsiz defteri"
+msgstr ""
+
+#: data/quests/yan_eczaci.tres
+msgid "Eczacıyı kurtar"
+msgstr ""
+
+#: scenes/world/regions/kasaba.tscn
+msgid "Eczane deposu"
+msgstr ""
+
+#: data/research/elektrik_sistemleri.tres
+msgid "Elektrik Sistemleri"
+msgstr ""
+
+#: data/dialogues/bolum4_bitis.tres
+msgid "Emirde doğudaki askerî kontrol noktası geçiyor. Cevaplar orada olabilir."
+msgstr ""
+
+#: data/dialogues/erdem_telsiz.tres data/dialogues/final_teslim.tres data/dialogues/karar2.tres data/dialogues/notlar/karar2.tres data/dialogues/yan_erdem_tukurenler.tres
+msgid "Erdem"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Erdem sözünü tuttu. Kamyonlar geldi, yerleşim hattın arkasına taşındı. Duvarlar yüksek, nöbetler düzenli, yemek her gün dağıtılıyor. Telsiz artık yalnızca askerî frekansları çekiyor."
+msgstr ""
+
+#: data/quests/yan_erdem_tukurenler.tres
+msgid "Erdem'in adamlarını avlayan tükürenleri temizle."
+msgstr ""
+
+#: data/dialogues/bolum9_baslangic.tres
+msgid "Erdem'in sinyali Şehir Merkezi'nden geliyor. Orası sürülerin yuvası."
+msgstr ""
+
+#: data/regions/siginak.tres
+msgid "Erdem'in telsiz koduyla kontrol noktasından geç"
+msgstr ""
+
+#: scenes/world/regions/sehir.tscn
+msgid "Erdem'in telsizi"
+msgstr ""
+
+#: data/quests/bolum9_gercek.tres
+msgid "Erdem'in telsiziyle konuş"
+msgstr ""
+
+#: scenes/world/regions/kasaba.tscn
+msgid "Ev kileri"
+msgstr ""
+
+#: data/quests/yan_selim_fabrika.tres
+msgid "Fabrika Deposu"
+msgstr ""
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Fabrika barikatı"
+msgstr ""
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Fabrika deposu"
+msgstr ""
+
+#: data/dialogues/yan_selim_fabrika.tres
+msgid "Fabrika deposunu iri olanlar bastı. İkisini temizlersen depodakileri paylaşırız."
+msgstr ""
+
+#: data/quests/documents/siginak_gunlugu.tres
+msgid "Gece 41: Vericiyi yine açtım, saat 03:10. Belki birileri duyar.\nGece 52: Ekipten üç kişi kaldı. Prototip soğutucuda ama veriler eksik; Kaya'nın notları olmadan tamamlayamıyoruz.\nGece 60: Yüzbaşı kapı kodunu değiştirdi. \"Kimse girmeyecek, kimse çıkmayacak\" dedi. Ben yine de yayını açık bırakıyorum."
+msgstr ""
+
+#: data/dialogues/yan_kis_hazirligi.tres
+msgid "Geceler soğumaya başladı. Kış gelmeden depoyu genişletip ambarı doldurmalıyız."
+msgstr ""
+
+#: data/dialogues/bolum7_zorla_bitis.tres
+msgid "Geceyi atlattık. Sürüyü bize Selim'in insanları mı sürdü? Bunu hiç bilemeyeceğiz."
+msgstr ""
+
+#: data/research/gelismis_duvarlar.tres
+msgid "Gelişmiş Duvarlar"
+msgstr ""
+
+#: data/research/gelismis_tedavi.tres
+msgid "Gelişmiş Tedavi"
+msgstr ""
+
+#: data/research/genis_depolar.tres
+msgid "Geniş Depolar"
+msgstr ""
+
+#: data/quests/bolum9_gercek.tres
+msgid "Gerçek"
+msgstr ""
+
+#: data/dialogues/bolum3_bitis.tres
+msgid "Gördün mü onu? Duvarı kâğıt gibi itiyordu."
+msgstr ""
+
+#: data/buildings/watchtower.tres data/quests/yan_gozetleme_kulesi.tres
+msgid "Gözetleme Kulesi"
+msgstr ""
+
+#: scenes/world/regions/orman.tscn
+msgid "Gözetleme kulesi"
+msgstr ""
+
+#: data/quests/bolum1_ilk_siginak.tres
+msgid "Gözetleme kulesi kur"
+msgstr ""
+
+#: data/quests/yan_gozetleme_kulesi.tres
+msgid "Gözetleme kulesine tırman"
+msgstr ""
+
+#: data/quests/documents/ece_telsiz_defteri.tres
+msgid "Gün 61. 147.300'de yine aynı yayın. Kadın sesi: \"Son Sınır açık. Hayatta kalanlar doğuya, sığınağa.\" Her seferinde \"sığınağa\" kelimesinden sonra kesiliyor.\nGün 74. Kayıt değil bu, biri her gece elle başlatıyor. Saat hep 03:10.\nGün 88. Pil bitti. Benzinlikte bir akü buldum. Yarın yine dinleyeceğim."
+msgstr ""
+
+#: data/dialogues/final_gecesi_bitis.tres
+msgid "Güneş doğuyor. Ve hâlâ buradayız."
+msgstr ""
+
+#: data/quests/yan_atlas_gunlugu.tres
+msgid "Günlük 1/5 (Orman)"
+msgstr ""
+
+#: data/quests/yan_atlas_gunlugu.tres
+msgid "Günlük 2/5 (Hastane)"
+msgstr ""
+
+#: data/quests/yan_atlas_gunlugu.tres
+msgid "Günlük 3/5 (Sanayi)"
+msgstr ""
+
+#: data/quests/yan_atlas_gunlugu.tres
+msgid "Günlük 4/5 (Yer Altı)"
+msgstr ""
+
+#: data/quests/yan_atlas_gunlugu.tres
+msgid "Günlük 5/5 (Şehir Merkezi)"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Güvendeyiz. Dışarıda hâlâ tedaviden habersiz insanlar var. Kapılar kapalı. Biz içerideyiz."
+msgstr ""
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Güvenlik kapısı"
+msgstr ""
+
+#: data/regions/yeralti.tres
+msgid "Güvenlik kapısı için anahtar kart gerekli"
+msgstr ""
+
+#: data/quests/bolum8_yeralti.tres
+msgid "Güvenlik kapısını kartla aç"
+msgstr ""
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Güvenlik odası"
+msgstr ""
+
+#: data/research/guclendirilmis_kuleler.tres
+msgid "Güçlendirilmiş Kuleler"
+msgstr ""
+
+#: data/quests/documents/karantina_emri.tres
+msgid "GİZLİ - KOMUTANLIK EMRİ 14/C\nŞehir ve çevresi derhâl karantina altına alınmıştır. SON SINIR hattı 48 saat içinde kapatılacaktır.\nHattın içinden dışarı geçiş YASAKTIR. Sivil tahliye yapılmayacaktır.\nİmza: (okunmuyor)"
+msgstr ""
+
+#: data/buildings/farm.tres
+msgid "Gıda Üretim Alanı"
+msgstr ""
+
+#: data/dialogues/kemal_tanisma.tres
+msgid "Hah! Sonunda biri. Usta Kemal, makine ustası. Emekliydim, şimdi hayatta kalma işindeyim."
+msgstr ""
+
+#: data/quests/yan_duvar_onarimi.tres
+msgid "Hasarlı bir duvarı tam cana getir"
+msgstr ""
+
+#: data/quests/yan_duvar_onarimi.tres
+msgid "Hasarlı bir duvarı tam cana getir."
+msgstr ""
+
+#: data/buildings/hospital.tres data/regions/hastane.tres scenes/world/regions/hastane.tscn
+msgid "Hastane"
+msgstr ""
+
+#: scenes/world/regions/hastane.tscn
+msgid "Hastane eczanesi"
+msgstr ""
+
+#: data/quests/bolum6_ipuclari.tres
+msgid "Hastane yolundaki kapıyı aç"
+msgstr ""
+
+#: data/quests/bolum6_ipuclari.tres
+msgid "Hastane yolundaki kilitli kapıyı aç, Dr. Leyla Kaya'yı kurtarıp yerleşime getir ve SINIR-7 dosyasını bul."
+msgstr ""
+
+#: data/regions/hastane.tres
+msgid "Hastane yolundaki kilitli kapıyı mühendisle aç"
+msgstr ""
+
+#: data/dialogues/bolum6_baslangic.tres
+msgid "Hastane yolunu kilitli bir kapı kesiyor. Usta Kemal açabilir."
+msgstr ""
+
+#: data/dialogues/telsiz_bolum6.tres
+msgid "Hastanede biri var. Bir doktor. Batıda, ormanın da ötesinde."
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_2.tres
+msgid "Hastaneye ulaştım. Dr. Kaya burada, çalışmaya devam ediyor. \"Tersini bulabiliriz\" dedi. Sanki bir düğmeymiş gibi.\nAma ilk kez biri umuttan söz etti."
+msgstr ""
+
+#: data/quests/documents/erdem_emri.tres
+msgid "Hat komutanlığına emir"
+msgstr ""
+
+#: data/quests/yan_erdem_tukurenler.tres
+msgid "Hattın Son Askerleri"
+msgstr ""
+
+#: data/quests/bolum2_hayatta_kalanlar.tres
+msgid "Hayatta Kalanlar"
+msgstr ""
+
+#: data/dialogues/yan_kayipsiz_gece.tres
+msgid "Her gece bir şey kaybediyoruz. Bir gece olsun, tek bir bina kaybetmeden sabahı görelim."
+msgstr ""
+
+#: data/quests/yan_denek0.tres
+msgid "Her gece yerleşime saldıran Denek 0'ı durdur."
+msgstr ""
+
+#: data/research/ilk_yardim.tres
+msgid "Herkese temel yara bakımı öğretilir. Yaralılar %30 hızlı iyileşir."
+msgstr ""
+
+#: data/quests/yan_kemal_arac.tres
+msgid "Hurda aracı onart"
+msgstr ""
+
+#: data/dialogues/bolum6_bitis.tres
+msgid "Hücreler durmadan yenilenmeye başladı. Beyin de. Gördüğünüz her zombi, bir zamanlar iyileşmeye çalışan biri."
+msgstr ""
+
+#: data/research/jenerator.tres scenes/world/regions/yeralti.tscn
+msgid "Jeneratör"
+msgstr ""
+
+#: data/quests/bolum8_yeralti.tres
+msgid "Jeneratörü yakıtla çalıştır"
+msgstr ""
+
+#: data/quests/documents/komutanlik_kayitlari.tres
+msgid "KONTROL NOKTASI BRAVO - GÜNLÜK\nG+3: Hat tamamlandı. Kod adı: SON SINIR. Yer Altı Tesisi hattın içinde kaldı.\nG+9: Atlas ekibinden bir grup, hattın doğusundaki sığınağa geçirildi. Emir yukarıdan.\nG+15: Sürü baskısı arttı. Köprü havaya uçuruldu, Sanayi yolu barikatla kapatıldı.\nG+16: Geri çekilme. Sivil personel geride bırakıldı. (El yazısıyla: \"Usta, affet.\")"
+msgstr ""
+
+#: data/quests/bolum7_yardim.tres
+msgid "Kampa yiyecek ve ilaç teslim et"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Kapalı Kapılar"
+msgstr ""
+
+#: data/dialogues/bolum9_bitis.tres data/dialogues/notlar/bolum9_bitis.tres
+msgid "Kapı kodu geldi. Son Sığınak... yayının geldiği yer."
+msgstr ""
+
+#: data/quests/documents/karantina_emri.tres
+msgid "Karantina emri"
+msgstr ""
+
+#: data/quests/bolum4_kasabanin_sirlari.tres
+msgid "Karantina emrini bul"
+msgstr ""
+
+#: data/dialogues/karar2.tres data/dialogues/notlar/karar2.tres
+msgid "Karar senin, Lider."
+msgstr ""
+
+#: data/quests/bolum7_buyuk_topluluk.tres
+msgid "Karar ver: yardım mı, zor mu?"
+msgstr ""
+
+#: data/quests/bolum10_son_sinir.tres
+msgid "Karar ver: yayınla mı, teslim et mi?"
+msgstr ""
+
+#: data/quests/bolum7_zorla.tres
+msgid "Kart elinde, ama Sanayi'nin öfkesi de. Bu geceki misillemeyi atlat."
+msgstr ""
+
+#: data/quests/bolum8_yeralti.tres
+msgid "Kartla tesise gir, jeneratörü yakıtla çalıştır, laboratuvar kayıtlarını al ve yerleşime kaç."
+msgstr ""
+
+#: data/dialogues/bolum7_zorla_baslangic.tres
+msgid "Kartı aldın. Ama bunu unutmayacağız, Lider."
+msgstr ""
+
+#: data/dialogues/selim_tanisma.tres
+msgid "Kartı biliyorum. Güvenlik şefi burada öldü, kart da bende kaldı."
+msgstr ""
+
+#: data/dialogues/karar1.tres
+msgid "Kartı zorla al"
+msgstr ""
+
+#: data/quests/yan_eczaci.tres
+msgid "Kasaba eczanesinde saklanan eczacıyı bul ve yerleşime getir."
+msgstr ""
+
+#: data/quests/bolum2_hayatta_kalanlar.tres
+msgid "Kasaba girişindeki kişiyi kurtar"
+msgstr ""
+
+#: data/dialogues/bolum2_baslangic.tres
+msgid "Kasaba yolu açık. Orada sıkışmış insanlar olmalı. Kurtardığımız herkes bir el daha demek."
+msgstr ""
+
+#: data/quests/bolum2_hayatta_kalanlar.tres
+msgid "Kasaba'da sıkışan insanları bul ve yerleşime kat. Artan nüfus için bir depo kur."
+msgstr ""
+
+#: data/dialogues/yan_eczaci.tres
+msgid "Kasaba'daki eczacı hâlâ eczanenin arka odasında saklanıyormuş. Onu getirirsek yaralılarımıza bakacak biri olur."
+msgstr ""
+
+#: data/quests/bolum2_hayatta_kalanlar.tres
+msgid "Kasaba'daki ikinci kişiyi kurtar"
+msgstr ""
+
+#: data/quests/bolum4_kasabanin_sirlari.tres
+msgid "Kasaba'daki terk edilmiş evlerde üç belge bul ve orman yolundaki enkazı temizle."
+msgstr ""
+
+#: data/dialogues/bolum4_baslangic.tres
+msgid "Kasaba'daki terk edilmiş evleri ara. İnsanlar kaçarken bir şeyler bırakmış olmalı."
+msgstr ""
+
+#: data/quests/bolum2_hayatta_kalanlar.tres
+msgid "Kasaba'daki üçüncü kişiyi kurtar"
+msgstr ""
+
+#: data/quests/bolum2_hayatta_kalanlar.tres
+msgid "Kasaba'ya git"
+msgstr ""
+
+#: data/dialogues/bolum3_baslangic.tres
+msgid "Kasabalılar haklıysa sürü beşinci gece burada olur."
+msgstr ""
+
+#: data/dialogues/bolum2_bitis.tres
+msgid "Kasabalılardan biri, kuzeyden kocaman bir sürünün geçtiğini söylüyor. Bize doğru geliyormuş."
+msgstr ""
+
+#: data/quests/yan_eczaci.tres
+msgid "Kasabanın Eczacısı"
+msgstr ""
+
+#: data/quests/bolum4_kasabanin_sirlari.tres
+msgid "Kasabanın Sırları"
+msgstr ""
+
+#: data/quests/yan_atlas_gunlugu.tres
+msgid "Kayıp Atlas Çalışanı"
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_1.tres
+msgid "Kayıp Atlas çalışanının günlüğü (1/5)"
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_2.tres
+msgid "Kayıp Atlas çalışanının günlüğü (2/5)"
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_3.tres
+msgid "Kayıp Atlas çalışanının günlüğü (3/5)"
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_4.tres
+msgid "Kayıp Atlas çalışanının günlüğü (4/5)"
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_5.tres
+msgid "Kayıp Atlas çalışanının günlüğü (5/5)"
+msgstr ""
+
+#: data/quests/yan_kayipsiz_gece.tres
+msgid "Kayıpsız Gece"
+msgstr ""
+
+#: data/dialogues/bolum5_bitis.tres
+msgid "Kayıtlarda Sanayi'ye giden yol da var. Barikatı açarsak oraya ulaşırız. Şu hurda aracı da bana bırakın."
+msgstr ""
+
+#: data/dialogues/bolum8_baslangic.tres
+msgid "Kayıtları alıp hemen çık. Orada adını anmaya bile korktuğumuz şeyler var."
+msgstr ""
+
+#: data/research/gelismis_duvarlar.tres
+msgid "Kazıklar ve hurda levhalarla takviye edilmiş duvarlar. Duvar canı %50 artar."
+msgstr ""
+
+#: data/dialogues/bolum5_bitis.tres data/dialogues/bolum6_baslangic.tres data/dialogues/kemal_tanisma.tres data/dialogues/yan_kemal_arac.tres
+msgid "Kemal"
+msgstr ""
+
+#: data/quests/yan_kemal_arac.tres
+msgid "Kemal'in Aracı"
+msgstr ""
+
+#: data/dialogues/bolum6_baslangic.tres
+msgid "Kilit kilittir, ben de ustayım. Metal getirin, gerisini bana bırakın."
+msgstr ""
+
+#: scenes/world/obstacles/locked_door.tscn
+msgid "Kilitli kapı"
+msgstr ""
+
+#: data/quests/documents/komutanlik_kayitlari.tres
+msgid "Komutanlık kayıtları"
+msgstr ""
+
+#: data/quests/bolum5_askeri_bolge.tres
+msgid "Komutanlık kayıtlarını bul"
+msgstr ""
+
+#: scenes/world/obstacles/checkpoint_gate.tscn
+msgid "Kontrol noktası kapısı"
+msgstr ""
+
+#: data/research/muhimmat_verimliligi.tres
+msgid "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Kurtardığımız %d kişi ilk sabahları birlikte karşıladı. Benzin istasyonundaki o küçük grup artık bir köy."
+msgstr ""
+
+#: data/quests/bolum5_askeri_bolge.tres
+msgid "Köprüyü onar"
+msgstr ""
+
+#: data/quests/bolum5_askeri_bolge.tres
+msgid "Köprüyü onar, Askerî Kontrol Noktası'ndaki Usta Kemal'i kurtar ve komutanlık kayıtlarını bul."
+msgstr ""
+
+#: data/quests/documents/erdem_emri.tres
+msgid "KİME: Yzb. M. Erdem, Son Sınır Hattı\nSINIR-7 ters tedavisi ulusal güvenlik meselesidir. Veri hiçbir koşulda sivillerle paylaşılmayacak, telsizle yayınlanmayacaktır.\nVeriyi taşıyan sivil grup tespit edilirse veri alınacak, grup hattın arkasına alınacaktır.\n(Kenarda kurşun kalemle: \"Hattın arkasında kimse kalmadı ki.\")"
+msgstr ""
+
+#: data/quests/yan_kis_hazirligi.tres
+msgid "Kış Hazırlığı"
+msgstr ""
+
+#: data/quests/yan_kis_hazirligi.tres
+msgid "Kış gelmeden depoyu genişlet ve ambarı doldur."
+msgstr ""
+
+#: scenes/world/regions/yeralti.tscn
+msgid "Laboratuvar dolabı"
+msgstr ""
+
+#: data/quests/documents/laboratuvar_kayitlari.tres scenes/world/regions/yeralti.tscn
+msgid "Laboratuvar kayıtları"
+msgstr ""
+
+#: data/quests/bolum8_yeralti.tres
+msgid "Laboratuvar kayıtlarını al"
+msgstr ""
+
+#: data/dialogues/erdem_telsiz.tres
+msgid "Laboratuvar kayıtlarını aldığını biliyorum. Emrim açık: tedavi orduya teslim edilecek, kimseyle paylaşılmayacak."
+msgstr ""
+
+#: data/dialogues/laboratuvar.tres
+msgid "Laboratuvarın ekranları tek tek yanıyor. Kayıtlar bir sürücüye akıyor."
+msgstr ""
+
+#: data/dialogues/bolum10_baslangic.tres data/dialogues/bolum6_bitis.tres data/dialogues/bolum8_baslangic.tres data/dialogues/bolum8_bitis.tres data/dialogues/bolum9_bitis.tres data/dialogues/karar2.tres data/dialogues/leyla_tanisma.tres data/dialogues/prototip.tres data/dialogues/yan_denek0.tres data/dialogues/yan_leyla_ilac.tres
+msgid "Leyla"
+msgstr ""
+
+#: data/dialogues/notlar/bolum10_baslangic.tres data/dialogues/notlar/bolum6_bitis.tres data/dialogues/notlar/bolum8_baslangic.tres data/dialogues/notlar/bolum8_bitis.tres data/dialogues/notlar/bolum9_bitis.tres data/dialogues/notlar/karar2.tres data/dialogues/notlar/prototip.tres data/dialogues/notlar/yan_denek0.tres data/dialogues/notlar/yan_leyla_ilac.tres
+msgid "Leyla'nın Notları"
+msgstr ""
+
+#: data/quests/yan_leyla_ilac.tres
+msgid "Leyla'nın İlaçları"
+msgstr ""
+
+#: data/dialogues/bolum1_baslangic.tres
+msgid "Lider, gece çökmeden çevreyi kapatmamız lazım. Önce iki duvar, sonra bir gözetleme kulesi."
+msgstr ""
+
+#: data/dialogues/karar1.tres
+msgid "Lider, verecek çok şeyimiz yok. Ama kartı zorla alırsak bu insanlar bunu unutmaz."
+msgstr ""
+
+#: data/dialogues/bolum8_bitis.tres data/dialogues/notlar/bolum8_bitis.tres
+msgid "Lider... tesisten çıkarken bir şey bizi izledi. Bu gece nöbeti iki katına çıkaralım."
+msgstr ""
+
+#: data/research/mekanik_savunmalar.tres
+msgid "Mekanik Savunmalar"
+msgstr ""
+
+#: data/quests/documents/kasaba_tahliye_listesi.tres
+msgid "Muhtarın notu"
+msgstr ""
+
+#: data/quests/bolum4_kasabanin_sirlari.tres
+msgid "Muhtarın notunu bul"
+msgstr ""
+
+#: data/buildings/engineering_workshop.tres
+msgid "Mühendislik Atölyesi"
+msgstr ""
+
+#: data/buildings/ammo_workshop.tres
+msgid "Mühimmat Atölyesi"
+msgstr ""
+
+#: data/research/muhimmat_verimliligi.tres
+msgid "Mühimmat Verimliliği"
+msgstr ""
+
+#: data/dialogues/notlar/karar2.tres
+msgid "Notlardaki adımları sırayla izledik; son satırda: \"Tedavi tamamlandığında verileri vericiyle bütün frekanslara gönderin.\""
+msgstr ""
+
+#: data/dialogues/notlar/yan_leyla_ilac.tres
+msgid "Notta, bir ilaç listesinin altında: \"Bir araştırma masası ve biraz zaman olursa basit ilaçları kendimiz üretebiliriz.\""
+msgstr ""
+
+#: data/dialogues/notlar/prototip.tres
+msgid "Notta, şırınganın çizimiyle: \"Bu o. Verilerle birlikte çalışırsa salgını durdurabiliriz.\""
+msgstr ""
+
+#: data/dialogues/notlar/yan_denek0.tres
+msgid "Notta: \"Denek 0 ilk hastaydı, tedavinin en uzun etkisinde kalan kişi. Durmayacak. Öldürülene kadar her gece gelecek.\""
+msgstr ""
+
+#: data/dialogues/notlar/bolum6_bitis.tres
+msgid "Notta: \"Hücreler durmadan yenilenmeye başladı. Beyin de. Her zombi, bir zamanlar iyileşmeye çalışan biri.\""
+msgstr ""
+
+#: data/dialogues/notlar/bolum8_bitis.tres
+msgid "Notta: \"Kayıtlar bulunursa tedavi tamamlanabilir. Ama prototip tesiste değil; ekip onu doğudaki sığınağa götürdü.\""
+msgstr ""
+
+#: data/dialogues/notlar/bolum10_baslangic.tres
+msgid "Notta: \"Prototiple verileri birleştirin; adımlar bir sonraki sayfada. Tedavi bununla tamamlanır.\""
+msgstr ""
+
+#: data/dialogues/notlar/bolum6_bitis.tres
+msgid "Notta: \"SINIR-7 yaraları saatler içinde kapatan bir tedaviydi. Ordu 'yaralanmayan asker' istedi, deneyleri hızlandırdık.\""
+msgstr ""
+
+#: data/dialogues/notlar/bolum6_bitis.tres
+msgid "Notta: \"Tersine çevirecek veriler Yer Altı Tesisi'nde. Kapıyı bir anahtar kart açar; son kart Sanayi'ye kaçan güvenlik şefindeydi.\""
+msgstr ""
+
+#: data/dialogues/notlar/bolum8_baslangic.tres
+msgid "Notta: \"Tesiste güç yok. Jeneratörü yakıtla çalıştırırsanız laboratuvar kapıları açılır.\""
+msgstr ""
+
+#: data/dialogues/yan_brute.tres
+msgid "O iri olanlardan biri yine gelecek. Duvarlarımızı yıkmasına fırsat vermeden onu yere serebilir miyiz?"
+msgstr ""
+
+#: data/dialogues/bolum9_bitis.tres
+msgid "Ordu tedaviyi saklamak istiyor. Baştan beri biliyordum, ama söylemeye korktum."
+msgstr ""
+
+#: data/regions/orman.tres scenes/world/regions/orman.tscn
+msgid "Orman"
+msgstr ""
+
+#: data/quests/bolum4_kasabanin_sirlari.tres
+msgid "Orman yolundaki enkazı temizle"
+msgstr ""
+
+#: data/quests/yan_gozetleme_kulesi.tres
+msgid "Orman'a git"
+msgstr ""
+
+#: data/quests/yan_gozetleme_kulesi.tres
+msgid "Orman'daki eski yangın gözetleme kulesine ulaş ve tırman."
+msgstr ""
+
+#: data/dialogues/yan_gozetleme_kulesi.tres
+msgid "Ormanda eski bir yangın gözetleme kulesi var. Tepesinden bütün vadiyi görürsün."
+msgstr ""
+
+#: data/quests/documents/sinir7_dosyasi.tres
+msgid "PROJE: SINIR-7 (Hücre Yenileme Tedavisi)\nAmaç: yaraların saatler içinde kapanması. Askerî sözleşme: \"Yaralanmayan Asker\".\nFaz II: Tedavi edilen doku yenilenmeyi durdurmuyor. Nöral doku etkileniyor: hafıza kaybı, saldırganlık, ağrı duyusunun yitimi.\nFaz III: Taşıyıcı ısırıkla bulaşıyor. Önerimiz: deneyler durdurulmalı.\nSözleşme makamının cevabı: \"Takvime uyun.\"\n- Dr. L. Kaya"
+msgstr ""
+
+#: scenes/world/regions/sehir.tscn
+msgid "Polis karakolu"
+msgstr ""
+
+#: data/dialogues/bolum10_baslangic.tres
+msgid "Prototiple verileri birleştirirsem tedavi tamamlanır. Sonra ne yapacağımıza karar vermemiz gerekecek."
+msgstr ""
+
+#: data/research/genis_depolar.tres
+msgid "Raflar ve sıkı istifleme. Depo kapasitesi %30 artar; depolar 3. seviyeye geliştirilebilir."
+msgstr ""
+
+#: data/zombies/runner.tres
+msgid "Runner"
+msgstr ""
+
+#: data/quests/documents/tedavi_prototipi_notu.tres
+msgid "SINIR-7 / TERS - PROTOTİP 3\nSoğuk zincirde saklayın. Laboratuvar kayıtlarıyla birlikte formül tamamlanır.\nUYARI: Verici tüm frekanslarda yüksek güç kullanır. Sinyal enfekte kitleleri çekebilir."
+msgstr ""
+
+#: data/quests/documents/laboratuvar_kayitlari.tres
+msgid "SINIR-7 / TERS - VERİ ÖZETİ\nTers sekans yenilenme döngüsünü durduruyor. Hasarlı nöral doku kurtarılamıyor, ama yayılma duruyor.\nEksik: kararlı taşıyıcı formül (prototip Son Sığınak'ta).\nNot: Veri tek bir telsiz paketine sığar ve herhangi bir sahra laboratuvarında üretilebilir."
+msgstr ""
+
+#: data/quests/documents/sinir7_dosyasi.tres
+msgid "SINIR-7 dosyası"
+msgstr ""
+
+#: data/quests/bolum6_ipuclari.tres
+msgid "SINIR-7 dosyasını bul"
+msgstr ""
+
+#: data/research/gelismis_tedavi.tres
+msgid "SINIR-7 kayıtlarındaki tedavi yöntemleri. Tedavi yarı ilaçla yapılır, iyileşme %25 hızlanır."
+msgstr ""
+
+#: data/dialogues/bolum6_bitis.tres
+msgid "SINIR-7 yaraları saatler içinde kapatan bir tedaviydi. Ordu \"yaralanmayan asker\" istedi, deneyleri hızlandırdık."
+msgstr ""
+
+#: data/dialogues/bolum1_bitis.tres
+msgid "Sabah oldu ve hâlâ buradayız. Duvarlar dayandı."
+msgstr ""
+
+#: data/dialogues/bolum1_baslangic.tres
+msgid "Salgından üç ay sonra. Eski benzin istasyonu artık ev."
+msgstr ""
+
+#: data/regions/sanayi.tres scenes/world/regions/sanayi.tscn
+msgid "Sanayi Bölgesi"
+msgstr ""
+
+#: data/quests/bolum7_buyuk_topluluk.tres
+msgid "Sanayi barikatını aç"
+msgstr ""
+
+#: data/quests/bolum7_buyuk_topluluk.tres
+msgid "Sanayi barikatını aç, Selim'le tanış ve anahtar kart için karar ver."
+msgstr ""
+
+#: data/dialogues/bolum7_zorla_baslangic.tres
+msgid "Sanayi tarafında hareketlilik var. Bu gece doğudan bir saldırı daha gelebilir."
+msgstr ""
+
+#: data/quests/bolum7_zorla.tres
+msgid "Sanayi yönünden gelen saldırıyı atlat"
+msgstr ""
+
+#: data/dialogues/telsiz_bolum7.tres
+msgid "Sanayi'de büyük bir topluluk var. Başlarında Selim diye biri."
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_3.tres
+msgid "Sanayi'deki insanlar beni içeri aldı. Selim adında biri yönetiyor. Atlas kartımı görünce yüzü değişti; kimseye nereden geldiğimi söylemiyorum.\nGüvenlik şefimiz de buradaymış, ağır yaralı. Laboratuvar kartı hâlâ boynunda."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Sanayi'den bir daha haber alınamadı. Bazı geceler hattın ötesindeki ışıklara bakıp Selim'in insanlarını düşünüyoruz."
+msgstr ""
+
+#: data/buildings/wall.tres
+msgid "Savunma Duvarı"
+msgstr ""
+
+#: data/dialogues/bolum7_yardim_baslangic.tres data/dialogues/bolum7_yardim_bitis.tres data/dialogues/bolum7_zorla_baslangic.tres data/dialogues/karar1.tres data/dialogues/selim_tanisma.tres data/dialogues/yan_selim_fabrika.tres scenes/world/regions/sanayi.tscn
+msgid "Selim"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Selim hattın arkasına gelmeyi reddetti: \"Kapıların ardında yaşamak bana göre değil.\" Arada bir telsizden selam yolluyor."
+msgstr ""
+
+#: data/quests/bolum7_yardim.tres
+msgid "Selim'in Topluluğu"
+msgstr ""
+
+#: data/quests/yan_selim_fabrika.tres
+msgid "Selim'in fabrika deposunu basan iki Brute'u etkisiz hâle getir."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Selim'in insanları ilk ilacı üreten fabrikayı kurdu. Sanayi'nin bacaları yeniden tütüyor, bu kez umutla."
+msgstr ""
+
+#: data/quests/bolum7_yardim.tres
+msgid "Selim'in kampına yiyecek ve ilaç götür, topluluğu sürülere karşı koru. Karşılığında anahtar kart."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Selim'in topluluğu tedaviyi aldı ama bizi hiç affetmedi. Sanayi'nin kapıları bize hâlâ kapalı."
+msgstr ""
+
+#: data/quests/bolum7_buyuk_topluluk.tres
+msgid "Selim'le konuş"
+msgstr ""
+
+#: data/research/seri_uretim.tres
+msgid "Seri Üretim"
+msgstr ""
+
+#: data/research/silah_gelistirme.tres
+msgid "Silah Geliştirmeleri"
+msgstr ""
+
+#: scenes/world/regions/askeri.tscn
+msgid "Silah deposu"
+msgstr ""
+
+#: data/quests/bolum10_final_gecesi.tres
+msgid "Son Gece"
+msgstr ""
+
+#: data/quests/bolum10_son_sinir.tres
+msgid "Son Sınır"
+msgstr ""
+
+#: data/regions/siginak.tres scenes/world/regions/siginak.tscn
+msgid "Son Sığınak"
+msgstr ""
+
+#: data/quests/documents/siginak_gunlugu.tres
+msgid "Son Sığınak nöbet defteri"
+msgstr ""
+
+#: data/quests/bolum10_son_sinir.tres
+msgid "Son Sığınak'a ulaş, tedavi prototipini bul ve tedavinin kaderine karar ver."
+msgstr ""
+
+#: data/quests/bolum10_final_gecesi.tres
+msgid "Son geceden sağ çık"
+msgstr ""
+
+#: data/dialogues/notlar/bolum9_bitis.tres
+msgid "Son sayfada, titrek bir yazıyla: \"Ordu tedaviyi saklamak istiyor. Baştan beri biliyordum, ama söylemeye korktum.\""
+msgstr ""
+
+#: data/dialogues/bolum1_baslangic.tres
+msgid "Sonra bu geceyi atlatalım. Gerisini sabah düşünürüz."
+msgstr ""
+
+#: data/dialogues/notlar/prototip.tres data/dialogues/prototip.tres
+msgid "Soğutucunun içinde, buz tutmuş camın arkasında tek bir şırınga. Etiketinde: SINIR-7 / TERS."
+msgstr ""
+
+#: data/zombies/spitter.tres
+msgid "Spitter"
+msgstr ""
+
+#: data/dialogues/bolum7_yardim_baslangic.tres
+msgid "Söz sözdür. Kampa yiyecek ve ilaç getir, sonra gecelerimizi birlikte atlatalım."
+msgstr ""
+
+#: scenes/world/regions/sehir.tscn
+msgid "Süpermarket"
+msgstr ""
+
+#: scenes/world/regions/siginak.tscn
+msgid "Sığınak ambarı"
+msgstr ""
+
+#: data/quests/bolum10_son_sinir.tres
+msgid "Sığınak kapısını Erdem'in koduyla aç"
+msgstr ""
+
+#: data/dialogues/erdem_telsiz.tres
+msgid "Sığınağın kapı kodunu gönderiyorum. Gel, yüz yüze konuşalım."
+msgstr ""
+
+#: data/dialogues/bolum10_baslangic.tres data/dialogues/notlar/bolum10_baslangic.tres
+msgid "Sığınağın kapısı Erdem'in koduyla açılır. İçeride tedavi prototipi olmalı."
+msgstr ""
+
+#: scenes/world/regions/siginak.tscn
+msgid "Tedavi prototipi"
+msgstr ""
+
+#: data/quests/documents/tedavi_prototipi_notu.tres
+msgid "Tedavi prototipi etiketi"
+msgstr ""
+
+#: data/quests/bolum10_son_sinir.tres
+msgid "Tedavi prototipini bul"
+msgstr ""
+
+#: data/dialogues/karar2.tres
+msgid "Tedavi tamamlandı. Verileri buradaki vericiyle bütün frekanslara gönderebiliriz."
+msgstr ""
+
+#: data/dialogues/karar2.tres
+msgid "Tedaviyi Erdem'e teslim et"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Tedaviyi Leyla olmadan, yalnızca bulduğumuz notlarla tamamladık. Hastanedeki doktora ne olduğunu hiç bilmeyeceğiz."
+msgstr ""
+
+#: data/dialogues/karar2.tres
+msgid "Tedaviyi herkese yayınla"
+msgstr ""
+
+#: data/dialogues/final_gecesi_bitis.tres data/dialogues/notlar/telsiz_bolum8.tres data/dialogues/telsiz_bolum1.tres data/dialogues/telsiz_bolum10.tres data/dialogues/telsiz_bolum2.tres data/dialogues/telsiz_bolum3.tres data/dialogues/telsiz_bolum4.tres data/dialogues/telsiz_bolum5.tres data/dialogues/telsiz_bolum6.tres data/dialogues/telsiz_bolum7.tres data/dialogues/telsiz_bolum8.tres data/dialogues/telsiz_bolum9.tres
+msgid "Telsiz"
+msgstr ""
+
+#: data/dialogues/bolum5_baslangic.tres
+msgid "Telsizde bir adam söylenip duruyor, bir makineyi tamir etmeye çalışıyor gibi. Orada biri hâlâ yaşıyor."
+msgstr ""
+
+#: data/regions/kasaba.tres scenes/world/regions/kasaba.tscn
+msgid "Terk Edilmiş Kasaba"
+msgstr ""
+
+#: scenes/world/regions/kasaba.tscn
+msgid "Terk edilmiş market"
+msgstr ""
+
+#: data/dialogues/bolum6_bitis.tres
+msgid "Tersine çevirecek veriler Yer Altı Tesisi'nde. Kapıyı bir anahtar kart açar; son kart Sanayi'ye kaçan güvenlik şefindeydi."
+msgstr ""
+
+#: data/quests/documents/atlas_tahliye_emri.tres
+msgid "Tesis tahliye emri"
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_4.tres
+msgid "Tesise geri döndüm. Kendi kartım yalnızca dış koridoru açıyor; laboratuvar katı şefin kartını istiyor.\nJeneratörde yakıt yok. Alt kattan sesler geliyor. Denek 0 hâlâ orada. Hepimizden uzun yaşayacak."
+msgstr ""
+
+#: data/dialogues/bolum8_baslangic.tres
+msgid "Tesiste güç yok. Jeneratörü yakıtla çalıştırırsan laboratuvar kapıları açılır."
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_1.tres
+msgid "Tesisten kaçalı iki gün oldu. Ormanda, eski kulenin dibinde saklanıyorum. Yanımda kimlik kartım ve bir şişe su var.\nDr. Kaya'nın uyarısını dinlemediler. Hiçbirimiz dinlemedik. Ücret iyiydi, soru sormadık."
+msgstr ""
+
+#: scenes/world/regions/sanayi.tscn
+msgid "Topluluk kampı"
+msgstr ""
+
+#: data/quests/bolum7_yardim.tres
+msgid "Topluluğu koru: 15 zombi etkisiz hâle getir"
+msgstr ""
+
+#: data/quests/yan_kemal_arac.tres
+msgid "Usta Kemal Askerî bölgedeki hurda aracı onarmak istiyor."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Usta Kemal hâlâ her sabah atölyede: aracı, jeneratörü, kapıları, bozulan her şeyi onarıyor. Çıraklarına \"acele işe şeytan karışır\" demeyi bırakmadı."
+msgstr ""
+
+#: data/quests/bolum5_askeri_bolge.tres
+msgid "Usta Kemal'i kurtar"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Usta Kemal'in alet çantası atölyenin duvarında asılı. Kimse ona dokunmuyor; o hiçbir işi yarım bırakmazdı."
+msgstr ""
+
+#: data/research/insaat_teknikleri.tres
+msgid "Usta işi iskele ve aletler. İnşaat ve onarım %30 hızlanır."
+msgstr ""
+
+#: data/dialogues/final_gecesi_baslangic.tres
+msgid "Ve sürüler duydu. Hepsi buraya geliyor. Bu son gece, Lider. Sabaha kadar dayan."
+msgstr ""
+
+#: data/dialogues/final_teslim.tres
+msgid "Vericiyi kapatıyorum. Yayın... bitti."
+msgstr ""
+
+#: data/research/verimli_uretim.tres
+msgid "Verimli Üretim"
+msgstr ""
+
+#: data/zombies/walker.tres
+msgid "Walker"
+msgstr ""
+
+#: scenes/world/regions/askeri.tscn
+msgid "Yakıt tankı"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Yanımızda %d kişi vardı. Az ama sağlam bir avuç insan; her biri bir duvar kadar değerliydi."
+msgstr ""
+
+#: data/dialogues/karar1.tres
+msgid "Yardım et: kaynak ver ve topluluğu koru"
+msgstr ""
+
+#: data/dialogues/final_gecesi_baslangic.tres
+msgid "Yayın başladı. Bütün frekanslarda, durmadan."
+msgstr ""
+
+#: data/quests/bolum10_final_gecesi.tres
+msgid "Yayın bütün sürüleri çekiyor. Son ve en büyük geceden sağ çık."
+msgstr ""
+
+#: scenes/world/regions/siginak.tscn
+msgid "Yayın odası"
+msgstr ""
+
+#: data/quests/bolum10_son_sinir.tres
+msgid "Yayın odasına gir"
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Yayın üç gün boyunca hiç susmadı. Kuzey Kampı'ndan, limandan, adını bilmediğimiz köylerden cevaplar geldi: veriyi almışlardı. İlk ilaçlar aynı ay sahra masalarında üretildi."
+msgstr ""
+
+#: data/dialogues/karar2.tres data/dialogues/notlar/karar2.tres
+msgid "Yayınlarsan her sürü sinyalin kaynağına gelir. Sabahı göremeyebilirsiniz. Bana teslim edin, hattın arkasında güvende olursunuz."
+msgstr ""
+
+#: data/dialogues/bolum2_bitis.tres
+msgid "Yeni yüzler, yeni ağızlar. Depo dolmaya başladı."
+msgstr ""
+
+#: data/story/epilogue.tres
+msgid "Yeni Şafak"
+msgstr ""
+
+#: data/quests/bolum8_yeralti.tres data/regions/yeralti.tres scenes/world/regions/yeralti.tscn
+msgid "Yer Altı Tesisi"
+msgstr ""
+
+#: data/regions/sehir.tres
+msgid "Yer Altı kayıtlarını al, sonra şehir barikatını sök"
+msgstr ""
+
+#: data/quests/bolum6_ipuclari.tres
+msgid "Yerleşime dön"
+msgstr ""
+
+#: data/research/elektrik_sistemleri.tres
+msgid "Yerleşime kablo ve projektör çekilir. Üretim %15, onarım %25 hızlanır; kule menzili %10 artar."
+msgstr ""
+
+#: data/quests/bolum8_yeralti.tres
+msgid "Yerleşime kaç"
+msgstr ""
+
+#: data/dialogues/telsiz_bolum1.tres
+msgid "Yine kesildi. Her seferinde aynı kelimede."
+msgstr ""
+
+#: scenes/world/obstacles/debris.tscn
+msgid "Yoldaki enkaz"
+msgstr ""
+
+#: data/regions/orman.tres
+msgid "Yoldaki enkazı temizle"
+msgstr ""
+
+#: scenes/world/obstacles/broken_bridge.tscn
+msgid "Yıkık köprü"
+msgstr ""
+
+#: data/regions/askeri.tres
+msgid "Yıkık köprüyü onar"
+msgstr ""
+
+#: data/quests/bolum7_zorla.tres
+msgid "Zorla Alınan Kart"
+msgstr ""
+
+#: data/quests/yan_duvar_onarimi.tres
+msgid "Çatlak Duvar"
+msgstr ""
+
+#: data/research/celik_takviye.tres
+msgid "Çelik Takviye"
+msgstr ""
+
+#: data/research/celik_takviye.tres
+msgid "Çelik kirişlerle sağlamlaştırılmış yapılar. Duvar canı %30, diğer binaların canı %20 artar; duvarlar 3. seviyeye geliştirilebilir."
+msgstr ""
+
+#: data/dialogues/bolum7_yardim_bitis.tres
+msgid "Çok az kişi bizim için bu kadarını yapardı. Al, kart senin."
+msgstr ""
+
+#: data/quests/yan_selim_fabrika.tres
+msgid "İki Brute'u etkisiz hâle getir"
+msgstr ""
+
+#: data/quests/bolum1_ilk_siginak.tres
+msgid "İki savunma duvarı kur"
+msgstr ""
+
+#: data/research/ilac_uretimi.tres
+msgid "İlaç Üretimi"
+msgstr ""
+
+#: data/quests/yan_leyla_ilac.tres
+msgid "İlaç Üretimi araştırmasını tamamla"
+msgstr ""
+
+#: data/quests/bolum3_buyuk_saldiri.tres
+msgid "İlk Büyük Saldırı"
+msgstr ""
+
+#: data/quests/bolum1_ilk_siginak.tres
+msgid "İlk Sığınak"
+msgstr ""
+
+#: data/research/ilk_yardim.tres
+msgid "İlk Yardım Eğitimi"
+msgstr ""
+
+#: data/quests/bolum1_ilk_siginak.tres
+msgid "İlk geceyi geç"
+msgstr ""
+
+#: data/research/insaat_teknikleri.tres
+msgid "İnşaat Teknikleri"
+msgstr ""
+
+#: data/quests/bolum6_ipuclari.tres
+msgid "İpuçları"
+msgstr ""
+
+#: data/quests/yan_brute.tres
+msgid "İri Olan"
+msgstr ""
+
+#: data/research/verimli_uretim.tres
+msgid "İş bölümü ve düzenli vardiyalar. Üretim %25 hızlanır."
+msgstr ""
+
+#: data/regions/sehir.tres scenes/world/regions/sehir.tscn
+msgid "Şehir Merkezi"
+msgstr ""
+
+#: data/quests/bolum9_gercek.tres
+msgid "Şehir Merkezi barikatını aç"
+msgstr ""
+
+#: data/quests/bolum9_gercek.tres
+msgid "Şehir Merkezi'ni geç ve Yüzbaşı Erdem'in telsiziyle konuş."
+msgstr ""
+
+#: scenes/world/regions/sehir.tscn
+msgid "Şehir barikatı"
+msgstr ""
+
+#: data/dialogues/yan_erdem_tukurenler.tres
+msgid "Şehirde tükürenler adamlarımı birer birer avladı. Beşini temizle, karakoldaki cephaneyi sana bırakırım."
+msgstr ""
+
+#: data/quests/documents/atlas_gunlugu_5.tres
+msgid "Şehirdeyim. Askerler sığınağa giden yolu tutuyor. Erdem adında bir yüzbaşı \"tedaviyi kimse görmeyecek\" dedi.\nBu son sayfa. Kim bulursa: Son Sığınak'taki vericiyi kullanın, herkese gönderin. Biz saklamaya çalıştık ve bakın ne oldu."
+msgstr ""
+

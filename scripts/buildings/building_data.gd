@@ -4,12 +4,12 @@ extends Resource
 
 ## Görünen kaynak adları (prompt metinleri için).
 const RESOURCE_NAMES := {
-	Const.RES_WOOD: "odun",
-	Const.RES_METAL: "metal",
-	Const.RES_FOOD: "yiyecek",
-	Const.RES_AMMO: "mühimmat",
-	Const.RES_MEDICINE: "ilaç",
-	Const.RES_FUEL: "yakıt",
+	Const.RES_WOOD: "odun",  # i18n
+	Const.RES_METAL: "metal",  # i18n
+	Const.RES_FOOD: "yiyecek",  # i18n
+	Const.RES_AMMO: "mühimmat",  # i18n
+	Const.RES_MEDICINE: "ilaç",  # i18n
+	Const.RES_FUEL: "yakıt",  # i18n
 }
 
 ## Kayıtta kullanılan sabit kimlik (ör. "wall").
@@ -55,7 +55,7 @@ const RESOURCE_NAMES := {
 static func format_cost(c: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for type in c:
-		parts.append("%d %s" % [int(c[type]), RESOURCE_NAMES.get(StringName(type), String(type))])
+		parts.append("%d %s" % [int(c[type]), TranslationServer.translate(RESOURCE_NAMES.get(StringName(type), String(type)))])
 	return ", ".join(parts)
 
 func is_advanced() -> bool:

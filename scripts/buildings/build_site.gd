@@ -63,19 +63,19 @@ func get_prompt() -> String:
 		return "?"
 	match state:
 		State.BUILDING:
-			return "%s inşa ediliyor (%%%d)" % [building_data.display_name, int(job.ratio() * 100.0) if job else 0]
+			return tr("%s inşa ediliyor (%%%d)") % [tr(building_data.display_name), int(job.ratio() * 100.0) if job else 0]
 		State.BUILT:
 			return _upgrade_prompt()
 	if is_locked():
-		return "%s kilitli: %s" % [building_data.display_name, locked_reason if locked_reason != "" else "hikâyede ilerle"]
+		return tr("%s kilitli: %s") % [tr(building_data.display_name), tr(locked_reason) if locked_reason != "" else tr("hikâyede ilerle")]
 	if not building_data.prerequisite_met(get_tree()):
-		return "%s: %s gerekli" % [building_data.display_name, building_data.prerequisite.display_name]
+		return tr("%s: %s gerekli") % [tr(building_data.display_name), tr(building_data.prerequisite.display_name)]
 	if not building_data.research_met(get_tree()):
-		return "%s: %s araştırması gerekli" % [building_data.display_name, ResearchManager.title_of(get_tree(), building_data.required_research)]
+		return tr("%s: %s araştırması gerekli") % [tr(building_data.display_name), ResearchManager.title_of(get_tree(), building_data.required_research)]
 	var missing := building_data.missing_resources()
 	if not missing.is_empty():
-		return "%s: %s eksik" % [building_data.display_name, BuildingData.format_cost(missing)]
-	return "İnşa et: %s (%s)" % [building_data.display_name, BuildingData.format_cost(building_data.cost)]
+		return tr("%s: %s eksik") % [tr(building_data.display_name), BuildingData.format_cost(missing)]
+	return tr("İnşa et: %s (%s)") % [tr(building_data.display_name), BuildingData.format_cost(building_data.cost)]
 
 func _on_interact(_actor: Node) -> void:
 	if building_data == null:
@@ -136,17 +136,17 @@ func start_upgrade() -> bool:
 
 func _upgrade_prompt() -> String:
 	if is_upgrading():
-		return "%s geliştiriliyor (%%%d)" % [building_data.display_name, int(job.ratio() * 100.0)]
+		return tr("%s geliştiriliyor (%%%d)") % [tr(building_data.display_name), int(job.ratio() * 100.0)]
 	var ld := next_level_data()
 	if ld == null:
-		return building_data.display_name
+		return tr(building_data.display_name)
 	var target := building.level + 1
 	if ld.required_research != &"" and not ResearchManager.is_research_done(get_tree(), ld.required_research):
-		return "%s Sv.%d: %s araştırması gerekli" % [building_data.display_name, target, ResearchManager.title_of(get_tree(), ld.required_research)]
+		return tr("%s Sv.%d: %s araştırması gerekli") % [tr(building_data.display_name), target, ResearchManager.title_of(get_tree(), ld.required_research)]
 	var missing := building_data.missing_resources(ld.cost)
 	if not missing.is_empty():
-		return "%s Sv.%d: %s eksik" % [building_data.display_name, target, BuildingData.format_cost(missing)]
-	return "Geliştir: %s Sv.%d (%s)" % [building_data.display_name, target, BuildingData.format_cost(ld.cost)]
+		return tr("%s Sv.%d: %s eksik") % [tr(building_data.display_name), target, BuildingData.format_cost(missing)]
+	return tr("Geliştir: %s Sv.%d (%s)") % [tr(building_data.display_name), target, BuildingData.format_cost(ld.cost)]
 
 func _start_upgrade_job(ld: BuildingLevel, work_done: float) -> void:
 	job = Job.new(Job.Type.BUILD, self, ld.work_required)

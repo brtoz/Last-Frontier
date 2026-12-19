@@ -4,7 +4,11 @@ extends TouchButton
 ## koyu bir şerit içinde gösterilir (uzun metinler daireye sığmadığı için); dairede kısa "Kullan" yazar.
 ## Nesne yoksa düğme soluk ve etkisizdir.
 
-const BUTTON_TEXT := "Kullan"
+const BUTTON_TEXT := "Kullan"  # i18n
+## Y1: `Interactable.prompt` varsayılanı (çekirdek dosya, çıkarma betiği oradan okumaz). Temel sınıfın istemi
+## (sahnede verilen "Topla", "Kurtar"…) burada, ekrana basılırken çevrilir; alt sınıfların hazır çevrilmiş
+## istemlerinde ikinci `tr()` etkisizdir.
+const DEFAULT_PROMPT := "Etkileşim"  # i18n
 const PROMPT_WIDTH := 240.0
 
 var target: Node = null
@@ -49,7 +53,7 @@ func _refresh() -> void:
 		target = null
 	var has_target := target != null and target.has_method("get_prompt")
 	enabled = has_target
-	set_label_text(BUTTON_TEXT if has_target else "")
+	set_label_text(tr(BUTTON_TEXT) if has_target else "")
 	if _prompt != null:
-		_prompt.text = target.get_prompt() if has_target else ""
+		_prompt.text = tr(target.get_prompt()) if has_target else ""
 		_prompt.visible = has_target

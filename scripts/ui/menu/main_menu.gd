@@ -75,14 +75,14 @@ func _build() -> void:
 		var title := UiStyle.make_label("SON SINIR", UiStyle.LAMP, 28)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_panel.add_child(title)
-	var sub := UiStyle.make_label("Gece bastırmadan üssü ayakta tut.", UiStyle.BONE)
+	var sub := UiStyle.label_t("Gece bastırmadan üssü ayakta tut.", UiStyle.BONE)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_panel.add_child(sub)
 	_panel.add_child(_spacer(10))
-	_continue_button = _menu_button("Devam", _on_continue_pressed)
-	_new_button = _menu_button("Yeni Oyun", _on_new_pressed)
-	_settings_button = _menu_button("Ayarlar", _on_settings_pressed)
-	_quit_button = _menu_button("Çıkış", _on_quit_pressed)
+	_continue_button = _menu_button("Devam", _on_continue_pressed)  # i18n
+	_new_button = _menu_button("Yeni Oyun", _on_new_pressed)  # i18n
+	_settings_button = _menu_button("Ayarlar", _on_settings_pressed)  # i18n
+	_quit_button = _menu_button("Çıkış", _on_quit_pressed)  # i18n
 
 	_confirm_box = PanelContainer.new()
 	_confirm_box.add_theme_stylebox_override("panel", UiStyle.frame_box(8))
@@ -91,7 +91,7 @@ func _build() -> void:
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 6)
 	_confirm_box.add_child(cv)
-	_confirm_label = UiStyle.make_label("", UiStyle.PAPER)
+	_confirm_label = UiStyle.label_t("", UiStyle.PAPER)
 	_confirm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_confirm_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_confirm_label.custom_minimum_size = Vector2(220, 0)
@@ -99,11 +99,11 @@ func _build() -> void:
 	var ch := HBoxContainer.new()
 	ch.add_theme_constant_override("separation", 8)
 	cv.add_child(ch)
-	_confirm_yes = UiStyle.make_button("Evet", 100)
+	_confirm_yes = UiStyle.button_t("Evet", 100)
 	_confirm_yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	ch.add_child(_confirm_yes)
-	_confirm_no = UiStyle.make_button("Vazgeç", 100)
+	_confirm_no = UiStyle.button_t("Vazgeç", 100)
 	_confirm_no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm_no.pressed.connect(cancel_confirm)
 	ch.add_child(_confirm_no)
@@ -118,7 +118,7 @@ func _spacer(h: float) -> Control:
 	return c
 
 func _menu_button(text: String, handler: Callable) -> Button:
-	var b := UiStyle.make_button(text, 160)
+	var b := UiStyle.button_t(text, 160)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(handler)
 	_panel.add_child(b)
@@ -243,6 +243,12 @@ func layout() -> void:
 	var cr := MenuLayout.centered(area, _confirm_box.size)
 	_confirm_box.position = cr.position
 
+## Y1: dil değişince sabit metinler yeniden çevrilir ve yerleşim yenilenir.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		UiStyle.retranslate(self)
+		layout.call_deferred()
+
 ## Kayıt durumuna göre Devam düğmesini gösterir/gizler.
 func refresh() -> void:
 	_continue_button.visible = SaveManager.has_save()
@@ -254,7 +260,7 @@ func _on_continue_pressed() -> void:
 
 func _on_new_pressed() -> void:
 	if SaveManager.has_save():
-		_ask(Confirm.NEW_GAME, "Mevcut kayıt silinecek.\nYeni oyun başlatılsın mı?")
+		_ask(Confirm.NEW_GAME, "Mevcut kayıt silinecek.\nYeni oyun başlatılsın mı?")  # i18n
 	else:
 		App.start_new_game()
 
@@ -262,11 +268,11 @@ func _on_settings_pressed() -> void:
 	_settings.open()
 
 func _on_quit_pressed() -> void:
-	_ask(Confirm.QUIT, "Oyundan çıkılsın mı?")
+	_ask(Confirm.QUIT, "Oyundan çıkılsın mı?")  # i18n
 
 func _ask(kind: Confirm, text: String) -> void:
 	_confirm = kind
-	_confirm_label.text = text
+	UiStyle.set_key(_confirm_label, text)
 	_confirm_box.visible = true
 	layout.call_deferred()
 
