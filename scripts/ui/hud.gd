@@ -1,7 +1,9 @@
 class_name Hud
 extends Control
 ## Ana oyun ekranı bilgileri (GDD 15.1): gün, saat, gündüz/gece, 6 kaynak (kapasiteyle), oyuncu canı,
-## bulunulan bölge, aktif ana görev satırı ve kısa bildirim satırı. Sol üst köşede durur; sağ üstte
+## bulunulan bölge, aktif ana görev satırı ve kısa bildirim satırı. B1 (Aşama 9): durum satırı (moral simgesi
+## ve değeri, bugünün havası → yarının tahmini, nüfus/sınır, Telsiz Yükselticisi varsa gece dalgasının yönü) ve
+## enfeksiyon, ekipman, gizli oda, nüfus sınırı, hava uyarısı, çanta teslimi bildirimleri. Sol üst köşede durur; sağ üstte
 ## A'nın menü butonu, alt köşelerde kontroller var. Görev satırı: etkin hedef ve ilerlemesi
 ## ("Kasaba'da 3 kişiyi kurtar 1/3"); görev başlayınca/bitince kısa bildirim.
 
@@ -33,6 +35,19 @@ var _hp_back: ColorRect
 var _region_label: Label
 var _quest_label: Label
 var _notice_box: VBoxContainer
+# B1: durum satırı
+var _status_row: HBoxContainer
+var _morale_icon: TextureRect
+var _morale_label: Label
+var _weather_icon: TextureRect
+var _forecast_icon: TextureRect
+var _pop_icon: TextureRect
+var _pop_label: Label
+var _wave_box: HBoxContainer
+var _wave_sides: Array[int] = []
+var _pop_full := false
+## İlk okuma bitti mi (ilk okumada "sınır doldu" bildirimi verilmez).
+var _status_ready := false
 ## Görünen bildirimler: {label: Label, left: float}
 var _notices: Array[Dictionary] = []
 const HP_BAR_SIZE := Vector2(64, 8)
@@ -40,6 +55,11 @@ const HP_BAR_SIZE := Vector2(64, 8)
 const RES_LABEL_WIDTH := 36.0
 const RES_PER_ROW := 3
 const QUEST_LINE_WIDTH := 240.0
+## B1: moral sayısının sabit genişliği ("100").
+const STATUS_NUM_WIDTH := 18.0
+## Moral kademesi → ikon adı ve renk; hava türü → ikon adı.
+const MORALE_ICONS := {&"low": &"morale_low", &"normal": &"morale_normal", &"high": &"morale_high"}
+const WEATHER_ICONS := {&"clear": &"weather_clear", &"rain": &"weather_rain", &"fog": &"weather_fog"}
 
 var _health := 0.0
 var _max_health := 1.0
@@ -63,11 +83,29 @@ func _ready() -> void:
 	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())
 	EventBus.quest_completed.connect(_on_quest_completed)
 	EventBus.quest_failed.connect(func(_q: StringName) -> void: refresh_quest())
+	# B1: Aşama 9 durum satırı ve bildirimleri
+	EventBus.morale_changed.connect(_on_morale_changed)
+	EventBus.weather_changed.connect(func(_k: StringName) -> void: refresh_weather())
+	EventBus.weather_forecast_changed.connect(_on_forecast_changed)
+	EventBus.population_cap_changed.connect(func(_c: int) -> void: refresh_population())
+	EventBus.population_changed.connect(func(_c: Dictionary) -> void: refresh_population())
+	EventBus.unit_spawned.connect(func(_u: Node) -> void: refresh_population.call_deferred())
+	EventBus.survivor_rescued.connect(func(_u: Node) -> void: refresh_population.call_deferred())
+	EventBus.unit_infected.connect(_on_unit_infected)
+	EventBus.unit_cured.connect(_on_unit_cured)
+	EventBus.unit_infection_warning.connect(_on_infection_warning)
+	EventBus.equipment_found.connect(_on_equipment_found)
+	EventBus.secret_found.connect(_on_secret_found)
+	EventBus.bag_deposited.connect(_on_bag_deposited)
+	EventBus.day_started.connect(func(_d: int) -> void: refresh_wave())
+	EventBus.night_started.connect(func(_d: int) -> void: refresh_wave())
+	EventBus.story_chapter_changed.connect(func(_c: int) -> void: refresh_wave())
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
 		_refresh_resource(type)
 	_show_region(RegionManager.current_region)
 	refresh_quest()
+	refresh_status()
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)
 	var hc := HealthComponent.of(player)
 	if hc != null:
@@ -158,6 +196,8 @@ func _build() -> void:
 		res_grid.add_child(box)
 		_res_labels[type] = l
 
+	_build_status_row(col)
+
 	# Bölge adı
 	_region_label = UiStyle.make_label("", UiStyle.BONE)
 	col.add_child(_region_label)
@@ -175,6 +215,39 @@ func _build() -> void:
 	_notice_box.add_theme_constant_override("separation", 1)
 	add_child(_notice_box)
 
+## B1: durum satırı: [moral simgesi] değer · [bugün] → [yarın] · [nüfus] n/sınır · [dalga yönü]
+## (simge + kısa sayı; ayrıntı yönetim ekranında).
+func _build_status_row(col: VBoxContainer) -> void:
+	_status_row = HBoxContainer.new()
+	_status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_row.add_theme_constant_override("separation", 2)
+	col.add_child(_status_row)
+	_morale_icon = UiIcons.make_icon(UiIcons.icon(&"morale_normal"))
+	_status_row.add_child(_morale_icon)
+	_morale_label = UiStyle.make_label("60")
+	_morale_label.custom_minimum_size = Vector2(STATUS_NUM_WIDTH, 0)
+	_status_row.add_child(_morale_label)
+	_weather_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
+	_status_row.add_child(_weather_icon)
+	_status_row.add_child(UiStyle.make_label("→", UiStyle.STONE_LIGHT))
+	_forecast_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
+	_forecast_icon.modulate = Color(1, 1, 1, 0.8)
+	_status_row.add_child(_forecast_icon)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(6, 0)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_row.add_child(gap)
+	_pop_icon = UiIcons.make_icon(UiIcons.icon(&"population"))
+	_status_row.add_child(_pop_icon)
+	_pop_label = UiStyle.make_label("0/0")
+	_pop_label.custom_minimum_size = Vector2(RES_LABEL_WIDTH, 0)
+	_status_row.add_child(_pop_label)
+	_wave_box = HBoxContainer.new()
+	_wave_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wave_box.add_theme_constant_override("separation", 0)
+	_wave_box.visible = false
+	_status_row.add_child(_wave_box)
+
 func layout() -> void:
 	var vp := get_viewport_rect().size
 	var ins := UiStyle.safe_insets(vp)
@@ -190,6 +263,7 @@ func _notification(what: int) -> void:
 		var r: Variant = RegionManager.current_region
 		_show_region(r if is_instance_valid(r) else null)
 		refresh_quest()
+		refresh_status()
 
 # --- Güncelleme ---
 func refresh_time() -> void:
@@ -235,6 +309,145 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	_hp_fill.size.x = (HP_BAR_SIZE.x - 2.0) * ratio
 	_hp_fill.color = UiStyle.GOOD if ratio > 0.6 else (UiStyle.WARN if ratio > 0.3 else UiStyle.BAD)
 	_hp_label.text = "%d/%d" % [ceili(_health), int(_max_health)]
+
+# --- B1: durum satırı ---
+## Moral, hava, nüfus ve dalga yönünü autoload'lardan yeniden okur.
+func refresh_status() -> void:
+	_on_morale_changed(Settlement.morale, Settlement.morale_tier())
+	refresh_weather()
+	refresh_population()
+	refresh_wave()
+
+func _on_morale_changed(value: float, tier: StringName) -> void:
+	var old: Variant = _morale_icon.get_meta(&"tier", null)
+	_morale_icon.texture = UiIcons.icon(MORALE_ICONS.get(tier, &"morale_normal"))
+	_morale_icon.set_meta(&"tier", tier)
+	_morale_label.text = "%d" % roundi(value)
+	_morale_label.add_theme_color_override("font_color", morale_color(tier))
+	_morale_icon.tooltip_text = tr("Moral: %d (%s)") % [roundi(value), morale_tier_name(tier)]
+	# Kademe değişince kısa bildirim (ilk okuma hariç).
+	if old != null and old != tier:
+		if tier == Settlement.TIER_LOW:
+			notify(tr("Moral düştü: iş ve savaş yavaşladı"), UiStyle.BAD)
+		elif tier == Settlement.TIER_HIGH:
+			notify(tr("Moral yükseldi: iş ve savaş hızlandı"), UiStyle.GOOD)
+		else:
+			notify(tr("Moral normale döndü"), UiStyle.PAPER)
+
+static func morale_color(tier: StringName) -> Color:
+	match tier:
+		&"low":
+			return UiStyle.BAD
+		&"high":
+			return UiStyle.GOOD
+	return UiStyle.LAMP
+
+static func morale_tier_name(tier: StringName) -> String:
+	match tier:
+		&"low":
+			return UiStyle.tx("Düşük")
+		&"high":
+			return UiStyle.tx("Yüksek")
+	return UiStyle.tx("Normal")
+
+static func weather_name(kind: StringName) -> String:
+	match kind:
+		&"rain":
+			return UiStyle.tx("Yağmurlu")
+		&"fog":
+			return UiStyle.tx("Sisli")
+	return UiStyle.tx("Açık")
+
+func refresh_weather() -> void:
+	_weather_icon.texture = UiIcons.icon(WEATHER_ICONS.get(Weather.current, &"weather_clear"))
+	_weather_icon.set_meta(&"kind", Weather.current)
+	_weather_icon.tooltip_text = tr("Bugün: %s") % weather_name(Weather.current)
+	_forecast_icon.texture = UiIcons.icon(WEATHER_ICONS.get(Weather.forecast, &"weather_clear"))
+	_forecast_icon.set_meta(&"kind", Weather.forecast)
+	_forecast_icon.tooltip_text = tr("Yarın: %s") % weather_name(Weather.forecast)
+
+## Hava tahmini değişti: tahmini yeniler; yarın yağmur/sis varsa bir gün önceden uyarır (KARARLAR 58).
+func _on_forecast_changed(kind: StringName) -> void:
+	refresh_weather()
+	if kind == Weather.RAIN:
+		notify(tr("Yarın yağmur bekleniyor: iş yavaşlar"), UiStyle.MOON)
+	elif kind == Weather.FOG:
+		notify(tr("Yarın sis bekleniyor: gece askerlerin menzili kısalır"), UiStyle.MOON)
+
+func refresh_population() -> void:
+	if not is_inside_tree():
+		return
+	var pop := Settlement.population()
+	var cap := Settlement.population_cap()
+	_pop_label.text = "%d/%d" % [pop, cap]
+	var full := pop >= cap
+	_pop_label.add_theme_color_override("font_color", UiStyle.LAMP if full else UiStyle.PAPER)
+	_pop_icon.tooltip_text = tr("Nüfus: %d/%d") % [pop, cap]
+	# Sınıra ulaşıldığı an bir kez bildirilir (sınır artınca ya da biri ölünce sıfırlanır).
+	if full and not _pop_full and _status_ready:
+		notify(tr("Nüfus sınırı doldu (%d/%d): Karargâhı geliştir") % [pop, cap], UiStyle.WARN)
+	_pop_full = full
+
+## Telsiz Yükselticisi varsa bu gecenin dalgasının geleceği yön(ler) (A4, `WaveManager.next_wave_sides`).
+func refresh_wave() -> void:
+	_status_ready = true
+	var sides: Array[int] = []
+	var wm := _wave_manager()
+	if wm != null and Equipment.has(&"telsiz_yukseltici"):
+		sides = wm.next_wave_sides()
+	_wave_sides = sides
+	for c in _wave_box.get_children():
+		_wave_box.remove_child(c)
+		c.queue_free()
+	for side in sides:
+		var ic := UiIcons.make_icon(UiIcons.icon(&"wave_left" if side == 0 else &"wave_right"))
+		ic.tooltip_text = tr("Gece sürüsü soldan gelecek") if side == 0 else tr("Gece sürüsü sağdan gelecek")
+		_wave_box.add_child(ic)
+	_wave_box.visible = not sides.is_empty()
+
+func _wave_manager() -> WaveManager:
+	if not is_inside_tree():
+		return null
+	for n in get_tree().get_nodes_in_group(&"wave_manager"):
+		if n is WaveManager:
+			return n
+	var root := owner if owner != null else get_tree().current_scene
+	if root != null:
+		var wm := root.get_node_or_null("Systems/WaveManager")
+		if wm is WaveManager:
+			return wm
+	return null
+
+# --- B1: bildirimler ---
+func _on_unit_infected(unit: Node) -> void:
+	notify(tr("%s enfekte oldu: doktor ve ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
+
+func _on_unit_cured(unit: Node) -> void:
+	notify(tr("%s iyileşti") % UiStyle.unit_label(unit), UiStyle.GOOD)
+
+## A1: tedavisiz enfekte birliğin ölümüne `days_left` gün doğumu kaldı.
+func _on_infection_warning(unit: Node, days_left: int) -> void:
+	if days_left <= 1:
+		notify(tr("%s yarın ölecek, ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
+	else:
+		notify(tr("%s %d gün sonra ölecek, ilaç gerekli") % [UiStyle.unit_label(unit), days_left], UiStyle.BAD)
+
+func _on_equipment_found(id: StringName) -> void:
+	var data := Equipment.get_data(id)
+	notify(tr("Ekipman bulundu: %s") % (tr(data.display_name) if data != null else String(id)), UiStyle.LAMP)
+	refresh_wave()
+
+func _on_secret_found(_region_id: StringName, _secret_id: StringName) -> void:
+	notify(tr("Gizli oda bulundu"), UiStyle.LAMP)
+
+## A3: çanta depoya boşaldı ("Depoya: +6 Odun, +2 Metal").
+func _on_bag_deposited(contents: Dictionary) -> void:
+	var parts: PackedStringArray = []
+	for type in contents:
+		if int(contents[type]) > 0:
+			parts.append("+%d %s" % [int(contents[type]), UiStyle.resource_name(StringName(type))])
+	if not parts.is_empty():
+		notify(tr("Depoya: %s") % ", ".join(parts), UiStyle.GOOD)
 
 # --- Görev ---
 ## Etkin ana görev (yoksa ilk etkin görev); QuestManager yoksa null.
@@ -395,6 +608,28 @@ func notice_text(index: int) -> String:
 func resource_color_now(type: StringName) -> Color:
 	var l: Label = _res_labels.get(type)
 	return l.get_theme_color("font_color") if l != null else Color.TRANSPARENT
+
+# --- B1: testler için ---
+func morale_text() -> String:
+	return _morale_label.text
+
+func morale_tier_shown() -> StringName:
+	return _morale_icon.get_meta(&"tier", &"")
+
+func weather_shown() -> StringName:
+	return _weather_icon.get_meta(&"kind", &"")
+
+func forecast_shown() -> StringName:
+	return _forecast_icon.get_meta(&"kind", &"")
+
+func population_text() -> String:
+	return _pop_label.text
+
+func wave_sides_shown() -> Array[int]:
+	return _wave_sides if _wave_box.visible else ([] as Array[int])
+
+func status_row() -> HBoxContainer:
+	return _status_row
 
 func notice_rect() -> Rect2:
 	return Rect2(_notice_box.position, _notice_box.get_combined_minimum_size())

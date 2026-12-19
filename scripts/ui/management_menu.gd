@@ -3,6 +3,9 @@ extends Control
 ## Yönetim ekranı (GDD 15.2-15.4). Altı sekme: Birlikler (4 rol, dönüşüm düğmeleri, yaralı/aç sayısı),
 ## Kaynaklar (miktar / kapasite), Binalar (durum, üretim, inşaat ön şartı, geliştirme düğmeleri),
 ## Bölgeler (açık/kilitli, ipucu), Görevler (görev + belge okuyucu), Araştırma (teknoloji ağacı).
+## B1 (Aşama 9): Birlikler sekmesinde yerleşim bölümü (moral ayrıntısı ve son olaylar, nüfus/sınır ve Karargâh
+## seviyesi, enfekte birlikler ve kalan gün, askerler için "Eşlik" aç/kapa), Binalar'da atölye bekleyen ürünü ve
+## Jeneratör durumu, yedinci sekme Ekipman (bulunanlar simge/ad/açıklama, bulunmayanlar "?").
 ## Açıkken oyun duraklar (process_mode = ALWAYS).
 ## `open_menu` eylemi BIRAKILDIĞINDA açılıp kapanır: A'nın menü butonu, bırakma olayını
 ## kendi durumunu temizledikten sonra yollar; basma anında duraklatmak butonu takılı bırakırdı.
@@ -16,6 +19,7 @@ const TAB_BUILDINGS := &"buildings"
 const TAB_REGIONS := &"regions"
 const TAB_QUESTS := &"quests"
 const TAB_RESEARCH := &"research"
+const TAB_EQUIPMENT := &"equipment"
 const TABS := [
 	[TAB_UNITS, "Birlikler"],  # i18n
 	[TAB_RESOURCES, "Kaynaklar"],  # i18n
@@ -23,7 +27,16 @@ const TABS := [
 	[TAB_REGIONS, "Bölgeler"],  # i18n
 	[TAB_QUESTS, "Görevler"],  # i18n
 	[TAB_RESEARCH, "Araştırma"],  # i18n
+	[TAB_EQUIPMENT, "Ekipman"],  # i18n
 ]
+## B1: Settlement.recent'te gösterilecek en çok olay sayısı (en yeni üstte).
+const RECENT_SHOWN := 5
+## B1: A1'in moral olay nedenleri (`MoraleEventsConfig.reason_*`, Türkçe kaynak metin). Burada yalnızca
+## çeviri anahtarı olarak çıkarılsınlar diye listelenir; ekrana `tr(reason)` ile basılır.
+const MORALE_REASONS := ["Bir hayatta kalan öldü", "Yiyecek yetmedi", "Kayıpsız bir gece",  # i18n
+	"Bir hayatta kalan kurtarıldı", "Bir görev tamamlandı", "Yağmurlu gün"]  # i18n
+## Sekme düğmelerinin iç boşluğu (yedi sekme 480 px genişliğe sığsın).
+const TAB_PAD := 3
 ## Kendi kaydırma alanını yöneten sekmeler (sayfa nesnesi doğrudan eklenir).
 const SELF_SCROLLING := [TAB_QUESTS, TAB_RESEARCH]
 const MAX_PANEL_WIDTH := 560.0
@@ -60,6 +73,19 @@ var _save_button: Button
 var _load_button: Button
 var _save_label: Label
 var _open := false
+# B1: yerleşim bölümü ve ekipman
+var _barracks_label: Label
+var _morale_icon: TextureRect
+var _morale_label: Label
+var _morale_effect_label: Label
+var _recent_box: VBoxContainer
+var _pop_line: Label
+var _infected_box: VBoxContainer
+var _escort_heading: Label
+var _escort_box: VBoxContainer
+var _escort_buttons: Array[Button] = []
+var _equip_header: Label
+var _equip_list: VBoxContainer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -83,6 +109,13 @@ func _ready() -> void:
 	EventBus.research_completed.connect(func(_r: StringName) -> void: _refresh_research())
 	EventBus.building_upgraded.connect(func(_b: Node, _l: int) -> void: _refresh_sites())
 	EventBus.game_over.connect(func(_s: Dictionary) -> void: close())
+	# B1
+	EventBus.morale_changed.connect(func(_v: float, _t: StringName) -> void: _refresh_settlement())
+	EventBus.population_cap_changed.connect(func(_c: int) -> void: _refresh_settlement())
+	EventBus.unit_infected.connect(func(_u: Node) -> void: _refresh_settlement())
+	EventBus.unit_cured.connect(func(_u: Node) -> void: _refresh_settlement())
+	EventBus.unit_died.connect(func(_u: Node) -> void: _refresh_settlement.call_deferred())
+	EventBus.equipment_found.connect(func(_e: StringName) -> void: _refresh_equipment())
 	get_viewport().size_changed.connect(layout)
 	visible = false
 	layout()
@@ -132,6 +165,7 @@ func _build() -> void:
 	root.add_child(tab_row)
 	for t in TABS:
 		var b := UiStyle.button_t(t[1])
+		_compact_tab(b)
 		b.toggle_mode = true
 		b.button_group = _tab_group
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -184,7 +218,17 @@ func _build() -> void:
 	_upgrade_list.add_theme_constant_override("separation", 3)
 	_pages[TAB_BUILDINGS].add_child(_upgrade_list)
 	_region_list = _pages[TAB_REGIONS]
+	_build_equipment_page(_pages[TAB_EQUIPMENT])
 	select_tab(TAB_UNITS)
+
+## Sekme düğmesi: daha dar iç boşluk (renkler temadaki düğmeyle aynı).
+static func _compact_tab(b: Button) -> void:
+	for st in [["normal", UiStyle.STONE_DARK, UiStyle.INK], ["hover", UiStyle.STONE_MID, UiStyle.INK],
+			["pressed", UiStyle.DUSK_SHADOW, UiStyle.LAMP], ["disabled", UiStyle.NIGHT_SHADOW, UiStyle.INK]]:
+		var sb := UiStyle.flat_box(st[1], st[2], 1, 6)
+		sb.content_margin_left = TAB_PAD
+		sb.content_margin_right = TAB_PAD
+		b.add_theme_stylebox_override(st[0], sb)
 
 func _build_units_page(page: VBoxContainer) -> void:
 	_pop_box = VBoxContainer.new()
@@ -208,6 +252,63 @@ func _build_units_page(page: VBoxContainer) -> void:
 			swap_row.add_child(b)
 			_swap_buttons.append(b)
 			_swaps.append([from_role, to_role])
+	_barracks_label = UiStyle.label_t("Asker eğitmek için Kışla gerekli", UiStyle.STONE_LIGHT)
+	_barracks_label.visible = false
+	_pop_box.add_child(_barracks_label)
+	_build_settlement_section(page)
+
+## B1: yerleşim bölümü (Birlikler sekmesinin altında).
+func _build_settlement_section(page: VBoxContainer) -> void:
+	page.add_child(UiStyle.label_t("Yerleşim", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE))
+	var mrow := HBoxContainer.new()
+	mrow.add_theme_constant_override("separation", 4)
+	page.add_child(mrow)
+	_morale_icon = UiIcons.make_icon(UiIcons.icon(&"morale_normal"))
+	mrow.add_child(_morale_icon)
+	var mcol := VBoxContainer.new()
+	mcol.add_theme_constant_override("separation", 0)
+	mcol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mrow.add_child(mcol)
+	_morale_label = UiStyle.make_label("")
+	mcol.add_child(_morale_label)
+	_morale_effect_label = UiStyle.make_label("", UiStyle.BONE)
+	mcol.add_child(_morale_effect_label)
+	page.add_child(UiStyle.label_t("Son olaylar", UiStyle.BONE))
+	_recent_box = VBoxContainer.new()
+	_recent_box.add_theme_constant_override("separation", 0)
+	page.add_child(_recent_box)
+	var prow := HBoxContainer.new()
+	prow.add_theme_constant_override("separation", 4)
+	page.add_child(prow)
+	prow.add_child(UiIcons.make_icon(UiIcons.icon(&"population")))
+	_pop_line = UiStyle.make_label("")
+	_pop_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	prow.add_child(_pop_line)
+	var irow := HBoxContainer.new()
+	irow.add_theme_constant_override("separation", 4)
+	page.add_child(irow)
+	irow.add_child(UiIcons.make_icon(UiIcons.icon(&"infected")))
+	var ih := UiStyle.label_t("Enfekte birlikler", UiStyle.LAMP)
+	ih.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	irow.add_child(ih)
+	_infected_box = VBoxContainer.new()
+	_infected_box.add_theme_constant_override("separation", 0)
+	page.add_child(_infected_box)
+	_escort_heading = UiStyle.make_label("", UiStyle.LAMP)
+	page.add_child(_escort_heading)
+	page.add_child(UiStyle.label_t("Eşlik eden asker gündüz duvar dışında seni izler.", UiStyle.BONE))
+	_escort_box = VBoxContainer.new()
+	_escort_box.add_theme_constant_override("separation", 3)
+	page.add_child(_escort_box)
+
+## B1: Ekipman sayfası (KARARLAR 60).
+func _build_equipment_page(page: VBoxContainer) -> void:
+	_equip_header = UiStyle.make_label("", UiStyle.LAMP)
+	page.add_child(_equip_header)
+	_equip_list = VBoxContainer.new()
+	_equip_list.add_theme_constant_override("separation", 4)
+	_equip_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_child(_equip_list)
 
 func layout() -> void:
 	var vp := get_viewport_rect().size
@@ -297,6 +398,8 @@ func refresh() -> void:
 	_refresh_regions()
 	_refresh_quests()
 	_refresh_research()
+	_refresh_settlement(true)
+	_refresh_equipment(true)
 	# Bulunamayan sistemin sekmesi gizlenir; seçili sekme gizlendiyse ilk görünür sekmeye geçilir.
 	(_tab_buttons[TAB_UNITS] as Button).visible = _pop_box.visible
 	(_tab_buttons[TAB_REGIONS] as Button).visible = not RegionManager.regions().is_empty()
@@ -353,6 +456,9 @@ func _refresh_population() -> void:
 		_status_label.add_theme_color_override("font_color", UiStyle.BAD if (injured > 0 or hungry > 0) else UiStyle.PAPER)
 	for i in _swaps.size():
 		_swap_buttons[i].disabled = not um.can_change_role(_swaps[i][0], _swaps[i][1])
+	# A2: işçi → asker için Kışla gerekiyorsa nedeni yazılır.
+	_barracks_label.visible = is_inside_tree() and int(counts.get(Const.ROLE_WORKER, 0)) > 0 \
+			and not Barracks.soldier_training_allowed(get_tree())
 
 func _on_swap_pressed(from_role: StringName, to_role: StringName) -> void:
 	var um := unit_manager()
@@ -361,6 +467,158 @@ func _on_swap_pressed(from_role: StringName, to_role: StringName) -> void:
 		return
 	um.change_role(from_role, to_role)
 	_refresh_population()
+
+# --- B1: yerleşim bölümü ---
+func _refresh_settlement(force := false) -> void:
+	if not _open and not force:
+		return
+	var tier := Settlement.morale_tier()
+	_morale_icon.texture = UiIcons.icon(Hud.MORALE_ICONS.get(tier, &"morale_normal"))
+	_morale_label.text = tr("Moral: %d (%s)") % [roundi(Settlement.morale), Hud.morale_tier_name(tier)]
+	_morale_label.add_theme_color_override("font_color", Hud.morale_color(tier))
+	_morale_effect_label.text = morale_effect_text(tier)
+	for c in _recent_box.get_children():
+		_recent_box.remove_child(c)
+		c.queue_free()
+	var events := recent_event_lines()
+	for e: Array in events:
+		_recent_box.add_child(UiStyle.make_label(e[0], e[1]))
+	if events.is_empty():
+		_recent_box.add_child(UiStyle.label_t("Henüz olay yok", UiStyle.STONE_LIGHT))
+	var hq := Settlement.hq_level
+	var pop := Settlement.population() if is_inside_tree() else 0
+	var cap := Settlement.population_cap()
+	_pop_line.text = tr("Nüfus: %d/%d · Karargâh Sv.%d") % [pop, cap, hq] if hq > 0 else tr("Nüfus: %d/%d · Karargâh yok") % [pop, cap]
+	_pop_line.add_theme_color_override("font_color", UiStyle.LAMP if pop >= cap else UiStyle.PAPER)
+	_refresh_infected()
+	_refresh_escorts()
+
+## Moral kademesinin etkisi: "Etki: iş ×0.85, hasar ×0.9" (normalde "Etki yok").
+static func morale_effect_text(tier: StringName) -> String:
+	var cfg: SettlementConfig = Settlement.config
+	if tier == Settlement.TIER_NORMAL or cfg == null:
+		return UiStyle.tx("Etki yok")
+	var work := cfg.work_mult_low if tier == Settlement.TIER_LOW else cfg.work_mult_high
+	var dmg := cfg.damage_mult_low if tier == Settlement.TIER_LOW else cfg.damage_mult_high
+	return UiStyle.tx("Etki: iş ×%s, hasar ×%s") % [str(snappedf(work, 0.01)), str(snappedf(dmg, 0.01))]
+
+## Son moral olayları (en yeni üstte): [metin, renk]. Metin "+5: Kayıpsız bir gece (Gün 3)".
+static func recent_event_lines() -> Array:
+	var out: Array = []
+	var list: Array = Settlement.recent
+	for i in range(list.size() - 1, maxi(list.size() - 1 - RECENT_SHOWN, -1), -1):
+		var e: Dictionary = list[i]
+		var delta := float(e.get("delta", 0.0))
+		var num := ("+%d" if delta >= 0.0 else "%d") % roundi(delta)
+		out.append([UiStyle.tx("%s: %s (Gün %d)") % [num, UiStyle.tx(String(e.get("reason", ""))), int(e.get("day", 1))],
+				UiStyle.GOOD if delta >= 0.0 else UiStyle.BAD])
+	return out
+
+func _refresh_infected() -> void:
+	for c in _infected_box.get_children():
+		_infected_box.remove_child(c)
+		c.queue_free()
+	var um := unit_manager()
+	var list: Array = um.get_infected() if um != null and um.has_method("get_infected") else []
+	for u in list:
+		var row := infected_row_text(u)
+		_infected_box.add_child(UiStyle.make_label(row[0], row[1]))
+	if list.is_empty():
+		_infected_box.add_child(UiStyle.label_t("Enfekte birlik yok", UiStyle.STONE_LIGHT))
+
+## Enfekte birlik satırı: "Asker 1: 2 gün kaldı, tedavi ediliyor" ([metin, renk]).
+static func infected_row_text(u: Node) -> Array:
+	var days: int = u.infection_days_left() if u.has_method("infection_days_left") else -1
+	var status := UiStyle.tx("doktor bekliyor")
+	if u.get("cure_medicated") == true:
+		status = UiStyle.tx("tedavi ediliyor")
+	elif ResourceManager.get_amount(Const.RES_MEDICINE) <= 0:
+		status = UiStyle.tx("ilaç yok")
+	var color := UiStyle.BAD if days <= 1 else UiStyle.WARN
+	if days == 1:
+		return [UiStyle.tx("%s: yarın ölecek, %s") % [UiStyle.unit_label(u), status], color]
+	return [UiStyle.tx("%s: %d gün kaldı, %s") % [UiStyle.unit_label(u), maxi(days, 0), status], color]
+
+func _refresh_escorts() -> void:
+	for c in _escort_box.get_children():
+		_escort_box.remove_child(c)
+		c.queue_free()
+	_escort_buttons.clear()
+	var um := unit_manager()
+	var can := um != null and um.has_method("set_escort") and um.has_method("escorts")
+	var max_n := max_escorts()
+	var on_n: int = (um.escorts() as Array).size() if can else 0
+	_escort_heading.text = tr("Eşlik: %d/%d") % [on_n, max_n]
+	if not can:
+		return
+	var soldiers: Array = um.get_units(Const.ROLE_SOLDIER)
+	for u in soldiers:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		row.add_child(UiIcons.make_icon(UiIcons.role_icon(Const.ROLE_SOLDIER)))
+		var l := UiStyle.make_label(UiStyle.unit_label(u))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(l)
+		var on: bool = u.get("escort") == true
+		var b := UiStyle.button_t("Eşlik: açık" if on else "Eşlik: kapalı", 96)  # i18n
+		b.toggle_mode = true
+		b.set_pressed_no_signal(on)
+		b.disabled = not on and on_n >= max_n
+		b.pressed.connect(_on_escort_pressed.bind(u))
+		row.add_child(b)
+		_escort_box.add_child(row)
+		_escort_buttons.append(b)
+	if soldiers.is_empty():
+		_escort_box.add_child(UiStyle.label_t("Asker yok", UiStyle.STONE_LIGHT))
+
+func max_escorts() -> int:
+	var um := unit_manager()
+	var setup = um.get("setup") if um != null else null
+	return int(setup.max_escorts) if setup != null else 2
+
+func _on_escort_pressed(u: Node) -> void:
+	var um := unit_manager()
+	if um != null and is_instance_valid(u) and um.has_method("set_escort"):
+		um.set_escort(u, not bool(u.get("escort")))
+	_refresh_settlement(true)
+
+# --- B1: Ekipman ---
+func _refresh_equipment(force := false) -> void:
+	if not _open and not force:
+		return
+	for c in _equip_list.get_children():
+		_equip_list.remove_child(c)
+		c.queue_free()
+	var cat := Equipment.catalog()
+	var found := 0
+	for d in cat:
+		var owned := Equipment.has(d.id)
+		if owned:
+			found += 1
+		_equip_list.add_child(_equipment_row(d, owned))
+	_equip_header.text = tr("Bulunan ekipman: %d/%d") % [found, cat.size()]
+
+func _equipment_row(d: EquipmentData, owned: bool) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.set_meta(&"equipment", d.id)
+	row.set_meta(&"owned", owned)
+	var tex: Texture2D = d.icon if owned and d.icon != null else UiIcons.icon(&"unknown")
+	var ic := UiIcons.make_icon(tex, 2)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(ic)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	var name_l := UiStyle.make_label(tr(d.display_name) if owned else "?", UiStyle.LAMP if owned else UiStyle.STONE_LIGHT)
+	col.add_child(name_l)
+	var desc := UiStyle.make_label(tr(d.description) if owned else tr("Gizli bir odada bulunabilir."), UiStyle.PAPER if owned else UiStyle.STONE_MID)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(desc)
+	return row
 
 func _refresh_resources() -> void:
 	for type in _res_labels:
@@ -520,9 +778,19 @@ static func site_row_text(site: Node) -> Array:
 			return [UiStyle.tx("%s (%s): inşa ediliyor %%%d") % [name_text, side, pct], UiStyle.WARN]
 		2:
 			var b = site.get("building")
+			if b is Generator and is_instance_valid(b):
+				var g := b as Generator
+				if g.powered:
+					return [UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, UiStyle.tx("çalışıyor, atölyeler +%%%d") % roundi((g.boost() - 1.0) * 100.0)], UiStyle.GOOD]
+				return [UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, UiStyle.tx("yakıt yok, durdu")], UiStyle.BAD]
 			if b is ProductionBuilding and is_instance_valid(b):
 				var st := production_status_text(b)
-				return [UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, st[0]], st[1]]
+				var line := UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, st[0]]
+				# A2: atölye ürünü gün doğumunda depoya geçer.
+				if b is Workshop and (b as Workshop).data != null:
+					var w := b as Workshop
+					line += "\n  " + UiStyle.tx("Sabah depoya: +%d %s") % [w.pending, UiStyle.resource_name(w.data.produce_type)]
+				return [line, st[1]]
 			return [UiStyle.tx("%s (%s): tamam") % [name_text, side], UiStyle.GOOD]
 	var reason := build_block_reason(site)
 	if reason != "":
@@ -664,3 +932,50 @@ func role_line_count() -> int:
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.size)
+
+# --- B1: testler için ---
+func morale_line() -> String:
+	return _morale_label.text
+
+func morale_effect_line() -> String:
+	return _morale_effect_label.text
+
+func recent_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for c in _recent_box.get_children():
+		out.append((c as Label).text)
+	return out
+
+func population_line() -> String:
+	return _pop_line.text
+
+func infected_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for c in _infected_box.get_children():
+		out.append((c as Label).text)
+	return out
+
+func escort_heading_text() -> String:
+	return _escort_heading.text
+
+func escort_button_count() -> int:
+	return _escort_buttons.size()
+
+func escort_button(index: int) -> Button:
+	return _escort_buttons[index]
+
+func barracks_reason_visible() -> bool:
+	return _barracks_label.visible
+
+func equipment_header_text() -> String:
+	return _equip_header.text
+
+## Ekipman satırları: [{id, owned, name, description}].
+func equipment_rows() -> Array:
+	var out: Array = []
+	for row in _equip_list.get_children():
+		var col: VBoxContainer = row.get_child(1)
+		out.append({"id": row.get_meta(&"equipment"), "owned": row.get_meta(&"owned"),
+			"name": (col.get_child(0) as Label).text, "description": (col.get_child(1) as Label).text,
+			"icon": (row.get_child(0) as TextureRect).texture})
+	return out

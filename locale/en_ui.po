@@ -401,10 +401,6 @@ msgstr "Quests"
 msgid "Gün %d"
 msgstr "Day %d"
 
-#: scripts/ui/ending_screen.gd:152
-msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Tamamlanan görev %d · Süre %s"
-msgstr "Day %d · Rescued %d · Zombies killed %d · Quests done %d · Time %s"
-
 #: scripts/ui/hud.gd:106 scripts/ui/hud.gd:201
 msgid "Gündüz"
 msgstr "Day"
@@ -929,3 +925,200 @@ msgstr "%s: needs an engineer"
 
 msgid "Çatlak duvar"
 msgstr "Cracked wall"
+
+# --- B1 ---
+
+msgid "%s %d"
+msgstr "%s %d"
+
+msgid "%s %d gün sonra ölecek, ilaç gerekli"
+msgstr "%s will die in %d days: needs medicine"
+
+msgid "%s enfekte oldu: doktor ve ilaç gerekli"
+msgstr "%s is infected: needs a doctor and medicine"
+
+msgid "%s iyileşti"
+msgstr "%s recovered"
+
+msgid "%s yarın ölecek, ilaç gerekli"
+msgstr "%s will die tomorrow: needs medicine"
+
+msgid "%s: %d gün kaldı, %s"
+msgstr "%s: %d days left, %s"
+
+msgid "%s: %s (Gün %d)"
+msgstr "%s: %s (Day %d)"
+
+msgid "%s: yarın ölecek, %s"
+msgstr "%s: dies tomorrow, %s"
+
+msgid "Asker eğitmek için Kışla gerekli"
+msgstr "Training soldiers needs Barracks"
+
+msgid "Asker yok"
+msgstr "No soldiers"
+
+msgid "Açık"
+msgstr "Clear"
+
+msgid "Bir görev tamamlandı"
+msgstr "A quest was completed"
+
+msgid "Bir hayatta kalan kurtarıldı"
+msgstr "A survivor was rescued"
+
+msgid "Bir hayatta kalan öldü"
+msgstr "A survivor died"
+
+msgid "Bugün: %s"
+msgstr "Today: %s"
+
+msgid "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."
+msgstr "Equipment you find is permanent. See it all in Menu > Gear."
+
+msgid "Bulunan ekipman: %d/%d"
+msgstr "Equipment found: %d/%d"
+
+msgid "Depoya: %s"
+msgstr "To storage: %s"
+
+msgid "Ekipman"
+msgstr "Gear"
+
+msgid "Ekipman bulundu: %s"
+msgstr "Equipment found: %s"
+
+msgid "Enfekte birlik yok"
+msgstr "No infected units"
+
+msgid "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."
+msgstr "Infected units can't work or fight. A doctor and medicine cure them; untreated, they die."
+
+msgid "Enfekte birlikler"
+msgstr "Infected units"
+
+msgid "Etki yok"
+msgstr "No effect"
+
+msgid "Etki: iş ×%s, hasar ×%s"
+msgstr "Effect: work ×%s, damage ×%s"
+
+msgid "Eşlik eden asker gündüz duvar dışında seni izler."
+msgstr "An escort soldier follows you outside the walls by day."
+
+msgid "Eşlik: %d/%d"
+msgstr "Escort: %d/%d"
+
+msgid "Eşlik: açık"
+msgstr "Escort: on"
+
+msgid "Eşlik: kapalı"
+msgstr "Escort: off"
+
+msgid "Gece sürüsü sağdan gelecek"
+msgstr "Tonight's horde comes from the right"
+
+msgid "Gece sürüsü soldan gelecek"
+msgstr "Tonight's horde comes from the left"
+
+msgid "Gizli bir odada bulunabilir."
+msgstr "Can be found in a secret room."
+
+msgid "Gizli oda bulundu"
+msgstr "Secret room found"
+
+msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Süre %s"
+msgstr "Day %d · Rescued %d · Zombies killed %d · Time %s"
+
+msgid "Henüz olay yok"
+msgstr "No events yet"
+
+msgid "Kayıpsız bir gece"
+msgstr "A night without losses"
+
+msgid "Moral düştü: iş ve savaş yavaşladı"
+msgstr "Morale dropped: work and combat slowed"
+
+msgid "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."
+msgstr "Morale affects work speed and combat. Details: Menu > Units."
+
+msgid "Moral normale döndü"
+msgstr "Morale is back to normal"
+
+msgid "Moral yükseldi: iş ve savaş hızlandı"
+msgstr "Morale rose: work and combat sped up"
+
+msgid "Moral: %d (%s)"
+msgstr "Morale: %d (%s)"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Nüfus sınırı doldu (%d/%d): Karargâhı geliştir"
+msgstr "Population limit reached (%d/%d): upgrade the HQ"
+
+msgid "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."
+msgstr "Population limit reached. Upgrade the Headquarters to take in new people."
+
+msgid "Nüfus: %d/%d"
+msgstr "Population: %d/%d"
+
+msgid "Nüfus: %d/%d · Karargâh Sv.%d"
+msgstr "Population: %d/%d · HQ Lv.%d"
+
+msgid "Nüfus: %d/%d · Karargâh yok"
+msgstr "Population: %d/%d · No HQ"
+
+msgid "Sabah depoya: +%d %s"
+msgstr "To storage at dawn: +%d %s"
+
+msgid "Sisli"
+msgstr "Foggy"
+
+msgid "Son olaylar"
+msgstr "Recent events"
+
+msgid "Tamamlanan görevler: %d"
+msgstr "Quests completed: %d"
+
+msgid "Yarın sis bekleniyor: gece askerlerin menzili kısalır"
+msgstr "Fog expected tomorrow: soldiers' range drops at night"
+
+msgid "Yarın yağmur bekleniyor: iş yavaşlar"
+msgstr "Rain expected tomorrow: work slows down"
+
+msgid "Yarın: %s"
+msgstr "Tomorrow: %s"
+
+msgid "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Yarının havası sol üstte."
+msgstr "Rain slows work; on foggy nights soldiers' range drops. Tomorrow's weather is at the top left."
+
+msgid "Yağmurlu"
+msgstr "Rainy"
+
+msgid "Yağmurlu gün"
+msgstr "Rainy day"
+
+msgid "Yerleşim"
+msgstr "Settlement"
+
+msgid "Yiyecek yetmedi"
+msgstr "Not enough food"
+
+msgid "doktor bekliyor"
+msgstr "waiting for a doctor"
+
+msgid "ilaç yok"
+msgstr "no medicine"
+
+msgid "tedavi ediliyor"
+msgstr "being treated"
+
+msgid "yakıt yok, durdu"
+msgstr "out of fuel, stopped"
+
+msgid "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."
+msgstr "Cracked walls and hatches lead to secret rooms. Some need an engineer or a light."
+
+msgid "çalışıyor, atölyeler +%%%d"
+msgstr "running, workshops +%d%%"

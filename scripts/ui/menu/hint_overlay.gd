@@ -3,6 +3,9 @@ extends Control
 ## İlk oyun ipuçları (GDD 15.1): Bölüm 1 sırasında sırayla kısa dokunmatik ipuçları gösterir
 ## (hareket, Kullan düğmesi, inşa, yönetim menüsü). Her ipucu bir kez gösterilir (`HintStore`);
 ## Ayarlar'dan sıfırlanabilir. Dokunuşları engellemez; oyun duraklıyken (menü, diyalog) ilerlemez.
+## B1 (Aşama 9): bağlamsal tek seferlik ipuçları (`CONTEXT_HINTS`): moral, enfeksiyon, hava, gizli oda, ekipman,
+## nüfus. İlgili olay ilk kez olunca sıraya girer (`request_hint`), bölüm sınırı olmadan, sıradaki ilk oyun
+## ipucundan önce gösterilir. Çanta ipucu A3'ün dokunmatik göstergesinde kalır (aynı `bag` kimliği, Settings).
 
 const HINTS: Array = [
 	[&"move", "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
@@ -10,6 +13,17 @@ const HINTS: Array = [
 	[&"build", "İnşa noktalarında Kullan'a basarak bina kur."],  # i18n
 	[&"menu", "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."],  # i18n
 ]
+## B1: olaya bağlı ipuçları (kimlik, metin). Kimlikler Settings'te ilk oyun ipuçlarıyla aynı yerde tutulur.
+const CONTEXT_HINTS: Array = [
+	[&"morale", "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."],  # i18n
+	[&"infection", "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."],  # i18n
+	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Yarının havası sol üstte."],  # i18n
+	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n
+	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
+	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n
+]
+## B1: bağlamsal ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
+@export var context_delay := 1.0
 ## İlk ipucuna kadar ve ipuçları arası bekleme (oyun saniyesi).
 @export var first_delay := 3.0
 @export var gap_delay := 12.0
@@ -23,6 +37,9 @@ var _label: Label
 var _wait := 0.0
 var _left := 0.0
 var _shown_ids: Array[StringName] = []
+## B1: gösterilmeyi bekleyen bağlamsal ipuçları.
+var _queue: Array[StringName] = []
+var _ctx_wait := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -39,6 +56,17 @@ func _ready() -> void:
 	_panel.visible = false
 	_wait = first_delay
 	get_viewport().size_changed.connect(layout)
+	# B1: bağlamsal ipuçlarının tetikleri
+	EventBus.morale_changed.connect(_on_morale_changed)
+	EventBus.unit_infected.connect(func(_u: Node) -> void: request_hint(&"infection"))
+	EventBus.weather_changed.connect(_on_weather)
+	EventBus.weather_forecast_changed.connect(_on_weather)
+	EventBus.interaction_target_changed.connect(_on_target_changed)
+	EventBus.secret_found.connect(func(_r: StringName, _s: StringName) -> void: request_hint(&"secret"))
+	EventBus.equipment_found.connect(func(_e: StringName) -> void: request_hint(&"equipment"))
+	EventBus.population_changed.connect(func(_c: Dictionary) -> void: _check_population.call_deferred())
+	EventBus.survivor_rescued.connect(func(_u: Node) -> void: _check_population.call_deferred())
+	EventBus.population_cap_changed.connect(func(_c: int) -> void: _check_population.call_deferred())
 
 func layout() -> void:
 	var vp := get_viewport_rect().size
@@ -72,7 +100,14 @@ func _process(delta: float) -> void:
 		_left -= delta
 		if _left <= 0.0:
 			_panel.visible = false
-			_wait = gap_delay
+			_wait = maxf(_wait, gap_delay)
+			_ctx_wait = context_delay
+		return
+	# B1: bekleyen bağlamsal ipucu önce gösterilir.
+	if not _queue.is_empty() and not GameState.is_game_over:
+		_ctx_wait -= delta
+		if _ctx_wait <= 0.0:
+			show_hint(_queue.pop_front())
 		return
 	_wait -= delta
 	if _wait <= 0.0:
@@ -83,7 +118,7 @@ func _process(delta: float) -> void:
 		show_hint(id)
 
 func show_hint(id: StringName) -> void:
-	for h: Array in HINTS:
+	for h: Array in HINTS + CONTEXT_HINTS:
 		if h[0] == id:
 			UiStyle.set_key(_label, h[1])
 			break
@@ -92,6 +127,44 @@ func show_hint(id: StringName) -> void:
 	_left = show_time
 	_panel.visible = true
 	layout.call_deferred()
+
+# --- B1: bağlamsal ipuçları ---
+## Olaya bağlı ipucunu sıraya koyar (görülmüşse, gösterilmişse ya da zaten sıradaysa yok sayılır).
+func request_hint(id: StringName) -> bool:
+	if HintStore.is_seen(id) or _shown_ids.has(id) or _queue.has(id):
+		return false
+	if not CONTEXT_HINTS.any(func(h: Array) -> bool: return h[0] == id):
+		return false
+	if _queue.is_empty():
+		_ctx_wait = context_delay
+	_queue.append(id)
+	return true
+
+func queued_hints() -> Array[StringName]:
+	return _queue.duplicate()
+
+static func context_text(id: StringName) -> String:
+	for h: Array in CONTEXT_HINTS:
+		if h[0] == id:
+			return h[1]
+	return ""
+
+func _on_morale_changed(_value: float, tier: StringName) -> void:
+	# İlk gerçek moral olayı (nedenli) ya da kademe değişimi.
+	if tier != Settlement.TIER_NORMAL or not Settlement.recent.is_empty():
+		request_hint(&"morale")
+
+func _on_weather(kind: StringName) -> void:
+	if kind != Weather.CLEAR:
+		request_hint(&"weather")
+
+func _on_target_changed(target: Node) -> void:
+	if target != null and is_instance_valid(target) and target.is_in_group(SecretRoom.GROUP):
+		request_hint(&"secret")
+
+func _check_population() -> void:
+	if is_inside_tree() and Settlement.population() >= Settlement.population_cap():
+		request_hint(&"population")
 
 ## Y1: dil değişince görünen ipucu yeniden çevrilir.
 func _notification(what: int) -> void:

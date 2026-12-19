@@ -55,6 +55,22 @@ static func resource_color(type: StringName) -> Color:
 static func role_name(role: StringName) -> String:
 	return tx(ROLE_NAMES.get(role, String(role)))
 
+## B1: birliğin arayüz adı: "Asker 2" (rolündeki katılım sırası, 1'den). Yönetici yoksa yalnız rol adı.
+static func unit_label(unit: Node) -> String:
+	if unit == null or not is_instance_valid(unit):
+		return tx("Birlik")
+	var role = unit.get("role")
+	if not role is StringName:
+		return tx("Birlik")
+	var um = unit.get("manager")
+	if um == null and unit.is_inside_tree():
+		um = unit.get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
+	if um != null and is_instance_valid(um) and um.has_method("get_units"):
+		var idx: int = (um.get_units(role) as Array).find(unit)
+		if idx >= 0:
+			return tx("%s %d") % [role_name(role), idx + 1]
+	return role_name(role)
+
 # --- Yerelleştirme (Y1) ---
 ## Düğüm dışı/statik bağlamda `tr()` karşılığı: metni etkin dile çevirir (anahtar Türkçe kaynak metin).
 static func tx(text: String) -> String:

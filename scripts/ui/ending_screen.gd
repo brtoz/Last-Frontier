@@ -18,6 +18,8 @@ var _title: Label
 var _epilogue: Label
 var _scroll: ScrollContainer
 var _stats: Label
+## B1: "Tamamlanan görevler: N" satırı (GDD 5.4).
+var _quests: Label
 var _new_button: Button
 var _continue_button: Button
 var _shown := false
@@ -59,6 +61,9 @@ func _build() -> void:
 	_epilogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_epilogue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_epilogue)
+	_quests = UiStyle.make_label("", UiStyle.LAMP)
+	_quests.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(_quests)
 	_stats = UiStyle.make_label("", UiStyle.BONE)
 	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -80,6 +85,7 @@ func _notification(what: int) -> void:
 		UiStyle.retranslate(self)
 		if _shown:
 			_stats.text = stats_text()
+			_quests.text = quests_text()
 			var sd := get_tree().get_first_node_in_group(&"story_director") if is_inside_tree() else null
 			if sd != null and sd.has_method("epilogue_text") and _ending_id != &"":
 				_title.text = sd.ending_title(_ending_id)
@@ -142,6 +148,7 @@ func show_ending(ending_id: StringName, title: String, epilogue: String) -> void
 	_epilogue.text = epilogue
 	_scroll.scroll_vertical = 0
 	_stats.text = stats_text()
+	_quests.text = quests_text()
 	visible = true
 	layout.call_deferred()
 	if not get_tree().paused:
@@ -156,12 +163,20 @@ func show_ending(ending_id: StringName, title: String, epilogue: String) -> void
 		_fade.tween_property(self, "modulate:a", 1.0, fade_time)
 	shown.emit(ending_id)
 
-## `GameState.stats` özeti: gün, kurtarılan, öldürülen zombi, tamamlanan görev, süre.
+## `GameState.stats` özeti: gün, kurtarılan, öldürülen zombi, süre. B1: tamamlanan görevler ayrı satırda
+## (`quests_text`).
 static func stats_text() -> String:
 	var s := GameState.stats
-	return UiStyle.tx("Gün %d · Kurtarılan %d · Öldürülen zombi %d · Tamamlanan görev %d · Süre %s") % [
+	return UiStyle.tx("Gün %d · Kurtarılan %d · Öldürülen zombi %d · Süre %s") % [
 		DayNightManager.day, int(s.get("rescued", 0)), int(s.get("zombies_killed", 0)),
-		int(s.get("quests_completed", 0)), UiStyle.format_duration(float(s.get("play_time_sec", 0.0)))]
+		UiStyle.format_duration(float(s.get("play_time_sec", 0.0)))]
+
+## B1: görev yöneticisinden okunan tamamlanan görev sayısı.
+func quests_text() -> String:
+	return tr("Tamamlanan görevler: %d") % GameOverScreen.completed_quest_count(get_tree() if is_inside_tree() else null, GameState.stats)
+
+func quests_label_text() -> String:
+	return _quests.text
 
 func _on_continue_pressed() -> void:
 	continue_playing()

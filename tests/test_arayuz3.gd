@@ -477,7 +477,8 @@ func _test_ending() -> void:
 	check(Rect2(Vector2.ZERO, ending.get_viewport_rect().size).encloses(ending.panel_rect()), "uzun sonsöz panele sığar, kaydırılır (%s)" % ending.panel_rect())
 	check(ending.epilogue_scroll().get_child(0) is Label and ending.epilogue_scroll().horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED, "sonsöz kaydırılabilir")
 	var st := ending.stats_label_text()
-	check(st.contains("Kurtarılan 7") and st.contains("Öldürülen zombi 42") and st.contains("Tamamlanan görev 5") and st.contains("02:05"), "istatistik özeti: '%s'" % st)
+	check(st.contains("Kurtarılan 7") and st.contains("Öldürülen zombi 42") and st.contains("02:05"), "istatistik özeti: '%s'" % st)
+	check(ending.quests_label_text() == "Tamamlanan görevler: 5", "görev satırı (B1): '%s'" % ending.quests_label_text())
 	check(ending.new_game_button().custom_minimum_size.y >= 32.0 and ending.continue_button().custom_minimum_size.y >= 32.0, "düğmeler ≥32 px")
 	# Devam Et
 	ending.continue_button().pressed.emit()

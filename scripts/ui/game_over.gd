@@ -2,7 +2,7 @@ class_name GameOverScreen
 extends Control
 ## Game Over ekranı (GDD 5.4). `EventBus.game_over(stats)` ile açılır, oyunu duraklatır.
 ## "Yeniden Başla" `EventBus.game_restart_requested` yayar (GameState sahneyi yeniden yükler).
-## Görev sistemi MVP'de olmadığından "tamamlanan görev" satırı yok.
+## B1: "Tamamlanan görevler: N" satırı (GDD 5.4); sayı görev yöneticisinden okunur (`completed_quest_count`).
 
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL]
 @export var edge_margin := 12.0
@@ -43,7 +43,7 @@ func _build() -> void:
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 3)
 	root.add_child(_rows)
-	for key in ["day", "rescued", "resources", "zombies_killed", "time"]:
+	for key in ["day", "rescued", "resources", "zombies_killed", "quests", "time"]:
 		var l := UiStyle.make_label("")
 		_rows.add_child(l)
 		_row_labels[key] = l
@@ -89,7 +89,17 @@ func _fill_rows(stats: Dictionary) -> void:
 	_row_labels["rescued"].text = tr("Kurtarılan insan: %d") % int(stats.get("rescued", 0))
 	_row_labels["resources"].text = tr("Toplam kaynak: %s") % _format_resources(stats.get("resources", {}))
 	_row_labels["zombies_killed"].text = tr("Öldürülen zombi: %d") % int(stats.get("zombies_killed", 0))
+	_row_labels["quests"].text = tr("Tamamlanan görevler: %d") % completed_quest_count(get_tree() if is_inside_tree() else null, stats)
 	_row_labels["time"].text = tr("Hayatta kalma süresi: %s") % UiStyle.format_duration(float(stats.get("play_time_sec", 0.0)))
+
+## B1: tamamlanan görev sayısı. Görev yöneticisinin listesi (kayıtla yüklenir) ile oturum istatistiğinin
+## (`stats.quests_completed`) büyüğü; yönetici yoksa istatistik.
+static func completed_quest_count(tree: SceneTree, stats: Dictionary) -> int:
+	var n := int(stats.get("quests_completed", 0))
+	var qm := QuestManager.find(tree) if tree != null else null
+	if qm != null:
+		n = maxi(n, qm.completed_quests().size())
+	return n
 
 func _format_resources(res: Dictionary) -> String:
 	var parts: PackedStringArray = []
