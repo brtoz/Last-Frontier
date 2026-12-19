@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -12,6 +12,13 @@
 [ext_resource type="PackedScene" path="res://scenes/systems/economy_manager.tscn" id="i_eco"]
 [ext_resource type="PackedScene" path="res://scenes/systems/quest_manager.tscn" id="m_quest"]
 [ext_resource type="Resource" path="res://data/buildings/research_desk.tres" id="n_desk"]
+[ext_resource type="Resource" path="res://data/buildings/barracks.tres" id="a2_barracks"]
+[ext_resource type="Resource" path="res://data/buildings/wood_workshop.tres" id="a2_wood_workshop"]
+[ext_resource type="Resource" path="res://data/buildings/metal_workshop.tres" id="a2_metal_workshop"]
+[ext_resource type="Resource" path="res://data/buildings/medicine_depot.tres" id="a2_medicine_depot"]
+[ext_resource type="Resource" path="res://data/buildings/repair_station.tres" id="a2_repair_station"]
+[ext_resource type="Resource" path="res://data/buildings/generator.tres" id="a2_generator"]
+[ext_resource type="Resource" path="res://data/buildings/headquarters.tres" id="a2_headquarters"]
 [ext_resource type="PackedScene" path="res://scenes/systems/research_manager.tscn" id="n_research"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -130,7 +137,7 @@ position = Vector2(1900, 0)
 [node name="BuildSites" type="Node2D" parent="."]
 
 [node name="WallLeft" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-350, 0)
+position = Vector2(-640, 0)
 building_data = ExtResource("b_wall")
 
 [node name="Tower" parent="BuildSites" instance=ExtResource("b_site")]
@@ -138,7 +145,7 @@ position = Vector2(-120, 0)
 building_data = ExtResource("b_tower")
 
 [node name="WallRight" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(350, 0)
+position = Vector2(700, 0)
 building_data = ExtResource("b_wall")
 
 [node name="Storage" parent="BuildSites" instance=ExtResource("b_site")]
@@ -152,15 +159,15 @@ required_flag = &"bolum2_tamam"
 locked_reason = "Bölüm 2'yi bitir"
 
 [node name="EngineeringWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(70, 0)
+position = Vector2(280, 0)
 building_data = ExtResource("i_eng")
 
 [node name="AmmoWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(170, 0)
+position = Vector2(365, 0)
 building_data = ExtResource("i_ammo")
 
 [node name="Hospital" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(270, 0)
+position = Vector2(465, 0)
 building_data = ExtResource("i_hospital")
 
 [node name="ResearchDesk" parent="BuildSites" instance=ExtResource("b_site")]
@@ -168,6 +175,35 @@ position = Vector2(-185, 0)
 building_data = ExtResource("n_desk")
 required_flag = &"bolum3_tamam"
 locked_reason = "Bölüm 3'ü bitir"
+
+[node name="Headquarters" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(85, 0)
+building_data = ExtResource("a2_headquarters")
+prebuilt_level = 1
+
+[node name="Barracks" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(180, 0)
+building_data = ExtResource("a2_barracks")
+
+[node name="WoodWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(-380, 0)
+building_data = ExtResource("a2_wood_workshop")
+
+[node name="MedicineDepot" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(-440, 0)
+building_data = ExtResource("a2_medicine_depot")
+
+[node name="MetalWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(-545, 0)
+building_data = ExtResource("a2_metal_workshop")
+
+[node name="Generator" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(555, 0)
+building_data = ExtResource("a2_generator")
+
+[node name="RepairStation" parent="BuildSites" instance=ExtResource("b_site")]
+position = Vector2(625, 0)
+building_data = ExtResource("a2_repair_station")
 
 [node name="Buildings" type="Node2D" parent="."]
 
