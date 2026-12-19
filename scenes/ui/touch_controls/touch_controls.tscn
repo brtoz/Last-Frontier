@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/touch_controls/touch_controls.gd" id="1_root"]
 [ext_resource type="Script" path="res://scripts/ui/touch_controls/virtual_joystick.gd" id="2_joy"]
 [ext_resource type="Script" path="res://scripts/ui/touch_controls/context_button.gd" id="3_ctx"]
 [ext_resource type="Script" path="res://scripts/ui/touch_controls/touch_button.gd" id="4_btn"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls/player_gauges.gd" id="5_gauges"]
 
 [node name="TouchControls" type="Control"]
 layout_mode = 3
@@ -27,3 +28,8 @@ script = ExtResource("3_ctx")
 layout_mode = 0
 mouse_filter = 2
 script = ExtResource("4_btn")
+
+[node name="PlayerGauges" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("5_gauges")

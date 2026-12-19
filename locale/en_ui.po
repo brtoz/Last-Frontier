@@ -904,3 +904,15 @@ msgstr "Worker"
 #: scenes/world/regions/sehir.tscn
 msgid "Şehir barikatı: önce Yer Altı kayıtları"
 msgstr "City barricade: Underground records first"
+
+#: scripts/economy/resource_pickup.gd:34 scripts/ui/touch_controls/player_gauges.gd:10
+msgid "Çanta dolu"
+msgstr "Bag full"
+
+#: scripts/ui/touch_controls/player_gauges.gd:9
+msgid "Depoya aktarıldı"
+msgstr "Moved to storage"
+
+#: scripts/ui/touch_controls/player_gauges.gd:8
+msgid "Topladıkların çantaya girer; yerleşime dönünce depoya geçer."
+msgstr "What you gather goes into your bag; it moves to storage when you return to the settlement."
