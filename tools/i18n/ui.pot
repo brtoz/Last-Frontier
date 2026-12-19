@@ -59,11 +59,11 @@ msgstr ""
 msgid "%s kilitli: %s"
 msgstr ""
 
-#: scripts/ui/hud.gd:312
+#: scripts/ui/hud.gd:313
 msgid "%s yaralandı"
 msgstr ""
 
-#: scripts/ui/hud.gd:315
+#: scripts/ui/hud.gd:316
 msgid "%s öldü"
 msgstr ""
 
@@ -231,7 +231,7 @@ msgstr ""
 msgid "Bir belge seç"
 msgstr ""
 
-#: scripts/ui/hud.gd:319
+#: scripts/ui/hud.gd:320
 msgid "Birlik"
 msgstr ""
 
@@ -239,11 +239,11 @@ msgstr ""
 msgid "Birlikler"
 msgstr ""
 
-#: scripts/ui/hud.gd:293
+#: scripts/ui/hud.gd:294
 msgid "Bölge açıldı: %s"
 msgstr ""
 
-#: scripts/ui/hud.gd:289
+#: scripts/ui/hud.gd:290
 msgid "Bölge: %s"
 msgstr ""
 
@@ -259,7 +259,7 @@ msgstr ""
 msgid "Bölüm 3'ü bitir"
 msgstr ""
 
-#: scripts/ui/hud.gd:305
+#: scripts/ui/hud.gd:306
 msgid "Depo açıldı: %s"
 msgstr ""
 
@@ -311,15 +311,15 @@ msgstr ""
 msgid "Engel"
 msgstr ""
 
-#: scripts/ui/hud.gd:309
+#: scripts/ui/hud.gd:310
 msgid "Engel temizlendi"
 msgstr ""
 
-#: scripts/ui/hud.gd:309
+#: scripts/ui/hud.gd:310
 msgid "Engel temizlendi: %s"
 msgstr ""
 
-#: scripts/components/interactable.gd:9
+#: scripts/ui/touch_controls/context_button.gd:11
 msgid "Etkileşim"
 msgstr ""
 
@@ -339,7 +339,7 @@ msgstr ""
 msgid "Fabrika barikatı: önce Askerî kayıtları"
 msgstr ""
 
-#: scripts/ui/hud.gd:201
+#: scripts/ui/hud.gd:202
 msgid "Gece"
 msgstr ""
 
@@ -383,11 +383,11 @@ msgstr ""
 msgid "Görev sistemi yok"
 msgstr ""
 
-#: scripts/ui/hud.gd:272
+#: scripts/ui/hud.gd:273
 msgid "Görev tamamlandı: %s"
 msgstr ""
 
-#: scripts/ui/hud.gd:263
+#: scripts/ui/hud.gd:264
 msgid "Görev: %s"
 msgstr ""
 
@@ -395,7 +395,7 @@ msgstr ""
 msgid "Görevler"
 msgstr ""
 
-#: scripts/ui/hud.gd:102 scripts/ui/hud.gd:196
+#: scripts/ui/hud.gd:102 scripts/ui/hud.gd:197
 msgid "Gün %d"
 msgstr ""
 
@@ -403,7 +403,7 @@ msgstr ""
 msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Tamamlanan görev %d · Süre %s"
 msgstr ""
 
-#: scripts/ui/hud.gd:106 scripts/ui/hud.gd:201
+#: scripts/ui/hud.gd:106 scripts/ui/hud.gd:202
 msgid "Gündüz"
 msgstr ""
 
@@ -695,7 +695,7 @@ msgstr ""
 msgid "Yeni Oyun"
 msgstr ""
 
-#: scripts/ui/hud.gd:268
+#: scripts/ui/hud.gd:269
 msgid "Yeni görev: %s"
 msgstr ""
 
@@ -707,11 +707,11 @@ msgstr ""
 msgid "Yiyecek"
 msgstr ""
 
-#: scripts/ui/hud.gd:299
+#: scripts/ui/hud.gd:300
 msgid "Yiyecek dağıtıldı: %d kişi doydu"
 msgstr ""
 
-#: scripts/ui/hud.gd:297
+#: scripts/ui/hud.gd:298
 msgid "Yiyecek yetmedi: %d kişi aç kaldı"
 msgstr ""
 
@@ -731,7 +731,7 @@ msgstr ""
 msgid "bitti"
 msgstr ""
 
-#: scripts/ui/hud.gd:305
+#: scripts/ui/hud.gd:306
 msgid "boş"
 msgstr ""
 
