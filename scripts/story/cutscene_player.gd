@@ -88,7 +88,7 @@ func _build() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_fade)
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_skip = UiStyle.button_t("Geç", 64)
+	_skip = UiStyle.button_t("Atla", 64)
 	_skip.pressed.connect(skip)
 	_root.add_child(_skip)
 

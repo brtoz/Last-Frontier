@@ -126,6 +126,11 @@ func handle_back() -> StringName:
 		return &"none"
 	if GameState.is_game_over:
 		return &"none"
+	# Ara sahne açıksa geri tuşu onu geçer (B2 isteği).
+	var cs := get_tree().get_first_node_in_group(&"cutscene_player") as CutscenePlayer
+	if cs != null and cs.is_playing():
+		cs.skip()
+		return &"skipped_cutscene"
 	var ending := _ui_node("EndingScreen")
 	if ending != null and ending.has_method("is_shown") and ending.is_shown():
 		return &"none"

@@ -193,7 +193,11 @@ func _test_triggers() -> void:
 	check(player.data.id == &"buyuk_saldiri", "oynayan sahne kesilmez")
 	player.skip()
 	check(player.is_playing() and player.data.id == &"yeralti", "sıradaki sahne (yer altı) arkasından oynar")
-	player.skip()
+	# Android geri tuşu açık ara sahneyi geçer (App.handle_back).
+	if App.pause_menu() != null:
+		check(App.handle_back() == &"skipped_cutscene", "geri tuşu ara sahneyi geçer")
+	else:
+		player.skip()
 	check(not player.is_playing() and not get_tree().paused, "sıra bitti")
 	# Son panoda dokunuş sahneyi bitirir.
 	StoryState.clear_flag(&"ara_sahne_yeralti")

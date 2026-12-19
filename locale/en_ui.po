@@ -1122,3 +1122,9 @@ msgstr "Cracked walls and hatches lead to secret rooms. Some need an engineer or
 
 msgid "çalışıyor, atölyeler +%%%d"
 msgstr "running, workshops +%d%%"
+
+# --- Entegrasyon (Aşama 9 B) ---
+
+#: scripts/story/cutscene_player.gd
+msgid "Atla"
+msgstr "Skip"
