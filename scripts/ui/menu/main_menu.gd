@@ -1,16 +1,30 @@
 class_name MainMenu
 extends Control
 ## Ana menü (GDD 15.1): başlık, Devam (kayıt varsa), Yeni Oyun (kayıt varsa onay sorar ve kaydı siler),
-## Ayarlar, Çıkış (onaylı). Arka plan yer tutucu gece atmosferi. Oyuna geçişi `App` yapar.
+## Ayarlar, Çıkış (onaylı). X1: arka plan Pixelbolt menü sahnesi (`assets/ui/menu_bg.png`, 640x360, 1x;
+## geniş ekranda yatay döşenir, uzun ekranda üst gökyüzü/alt zemin rengiyle doldurulur), başlık piksel yazı
+## (`assets/ui/title.png`, 2x). Dosyalar yoksa eski yer tutucu atmosfer çizilir. Oyuna geçişi `App` yapar.
 
 const GROUP := &"main_menu"
 const FLICKER_PERIOD := 1.7
+const BG_PATH := "res://assets/ui/menu_bg.png"
+const TITLE_PATH := "res://assets/ui/title.png"
+const BG_SIZE := Vector2(640, 360)
+## Menü sahnesinde kamp ateşinin yeri (görsel koordinatı) ve kenar dolgu renkleri.
+const FIRE_POS := Vector2(320, 314)
+const SKY_FILL := Color("0f1530")
+const GROUND_FILL := Color("150f12")
+const TITLE_SCALE := 2
 
 @export var edge_margin := MenuLayout.DEFAULT_MARGIN
 
 enum Confirm { NONE, NEW_GAME, QUIT }
 
 var _bg: Control
+var _bg_tex: TextureRect
+var _bg_ground: ColorRect
+var _title_tex: TextureRect
+var _bg_origin := Vector2.ZERO
 var _lamp: ColorRect
 var _fog: Array[ColorRect] = []
 var _panel: VBoxContainer
@@ -46,9 +60,21 @@ func _build() -> void:
 	_panel = VBoxContainer.new()
 	_panel.add_theme_constant_override("separation", 6)
 	add_child(_panel)
-	var title := UiStyle.make_label("SON SINIR", UiStyle.LAMP, 28)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_panel.add_child(title)
+	var title_img: Texture2D = load(TITLE_PATH) if ResourceLoader.exists(TITLE_PATH) else null
+	if title_img != null:
+		_title_tex = TextureRect.new()
+		_title_tex.texture = title_img
+		_title_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_title_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_title_tex.stretch_mode = TextureRect.STRETCH_SCALE
+		_title_tex.custom_minimum_size = title_img.get_size() * TITLE_SCALE
+		_title_tex.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_title_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_panel.add_child(_title_tex)
+	else:
+		var title := UiStyle.make_label("SON SINIR", UiStyle.LAMP, 28)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_panel.add_child(title)
 	var sub := UiStyle.make_label("Gece bastırmadan üssü ayakta tut.", UiStyle.BONE)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_panel.add_child(sub)
@@ -59,7 +85,7 @@ func _build() -> void:
 	_quit_button = _menu_button("Çıkış", _on_quit_pressed)
 
 	_confirm_box = PanelContainer.new()
-	_confirm_box.add_theme_stylebox_override("panel", UiStyle.flat_box(UiStyle.DUSK_SHADOW, UiStyle.LAMP, 1, 8))
+	_confirm_box.add_theme_stylebox_override("panel", UiStyle.frame_box(8))
 	_confirm_box.visible = false
 	add_child(_confirm_box)
 	var cv := VBoxContainer.new()
@@ -98,8 +124,62 @@ func _menu_button(text: String, handler: Callable) -> Button:
 	_panel.add_child(b)
 	return b
 
-## Yer tutucu atmosfer: gece gökyüzü, ay, yıkık siluetler, titreyen lamba, kayan sis.
 func _build_background() -> void:
+	var tex: Texture2D = load(BG_PATH) if ResourceLoader.exists(BG_PATH) else null
+	if tex == null:
+		_build_placeholder_background()
+		return
+	var sky := ColorRect.new()
+	sky.color = SKY_FILL
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.add_child(sky)
+	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bg_ground = ColorRect.new()
+	_bg_ground.color = GROUND_FILL
+	_bg_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.add_child(_bg_ground)
+	_bg_tex = TextureRect.new()
+	_bg_tex.texture = tex
+	_bg_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_bg_tex.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_bg_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg_tex.stretch_mode = TextureRect.STRETCH_TILE
+	_bg_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.add_child(_bg_tex)
+	# Kamp ateşinin titreyen ışığı (yarı saydamlık kodda, modulate ile)
+	_lamp = ColorRect.new()
+	_lamp.color = Color(1.0, 0.55, 0.2, 0.18)
+	_lamp.size = Vector2(56, 20)
+	_lamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.add_child(_lamp)
+	_layout_background()
+
+## Menü sahnesini 1x ölçekle ortalar: yatayda döşer, dikeyde fazlalığı gökyüzü/zemin rengiyle doldurur.
+func _layout_background() -> void:
+	if _bg_tex == null:
+		return
+	var vp := get_viewport_rect().size
+	var origin := ((vp - BG_SIZE) * 0.5).floor()
+	_bg_origin = origin
+	var k := ceili(maxf(origin.x, 0.0) / BG_SIZE.x)
+	_bg_tex.position = Vector2(origin.x - BG_SIZE.x * k, origin.y)
+	_bg_tex.size = Vector2(BG_SIZE.x * (2 * k + 1), BG_SIZE.y)
+	_bg_ground.position = Vector2(0, origin.y + BG_SIZE.y - 1)
+	_bg_ground.size = Vector2(vp.x, maxf(vp.y - (origin.y + BG_SIZE.y) + 1, 0.0))
+	_lamp.position = origin + FIRE_POS - _lamp.size * 0.5
+
+## Arka plan görseli ekrana tam oturuyor mu (testler için): görselin ilk karesinin konumu.
+func background_origin() -> Vector2:
+	return _bg_origin
+
+func has_background_art() -> bool:
+	return _bg_tex != null and _bg_tex.texture != null
+
+func has_title_art() -> bool:
+	return _title_tex != null
+
+## Yer tutucu atmosfer (görsel dosyası yoksa): gece gökyüzü, ay, yıkık siluetler, titreyen lamba, kayan sis.
+func _build_placeholder_background() -> void:
 	var sky := ColorRect.new()
 	sky.color = UiStyle.NIGHT_SHADOW
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -150,9 +230,13 @@ func _process(delta: float) -> void:
 
 func layout() -> void:
 	var vp := get_viewport_rect().size
+	_layout_background()
 	var area := MenuLayout.content_rect(vp, UiStyle.safe_insets(vp), edge_margin)
 	_panel.reset_size()
 	var r := MenuLayout.centered(area, _panel.get_combined_minimum_size())
+	# Çizimli sahnede panel üste yaslanır (yerleşim ve ateş görünür kalsın).
+	if _bg_tex != null:
+		r.position.y = area.position.y
 	_panel.position = r.position
 	_panel.size = r.size
 	_confirm_box.reset_size()

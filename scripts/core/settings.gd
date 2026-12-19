@@ -4,6 +4,8 @@ extends Node
 ## `EventBus.settings_changed` ile duyurulur.
 
 const PATH := "user://settings.cfg"
+## X1: eski ipucu dosyası (W'nin HintStore'u). Varsa açılışta bir kez `hints` bölümüne taşınır ve silinir.
+const LEGACY_HINTS_PATH := "user://hints.cfg"
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"Ambience", &"UI"]
 enum Quality { LOW, MEDIUM, HIGH }
 
@@ -12,6 +14,10 @@ var volumes := {&"Master": 1.0, &"Music": 0.7, &"SFX": 0.9, &"Ambience": 0.7, &"
 var quality: Quality = Quality.HIGH
 ## 30 veya 60.
 var fps_limit := 60
+## X1: görülen ilk oyun ipuçları (kimlik → true). `[hints]` bölümünde saklanır.
+var hints_seen: Dictionary = {}
+## Testlerde ayrı dosya kullanmak için değiştirilebilir.
+var path := PATH
 
 func _ready() -> void:
 	load_settings()
@@ -33,6 +39,36 @@ func set_fps_limit(fps: int) -> void:
 	fps_limit = 30 if fps <= 30 else 60
 	Engine.max_fps = fps_limit
 	_changed()
+
+# --- İpuçları (X1, KARARLAR 44) ---
+func is_hint_seen(id: StringName) -> bool:
+	return bool(hints_seen.get(String(id), false))
+
+func mark_hint_seen(id: StringName) -> void:
+	if is_hint_seen(id):
+		return
+	hints_seen[String(id)] = true
+	save_settings()
+
+func reset_hints() -> void:
+	hints_seen.clear()
+	save_settings()
+
+## Eski `hints.cfg` dosyasındaki görülenleri ayarlara ekler, kaydeder ve eski dosyayı siler.
+## Dönüş: taşınan kayıt sayısı (dosya yoksa 0).
+func migrate_legacy_hints(legacy_path := LEGACY_HINTS_PATH) -> int:
+	if not FileAccess.file_exists(legacy_path):
+		return 0
+	var cf := ConfigFile.new()
+	var n := 0
+	if cf.load(legacy_path) == OK and cf.has_section("seen"):
+		for key in cf.get_section_keys("seen"):
+			if bool(cf.get_value("seen", key, false)):
+				hints_seen[key] = true
+				n += 1
+	save_settings()
+	DirAccess.remove_absolute(legacy_path)
+	return n
 
 func apply() -> void:
 	for b in BUSES:
@@ -57,12 +93,31 @@ func save_settings() -> void:
 		cf.set_value("audio", String(b), get_volume(b))
 	cf.set_value("video", "quality", int(quality))
 	cf.set_value("video", "fps_limit", fps_limit)
-	cf.save(PATH)
+	# Okunamayan/başka sistemin yazdığı bölümleri korumak için önce mevcut dosyayı oku.
+	var old := ConfigFile.new()
+	if old.load(path) == OK:
+		for sec in old.get_sections():
+			if sec in ["audio", "video", "hints"]:
+				continue
+			for key in old.get_section_keys(sec):
+				cf.set_value(sec, key, old.get_value(sec, key))
+	for key in hints_seen:
+		cf.set_value("hints", key, true)
+	cf.save(path)
 
 func load_settings() -> void:
+	_load_from_file()
+	migrate_legacy_hints()
+
+func _load_from_file() -> void:
 	var cf := ConfigFile.new()
-	if cf.load(PATH) != OK:
+	hints_seen.clear()
+	if cf.load(path) != OK:
 		return
+	if cf.has_section("hints"):
+		for key in cf.get_section_keys("hints"):
+			if bool(cf.get_value("hints", key, false)):
+				hints_seen[key] = true
 	for b in BUSES:
 		volumes[b] = clampf(float(cf.get_value("audio", String(b), get_volume(b))), 0.0, 1.0)
 	quality = clampi(int(cf.get_value("video", "quality", int(quality))), 0, 2) as Quality

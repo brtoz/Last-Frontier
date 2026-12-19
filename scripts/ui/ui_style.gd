@@ -79,6 +79,27 @@ static func flat_box(bg: Color, border: Color = INK, border_w := 1, pad := 4) ->
 	sb.set_content_margin_all(pad)
 	return sb
 
+const FRAME_PATH := "res://assets/ui/panel_frame.png"
+## Çerçeve dokusunun 9 dilim kenarı (24x24 doku, köşe 8 px).
+const FRAME_MARGIN := 8
+
+## X1: Pixelbolt panel çerçevesi (perçinli koyu taş; ayarlar, duraklatma, yönetim, onay pencereleri).
+## Doku yoksa eşdeğer düz kutu. `pad`: iç boşluk (en az çerçeve kalınlığı kadar okunur kalır).
+static func frame_box(pad := 8) -> StyleBox:
+	var tex: Texture2D = load(FRAME_PATH) if ResourceLoader.exists(FRAME_PATH) else null
+	if tex == null:
+		return flat_box(DUSK_SHADOW, INK, 1, pad)
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = FRAME_MARGIN
+	sb.texture_margin_top = FRAME_MARGIN
+	sb.texture_margin_right = FRAME_MARGIN
+	sb.texture_margin_bottom = FRAME_MARGIN
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.set_content_margin_all(maxf(pad, 4.0))
+	return sb
+
 static func make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = FONT_SIZE

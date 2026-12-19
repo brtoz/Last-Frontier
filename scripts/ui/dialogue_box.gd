@@ -1,7 +1,8 @@
 class_name DialogueBox
 extends Control
 ## Diyalog kutusu (GDD 15, hikâye sözleşmesi). `EventBus.dialogue_requested(DialogueData)` isteklerini
-## kuyruğa alır ve sırayla gösterir. Konuşan adı + metin + yer tutucu portre; ekrana dokunmak ilerletir,
+## kuyruğa alır ve sırayla gösterir. Konuşan adı + metin + portre (X1: `Portraits` eşlemesi, dosya yoksa
+## renkli kare + baş harf); ekrana dokunmak ilerletir,
 ## `choices` varsa son satırdan sonra düğmeler çıkar. Bitince `EventBus.dialogue_finished(id, choice)`
 ## (seçenek yoksa -1). `pauses_game` ise oyun duraklar (kutu PROCESS_MODE_ALWAYS).
 ## Açıkken dokunmatik kontroller (kardeş `TouchControls`) gizlenir ve basılı eylemler bırakılır;
@@ -30,7 +31,9 @@ var _hidden_controls: Control = null
 
 var _panel: PanelContainer
 var _portrait: ColorRect
+var _portrait_tex: TextureRect
 var _portrait_letter: Label
+var _portrait_id: StringName = &""
 var _name_label: Label
 var _text_label: Label
 var _hint_label: Label
@@ -69,6 +72,12 @@ func _build() -> void:
 	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_portrait)
+	_portrait_tex = TextureRect.new()
+	_portrait_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait_tex.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_portrait_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.add_child(_portrait_tex)
+	_portrait_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_portrait_letter = UiStyle.make_label("", UiStyle.INK, UiStyle.TITLE_FONT_SIZE + 6)
 	_portrait_letter.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_portrait_letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -159,9 +168,13 @@ func _show_line() -> void:
 	_name_label.text = speaker
 	_name_label.visible = speaker != ""
 	_portrait.visible = speaker != ""
+	_portrait_id = Portraits.id_for(speaker)
 	if speaker != "":
-		_portrait.color = PORTRAIT_COLORS[absi(speaker.hash()) % PORTRAIT_COLORS.size()]
-		_portrait_letter.text = speaker.substr(0, 1).to_upper()
+		var tex := Portraits.texture(_portrait_id)
+		_portrait_tex.texture = tex
+		_portrait_tex.visible = tex != null
+		_portrait.color = Color.TRANSPARENT if tex != null else PORTRAIT_COLORS[absi(speaker.hash()) % PORTRAIT_COLORS.size()]
+		_portrait_letter.text = "" if tex != null else speaker.substr(0, 1).to_upper()
 	_text_label.text = String(line.get("text", ""))
 	_text_label.add_theme_color_override("font_color", UiStyle.PAPER if speaker != "" else UiStyle.BONE)
 	_clear_choices()
@@ -291,6 +304,13 @@ func _input(event: InputEvent) -> void:
 # --- Testler için ---
 func speaker_text() -> String:
 	return _name_label.text
+
+## Gösterilen portre kimliği (anlatıcıda &"").
+func portrait_id() -> StringName:
+	return _portrait_id
+
+func portrait_texture() -> Texture2D:
+	return _portrait_tex.texture if _portrait_tex.visible else null
 
 func body_text() -> String:
 	return _text_label.text

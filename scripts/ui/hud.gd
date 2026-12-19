@@ -15,12 +15,17 @@ extends Control
 @export var max_notices := 3
 ## Güvenli alandan sonra kenar boşluğu (A'nın kontrolleriyle aynı).
 @export var edge_margin := 12.0
+## X1: evre adı ("Gündüz"/"Gece") ikonun yanında yazı olarak da gösterilsin mi (varsayılan: yalnız ikon).
+@export var show_phase_name := false
 
 var _panel: PanelContainer
 var _day_label: Label
 var _clock_label: Label
-var _phase_swatch: ColorRect
+var _phase_icon: TextureRect
 var _phase_label: Label
+var _hp_icon: TextureRect
+var _res_icons: Dictionary = {}
+var _night := false
 var _res_labels: Dictionary = {}
 var _hp_fill: ColorRect
 var _hp_label: Label
@@ -30,7 +35,9 @@ var _quest_label: Label
 var _notice_box: VBoxContainer
 ## Görünen bildirimler: {label: Label, left: float}
 var _notices: Array[Dictionary] = []
-const HP_BAR_SIZE := Vector2(96, 8)
+const HP_BAR_SIZE := Vector2(64, 8)
+## Kaynak sayısının sabit genişliği ("999/999" sığar; sütunlar kaymaz).
+const RES_LABEL_WIDTH := 36.0
 const RES_PER_ROW := 3
 const QUEST_LINE_WIDTH := 240.0
 
@@ -85,63 +92,70 @@ func _build() -> void:
 	col.add_theme_constant_override("separation", 3)
 	_panel.add_child(col)
 
-	# Gün, saat, gündüz/gece
+	# Gün, saat, gündüz/gece (X1: güneş/ay ikonu; evre adı ikonun ipucunda)
 	var time_row := HBoxContainer.new()
 	time_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	time_row.add_theme_constant_override("separation", 6)
+	time_row.add_theme_constant_override("separation", 4)
 	col.add_child(time_row)
-	_phase_swatch = ColorRect.new()
-	_phase_swatch.custom_minimum_size = Vector2(10, 10)
-	_phase_swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_phase_swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	time_row.add_child(_phase_swatch)
+	_phase_icon = UiIcons.make_icon(UiIcons.icon(&"day"))
+	time_row.add_child(_phase_icon)
 	_day_label = UiStyle.make_label("Gün 1", UiStyle.PAPER)
 	time_row.add_child(_day_label)
 	_clock_label = UiStyle.make_label("06:00", UiStyle.BONE)
 	time_row.add_child(_clock_label)
 	_phase_label = UiStyle.make_label("Gündüz", UiStyle.LAMP)
+	_phase_label.visible = show_phase_name
 	time_row.add_child(_phase_label)
-
-	# Kaynaklar: iki satır, simge (renkli kare) + "Ad miktar/kapasite"
-	var res_grid := GridContainer.new()
-	res_grid.columns = RES_PER_ROW
-	res_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	res_grid.add_theme_constant_override("h_separation", 10)
-	res_grid.add_theme_constant_override("v_separation", 1)
-	col.add_child(res_grid)
-	for type in shown_resources:
-		var box := HBoxContainer.new()
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_theme_constant_override("separation", 3)
-		var sw := ColorRect.new()
-		sw.custom_minimum_size = Vector2(8, 8)
-		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sw.color = UiStyle.resource_color(type)
-		box.add_child(sw)
-		var l := UiStyle.make_label("%s 0" % UiStyle.resource_name(type))
-		box.add_child(l)
-		res_grid.add_child(box)
-		_res_labels[type] = l
-
-	# Can çubuğu
-	var hp_row := HBoxContainer.new()
-	hp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hp_row.add_theme_constant_override("separation", 6)
-	col.add_child(hp_row)
+	# Can: kalp ikonu + çubuk + sayı (aynı satırda, saatin sağında)
+	var hp_gap := Control.new()
+	hp_gap.custom_minimum_size = Vector2(6, 0)
+	hp_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	time_row.add_child(hp_gap)
+	_hp_icon = UiIcons.make_icon(UiIcons.icon(&"health"))
+	time_row.add_child(_hp_icon)
 	_hp_back = ColorRect.new()
 	_hp_back.custom_minimum_size = HP_BAR_SIZE
 	_hp_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_hp_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hp_back.color = UiStyle.INK
-	hp_row.add_child(_hp_back)
+	time_row.add_child(_hp_back)
 	_hp_fill = ColorRect.new()
 	_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hp_fill.position = Vector2(1, 1)
 	_hp_fill.size = HP_BAR_SIZE - Vector2(2, 2)
 	_hp_back.add_child(_hp_fill)
 	_hp_label = UiStyle.make_label("")
-	hp_row.add_child(_hp_label)
+	time_row.add_child(_hp_label)
+
+	# Kaynaklar: iki satır, 16 px ikon + "miktar/kapasite" (ad ikonun ipucunda; resource_text() adı da verir)
+	var res_grid := GridContainer.new()
+	res_grid.columns = RES_PER_ROW
+	res_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	res_grid.add_theme_constant_override("h_separation", 8)
+	res_grid.add_theme_constant_override("v_separation", 0)
+	col.add_child(res_grid)
+	for type in shown_resources:
+		var box := HBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_constant_override("separation", 2)
+		var tex := UiIcons.resource_icon(type)
+		if tex != null:
+			var ic := UiIcons.make_icon(tex)
+			ic.tooltip_text = UiStyle.resource_name(type)
+			box.add_child(ic)
+			_res_icons[type] = ic
+		else:
+			var sw := ColorRect.new()
+			sw.custom_minimum_size = Vector2(8, 8)
+			sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sw.color = UiStyle.resource_color(type)
+			box.add_child(sw)
+		var l := UiStyle.make_label("0")
+		l.custom_minimum_size = Vector2(RES_LABEL_WIDTH, 0)
+		box.add_child(l)
+		res_grid.add_child(box)
+		_res_labels[type] = l
 
 	# Bölge adı
 	_region_label = UiStyle.make_label("", UiStyle.BONE)
@@ -175,8 +189,11 @@ func refresh_time() -> void:
 		_last_clock = clock
 		_clock_label.text = clock
 	_phase_label.text = "Gece" if night else "Gündüz"
-	_phase_label.add_theme_color_override("font_color", UiStyle.MOON if night else UiStyle.LAMP)
-	_phase_swatch.color = UiStyle.MOON if night else UiStyle.LAMP
+	if night != _night or _phase_icon.texture == null:
+		_night = night
+		_phase_label.add_theme_color_override("font_color", UiStyle.MOON if night else UiStyle.LAMP)
+		_phase_icon.texture = UiIcons.icon(&"night" if night else &"day")
+		_phase_icon.tooltip_text = _phase_label.text
 
 func _on_resource_changed(type: StringName, _amount: int) -> void:
 	_refresh_resource(type)
@@ -189,7 +206,7 @@ func _refresh_resource(type: StringName) -> void:
 		return
 	var amount := ResourceManager.get_amount(type)
 	var cap := ResourceManager.get_capacity(type)
-	var text := "%s %d" % [UiStyle.resource_name(type), amount]
+	var text := "%d" % amount
 	var color := UiStyle.PAPER
 	if cap >= 0:
 		text += "/%d" % cap
@@ -321,7 +338,21 @@ func _remove_notice(index: int) -> void:
 ## Testler için: gösterilen metinler.
 func resource_text(type: StringName) -> String:
 	var l: Label = _res_labels.get(type)
-	return l.text if l != null else ""
+	return "%s %s" % [UiStyle.resource_name(type), l.text] if l != null else ""
+
+## X1: kaynağın ikon düğümü (yoksa null).
+func resource_icon_node(type: StringName) -> TextureRect:
+	return _res_icons.get(type)
+
+func phase_icon() -> TextureRect:
+	return _phase_icon
+
+func health_icon() -> TextureRect:
+	return _hp_icon
+
+## Testler için: HUD'daki dolu ikon sayısı.
+func icon_count() -> int:
+	return UiIcons.count_icons(_panel)
 
 func day_text() -> String:
 	return _day_label.text

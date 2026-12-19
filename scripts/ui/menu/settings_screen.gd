@@ -54,7 +54,7 @@ func _build() -> void:
 	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(UiStyle.DUSK_SHADOW, UiStyle.INK, 1, 8))
+	_panel.add_theme_stylebox_override("panel", UiStyle.frame_box(8))
 	add_child(_panel)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 6)
