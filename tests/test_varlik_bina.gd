@@ -19,14 +19,14 @@ const BUILD_STD := {
 
 # kimlik -> [genişlik, yükseklik, seviye sayısı, idle kare, idle fps]
 const BUILDINGS := {
-	"wall": [16, 48, 3, 1, 1],
-	"watchtower": [32, 112, 3, 1, 1],
-	"storage": [64, 56, 3, 1, 1],
-	"farm": [80, 48, 3, 2, 3],
-	"engineering_workshop": [80, 64, 1, 4, 6],
-	"ammo_workshop": [64, 64, 3, 4, 6],
-	"hospital": [96, 72, 1, 1, 1],
-	"research_desk": [48, 48, 1, 1, 1],
+	"wall": [24, 72, 3, 1, 1],
+	"watchtower": [48, 168, 3, 1, 1],
+	"storage": [96, 84, 3, 1, 1],
+	"farm": [120, 72, 3, 2, 3],
+	"engineering_workshop": [120, 96, 1, 4, 6],
+	"ammo_workshop": [96, 96, 3, 4, 6],
+	"hospital": [144, 108, 1, 1, 1],
+	"research_desk": [72, 72, 1, 1, 1],
 }
 
 # kimlik -> [genişlik, yükseklik, {animasyon: [kare, fps, döngü]}]
@@ -55,7 +55,7 @@ const OBJECTS := {
 func run() -> int:
 	for id in BUILDINGS:
 		var b: Array = BUILDINGS[id]
-		check(int(b[0]) % 16 == 0, "%s: genişlik 16'nın katı" % id)
+		check(int(b[0]) % 8 == 0, "%s: genişlik 8'in katı" % id)
 		var anims := BUILD_STD.duplicate()
 		anims["idle"] = [b[3], b[4], true]
 		if int(b[2]) >= 3:

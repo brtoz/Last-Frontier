@@ -2,372 +2,530 @@
 	"format": "pixelforge-bodies",
 	"version": 1,
 	"name": "repair_station-yikim",
-	"width": 64,
-	"height": 48,
+	"width": 96,
+	"height": 72,
 	"subpixels": 1,
 	"palette": {
 		"$ref": "../palette.json"
 	},
 	"symbols": {
 		"p0": [
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"MMMMMMMM"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			".....MMMMMMM"
 		],
 		"p1": [
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"MMMMMMMM",
-			"MMMMMMMM"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"MMMMMMMMMMMM"
 		],
 		"p2": [
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"....MMMM",
-			"MMMMMMMM",
-			"MMMMmmmm"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"MMMMMMMMMMMM",
+			"MMMMMMMMMMMM",
+			"MMMMMMMMMMMM"
 		],
 		"p3": [
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"MMMMMMMM",
-			"MMMMMMMM",
-			"mmmmmmmm"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"......MMMMMM",
+			"MMMMMMMMMMMM",
+			"MMMMMMMMMMMM",
+			"MMMMMMmmmmmm"
 		],
 		"p4": [
-			"........",
-			"........",
-			"........",
-			"........",
-			"......MM",
-			".....MMM",
-			"M...mmmm",
-			"maaaaaaa"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"MMMMMMMMMMMM",
+			"MMMMMMMMMMMM",
+			"MMMMMMMMMMMM",
+			"mmmmmmmmmmmm"
 		],
 		"p5": [
-			"........",
-			"........",
-			"........",
-			"....mm..",
-			"...aaabb",
-			"....cMbb",
-			"....cbbb",
-			"....caaa"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			".......MMMMM",
+			"......MMMMMM",
+			"MM...MMMMMMM",
+			"MMmmmmmmmmmm",
+			"MMmmmmmmmmmm",
+			"mmaaaaqaaaaa"
 		],
 		"p6": [
-			"....MmMM",
-			"...MMMMM",
-			"..mmmmmm",
-			".aaaaaaa",
-			"adcbdcca",
-			"adMbdMca",
-			"adcbdcca",
-			"bbbbbbbb"
+			"............",
+			"............",
+			".......mM...",
+			"......MMMm..",
+			".....MMMMmmm",
+			"....mmmmmaaa",
+			"...aaaaaabad",
+			"aaaaaaaaabad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbaaak"
 		],
 		"p7": [
-			"MMMMMMMM",
-			"MMMmmmmm",
-			"mmmaaaaa",
-			"aaa.....",
-			"edddadcc",
-			"eMddadMc",
-			"edddadcc",
-			"bbbbbbbb"
+			"....MMMMMMMM",
+			"...MMMMMMMMM",
+			"..MMMMMMMMMM",
+			".mmmmmmmmmmm",
+			"mmmmmmmmmmmm",
+			"aaaaaaaaaaaa",
+			"cbdccaedddad",
+			"MbdMcaeMddad",
+			"cbdccaedddad",
+			"cqdccaedddad",
+			"kbdccaedddad",
+			"bbbbbbbbbbbb"
 		],
 		"p8": [
-			"MMMMMMcc",
-			"mmmmmmcc",
-			"aaaaaacc",
-			"......cc",
-			"caca..cc",
-			"caqm..cc",
-			"ckca..cc",
-			"bkca..kc"
+			"MMMMMMMMMMMM",
+			"MMMMMMMMMMMM",
+			"MMMMMmmmmmmm",
+			"mmmmmaaaaaaa",
+			"mmmmmaaaaaaa",
+			"aaaaa.......",
+			"cccadccadcbd",
+			"MccadMcadMbd",
+			"cccadccadcbd",
+			"cccadccadcbd",
+			"cccadccadcbd",
+			"bbbbbbbbbbbb"
 		],
 		"p9": [
-			"mmmmmmmm",
-			"aaaaaaaa",
-			"........",
-			"........",
-			"........",
-			"........",
-			"....cccc",
-			"....ceee"
+			"MMMMMMMMMccc",
+			"MMMMMMMMMccc",
+			"mmmmmmmmmccc",
+			"aaaaaaaaaccc",
+			"aaaaaaaaaccc",
+			".........ccc",
+			"ccckca...ccc",
+			"Mcckcm...kcc",
+			"ccqaca...qcc",
+			"cckaca...kcc",
+			"ccckca...ccc",
+			"bbqaca...qcc"
 		],
 		"p10": [
-			"mmmmaaaa",
-			"aaaa....",
-			"........",
-			"........",
-			"........",
-			"........",
-			"cccccacc",
-			"eeeeemme"
+			"mmmmmmmmmmmm",
+			"mmmmmmmmmmmm",
+			"aaaaaaaaaaaa",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"......cccccc",
+			"......cccccc",
+			"......cceeee"
 		],
 		"p11": [
-			"aaaaaaaa",
-			"........",
-			"........",
-			"........",
-			"........",
-			"........",
-			"cc......",
-			"ec......"
+			"mmmmmmaaaaaa",
+			"mmmmmmaaaaaa",
+			"aaaaaa......",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"cccccccacccc",
+			"ccccccccmmcc",
+			"eeeeeeemmmme"
 		],
 		"p12": [
-			"a...bb..",
-			"....bb..",
-			"....qb..",
-			"....bk..",
-			"....bk..",
-			"....qb..",
-			"....kb..",
-			"....kb.."
+			"aaaaaaaaaaaa",
+			"aaaaaaaaaaaa",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"ccc.........",
+			"ccc.........",
+			"eec........."
 		],
 		"p13": [
-			"....cabb",
-			"....caab",
-			"....cbbb",
-			"....cbbk",
-			"....cbbb",
-			"....cbbb",
-			"....cbbb",
-			"....cbbb"
+			"aa....bkb...",
+			"aa....bkb...",
+			"......qbb...",
+			"......kbb...",
+			"......kbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb..."
 		],
 		"p14": [
-			"bbbbbbbb",
-			"NqbNbbNb",
-			"kbbMbbMb",
-			"MbbMbbMb",
-			"qbbMbbMb",
-			"MkbMbbMb",
-			"MbbMbbMb",
-			"MbbbbbMb"
+			"......cbabbb",
+			"......cbaabb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb"
 		],
 		"p15": [
-			"bbbbbbbb",
-			"bbNbbbNb",
-			"bbMbbbMb",
-			"bbMbbbMb",
-			"bbMbbbMb",
-			"bbMbbbMb",
-			"bbbbbbMb",
-			"bbbbbbMb"
+			"qbbbbbbbbbbb",
+			"bkbbbbbbbbbb",
+			"NNbbbNbbbNNb",
+			"MMbbbMbbbMMb",
+			"MMbbbMbbbMMb",
+			"MMbbbMbbbMMb",
+			"MMbbbMbbbMMb",
+			"MMbbbMbbbMMb",
+			"MMbbbMbbbMMb",
+			"MMbbbMbbbMMb",
+			"MMbbbMbbbMMb",
+			"MMbbbbbbbMMb"
 		],
 		"p16": [
-			"qbca..qa",
-			"kbca..kc",
-			"bkca..cc",
-			"qbca..qc",
-			"bkca..ck",
-			"bkca..cc",
-			"bbqa..cc",
-			"bkca..cc"
+			"bbbbbbbbbbbb",
+			"bbbbbbbbbbbb",
+			"bbbNNbbbbNNb",
+			"bbbMMbbbbMMb",
+			"bbbMMbbbbMMb",
+			"bbbMMbbbbMMb",
+			"bbbMMbbbbMMb",
+			"bbbMMbbbbMMb",
+			"bbbMMbbbbMMb",
+			"bbbbbbbbbMMb",
+			"bbbbbbbbbMMb",
+			"bbbbbbbbbMMb"
 		],
 		"p17": [
-			"....ceee",
-			"....ceee",
-			"....ceee",
-			"....ceem",
-			"....cccc",
-			"........",
-			"........",
-			"........"
+			"bbbkca...ckc",
+			"bbbkca...cak",
+			"bbbaqa...cac",
+			"bbbkca...cck",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc"
 		],
 		"p18": [
-			"eeeeemee",
-			"eeemmeee",
-			"emmeecee",
-			"meececee",
-			"cccccccc",
-			"........",
-			"........",
-			"........"
+			"......cceeee",
+			"......cceeee",
+			"......cceeee",
+			"......cceeee",
+			"......cceeee",
+			"......cceeem",
+			"......cccccc",
+			"......cccccc",
+			"............",
+			"............",
+			"............",
+			"............"
 		],
 		"p19": [
-			"ec......",
-			"ec......",
-			"ec......",
-			"ec......",
-			"cc......",
-			"........",
-			"........",
-			".n......"
+			"eeeeeeemmeee",
+			"eeeeeemmmeee",
+			"eeeemmeeeeee",
+			"eemmeeceeeee",
+			"mmeececeeeee",
+			"eeeeeeeeeeee",
+			"cccccccccccc",
+			"cccccccccccc",
+			"............",
+			"............",
+			"............",
+			"............"
 		],
 		"p20": [
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb.."
+			"eec.........",
+			"eec.........",
+			"eec.........",
+			"eec.........",
+			"eec.........",
+			"eec.........",
+			"ccc.........",
+			"ccc.........",
+			"............",
+			"............",
+			"............",
+			"..n........."
 		],
 		"p21": [
-			"....cbbb",
-			"....cbbb",
-			"....cbbb",
-			"....cbbb",
-			"....cbbb",
-			"....cbbb",
-			"....cbbb",
-			"....cbbb"
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb..."
 		],
 		"p22": [
-			"bbbbbbMb",
-			"bbbbbbbb",
-			"bbbbbbbb",
-			"adcbdcca",
-			"adcbdcca",
-			"adcbdcca",
-			"dddddddd",
-			"dddddddd"
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbbb",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad"
 		],
 		"p23": [
-			"bbbbbbbb",
-			"bbbbbbbb",
-			"bbbbbbbb",
-			"edddaaaa",
-			"edddannc",
-			"edddannc",
-			"ddddanna",
-			"ddddadna"
+			"bbbbbbbbbMMb",
+			"bbbbbbbbbMMb",
+			"bbbbbbbbbbbb",
+			"bbbbbbbbbbbb",
+			"bbbbbbbbbbbb",
+			"cbdccaedddad",
+			"cbdccaedddad",
+			"cbdccaedddad",
+			"cbdccaedddad",
+			"dddddddddddd",
+			"dddddddddddd",
+			"dddddddddddd"
 		],
 		"p24": [
-			"bbca..cc",
-			"bbca..cc",
-			"bbca..cc",
-			"caca..cc",
-			"caca..cc",
-			"caca..cc",
-			"aaca..cc",
-			"naca..cc"
+			"bbbbbbbbbbbb",
+			"bbbbbbbbbbbb",
+			"bbbbbbbbbbbb",
+			"bbbbbbbbbbbb",
+			"bbbbbbbbbbbb",
+			"cccadccadcbd",
+			"cccadccadcbd",
+			"cccadcaaaabd",
+			"cccadccnncbd",
+			"ddddddcnncbd",
+			"ddddddcnncbd",
+			"ddddddcadabd"
 		],
 		"p25": [
-			"...MMMMM",
-			"....mmmm",
-			"....mmmm",
-			"....mmmm",
-			"eeeeeeee",
-			"dddddddd",
-			"dddddddb",
-			"..b....."
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"bbbaca...ccc",
+			"cccaca...ccc",
+			"cccaca...ccc",
+			"cccaca...ccc",
+			"cccaca...ccc",
+			"cccaca...ccc",
+			"cccaca...ccc",
+			"cccaca...ccc"
 		],
 		"p26": [
-			"MM....y.",
-			"m......n",
-			"m...MMMM",
-			"m...MMMM",
-			"eeeeeeee",
-			"dddddddd",
-			"bbdddddd",
-			"........"
+			".....MMMMMMM",
+			".....MMMMMMM",
+			"......mmmmmm",
+			"......mmmmmm",
+			"......mmmmmm",
+			"......mmmmmm",
+			"eeeeeeeeeeee",
+			"eeeeeeeeeeee",
+			"dddddddddddd",
+			"dddddddddddd",
+			"ddddddddddbb",
+			"...bb......."
 		],
 		"p27": [
-			"........",
-			"........",
-			"MM......",
-			"MM......",
-			"eeeeeeee",
-			"dddddddd",
-			"dddddddd",
-			".......b"
+			"MMM......yn.",
+			"MMM......nn.",
+			"mm.........n",
+			"mm....MMMMMM",
+			"mm....MMMMMM",
+			"mm....MMMMMM",
+			"eeeeeeeeeeee",
+			"eeeeeeeeeeee",
+			"dddddddddddd",
+			"dddddddddddd",
+			"bddddddddddd",
+			"............"
 		],
 		"p28": [
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"ee..bb..",
-			"dd..bb..",
-			"dd..bb..",
-			"....bb.."
+			"............",
+			"............",
+			"............",
+			"MMM.........",
+			"MMM.........",
+			"MMM.........",
+			"eeeeeeeeeeee",
+			"eeeeeeeeeeee",
+			"dddddddddddd",
+			"dddddddddddd",
+			"dddddddddddd",
+			"...........b"
 		],
 		"p29": [
-			"....cbbb",
-			"....cbcc",
-			"....cbcc",
-			"....cbcc",
-			"....cbbb",
-			"....cbbb",
-			"....cMbb",
-			"....cbbb"
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"eee...bbb...",
+			"eee...bbb...",
+			"ddd...bbb...",
+			"ddd...bbb...",
+			"ddd...bbb...",
+			"......bbb..."
 		],
 		"p30": [
-			"dddddddd",
-			"cccccccc",
-			"cccccccc",
-			"cccccccc",
-			"adcbdcca",
-			"adcbdcca",
-			"adMbdMca",
-			"adcbdcca"
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbccc",
+			"......cbbccc",
+			"......cbbccc",
+			"......cbbccc",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cbbbad",
+			"......cMbbad",
+			"......cbbbad"
 		],
 		"p31": [
-			"ddddadnn",
-			"ccccccnn",
-			"cccccccc",
-			"cccccccc",
-			"edddadaa",
-			"edddadac",
-			"eMddadMc",
-			"edddadcc"
+			"dddddddddddd",
+			"dddddddddddd",
+			"cccccccccccc",
+			"cccccccccccc",
+			"cccccccccccc",
+			"cccccccccccc",
+			"cbdccaedddad",
+			"cbdccaedddad",
+			"cbdccaedddad",
+			"cbdccaedddad",
+			"MbdMcaeMddad",
+			"cbdccaedddad"
 		],
 		"p32": [
-			"nMmmM.cc",
-			"nMmmM.cc",
-			"NammM.cc",
-			"NMmmM.cc",
-			"mMmmM.cc",
-			"mMmmM.cc",
-			"NMmmM.cc",
-			"NMmmM.cc"
+			"ddddddcaaaaa",
+			"ddddddcadnnn",
+			"cccccccccnnn",
+			"cccccccccnnn",
+			"ccccccccccbd",
+			"ccccccccccbd",
+			"cccadccadcbd",
+			"cccadccadcab",
+			"cccadccadcad",
+			"cccadccadcbd",
+			"MccadMcadMbd",
+			"cccadccadcbd"
 		],
 		"p33": [
-			"..b.....",
-			"..b.....",
-			"..b.....",
-			"..b.....",
-			"..b.....",
-			"..b.....",
-			"..b.....",
-			"..b....."
+			"aNMmmmMM.ccc",
+			"NNMmmmMM.ccc",
+			"NNMmmmMM.ccc",
+			"NNMmmmMM.ccc",
+			"aNMmmmMM.ccc",
+			"NNMmmmMM.ccc",
+			"NNMmmmMM.ccc",
+			"mNMmmmMM.ccc",
+			"mNMmmmMM.ccc",
+			"NNMmmmMM.ccc",
+			"NNMmmmMM.ccc",
+			"NNMmmmMM.ccc"
 		],
 		"p34": [
-			".......b",
-			".......b",
-			".......b",
-			".......b",
-			".......b",
-			".......b",
-			".......b",
-			".......b"
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb.......",
+			"...bb......."
 		],
 		"p35": [
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb..",
-			"....bb.."
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b",
+			"...........b"
+		],
+		"p36": [
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb...",
+			"......bbb..."
 		]
 	},
 	"effects": {
@@ -388,12 +546,12 @@
 					"name": "p0",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						28,
-						12
+						30,
+						18
 					],
 					"velocity": [
 						-1.12,
@@ -409,15 +567,15 @@
 					"name": "p1",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						36,
-						12
+						42,
+						18
 					],
 					"velocity": [
-						1.14,
+						-0.64,
 						-0.11
 					],
 					"spin": -9.83,
@@ -430,12 +588,12 @@
 					"name": "p2",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						44,
-						12
+						54,
+						18
 					],
 					"velocity": [
 						1.1,
@@ -451,12 +609,12 @@
 					"name": "p3",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						52,
-						12
+						66,
+						18
 					],
 					"velocity": [
 						1.59,
@@ -472,12 +630,12 @@
 					"name": "p4",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						60,
-						12
+						78,
+						18
 					],
 					"velocity": [
 						0.59,
@@ -493,16 +651,16 @@
 					"name": "p5",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						20
+						90,
+						18
 					],
 					"velocity": [
-						-0.81,
-						-0.06
+						0.79,
+						-0.08
 					],
 					"spin": 8.99,
 					"density": 1,
@@ -514,12 +672,12 @@
 					"name": "p6",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						20
+						6,
+						30
 					],
 					"velocity": [
 						-1.49,
@@ -535,12 +693,12 @@
 					"name": "p7",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						20,
-						20
+						18,
+						30
 					],
 					"velocity": [
 						-0.42,
@@ -556,12 +714,12 @@
 					"name": "p8",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						28,
-						20
+						30,
+						30
 					],
 					"velocity": [
 						-0.78,
@@ -577,15 +735,15 @@
 					"name": "p9",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						36,
-						20
+						42,
+						30
 					],
 					"velocity": [
-						0.86,
+						-0.55,
 						-0.11
 					],
 					"spin": 10.48,
@@ -598,12 +756,12 @@
 					"name": "p10",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						44,
-						20
+						54,
+						30
 					],
 					"velocity": [
 						0.26,
@@ -619,12 +777,12 @@
 					"name": "p11",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						52,
-						20
+						66,
+						30
 					],
 					"velocity": [
 						0.53,
@@ -640,12 +798,12 @@
 					"name": "p12",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						60,
-						20
+						78,
+						30
 					],
 					"velocity": [
 						0.44,
@@ -661,16 +819,16 @@
 					"name": "p13",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						28
+						90,
+						30
 					],
 					"velocity": [
-						-0.3,
-						-0.06
+						0.93,
+						-0.08
 					],
 					"spin": -11.98,
 					"density": 1,
@@ -682,12 +840,12 @@
 					"name": "p14",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						28
+						6,
+						42
 					],
 					"velocity": [
 						0.01,
@@ -703,15 +861,15 @@
 					"name": "p15",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						20,
-						28
+						18,
+						42
 					],
 					"velocity": [
-						-0.5,
+						-0.51,
 						-0.1
 					],
 					"spin": 6.08,
@@ -724,15 +882,15 @@
 					"name": "p16",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						28,
-						28
+						30,
+						42
 					],
 					"velocity": [
-						-0.98,
+						-0.99,
 						-0.17
 					],
 					"spin": -9.95,
@@ -745,15 +903,15 @@
 					"name": "p17",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						36,
-						28
+						42,
+						42
 					],
 					"velocity": [
-						0.88,
+						-0.18,
 						-0.39
 					],
 					"spin": -4.91,
@@ -766,12 +924,12 @@
 					"name": "p18",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						44,
-						28
+						54,
+						42
 					],
 					"velocity": [
 						-0.17,
@@ -787,15 +945,15 @@
 					"name": "p19",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						52,
-						28
+						66,
+						42
 					],
 					"velocity": [
-						0.25,
+						0.26,
 						-0.26
 					],
 					"spin": 3.25,
@@ -808,15 +966,15 @@
 					"name": "p20",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						60,
-						28
+						78,
+						42
 					],
 					"velocity": [
-						0.64,
+						0.65,
 						-0.01
 					],
 					"spin": -7.41,
@@ -829,16 +987,16 @@
 					"name": "p21",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						36
+						90,
+						42
 					],
 					"velocity": [
-						0.1,
-						-0.13
+						0.97,
+						-0.21
 					],
 					"spin": -6.76,
 					"density": 1,
@@ -850,16 +1008,16 @@
 					"name": "p22",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						36
+						6,
+						54
 					],
 					"velocity": [
-						-0.03,
-						-0.15
+						-0.04,
+						-0.16
 					],
 					"spin": -5.73,
 					"density": 1,
@@ -871,12 +1029,12 @@
 					"name": "p23",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						20,
-						36
+						18,
+						54
 					],
 					"velocity": [
 						-0.97,
@@ -892,12 +1050,12 @@
 					"name": "p24",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						28,
-						36
+						30,
+						54
 					],
 					"velocity": [
 						0.15,
@@ -913,16 +1071,16 @@
 					"name": "p25",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						36,
-						36
+						42,
+						54
 					],
 					"velocity": [
-						0.71,
-						-0.19
+						0.02,
+						-0.2
 					],
 					"spin": 2.25,
 					"density": 1,
@@ -934,15 +1092,15 @@
 					"name": "p26",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						44,
-						36
+						54,
+						54
 					],
 					"velocity": [
-						0.58,
+						0.59,
 						-0.09
 					],
 					"spin": -0.69,
@@ -955,15 +1113,15 @@
 					"name": "p27",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						52,
-						36
+						66,
+						54
 					],
 					"velocity": [
-						-0.28,
+						-0.27,
 						-0.24
 					],
 					"spin": 11.98,
@@ -976,12 +1134,12 @@
 					"name": "p28",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						60,
-						36
+						78,
+						54
 					],
 					"velocity": [
 						-0.08,
@@ -997,16 +1155,16 @@
 					"name": "p29",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						44
+						90,
+						54
 					],
 					"velocity": [
-						-0.82,
-						-0.06
+						-0.31,
+						-0.12
 					],
 					"spin": -6.66,
 					"density": 1,
@@ -1018,12 +1176,12 @@
 					"name": "p30",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						44
+						6,
+						66
 					],
 					"velocity": [
 						-0.59,
@@ -1039,15 +1197,15 @@
 					"name": "p31",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						20,
-						44
+						18,
+						66
 					],
 					"velocity": [
-						0.33,
+						0.32,
 						-0.07
 					],
 					"spin": 2.74,
@@ -1060,16 +1218,16 @@
 					"name": "p32",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						28,
-						44
+						30,
+						66
 					],
 					"velocity": [
 						-0.48,
-						-0.09
+						-0.1
 					],
 					"spin": 3.43,
 					"density": 1,
@@ -1081,15 +1239,15 @@
 					"name": "p33",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						36,
-						44
+						42,
+						66
 					],
 					"velocity": [
-						-0.28,
+						-0.61,
 						-0.11
 					],
 					"spin": -10.91,
@@ -1102,12 +1260,12 @@
 					"name": "p34",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						52,
-						44
+						54,
+						66
 					],
 					"velocity": [
 						0,
@@ -1123,15 +1281,15 @@
 					"name": "p35",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						60,
-						44
+						78,
+						66
 					],
 					"velocity": [
-						-0.19,
+						-0.18,
 						-0.04
 					],
 					"spin": 7.64,
@@ -1139,6 +1297,27 @@
 					"friction": 0.25,
 					"bounce": 0.12,
 					"symbol": "p35"
+				},
+				{
+					"name": "p36",
+					"shape": "box",
+					"size": [
+						9,
+						9
+					],
+					"at": [
+						90,
+						66
+					],
+					"velocity": [
+						-0.45,
+						-0.06
+					],
+					"spin": 0.82,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p36"
 				}
 			]
 		}

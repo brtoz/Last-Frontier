@@ -2,122 +2,180 @@
 	"format": "pixelforge-bodies",
 	"version": 1,
 	"name": "wall-yikim",
-	"width": 16,
-	"height": 48,
+	"width": 24,
+	"height": 72,
 	"subpixels": 1,
 	"palette": {
 		"$ref": "../palette.json"
 	},
 	"symbols": {
 		"p0": [
-			"........",
-			"........",
-			"........",
-			"........",
-			"..c.....",
-			"..e.....",
-			"......c.",
-			"...cccca"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"...c........",
+			"...cc.......",
+			"............",
+			".....c....c.",
+			"....ccc..ccb",
+			"cccccccbccca"
 		],
 		"p1": [
-			"dcccbdca",
-			"dcccbdca",
-			"dcccbdcc",
-			"dccbbdcb",
-			"dcccbdcc",
-			"dcccbdcc",
-			"bbMbbbbb",
-			"aaaaaaaa"
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"c...........",
+			"............",
+			"........b...",
+			".......cdb..",
+			"...a..ccdb..",
+			"accab.d....."
 		],
 		"p2": [
-			"acaca...",
-			"aaabcbka",
-			"ccbdcaka",
-			"ccbdcaaq",
-			"ccbqbaaa",
-			"qckdqbba",
-			"Mkbkkmaa",
-			"kaaqkaaa"
+			"ddccccbbdcca",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddcccbbbdccb",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"bbbMMbbbbbbb",
+			"bbbMMbbbbbbb",
+			"aaaaaaaaaaaa"
 		],
 		"p3": [
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcbcbdcc",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcccbdaa",
-			"dcbcbdcn"
+			"aacaaccc....",
+			"cccbbdccb...",
+			"cccbbdccbbka",
+			"cccbqdqcabbq",
+			"ccckbdkcaaaa",
+			"cqcbkdkcaaba",
+			"cckbqdbqbbba",
+			"ckcbbkbbkbba",
+			"ccqbbdccbkba",
+			"MMbkbbbbmaqa",
+			"MMbbkbbbmaaa",
+			"aaaaaqaaaaaa"
 		],
 		"p4": [
-			"bqbdkqba",
-			"cckdcbka",
-			"ccbkcbbk",
-			"ccbdqbba",
-			"ccbdkbaa",
-			"bcbkcbaa",
-			"aabdabaa",
-			"ncbdcbba"
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddcbbcbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdcaa",
+			"ddcbbcbbdccn"
 		],
 		"p5": [
-			"dcccbdcn",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcbcbdcc",
-			"dcccbdcc"
+			"bbcbbkbbbbba",
+			"bbcbkdbbbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdacabba",
+			"cccbbdccabba",
+			"bbcbbdacabba",
+			"cccbbdccbaaa",
+			"aacbbdccbaaa",
+			"nccbbdccbbba"
 		],
 		"p6": [
-			"ncbdcbba",
-			"cabdcbba",
-			"ccbdcbba",
-			"ccbdcbaa",
-			"bcbdcbba",
-			"ccbdcbba",
-			"ccbdcbba",
-			"ccbdcbba"
+			"ddccccbbdccn",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddcbbcbbdccc",
+			"ddcbbcbbdccc",
+			"ddccccbbdccc"
 		],
 		"p7": [
-			"dcccbdcb",
-			"dcccbdcc",
-			"bbMbbbbb",
-			"aaaaaaaa",
-			"dcnnndcc",
-			"dcnnndcc",
-			"dcccbacc",
-			"dcccbdcc"
+			"nccbbdccbbba",
+			"cacbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbaaa",
+			"bbcbbdccbbba",
+			"bbcbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba"
 		],
 		"p8": [
-			"ccbdcbaa",
-			"ccbdcbaa",
-			"Mbbbbmaa",
-			"aaaaaaaa",
-			"bcbdcbba",
-			"ccbdcbba",
-			"ccbdaaaa",
-			"caadaaaa"
+			"ddccccbbdccb",
+			"ddccccbbdccb",
+			"ddccccbbdccc",
+			"bbbMMbbbbbbb",
+			"bbbMMbbbbbbb",
+			"aaaaaaaaaaaa",
+			"ddcbbcbbdccc",
+			"ddaaaaabdccc",
+			"ddcnnnbbdccc",
+			"ddcnnnbbdccc",
+			"ddccccabdccc",
+			"ddccccbbdccc"
 		],
 		"p9": [
-			"dcccbaaa",
-			"dccbbdnn",
-			"dcccbdnn",
-			"dcccbdnn",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcccbdcc",
-			"dcccbdcc"
+			"cccbbdccbbaa",
+			"cccbbdccbaaa",
+			"cccbbdccbaaa",
+			"MMbbbbbbmaaa",
+			"MMbbbbbbmaaa",
+			"aaaaaaaaaaaa",
+			"bbcbbdccbbba",
+			"bbcbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"caabbdaaabba",
+			"ccabbdaaabba"
 		],
 		"p10": [
-			"aaabcaaa",
-			"ccbbcbba",
-			"caadcbba",
-			"ccbdcbba",
-			"acbdcbba",
-			"ccbdcbba",
-			"ccbdcbba",
-			"ccbdcbba"
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddcccbbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdaaa",
+			"ddccccbbdcnn",
+			"ddccccbbdcnn",
+			"ddccccbbdcnn",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc",
+			"ddccccbbdccc"
+		],
+		"p11": [
+			"cccbbdcaaaaa",
+			"cccbbdcabaaa",
+			"caaabdccbbba",
+			"ccbabdccbbba",
+			"aaabbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"accbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba",
+			"cccbbdccbbba"
 		]
 	},
 	"effects": {
@@ -138,12 +196,12 @@
 					"name": "p0",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						4
+						6,
+						6
 					],
 					"velocity": [
 						-1.1,
@@ -159,16 +217,16 @@
 					"name": "p1",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						12
+						18,
+						6
 					],
 					"velocity": [
-						-1.51,
-						-0.5
+						0.09,
+						-0.6
 					],
 					"spin": 11.24,
 					"density": 1,
@@ -180,15 +238,15 @@
 					"name": "p2",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						12
+						6,
+						18
 					],
 					"velocity": [
-						0.46,
+						-0.99,
 						-0.27
 					],
 					"spin": 1.43,
@@ -201,16 +259,16 @@
 					"name": "p3",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						20
+						18,
+						18
 					],
 					"velocity": [
-						0.21,
-						-0.38
+						1.51,
+						-0.48
 					],
 					"spin": -11.84,
 					"density": 1,
@@ -222,15 +280,15 @@
 					"name": "p4",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						20
+						6,
+						30
 					],
 					"velocity": [
-						1.18,
+						0.02,
 						-0.43
 					],
 					"spin": -3.99,
@@ -243,16 +301,16 @@
 					"name": "p5",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						28
+						18,
+						30
 					],
 					"velocity": [
-						-0.56,
-						-0.11
+						0.45,
+						-0.15
 					],
 					"spin": -6.91,
 					"density": 1,
@@ -264,15 +322,15 @@
 					"name": "p6",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						28
+						6,
+						42
 					],
 					"velocity": [
-						1.13,
+						0.27,
 						-0.12
 					],
 					"spin": 9.11,
@@ -285,16 +343,16 @@
 					"name": "p7",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						36
+						18,
+						42
 					],
 					"velocity": [
-						0.42,
-						-0.19
+						1.13,
+						-0.29
 					],
 					"spin": -3.35,
 					"density": 1,
@@ -306,15 +364,15 @@
 					"name": "p8",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						36
+						6,
+						54
 					],
 					"velocity": [
-						0.77,
+						0.2,
 						-0.09
 					],
 					"spin": 8.69,
@@ -327,16 +385,16 @@
 					"name": "p9",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						4,
-						44
+						18,
+						54
 					],
 					"velocity": [
-						-0.67,
-						-0.06
+						-0.26,
+						-0.14
 					],
 					"spin": -9.69,
 					"density": 1,
@@ -348,22 +406,43 @@
 					"name": "p10",
 					"shape": "box",
 					"size": [
-						5,
-						5
+						9,
+						9
 					],
 					"at": [
-						12,
-						44
+						6,
+						66
 					],
 					"velocity": [
-						-0.33,
-						-0.09
+						-0.6,
+						-0.1
 					],
 					"spin": 0.16,
 					"density": 1,
 					"friction": 0.25,
 					"bounce": 0.12,
 					"symbol": "p10"
+				},
+				{
+					"name": "p11",
+					"shape": "box",
+					"size": [
+						9,
+						9
+					],
+					"at": [
+						18,
+						66
+					],
+					"velocity": [
+						0.05,
+						0
+					],
+					"spin": 3.01,
+					"density": 1,
+					"friction": 0.25,
+					"bounce": 0.12,
+					"symbol": "p11"
 				}
 			]
 		}

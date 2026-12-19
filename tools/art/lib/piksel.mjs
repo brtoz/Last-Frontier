@@ -75,34 +75,57 @@ export function hash(str) {
 	return h >>> 0;
 }
 
+// Çizim ölçeği: bina çizim işlevleri eski (1x) koordinatlarla yazılı. setDrawScale(1.5) iken yeni Img
+// gerçek boyutu ölçekli açılır ve ilkel işlemler koordinatları ölçekler; malzeme yardımcıları (tahta, taş,
+// sac, pencere, kapı, çatı) gerçek piksel üzerinde çalışır, böylece büyüyen yüzeyde doku incelir.
+// bake() sonrası görüntü gerçek piksel koordinatlarıyla kullanılır (hasar, yıkım, iskele aşamaları).
+let DRAW = 1;
+export function setDrawScale(s) { DRAW = s; }
+export function drawScale() { return DRAW; }
+
 export class Img {
-	constructor(w, h) {
-		this.w = w;
-		this.h = h;
-		this.px = new Array(w * h).fill(".");
+	constructor(w, h, s = DRAW) {
+		this.s = s;
+		this.w = Math.round(w * s);
+		this.h = Math.round(h * s);
+		this.px = new Array(this.w * this.h).fill(".");
+	}
+	R(v) { return Math.round(v * this.s); }
+	bake() { this.s = 1; return this; }
+	raw() {
+		if (this.s === 1) return this;
+		const o = Object.create(Img.prototype);
+		o.s = 1; o.w = this.w; o.h = this.h; o.px = this.px;
+		return o;
 	}
 	clone() {
-		const o = new Img(this.w, this.h);
+		const o = new Img(this.w, this.h, 1);
+		o.s = this.s;
 		o.px = this.px.slice();
 		return o;
 	}
 	in(x, y) {
 		return x >= 0 && y >= 0 && x < this.w && y < this.h;
 	}
+	_get(x, y) { return this.in(x, y) ? this.px[y * this.w + x] : "."; }
+	_set(x, y, c) { if (this.in(x, y)) this.px[y * this.w + x] = c; }
 	get(x, y) {
-		return this.in(x, y) ? this.px[y * this.w + x] : ".";
+		if (this.s === 1) return this._get(x, y);
+		return this._get(this.R(Math.round(x)), this.R(Math.round(y)));
 	}
 	set(x, y, c) {
 		x = Math.round(x);
 		y = Math.round(y);
-		if (this.in(x, y)) this.px[y * this.w + x] = c;
+		if (this.s === 1) return this._set(x, y, c);
+		for (let j = this.R(y); j < this.R(y + 1); j++) for (let i = this.R(x); i < this.R(x + 1); i++) this._set(i, j, c);
 	}
 	// yalnızca dolu piksellerin üstüne
 	setOn(x, y, c) {
 		if (this.get(x, y) !== ".") this.set(x, y, c);
 	}
 	rect(x, y, w, h, c) {
-		for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, c);
+		const x0 = this.R(x), y0 = this.R(y), x1 = this.R(x + w), y1 = this.R(y + h);
+		for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) this._set(i, j, c);
 	}
 	frame(x, y, w, h, c) {
 		this.hline(x, x + w - 1, y, c);
@@ -114,18 +137,19 @@ export class Img {
 		this.rect(x, y, w, h, ".");
 	}
 	hline(x0, x1, y, c) {
-		for (let i = Math.min(x0, x1); i <= Math.max(x0, x1); i++) this.set(i, y, c);
+		this.rect(Math.min(x0, x1), y, Math.abs(x1 - x0) + 1, 1, c);
 	}
 	vline(x, y0, y1, c) {
-		for (let j = Math.min(y0, y1); j <= Math.max(y0, y1); j++) this.set(x, j, c);
+		this.rect(x, Math.min(y0, y1), 1, Math.abs(y1 - y0) + 1, c);
 	}
 	line(x0, y0, x1, y1, c) {
-		x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+		const k = (v) => (this.s === 1 ? Math.round(v) : Math.floor((Math.round(v) + 0.5) * this.s));
+		x0 = k(x0); y0 = k(y0); x1 = k(x1); y1 = k(y1);
 		const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
 		const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
 		let err = dx + dy;
 		for (;;) {
-			this.set(x0, y0, c);
+			this._set(x0, y0, c);
 			if (x0 === x1 && y0 === y1) break;
 			const e2 = 2 * err;
 			if (e2 >= dy) { err += dy; x0 += sx; }
@@ -133,6 +157,7 @@ export class Img {
 		}
 	}
 	poly(pts, c) {
+		if (this.s !== 1) return this.raw().poly(pts.map(([x, y]) => [x * this.s, y * this.s]), c);
 		let minY = Infinity, maxY = -Infinity;
 		for (const [, y] of pts) { minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
 		for (let y = Math.floor(minY); y <= Math.ceil(maxY); y++) {
@@ -150,6 +175,7 @@ export class Img {
 		}
 	}
 	disc(cx, cy, r, c) {
+		if (this.s !== 1) return this.raw().disc(cx * this.s, cy * this.s, r * this.s, c);
 		for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
 			for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
 				const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
@@ -158,6 +184,7 @@ export class Img {
 	}
 	// bölgedeki dolu pikselleri rampada kaydır (gölge -1, ışık +1)
 	shade(x, y, w, h, steps) {
+		if (this.s !== 1) return this.raw().shade(this.R(x), this.R(y), this.R(x + w) - this.R(x), this.R(y + h) - this.R(y), steps);
 		for (let j = y; j < y + h; j++)
 			for (let i = x; i < x + w; i++) {
 				const c = this.get(i, j);
@@ -168,6 +195,7 @@ export class Img {
 		for (let i = 0; i < this.px.length; i++) if (this.px[i] === from) this.px[i] = to;
 	}
 	blit(src, dx, dy) {
+		if (this.s !== 1) return this.raw().blit(src, this.R(dx), this.R(dy));
 		for (let y = 0; y < src.h; y++)
 			for (let x = 0; x < src.w; x++) {
 				const c = src.px[y * src.w + x];
@@ -175,12 +203,14 @@ export class Img {
 			}
 	}
 	flipX() {
-		const o = new Img(this.w, this.h);
+		const o = new Img(this.w, this.h, 1);
+		o.s = this.s;
 		for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) o.px[y * this.w + x] = this.px[y * this.w + (this.w - 1 - x)];
 		return o;
 	}
 	// 1 px dış kontur (dört komşu); karakter ve toplanabilirlerde
 	outline(c = "k") {
+		if (this.s !== 1) return this.raw().outline(c);
 		const add = [];
 		for (let y = 0; y < this.h; y++)
 			for (let x = 0; x < this.w; x++) {
@@ -190,10 +220,12 @@ export class Img {
 		for (const [x, y] of add) this.set(x, y, c);
 	}
 	topAt(x) {
+		if (this.s !== 1) return Math.floor(this.raw().topAt(this.R(x)) / this.s);
 		for (let y = 0; y < this.h; y++) if (this.get(x, y) !== ".") return y;
 		return this.h;
 	}
 	bbox() {
+		if (this.s !== 1) { const b = this.raw().bbox(); return { x0: Math.floor(b.x0 / this.s), y0: Math.floor(b.y0 / this.s), x1: Math.floor(b.x1 / this.s), y1: Math.floor(b.y1 / this.s) }; }
 		let x0 = this.w, y0 = this.h, x1 = -1, y1 = -1;
 		for (let y = 0; y < this.h; y++)
 			for (let x = 0; x < this.w; x++)
@@ -206,7 +238,8 @@ export class Img {
 		return out;
 	}
 	sub(x, y, w, h) {
-		const o = new Img(w, h);
+		if (this.s !== 1) { const o = this.raw().sub(this.R(x), this.R(y), this.R(x + w) - this.R(x), this.R(y + h) - this.R(y)); o.s = this.s; return o; }
+		const o = new Img(w, h, 1);
 		for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) o.px[j * w + i] = this.get(x + i, y + j);
 		return o;
 	}
@@ -219,6 +252,7 @@ export class Img {
 
 // dikey tahtalar: yamalı ahşap
 export function planksV(img, R, x, y, w, h, opt = {}) {
+	if (img.s !== 1) { const X = img.R(x), Y = img.R(y); return planksV(img.raw(), R, X, Y, img.R(x + w) - X, img.R(y + h) - Y, opt); }
 	const shades = opt.shades || ["c", "c", "d", "c", "b"];
 	let i = x;
 	while (i < x + w) {
@@ -240,6 +274,7 @@ export function planksV(img, R, x, y, w, h, opt = {}) {
 
 // yatay tahtalar
 export function planksH(img, R, x, y, w, h, opt = {}) {
+	if (img.s !== 1) { const X = img.R(x), Y = img.R(y); return planksH(img.raw(), R, X, Y, img.R(x + w) - X, img.R(y + h) - Y, opt); }
 	const shades = opt.shades || ["c", "d", "c", "c"];
 	const bh = opt.board || 3;
 	for (let j = y; j < y + h; j += bh) {
@@ -255,6 +290,7 @@ export function planksH(img, R, x, y, w, h, opt = {}) {
 
 // taş/tuğla örgü
 export function stones(img, R, x, y, w, h, opt = {}) {
+	if (img.s !== 1) { const X = img.R(x), Y = img.R(y); return stones(img.raw(), R, X, Y, img.R(x + w) - X, img.R(y + h) - Y, opt); }
 	const ch = opt.course || 4;
 	const shades = opt.shades || ["2", "3", "2", "2"];
 	img.rect(x, y, w, h, "1");
@@ -276,6 +312,7 @@ export function stones(img, R, x, y, w, h, opt = {}) {
 
 // oluklu metal sac (dikey oluk), pas lekeli
 export function corrugated(img, R, x, y, w, h, opt = {}) {
+	if (img.s !== 1) { const X = img.R(x), Y = img.R(y); return corrugated(img.raw(), R, X, Y, img.R(x + w) - X, img.R(y + h) - Y, opt); }
 	for (let i = x; i < x + w; i++) {
 		const k = (i - x) % 3;
 		img.vline(i, y, y + h - 1, k === 0 ? "N" : k === 1 ? "M" : "m");
@@ -298,6 +335,7 @@ export function corrugated(img, R, x, y, w, h, opt = {}) {
 
 // yatay oluklu çatı sacı
 export function corrugatedH(img, R, x, y, w, h, opt = {}) {
+	if (img.s !== 1) { const X = img.R(x), Y = img.R(y); return corrugatedH(img.raw(), R, X, Y, img.R(x + w) - X, img.R(y + h) - Y, opt); }
 	for (let j = y; j < y + h; j++) {
 		const k = (j - y) % 3;
 		img.hline(x, x + w - 1, j, k === 0 ? "N" : k === 1 ? "M" : "m");
@@ -308,6 +346,7 @@ export function corrugatedH(img, R, x, y, w, h, opt = {}) {
 
 // lambalı pencere
 export function windowLit(img, x, y, w, h, opt = {}) {
+	if (img.s !== 1) { const X = img.R(x), Y = img.R(y); return windowLit(img.raw(), X, Y, img.R(x + w) - X, img.R(y + h) - Y, opt); }
 	img.rect(x, y, w, h, "b");
 	img.rect(x + 1, y + 1, w - 2, h - 2, opt.lit === false ? "n" : "y");
 	if (opt.lit !== false) {
@@ -322,6 +361,7 @@ export function windowLit(img, x, y, w, h, opt = {}) {
 
 // ahşap kapı
 export function door(img, R, x, y, w, h, opt = {}) {
+	if (img.s !== 1) { const X = img.R(x), Y = img.R(y); return door(img.raw(), R, X, Y, img.R(x + w) - X, img.R(y + h) - Y, opt); }
 	img.rect(x, y, w, h, "a");
 	planksV(img, R, x + 1, y + 1, w - 2, h - 1, { shades: opt.shades || ["b", "c", "b"], nails: false });
 	if (opt.brace !== false) img.line(x + 1, y + h - 2, x + w - 2, y + 2, "a");
@@ -330,6 +370,7 @@ export function door(img, R, x, y, w, h, opt = {}) {
 
 // üçgen çatı (sol eğim ışıkta)
 export function gable(img, R, cx, top, base, half, opt = {}) {
+	if (img.s !== 1) return gable(img.raw(), R, img.R(cx), img.R(top), img.R(base + 1) - 1, img.R(half), opt);
 	const mat = opt.mat || "wood";
 	for (let y = top; y <= base; y++) {
 		const t = (y - top + 1) / (base - top + 1);
@@ -354,7 +395,7 @@ export function gable(img, R, cx, top, base, half, opt = {}) {
 export function construction(idle, R, stage, opt = {}) {
 	const { x0, x1, y0, y1 } = idle.bbox();
 	if (stage >= 3) return idle.clone();
-	const out = new Img(idle.w, idle.h);
+	const out = new Img(idle.w, idle.h, 1);
 	const bh = y1 - y0 + 1;
 	const ratio = [0, 0.33, 0.66][stage];
 	const reveal = y1 + 1 - Math.round(bh * ratio);
@@ -561,7 +602,7 @@ export function collapse(img, R, { name, srcFile, paletteRef, cell = 8, frames =
 
 // Bodies sonucunu tek bir Img'e çizer (grid işlemleri)
 export function opsToImg(ops, w, h) {
-	const img = new Img(w, h);
+	const img = new Img(w, h, 1);
 	for (const op of ops) {
 		if (op.op !== "grid") throw new Error("beklenmeyen işlem: " + op.op);
 		const s = op.scale || 1;

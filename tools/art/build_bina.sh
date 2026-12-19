@@ -3,7 +3,7 @@
 #   tools/art/build_bina.sh            art/pixelbolt/{buildings,environment}/*.json tariflerini işler
 #   tools/art/build_bina.sh --tarif    önce tarifleri yeniden yazar (tools/art/bina_tarif.mjs), sonra işler
 #   tools/art/build_bina.sh [--tarif] storage wall ...   yalnızca bu kimlikler
-# Çıktı: assets/<kat>/<id>/<id>.png + <id>_frames.tres, önizlemeler art/onizleme/<kat>/ (8x, koyu gri).
+# Çıktı: assets/<kat>/<id>/<id>.png + <id>_frames.tres, önizlemeler art/onizleme/<kat>/ (4x, koyu gri).
 # X2: binalar için ayrıca pencere ışığı katmanı assets/buildings/<id>/<id>_light.png + <id>_light_frames.tres
 #     (tools/art/bina_isik.mjs; tarifler art/pixelbolt/buildings/<id>_light.json).
 # A2: Aşama 9 binaları tools/art/bina_binalar2.mjs'te; yönetim ekranı ikonları (16x16)
@@ -47,7 +47,7 @@ for KAT in buildings environment; do
 		cp "$TMP/$NAME/$NAME.png" "$OUT/$NAME.png"
 		node "$ROOT/tools/art/lib/godot_tres.mjs" "$TMP/$NAME/$NAME.tres" "$OUT/${NAME}_frames.tres" "res://${OUT#$ROOT/}/$NAME.png"
 		# önizleme: bütün sayfa 8x koyu gri üstünde + çok kareli animasyonların GIF'leri
-		$PIXELBOLT render "$RECIPE" --out "$TMP/$NAME-8x" --plain --name "$NAME" --scale 8 \
+		$PIXELBOLT render "$RECIPE" --out "$TMP/$NAME-8x" --plain --name "$NAME" --scale 4 \
 			--changes "[{\"set\":\"background\",\"value\":\"$BG\"}]" >/dev/null 2>&1
 		cp "$TMP/$NAME-8x/$NAME.png" "$PREV/$NAME.png"
 		rm -f "$PREV/${NAME}_"*.gif
@@ -55,7 +55,7 @@ for KAT in buildings environment; do
 			const r = require(process.argv[1]);
 			for (const [a, v] of Object.entries(r.animations)) if (v.frames.length > 1) console.log(a);
 		' "$RECIPE" | while read -r ANIM; do
-			$PIXELBOLT gif "$RECIPE" --animation "$ANIM" --scale 8 --background "$BG" --out "$PREV/${NAME}_${ANIM}.gif" >/dev/null 2>&1
+			$PIXELBOLT gif "$RECIPE" --animation "$ANIM" --scale 4 --background "$BG" --out "$PREV/${NAME}_${ANIM}.gif" >/dev/null 2>&1
 		done
 		echo "$KAT/$NAME"
 	done

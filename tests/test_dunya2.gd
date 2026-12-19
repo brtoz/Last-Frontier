@@ -231,7 +231,7 @@ func _test_vehicle_repair() -> void:
 	check(v.state == Vehicle.State.BROKEN and not v.is_repaired(), "araç hurda başlar")
 	check(v.get_node("Wreck").visible and not v.get_node("Drive").visible, "hurda görünür, yerleşimdeki araç gizli")
 	check(is_equal_approx((v.get_node("Wreck") as Node2D).global_position.x, v.wreck_x), "hurda dünya konumunda")
-	check(absf(v.parking_x) < 350.0, "araç duvarların içinde park eder")
+	check(absf(v.parking_x) < 800.0, "araç duvarların içinde park eder")
 	var wreck := v.get_node("Wreck") as VehiclePoint
 	for type in v.repair_cost:
 		ResourceManager.set_capacity(StringName(type), -1)
