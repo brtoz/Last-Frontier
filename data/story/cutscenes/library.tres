@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CutsceneLibrary" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/cutscene_library.gd" id="1_lib"]
+[ext_resource type="Script" path="res://scripts/story/cutscene_data.gd" id="2_cs"]
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="3_rec"]
+[ext_resource type="Resource" path="res://data/story/cutscenes/acilis.tres" id="c_acilis"]
+[ext_resource type="Resource" path="res://data/story/cutscenes/buyuk_saldiri.tres" id="c_buyuk_saldiri"]
+[ext_resource type="Resource" path="res://data/story/cutscenes/yeralti.tres" id="c_yeralti"]
+[ext_resource type="Resource" path="res://data/story/cutscenes/yeni_safak.tres" id="c_yeni_safak"]
+[ext_resource type="Resource" path="res://data/story/cutscenes/kapali_kapilar.tres" id="c_kapali_kapilar"]
+[ext_resource type="Resource" path="res://data/story/recordings/son_sinir_yayini.tres" id="r_son_sinir_yayini"]
+[ext_resource type="Resource" path="res://data/story/recordings/muhtar_teybi.tres" id="r_muhtar_teybi"]
+[ext_resource type="Resource" path="res://data/story/recordings/atlas_calisani_teybi.tres" id="r_atlas_calisani_teybi"]
+[ext_resource type="Resource" path="res://data/story/recordings/geri_cekilme_emri.tres" id="r_geri_cekilme_emri"]
+[ext_resource type="Resource" path="res://data/story/recordings/leyla_ses_notu.tres" id="r_leyla_ses_notu"]
+[ext_resource type="Resource" path="res://data/story/recordings/selim_telsizi.tres" id="r_selim_telsizi"]
+[ext_resource type="Resource" path="res://data/story/recordings/denek0_kaydi.tres" id="r_denek0_kaydi"]
+[ext_resource type="Resource" path="res://data/story/recordings/son_nobetci.tres" id="r_son_nobetci"]
+[ext_resource type="Resource" path="res://data/story/recordings/siginak_kurucusu.tres" id="r_siginak_kurucusu"]
+
+[resource]
+script = ExtResource("1_lib")
+title = "Ara Sahneler"
+description = "Henüz izlenen ara sahne yok. Hikâye ilerledikçe burada açılırlar."
+cutscenes = Array[ExtResource("2_cs")]([ExtResource("c_acilis"), ExtResource("c_buyuk_saldiri"), ExtResource("c_yeralti"), ExtResource("c_yeni_safak"), ExtResource("c_kapali_kapilar")])
+recordings = Array[ExtResource("3_rec")]([ExtResource("r_son_sinir_yayini"), ExtResource("r_muhtar_teybi"), ExtResource("r_atlas_calisani_teybi"), ExtResource("r_geri_cekilme_emri"), ExtResource("r_leyla_ses_notu"), ExtResource("r_selim_telsizi"), ExtResource("r_denek0_kaydi"), ExtResource("r_son_nobetci"), ExtResource("r_siginak_kurucusu")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"son_nobetci"
+title = "Son nöbetçinin telsizi"
+kind = &"radio"
+speaker = "asker"
+lines = Array[Dictionary]([{"speaker": "Genç asker", "text": "Hat Komutanlığı, burası Şehir Merkezi, Nokta 4. Kimse cevap vermiyor."}, {"speaker": "Genç asker", "text": "Erzak bitti. Erdem \"tedavi gelecek\" dedi. Kimse gelmedi."}, {"speaker": "Genç asker", "text": "Kapıyı açıp eve gidiyorum. Sürü uyuyor olsun diye dua edin."}])
+voice = "Genç erkek (20'ler), korkmuş, alçak sesle konuşuyor, sonunda sakin bir teslimiyet. Telsiz cızırtısı, yağmur, uzakta inleyen sürü."
+target_seconds = 18.0
+region = &"sehir"
+found_on_flag = &""

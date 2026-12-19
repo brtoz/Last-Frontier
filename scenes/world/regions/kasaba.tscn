@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -19,6 +19,8 @@
 [ext_resource type="Resource" path="res://data/quests/documents/karantina_emri.tres" id="q_doc_karantina_emri"]
 [ext_resource type="Resource" path="res://data/quests/documents/kasaba_tahliye_listesi.tres" id="q_doc_kasaba_tahliye_listesi"]
 [ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
+[ext_resource type="PackedScene" path="res://scenes/story/recording_pickup.tscn" id="b2_tape"]
+[ext_resource type="Resource" path="res://data/story/recordings/muhtar_teybi.tres" id="b2_rec_muhtar_teybi"]
 
 [node name="Region_kasaba" type="Node2D"]
 script = ExtResource("1_region")
@@ -210,3 +212,9 @@ display_name = "Çatlak bodrum duvarı"
 day_only = true
 reward_equipment = &"buyuk_canta"
 reward_resources = {"food": 6, "medicine": 2}
+
+[node name="TapeSpot1" type="Marker2D" parent="StoryMarkers"]
+position = Vector2(2000, 0)
+
+[node name="Tape_muhtar_teybi" parent="StoryMarkers/TapeSpot1" instance=ExtResource("b2_tape")]
+recording = ExtResource("b2_rec_muhtar_teybi")

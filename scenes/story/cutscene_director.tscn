@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/cutscene_director.gd" id="1_dir"]
+[ext_resource type="Resource" path="res://data/story/cutscenes/library.tres" id="2_lib"]
+
+[node name="CutsceneDirector" type="Node"]
+script = ExtResource("1_dir")
+library = ExtResource("2_lib")

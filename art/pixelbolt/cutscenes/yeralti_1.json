@@ -1,0 +1,401 @@
+{
+	"version": 1,
+	"name": "yeralti_1",
+	"width": 704,
+	"height": 396,
+	"palette": {
+		"a": "#0d0b14",
+		"b": "#1a1626",
+		"c": "#2b2438",
+		"d": "#433a52",
+		"e": "#ffe9a0",
+		"f": "#f5c542",
+		"g": "#3b4650",
+		"h": "#7f93a0"
+	},
+	"frames": [
+		{
+			"name": "pano",
+			"ops": [
+				{
+					"op": "rect",
+					"x": 0,
+					"y": 0,
+					"w": 704,
+					"h": 396,
+					"color": "a"
+				},
+				{
+					"op": "rect",
+					"x": 0,
+					"y": 0,
+					"w": 704,
+					"h": 396,
+					"color": "b"
+				},
+				{
+					"op": "polygon",
+					"points": [
+						[
+							0,
+							0
+						],
+						[
+							704,
+							0
+						],
+						[
+							460,
+							140
+						],
+						[
+							244,
+							140
+						]
+					],
+					"color": "c"
+				},
+				{
+					"op": "polygon",
+					"points": [
+						[
+							0,
+							396
+						],
+						[
+							704,
+							396
+						],
+						[
+							460,
+							260
+						],
+						[
+							244,
+							260
+						]
+					],
+					"color": "d"
+				},
+				{
+					"op": "polygon",
+					"points": [
+						[
+							0,
+							0
+						],
+						[
+							244,
+							140
+						],
+						[
+							244,
+							260
+						],
+						[
+							0,
+							396
+						]
+					],
+					"color": "d"
+				},
+				{
+					"op": "polygon",
+					"points": [
+						[
+							704,
+							0
+						],
+						[
+							460,
+							140
+						],
+						[
+							460,
+							260
+						],
+						[
+							704,
+							396
+						]
+					],
+					"color": "d"
+				},
+				{
+					"op": "rect",
+					"x": 244,
+					"y": 140,
+					"w": 216,
+					"h": 120,
+					"color": "c"
+				},
+				{
+					"op": "dither",
+					"x": 244,
+					"y": 140,
+					"w": 216,
+					"h": 120,
+					"color": "e",
+					"density": [
+						0.5,
+						0
+					],
+					"direction": "radial",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "dither",
+					"x": 232,
+					"y": -18,
+					"w": 240,
+					"h": 108,
+					"color": "f",
+					"density": [
+						0.5,
+						0
+					],
+					"direction": "radial",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "rect",
+					"x": 292,
+					"y": 18,
+					"w": 120,
+					"h": 4,
+					"color": "e"
+				},
+				{
+					"op": "dither",
+					"x": 272,
+					"y": 36,
+					"w": 160,
+					"h": 72,
+					"color": "f",
+					"density": [
+						0.5,
+						0
+					],
+					"direction": "radial",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "rect",
+					"x": 312,
+					"y": 60,
+					"w": 80,
+					"h": 4,
+					"color": "e"
+				},
+				{
+					"op": "dither",
+					"x": 302,
+					"y": 81,
+					"w": 100,
+					"h": 45,
+					"color": "f",
+					"density": [
+						0.5,
+						0
+					],
+					"direction": "radial",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "rect",
+					"x": 327,
+					"y": 96,
+					"w": 50,
+					"h": 4,
+					"color": "e"
+				},
+				{
+					"op": "dither",
+					"x": 322,
+					"y": 113,
+					"w": 60,
+					"h": 27,
+					"color": "f",
+					"density": [
+						0.5,
+						0
+					],
+					"direction": "radial",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "rect",
+					"x": 337,
+					"y": 122,
+					"w": 30,
+					"h": 4,
+					"color": "e"
+				},
+				{
+					"op": "ellipse",
+					"x": 70,
+					"y": 150,
+					"w": 70,
+					"h": 70,
+					"color": "g"
+				},
+				{
+					"op": "ellipse",
+					"x": 80,
+					"y": 160,
+					"w": 50,
+					"h": 50,
+					"color": "d"
+				},
+				{
+					"op": "polygon",
+					"points": [
+						[
+							105,
+							162
+						],
+						[
+							124,
+							205
+						],
+						[
+							86,
+							205
+						]
+					],
+					"color": "h"
+				},
+				{
+					"op": "text",
+					"x": 58,
+					"y": 230,
+					"text": "ATLAS",
+					"color": "h",
+					"scale": 2
+				},
+				{
+					"op": "line",
+					"x": 352,
+					"y": 260,
+					"x2": 0,
+					"y2": 396,
+					"color": "c"
+				},
+				{
+					"op": "line",
+					"x": 352,
+					"y": 260,
+					"x2": 140,
+					"y2": 396,
+					"color": "c"
+				},
+				{
+					"op": "line",
+					"x": 352,
+					"y": 260,
+					"x2": 280,
+					"y2": 396,
+					"color": "c"
+				},
+				{
+					"op": "line",
+					"x": 352,
+					"y": 260,
+					"x2": 420,
+					"y2": 396,
+					"color": "c"
+				},
+				{
+					"op": "line",
+					"x": 352,
+					"y": 260,
+					"x2": 560,
+					"y2": 396,
+					"color": "c"
+				},
+				{
+					"op": "line",
+					"x": 352,
+					"y": 260,
+					"x2": 700,
+					"y2": 396,
+					"color": "c"
+				},
+				{
+					"op": "ellipse",
+					"x": 350,
+					"y": 216,
+					"w": 5,
+					"h": 6,
+					"color": "a"
+				},
+				{
+					"op": "rect",
+					"x": 349,
+					"y": 221,
+					"w": 7,
+					"h": 13,
+					"color": "a"
+				},
+				{
+					"op": "rect",
+					"x": 349,
+					"y": 234,
+					"w": 3,
+					"h": 16,
+					"color": "a"
+				},
+				{
+					"op": "rect",
+					"x": 353,
+					"y": 234,
+					"w": 3,
+					"h": 16,
+					"color": "a"
+				},
+				{
+					"op": "dither",
+					"x": 0,
+					"y": 0,
+					"w": 90,
+					"h": 396,
+					"color": "a",
+					"density": [
+						0.6,
+						0
+					],
+					"direction": "right",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "dither",
+					"x": 614,
+					"y": 0,
+					"w": 90,
+					"h": 396,
+					"color": "a",
+					"density": [
+						0.6,
+						0
+					],
+					"direction": "left",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "dither",
+					"x": 0,
+					"y": 0,
+					"w": 704,
+					"h": 50,
+					"color": "a",
+					"density": [
+						0.48,
+						0
+					],
+					"direction": "down",
+					"pattern": "bayer4"
+				}
+			]
+		}
+	]
+}

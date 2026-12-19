@@ -38,6 +38,9 @@ var _confirm_yes: Button
 var _confirm_no: Button
 var _confirm := Confirm.NONE
 var _settings: SettingsScreen
+## B2: ara sahneleri tekrar izleme (yalnız en az biri görüldüyse görünür).
+var _cutscenes_button: Button
+var _gallery: CutsceneGallery
 var _time := 0.0
 
 func _ready() -> void:
@@ -82,6 +85,7 @@ func _build() -> void:
 	_continue_button = _menu_button("Devam", _on_continue_pressed)  # i18n
 	_new_button = _menu_button("Yeni Oyun", _on_new_pressed)  # i18n
 	_settings_button = _menu_button("Ayarlar", _on_settings_pressed)  # i18n
+	_cutscenes_button = _menu_button(CutsceneGallery.menu_label(), func() -> void: _gallery.open())
 	_quit_button = _menu_button("Çıkış", _on_quit_pressed)  # i18n
 
 	_confirm_box = PanelContainer.new()
@@ -110,6 +114,8 @@ func _build() -> void:
 
 	_settings = (load("res://scenes/ui/menu/settings_screen.tscn") as PackedScene).instantiate() as SettingsScreen
 	add_child(_settings)
+	_gallery = (load("res://scenes/story/cutscene_gallery.tscn") as PackedScene).instantiate() as CutsceneGallery
+	add_child(_gallery)
 
 func _spacer(h: float) -> Control:
 	var c := Control.new()
@@ -252,6 +258,7 @@ func _notification(what: int) -> void:
 ## Kayıt durumuna göre Devam düğmesini gösterir/gizler.
 func refresh() -> void:
 	_continue_button.visible = SaveManager.has_save()
+	_cutscenes_button.visible = CutsceneGallery.has_items()
 	layout.call_deferred()
 
 # --- Düğmeler ---
@@ -297,6 +304,9 @@ func handle_back() -> StringName:
 	if _settings.is_open():
 		_settings.close()
 		return &"closed_settings"
+	if _gallery.is_open():
+		_gallery.handle_back()
+		return &"closed_cutscenes"
 	if is_confirming():
 		cancel_confirm()
 		return &"closed_confirm"
@@ -327,6 +337,12 @@ func confirm_visible() -> bool:
 
 func settings_screen() -> SettingsScreen:
 	return _settings
+
+func cutscenes_button() -> Button:
+	return _cutscenes_button
+
+func cutscene_gallery() -> CutsceneGallery:
+	return _gallery
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.size)

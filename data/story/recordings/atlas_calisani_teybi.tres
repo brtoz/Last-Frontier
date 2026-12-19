@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"atlas_calisani_teybi"
+title = "Ormandaki teyp"
+kind = &"tape"
+speaker = "atlas"
+lines = Array[Dictionary]([{"speaker": "Atlas çalışanı", "text": "Adım önemli değil. Atlas'ta laboratuvar teknisyeniydim."}, {"speaker": "Atlas çalışanı", "text": "Kayıtları yanıma aldım ama ormanda kayboldum. Günlüğümü parça parça bırakıyorum."}, {"speaker": "Atlas çalışanı", "text": "Bulursan... hepsini birleştir. Ne yaptığımızı herkes bilmeli."}])
+voice = "Genç adam (30'lar), nefes nefese, fısıltıyla konuşuyor, korkmuş ama kararlı. Açık hava: rüzgâr, kuru yaprak hışırtısı, uzakta karga."
+target_seconds = 20.0
+region = &"orman"
+found_on_flag = &""

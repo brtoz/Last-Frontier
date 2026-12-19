@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"denek0_kaydi"
+title = "Laboratuvar kaydı: Denek 0"
+kind = &"tape"
+speaker = "arastirmaci"
+lines = Array[Dictionary]([{"speaker": "Atlas araştırmacısı", "text": "Deney 31. Denek 0: tesis güvenlik görevlisi, gönüllü. Doz: tam."}, {"speaker": "Atlas araştırmacısı", "text": "Saat 02.00. Kesik tamamen kapandı. Denek sakin. Nabız dakikada otuz."}, {"speaker": "Atlas araştırmacısı", "text": "Saat 03.40. Denek kayışları... Hayır. Kapıyı kapatın! Kapıyı..."}])
+voice = "Erkek (50'ler), soğuk ve klinik, kayıt cihazına dikte ediyor; son satırda paniğe kapılıyor ve kayıt kesiliyor. Havalandırma uğultusu, metal oda yankısı."
+target_seconds = 22.0
+region = &"yeralti"
+found_on_flag = &""

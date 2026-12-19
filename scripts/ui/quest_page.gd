@@ -166,7 +166,8 @@ func _refresh_docs() -> void:
 	_doc_buttons.clear()
 	var qm := _qm()
 	var docs: Array[DocumentData] = qm.documents() if qm != null else ([] as Array[DocumentData])
-	if docs.is_empty():
+	var recs := _found_recordings()
+	if docs.is_empty() and recs.is_empty():
 		_doc_list.add_child(UiStyle.label_t("Henüz belge bulunmadı", UiStyle.STONE_LIGHT))
 		_doc_title.text = ""
 		_doc_text.text = ""
@@ -181,6 +182,12 @@ func _refresh_docs() -> void:
 		b.pressed.connect(read_document.bind(d.id))
 		_doc_list.add_child(b)
 		_doc_buttons.append(b)
+	# B2: bulunan ses kayıtları; dokununca altyazıyla çalar, dökümü okuyucuda görünür.
+	for r in recs:
+		var rb := UiStyle.make_button("▶ " + tr(r.title))
+		rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		rb.pressed.connect(listen_recording.bind(r.id))
+		_doc_list.add_child(rb)
 	if not still_there:
 		_selected_doc = &""
 		UiStyle.set_key(_doc_title, "Bir belge seç")
@@ -196,6 +203,22 @@ func read_document(id: StringName) -> void:
 	UiStyle.set_key(_doc_title, d.title)
 	_doc_text.text = tr(d.text)
 	_doc_scroll.scroll_vertical = 0
+
+## B2: ses kaydını çalar (RecordingPlayer) ve dökümünü okuyucuda gösterir.
+func listen_recording(id: StringName) -> void:
+	var lib := CutsceneLibrary.get_default()
+	var r := lib.get_recording(id) if lib != null else null
+	if r == null:
+		return
+	_selected_doc = &""
+	UiStyle.set_key(_doc_title, r.title)
+	_doc_text.text = RecordingPlayer.transcript(r)
+	_doc_scroll.scroll_vertical = 0
+	CutsceneDirector.play_recording(get_tree(), r)
+
+static func _found_recordings() -> Array[RecordingData]:
+	var lib := CutsceneLibrary.get_default()
+	return lib.found_recordings() if lib != null else ([] as Array[RecordingData])
 
 ## Y1: dil değişince sabit metinler ve açık belge yeniden çevrilir (liste `refresh()` ile yenilenir).
 func retranslate() -> void:

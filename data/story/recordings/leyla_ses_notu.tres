@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"leyla_ses_notu"
+title = "Dr. Kaya'nın ses notu"
+kind = &"tape"
+speaker = "leyla"
+lines = Array[Dictionary]([{"speaker": "Dr. Leyla Kaya", "text": "Ses notu, on ikinci gün. Hasta 14'ün yarası dört saatte kapandı. Ateşi düşmüyor."}, {"speaker": "Dr. Leyla Kaya", "text": "SINIR-7 hücreleri durmuyor. Doku yenileniyor, yenileniyor... ve beyni de yeniden yazıyor."}, {"speaker": "Dr. Leyla Kaya", "text": "Bunu tersine çevirebilirim. Bana yalnızca zaman ve tesisin kayıtları lazım."}])
+voice = "Kadın (35-40), bilim insanı; hızlı, kontrollü, klinik ama altında korku seziliyor. Boş hastane koridoru yankısı, uzakta kesik kesik alarm."
+target_seconds = 22.0
+region = &"hastane"
+found_on_flag = &""

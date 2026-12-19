@@ -1,0 +1,386 @@
+{
+	"version": 1,
+	"name": "yeralti_3",
+	"width": 704,
+	"height": 396,
+	"palette": {
+		"a": "#0d0b14",
+		"b": "#3b4650",
+		"c": "#16241f",
+		"d": "#2d5a46",
+		"e": "#5fb58a",
+		"f": "#d6453d",
+		"g": "#f2ead8",
+		"h": "#1a1626",
+		"i": "#433a52",
+		"j": "#6a5f72"
+	},
+	"frames": [
+		{
+			"name": "pano",
+			"ops": [
+				{
+					"op": "rect",
+					"x": 0,
+					"y": 0,
+					"w": 704,
+					"h": 396,
+					"color": "a"
+				},
+				{
+					"op": "rect",
+					"x": 0,
+					"y": 0,
+					"w": 704,
+					"h": 396,
+					"color": "a"
+				},
+				{
+					"op": "rect",
+					"x": 150,
+					"y": 50,
+					"w": 404,
+					"h": 260,
+					"color": "b"
+				},
+				{
+					"op": "rect",
+					"x": 166,
+					"y": 64,
+					"w": 372,
+					"h": 220,
+					"color": "c"
+				},
+				{
+					"op": "dither",
+					"x": 166,
+					"y": 64,
+					"w": 372,
+					"h": 220,
+					"color": "d",
+					"density": 0.25,
+					"pattern": [
+						[
+							0
+						],
+						[
+							1
+						]
+					]
+				},
+				{
+					"op": "text",
+					"x": 196,
+					"y": 90,
+					"text": "ATLAS BIYOTEKNIK",
+					"color": "e",
+					"scale": 1
+				},
+				{
+					"op": "text",
+					"x": 196,
+					"y": 116,
+					"text": "PROJE:",
+					"color": "e",
+					"scale": 2
+				},
+				{
+					"op": "text",
+					"x": 296,
+					"y": 112,
+					"text": "SINIR-7",
+					"color": "f",
+					"scale": 3
+				},
+				{
+					"op": "text",
+					"x": 196,
+					"y": 160,
+					"text": "DOZ: TAM",
+					"color": "e",
+					"scale": 1
+				},
+				{
+					"op": "text",
+					"x": 196,
+					"y": 176,
+					"text": "DENEK SAYISI: 31",
+					"color": "e",
+					"scale": 1
+				},
+				{
+					"op": "text",
+					"x": 196,
+					"y": 192,
+					"text": "SONUC: HUCRE YENILENMESI DURMUYOR",
+					"color": "e",
+					"scale": 1
+				},
+				{
+					"op": "rect",
+					"x": 196,
+					"y": 220,
+					"w": 200,
+					"h": 10,
+					"color": "f"
+				},
+				{
+					"op": "text",
+					"x": 200,
+					"y": 222,
+					"text": "GIZLI - ASKERI SOZLESME",
+					"color": "g",
+					"scale": 1
+				},
+				{
+					"op": "rect",
+					"x": 196,
+					"y": 248,
+					"w": 6,
+					"h": 10,
+					"color": "e"
+				},
+				{
+					"op": "rect",
+					"x": 0,
+					"y": 330,
+					"w": 704,
+					"h": 66,
+					"color": "h"
+				},
+				{
+					"op": "rect",
+					"x": 210,
+					"y": 340,
+					"w": 280,
+					"h": 18,
+					"color": "i"
+				},
+				{
+					"op": "rect",
+					"x": 216,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 229,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 242,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 255,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 268,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 281,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 294,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 307,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 320,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 333,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 346,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 359,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 372,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 385,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 398,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 411,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 424,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 437,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 450,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 463,
+					"y": 344,
+					"w": 10,
+					"h": 4,
+					"color": "j"
+				},
+				{
+					"op": "rect",
+					"x": 250,
+					"y": 310,
+					"w": 200,
+					"h": 20,
+					"color": "b"
+				},
+				{
+					"op": "dither",
+					"x": 100,
+					"y": 0,
+					"w": 500,
+					"h": 340,
+					"color": "e",
+					"density": [
+						0.12,
+						0
+					],
+					"direction": "radial",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "dither",
+					"x": 0,
+					"y": 0,
+					"w": 90,
+					"h": 396,
+					"color": "a",
+					"density": [
+						0.5,
+						0
+					],
+					"direction": "right",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "dither",
+					"x": 614,
+					"y": 0,
+					"w": 90,
+					"h": 396,
+					"color": "a",
+					"density": [
+						0.5,
+						0
+					],
+					"direction": "left",
+					"pattern": "bayer4"
+				},
+				{
+					"op": "dither",
+					"x": 0,
+					"y": 0,
+					"w": 704,
+					"h": 50,
+					"color": "a",
+					"density": [
+						0.4,
+						0
+					],
+					"direction": "down",
+					"pattern": "bayer4"
+				}
+			]
+		}
+	]
+}

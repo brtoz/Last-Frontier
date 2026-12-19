@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"son_sinir_yayini"
+title = "Son Sınır yayını (tam kayıt)"
+kind = &"radio"
+speaker = "operator"
+lines = Array[Dictionary]([{"speaker": "Sığınak telsizcisi", "text": "Burası Son Sığınak. Bu yayın her gece saat 03.10'da tekrarlanır."}, {"speaker": "Sığınak telsizcisi", "text": "Son Sınır hattı doğuda hâlâ açık. Hayatta kalanlar doğuya, sığınağa gelsin."}, {"speaker": "Sığınak telsizcisi", "text": "Isırılanları getirmeyin. Tekrar ediyorum: ısırılanları getirmeyin."}])
+voice = "Orta yaşlı kadın (45-50), sakin ama çok yorgun, ezberlenmiş anons tonu. Yoğun telsiz cızırtısı, ara ara sinyal kesilmesi."
+target_seconds = 18.0
+region = &""
+found_on_flag = &"bolum1_tamam"

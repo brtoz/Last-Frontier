@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"geri_cekilme_emri"
+title = "Geri çekilme telsizi"
+kind = &"radio"
+speaker = "erdem"
+lines = Array[Dictionary]([{"speaker": "Nöbetçi", "text": "Komutanım, köprüde sivil var. Kadınlar, çocuklar... Ne yapalım?"}, {"speaker": "Yzb. Erdem", "text": "Emir açık. Hat kapanıyor. Köprüyü uçurun."}, {"speaker": "Nöbetçi", "text": "Ama komutanım..."}, {"speaker": "Yzb. Erdem", "text": "Uçurun dedim. Son Sınır'ın öbür yanına kimse geçmeyecek."}])
+voice = "Erdem: erkek (40'lar), sert, askerî, kısa cümleler, duygusunu bastırıyor. Nöbetçi: genç erkek (20'ler), panik içinde. Telsiz cızırtısı, arkada kamyon motoru ve bağırışlar."
+target_seconds = 18.0
+region = &""
+found_on_flag = &"askeri_kayitlari"

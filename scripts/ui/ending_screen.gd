@@ -104,6 +104,13 @@ func layout() -> void:
 func _on_ending(ending_id: StringName, title: String, epilogue: String) -> void:
 	if _shown:
 		return
+	# B2: final ara sahnesi oynuyorsa önce o bitsin.
+	var cs := get_tree().get_first_node_in_group(&"cutscene_player")
+	if cs != null and cs.has_method("is_playing") and cs.is_playing():
+		_pending = [ending_id, title, epilogue]
+		if not EventBus.cutscene_finished.is_connected(_on_cutscene_done):
+			EventBus.cutscene_finished.connect(_on_cutscene_done, CONNECT_ONE_SHOT)
+		return
 	var box := _dialogue_box()
 	if box != null and box.is_busy():
 		# Önce açık diyaloglar bitsin.
@@ -117,7 +124,10 @@ func _on_dialogues_idle() -> void:
 	if _pending.size() == 3 and not _shown:
 		var p := _pending
 		_pending = []
-		show_ending(p[0], p[1], p[2])
+		_on_ending(p[0], p[1], p[2])
+
+func _on_cutscene_done(_id: StringName) -> void:
+	_on_dialogues_idle()
 
 func _dialogue_box() -> DialogueBox:
 	return get_tree().get_first_node_in_group(DialogueBox.GROUP) as DialogueBox

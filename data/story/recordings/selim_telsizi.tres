@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"selim_telsizi"
+title = "Selim'in kamp telsizi"
+kind = &"radio"
+speaker = "selim"
+lines = Array[Dictionary]([{"speaker": "Selim", "text": "Fabrika kampına: bu gece nöbet iki katı. Kimse duvardan inmesin."}, {"speaker": "Selim", "text": "Yabancılar geldi. Silahları var ama gözleri aç değil. Konuşacağım."}, {"speaker": "Selim", "text": "Kart bende kalacak. Ne olursa olsun, iki yüz kişiyi kapının ardında bırakmam."}])
+voice = "Erkek (50'ler), kalın, otoriter ama sıcak, kalabalığa güven veren bir lider. El telsizi, fabrika yankısı, arkada kalabalık uğultusu."
+target_seconds = 18.0
+region = &""
+found_on_flag = &"selim_tanisildi"

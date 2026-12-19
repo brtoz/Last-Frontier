@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"siginak_kurucusu"
+title = "Sığınağın ilk kaydı"
+kind = &"tape"
+speaker = "bilim"
+lines = Array[Dictionary]([{"speaker": "Yaşlı bilim insanı", "text": "Atlas'tan altı kişi kaçtık. Şimdi dört kişiyiz."}, {"speaker": "Yaşlı bilim insanı", "text": "SINIR-7'yi biz yaptık. Tersini de biz bulmalıyız. Hastanede kalan Leyla'dan haber yok."}, {"speaker": "Yaşlı bilim insanı", "text": "Yayını her gece kendim açıyorum. Biri duyarsa... belki affediliriz."}])
+voice = "Yaşlı adam (70), yumuşak, ağır, pişmanlık dolu. Küçük kapalı oda, teyp motorunun tıkırtısı, arkada telsiz vericisinin düşük uğultusu."
+target_seconds = 22.0
+region = &"siginak"
+found_on_flag = &""

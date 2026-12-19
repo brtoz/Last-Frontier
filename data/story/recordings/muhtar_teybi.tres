@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecordingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_data.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"muhtar_teybi"
+title = "Muhtarın teybi"
+kind = &"tape"
+speaker = "muhtar"
+lines = Array[Dictionary]([{"speaker": "Muhtar", "text": "Kasaba halkının dikkatine! Askerler yarın sabah otobüs gönderecek."}, {"speaker": "Muhtar", "text": "Herkes tek çanta alsın. Hayvanları bağlamayın, salın gitsinler."}, {"speaker": "Muhtar", "text": "...Otobüs gelmedi. Üçüncü gün. Bu teybi okulun bodrumuna bırakıyorum. Kim bulursa: köprüye gitmeyin."}])
+voice = "Yaşlı adam (65-70), kalın ve titrek ses, köy hoparlöründen anons yapar gibi; ikinci bölümde yorgun ve alçak. Eski teyp hışırtısı, uzakta köpek havlaması."
+target_seconds = 22.0
+region = &"kasaba"
+found_on_flag = &""

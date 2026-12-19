@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="CutsceneData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/cutscene_data.gd" id="1_cs"]
+[ext_resource type="Script" path="res://scripts/story/cutscene_panel.gd" id="2_panel"]
+[ext_resource type="Texture2D" path="res://assets/story/cutscenes/kapali_kapilar_1.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/story/cutscenes/kapali_kapilar_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/story/cutscenes/kapali_kapilar_3.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/story/cutscenes/kapali_kapilar_4.png" id="t4"]
+
+[sub_resource type="Resource" id="Panel_1"]
+script = ExtResource("2_panel")
+texture = ExtResource("t1")
+text = "Erdem'in askerleri tedavi verisini mühürlü bir kasaya koydu. Kimse teşekkür etmedi."
+duration = 7.0
+pan_from = Vector2(1, 0)
+pan_to = Vector2(-1, 0)
+zoom_from = 1.0
+zoom_to = 1.0
+
+[sub_resource type="Resource" id="Panel_2"]
+script = ExtResource("2_panel")
+texture = ExtResource("t2")
+text = "Yerleşim hattın arkasına alındı. Yüksek duvarlar, ışıldaklar, düzenli erzak."
+duration = 7.0
+pan_from = Vector2(0, -1)
+pan_to = Vector2(0, 1)
+zoom_from = 1.0
+zoom_to = 1.0
+
+[sub_resource type="Resource" id="Panel_3"]
+script = ExtResource("2_panel")
+texture = ExtResource("t3")
+text = "Telin öbür yanında insanlar bekledi. Kapı onlar için hiç açılmadı."
+duration = 7.0
+pan_from = Vector2(-1, 0)
+pan_to = Vector2(1, 0)
+zoom_from = 1.0
+zoom_to = 1.0
+
+[sub_resource type="Resource" id="Panel_4"]
+script = ExtResource("2_panel")
+texture = ExtResource("t4")
+text = "Telsiz artık sessiz. Burada güvendeyiz. Dünya ise dışarıda kaldı."
+duration = 7.0
+pan_from = Vector2(1, 1)
+pan_to = Vector2(-1, -1)
+zoom_from = 1.0
+zoom_to = 1.0
+
+[resource]
+script = ExtResource("1_cs")
+id = &"kapali_kapilar"
+title = "Kapalı Kapılar"
+panels = Array[ExtResource("2_panel")]([SubResource("Panel_1"), SubResource("Panel_2"), SubResource("Panel_3"), SubResource("Panel_4")])
+trigger_chapter = 0
+trigger_flag = &""
+trigger_ending = &"kapali_kapilar"
+music = &"final"
+restore_music = false

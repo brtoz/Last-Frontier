@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recording_pickup.gd" id="1_tape"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tape"]
+size = Vector2(24, 20)
+
+[node name="RecordingPickup" type="Area2D"]
+script = ExtResource("1_tape")
+prompt = "Al"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_tape")
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.165, 0.149, 0.2, 1)
+polygon = PackedVector2Array(-8, -9, 8, -9, 8, 0, -8, 0)
+
+[node name="Label" type="Polygon2D" parent="."]
+color = Color(0.812, 0.769, 0.722, 1)
+polygon = PackedVector2Array(-6, -8, 6, -8, 6, -5, -6, -5)
+
+[node name="ReelL" type="Polygon2D" parent="."]
+color = Color(0.416, 0.373, 0.447, 1)
+polygon = PackedVector2Array(-5, -4, -2, -4, -2, -1, -5, -1)
+
+[node name="ReelR" type="Polygon2D" parent="."]
+color = Color(0.416, 0.373, 0.447, 1)
+polygon = PackedVector2Array(2, -4, 5, -4, 5, -1, 2, -1)
+
+[node name="Mark" type="Polygon2D" parent="."]
+color = Color(0.839, 0.271, 0.239, 1)
+polygon = PackedVector2Array(-1, -22, 1, -22, 1, -16, -1, -16)

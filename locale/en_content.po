@@ -1243,3 +1243,212 @@ msgstr "Line 2, maintenance room. Erdem's people welded the hatch shut, but the 
 
 msgid "06.10 - Atlas'ın kamyonları yine geçti, kasalar mühürlü. Kimse içini sormuyor.\n22.40 - Komutan, sığınağın anahtarını yalnız mühendislere verin dedi.\n03.15 - Telsizde bağırışlar. Hattın kuzey ucu düştü. Kapıyı kilitliyorum, açmayın."
 msgstr "06.10 - Atlas trucks went by again, crates sealed. Nobody asks what's inside.\n22.40 - The commander said to give the bunker key to the engineers only.\n03.15 - Shouting on the radio. The north end of the line has fallen. I'm locking the door. Don't open it."
+
+# --- B2 ---
+
+msgid "Ara Sahneler"
+msgstr "Cutscenes"
+
+msgid "Henüz izlenen ara sahne yok. Hikâye ilerledikçe burada açılırlar."
+msgstr "No cutscenes watched yet. They unlock here as the story unfolds."
+
+msgid "Açılış"
+msgstr "Opening"
+
+msgid "Salgından üç ay sonra. Şehir hâlâ yanıyor; söndürmeye gelen olmadı."
+msgstr "Three months after the outbreak. The city is still burning; no one came to put it out."
+
+msgid "Bir avuç insan kaçmayı başardı. Başlarında sen vardın, Lider. Yanında, telsizini hiç bırakmayan Ece."
+msgstr "A handful of people made it out. You led them, Leader. At your side was Ece, never without a radio."
+
+msgid "Yol kenarında terk edilmiş bir benzin istasyonu. Duvarları sağlam, çatısı yerinde. Şimdilik yeter."
+msgstr "An abandoned gas station by the road. Solid walls, roof intact. It will do for now."
+
+msgid "Gece telsiz cızırdadı: \"...Son Sınır açık. Hayatta kalanlar doğuya...\" Sonra yine sessizlik."
+msgstr "That night the radio crackled: \"...Son Sınır is open. Survivors, head east...\" Then silence again."
+
+msgid "Beşinci gece geldiler. Tek tek değil; tepeden aşağı bir sel gibi."
+msgstr "They came on the fifth night. Not one by one, but like a flood pouring down the hill."
+
+msgid "Sürünün içinde iri bir gölge vardı. Duvara her vuruşunda tahtalar inledi."
+msgstr "There was a huge shadow in the horde. Every time it struck the wall, the planks groaned."
+
+msgid "Kuleden ateş bir an bile kesilmedi. Kimse yerini bırakmadı."
+msgstr "Fire from the tower never stopped, not for a moment. No one left their post."
+
+msgid "Sabah olduğunda yerleşim hâlâ ayaktaydı. Ama herkes biliyordu: bu yalnızca başlangıçtı."
+msgstr "When morning came, the settlement was still standing. But everyone knew: this was only the beginning."
+
+msgid "Jeneratör homurdandı, ışıklar birer birer yandı. Duvardaki logo tanıdıktı: Atlas."
+msgstr "The generator rumbled and the lights came on one by one. The logo on the wall was familiar: Atlas."
+
+msgid "Cam tüplerin çoğu boştu. Biri içeriden kırılmıştı."
+msgstr "Most of the glass tanks were empty. One had been broken from the inside."
+
+msgid "Ekranda tek bir dosya açık kalmıştı: SINIR-7. \"Yaralanmayan asker\" projesi."
+msgstr "A single file was still open on the screen: SINIR-7. The \"soldier who can't be wounded\" project."
+
+msgid "Hücre 0'ın kapısı içeriden açılmıştı. Denek 0 buradan çıkmıştı. Ve bizi duymuştu."
+msgstr "The door of Cell 0 had been opened from the inside. Denek 0 had come out of here. And it had heard us."
+
+msgid "Tedavi verisi bütün frekanslara yayıldı. Sürü sesi duydu; biz de onların ayak seslerini."
+msgstr "The cure data went out on every frequency. The horde heard it; and we heard their footsteps."
+
+msgid "Son gece en uzun geceydi. Sabaha karşı sesler yavaş yavaş azaldı."
+msgstr "The last night was the longest. Toward morning, the noise slowly faded."
+
+msgid "Güneş doğarken telsizde yeni sesler vardı: kuzeyden, limandan, dağlardan."
+msgstr "As the sun rose, there were new voices on the radio: from the north, the harbor, the mountains."
+
+msgid "Yerleşim büyüdü, duvarların ardında tarlalar yeşerdi. Dünya bitmemişti; yeniden başlıyordu."
+msgstr "The settlement grew, and fields turned green behind the walls. The world hadn't ended; it was starting again."
+
+msgid "Erdem'in askerleri tedavi verisini mühürlü bir kasaya koydu. Kimse teşekkür etmedi."
+msgstr "Erdem's soldiers locked the cure data in a sealed case. No one said thank you."
+
+msgid "Yerleşim hattın arkasına alındı. Yüksek duvarlar, ışıldaklar, düzenli erzak."
+msgstr "The settlement was moved behind the line. High walls, floodlights, regular rations."
+
+msgid "Telin öbür yanında insanlar bekledi. Kapı onlar için hiç açılmadı."
+msgstr "People waited on the other side of the wire. The gate never opened for them."
+
+msgid "Telsiz artık sessiz. Burada güvendeyiz. Dünya ise dışarıda kaldı."
+msgstr "The radio is silent now. We are safe here. The world was left outside."
+
+msgid "Son Sınır yayını (tam kayıt)"
+msgstr "Son Sınır broadcast (full recording)"
+
+msgid "Sığınak telsizcisi"
+msgstr "Refuge radio operator"
+
+msgid "Burası Son Sığınak. Bu yayın her gece saat 03.10'da tekrarlanır."
+msgstr "This is the Last Refuge. This broadcast repeats every night at 03:10."
+
+msgid "Son Sınır hattı doğuda hâlâ açık. Hayatta kalanlar doğuya, sığınağa gelsin."
+msgstr "The Son Sınır line is still open in the east. Survivors, head east, to the refuge."
+
+msgid "Isırılanları getirmeyin. Tekrar ediyorum: ısırılanları getirmeyin."
+msgstr "Do not bring the bitten. I repeat: do not bring the bitten."
+
+msgid "Muhtarın teybi"
+msgstr "The headman's tape"
+
+msgid "Muhtar"
+msgstr "Headman"
+
+msgid "Kasaba halkının dikkatine! Askerler yarın sabah otobüs gönderecek."
+msgstr "Attention, people of the town! The soldiers will send buses tomorrow morning."
+
+msgid "Herkes tek çanta alsın. Hayvanları bağlamayın, salın gitsinler."
+msgstr "Everyone take one bag. Don't tie up the animals, let them go."
+
+msgid "...Otobüs gelmedi. Üçüncü gün. Bu teybi okulun bodrumuna bırakıyorum. Kim bulursa: köprüye gitmeyin."
+msgstr "...The bus never came. Third day. I'm leaving this tape in the school basement. Whoever finds it: don't go to the bridge."
+
+msgid "Ormandaki teyp"
+msgstr "The tape in the forest"
+
+msgid "Atlas çalışanı"
+msgstr "Atlas employee"
+
+msgid "Adım önemli değil. Atlas'ta laboratuvar teknisyeniydim."
+msgstr "My name doesn't matter. I was a lab technician at Atlas."
+
+msgid "Kayıtları yanıma aldım ama ormanda kayboldum. Günlüğümü parça parça bırakıyorum."
+msgstr "I took the records with me, but I got lost in the forest. I'm leaving my diary behind piece by piece."
+
+msgid "Bulursan... hepsini birleştir. Ne yaptığımızı herkes bilmeli."
+msgstr "If you find them... put them all together. Everyone should know what we did."
+
+msgid "Geri çekilme telsizi"
+msgstr "The retreat radio call"
+
+msgid "Nöbetçi"
+msgstr "Sentry"
+
+msgid "Komutanım, köprüde sivil var. Kadınlar, çocuklar... Ne yapalım?"
+msgstr "Sir, there are civilians on the bridge. Women, children... What do we do?"
+
+msgid "Yzb. Erdem"
+msgstr "Capt. Erdem"
+
+msgid "Emir açık. Hat kapanıyor. Köprüyü uçurun."
+msgstr "The order is clear. The line is closing. Blow the bridge."
+
+msgid "Ama komutanım..."
+msgstr "But sir..."
+
+msgid "Uçurun dedim. Son Sınır'ın öbür yanına kimse geçmeyecek."
+msgstr "I said blow it. No one crosses to the other side of Son Sınır."
+
+msgid "Dr. Kaya'nın ses notu"
+msgstr "Dr. Kaya's voice note"
+
+msgid "Dr. Leyla Kaya"
+msgstr "Dr. Leyla Kaya"
+
+msgid "Ses notu, on ikinci gün. Hasta 14'ün yarası dört saatte kapandı. Ateşi düşmüyor."
+msgstr "Voice note, day twelve. Patient 14's wound closed in four hours. The fever isn't coming down."
+
+msgid "SINIR-7 hücreleri durmuyor. Doku yenileniyor, yenileniyor... ve beyni de yeniden yazıyor."
+msgstr "The SINIR-7 cells don't stop. The tissue renews, and renews... and it rewrites the brain too."
+
+msgid "Bunu tersine çevirebilirim. Bana yalnızca zaman ve tesisin kayıtları lazım."
+msgstr "I can reverse this. All I need is time and the facility's records."
+
+msgid "Selim'in kamp telsizi"
+msgstr "Selim's camp radio"
+
+msgid "Fabrika kampına: bu gece nöbet iki katı. Kimse duvardan inmesin."
+msgstr "To the factory camp: double watch tonight. Nobody comes down off the wall."
+
+msgid "Yabancılar geldi. Silahları var ama gözleri aç değil. Konuşacağım."
+msgstr "Strangers have arrived. They have guns, but they don't look hungry. I'll talk to them."
+
+msgid "Kart bende kalacak. Ne olursa olsun, iki yüz kişiyi kapının ardında bırakmam."
+msgstr "The card stays with me. Whatever happens, I won't leave two hundred people behind the gate."
+
+msgid "Laboratuvar kaydı: Denek 0"
+msgstr "Lab recording: Denek 0"
+
+msgid "Atlas araştırmacısı"
+msgstr "Atlas researcher"
+
+msgid "Deney 31. Denek 0: tesis güvenlik görevlisi, gönüllü. Doz: tam."
+msgstr "Trial 31. Denek 0: facility security guard, volunteer. Dose: full."
+
+msgid "Saat 02.00. Kesik tamamen kapandı. Denek sakin. Nabız dakikada otuz."
+msgstr "02:00. The cut has fully closed. The subject is calm. Pulse thirty per minute."
+
+msgid "Saat 03.40. Denek kayışları... Hayır. Kapıyı kapatın! Kapıyı..."
+msgstr "03:40. The subject's straps... No. Close the door! The door..."
+
+msgid "Son nöbetçinin telsizi"
+msgstr "The last sentry's radio"
+
+msgid "Genç asker"
+msgstr "Young soldier"
+
+msgid "Hat Komutanlığı, burası Şehir Merkezi, Nokta 4. Kimse cevap vermiyor."
+msgstr "Line Command, this is City Center, Post 4. Nobody is answering."
+
+msgid "Erzak bitti. Erdem \"tedavi gelecek\" dedi. Kimse gelmedi."
+msgstr "The supplies are gone. Erdem said \"the cure is coming.\" Nobody came."
+
+msgid "Kapıyı açıp eve gidiyorum. Sürü uyuyor olsun diye dua edin."
+msgstr "I'm opening the gate and going home. Pray the horde is asleep."
+
+msgid "Sığınağın ilk kaydı"
+msgstr "The refuge's first recording"
+
+msgid "Yaşlı bilim insanı"
+msgstr "Old scientist"
+
+msgid "Atlas'tan altı kişi kaçtık. Şimdi dört kişiyiz."
+msgstr "Six of us escaped Atlas. Now there are four."
+
+msgid "SINIR-7'yi biz yaptık. Tersini de biz bulmalıyız. Hastanede kalan Leyla'dan haber yok."
+msgstr "We made SINIR-7. We must find its reversal too. No word from Leyla, who stayed at the hospital."
+
+msgid "Yayını her gece kendim açıyorum. Biri duyarsa... belki affediliriz."
+msgstr "I start the broadcast myself every night. If someone hears it... maybe we will be forgiven."
