@@ -47,6 +47,15 @@ func layout() -> void:
 	var s := _panel.get_combined_minimum_size()
 	_panel.size = s
 	_panel.position = Vector2(area.position.x + (area.size.x - s.x) * 0.5, area.position.y + 4.0)
+	# X1: HUD paneliyle yatayda çakışıyorsa altına iner (dar ekranlarda HUD'un üstüne binmesin).
+	var hud := get_parent().get_node_or_null("Hud") if get_parent() != null else null
+	if hud is Hud:
+		var hr: Rect2 = (hud as Hud).panel_rect()
+		if Rect2(_panel.position, s).intersects(hr):
+			_panel.position.y = hr.end.y + 4.0
+
+func panel_rect() -> Rect2:
+	return Rect2(_panel.position, _panel.size)
 
 ## Gösterilecek bir sonraki ipucu kimliği ("" = kalmadı ya da bu bölümde gösterilmez).
 func next_hint() -> StringName:

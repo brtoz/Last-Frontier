@@ -72,3 +72,16 @@ Kaynak: `tools/art/bina_tarif.mjs` → `art/pixelbolt/<kat>/<id>.json` (palet: `
 | Araç, tabela | environment/{vehicle_wreck,vehicle,vehicle_sign}/ | 64x28, 64x28, 16x32 | environment/<id>.json | `nesne:<id>` | taslak | |
 | Belge, hikâye noktası | environment/{document,story_point}/ | 16x16 (idle 2@3), 16x32 | environment/<id>.json | `nesne:<id>` | taslak | |
 | Zemin karoları | environment/ground/ground_{top_a,top_b,top_c,fill,edge_l,edge_r}.png | 16x16 | environment/ground/ground.autotile.json (Pixelbolt autotile, blob maskeleri 124/255/28/112) | autotile seed 2/9/17 | taslak | oyuna bağlı değil |
+
+## X1: Arayüz (portreler, rol/bina ikonları, menü sahnesi, başlık, panel, uygulama simgesi)
+Araç: Pixelbolt 0.26.0 (`npx -y pixelbolt@0.26.0`, `PIXELBOLT` ile değiştirilebilir). Kaynak üreteci `art/pixelbolt/ui/gen_ui.mjs` (belirlenimci işlem listeleri; çizimi Pixelbolt yapar). Tek komut: `tools/art/build_ui.sh`. Önizlemeler `art/onizleme/ui/` (8x), oyun içi görüntüler `art/onizleme/ui/oyun_ici/`.
+
+| Varlık | Dosya | Kare/Boyut | Tarif | Tohum | Durum | Not |
+|---|---|---|---|---|---|---|
+| Portreler (9) | ui/portraits/{lider,ece,kemal,leyla,selim,erdem,telsiz,genel,leyla_notlari}.png | 48x48 | art/pixelbolt/ui/portraits.json | yok (katman + outline) | final (onay bekliyor) | Lider turuncu atkılı; genel = bilinmeyen siluet; not defteri Leyla'nın Notları için |
+| Rol ikonları (4) | ui/icon_role_{worker,soldier,doctor,engineer}.png | 16x16 | art/pixelbolt/ui/icons_x1.json | grid | final (onay bekliyor) | baret, kask+tüfek, steteskop, anahtar |
+| Bina ikonları (9) | ui/icon_bld_{wall,watchtower,storage,farm,engineering_workshop,ammo_workshop,hospital,research_desk,site}.png | 16x16 | art/pixelbolt/ui/icons_x1.json | grid | final (onay bekliyor) | `site` = bilinmeyen bina / inşa noktası |
+| Ana menü sahnesi | ui/menu_bg.png | 640x360 | art/pixelbolt/ui/menu_bg.json | yıldızlar LCG tohum 7 | final (onay bekliyor) | alacakaranlık, kazık duvar, kule, barakalar, kamp ateşi |
+| Başlık | ui/title.png | 146x30 (oyunda 2x) | art/pixelbolt/ui/title.json | yok | final (onay bekliyor) | Pixelbolt yerleşik piksel yazı, 3x |
+| Panel çerçevesi | ui/panel_frame.png | 24x24, 9 dilim (köşe 8) | art/pixelbolt/ui/panel.json | yok | final (onay bekliyor) | |
+| Uygulama simgesi | ui/app_icon/icon_192.png, icon_fg_432.png, icon_bg_432.png | 192; 432 (ön plan 256 px, 264 güvenli alanda) | art/pixelbolt/ui/app_icon_*.json | yok | final (onay bekliyor) | 32x32 tasarım (duvar + kamp ateşi), grid ölçeği 6x/8x |
