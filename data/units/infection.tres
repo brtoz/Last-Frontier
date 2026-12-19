@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InfectionConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/units/infection_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+melee_chance = 0.25
+spitter_chance = 0.35
+death_days = 3
+warning_days_before = 1
+medicine_per_cure = 1.0
+cure_time = 8.0
+hospital_cure_mult = 2.0

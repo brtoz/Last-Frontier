@@ -10,9 +10,13 @@ extends Node
 ## Ayrıca: başlangıç birliklerini doğurur, kurtarmayı yürütür, askerlere gece savunma noktası dağıtır,
 ## doktorlara hasta verir, yaralıların bakım noktasını (Hastane / merkez) bulur, açlığı uygular
 ## (`food_distributed`) ve `saveable` olarak birlikleri ve kurtarılmış hayatta kalanları kaydeder.
-## Alt düğüm `RepairManager` hasarlı binalar için onarım işi ilan eder.
+## Alt düğüm `RepairManager` hasarlı binalar için onarım işi ilan eder; `MoraleEvents` moral olaylarını
+## `Settlement`'e bağlar (A1).
+## A1: enfeksiyon zarı (`roll_infection`, `seed_infection`), gün doğumunda enfeksiyonun ilerlemesi ve
+## gece savaşan askerlerin dinlenmesi, eşlik (`set_escort`, `escorts`), `get_infected()`.
 
 const UNIT_SCENE := preload("res://scenes/units/unit.tscn")
+const INFECTION_PATH := Unit.INFECTION_PATH
 ## Yönetilen roller (GDD 6). Sayılarda hepsi her zaman vardır.
 const ROLES: Array[StringName] = [Const.ROLE_WORKER, Const.ROLE_SOLDIER, Const.ROLE_DOCTOR, Const.ROLE_ENGINEER]
 ## İzin verilen rol dönüşümleri: işçi ↔ asker serbest. İşçi → mühendis yalnız Mühendislik Atölyesi
@@ -31,6 +35,7 @@ const BED_POINT_NODES: Array[String] = ["BedPoint", "DoctorPoint"]
 
 @export var setup: UnitSetup
 @export var unit_stats: UnitStats
+@export var infection_config: InfectionConfig
 ## false: başlangıç birlikleri doğmaz (testler için).
 @export var spawn_start_units := true
 
@@ -50,6 +55,10 @@ var solo_side := 0.0
 var _loaded := false
 ## Sıradaki katılım numarası (açlıkta "en son katılanlar" seçimi için).
 var _next_join := 0
+## Enfeksiyon zarı (testlerde `seed_infection` ile deterministik).
+var _infection_rng := RandomNumberGenerator.new()
+## Enfeksiyon ve dinlenme için son işlenen gün (aynı gün doğumu iki kez sayılmasın; yüklemede kurulur).
+var _last_day := 1
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_UNIT_MANAGER)
@@ -58,6 +67,12 @@ func _ready() -> void:
 		setup = UnitSetup.new()
 	if unit_stats == null:
 		unit_stats = UnitStats.new()
+	if infection_config == null and ResourceLoader.exists(INFECTION_PATH):
+		infection_config = load(INFECTION_PATH) as InfectionConfig
+	if infection_config == null:
+		infection_config = InfectionConfig.new()
+	_infection_rng.randomize()
+	_last_day = DayNightManager.day
 	if unit_container == null:
 		unit_container = get_node_or_null("../../Units")
 		if unit_container == null:
@@ -71,6 +86,9 @@ func _ready() -> void:
 	EventBus.building_destroyed.connect(_on_building_event)
 	EventBus.unit_injured.connect(_on_injury_event)
 	EventBus.unit_healed.connect(_on_injury_event)
+	EventBus.unit_infected.connect(_on_injury_event)
+	EventBus.unit_cured.connect(_on_injury_event)
+	EventBus.day_started.connect(_on_day_started)
 	EventBus.food_distributed.connect(_on_food_distributed)
 	if spawn_start_units:
 		_spawn_start_units.call_deferred()
@@ -146,6 +164,7 @@ func spawn_unit(role: StringName, pos: Vector2, health := -1.0, announce := true
 	u.settlement_x = setup.settlement_x
 	u.home_offset = _rng.randf_range(-setup.home_spread, setup.home_spread)
 	u.manager = self
+	u.infection = infection_config
 	u.join_index = _next_join
 	_next_join += 1
 	unit_container.add_child(u, true)
@@ -191,7 +210,7 @@ func _pick_for_change(from_role: StringName) -> Unit:
 	for u: Unit in get_units(from_role):
 		var busy := u.job != null or u.state == Unit.State.FIGHTING
 		var score := absf(u.global_position.x - setup.settlement_x) + (100000.0 if busy else 0.0) \
-				+ (1000000.0 if u.injured else 0.0)
+				+ (1000000.0 if u.needs_care() else 0.0)
 		if score < best_score:
 			best = u
 			best_score = score
@@ -300,9 +319,9 @@ func _towers_on_side(side: float) -> Array[Watchtower]:
 		return absf(a.get_defend_position().x) < absf(b.get_defend_position().x))
 	return out
 
-## Savaşabilen (yaralı olmayan) askerler.
+## Savaşabilen (yaralı ya da enfekte olmayan) askerler.
 func _fit_soldiers() -> Array:
-	return get_units(Const.ROLE_SOLDIER).filter(func(u: Unit) -> bool: return not u.injured)
+	return get_units(Const.ROLE_SOLDIER).filter(func(u: Unit) -> bool: return not u.needs_care())
 
 # --- Yaralılar ve doktorlar ---
 ## Yaralı canlı birlikler.
@@ -322,9 +341,9 @@ func claim_patient(doctor: Unit) -> Unit:
 	# T: get_injured() ile aynı sıra ve süzgeç, ama ara dizi ve lambda olmadan (doktor her karede çağırır).
 	for n in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
 		var u := n as Unit
-		if u == null or not u.injured or not u.is_alive():
+		if u == null or not u.needs_care() or not u.is_alive():
 			continue
-		if u == doctor or is_instance_valid(u.caretaker):
+		if u == doctor or is_instance_valid(u.caretaker) or not doctor.can_treat(u):
 			continue
 		var d := absf(u.global_position.x - doctor.global_position.x)
 		if d < best_d:
@@ -337,7 +356,7 @@ func claim_patient(doctor: Unit) -> Unit:
 ## Yaralıların çekildiği (Hastane yatağı), doktorların beklediği (doktor noktası) x;
 ## Hastane yoksa birliğin merkezdeki yeri.
 func care_x(unit: Unit) -> float:
-	var h := hospital_x(unit != null and unit.injured)
+	var h := hospital_x(unit != null and unit.needs_care())
 	if not is_nan(h) and not _care_point_threatened(h):
 		return h
 	return setup.settlement_x + (unit.home_offset if unit != null else 0.0)
@@ -391,6 +410,64 @@ func _hospital_point(h: Node2D, bed: bool) -> float:
 			return n.global_position.x
 	return h.global_position.x
 
+## Yerleşimde kurulu bir Hastane var mı (enfeksiyon tedavisini hızlandırır).
+func has_hospital() -> bool:
+	return not is_nan(hospital_x())
+
+# --- Enfeksiyon (A1, KARARLAR 57) ---
+## Enfekte canlı birlikler.
+func get_infected() -> Array:
+	return get_units().filter(func(u: Unit) -> bool: return u.infected)
+
+## `chance` olasılıkla true (enfeksiyon zarı).
+func roll_infection(chance: float) -> bool:
+	return chance > 0.0 and _infection_rng.randf() < chance
+
+## Zarı tohumlar (testler; aynı tohum aynı sonuçları verir).
+func seed_infection(seed_value: int) -> void:
+	_infection_rng.seed = seed_value
+
+## Gün doğumu: enfeksiyon bir gün ilerler (ölüm / uyarı), gece savaşan askerler dinlenir.
+## Kayıt yüklemesinde ve aynı gün için tekrar yayılan day_started sayılmaz.
+func _on_day_started(day: int) -> void:
+	if day <= _last_day or SaveManager.is_loading():
+		return
+	var steps := day - _last_day
+	_last_day = day
+	for u: Unit in get_units():
+		for i in steps:
+			u.advance_infection_day()
+		if u.is_alive():
+			u.on_day_started()
+
+# --- Eşlik (A1, GDD 6.5 FOLLOWING) ---
+## Askerin "Eşlik" ayarını açar/kapatır. Yalnız asker; en çok `setup.max_escorts` asker. Olmadıysa false.
+func set_escort(unit: Unit, on: bool) -> bool:
+	if unit == null or not unit.is_alive():
+		return false
+	if not on:
+		unit.escort = false
+		_refresh_escorts()
+		return true
+	if unit.role != Const.ROLE_SOLDIER:
+		return false
+	if not unit.escort and escorts().size() >= setup.max_escorts:
+		return false
+	unit.escort = true
+	_refresh_escorts()
+	return true
+
+## Eşlik ayarı açık canlı askerler (katılım sırasıyla).
+func escorts() -> Array:
+	var out := get_units(Const.ROLE_SOLDIER).filter(func(u: Unit) -> bool: return u.escort)
+	out.sort_custom(func(a: Unit, b: Unit) -> bool: return a.join_index < b.join_index)
+	return out
+
+func _refresh_escorts() -> void:
+	var list := escorts()
+	for i in list.size():
+		(list[i] as Unit).escort_slot = i
+
 # --- Açlık (KARARLAR #19) ---
 ## Gün doğumunda I yayar: `hungry` kadar birlik o gün aç kalır (en son katılanlar). Diğerleri doyar.
 func _on_food_distributed(_fed: int, hungry: int) -> void:
@@ -405,6 +482,7 @@ func apply_hunger(hungry: int) -> void:
 # --- Olaylar ---
 func _on_population_event(_unit: Node) -> void:
 	_defense_dirty = true
+	_refresh_escorts()
 	EventBus.population_changed.emit(get_counts())
 
 func _on_role_changed(unit: Node, _role: StringName) -> void:
@@ -436,6 +514,11 @@ func get_save_data() -> Dictionary:
 			"injured": u.injured,
 			"medicated": u.medicated,
 			"hungry": u.hungry,
+			"infected": u.infected,
+			"infected_days": u.infected_days,
+			"cure_medicated": u.cure_medicated,
+			"cure_progress": u.cure_progress,
+			"escort": u.escort,
 		})
 	return {"units": units, "rescued": rescued_ids.duplicate()}
 
@@ -462,5 +545,18 @@ func load_save_data(data: Dictionary) -> void:
 		u.set_injured(injured, false)
 		u.medicated = injured and bool(d.get("medicated", false))
 		u.set_hungry(bool(d.get("hungry", false)))
+		# A1: eski kayıtta enfeksiyon/eşlik alanları yoksa varsayılan (enfekte değil, eşlik kapalı).
+		if bool(d.get("infected", false)):
+			u.set_infected(true, false)
+			u.infected_days = int(d.get("infected_days", 0))
+			u.cure_medicated = bool(d.get("cure_medicated", false))
+			u.cure_progress = float(d.get("cure_progress", 0.0))
+		u.escort = bool(d.get("escort", false)) and role == Const.ROLE_SOLDIER
+	# Fazla eşlikçi (elle düzenlenmiş kayıt) sınıra indirilir.
+	var esc := escorts()
+	for i in range(setup.max_escorts, esc.size()):
+		(esc[i] as Unit).escort = false
+	_refresh_escorts()
+	_last_day = DayNightManager.day
 	_defense_dirty = true
 	EventBus.population_changed.emit(get_counts())

@@ -120,6 +120,8 @@ signal equipment_found(equipment_id: StringName)
 # --- A1. Moral ve Sağlık ---
 signal unit_infected(unit: Node)
 signal unit_cured(unit: Node)
+## Enfekte birlik tedavi edilmezse `days_left` gün doğumu sonra ölecek (A1; HUD bildirimi B1).
+signal unit_infection_warning(unit: Node, days_left: int)
 
 # --- A2. Binalar ve Nüfus ---
 

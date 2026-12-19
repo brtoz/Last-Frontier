@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MoraleEventsConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/units/morale_events_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+unit_died = -8.0
+hungry_day = -5.0
+lossless_night = 4.0
+survivor_rescued = 3.0
+quest_completed = 2.0
+rainy_day = -1.0

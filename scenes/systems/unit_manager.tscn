@@ -1,14 +1,22 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/units/unit_manager.gd" id="1_um"]
 [ext_resource type="Resource" path="res://data/units/unit_setup.tres" id="2_setup"]
 [ext_resource type="Resource" path="res://data/units/unit_stats.tres" id="3_stats"]
 [ext_resource type="Script" path="res://scripts/ai/units/repair_manager.gd" id="4_repair"]
+[ext_resource type="Resource" path="res://data/units/infection.tres" id="5_infection"]
+[ext_resource type="Script" path="res://scripts/ai/units/morale_events.gd" id="6_morale"]
+[ext_resource type="Resource" path="res://data/units/morale_events.tres" id="7_morale_cfg"]
 
 [node name="UnitManager" type="Node"]
 script = ExtResource("1_um")
 setup = ExtResource("2_setup")
 unit_stats = ExtResource("3_stats")
+infection_config = ExtResource("5_infection")
 
 [node name="RepairManager" type="Node" parent="."]
 script = ExtResource("4_repair")
+
+[node name="MoraleEvents" type="Node" parent="."]
+script = ExtResource("6_morale")
+config = ExtResource("7_morale_cfg")

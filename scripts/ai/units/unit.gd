@@ -3,7 +3,10 @@ extends CharacterBody2D
 ## Yerleşimin birliği (GDD 6). Rolü çalışma anında değişebilir; sahne: scenes/units/unit.tscn.
 ## Katman 3 (units), maske 1 (world) + 7 (obstacles): duvarların içinden geçer, bölge engelinde durur.
 ##
-## Durumlar (GDD 6.5): IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED.
+## Durumlar (GDD 6.5): IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED,
+##   RESTING (gece savaşan asker gün doğumunda / iyileşen yaralı kısa dinlenir), FOLLOWING (eşlik eden asker
+##   gündüz duvar dışındaki oyuncuyu izler), REPAIRING (onarım işinde çalışma). Enfekte birlik INJURED gibi
+##   bakım noktasında bekler.
 ## İşçi (ve mühendis):
 ##   Gündüz JobBoard'dan iş alır; öncelik `stats.job_priority` (BUILD > REPAIR > CLEAR > PRODUCE).
 ##   Daha öncelikli bir iş açılırsa elindekini bırakıp ona geçer (PRODUCE hiç bitmez).
@@ -22,17 +25,24 @@ extends CharacterBody2D
 ## Teknoloji (N, TechManager): inşa `build_speed`, onarım `repair_speed`, tedavi `heal_rate` ve
 ##   `medicine_per_treatment`, asker `soldier_damage`, `soldier_fire_rate`, `ammo_per_shot`; kuledeki
 ##   askerin menzili `Watchtower.range_mult_at`. Kesirli ilaç/mühimmat maliyeti alacak olarak birikir.
+## Enfeksiyon (A1, KARARLAR 57): zombi yakın darbesiyle yaralanınca ya da Spitter isabetinde zarla bulaşır.
+##   Enfekte birlik çalışmaz, savaşmaz, bakım noktasına çekilir; doktor + ilaçla iyileşir. Tedavisiz
+##   `death_days` gün doğumu geçerse ölür; bir gün önce `EventBus.unit_infection_warning` yayılır.
+## Moral (Settlement) iş ve hasar anahtarlarını TechManager üzerinden çarpar; menzil `soldier_range` ile.
 ## Ölünce işini bırakır, EventBus.unit_died yayar ve kendini siler (GDD 6.6).
 
 signal state_changed(state: State)
 
-enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED }
+## Yeni durumlar sona eklenir (CharacterAnimator sayısal değerlere bakar).
+enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED, RESTING, FOLLOWING, REPAIRING }
 
 const ZOMBIE_GROUPS: Array[StringName] = [Const.GROUP_ZOMBIES]
 ## Ölü birliğin silinmeden önce görünür kalma süresi (sn).
 const DEATH_LINGER_SEC := 0.4
 ## Atış izinin görünme süresi (sn).
 const TRACER_SEC := 0.06
+## Enfeksiyon verisi (UnitManager vermezse).
+const INFECTION_PATH := "res://data/units/infection.tres"
 
 @export var stats: UnitStats
 @export var role: StringName = Const.ROLE_WORKER
@@ -73,6 +83,25 @@ var melee := false
 ## true iken can değişimi yaralanma/iyileşme sinyali yaymaz (kayıt yüklemesi).
 var silent := false
 
+## Enfekte mi (A1, KARARLAR 57).
+var infected := false
+## Enfekte olduktan sonra geçen gün doğumu sayısı.
+var infected_days := 0
+## Bu enfeksiyonun tedavisi için ilaç harcandı mı.
+var cure_medicated := false
+## Tedavi ilerlemesi (sn; `InfectionConfig.cure_time` dolunca iyileşir).
+var cure_progress := 0.0
+## Enfeksiyon değerleri (UnitManager verir; yoksa veri dosyası).
+var infection: InfectionConfig = null
+## Kalan dinlenme süresi (evre saniyesi; RESTING).
+var rest_left := 0.0
+## Eşlik ayarı (FOLLOWING; yalnız asker, UnitManager.set_escort).
+var escort := false
+## Eşlik eden askerler arasındaki sıra (aynı noktada durmasınlar).
+var escort_slot := 0
+## Bu gece savaştı mı (gün doğumunda dinlenme için).
+var fought_tonight := false
+
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 var _job_poll := 0.0
 var _patrol_dir := 1.0
@@ -102,6 +131,7 @@ func _ready() -> void:
 	attack.attacked.connect(_on_attacked)
 	health.died.connect(_die)
 	health.health_changed.connect(_on_health_changed)
+	health.damaged.connect(_on_damaged)
 	EventBus.tech_modifier_changed.connect(_on_tech_modifier_changed)
 	_tracer.visible = false
 	_patrol_dir = 1.0 if home_offset >= 0.0 else -1.0
@@ -124,8 +154,10 @@ func _physics_process(delta: float) -> void:
 	if GameState.is_game_over:
 		velocity.x = 0.0
 		_set_state(State.IDLE)
-	elif injured:
+	elif injured or infected:
 		_think_injured(delta)
+	elif rest_left > 0.0:
+		_think_resting(delta)
 	elif role == Const.ROLE_SOLDIER:
 		_think_soldier(delta)
 	elif role == Const.ROLE_DOCTOR:
@@ -147,8 +179,10 @@ func set_role(new_role: StringName) -> void:
 	role = new_role
 	target = null
 	_patrol_wait = 0.0
+	if role != Const.ROLE_SOLDIER:
+		escort = false
 	_apply_role()
-	_set_state(State.INJURED if injured else State.IDLE)
+	_set_state(State.INJURED if needs_care() else State.IDLE)
 	EventBus.unit_role_changed.emit(self, role)
 
 func _apply_role() -> void:
@@ -180,24 +214,31 @@ func _apply_role() -> void:
 	_body.color = color
 	_helmet.polygon = PackedVector2Array([Vector2(-hw, -h), Vector2(hw, -h), Vector2(hw, -h + 6), Vector2(-hw, -h + 6)])
 	_helmet.color = helmet
-	_visual.modulate = stats.injured_tint if injured else Color.WHITE
+	if infected:
+		_visual.modulate = _infection_cfg().infected_tint
+	else:
+		_visual.modulate = stats.injured_tint if injured else Color.WHITE
 	_configure_attack()
 
 ## Saldırı değerleri: rol, mühimmat (menzilli / yakın dövüş) ve açlığa göre.
 func _configure_attack() -> void:
 	if not is_node_ready():
 		return
-	attack.enabled = role == Const.ROLE_SOLDIER and not injured and is_alive()
+	attack.enabled = role == Const.ROLE_SOLDIER and not injured and not infected and is_alive()
 	var mult := (stats.hungry_damage_mult if hungry else 1.0) * TechManager.modifier(&"soldier_damage")
 	var rate := maxf(TechManager.modifier(&"soldier_fire_rate"), 0.01)
 	if melee:
 		attack.configure(stats.melee_damage * mult, stats.melee_range, stats.melee_cooldown / rate)
 	else:
-		attack.configure(stats.damage * mult, stats.attack_range * _range_mult(), stats.attack_cooldown / rate)
+		attack.configure(stats.damage * mult, ranged_range(), stats.attack_cooldown / rate)
 
 func _on_tech_modifier_changed(key: StringName, _value: float) -> void:
-	if key == &"soldier_damage" or key == &"soldier_fire_rate":
+	if key == &"soldier_damage" or key == &"soldier_fire_rate" or key == &"soldier_range":
 		_configure_attack()
+
+## Menzilli atış menzili: temel × kule × `soldier_range` (sis, Dürbün; A1).
+func ranged_range() -> float:
+	return stats.attack_range * _range_mult() * TechManager.modifier(&"soldier_range")
 
 ## Kuledeki askerin menzil çarpanı (N; kule yoksa 1.0).
 func _range_mult() -> float:
@@ -237,7 +278,7 @@ func _think_worker(delta: float) -> void:
 	var tx := job.target.global_position.x
 	if absf(tx - global_position.x) <= stats.work_reach:
 		velocity.x = 0.0
-		_set_state(State.WORKING)
+		_set_state(State.REPAIRING if job.type == Job.Type.REPAIR else State.WORKING)
 		var amount := delta * work_rate()
 		if job.type == Job.Type.REPAIR and role == Const.ROLE_ENGINEER:
 			amount *= stats.engineer_repair_mult
@@ -346,6 +387,8 @@ func _go_home() -> void:
 func _think_doctor(delta: float) -> void:
 	if patient != null and not _patient_valid(patient):
 		_release_patient()
+	if patient != null and not can_treat(patient):
+		_release_patient()
 	if patient == null and manager != null and manager.has_method("claim_patient"):
 		patient = manager.claim_patient(self)
 	if patient == null:
@@ -362,22 +405,58 @@ func _think_doctor(delta: float) -> void:
 
 ## Parametre tipsiz: silinmiş birlik tipli parametreye verilince betik hatası olur.
 func _patient_valid(p: Variant) -> bool:
-	return is_instance_valid(p) and p.is_alive() and p.injured and p.caretaker == self
+	return is_instance_valid(p) and p.is_alive() and p.needs_care() and p.caretaker == self
 
-## Yaralıyı `delta` saniye tedavi eder. İlk tedavide `medicine_per_treatment` ilaç harcar;
-## ilaç yoksa daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır).
+## Bakıma muhtaç mı (yaralı ya da enfekte).
+func needs_care() -> bool:
+	return injured or infected
+
+## Bu doktor hastayı şu an tedavi edebilir mi? Yalnız enfekte (yaralı olmayan) hasta ilaçsız iyileşmez:
+## ilaç yoksa doktor onu bırakır, ilaç gelince yeniden üstlenir.
+func can_treat(p: Unit) -> bool:
+	if p.injured or not p.infected or p.cure_medicated:
+		return true
+	return ResourceManager.get_amount(Const.RES_MEDICINE) >= medicine_cost(_infection_cfg().medicine_per_cure)
+
+## Hastayı `delta` saniye tedavi eder. Enfeksiyon: ilaç harcanır (`medicine_per_cure`), tedavi `cure_time`
+## sürer (Hastane varsa hızlanır). Yara: ilk tedavide `medicine_per_treatment` ilaç harcar; ilaç yoksa
+## daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır).
 func treat(p: Unit, delta: float) -> void:
-	if not p.medicated and _spend_medicine():
+	if p.infected:
+		_treat_infection(p, delta)
+		if not p.injured:
+			return
+	if not p.medicated and _spend_medicine(stats.medicine_per_treatment):
 		p.medicated = true
 	var rate := stats.heal_rate_medicine if p.medicated else stats.heal_rate_no_medicine
 	if hungry:
 		rate *= stats.hungry_work_mult
 	p.health.heal(rate * delta * TechManager.modifier(&"heal_rate"))
 
-## Tedavi ilacını harcar (`medicine_per_treatment` × teknoloji; kesir alacak olarak birikir).
-func _spend_medicine() -> bool:
-	var need := stats.medicine_per_treatment * TechManager.modifier(&"medicine_per_treatment")
-	var pay := maxi(ceili(need - _medicine_credit - 0.0001), 0)
+func _treat_infection(p: Unit, delta: float) -> void:
+	var cfg := _infection_cfg()
+	if not p.cure_medicated:
+		if not _spend_medicine(cfg.medicine_per_cure):
+			return
+		p.cure_medicated = true
+	var rate := TechManager.modifier(&"heal_rate")
+	if hungry:
+		rate *= stats.hungry_work_mult
+	if manager != null and manager.has_method("has_hospital") and manager.has_hospital():
+		rate *= cfg.hospital_cure_mult
+	p.cure_progress += delta * rate
+	if p.cure_progress >= cfg.cure_time:
+		p.set_infected(false)
+
+## `base` ilaç için şimdi ödenecek miktar (× `medicine_per_treatment` teknolojisi, alacak düşülmüş).
+func medicine_cost(base: float) -> int:
+	var need := base * TechManager.modifier(&"medicine_per_treatment")
+	return maxi(ceili(need - _medicine_credit - 0.0001), 0)
+
+## Tedavi ilacını harcar (`base` × teknoloji; kesir alacak olarak birikir).
+func _spend_medicine(base: float) -> bool:
+	var need := base * TechManager.modifier(&"medicine_per_treatment")
+	var pay := medicine_cost(base)
 	if pay > 0 and not ResourceManager.spend({Const.RES_MEDICINE: pay}):
 		return false
 	_medicine_credit = maxf(_medicine_credit + pay - need, 0.0)
@@ -413,18 +492,134 @@ func set_injured(value: bool, announce := true) -> void:
 		_drop_job()
 		_release_patient()
 		target = null
+		rest_left = 0.0
+		_set_state(State.INJURED)
+	elif infected:
 		_set_state(State.INJURED)
 	else:
-		if is_instance_valid(caretaker) and caretaker.patient == self:
-			caretaker.patient = null
-		caretaker = null
+		_release_caretaker()
 		_set_state(State.IDLE)
+		if announce:
+			# GDD 6.5 Resting: iyileşen yaralı kısa süre dinlenir.
+			rest(stats.rest_after_heal)
 	_apply_role()
 	if announce:
 		if value:
 			EventBus.unit_injured.emit(self)
 		else:
 			EventBus.unit_healed.emit(self)
+
+func _release_caretaker() -> void:
+	if is_instance_valid(caretaker) and caretaker.patient == self:
+		caretaker.patient = null
+	caretaker = null
+
+# --- Enfeksiyon (A1, KARARLAR 57) ---
+func _infection_cfg() -> InfectionConfig:
+	if infection == null:
+		infection = load(INFECTION_PATH) as InfectionConfig if ResourceLoader.exists(INFECTION_PATH) else null
+		if infection == null:
+			infection = InfectionConfig.new()
+	return infection
+
+## Zombi darbesinde enfeksiyon zarı: Spitter (menzilli) her isabette, yakın saldırı yaralayan darbede.
+func _on_damaged(_amount: float, source: Node) -> void:
+	if silent or infected or not is_alive() or health.health <= 0.0:
+		return
+	var z := source as Zombie
+	if z == null or z.stats == null:
+		return
+	var cfg := _infection_cfg()
+	var chance := 0.0
+	if z.stats.ranged:
+		chance = cfg.spitter_chance * TechManager.modifier(&"spitter_infection")
+	else:
+		if cfg.melee_roll_on_injury_only and (injured or health.health > health.max_health * stats.injury_ratio):
+			return
+		chance = cfg.melee_chance
+	if _roll_infection(chance):
+		set_infected(true)
+
+func _roll_infection(chance: float) -> bool:
+	if chance <= 0.0:
+		return false
+	if manager != null and manager.has_method("roll_infection"):
+		return manager.roll_infection(chance)
+	return randf() < chance
+
+## Enfekte durumunu değiştirir. `announce`: unit_infected / unit_cured yayılsın mı.
+func set_infected(value: bool, announce := true) -> void:
+	if infected == value or not is_alive():
+		return
+	infected = value
+	infected_days = 0
+	cure_medicated = false
+	cure_progress = 0.0
+	if value:
+		_drop_job()
+		_release_patient()
+		target = null
+		rest_left = 0.0
+		_set_state(State.INJURED)
+	elif not injured:
+		_release_caretaker()
+		_set_state(State.IDLE)
+	_apply_role()
+	if announce:
+		if value:
+			EventBus.unit_infected.emit(self)
+		else:
+			EventBus.unit_cured.emit(self)
+
+## Gün doğumunda UnitManager çağırır: enfeksiyon bir gün ilerler; süre dolunca birlik ölür,
+## bir gün önce uyarı yayılır.
+func advance_infection_day() -> void:
+	if not infected or not is_alive():
+		return
+	infected_days += 1
+	var cfg := _infection_cfg()
+	if infected_days >= cfg.death_days:
+		health.take_damage(health.health + 1.0)
+	elif infected_days == cfg.death_days - cfg.warning_days_before:
+		EventBus.unit_infection_warning.emit(self, cfg.death_days - infected_days)
+
+## Enfeksiyondan ölüme kalan gün doğumu (enfekte değilse -1).
+func infection_days_left() -> int:
+	return _infection_cfg().death_days - infected_days if infected else -1
+
+# --- Dinlenme (GDD 6.5 Resting) ---
+## Gün doğumunda UnitManager çağırır: gece savaşan asker kısa süre dinlenir.
+func on_day_started() -> void:
+	if fought_tonight and role == Const.ROLE_SOLDIER and not needs_care() and is_alive():
+		rest(stats.rest_after_night)
+	fought_tonight = false
+
+## `sec` evre saniyesi dinlenir (iş almaz, devriye/eşlik yapmaz; asker menzildeki zombiye yine ateş eder).
+func rest(sec: float) -> void:
+	if sec <= 0.0 or not is_alive():
+		return
+	_drop_job()
+	rest_left = sec
+	_set_state(State.RESTING)
+
+func _think_resting(delta: float) -> void:
+	if DayNightManager.is_night():
+		rest_left = 0.0
+		return
+	rest_left -= delta * maxf(DayNightManager.time_scale, 0.0)
+	if role == Const.ROLE_SOLDIER:
+		_update_ammo_mode()
+		if not melee:
+			attack.attack_range = ranged_range()
+		target = _find_zombie(attack.attack_range, delta)
+		if target != null and attack.is_in_range(target):
+			velocity.x = 0.0
+			_face(target.global_position.x)
+			_set_state(State.FIGHTING)
+			_fire(target)
+			return
+	if not _move_to(_home_x(), State.RESTING):
+		_set_state(State.RESTING)
 
 func _think_injured(delta: float) -> void:
 	if _move_to(_care_x(), State.INJURED):
@@ -438,14 +633,16 @@ func _think_injured(delta: float) -> void:
 func _think_soldier(delta: float) -> void:
 	_update_ammo_mode()
 	if not melee:
-		attack.attack_range = stats.attack_range * _range_mult()
+		attack.attack_range = ranged_range()
 	var night := DayNightManager.is_night()
-	target = _find_zombie(stats.detect_range if night else attack.attack_range, delta)
+	target = _find_zombie(maxf(stats.detect_range, attack.attack_range) if night else attack.attack_range, delta)
 	if target != null:
 		_face(target.global_position.x)
 		if attack.is_in_range(target):
 			velocity.x = 0.0
 			_set_state(State.FIGHTING)
+			if night:
+				fought_tonight = true
 			_fire(target)
 			return
 		# Gece: menzile girmek için savunma hattı içinde ilerle.
@@ -457,8 +654,30 @@ func _think_soldier(delta: float) -> void:
 	if night:
 		if not _move_to(_defend_anchor(), State.DEFENDING):
 			_set_state(State.DEFENDING)
-	else:
-		_patrol(delta)
+		return
+	var fx := escort_goal()
+	if not is_nan(fx):
+		if absf(fx - global_position.x) <= stats.escort_slack or not _move_to(fx, State.FOLLOWING):
+			velocity.x = 0.0
+			_set_state(State.FOLLOWING)
+		return
+	_patrol(delta)
+
+## Eşlik (FOLLOWING): gündüz oyuncu duvar dışındaysa askerin duracağı x (oyuncunun yerleşim tarafında,
+## `escort_distance` geride). Eşlik kapalı, gece, oyuncu içeride ya da gece öncesi dönüş vakti geldiyse NAN.
+func escort_goal() -> float:
+	if not escort or role != Const.ROLE_SOLDIER or DayNightManager.is_night() or not is_inside_tree():
+		return NAN
+	var p := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
+	if p == null:
+		return NAN
+	var px := p.global_position.x
+	if absf(px - settlement_x) <= stats.outside_radius:
+		return NAN
+	if _too_late_outside(global_position.x) or _too_late_outside(px):
+		return NAN
+	var side := signf(px - settlement_x)
+	return px - side * (stats.escort_distance + escort_slot * stats.escort_spacing)
 
 ## Menzildeki en yakın zombi (T: düşük frekanslı arama). Hedef yokken her karede arar; hedef varken
 ## `retarget_interval` dolunca (daha yakını için) ya da hedef ölmüş/menzilden çıkmışsa yeniden arar.
@@ -547,7 +766,7 @@ func _move_to(x: float, moving_state: State) -> bool:
 		return false
 	var speed := stats.move_speed
 	if (moving_state == State.MOVING or moving_state == State.RETURNING or moving_state == State.INJURED \
-			or moving_state == State.DEFENDING) \
+			or moving_state == State.DEFENDING or moving_state == State.FOLLOWING or moving_state == State.RESTING) \
 			and absf(global_position.x - settlement_x) > stats.outside_radius:
 		speed *= stats.outside_speed_mult
 	velocity.x = signf(dx) * speed

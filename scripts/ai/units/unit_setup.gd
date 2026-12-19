@@ -36,3 +36,7 @@ extends Resource
 ## doktorlar yatak yerine yerleşim merkezine çekilir (Z: duvara dayanan ya da gedikten giren zombiler yatakta bekleyen
 ## yaralıları öldürüyordu). 0: kapalı.
 @export var care_danger_radius := 160.0
+
+@export_group("Eşlik (A1)")
+## Aynı anda en çok kaç asker oyuncuya eşlik eder.
+@export var max_escorts := 2

@@ -101,3 +101,15 @@ extends Resource
 @export var hungry_work_mult := 0.5
 ## Aç birliğin hasar çarpanı.
 @export var hungry_damage_mult := 0.5
+
+@export_group("Dinlenme ve eşlik (GDD 6.5, A1)")
+## Gece savaşan asker gün doğumunda bu kadar evre saniyesi dinlenir (RESTING).
+@export var rest_after_night := 15.0
+## İyileşen yaralı bu kadar evre saniyesi dinlenir (RESTING).
+@export var rest_after_heal := 10.0
+## Eşlik eden asker oyuncunun bu kadar gerisinde (yerleşim tarafında) durur (FOLLOWING).
+@export var escort_distance := 40.0
+## İkinci eşlikçi bir öncekinden bu kadar daha geride durur.
+@export var escort_spacing := 18.0
+## Eşlikçi hedef noktaya bu kadar yakınsa yürümez (oyuncu kıpırdadıkça titremesin).
+@export var escort_slack := 16.0
