@@ -15,3 +15,6 @@ export/
 *.apk
 *.aab
 *.keystore
+
+# Android gradle derleme şablonu (tools/export_android.sh kurar)
+android/
