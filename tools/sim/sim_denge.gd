@@ -24,6 +24,9 @@ var _summary: Array = []
 var _last_hit: Dictionary = {}  # unit instance_id -> zombi tür id
 var _zombie_kills := {}
 var _soldier_melee_samples := 0
+## trace=N: N. gecede 2 sn'de bir ayrıntılı durum yazar (duvarlar, duvar yakınındaki zombiler, askerler).
+var _trace_night := -1
+var _trace_left := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,6 +34,8 @@ func _ready() -> void:
 		if a.begins_with("seed="):
 			seed(int(a.substr(5)))
 			print("SIM_DENGE tohum=", a.substr(5))
+		if a.begins_with("trace="):
+			_trace_night = int(a.substr(6))
 	EventBus.night_started.connect(_on_night)
 	EventBus.day_started.connect(_on_day)
 	EventBus.wave_started.connect(func(_d: int, n: int) -> void: _wave = n)
@@ -91,9 +96,14 @@ func _on_night(d: int) -> void:
 	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
 		_hook_unit(u)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not _night:
 		return
+	if _day == _trace_night:
+		_trace_left -= delta
+		if _trace_left <= 0.0:
+			_trace_left = 2.0
+			_trace()
 	var w := _walls()
 	for k in w:
 		_wall_min[k] = minf(float(_wall_min.get(k, w[k][0])), w[k][0])
@@ -169,3 +179,20 @@ func _finish(result: String) -> void:
 	for r in _summary:
 		per.append([r["gun"], r["dalga"], r["olum"]])
 	print("DENGE_SONUC ", JSON.stringify({"sonuc": result, "gun": DayNightManager.day, "geceler": per}))
+
+func _trace() -> void:
+	var zs := []
+	for z in get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES):
+		var zz := z as Zombie
+		if zz and absf(zz.global_position.x) < 700.0:
+			zs.append("%s@%d:%d%s" % [String(zz.stats.id).substr(0, 3), int(zz.global_position.x), int(zz.health.health), "B" if zz.target and zz.target.is_in_group(Const.GROUP_BUILDINGS) else ""])
+	var us := []
+	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
+		var uu := u as Unit
+		if uu == null:
+			continue
+		var tk := ""
+		if uu.target and is_instance_valid(uu.target) and uu.target.get("stats"):
+			tk = String(uu.target.stats.id).substr(0, 3)
+		us.append("%s@%d:%d%s%s%s" % [String(uu.role).substr(0, 3), int(uu.global_position.x), int(uu.health.health), "Y" if uu.injured else "", ">" + tk if tk else "", "" if uu.state != Unit.State.FIGHTING else "F"])
+	print("IZ t=%.0f duvar=%s z=%s u=%s" % [DayNightManager.phase_time, str(_walls()), str(zs), str(us)])
