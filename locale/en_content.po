@@ -381,7 +381,7 @@ msgid "Denek 0 ilk hastaydı, tedavinin en uzun etkisinde kalan kişi. Durmayaca
 msgstr "Denek 0 was the first patient, under the treatment longer than anyone. It won't stop, Leader. It will come every night until it's killed."
 
 msgid "Duvarlardan biri hasar aldı. Tam cana getirmezsek bir sonraki gece yıkılır."
-msgstr "One of the walls is damaged. If we don't repair it to full health, it falls next night."
+msgstr "One of the walls is damaged. If we don't repair it to full health, it falls tomorrow night."
 
 msgid "Kasaba'daki eczacı hâlâ eczanenin arka odasında saklanıyormuş. Onu getirirsek yaralılarımıza bakacak biri olur."
 msgstr "The pharmacist in the Town is still hiding in the pharmacy's back room. Bring her here and we'll have someone to tend our wounded."
@@ -453,7 +453,7 @@ msgid "Hayatta Kalanlar"
 msgstr "Survivors"
 
 msgid "Kasaba'da sıkışan insanları bul ve yerleşime kat. Artan nüfus için bir depo kur."
-msgstr "Find the Town's trapped people and bring them to the settlement. Build a depot for the newcomers."
+msgstr "Bring the Town's trapped people to the settlement. Build a depot for the newcomers."
 
 msgid "Kasaba'ya git"
 msgstr "Go to the Town"
@@ -927,7 +927,7 @@ msgid "İnşaat Teknikleri"
 msgstr "Construction Techniques"
 
 msgid "Usta işi iskele ve aletler. İnşaat ve onarım %30 hızlanır."
-msgstr "Master-grade scaffolding and tools. Construction and repairs 30% faster."
+msgstr "Master-grade scaffolds and tools. Building and repairs 30% faster."
 
 msgid "Jeneratör"
 msgstr "Generator"
