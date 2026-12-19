@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1")
+high_threshold = 85.0

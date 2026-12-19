@@ -31,7 +31,7 @@ script = ExtResource("1_data")
 id = "ammo_workshop"
 display_name = "Mühimmat Atölyesi"
 cost = {
-&"metal": 6,
+&"metal": 4,
 &"wood": 8
 }
 work_required = 14.0
@@ -39,7 +39,7 @@ max_health = 180.0
 scene = ExtResource("2_scene")
 prerequisite = ExtResource("3_pre")
 produce_type = &"ammo"
-produce_amount = 5
+produce_amount = 8
 work_per_batch = 8.0
 batch_input = {
 &"metal": 1
