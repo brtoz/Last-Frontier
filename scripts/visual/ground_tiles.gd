@@ -10,6 +10,10 @@ const TILE := 16
 const VARIANTS: Array[String] = ["top_a", "top_b", "top_c"]
 ## Üst şeridin karo sayısı (tekrar uzunluğu 16 karo = 256 px).
 const STRIP_TILES := 16
+## Dolgu bloğu (karo): tek dolgu karosunun rastgele yatay/dikey aynalarından kurulur, taş deseninin
+## 16 px'lik ızgarası göze batmasın. Aynalanmış karo kendi kenarıyla buluşur: dikiş yok.
+const FILL_COLS := 8
+const FILL_ROWS := 4
 
 @export_dir var tile_dir := "res://assets/environment/ground"
 ## Çizilecek x aralığı (16'ya yuvarlanır) ve zemin derinliği.
@@ -42,8 +46,8 @@ func load_tiles() -> bool:
 		if t == null:
 			return false
 		tops.append(t.get_image())
-	fill = _load("fill")
-	if fill == null:
+	var fill_tex := _load("fill")
+	if fill_tex == null:
 		return false
 	var strip := Image.create(TILE * STRIP_TILES, TILE, false, tops[0].get_format())
 	var rng := RandomNumberGenerator.new()
@@ -56,6 +60,17 @@ func load_tiles() -> bool:
 			img.convert(strip.get_format())
 		strip.blit_rect(img, Rect2i(0, 0, TILE, TILE), Vector2i(i * TILE, 0))
 	top_strip = ImageTexture.create_from_image(strip)
+	var f := fill_tex.get_image()
+	var block := Image.create(TILE * FILL_COLS, TILE * FILL_ROWS, false, f.get_format())
+	for y in FILL_ROWS:
+		for x in FILL_COLS:
+			var t := f.duplicate() as Image
+			if rng.randf() < 0.5:
+				t.flip_x()
+			if rng.randf() < 0.5:
+				t.flip_y()
+			block.blit_rect(t, Rect2i(0, 0, TILE, TILE), Vector2i(x * TILE, y * TILE))
+	fill = ImageTexture.create_from_image(block)
 	return true
 
 func _load(variant: String) -> Texture2D:
