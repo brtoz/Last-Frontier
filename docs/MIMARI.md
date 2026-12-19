@@ -104,6 +104,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `story_director` | Q |
 | `dialogue_box` | R |
 | `night_lights`, `fx_particles`, `fx_remains` | S (görsel) |
+| `fx_sprites`, `window_lights`, `flame_sprites` | X2 (efekt sprite'ları, pencere ışıkları, alevler) |
 | `perf_light`, `perf_particles`, `perf_parallax` | Kaliteye bağlanacak düğümler (T, `PerfRuntime` uygular) |
 | `audio_director` | U |
 | `main_menu`, `pause_menu`, `settings_screen` | W |
