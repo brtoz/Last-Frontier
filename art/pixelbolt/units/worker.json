@@ -2,19 +2,26 @@
 	"format": "pixelforge-poses",
 	"version": 1,
 	"name": "worker",
-	"width": 48,
-	"height": 60,
+	"width": 72,
+	"height": 84,
 	"palette": {
 		"k": "#1a1420",
+		"T": "#22252d",
+		"E": "#1c1418",
+		"X": "#5c3524",
 		"x": "#8a5236",
 		"y": "#c98a5e",
-		"z": "#f0c39a",
-		"b": "#2a1c16",
+		"z": "#eebb90",
+		"Z": "#f8d6b4",
+		"B": "#1a110e",
+		"b": "#2e1f18",
 		"c": "#4e3424",
-		"w": "#7a5636",
+		"w": "#74523a",
+		"D": "#170f0d",
 		"d": "#2a1c18",
-		"e": "#4a3226",
-		"f": "#6e4a32",
+		"e": "#43302a",
+		"f": "#5f4433",
+		"F": "#7d5c44",
 		"i": "#4a3526",
 		"j": "#6e4e34",
 		"l": "#9a7448",
@@ -26,33 +33,47 @@
 		"A": "#ffe9a0",
 		"h": "#7a5636",
 		"m": "#4b5560",
-		"M": "#9aacb8"
+		"M": "#9aacb8",
+		"I": "#2c2017",
+		"L": "#ac8251",
+		"P": "#231e1d",
+		"O": "#847265",
+		"V": "#654a11"
 	},
 	"ramps": [
 		[
+			"X",
 			"x",
 			"y",
-			"z"
+			"z",
+			"Z"
 		],
 		[
+			"I",
 			"i",
 			"j",
-			"l"
+			"l",
+			"L"
 		],
 		[
+			"P",
 			"p",
 			"q",
-			"o"
+			"o",
+			"O"
 		],
 		[
+			"B",
 			"b",
 			"c",
 			"w"
 		],
 		[
+			"D",
 			"d",
 			"e",
-			"f"
+			"f",
+			"F"
 		],
 		[
 			"v",
@@ -69,12 +90,12 @@
 		"hips": {
 			"mass": {
 				"size": [
-					7,
-					4
+					13,
+					6
 				],
 				"ramp": 2,
-				"base": 1,
-				"outline": "k"
+				"base": 3,
+				"outline": "P"
 			},
 			"points": {
 				"hip": [
@@ -89,89 +110,104 @@
 		},
 		"chest": {
 			"bone": {
-				"length": 6,
+				"length": 12,
 				"width": [
-					6,
-					7
+					12,
+					14
 				],
 				"ramp": 1,
-				"base": 1,
-				"outline": "k",
+				"base": 3,
+				"outline": "I",
 				"caps": [
 					"flat",
 					"round"
 				]
 			},
 			"points": {
+				"root": [
+					0,
+					0
+				],
 				"end": "end",
 				"shoulder": [
-					4,
+					9,
 					0
 				],
 				"neck": [
-					6,
+					12,
 					0
 				],
 				"nape": [
-					5,
-					-2
+					11,
+					-4
 				],
 				"back": [
-					2,
-					-3
+					6,
+					-7
 				],
 				"front": [
-					3,
-					2
+					6,
+					4
 				]
 			}
 		},
 		"head": {
 			"rows": [
-				"...kkkk...",
-				"..kvaaAk..",
-				".kvaaaaAk.",
-				"kkkkkkkkkk",
-				"kddyzzzzk.",
-				"kdyyzzkzk.",
-				"kdxyzzzzk.",
-				".kxyyyyyk.",
-				"..kkkkkk.."
+				"....VVVVVVV.....",
+				"..VVaaaAAAaVV...",
+				".VvaaaAAAAaaaV..",
+				".VvaaaaAAaaaaV..",
+				"VvvaaaaaaaaaavVV",
+				"VVVVVVVVVVVVVVVV",
+				"DddeeyyyzzzzzX..",
+				"DddeyyzzzzzzzX..",
+				"DddeyyzzxxxzzX..",
+				"DdexyyzzzEzzzzX.",
+				"DdxxyyzzzzzzzZX.",
+				".DxxyyzzzzzzzX..",
+				".DxxyyyzzzzzyX..",
+				".XxxxyyzxxxyX...",
+				"..XxxyyyyyyX....",
+				"...XXXxxxXX....."
 			],
 			"anchor": [
-				4,
-				8
+				7,
+				15
 			]
 		},
 		"thigh": {
 			"bone": {
-				"length": 6,
+				"length": 7,
 				"width": [
-					3,
-					3
+					7,
+					6
 				],
 				"ramp": 2,
-				"base": 2,
-				"outline": "k",
+				"base": 3,
+				"outline": "P",
 				"caps": [
 					"round",
 					"round"
 				]
 			},
 			"points": {
-				"end": "end"
+				"end": "end",
+				"mid": [
+					3,
+					0
+				]
 			}
 		},
 		"shin": {
 			"bone": {
-				"length": 6,
+				"length": 7,
 				"width": [
-					3,
-					2
+					6,
+					5
 				],
 				"ramp": 2,
-				"base": 2,
-				"outline": "k",
+				"base": 3,
+				"outline": "P",
 				"caps": [
 					"socket",
 					"round"
@@ -183,14 +219,14 @@
 		},
 		"farThigh": {
 			"bone": {
-				"length": 6,
+				"length": 7,
 				"width": [
-					3,
-					3
+					7,
+					6
 				],
 				"ramp": 2,
-				"base": 1,
-				"outline": "k",
+				"base": 2,
+				"outline": "P",
 				"caps": [
 					"round",
 					"round"
@@ -202,14 +238,14 @@
 		},
 		"farShin": {
 			"bone": {
-				"length": 6,
+				"length": 7,
 				"width": [
-					3,
-					2
+					6,
+					5
 				],
 				"ramp": 2,
-				"base": 1,
-				"outline": "k",
+				"base": 2,
+				"outline": "P",
 				"caps": [
 					"socket",
 					"round"
@@ -221,14 +257,14 @@
 		},
 		"upper": {
 			"bone": {
-				"length": 5,
+				"length": 7,
 				"width": [
-					2,
-					2
+					5,
+					5
 				],
 				"ramp": 1,
-				"base": 2,
-				"outline": "k",
+				"base": 3,
+				"outline": "I",
 				"caps": [
 					"round",
 					"round"
@@ -240,14 +276,14 @@
 		},
 		"fore": {
 			"bone": {
-				"length": 5,
+				"length": 7,
 				"width": [
-					2,
-					2
+					5,
+					4
 				],
 				"ramp": 1,
-				"base": 2,
-				"outline": "k",
+				"base": 3,
+				"outline": "I",
 				"caps": [
 					"socket",
 					"round"
@@ -259,14 +295,14 @@
 		},
 		"farUpper": {
 			"bone": {
-				"length": 5,
+				"length": 7,
 				"width": [
-					2,
-					2
+					5,
+					5
 				],
 				"ramp": 1,
-				"base": 1,
-				"outline": "k",
+				"base": 2,
+				"outline": "I",
 				"caps": [
 					"round",
 					"round"
@@ -278,14 +314,14 @@
 		},
 		"farFore": {
 			"bone": {
-				"length": 5,
+				"length": 7,
 				"width": [
-					2,
-					2
+					5,
+					4
 				],
 				"ramp": 1,
-				"base": 1,
-				"outline": "k",
+				"base": 2,
+				"outline": "I",
 				"caps": [
 					"socket",
 					"round"
@@ -297,10 +333,12 @@
 		},
 		"hand": {
 			"rows": [
-				".kk.",
-				"kzzk",
-				"kyyk",
-				".kk."
+				".XXXX.",
+				"XzzzZX",
+				"XyzzzX",
+				"XyyzzX",
+				"XxyyyX",
+				".XXXX."
 			],
 			"anchor": [
 				1,
@@ -309,10 +347,12 @@
 		},
 		"farHand": {
 			"rows": [
-				".kk.",
-				"kyyk",
-				"kxxk",
-				".kk."
+				".XXXX.",
+				"XyyyzX",
+				"XxyyyX",
+				"XxxyyX",
+				"XxxxyX",
+				".XXXX."
 			],
 			"anchor": [
 				1,
@@ -321,37 +361,80 @@
 		},
 		"boot": {
 			"rows": [
-				"kcck..",
-				"kccwck",
-				"kkkkkk"
+				"BcccwwB....",
+				"BccccwwBB..",
+				"BbcccwwwcB.",
+				"BbbccccwwcB",
+				"BBBBBBBBBBB"
 			],
 			"anchor": [
-				1,
+				3,
 				1
 			]
 		},
 		"farBoot": {
 			"rows": [
-				"kbbk..",
-				"kbbcbk",
-				"kkkkkk"
+				"BbbbccB....",
+				"BbbbbccBB..",
+				"BbbbbcccbB.",
+				"BbbbbbbcccB",
+				"BBBBBBBBBBB"
 			],
 			"anchor": [
-				1,
+				3,
 				1
+			]
+		},
+		"jacket": {
+			"rows": [
+				"...IIIIIIIII...",
+				".IIjllLLLlljII.",
+				"IijjllLLllljjiI",
+				"IijjlllllljIjjI",
+				"IiijjllllljIjjI",
+				"IiijjlllljjIljI",
+				"IiijjjlljIIIIjI",
+				"IiiijjlljIjjIjI",
+				"IiiijjjljIIIIjI",
+				"IiiiijjjjjjIjjI",
+				"IiiiijjIjjjIjiI",
+				"IiiiiijjIjjIjiI",
+				".IiiiijjjjjIiI."
+			],
+			"anchor": [
+				7,
+				12
 			]
 		},
 		"tool": {
 			"rows": [
-				".......kkk.",
-				"......kmmMk",
-				"kkkkkkkmmMk",
-				"khhhhhhmmk.",
-				"kkkkkkkkk.."
+				"..........TTTT..",
+				".........TmmMMT.",
+				"TTTTTTTTTTmmmMMT",
+				"TcwwwwwwwwmmmMMT",
+				"TTTTTTTTTTmmMMT.",
+				".........TmMMT..",
+				"..........TTT..."
 			],
 			"anchor": [
-				1,
+				2,
 				3
+			]
+		},
+		"bib": {
+			"rows": [
+				"PP....PP.",
+				"PqP..PqP.",
+				"PPPPPPPPP",
+				"PqooooqqP",
+				"PqoPPPoqP",
+				"PqoPqPoqP",
+				"PqqPPPqqP",
+				"PPPPPPPPP"
+			],
+			"anchor": [
+				3,
+				7
 			]
 		}
 	},
@@ -360,8 +443,8 @@
 			"name": "stand",
 			"duration": 200,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -422,7 +505,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -434,6 +517,24 @@
 						"point": "waist"
 					},
 					"angle": 270
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -512,8 +613,8 @@
 			"name": "attack-1",
 			"duration": 83,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -574,7 +675,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -586,6 +687,24 @@
 						"point": "waist"
 					},
 					"angle": 268
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -664,8 +783,8 @@
 			"name": "attack-2",
 			"duration": 83,
 			"origin": [
-				22,
-				48
+				33,
+				72
 			],
 			"parts": [
 				{
@@ -726,7 +845,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -738,6 +857,24 @@
 						"point": "waist"
 					},
 					"angle": 264
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -816,8 +953,8 @@
 			"name": "attack-3",
 			"duration": 83,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -878,7 +1015,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -890,6 +1027,24 @@
 						"point": "waist"
 					},
 					"angle": 272
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -968,8 +1123,8 @@
 			"name": "attack-4",
 			"duration": 83,
 			"origin": [
-				24,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -1030,7 +1185,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -1042,6 +1197,24 @@
 						"point": "waist"
 					},
 					"angle": 284
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -1120,8 +1293,8 @@
 			"name": "attack-5",
 			"duration": 83,
 			"origin": [
-				24,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -1182,7 +1355,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -1194,6 +1367,24 @@
 						"point": "waist"
 					},
 					"angle": 280
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -1272,8 +1463,8 @@
 			"name": "attack-6",
 			"duration": 83,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -1334,7 +1525,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -1346,6 +1537,24 @@
 						"point": "waist"
 					},
 					"angle": 272
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -1424,8 +1633,8 @@
 			"name": "defend-1",
 			"duration": 167,
 			"origin": [
-				23,
-				49
+				34,
+				73
 			],
 			"parts": [
 				{
@@ -1486,7 +1695,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -1498,6 +1707,24 @@
 						"point": "waist"
 					},
 					"angle": 276
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -1576,8 +1803,8 @@
 			"name": "defend-2",
 			"duration": 167,
 			"origin": [
-				23,
-				49
+				34,
+				73
 			],
 			"parts": [
 				{
@@ -1638,7 +1865,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -1650,6 +1877,24 @@
 						"point": "waist"
 					},
 					"angle": 276
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -1728,8 +1973,8 @@
 			"name": "defend-3",
 			"duration": 167,
 			"origin": [
-				23,
-				49
+				34,
+				73
 			],
 			"parts": [
 				{
@@ -1790,7 +2035,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -1802,6 +2047,24 @@
 						"point": "waist"
 					},
 					"angle": 276
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -1880,8 +2143,8 @@
 			"name": "work-1",
 			"duration": 125,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -1942,7 +2205,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -1954,6 +2217,24 @@
 						"point": "waist"
 					},
 					"angle": 268
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -2032,8 +2313,8 @@
 			"name": "work-2",
 			"duration": 125,
 			"origin": [
-				22,
-				48
+				33,
+				72
 			],
 			"parts": [
 				{
@@ -2094,7 +2375,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -2106,6 +2387,24 @@
 						"point": "waist"
 					},
 					"angle": 262
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -2184,8 +2483,8 @@
 			"name": "work-3",
 			"duration": 125,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -2246,7 +2545,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -2258,6 +2557,24 @@
 						"point": "waist"
 					},
 					"angle": 274
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -2336,8 +2653,8 @@
 			"name": "work-4",
 			"duration": 125,
 			"origin": [
-				24,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -2398,7 +2715,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -2410,6 +2727,24 @@
 						"point": "waist"
 					},
 					"angle": 290
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -2488,8 +2823,8 @@
 			"name": "work-5",
 			"duration": 125,
 			"origin": [
-				24,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -2550,7 +2885,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -2562,6 +2897,24 @@
 						"point": "waist"
 					},
 					"angle": 292
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -2640,8 +2993,8 @@
 			"name": "work-6",
 			"duration": 125,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -2702,7 +3055,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 0
 				},
@@ -2714,6 +3067,24 @@
 						"point": "waist"
 					},
 					"angle": 280
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -2792,8 +3163,8 @@
 			"name": "death-1",
 			"duration": 100,
 			"origin": [
-				23,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -2854,7 +3225,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": -14
 				},
@@ -2866,6 +3237,24 @@
 						"point": "waist"
 					},
 					"angle": 270
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -2944,8 +3333,8 @@
 			"name": "death-2",
 			"duration": 100,
 			"origin": [
-				23,
-				49
+				34,
+				73
 			],
 			"parts": [
 				{
@@ -3006,7 +3395,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": -6
 				},
@@ -3018,6 +3407,24 @@
 						"point": "waist"
 					},
 					"angle": 270
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -3096,8 +3503,8 @@
 			"name": "death-3",
 			"duration": 100,
 			"origin": [
-				23,
-				53
+				34,
+				78
 			],
 			"parts": [
 				{
@@ -3158,7 +3565,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 8
 				},
@@ -3170,6 +3577,24 @@
 						"point": "waist"
 					},
 					"angle": 270
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -3248,8 +3673,8 @@
 			"name": "death-4",
 			"duration": 100,
 			"origin": [
-				23,
-				53
+				34,
+				78
 			],
 			"parts": [
 				{
@@ -3310,7 +3735,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 45
 				},
@@ -3322,6 +3747,24 @@
 						"point": "waist"
 					},
 					"angle": 270
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -3400,8 +3843,8 @@
 			"name": "death-5",
 			"duration": 100,
 			"origin": [
-				23,
-				54
+				34,
+				80
 			],
 			"parts": [
 				{
@@ -3462,7 +3905,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 78
 				},
@@ -3474,6 +3917,24 @@
 						"point": "waist"
 					},
 					"angle": 270
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -3552,8 +4013,8 @@
 			"name": "death-6",
 			"duration": 100,
 			"origin": [
-				23,
-				57
+				34,
+				83
 			],
 			"parts": [
 				{
@@ -3614,7 +4075,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-17
 					],
 					"angle": 90
 				},
@@ -3626,6 +4087,24 @@
 						"point": "waist"
 					},
 					"angle": 270
+				},
+				{
+					"name": "jacket",
+					"part": "jacket",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
+				},
+				{
+					"name": "bib",
+					"part": "bib",
+					"attach": {
+						"part": "chest",
+						"point": "root"
+					},
+					"angle": 90
 				},
 				{
 					"name": "nearThigh",
@@ -3704,7 +4183,7 @@
 	"rig": {
 		"body": "hips",
 		"head": "head",
-		"ground": 46,
+		"ground": 70,
 		"rest": "stand",
 		"legs": [
 			[
@@ -3735,9 +4214,9 @@
 		},
 		"walk": {
 			"template": "walk",
-			"speed": 22,
-			"stride": 11,
-			"lift": 2,
+			"speed": 33,
+			"stride": 13,
+			"lift": 3,
 			"bob": 1,
 			"duration": 600,
 			"frames": 6

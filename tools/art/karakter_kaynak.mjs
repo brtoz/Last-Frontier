@@ -23,6 +23,8 @@ export const ANIM = {
 	denek0: { idle: [4, 5, true], walk: [6, 7, true], run: [6, 12, true], attack: [8, 10, false], hit: [2, 10, false], death: [8, 8, false] },
 };
 const ms = (fps) => Math.round(1000 / fps);
+// Zombiler: eski 48/64 px tarifler bu katsayıyla büyütülür (zombieSource ayarlar).
+let ZS = 1;
 export const PAD = 12;
 
 // ---------------------------------------------------------------- yardımcılar
@@ -64,6 +66,7 @@ function authored(src, rig, anim, spec, frames) {
 	const names = [];
 	frames.forEach(([o, opt], i) => {
 		const n = `${anim}-${i + 1}`;
+		if (ZS !== 1 && opt) opt = { ...opt, dx: opt.dx ? Math.round(opt.dx * ZS) : opt.dx, dy: opt.dy ? Math.round(opt.dy * ZS) : opt.dy };
 		src.poses.push(makePose(rig, n, ms(fps), o, opt));
 		names.push(n);
 	});
@@ -73,6 +76,7 @@ function authored(src, rig, anim, spec, frames) {
 function motion(src, anim, spec, def) {
 	const [count, fps] = spec;
 	const m = { ...def, duration: count * ms(fps) };
+	if (ZS !== 1) for (const k of ["speed", "stride", "lift"]) if (m[k] !== undefined) m[k] = Math.round(m[k] * ZS);
 	if (def.template === "walk" || def.template === "run" || def.template === "idle") m.frames = count;
 	src.motions[anim] = m;
 }
@@ -129,6 +133,7 @@ function humanRig(c) {
 	for (const b of c.onChest || []) push(b);
 	push({ name: "nearThigh", part: "thigh", attach: ["hips", "hip"], angle: c.thighAngle ?? 90 });
 	push({ name: "nearShin", part: "shin", attach: ["nearThigh", "end"], angle: c.shinAngle ?? 0 });
+	for (const b of c.onThigh || []) push(b);
 	push({ name: "nearBoot", part: "boot", attach: ["nearShin", "end"], angle: -90 });
 	push({ name: "head", part: "head", attach: ["chest", "neck"], angle: c.headAngle ?? 90 });
 	for (const b of c.overHead || []) push(b);
@@ -177,54 +182,134 @@ function humanDeath(src, rig, spec, L, extra = {}) {
 	]);
 }
 
+// ---------------------------------------------------------------- tıknaz oran (72 px kare)
+// Kontur siyah değil: her malzemenin kendi koyu tonu. Rampalar 5 basamak (koyu kenar ... parlak).
+const tone = (hex, f) => "#" + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, "0")).join("");
+const grid = (rows, w) => rows.map((r) => { if (r.length > w) throw new Error(`satır ${w} pikselden uzun: ${r}`); return r.padEnd(w, "."); });
+const CHUNKY = {
+	legs: 7, torso: 12, hipW: 13, chestW: [12, 14], legW: [7, 6], shinW: [6, 5], armL: 7, armW: [5, 5], foreW: [5, 4],
+	hipY: 17, origin: [34, 72], headAnchor: [7, 15],
+	handRows: [".XXXX.", "XzzzZX", "XyzzzX", "XyyzzX", "XxyyyX", ".XXXX."],
+	farHandRows: [".XXXX.", "XyyyzX", "XxyyyX", "XxxyyX", "XxxxyX", ".XXXX."],
+	bootRows: ["BcccwwB....", "BccccwwBB..", "BbcccwwwcB.", "BbbccccwwcB", "BBBBBBBBBBB"],
+	farBootRows: ["BbbbccB....", "BbbbbccBB..", "BbbbbcccbB.", "BbbbbbbcccB", "BBBBBBBBBBB"],
+	bootAnchor: [3, 1],
+};
+const JACKET = { rows: [
+	"...IIIIIIIII...",
+	".IIjllLLLlljII.",
+	"IijjllLLllljjiI",
+	"IijjlllllljIjjI",
+	"IiijjllllljIjjI",
+	"IiijjlllljjIljI",
+	"IiijjjlljIIIIjI",
+	"IiiijjlljIjjIjI",
+	"IiiijjjljIIIIjI",
+	"IiiiijjjjjjIjjI",
+	"IiiiijjIjjjIjiI",
+	"IiiiiijjIjjIjiI",
+	".IiiiijjjjjIiI.",
+], anchor: [7, 12] };
+/** humanParts sonrası: iri kalça, malzeme tonlu kontur, 5 basamaklı rampaya göre taban, gövde noktaları. */
+function chunkyFinish(parts, hipTop = false) {
+	parts.hips.mass.size = [13, 6];
+	for (const n of ["hips", "thigh", "shin", "farThigh", "farShin"]) (parts[n].bone || parts[n].mass).outline = "P";
+	if (hipTop) parts.hips.mass.outline = "I";
+	for (const n of ["chest", "upper", "fore", "farUpper", "farFore"]) parts[n].bone.outline = "I";
+	for (const n of ["hips", "thigh", "shin", "chest", "upper", "fore"]) (parts[n].bone || parts[n].mass).base = 3;
+	for (const n of ["farThigh", "farShin", "farUpper", "farFore"]) parts[n].bone.base = 2;
+	parts.chest.points = { root: [0, 0], end: "end", shoulder: [9, 0], neck: [12, 0], nape: [11, -4], back: [6, -7], front: [6, 4] };
+	parts.thigh.points.mid = [3, 0];
+}
+
 // ---------------------------------------------------------------- OYUNCU
 function player() {
 	const palette = {
 		k: "#1a1420",
-		x: "#8a5236", y: "#c98a5e", z: "#f0c39a", // ten
-		i: "#2f2840", j: "#4d4262", l: "#706284", // koyu ceket
-		p: "#1f2433", q: "#343d55", o: "#4f5b76", // pantolon
-		r: "#8a3a1a", s: "#c4622d", t: "#e8923a", u: "#f7b867", // turuncu atkı
-		b: "#2a1c16", c: "#4e3424", w: "#7a5636", // bot
-		d: "#2a1c18", e: "#4a3226", f: "#6e4a32", // saç
-		g: "#4f3e2a", h: "#7d6442", n: "#a88a5c", // sırt çantası
+		X: "#5c3524", x: "#8a5236", y: "#c98a5e", z: "#eebb90", Z: "#f8d6b4", // ten
+		I: "#1f1a2c", i: "#2f2840", j: "#473d5c", l: "#62577a", L: "#7d7296", // koyu ceket
+		P: "#151926", p: "#232a3b", q: "#343d55", o: "#4a5672", O: "#5f6d8a", // pantolon
+		R: "#5e2612", r: "#8a3a1a", s: "#c4622d", t: "#e8923a", u: "#f7b867", // turuncu atkı
+		B: "#1a110e", b: "#2e1f18", c: "#4e3424", w: "#74523a", // bot
+		D: "#170f0d", d: "#2a1c18", e: "#43302a", f: "#5f4433", F: "#7d5c44", // saç
+		G: "#2e2418", g: "#4f3e2a", h: "#7d6442", n: "#a88a5c", N: "#c4a878", // sırt çantası
+		E: "#1c1418", W: "#e8e4dc", m: "#9aa3ad", M: "#5a626e", // göz, toka
 	};
-	const ramps = [["x", "y", "z"], ["i", "j", "l"], ["p", "q", "o"], ["r", "s", "t", "u"], ["b", "c", "w"], ["d", "e", "f"], ["g", "h", "n"]];
+	const ramps = [["X", "x", "y", "z", "Z"], ["I", "i", "j", "l", "L"], ["P", "p", "q", "o", "O"], ["R", "r", "s", "t", "u"], ["B", "b", "c", "w"], ["D", "d", "e", "f", "F"], ["G", "g", "h", "n", "N"]];
 	const c = {
 		scarf: true,
+		legs: 7, torso: 12, hipW: 13, chestW: [12, 14], legW: [7, 6], shinW: [6, 5], armL: 7, armW: [5, 5], foreW: [5, 4],
+		hipY: 17, origin: [34, 72],
 		head: [
-			"...kkkk...",
-			"..keeffk..",
-			".keddeefk.",
-			"keddddeefk",
-			"kddddyzzzk",
-			"kdddyzzkzk",
-			"kddxyzzzzk",
-			".kdxyzzzyk",
-			"..kyyyyyk.",
-			"...kkkkk..",
-		],
+			".....DDDDDDD....",
+			"...DDeefffffDD..",
+			"..DdeeffFFFffeD.",
+			".DddeeffFFfffeeD",
+			".DdddeeefffffedD",
+			"DddddeeeeffeeedD",
+			"DdddeeeyyyzzzeD.",
+			"DdddeeyyzzzzzzX.",
+			"DdddeyyzzxxxzzX.",
+			"DddexyyzzWEzzzzX",
+			"DddxxyyzzzzzzzZX",
+			"DddxxyyzzzzzzzX.",
+			".DdxxyyyzzzzzyX.",
+			".DdxxxyyzxxxyX..",
+			"..DXxxyyyyyyX...",
+			"...XXXxxxyXX....",
+		],		headAnchor: [7, 15],
+		handRows: [".XXXX.", "XzzzZX", "XyzzzX", "XyyzzX", "XxyyyX", ".XXXX."],
+		farHandRows: [".XXXX.", "XyyyzX", "XxyyyX", "XxxyyX", "XxxxyX", ".XXXX."],
+		bootRows: ["BcccwwB....", "BccccwwBB..", "BbcccwwwcB.", "BbbccccwwcB", "BBBBBBBBBBB"],
+		farBootRows: ["BbbbccB....", "BbbbbccBB..", "BbbbbcccbB.", "BbbbbbbcccB", "BBBBBBBBBBB"],
+		bootAnchor: [3, 1],
 		behind: [{ name: "pack", part: "pack", attach: ["chest", "back"] }],
 		overHead: [{ name: "scarf", part: "scarf", attach: ["chest", "neck"] }],
+		onChest: [{ name: "jacket", part: "jacket", attach: ["chest", "root"], angle: 90 }, { name: "belt", part: "belt", attach: ["hips", "waist"] }],
+
 		extraParts: {
-			scarf: { rows: [".kkkkkk.", "ksttttsk", "krssssrk", ".kkkkkk."], anchor: [3, 1] },
-			tail: { bone: { length: 5, width: [3, 2], ramp: 3, base: 2, outline: "k", caps: ["socket", "round"] }, points: { end: "end" } },
-			tip: { bone: { length: 4, width: [2, 1], ramp: 3, base: 1, outline: "k", caps: ["socket", "point"] }, points: { end: "end" } },
-			pack: { rows: [".kkkk", "khnnk", "khhnk", "kghhk", "kghhk", "kgggk", ".kkkk"], anchor: [4, 2] },
+			scarf: { rows: ["...RRRRRRRRRR..", ".RRsttuuuttsrR.", "RrsttuuttttssrR", "RrssttttssssrrR", "RrrrsssssrrrrR.", ".RRRRRRRRRRRR.."], anchor: [7, 3] },
+			tail: { bone: { length: 7, width: [4, 3], ramp: 3, base: 2, outline: "R", caps: ["socket", "round"] }, points: { end: "end" } },
+			tip: { bone: { length: 6, width: [3, 1], ramp: 3, base: 2, outline: "R", caps: ["socket", "point"] }, points: { end: "end" } },
+			pack: { rows: ["..GGGGGGG", ".GhnnNNnG", "GghhnnNnG", "GghhhnnnG", "GgGGGGGGG", "GghmMhhnG", "GgghhhhnG", "GgghhhhhG", "GggGGGhhG", "GggGhGhhG", "GgggGGghG", ".GGGGGGGG"], anchor: [8, 3] },
+			jacket: { rows: [
+				"...IIIIIIIII...",
+				".IIjllLLLlljII.",
+				"IijjllLLllljjiI",
+				"IijjlllllljIjjI",
+				"IiijjllllljIjjI",
+				"IiijjlllljjIljI",
+				"IiijjjlljIIIIjI",
+				"IiiijjlljIjjIjI",
+				"IiiijjjljIIIIjI",
+				"IiiiijjjjjjIjjI",
+				"IiiiijjIjjjIjiI",
+				"IiiiiijjIjjIjiI",
+				".IiiiijjjjjIiI.",
+			], anchor: [7, 12] },
+			pocket: { rows: ["PPPPPP", "PqooqP", "PPPPPP", "PqqoqP", "PpqqqP", ".PPPP."], anchor: [3, 1] },
+			belt: { rows: ["GGGGGGGGGGGGGG", "GghhhgmMmghhhG", "GgGGggmmgghGgG", "GGGGGGGGGGGGGG"], anchor: [6, 1] },
 		},
 	};
 	const parts = humanParts(c);
+	parts.hips.mass.size = [13, 6];
+	for (const n of ["hips", "thigh", "shin", "farThigh", "farShin"]) (parts[n].bone || parts[n].mass).outline = "P";
+	for (const n of ["chest", "upper", "fore", "farUpper", "farFore"]) parts[n].bone.outline = "I";
+	for (const n of ["hips", "thigh", "shin", "chest", "upper", "fore"]) { const b = parts[n].bone || parts[n].mass; b.base = 3; }
+	for (const n of ["farThigh", "farShin", "farUpper", "farFore"]) parts[n].bone.base = 2;
+	parts.chest.points = { root: [0, 0], end: "end", shoulder: [9, 0], neck: [12, 0], nape: [11, -4], back: [6, -7], front: [6, 4] };
+	parts.thigh.points.mid = [3, 0];
 	const rig = humanRig(c);
-	const src = source("player", 48, palette, ramps, parts, rig, {
-		body: "hips", head: "head", ground: 46, rest: "stand",
+	const src = source("player", 72, palette, ramps, parts, rig, {
+		body: "hips", head: "head", ground: 70, rest: "stand",
 		legs: [["nearThigh", "nearShin"], ["farThigh", "farShin"]],
 		arms: [["nearUpper", "nearFore"], ["farUpper", "farFore"]],
 		tail: ["tail", "tip"],
 	});
 	const A = ANIM.player;
 	motion(src, "idle", A.idle, { template: "idle" });
-	motion(src, "walk", A.walk, { template: "walk", speed: 24, stride: 12, lift: 2, bob: 1 });
-	motion(src, "run", A.run, { template: "run", speed: 56, stride: 13, lift: 4, bob: 1, lean: 10 });
+	motion(src, "walk", A.walk, { template: "walk", speed: 36, stride: 15, lift: 3, bob: 1 });
+	motion(src, "run", A.run, { template: "run", speed: 84, stride: 14, lift: 4, bob: 2, lean: 10 });
 	motion(src, "injured", A.injured, { template: "hurt" });
 	authored(src, rig, "interact", A.interact, [
 		[{ nearUpper: -215, nearFore: -30 }, {}],
@@ -232,92 +317,115 @@ function player() {
 		[{ chest: 280, nearUpper: -262, nearFore: 0, farUpper: -195 }, {}],
 		[{ chest: 274, nearUpper: -205, nearFore: -25 }, {}],
 	]);
-	humanDeath(src, rig, A.death, 6);
+	humanDeath(src, rig, A.death, 7);
 	return { cat: "characters", src };
 }
 
 // ---------------------------------------------------------------- BİRLİKLER
 // Ortak: ten, bot, dış çizgi. Rol başına giysi rampaları, kafa, eldeki alet.
 const HUMAN_BASE = {
-	k: "#1a1420",
-	x: "#8a5236", y: "#c98a5e", z: "#f0c39a",
-	b: "#2a1c16", c: "#4e3424", w: "#7a5636",
-	d: "#2a1c18", e: "#4a3226", f: "#6e4a32",
+	k: "#1a1420", T: "#22252d", E: "#1c1418",
+	X: "#5c3524", x: "#8a5236", y: "#c98a5e", z: "#eebb90", Z: "#f8d6b4",
+	B: "#1a110e", b: "#2e1f18", c: "#4e3424", w: "#74523a",
+	D: "#170f0d", d: "#2a1c18", e: "#43302a", f: "#5f4433", F: "#7d5c44",
 };
-const AXE = { rows: [".......kkk.", "......kmmMk", "kkkkkkkmmMk", "khhhhhhmmk.", "kkkkkkkkk.."], anchor: [1, 3] };
-const RIFLE = { rows: ["............k.", ".kkkkkkkkkkkkk", "kwwwwwmmmmmmmk", "kwwwkkkmkkkkk.", "kwwk..kk......", "kkk..........."], anchor: [5, 3] };
-const WRENCH = { rows: ["......k.k.", "kkkkkkMkMk", "kmmmmmmmMk", "kkkkkkkkkk"], anchor: [1, 2] };
-const BAG = { rows: ["..kkkk..", "..k..k..", "kkkkkkkk", "kwcccc.k", "kccccbck", "kcbbbbck", "kkkkkkkk"].map((r) => r.replace(".k", "ck")), anchor: [3, 1] };
+const AXE = { rows: grid(["..........TTTT", ".........TmmMMT", "TTTTTTTTTTmmmMMT", "TcwwwwwwwwmmmMMT", "TTTTTTTTTTmmMMT", ".........TmMMT", "..........TTT"], 16), anchor: [2, 3] };
+const RIFLE = { rows: grid(["................T", ".TTTTTTTTTTTTTTTTTT", "TwwwwcTmmMMMMMMMMMMT", "TwwwccTmmmTTTTTTTTT", "TwwcTTTmTmT", "TwcT..TmT.T", "TTT...TTT"], 20), anchor: [7, 3] };
+const WRENCH = { rows: grid([".........TT..TT", "TTTTTTTTTmMTTMT", "TmmmmmmmmmMMMMT", "TTTTTTTTTmMMMT", ".........TTTT"], 15), anchor: [2, 2] };
+const BAG = { rows: grid(["...TTTTTT", "..TT....TT", "TTTTTTTTTTTT", "TwwccccccccT", "TwcccssccccT", "TcccsttsbccT", "TccccssbbccT", "TcbbbbbbbbcT", "TTTTTTTTTTTT"], 12), anchor: [5, 1] };
 
 const UNIT_ROLES = {
 	worker: {
 		pal: { i: "#4a3526", j: "#6e4e34", l: "#9a7448", p: "#3a3230", q: "#554840", o: "#736358", v: "#b8861e", a: "#f5c542", A: "#ffe9a0", h: "#7a5636", m: "#4b5560", M: "#9aacb8" },
 		extraRamps: [["v", "a", "A"], ["m", "M"]],
-		head: [
-			"...kkkk...",
-			"..kvaaAk..",
-			".kvaaaaAk.",
-			"kkkkkkkkkk",
-			"kddyzzzzk.",
-			"kdyyzzkzk.",
-			"kdxyzzzzk.",
-			".kxyyyyyk.",
-			"..kkkkkk..",
-		],
-		tool: AXE,
+		head: grid([
+			"....VVVVVVV",
+			"..VVaaaAAAaVV",
+			".VvaaaAAAAaaaV",
+			".VvaaaaAAaaaaV",
+			"VvvaaaaaaaaaavVV",
+			"VVVVVVVVVVVVVVVV",
+			"DddeeyyyzzzzzX",
+			"DddeyyzzzzzzzX",
+			"DddeyyzzxxxzzX",
+			"DdexyyzzzEzzzzX",
+			"DdxxyyzzzzzzzZX",
+			".DxxyyzzzzzzzX",
+			".DxxyyyzzzzzyX",
+			".XxxxyyzxxxyX",
+			"..XxxyyyyyyX",
+			"...XXXxxxXX",
+		], 16),		tool: AXE,
 		height: 30,
 	},
 	soldier: {
 		pal: { i: "#2f3f55", j: "#4a6078", l: "#6d849a", p: "#28323f", q: "#3c4a5a", o: "#566676", g: "#3b4650", h: "#5d6f7c", n: "#8fa3b0", m: "#3b4650", M: "#7f93a0" },
 		extraRamps: [["g", "h", "n"]],
-		head: [
-			"...kkkk...",
-			"..kghhhk..",
-			".kghhhnnk.",
-			"kgghhhhhnk",
-			"kkkkkkkkkk",
-			".kdyzzzzk.",
-			".kdyzzkzk.",
-			".kxyzzzzk.",
-			"..kxyyyk..",
-			"...kkkk...",
-		],
-		tool: RIFLE,
+		head: grid([
+			".....UUUUUUU",
+			"...UUghhhhnnUU",
+			"..UgghhhhnnnnhU",
+			".UgghhhhhhnnnhU",
+			".UggghhhhhhhhhhU",
+			"UgggghhhhhhhhhhU",
+			"UUUUUUUUUUUUUUU",
+			".DdeyyyzzzzzzX",
+			".DdeyyzzxxxzzX",
+			".DgxyyzzzEzzzzX",
+			".DgxyyzzzzzzzZX",
+			"..gxyyzzzzzzzX",
+			"..UgyyyzzzzzyX",
+			"..XUgyyzxxxyX",
+			"...XxUgyyyyX",
+			"....XXXxxXX",
+		], 16),		tool: RIFLE,
 		height: 32,
 	},
 	doctor: {
 		pal: { i: "#8f877a", j: "#c9c1b0", l: "#e8e0cc", p: "#2f2c33", q: "#45414a", o: "#5e5964", s: "#b8323c", t: "#d6453d" },
 		extraRamps: [["s", "t"]],
 		hipRamp: 1,
-		head: [
-			"...kkkk...",
-			"..kdeeek..",
-			".kdeeefek.",
-			"kddeeeefk.",
-			"kddyzzzzk.",
-			"kdyyzzkzk.",
-			"kdxyzzzzk.",
-			".kxyyyyyk.",
-			"..kkkkkk..",
-		],
-		tool: null,
+		head: grid([
+			".....DDDDDDD",
+			"...DDeefffffDD",
+			"..DdeeffFFFffeD",
+			".DddeeffFFfffeeD",
+			".DdddeeefffffedD",
+			"DddddeeeeffeeedD",
+			"DdddeeeyyyzzzeD",
+			"DdddeeyyzzzzzzX",
+			"DdddeyyzzxxxzzX",
+			"DddexyyzzzEzzzzX",
+			"DddxIIIIIIIIIIIX",
+			"DddxxIjlllllllI",
+			".DdxxIjjlllllI",
+			".DdxxxIjjjjjI",
+			"..DXxxyIIIII",
+			"...XXXxxxXX",
+		], 16),		tool: null,
 		height: 30,
 	},
 	engineer: {
 		pal: { i: "#8a4422", j: "#b8642e", l: "#d88848", p: "#7a3c1e", q: "#a2582a", o: "#c47640", a: "#f5c542", A: "#ffe9a0", m: "#4b5560", M: "#9aacb8", g: "#3b4650", h: "#5d6f7c", n: "#8fa3b0" },
 		extraRamps: [["a", "A"], ["m", "M"], ["g", "h", "n"]],
-		head: [
-			"...kkkk...",
-			"..keeffk..",
-			".kkkkkkkk.",
-			"kkAakAakk.",
-			"kddyzzzzk.",
-			"kdyyzzkzk.",
-			"kdxyzzzzk.",
-			".kxyyyyyk.",
-			"..kkkkkk..",
-		],
-		tool: WRENCH,
+		head: grid([
+			".....IIIIIII",
+			"...IIjjlllllII",
+			"..IijjllLLLlljI",
+			".IiijjlllllllljI",
+			".IiijjjllllllljI",
+			"ITTTTTTTTTTTTTTI",
+			"DTmMMTdyyTmMMMT",
+			"DdTTTTyzzzTTTTX",
+			"DddeyyzzxxxzzzX",
+			"DdexyyzzzEzzzzzX",
+			"DdxxyyzzzzzzzzZX",
+			".DxxyyzzzzzzzzX",
+			".DxxyyyzzzzzzyX",
+			".XxxxyyzxxxyyX",
+			"..XxxyyyyyyyX",
+			"...XXXxxxxXX",
+		], 16),		tool: WRENCH,
 		height: 30,
 	},
 };
@@ -325,46 +433,55 @@ const UNIT_ROLES = {
 function unit(id) {
 	const R = UNIT_ROLES[id];
 	const palette = { ...HUMAN_BASE, ...R.pal };
-	const ramps = [["x", "y", "z"], ["i", "j", "l"], ["p", "q", "o"], ["b", "c", "w"], ["d", "e", "f"], ...R.extraRamps];
-	const tall = R.height === 32;
+	Object.assign(palette, { I: tone(palette.i, 0.6), L: tone(palette.l, 1.12), P: tone(palette.p, 0.6), O: tone(palette.o, 1.15) });
+	if (palette.v) palette.V = tone(palette.v, 0.55);
+	if (palette.g) palette.U = tone(palette.g, 0.55);
+	const ramps = [["X", "x", "y", "z", "Z"], ["I", "i", "j", "l", "L"], ["P", "p", "q", "o", "O"], ["B", "b", "c", "w"], ["D", "d", "e", "f", "F"], ...R.extraRamps];
 	const c = {
+		...CHUNKY,
 		head: R.head,
-		torso: tall ? 7 : 6,
-		legs: 6,
 		hipRamp: R.hipRamp,
-		chestW: id === "soldier" ? [7, 7] : [6, 7],
-		extraParts: {},
-		behind: [], onChest: [], nearHeld: [], farHeld: [],
+		extraParts: { jacket: JACKET },
+		behind: [], onChest: [{ name: "jacket", part: "jacket", attach: ["chest", "root"], angle: 90 }], nearHeld: [], farHeld: [],
 	};
 	if (R.tool) {
 		c.extraParts.tool = R.tool;
 		c.nearHeld.push({ name: "tool", part: "tool", attach: ["nearFore", "end"], angle: -110 });
 	}
+	if (id === "worker") {
+		// askılı iş önlüğü: iki askı ve göğüs cebi
+		c.extraParts.bib = { rows: ["PP....PP.", "PqP..PqP.", "PPPPPPPPP", "PqooooqqP", "PqoPPPoqP", "PqoPqPoqP", "PqqPPPqqP", "PPPPPPPPP"], anchor: [3, 7] };
+		c.onChest.push({ name: "bib", part: "bib", attach: ["chest", "root"], angle: 90 });
+	}
 	if (id === "doctor") {
 		c.extraParts.bag = BAG;
 		c.farHeld.push({ name: "bag", part: "bag", attach: ["farFore", "end"] });
-		c.extraParts.cross = { rows: [".s.", "sts", ".s."], anchor: [1, 1] };
+		c.extraParts.cross = { rows: [".ss.", "stts", "stts", ".ss."], anchor: [1, 1] };
 		c.onChest.push({ name: "cross", part: "cross", attach: ["chest", "front"] });
 	}
 	if (id === "engineer") {
-		c.extraParts.pack = { rows: [".kkkk", "khnnk", "kgMhk", "kghhk", "kgmhk", "kgggk", ".kkkk"], anchor: [4, 2] };
+		c.extraParts.pack = { rows: ["..TTTTTTT", ".ThnnnnnT", "TghhnnnnT", "TghhhnnnT", "TgTTTTTTT", "TghmMhhnT", "TgghhhhnT", "TgghhhhhT", "TggTTThhT", "TggTmThhT", "TgggTTghT", ".TTTTTTTT"], anchor: [8, 3] };
 		c.behind.push({ name: "pack", part: "pack", attach: ["chest", "back"] });
+		c.extraParts.strap = { rows: ["TTTTTTTTTTTTTT", "TghhhgaAaghhhT", "TTTTTTTTTTTTTT"], anchor: [6, 1] };
+		c.onChest.push({ name: "strap", part: "strap", attach: ["hips", "waist"] });
 	}
 	if (id === "soldier") {
-		// tüfek iki elle: uzak kol da öne
-		c.extraParts.pouch = { rows: ["kkk", "kjk", "kkk"], anchor: [1, 1] };
+		// hücum yeleği: şarjör cepleri
+		c.extraParts.vest = { rows: ["UUUUUUUUUUUU", "UghhhnnhhhgU", "UghUUUUhUUUU", "UghUhnnUUhnU", "UggUhhhUUhhU", "UggUUUUUUUUU", "UUUUUUUUUUU."], anchor: [5, 9] };
+		c.onChest.push({ name: "vest", part: "vest", attach: ["chest", "root"], angle: 90 });
 	}
 	const parts = humanParts(c);
+	chunkyFinish(parts, R.hipRamp === 1);
 	const rig = humanRig(c);
-	const src = source(id, 48, palette, ramps, parts, rig, {
-		body: "hips", head: "head", ground: 46, rest: "stand",
+	const src = source(id, 72, palette, ramps, parts, rig, {
+		body: "hips", head: "head", ground: 70, rest: "stand",
 		legs: [["nearThigh", "nearShin"], ["farThigh", "farShin"]],
 		arms: [["nearUpper", "nearFore"], ["farUpper", "farFore"]],
 	});
 	const A = ANIM.unit;
 	const crouch = { nearThigh: 60, nearShin: 45, farThigh: 100, farShin: 35, nearBoot: -195, farBoot: -225 };
 	motion(src, "idle", A.idle, { template: "idle" });
-	motion(src, "walk", A.walk, { template: "walk", speed: 22, stride: 11, lift: 2, bob: 1 });
+	motion(src, "walk", A.walk, { template: "walk", speed: 33, stride: 13, lift: 3, bob: 1 });
 	motion(src, "injured", A.injured, { template: "hurt" });
 	const P = (o, opt = {}) => [o, opt];
 	if (id === "soldier") {
@@ -420,12 +537,12 @@ function unit(id) {
 			const kneel = { nearThigh: -5, nearShin: 95, farThigh: 5, farShin: 85, nearBoot: -180, farBoot: -180 };
 			const heal = (u, f, ch) => ({ ...kneel, chest: ch, nearUpper: u, nearFore: f, farUpper: u - 8, farFore: f });
 			authored(src, rig, "work", A.work, [
-				P(heal(-215, -20, 292), { dy: 5 }),
-				P(heal(-210, -10, 296), { dy: 5 }),
-				P(heal(-205, -5, 300), { dy: 5 }),
-				P(heal(-205, -5, 300), { dy: 5 }),
-				P(heal(-210, -10, 296), { dy: 5 }),
-				P(heal(-218, -25, 290), { dy: 5 }),
+				P(heal(-215, -20, 292), { dy: 6 }),
+				P(heal(-210, -10, 296), { dy: 6 }),
+				P(heal(-205, -5, 300), { dy: 6 }),
+				P(heal(-205, -5, 300), { dy: 6 }),
+				P(heal(-210, -10, 296), { dy: 6 }),
+				P(heal(-218, -25, 290), { dy: 6 }),
 			]);
 		} else {
 			// mühendis: eğilip anahtarı çevirme
@@ -440,7 +557,7 @@ function unit(id) {
 			]);
 		}
 	}
-	humanDeath(src, rig, A.death, 6, {});
+	humanDeath(src, rig, A.death, 7, {});
 	return { cat: "units", src };
 }
 // ---------------------------------------------------------------- ZOMBİLER
@@ -469,8 +586,57 @@ function zombieDeath(src, rig, spec, L, o = {}) {
 	authored(src, rig, "death", spec, frames);
 }
 
-function zombieSource(id, size, palette, ramps, c) {
+const up = (rows, f) => {
+	const h = Math.round(rows.length * f), w = Math.round(rows[0].length * f);
+	const out = [];
+	for (let y = 0; y < h; y++) {
+		let r = "";
+		for (let x = 0; x < w; x++) r += rows[Math.min(rows.length - 1, Math.floor(y / f))][Math.min(rows[0].length - 1, Math.floor(x / f))];
+		out.push(r);
+	}
+	return out;
+};
+/** Eski ölçülerle yazılmış zombi tarifini 1,5 kat büyütür ve tıknazlaştırır; kontur malzemenin koyu tonu olur. */
+function zombieSource(id, size, palette, ramps, c0) {
+	const F = 1.5, W = 1.7;
+	ZS = F;
+	const c = { torso: 7, legs: 6, hipW: 7, chestW: [6, 7], legW: [3, 3], shinW: [3, 2], armL: 5, armW: [2, 2], ...c0 };
+	const pad = (rows) => { const w = Math.max(...rows.map((r) => r.length)); return rows.map((r) => r.padEnd(w, ".")); };
+	for (const k of ["torso", "legs", "shinL", "armL", "foreL", "farForeL"]) if (c[k] !== undefined) c[k] = Math.round(c[k] * F);
+	c.hipY = c.legs + (c.shinL || c.legs) + 3;
+	c.hipW = Math.round(c.hipW * W);
+	for (const k of ["chestW", "legW", "shinW", "armW", "foreW", "farForeW"]) if (c[k]) c[k] = c[k].map((v) => Math.min(16, Math.max(2, Math.round(v * W))));
+	const headH = c.head.length;
+	const anchor0 = c.headAnchor || [4, headH - 1];
+	c.head = up(pad(c.head), F);
+	c.headAnchor = [Math.round(anchor0[0] * F), c.head.length - 1];
+	for (const k of ["handRows", "farHandRows", "bootRows", "farBootRows"]) if (c[k]) c[k] = up(pad(c[k]), F);
+	if (!c.handRows) { c.handRows = up([".kk.", "kzzk", "kyyk", ".kk."], F); c.farHandRows = up([".kk.", "kyyk", "kxxk", ".kk."], F); }
+	if (!c.bootRows) c.bootRows = up(["kcck..", "kccwck", "kkkkkk"], F);
+	if (!c.farBootRows) c.farBootRows = up(["kbbk..", "kbbcbk", "kkkkkk"], F);
+	const ba = c.bootAnchor || [1, 1];
+	c.bootAnchor = [Math.round(ba[0] * F), Math.round(ba[1] * F)];
+	c.extraParts = { ...(c.extraParts || {}) };
+	for (const [n, p0] of Object.entries(c.extraParts)) {
+		const p = { ...p0 };
+		if (p.rows) { p.rows = up(pad(p.rows), F); if (p.anchor) p.anchor = p.anchor.map((v) => Math.round(v * F)); }
+		if (p.bone) p.bone = { ...p.bone, length: Math.round(p.bone.length * F), width: p.bone.width.map((v) => Math.max(1, Math.round(v * W))) };
+		if (p.points) p.points = Object.fromEntries(Object.entries(p.points).map(([k, v]) => [k, Array.isArray(v) ? v.map((t) => Math.round(t * F)) : v]));
+		c.extraParts[n] = p;
+	}
+	if (c.origin) c.origin = [Math.round(c.origin[0] * F), Math.round(c.origin[1] * F)];
+	else c.origin = [Math.round(23 * F), Math.round(48 * F)];
+	size = Math.round(size * F);
+	// kontur: saf koyu yerine ten ve kumaşın koyu tonları
+	palette.k = tone(palette.x, 0.62);
+	palette.I = tone(palette.i, 0.6);
+	palette.P = tone(palette.p, 0.6);
 	const parts = humanParts(c);
+	parts.hips.mass.size = [c.hipW, 6];
+	for (const n of ["hips", "thigh", "shin", "farThigh", "farShin"]) (parts[n].bone || parts[n].mass).outline = "P";
+	for (const n of ["chest", "upper", "fore", "farUpper", "farFore"]) parts[n].bone.outline = "I";
+	const T = c.torso;
+	parts.chest.points = { end: "end", shoulder: [T - 3, 0], neck: [T, 0], nape: [T - 2, -3], back: [T - 6, -5], front: [T - 5, 3] };
 	const rig = humanRig(c);
 	const src = source(id, size, palette, ramps, parts, rig, {
 		body: "hips", head: "head", ground: size - 2, rest: "stand",
@@ -663,7 +829,6 @@ function brute() {
 	c.extraParts.chestPts = null;
 	delete c.extraParts.chestPts;
 	const { src, rig } = zombieSource("brute", 64, palette, ramps, c);
-	src.parts.chest.points = { end: "end", shoulder: [10, 0], neck: [12, 1], nape: [11, -3], back: [7, -5], front: [6, 4] };
 	const A = ANIM.brute;
 	sway(src, rig, A.idle, CH, UP, 2);
 	motion(src, "walk", A.walk, { template: "walk", speed: 10, stride: 10, lift: 1, bob: 1 });
@@ -731,7 +896,6 @@ function denek0() {
 		origin: [31, 64],
 	};
 	const { src, rig } = zombieSource("denek0", 64, palette, ramps, c);
-	src.parts.chest.points = { end: "end", shoulder: [9, 0], neck: [11, 0], nape: [10, -3], back: [6, -4], front: [6, 3] };
 	src.parts.hand.anchor = [3, 1];
 	const A = ANIM.denek0;
 	sway(src, rig, A.idle, CH, UP, 2);
@@ -760,6 +924,7 @@ export function buildAll(only) {
 	const out = [];
 	for (const [id, fn] of Object.entries(BUILDERS)) {
 		if (only && !only.includes(id)) continue;
+		ZS = 1;
 		const { cat, src } = fn();
 		const file = join(ROOT, "art", "pixelbolt", cat, `${id}.json`);
 		mkdirSync(dirname(file), { recursive: true });

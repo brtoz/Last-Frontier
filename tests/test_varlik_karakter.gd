@@ -19,16 +19,16 @@ const DENEK0 := {"idle": [4, 5, true], "walk": [6, 7, true], "run": [6, 12, true
 
 func _expected() -> Array:
 	return [
-		["characters", "player", 48, PLAYER],
-		["units", "worker", 48, UNIT],
-		["units", "soldier", 48, UNIT],
-		["units", "doctor", 48, UNIT],
-		["units", "engineer", 48, UNIT],
-		["zombies", "walker", 48, WALKER],
-		["zombies", "runner", 48, RUNNER],
-		["zombies", "brute", 64, BRUTE],
-		["zombies", "spitter", 48, SPITTER],
-		["zombies", "denek0", 64, DENEK0],
+		["characters", "player", 72, PLAYER],
+		["units", "worker", 72, UNIT],
+		["units", "soldier", 72, UNIT],
+		["units", "doctor", 72, UNIT],
+		["units", "engineer", 72, UNIT],
+		["zombies", "walker", 72, WALKER],
+		["zombies", "runner", 72, RUNNER],
+		["zombies", "brute", 96, BRUTE],
+		["zombies", "spitter", 72, SPITTER],
+		["zombies", "denek0", 96, DENEK0],
 	]
 
 func run() -> int:

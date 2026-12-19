@@ -2,10 +2,10 @@
 	"format": "pixelforge-poses",
 	"version": 1,
 	"name": "runner",
-	"width": 48,
-	"height": 60,
+	"width": 72,
+	"height": 84,
 	"palette": {
-		"k": "#141a18",
+		"k": "#1b2421",
 		"x": "#2c3a36",
 		"y": "#4a5a52",
 		"z": "#6f8574",
@@ -22,7 +22,9 @@
 		"c": "#4a5a52",
 		"w": "#6f8574",
 		"d": "#26302c",
-		"e": "#3a4640"
+		"e": "#3a4640",
+		"I": "#2c3631",
+		"P": "#19191a"
 	},
 	"ramps": [
 		[
@@ -60,12 +62,12 @@
 		"hips": {
 			"mass": {
 				"size": [
-					5,
-					4
+					9,
+					6
 				],
 				"ramp": 2,
 				"base": 1,
-				"outline": "k"
+				"outline": "P"
 			},
 			"points": {
 				"hip": [
@@ -80,14 +82,14 @@
 		},
 		"chest": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					4,
-					5
+					7,
+					9
 				],
 				"ramp": 1,
 				"base": 1,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"flat",
 					"round"
@@ -96,53 +98,57 @@
 			"points": {
 				"end": "end",
 				"shoulder": [
-					4,
-					0
-				],
-				"neck": [
 					6,
 					0
 				],
-				"nape": [
-					5,
-					-2
+				"neck": [
+					9,
+					0
 				],
-				"back": [
-					2,
+				"nape": [
+					7,
 					-3
 				],
-				"front": [
+				"back": [
 					3,
-					2
+					-5
+				],
+				"front": [
+					4,
+					3
 				]
 			}
 		},
 		"head": {
 			"rows": [
-				"..kkkk..",
-				".kdyzzk.",
-				"kdyzzZzk",
-				"kyzzzrzk",
-				"kyyzzzzk",
-				".kyzkRRk",
-				"..kkRkk.",
-				"...kk..."
+				"...kkkkkk...",
+				"...kkkkkk...",
+				"..kddyzzzkk.",
+				"kkdyyzzzZzzk",
+				"kkdyyzzzZzzk",
+				"kkyzzzzzrzzk",
+				"kkyyyzzzzzzk",
+				"kkyyyzzzzzzk",
+				"..kyyzkkRRRk",
+				"...kkkRRkkk.",
+				"...kkkRRkkk.",
+				".....kkk...."
 			],
 			"anchor": [
-				4,
-				7
+				6,
+				11
 			]
 		},
 		"thigh": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					3,
-					3
+					5,
+					5
 				],
 				"ramp": 2,
 				"base": 2,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"round",
 					"round"
@@ -154,14 +160,14 @@
 		},
 		"shin": {
 			"bone": {
-				"length": 5,
+				"length": 8,
 				"width": [
-					3,
-					2
+					5,
+					3
 				],
 				"ramp": 0,
 				"base": 2,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"socket",
 					"round"
@@ -173,14 +179,14 @@
 		},
 		"farThigh": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					3,
-					3
+					5,
+					5
 				],
 				"ramp": 2,
 				"base": 1,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"round",
 					"round"
@@ -192,14 +198,14 @@
 		},
 		"farShin": {
 			"bone": {
-				"length": 5,
+				"length": 8,
 				"width": [
-					3,
-					2
+					5,
+					3
 				],
 				"ramp": 0,
 				"base": 1,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"socket",
 					"round"
@@ -211,14 +217,14 @@
 		},
 		"upper": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 0,
 				"base": 2,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"round",
 					"round"
@@ -230,14 +236,14 @@
 		},
 		"fore": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 0,
 				"base": 2,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"socket",
 					"round"
@@ -249,14 +255,14 @@
 		},
 		"farUpper": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 0,
 				"base": 1,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"round",
 					"round"
@@ -268,14 +274,14 @@
 		},
 		"farFore": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 0,
 				"base": 1,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"socket",
 					"round"
@@ -287,10 +293,12 @@
 		},
 		"hand": {
 			"rows": [
-				".kk.",
-				"kzZk",
-				"kyzk",
-				".kk."
+				"..kkk.",
+				"..kkk.",
+				"kkzZZk",
+				"kkyzzk",
+				"kkyzzk",
+				"..kkk."
 			],
 			"anchor": [
 				1,
@@ -299,10 +307,12 @@
 		},
 		"farHand": {
 			"rows": [
-				".kk.",
-				"kyzk",
-				"kxyk",
-				".kk."
+				"..kkk.",
+				"..kkk.",
+				"kkyzzk",
+				"kkxyyk",
+				"kkxyyk",
+				"..kkk."
 			],
 			"anchor": [
 				1,
@@ -311,32 +321,38 @@
 		},
 		"boot": {
 			"rows": [
-				"kyyk..",
-				"kyzzzk",
-				"kkkkkk"
+				"kkyyyk...",
+				"kkyyyk...",
+				"kkyzzzzzk",
+				"kkkkkkkkk",
+				"kkkkkkkkk"
 			],
 			"anchor": [
-				1,
-				1
+				2,
+				2
 			]
 		},
 		"farBoot": {
 			"rows": [
-				"kxxk..",
-				"kxyyyk",
-				"kkkkkk"
+				"kkxxxk...",
+				"kkxxxk...",
+				"kkxyyyyyk",
+				"kkkkkkkkk",
+				"kkkkkkkkk"
 			],
 			"anchor": [
-				1,
-				1
+				2,
+				2
 			]
 		},
 		"ribs": {
 			"rows": [
-				"x.",
-				".x",
-				"x.",
-				".x"
+				"xx.",
+				"xx.",
+				"..x",
+				"xx.",
+				"xx.",
+				"..x"
 			],
 			"anchor": [
 				0,
@@ -345,8 +361,9 @@
 		},
 		"gash": {
 			"rows": [
-				"Rr",
-				"rR"
+				"RRr",
+				"RRr",
+				"rrR"
 			],
 			"anchor": [
 				0,
@@ -359,8 +376,8 @@
 			"name": "stand",
 			"duration": 200,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -421,7 +438,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -518,8 +535,8 @@
 			"name": "idle-1",
 			"duration": 167,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -580,7 +597,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -677,8 +694,8 @@
 			"name": "idle-2",
 			"duration": 167,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -739,7 +756,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -836,8 +853,8 @@
 			"name": "idle-3",
 			"duration": 167,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -898,7 +915,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -995,8 +1012,8 @@
 			"name": "idle-4",
 			"duration": 167,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -1057,7 +1074,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -1154,8 +1171,8 @@
 			"name": "attack-1",
 			"duration": 71,
 			"origin": [
-				23,
-				50
+				35,
+				75
 			],
 			"parts": [
 				{
@@ -1216,7 +1233,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -1313,8 +1330,8 @@
 			"name": "attack-2",
 			"duration": 71,
 			"origin": [
-				23,
-				46
+				35,
+				69
 			],
 			"parts": [
 				{
@@ -1375,7 +1392,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -1472,8 +1489,8 @@
 			"name": "attack-3",
 			"duration": 71,
 			"origin": [
-				25,
-				47
+				38,
+				71
 			],
 			"parts": [
 				{
@@ -1534,7 +1551,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -1631,8 +1648,8 @@
 			"name": "attack-4",
 			"duration": 71,
 			"origin": [
-				27,
-				48
+				41,
+				72
 			],
 			"parts": [
 				{
@@ -1693,7 +1710,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -1790,8 +1807,8 @@
 			"name": "attack-5",
 			"duration": 71,
 			"origin": [
-				26,
-				48
+				40,
+				72
 			],
 			"parts": [
 				{
@@ -1852,7 +1869,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -1949,8 +1966,8 @@
 			"name": "attack-6",
 			"duration": 71,
 			"origin": [
-				24,
-				48
+				37,
+				72
 			],
 			"parts": [
 				{
@@ -2011,7 +2028,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 0
 				},
@@ -2108,8 +2125,8 @@
 			"name": "death-1",
 			"duration": 83,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -2170,7 +2187,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": -16
 				},
@@ -2267,8 +2284,8 @@
 			"name": "death-2",
 			"duration": 83,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -2329,7 +2346,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": -8
 				},
@@ -2426,8 +2443,8 @@
 			"name": "death-3",
 			"duration": 83,
 			"origin": [
-				23,
-				53
+				35,
+				80
 			],
 			"parts": [
 				{
@@ -2488,7 +2505,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 8
 				},
@@ -2585,8 +2602,8 @@
 			"name": "death-4",
 			"duration": 83,
 			"origin": [
-				23,
-				53
+				35,
+				80
 			],
 			"parts": [
 				{
@@ -2647,7 +2664,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 45
 				},
@@ -2744,8 +2761,8 @@
 			"name": "death-5",
 			"duration": 83,
 			"origin": [
-				23,
-				54
+				35,
+				81
 			],
 			"parts": [
 				{
@@ -2806,7 +2823,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 78
 				},
@@ -2903,8 +2920,8 @@
 			"name": "death-6",
 			"duration": 83,
 			"origin": [
-				23,
-				57
+				35,
+				86
 			],
 			"parts": [
 				{
@@ -2965,7 +2982,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-20
 					],
 					"angle": 90
 				},
@@ -3062,7 +3079,7 @@
 	"rig": {
 		"body": "hips",
 		"head": "head",
-		"ground": 46,
+		"ground": 70,
 		"rest": "stand",
 		"legs": [
 			[
@@ -3088,18 +3105,18 @@
 	"motions": {
 		"walk": {
 			"template": "walk",
-			"speed": 16,
-			"stride": 10,
-			"lift": 2,
+			"speed": 24,
+			"stride": 15,
+			"lift": 3,
 			"bob": 1,
 			"duration": 750,
 			"frames": 6
 		},
 		"run": {
 			"template": "run",
-			"speed": 56,
-			"stride": 11,
-			"lift": 3,
+			"speed": 84,
+			"stride": 17,
+			"lift": 5,
 			"bob": 1,
 			"lean": 10,
 			"duration": 426,

@@ -2,10 +2,10 @@
 	"format": "pixelforge-poses",
 	"version": 1,
 	"name": "spitter",
-	"width": 48,
-	"height": 60,
+	"width": 72,
+	"height": 84,
 	"palette": {
-		"k": "#141a18",
+		"k": "#1b2421",
 		"x": "#2c3a36",
 		"y": "#4a5a52",
 		"z": "#6f8574",
@@ -25,7 +25,9 @@
 		"e": "#3a4640",
 		"g": "#4f7a44",
 		"G": "#86a85a",
-		"m": "#b9cf7a"
+		"m": "#b9cf7a",
+		"I": "#282331",
+		"P": "#1a1622"
 	},
 	"ramps": [
 		[
@@ -68,12 +70,12 @@
 		"hips": {
 			"mass": {
 				"size": [
-					8,
-					4
+					14,
+					6
 				],
 				"ramp": 2,
 				"base": 1,
-				"outline": "k"
+				"outline": "P"
 			},
 			"points": {
 				"hip": [
@@ -88,14 +90,14 @@
 		},
 		"chest": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					7,
-					8
+					12,
+					14
 				],
 				"ramp": 1,
 				"base": 1,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"flat",
 					"round"
@@ -104,54 +106,59 @@
 			"points": {
 				"end": "end",
 				"shoulder": [
-					4,
-					0
-				],
-				"neck": [
 					6,
 					0
 				],
-				"nape": [
-					5,
-					-2
+				"neck": [
+					9,
+					0
 				],
-				"back": [
-					2,
+				"nape": [
+					7,
 					-3
 				],
-				"front": [
+				"back": [
 					3,
-					2
+					-5
+				],
+				"front": [
+					4,
+					3
 				]
 			}
 		},
 		"head": {
 			"rows": [
-				"...kkkk..",
-				"..kddyzk.",
-				".kdyzzzzk",
-				"kyzzzZzzk",
-				"kyzzzzrzk",
-				"kyyzzzzzk",
-				".kyzzzzGk",
-				"..kkkkmk.",
-				"....kkk.."
+				".....kkkkkk...",
+				".....kkkkkk...",
+				"...kkdddyzzk..",
+				"..kddyzzzzzzkk",
+				"..kddyzzzzzzkk",
+				"kkyzzzzzZzzzkk",
+				"kkyzzzzzzrrzkk",
+				"kkyzzzzzzrrzkk",
+				"kkyyyzzzzzzzkk",
+				"..kyyzzzzzzGkk",
+				"..kyyzzzzzzGkk",
+				"...kkkkkkmmk..",
+				"......kkkkk...",
+				"......kkkkk..."
 			],
 			"anchor": [
-				4,
-				8
+				6,
+				13
 			]
 		},
 		"thigh": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					3,
-					3
+					5,
+					5
 				],
 				"ramp": 2,
 				"base": 2,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"round",
 					"round"
@@ -163,14 +170,14 @@
 		},
 		"shin": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					3,
-					2
+					5,
+					3
 				],
 				"ramp": 2,
 				"base": 2,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"socket",
 					"round"
@@ -182,14 +189,14 @@
 		},
 		"farThigh": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					3,
-					3
+					5,
+					5
 				],
 				"ramp": 2,
 				"base": 1,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"round",
 					"round"
@@ -201,14 +208,14 @@
 		},
 		"farShin": {
 			"bone": {
-				"length": 6,
+				"length": 9,
 				"width": [
-					3,
-					2
+					5,
+					3
 				],
 				"ramp": 2,
 				"base": 1,
-				"outline": "k",
+				"outline": "P",
 				"caps": [
 					"socket",
 					"round"
@@ -220,14 +227,14 @@
 		},
 		"upper": {
 			"bone": {
-				"length": 5,
+				"length": 8,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 1,
 				"base": 2,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"round",
 					"round"
@@ -239,14 +246,14 @@
 		},
 		"fore": {
 			"bone": {
-				"length": 5,
+				"length": 8,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 0,
 				"base": 2,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"socket",
 					"round"
@@ -258,14 +265,14 @@
 		},
 		"farUpper": {
 			"bone": {
-				"length": 5,
+				"length": 8,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 1,
 				"base": 1,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"round",
 					"round"
@@ -277,14 +284,14 @@
 		},
 		"farFore": {
 			"bone": {
-				"length": 5,
+				"length": 8,
 				"width": [
-					2,
-					2
+					3,
+					3
 				],
 				"ramp": 0,
 				"base": 1,
-				"outline": "k",
+				"outline": "I",
 				"caps": [
 					"socket",
 					"round"
@@ -296,10 +303,12 @@
 		},
 		"hand": {
 			"rows": [
-				".kk.",
-				"kzZk",
-				"kyzk",
-				".kk."
+				"..kkk.",
+				"..kkk.",
+				"kkzZZk",
+				"kkyzzk",
+				"kkyzzk",
+				"..kkk."
 			],
 			"anchor": [
 				1,
@@ -308,10 +317,12 @@
 		},
 		"farHand": {
 			"rows": [
-				".kk.",
-				"kyzk",
-				"kxyk",
-				".kk."
+				"..kkk.",
+				"..kkk.",
+				"kkyzzk",
+				"kkxyyk",
+				"kkxyyk",
+				"..kkk."
 			],
 			"anchor": [
 				1,
@@ -320,50 +331,59 @@
 		},
 		"boot": {
 			"rows": [
-				"kcck..",
-				"kccwck",
-				"kkkkkk"
+				"kkccck...",
+				"kkccck...",
+				"kkcccwcck",
+				"kkkkkkkkk",
+				"kkkkkkkkk"
 			],
 			"anchor": [
-				1,
-				1
+				2,
+				2
 			]
 		},
 		"farBoot": {
 			"rows": [
-				"kbbk..",
-				"kbbcbk",
-				"kkkkkk"
+				"kkbbbk...",
+				"kkbbbk...",
+				"kkbbbcbbk",
+				"kkkkkkkkk",
+				"kkkkkkkkk"
 			],
 			"anchor": [
-				1,
-				1
+				2,
+				2
 			]
 		},
 		"sac": {
 			"rows": [
-				".kkkk.",
-				"kGGmmk",
-				"kgGGmk",
-				"kgGGGk",
-				".kgGk.",
-				"..kk.."
+				"..kkkkkk.",
+				"..kkkkkk.",
+				"kkGGGmmmk",
+				"kkgGGGmmk",
+				"kkgGGGmmk",
+				"kkgGGGGGk",
+				"..kggGkk.",
+				"..kggGkk.",
+				"...kkk..."
 			],
 			"anchor": [
-				1,
-				1
+				2,
+				2
 			]
 		},
 		"sacSmall": {
 			"rows": [
-				".kkk.",
-				"kgGmk",
-				".kgk.",
-				"..k.."
+				"..kkkk..",
+				"..kkkk..",
+				"kkgGGmkk",
+				"..kggk..",
+				"..kggk..",
+				"...kk..."
 			],
 			"anchor": [
-				1,
-				1
+				2,
+				2
 			]
 		}
 	},
@@ -372,8 +392,8 @@
 			"name": "stand",
 			"duration": 200,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -434,7 +454,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -523,8 +543,8 @@
 			"name": "idle-1",
 			"duration": 200,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -585,7 +605,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -674,8 +694,8 @@
 			"name": "idle-2",
 			"duration": 200,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -736,7 +756,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -825,8 +845,8 @@
 			"name": "idle-3",
 			"duration": 200,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -887,7 +907,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -976,8 +996,8 @@
 			"name": "idle-4",
 			"duration": 200,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -1038,7 +1058,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -1127,8 +1147,8 @@
 			"name": "attack-1",
 			"duration": 100,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -1189,7 +1209,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -1278,8 +1298,8 @@
 			"name": "attack-2",
 			"duration": 100,
 			"origin": [
-				22,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -1340,7 +1360,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -1429,8 +1449,8 @@
 			"name": "attack-3",
 			"duration": 100,
 			"origin": [
-				22,
-				48
+				34,
+				72
 			],
 			"parts": [
 				{
@@ -1491,7 +1511,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -1580,8 +1600,8 @@
 			"name": "attack-4",
 			"duration": 100,
 			"origin": [
-				24,
-				48
+				37,
+				72
 			],
 			"parts": [
 				{
@@ -1642,7 +1662,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -1731,8 +1751,8 @@
 			"name": "attack-5",
 			"duration": 100,
 			"origin": [
-				24,
-				48
+				37,
+				72
 			],
 			"parts": [
 				{
@@ -1793,7 +1813,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -1882,8 +1902,8 @@
 			"name": "attack-6",
 			"duration": 100,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -1944,7 +1964,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 0
 				},
@@ -2033,8 +2053,8 @@
 			"name": "death-1",
 			"duration": 100,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -2095,7 +2115,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": -16
 				},
@@ -2184,8 +2204,8 @@
 			"name": "death-2",
 			"duration": 100,
 			"origin": [
-				23,
-				48
+				35,
+				72
 			],
 			"parts": [
 				{
@@ -2246,7 +2266,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": -8
 				},
@@ -2335,8 +2355,8 @@
 			"name": "death-3",
 			"duration": 100,
 			"origin": [
-				23,
-				53
+				35,
+				80
 			],
 			"parts": [
 				{
@@ -2397,7 +2417,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 8
 				},
@@ -2486,8 +2506,8 @@
 			"name": "death-4",
 			"duration": 100,
 			"origin": [
-				23,
-				53
+				35,
+				80
 			],
 			"parts": [
 				{
@@ -2548,7 +2568,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 45
 				},
@@ -2637,8 +2657,8 @@
 			"name": "death-5",
 			"duration": 100,
 			"origin": [
-				23,
-				54
+				35,
+				81
 			],
 			"parts": [
 				{
@@ -2699,7 +2719,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 78
 				},
@@ -2788,8 +2808,8 @@
 			"name": "death-6",
 			"duration": 100,
 			"origin": [
-				23,
-				57
+				35,
+				86
 			],
 			"parts": [
 				{
@@ -2850,7 +2870,7 @@
 					"part": "hips",
 					"at": [
 						0,
-						-15
+						-21
 					],
 					"angle": 90
 				},
@@ -2939,7 +2959,7 @@
 	"rig": {
 		"body": "hips",
 		"head": "head",
-		"ground": 46,
+		"ground": 70,
 		"rest": "stand",
 		"legs": [
 			[
@@ -2965,9 +2985,9 @@
 	"motions": {
 		"walk": {
 			"template": "walk",
-			"speed": 11,
-			"stride": 7,
-			"lift": 1,
+			"speed": 17,
+			"stride": 11,
+			"lift": 2,
 			"bob": 1,
 			"duration": 858,
 			"frames": 6
