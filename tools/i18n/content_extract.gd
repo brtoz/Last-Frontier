@@ -68,6 +68,8 @@ static func collect() -> Dictionary:
 		if res == null:
 			continue
 		_walk(res, path, out, {})
+	# Sahnelere gömülü görünen adlar (depolar, engeller, hikâye noktaları; koordinatör, Aşama 8 entegrasyonu).
+	_scan_scenes("res://scenes/world", out)
 	for pair in CODE_CONTENT:
 		var script := load(pair[0]) as GDScript
 		if script == null:
@@ -79,6 +81,25 @@ static func collect() -> Dictionary:
 		if value is String:
 			_add(out, value, "%s:%s" % [pair[0], pair[1]])
 	return out
+
+
+static func _scan_scenes(dir_path: String, out: Dictionary) -> void:
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return
+	var re := RegEx.new()
+	re.compile('^(title|display_name|description|unlock_hint) = "((?:[^"\\\\]|\\\\.)*)"$')
+	for f in dir.get_files():
+		if not f.ends_with(".tscn"):
+			continue
+		var path := dir_path.path_join(f)
+		var text := FileAccess.get_file_as_string(path)
+		for line in text.split("\n"):
+			var m := re.search(line)
+			if m != null:
+				_add(out, m.get_string(2).c_unescape(), path)
+	for d in dir.get_directories():
+		_scan_scenes(dir_path.path_join(d), out)
 
 
 static func _list_tres(dir_path: String, files: PackedStringArray) -> void:

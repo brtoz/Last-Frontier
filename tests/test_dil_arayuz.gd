@@ -14,7 +14,7 @@ const Extract := preload("res://tools/i18n/extract.gd")
 const ASPECTS: Array[Vector2i] = [Vector2i(640, 360), Vector2i(780, 360), Vector2i(480, 360)]
 const TEST_SETTINGS := "user://y1_test_settings.cfg"
 ## Y2'nin en_content.po'su tamamlanınca (koordinatör birleştirdikten sonra) true yapılabilir.
-const STRICT_CONTENT := false
+const STRICT_CONTENT := true
 ## Çevrilmeyen özel adlar ve iki dilli metinler (MIMARI: özel adlar çevrilmez).
 const SPECIAL: Array[String] = ["Son Sınır", "SON SINIR", "Ece", "Kemal", "Leyla", "Selim", "Erdem", "Denek 0",
 	"SINIR-7", "Dil / Language", "Türkçe", "English", "FPS"]

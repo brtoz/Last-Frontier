@@ -1040,3 +1040,92 @@ msgstr "Walker"
 msgid "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
 msgstr "Leyla is gone. But her notes are with us; the answers we need are in them."
 
+
+# Sahne içi adlar (koordinatör, entegrasyon)
+msgid "Acil servis dolabı"
+msgstr "ER supply cabinet"
+
+msgid "Akaryakıt istasyonu"
+msgstr "Gas station"
+
+msgid "Avcı kulübesi"
+msgstr "Hunter's cabin"
+
+msgid "Barikat"
+msgstr "Barricade"
+
+msgid "Barınak sandığı"
+msgstr "Shelter crate"
+
+msgid "Eczane deposu"
+msgstr "Pharmacy depot"
+
+msgid "Erdem'in telsizi"
+msgstr "Erdem's radio"
+
+msgid "Ev kileri"
+msgstr "House pantry"
+
+msgid "Fabrika barikatı"
+msgstr "Factory barricade"
+
+msgid "Fabrika deposu"
+msgstr "Factory warehouse"
+
+msgid "Gözetleme kulesi"
+msgstr "Watchtower"
+
+msgid "Güvenlik kapısı"
+msgstr "Security door"
+
+msgid "Güvenlik odası"
+msgstr "Security room"
+
+msgid "Hastane eczanesi"
+msgstr "Hospital pharmacy"
+
+msgid "Kilitli kapı"
+msgstr "Locked door"
+
+msgid "Kontrol noktası kapısı"
+msgstr "Checkpoint gate"
+
+msgid "Laboratuvar dolabı"
+msgstr "Lab cabinet"
+
+msgid "Polis karakolu"
+msgstr "Police station"
+
+msgid "Silah deposu"
+msgstr "Weapons depot"
+
+msgid "Süpermarket"
+msgstr "Supermarket"
+
+msgid "Sığınak ambarı"
+msgstr "Refuge storeroom"
+
+msgid "Tedavi prototipi"
+msgstr "Cure prototype"
+
+msgid "Terk edilmiş market"
+msgstr "Abandoned market"
+
+msgid "Topluluk kampı"
+msgstr "Community camp"
+
+msgid "Yakıt tankı"
+msgstr "Fuel tank"
+
+msgid "Yayın odası"
+msgstr "Broadcast room"
+
+msgid "Yoldaki enkaz"
+msgstr "Debris on the road"
+
+msgid "Yıkık köprü"
+msgstr "Broken bridge"
+
+msgid "Şehir barikatı"
+msgstr "City barricade"
+
