@@ -85,6 +85,16 @@
 | etkisiz hâle getir | take down | |
 | asker / işçi / mühendis | soldier / worker / engineer | |
 | yiyecek, ilaç, metal, yakıt, mühimmat, odun | food, medicine, metal, fuel, ammo, wood | |
+| moral | morale | B1. Kademeler: Düşük/Normal/Yüksek → Low/Normal/High. |
+| enfekte / enfeksiyon | infected / infection | B1. "tedavi ediliyor" → "being treated" (hastanın tedavisi; aranan çare "cure"). |
+| eşlik (asker) | escort | B1. "Eşlik: açık/kapalı" → "Escort: on/off". |
+| ekipman | equipment | B1. Yönetim sekmesinin adı kısa: "Gear". |
+| gizli oda | secret room | B1/A4. |
+| nüfus / nüfus sınırı | population / population limit | B1. |
+| hava tahmini; açık, yağmurlu, sisli | forecast; clear, rainy, foggy | B1. |
+| Karargâh | Headquarters / HQ | Bina adı "Headquarters"; dar satırda "HQ" ("Karargâh Sv.2" → "HQ Lv.2"). |
+| Kışla | Barracks | |
+| çanta | bag | A3. "depoya geçer" → "moves to storage". |
 
 ## Final adları
 | TR | EN |

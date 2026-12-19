@@ -319,14 +319,14 @@ func refresh_status() -> void:
 	refresh_wave()
 
 func _on_morale_changed(value: float, tier: StringName) -> void:
-	var old: Variant = _morale_icon.get_meta(&"tier", null)
+	var old: StringName = _morale_icon.get_meta(&"tier") if _morale_icon.has_meta(&"tier") else &""
 	_morale_icon.texture = UiIcons.icon(MORALE_ICONS.get(tier, &"morale_normal"))
 	_morale_icon.set_meta(&"tier", tier)
 	_morale_label.text = "%d" % roundi(value)
 	_morale_label.add_theme_color_override("font_color", morale_color(tier))
 	_morale_icon.tooltip_text = tr("Moral: %d (%s)") % [roundi(value), morale_tier_name(tier)]
 	# Kademe değişince kısa bildirim (ilk okuma hariç).
-	if old != null and old != tier:
+	if old != &"" and old != tier:
 		if tier == Settlement.TIER_LOW:
 			notify(tr("Moral düştü: iş ve savaş yavaşladı"), UiStyle.BAD)
 		elif tier == Settlement.TIER_HIGH:
