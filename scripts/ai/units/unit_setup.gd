@@ -32,3 +32,7 @@ extends Resource
 @export var hospital_group := &"hospitals"
 ## Hastane sayılan bina kimliği (BuildingData.id).
 @export var hospital_id := &"hospital"
+## Hastane yatağının bu yatay uzaklığında canlı zombi varsa (ör. yanındaki duvar düştü) yaralılar ve
+## doktorlar yatak yerine yerleşim merkezine çekilir (Z: duvara dayanan ya da gedikten giren zombiler yatakta bekleyen
+## yaralıları öldürüyordu). 0: kapalı.
+@export var care_danger_radius := 160.0

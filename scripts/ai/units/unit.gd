@@ -546,7 +546,8 @@ func _move_to(x: float, moving_state: State) -> bool:
 		velocity.x = 0.0
 		return false
 	var speed := stats.move_speed
-	if (moving_state == State.MOVING or moving_state == State.RETURNING or moving_state == State.INJURED) \
+	if (moving_state == State.MOVING or moving_state == State.RETURNING or moving_state == State.INJURED \
+			or moving_state == State.DEFENDING) \
 			and absf(global_position.x - settlement_x) > stats.outside_radius:
 		speed *= stats.outside_speed_mult
 	velocity.x = signf(dx) * speed
