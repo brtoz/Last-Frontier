@@ -80,6 +80,7 @@ func _process(delta: float) -> void:
 		_defense_dirty = false
 		assign_defense()
 	_solo_timer -= delta
+	_care_threat_left -= delta
 	if _solo_timer <= 0.0:
 		_solo_timer = SOLO_REEVALUATE_SEC
 		_update_solo_soldier()
@@ -334,9 +335,25 @@ func claim_patient(doctor: Unit) -> Unit:
 ## Hastane yoksa birliğin merkezdeki yeri.
 func care_x(unit: Unit) -> float:
 	var h := hospital_x(unit != null and unit.injured)
-	if not is_nan(h):
+	if not is_nan(h) and not _care_point_threatened(h):
 		return h
 	return setup.settlement_x + (unit.home_offset if unit != null else 0.0)
+
+## Bakım noktasının `care_danger_radius` içinde canlı zombi var mı (yarım saniyede bir hesaplanır).
+var _care_threat_x := NAN
+var _care_threat := false
+var _care_threat_left := 0.0
+
+func _care_point_threatened(x: float) -> bool:
+	if setup.care_danger_radius <= 0.0 or not is_inside_tree():
+		return false
+	if _care_threat_left > 0.0 and absf(x - _care_threat_x) < 1.0:
+		return _care_threat
+	_care_threat_x = x
+	_care_threat_left = SOLO_REEVALUATE_SEC
+	_care_threat = TargetIndex.nearest_in_groups(get_tree(), Unit.ZOMBIE_GROUPS,
+			Vector2(x, 0.0), setup.care_danger_radius) != null
+	return _care_threat
 
 ## Merkeze en yakın Hastanenin doktor noktası (`bed`: yatak noktası) x'i; Hastane yoksa NAN.
 ## I'nin Hastanesi `setup.hospital_group` grubundan, yoksa `setup.hospital_id` kimlikli binalardan bulunur.

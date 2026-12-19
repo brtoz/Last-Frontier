@@ -218,7 +218,7 @@ func work_rate() -> float:
 
 # --- İşçi ve mühendis ---
 func _think_worker(delta: float) -> void:
-	if DayNightManager.is_night():
+	if DayNightManager.is_night() or _must_return_before_night():
 		_drop_job()
 		_go_home()
 		return
@@ -317,6 +317,23 @@ func _drop_job() -> void:
 func _on_job_ended(_j: Job) -> void:
 	_drop_job()
 	_job_poll = 0.0
+
+## Gece bastırmadan merkeze dönmek gerekiyor mu (Z: duvar dışında gece yakalanıp ölüyorlardı)?
+## Birliğin kendisi ya da elindeki işin hedefi duvar dışındaysa ve kalan gündüz oradan dönüşe ancak yetiyorsa.
+func _must_return_before_night() -> bool:
+	if _too_late_outside(global_position.x):
+		return true
+	return job != null and is_instance_valid(job.target) and _too_late_outside(job.target.global_position.x)
+
+## `x` duvar dışındaysa ve kalan gündüz (`dusk_return_margin` payıyla) oradan eve dönüşe yetmiyorsa true.
+func _too_late_outside(x: float) -> bool:
+	if stats.dusk_return_margin < 0.0 or absf(x - settlement_x) <= stats.outside_radius:
+		return false
+	var speed := maxf(stats.move_speed * stats.outside_speed_mult, 0.001)
+	# Evre süresi DayNightManager.time_scale ile akar; yürüme gerçek zamanlı.
+	var travel := absf(x - _home_x()) / speed * DayNightManager.time_scale
+	var left := DayNightManager.current_phase_length() - DayNightManager.phase_time
+	return left <= travel + stats.dusk_return_margin
 
 func _home_x() -> float:
 	return settlement_x + home_offset
@@ -529,7 +546,8 @@ func _move_to(x: float, moving_state: State) -> bool:
 		velocity.x = 0.0
 		return false
 	var speed := stats.move_speed
-	if (moving_state == State.MOVING or moving_state == State.RETURNING) \
+	if (moving_state == State.MOVING or moving_state == State.RETURNING or moving_state == State.INJURED \
+			or moving_state == State.DEFENDING) \
 			and absf(global_position.x - settlement_x) > stats.outside_radius:
 		speed *= stats.outside_speed_mult
 	velocity.x = signf(dx) * speed
