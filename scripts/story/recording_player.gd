@@ -188,7 +188,8 @@ func _layout() -> void:
 	_text.custom_minimum_size.x = w - 12.0
 	_panel.reset_size()
 	_panel.size.x = w
-	_panel.position = Vector2(round((vp.x - w) * 0.5), ins.y + 34.0)
+	# HUD (üst sol kutu ve görev satırı) altında, ortada.
+	_panel.position = Vector2(round((vp.x - w) * 0.5), ins.y + 128.0)
 
 func _on_gui_input(event: InputEvent) -> void:
 	var tap: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
