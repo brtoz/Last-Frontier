@@ -18,7 +18,8 @@ extends Node
 signal progressed(research_id: StringName, ratio: float)
 
 const GROUP := &"research_manager"
-const DEFAULT_TREE := preload("res://data/research/research_tree.tres")
+## `preload` değil: BuildingData → ResearchManager → research_tree → bina verisi döngüsünü kırar (Aşama 8).
+const DEFAULT_TREE_PATH := "res://data/research/research_tree.tres"
 
 enum Status { LOCKED, AVAILABLE, ACTIVE, DONE }
 
@@ -39,7 +40,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	add_to_group(Const.GROUP_SAVEABLE)
 	if tree == null:
-		tree = DEFAULT_TREE
+		tree = load(DEFAULT_TREE_PATH) as ResearchTree
 	EventBus.day_started.connect(_on_day_started)
 	EventBus.building_destroyed.connect(_on_building_destroyed)
 
