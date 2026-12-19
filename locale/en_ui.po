@@ -497,6 +497,10 @@ msgstr "Use"
 msgid "Kurtar"
 msgstr "Rescue"
 
+#: scripts/ai/units/survivor.gd
+msgid "Yer yok: Karargâh'ı geliştir"
+msgstr "No room: upgrade the Headquarters"
+
 #: scripts/ui/game_over.gd:89
 msgid "Kurtarılan insan: %d"
 msgstr "People rescued: %d"

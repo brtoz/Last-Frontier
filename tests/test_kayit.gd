@@ -72,6 +72,8 @@ func _test_roundtrip() -> void:
 	(a.get_node("Regions/Baslangic/Pickups/WoodL1") as ResourcePickup).remaining = 1
 	(a.get_node("BuildSites/WallLeft") as BuildSite).load_save_data({"state": BuildSite.State.BUILDING, "work_done": 2.0})
 	(a.get_node("BuildSites/Tower") as BuildSite).load_save_data({"state": BuildSite.State.BUILT, "health": 33.0})
+	# A2: işçi→asker için Kışla gerekir.
+	(a.get_node("BuildSites/Barracks") as BuildSite).load_save_data({"state": BuildSite.State.BUILT})
 	check(um.change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER), "rol değişimi")
 	var some_unit: Unit = um.get_units()[0]
 	some_unit.global_position.x = 123.0
