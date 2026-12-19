@@ -10,6 +10,7 @@ Bu rehber, Play Console hesabı açıldığında (KARARLAR 51) yayını adım ad
 | `store/gorseller/tanitim_1024x500.png` | Tanıtım görseli 1024x500 |
 | `store/ekran/tr/*.png`, `store/ekran/en/*.png` | Telefon ekran görüntüleri (1280x720; İngilizceler Y1 sonrası) |
 | `store/gizlilik-politikasi.md` | Gizlilik politikası metni (herkese açık bir adreste yayınlanmalı, aşağıda) |
+| `store/gizlilik-politikasi.html` | Aynı metnin TR+EN web sayfası |
 | `store/derecelendirme-ve-veri.md` | İçerik derecelendirmesi ve Veri güvenliği yanıtları |
 | `export/son-sinir-release.aab` | Yüklenecek paket (koordinatör üretir, depoya girmez) |
 
@@ -27,7 +28,7 @@ Bu rehber, Play Console hesabı açıldığında (KARARLAR 51) yayını adım ad
 1. **Hesap:** play.google.com/console → geliştirici hesabı (kişisel), 25 $ tek seferlik ücret, kimlik doğrulama. Doğrulama birkaç gün sürebilir.
 2. **Uygulama oluştur:** Ad "Son Sınır", varsayılan dil Türkçe, tür **Oyun**, **Ücretsiz**. Beyanları onayla.
 3. **Mağaza girişi:** `store/magaza-tr.md`'yi gir; "Çeviri ekle" → İngilizce (ABD) için `store/magaza-en.md`. Simge, tanıtım görseli, en az 2 ekran görüntüsü (her dile kendi görüntüleri). Kategori Strateji, iletişim e-postası.
-4. **Gizlilik politikası adresi:** metni herkese açık bir sayfada yayınla (ör. Google Sites, ya da koordinatörün hazırlayacağı sayfa herkese açık paylaşılarak) ve adresini gir.
+4. **Gizlilik politikası adresi:** `store/gizlilik-politikasi.html` sayfasını herkese açık bir adreste yayınla ve adresi mağaza girişindeki "Gizlilik politikası" alanına yaz.
 5. **Uygulama içeriği:** `store/derecelendirme-ve-veri.md`'deki yanıtlarla derecelendirme anketi, veri güvenliği, reklam (yok), hedef kitle (13+).
 6. **Kapalı test (yeni kişisel hesaplar için zorunlu):** Google, Kasım 2023'ten sonra açılan kişisel hesaplarda üretime çıkmadan önce **en az 12 test kullanıcısının 14 gün boyunca** kapalı teste katılmasını istiyor. Test → Kapalı test → yeni kanal → AAB'yi yükle → test kullanıcılarının e-posta listesi → katılım bağlantısını paylaş. 14 gün dolunca Console'dan üretim erişimi istenir (birkaç soruya cevap).
 7. **Üretim:** Üretim → Yeni sürüm → AAB yükle (veya testteki sürümü yükselt), sürüm notu ("İlk sürüm"), ülkeler (tümü ya da seçili), incelemeye gönder. İnceleme genelde birkaç gün sürer.
