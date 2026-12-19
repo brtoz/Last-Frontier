@@ -6,6 +6,9 @@ extends Node
 ##   gün, dalga sayısı, gece başı birlik (rol dağılımı), ölümler (rol/öldüren tür/konum: içeride|duvarda|dışarıda),
 ##   duvar canı (gece başı → gece sonu, en düşük), yaralanma/iyileşme sayısı, mühimmat/ilaç tükenmesi.
 ## Bittiğinde "DENGE_SONUC" satırı (JSON).
+## B3 ekleri (Aşama 9 sistemleri): her gün doğumunda "GUN_OZET" (moral, hava, nüfus/sınır, bölüm, stok, aç),
+## sonuçta toplamlar: enfeksiyon (bulaşma/iyileşme/enfeksiyondan ölüm), moral kademelerinde geçen süre (oyun sn),
+## hava günleri, aç kalınan günler, kaynakların sıfırda geçirdiği süre, gündüz/gece ölümleri.
 
 var _night := false
 var _day := 0
@@ -27,6 +30,22 @@ var _soldier_melee_samples := 0
 ## trace=N: N. gecede 2 sn'de bir ayrıntılı durum yazar (duvarlar, duvar yakınındaki zombiler, askerler).
 var _trace_night := -1
 var _trace_left := 0.0
+# B3 toplamları
+var _infected := 0
+var _cured := 0
+var _infection_deaths := 0
+var _deaths_total := 0
+var _deaths_day := 0
+var _tier_time := {}
+var _weather_days := {}
+var _hungry_days := 0
+var _hungry_total := 0
+var _zero_time := {}
+var _morale_min := 100.0
+var _morale_max := 0.0
+var _days: Array = []
+var _last_day_logged := 0
+var _wall_x := Vector2(-360.0, 360.0)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -43,6 +62,13 @@ func _ready() -> void:
 	EventBus.unit_died.connect(_on_unit_died)
 	EventBus.unit_injured.connect(func(_u: Node) -> void: if _night: _injured += 1)
 	EventBus.unit_healed.connect(func(_u: Node) -> void: if _night: _healed += 1)
+	EventBus.unit_infected.connect(func(_u: Node) -> void: _infected += 1)
+	EventBus.unit_cured.connect(func(_u: Node) -> void: _cured += 1)
+	EventBus.food_distributed.connect(func(_f: int, h: int) -> void:
+		if h > 0:
+			_hungry_days += 1
+			_hungry_total += h)
+	EventBus.day_started.connect(_on_day_log)
 	EventBus.story_ending_reached.connect(func(id: StringName, _t: String, _e: String) -> void: _finish(String(id)))
 	EventBus.game_over.connect(func(_a: Variant = null) -> void: _finish("game_over"))
 
@@ -97,6 +123,7 @@ func _on_night(d: int) -> void:
 		_hook_unit(u)
 
 func _process(delta: float) -> void:
+	_track(delta)
 	if not _night:
 		return
 	if _day == _trace_night:
@@ -114,25 +141,86 @@ func _process(delta: float) -> void:
 		_ammo_out = true
 	if ResourceManager.get_amount(Const.RES_MEDICINE) <= 0:
 		_med_out = true
-	_samples += 1
 	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
 		var unit := u as Unit
-		if unit and unit.is_alive() and absf(unit.global_position.x) > 360.0:
-			_outside_samples += 1
+		if unit and unit.is_alive():
+			_samples += 1
+			if _where(unit.global_position.x) == "dis":
+				_outside_samples += 1
 		if unit and unit.role == Const.ROLE_SOLDIER and unit.melee:
 			_soldier_melee_samples += 1
 
+## Moral kademesi, kaynakların sıfırda kaldığı süre (oyun saniyesi; duraklamada sayılmaz).
+func _track(delta: float) -> void:
+	if get_tree().paused or get_tree().current_scene == null or get_tree().current_scene.name != "TestMap":
+		return
+	var tier := String(Settlement.morale_tier())
+	_tier_time[tier] = float(_tier_time.get(tier, 0.0)) + delta
+	_morale_min = minf(_morale_min, Settlement.morale)
+	_morale_max = maxf(_morale_max, Settlement.morale)
+	for k in [Const.RES_FOOD, Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL, Const.RES_WOOD, Const.RES_METAL]:
+		if ResourceManager.get_amount(k) <= 0:
+			_zero_time[String(k)] = float(_zero_time.get(String(k), 0.0)) + delta
+
+## Duvar inşa noktalarının x'i (A2: -640/700). Yoksa eski ±360.
+func _update_wall_x() -> void:
+	var scene := get_tree().current_scene
+	var sites := scene.get_node_or_null("BuildSites") if scene else null
+	if sites == null:
+		return
+	var l := sites.get_node_or_null("WallLeft") as Node2D
+	var r := sites.get_node_or_null("WallRight") as Node2D
+	if l and r:
+		_wall_x = Vector2(l.global_position.x, r.global_position.x)
+
 func _where(x: float) -> String:
-	var ax := absf(x)
-	if ax > 362.0:
+	if x < _wall_x.x - 12.0 or x > _wall_x.y + 12.0:
 		return "dis"
-	if ax > 300.0:
+	if x < _wall_x.x + 60.0 or x > _wall_x.y - 60.0:
 		return "duvar"
 	return "ic"
+
+func _on_day_log(d: int) -> void:
+	if d == _last_day_logged:
+		return
+	_last_day_logged = d
+	_update_wall_x()
+	var w := String(Weather.current)
+	_weather_days[w] = int(_weather_days.get(w, 0)) + 1
+	var stock := {}
+	for k in ResourceManager.get_all():
+		stock[String(k)] = ResourceManager.get_amount(k)
+	var row := {
+		"gun": d,
+		"bolum": StoryState.chapter,
+		"moral": snappedf(Settlement.morale, 0.1),
+		"kademe": String(Settlement.morale_tier()),
+		"hava": w,
+		"nufus": Settlement.population(),
+		"sinir": Settlement.population_cap(),
+		"stok": stock,
+		"enfekte_simdi": _count_infected(),
+	}
+	_days.append(row)
+	print("GUN_OZET ", JSON.stringify(row))
+
+func _count_infected() -> int:
+	var n := 0
+	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
+		if u.get("infected") == true:
+			n += 1
+	return n
 
 func _on_unit_died(u: Node) -> void:
 	var unit := u as Unit
 	var kind: String = _last_hit.get(u.get_instance_id(), "?")
+	_deaths_total += 1
+	if not _night:
+		_deaths_day += 1
+	var infected_death: bool = unit != null and unit.get("infected") == true and not _night
+	if infected_death:
+		_infection_deaths += 1
+		kind = "enfeksiyon"
 	var rec := {
 		"rol": String(unit.role) if unit else "?",
 		"tur": kind,
@@ -178,7 +266,17 @@ func _finish(result: String) -> void:
 	var per := []
 	for r in _summary:
 		per.append([r["gun"], r["dalga"], r["olum"]])
-	print("DENGE_SONUC ", JSON.stringify({"sonuc": result, "gun": DayNightManager.day, "geceler": per}))
+	var tiers := {}
+	for k in _tier_time:
+		tiers[k] = int(_tier_time[k])
+	var zero := {}
+	for k in _zero_time:
+		zero[k] = int(_zero_time[k])
+	print("DENGE_SONUC ", JSON.stringify({"sonuc": result, "gun": DayNightManager.day, "bolum": StoryState.chapter,
+		"olum": _deaths_total, "olum_gunduz": _deaths_day, "enfekte": _infected, "iyilesen_enf": _cured,
+		"enf_olum": _infection_deaths, "moral_kademe_sn": tiers, "moral_min": snappedf(_morale_min, 0.1),
+		"moral_max": snappedf(_morale_max, 0.1), "moral_son": snappedf(Settlement.morale, 0.1), "hava_gun": _weather_days,
+		"ac_gun": _hungry_days, "ac_toplam": _hungry_total, "sifir_sn": zero, "geceler": per}))
 
 func _trace() -> void:
 	var zs := []

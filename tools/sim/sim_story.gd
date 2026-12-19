@@ -6,6 +6,9 @@ extends Node
 ##   godot --headless --path . res://scenes/world/test_map.tscn -- days=30 [force] [surrender] [final_day=12]
 ##   rm override.cfg
 ## Kaynakları her adımda doldurur (ekonomi sınanmaz), hedeflere ışınlanır, kararları seçer; savaş ve birlik yapay zekâsı gerçek.
+## `economy=1` (B3): kaynaklar DOLDURULMAZ. Bot pickup toplar (çantaya), çanta dolunca ya da akşam yerleşime
+## dönüp teslim eder, sandıkları açar; atölye, jeneratör, ilaç ve enfeksiyon gerçek işler. Işınlanmanın
+## yerine yol süresi beklenir (mesafe / `travel_speed`), gün biterken eve dönülür.
 var t := 0.0
 var next_act := 0.0
 var next_log := 0.0
@@ -15,6 +18,12 @@ var done := false
 var max_day := 40
 var last_obj := ""
 var final_day := 0
+var economy := false
+## Ekonomi kipinde yürüyüş/koşu ortalaması (px/sn): ışınlanma sonrası bu kadar beklenir.
+var travel_speed := 140.0
+## Çanta bu oranda dolunca eve dönülür.
+var bag_return_ratio := 0.8
+var _skipped_full := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -23,6 +32,8 @@ func _ready() -> void:
 		if a == "surrender": c2 = 1
 		if a.begins_with("days="): max_day = int(a.substr(5))
 		if a.begins_with("final_day="): final_day = int(a.substr(10))
+		if a == "economy=1" or a == "economy": economy = true
+	if economy: print("SIM_STORY ekonomi kipi")
 	Engine.time_scale = 8.0
 	EventBus.quest_started.connect(func(q): _p("GÖREV BAŞLADI %s" % q))
 	EventBus.quest_completed.connect(func(q): _p("GÖREV TAMAM %s" % q))
@@ -53,6 +64,10 @@ func _process(delta: float) -> void:
 	if done or _scene() == null or _scene().name == "TestRunner": return
 	t += delta
 	_dialogue()
+	# Bot oyuncusu ölmez (ekonomi kipinde yol beklerken de): savaşı birlikler yapar.
+	var pl0 := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)
+	var hc0 := HealthComponent.of(pl0) if pl0 else null
+	if hc0 and not hc0.is_dead: hc0.set_health(hc0.max_health)
 	if t >= next_act:
 		next_act = t + 1.0
 		_act()
@@ -86,6 +101,9 @@ func _main_obj() -> Array:
 	return []
 
 func _go(pl: Node2D, x: float) -> void:
+	if economy:
+		# Yol süresi: hedefe varana kadar bot başka bir şey yapmaz.
+		next_act = maxf(next_act, t + absf(x - pl.global_position.x) / travel_speed)
 	pl.global_position.x = x
 	RegionManager.refresh()
 
@@ -94,11 +112,14 @@ func _act() -> void:
 	if pl == null: return
 	var hc := HealthComponent.of(pl)
 	if hc: hc.set_health(hc.max_health)
-	for k in ResourceManager.get_all():
-		ResourceManager.add(k, ResourceManager.free_space(k))
+	if not economy:
+		for k in ResourceManager.get_all():
+			ResourceManager.add(k, ResourceManager.free_space(k))
 	# binalar ve geliştirmeler
 	var sites := _scene().get_node_or_null("BuildSites")
-	if sites:
+	if sites and economy:
+		_economy_build(sites, pl)
+	elif sites:
 		for s in sites.get_children():
 			if s is BuildSite:
 				if s.state == BuildSite.State.EMPTY and s.can_interact(pl):
@@ -116,18 +137,24 @@ func _act() -> void:
 	if um and int(um.get_counts().get(Const.ROLE_ENGINEER, 0)) == 0 and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER):
 		if um.change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER): _p("ROL işçi→mühendis")
 	var rm := get_tree().get_first_node_in_group(&"research_manager")
-	if rm and rm.active() == &"":
+	if rm and rm.active() == &"" and (not economy or _core_built(sites)):
 		for rd in rm.available():
 			if rm.can_start(rd.id):
 				rm.start(rd.id); break
 	if DayNightManager.is_night():
 		_go(pl, 0.0)
 		return
+	if economy and _economy_return(pl):
+		return
 	if StoryState.chapter >= 10 and DayNightManager.day < final_day:
+		if economy and _gather(pl):
+			return
 		_go(pl, 0.0)
 		return
 	var mo := _main_obj()
-	if mo.is_empty() or mo[1] == null: return
+	if mo.is_empty() or mo[1] == null:
+		if economy: _gather(pl)
+		return
 	var obj = mo[1]
 	var key := "%s:%s:%s" % [mo[0], obj.type, obj.target]
 	if key != last_obj:
@@ -142,6 +169,8 @@ func _act() -> void:
 	# bayraklı engeller, belgeler, hikâye noktaları, kurtarılacaklar: açık bölgelerde ışınlan + etkileş
 	for o in get_tree().get_nodes_in_group(Const.GROUP_OBSTACLES):
 		if o is RegionObstacle and not o.is_cleared() and o.job == null and not o.is_locked() and o.can_interact(pl):
+			if economy and not ResourceManager.can_afford(o._cost_typed()):
+				continue
 			_go(pl, o.global_position.x)
 			o.interact(pl)
 			if o.job != null or o.is_cleared(): _p("ENGEL %s başladı" % o.name)
@@ -150,7 +179,11 @@ func _act() -> void:
 		if not is_instance_valid(n) or not (n is Node2D): continue
 		var want: bool = n is DocumentPickup or n is StoryPoint or n.is_in_group(&"survivors")
 		if not want: continue
-		if n.has_method(&"has_room") and not n.has_room(): continue
+		if economy and n is StoryPoint and not _afford(n.cost): continue
+		if n.has_method(&"has_room") and not n.has_room():
+			_skipped_full += 1
+			if _skipped_full % 60 == 1: _p("NÜFUS_DOLU %s atlandı (sınır %d)" % [n.name, Settlement.population_cap()])
+			continue
 		var reg = RegionManager.region_at(n.global_position.x)
 		if reg and not RegionManager.is_unlocked(reg.id): continue
 		if n.can_interact(pl):
@@ -158,6 +191,130 @@ func _act() -> void:
 			n.interact(pl)
 			_p("ETKİLEŞİM %s (%s)" % [n.name, n.get_class() if n.get_script() == null else n.get_script().resource_path.get_file()])
 			return
+	if economy:
+		_gather(pl)
+
+# --- Ekonomi kipi ---
+## Ekonomi kipinde kurma sırası: sıradaki bina karşılanamıyorsa kaynak biriktirilir (alttakiler kurulmaz).
+## "+" eki: o binayı bir seviye geliştir (araştırma şartı karşılanmamışsa atla).
+const ECO_ORDER: Array[String] = ["WallLeft", "WallRight", "Storage", "Farm", "WallLeft+", "WallRight+",
+	"EngineeringWorkshop", "AmmoWorkshop", "Barracks", "Tower", "Hospital", "MetalWorkshop", "WoodWorkshop",
+	"Headquarters", "ResearchDesk", "MedicineDepot", "Generator", "RepairStation"]
+const ECO_CORE := 8
+const ECO_UPGRADES: Array[String] = ["WallLeft", "WallRight", "Storage", "Headquarters"]
+## Toplamada ihtiyaç hedefleri (stok bunun altındaysa o kaynak öncelikli).
+const NEED_TARGET := {&"ammo": 60, &"food": 20, &"metal": 25, &"wood": 30, &"medicine": 8, &"fuel": 8}
+
+func _site_open(s: BuildSite) -> bool:
+	return s.state == BuildSite.State.EMPTY and s.building_data != null and not s.is_locked() \
+		and s.building_data.prerequisite_met(get_tree())
+
+func _economy_build(sites: Node, pl: Node2D) -> void:
+	for nm in ECO_ORDER:
+		var up := nm.ends_with("+")
+		var s := sites.get_node_or_null(nm.trim_suffix("+")) as BuildSite
+		if s == null: continue
+		if up:
+			var ld = s.next_level_data() if s.state == BuildSite.State.BUILT else null
+			if s.state != BuildSite.State.BUILT or s.is_upgrading() or s.level() >= 2 or ld == null: continue
+			if ld.required_research != &"" and not ResearchManager.is_research_done(get_tree(), ld.required_research): continue
+			if s.can_upgrade(): s.start_upgrade()
+			return
+		if not _site_open(s): continue
+		if ResourceManager.can_afford(s.building_data.cost):
+			s.interact(pl)
+		return  # sıradakini bekle (biriktir)
+	if not _core_built(sites): return
+	for nm in ECO_UPGRADES:
+		var s := sites.get_node_or_null(nm) as BuildSite
+		if s and s.can_upgrade():
+			s.start_upgrade()
+			return
+
+func _core_built(sites: Node) -> bool:
+	if sites == null: return true
+	for i in ECO_CORE:
+		if ECO_ORDER[i].ends_with("+"): continue
+		var s := sites.get_node_or_null(ECO_ORDER[i]) as BuildSite
+		if s and s.state == BuildSite.State.EMPTY: return false
+	return true
+
+func _need(type: StringName) -> float:
+	var target := float(NEED_TARGET.get(type, 10))
+	var have := float(ResourceManager.get_amount(type))
+	if type == &"food":
+		target = maxf(target, Settlement.population() * 3.0)
+	return 1.0 + 3.0 * clampf((target - have) / target, 0.0, 1.0)
+
+func _bag(pl: Node) -> PlayerBag:
+	return PlayerBag.of(pl)
+
+## Çanta doluysa ya da gün bitiyorsa eve döner (teslim yerleşimde kendiliğinden olur). true: bu adım harcandı.
+func _economy_return(pl: Node2D) -> bool:
+	var bag := _bag(pl)
+	var home_time := absf(pl.global_position.x) / travel_speed
+	var left := DayNightManager.day_length - DayNightManager.phase_time
+	var at_home := absf(pl.global_position.x) < 300.0
+	if at_home:
+		# Teslim sürsün diye çanta boşalana kadar bekle (depo doluysa bekleme).
+		if bag and bag.total() > 0 and _stock_has_room(bag) :
+			return true
+		return left < 8.0
+	if left < home_time + 6.0:
+		_go(pl, 0.0)
+		return true
+	if bag and bag.total() >= int(bag_return_ratio * float(bag.capacity())):
+		_go(pl, 0.0)
+		return true
+	return false
+
+func _afford(cost: Dictionary) -> bool:
+	var typed := {}
+	for k in cost: typed[StringName(k)] = int(cost[k])
+	return ResourceManager.can_afford(typed)
+
+func _stock_has_room(bag: PlayerBag) -> bool:
+	var all: Dictionary = bag.get_all()
+	for k in all:
+		if int(all[k]) > 0 and ResourceManager.free_space(k) != 0:
+			return true
+	return false
+
+## En yakın açık sandığa ya da (çantada yer varsa) toplanabilir kaynağa gider. true: bir şey yapıldı.
+func _gather(pl: Node2D) -> bool:
+	var bag := _bag(pl)
+	var best: Node2D = null
+	var best_d := INF
+	var best_score := INF
+	for n in get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES):
+		if not is_instance_valid(n) or not (n is Node2D): continue
+		var ok := false
+		if n is SupplyCache:
+			ok = n.can_interact(pl)
+		elif n is ResourcePickup:
+			ok = n.can_interact(pl) and bag != null and not bag.is_full() \
+				and ResourceManager.free_space(StringName(n.resource_type)) != 0
+		if not ok: continue
+		var reg = RegionManager.region_at(n.global_position.x)
+		if reg and not RegionManager.is_unlocked(reg.id): continue
+		var d := absf(n.global_position.x - pl.global_position.x)
+		var need := 2.0
+		if n is ResourcePickup:
+			need = _need(StringName(n.resource_type))
+		var score := (d + 50.0) / need
+		if score < best_score:
+			best_score = score
+			best_d = d
+			best = n
+	if best == null:
+		return false
+	# Gün içinde dönüş payı kalmayacaksa gitme.
+	var left := DayNightManager.day_length - DayNightManager.phase_time
+	if (best_d + absf(best.global_position.x)) / travel_speed + 6.0 > left:
+		return false
+	_go(pl, best.global_position.x)
+	best.interact(pl)
+	return true
 
 func _log() -> void:
 	var jobs := []
@@ -173,3 +330,7 @@ func _log() -> void:
 	if StoryState.chapter >= 9: _p("    iş %s | birlik %s" % [str(jobs), str(roles)])
 	var qm := _qm()
 	_p("    bölüm=%d görevler=%s birlik=%d" % [StoryState.chapter, str(qm.active_quests()) if qm else "-", get_tree().get_nodes_in_group(Const.GROUP_UNITS).size()])
+	if economy:
+		var pl := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)
+		var bag := _bag(pl) if pl else null
+		_p("    stok=%s çanta=%s" % [str(ResourceManager.get_all()), str(bag.get_all()) if bag else "-"])
