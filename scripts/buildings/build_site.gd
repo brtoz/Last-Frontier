@@ -22,6 +22,10 @@ enum State { EMPTY, BUILDING, BUILT }
 ## Kayıt kimliği; boşsa düğüm adı kullanılır. Haritadaki her noktada benzersiz olmalı.
 @export var site_id := ""
 
+## > 0 ise yeni oyunda bina bu seviyede kurulu gelir (A2: Karargâh seviye 1). Kayıt yüklenirse kayıttaki
+## durum geçerlidir; kayıtta bu nokta yoksa (1.0.0 kayıtları) kurulu kalır.
+@export var prebuilt_level := 0
+
 @export_group("Hikâye kilidi (X2)")
 ## Boş değilse bu hikâye bayrağı (StoryState) konana kadar nokta kilitli: inşa edilemez, istemde
 ## "kilitli: <neden>" görünür (HIKAYE: Çiftlik `bolum2_tamam`, Araştırma Masası `bolum3_tamam`).
@@ -39,6 +43,8 @@ var building: Building = null
 @onready var _progress_fill: ColorRect = $Progress/Fill
 @onready var _marker: Node2D = $Marker
 var _progress_width := 0.0
+## Kayıttan durum yüklendi mi (hazır kurulu bina yeniden kurulmasın).
+var _loaded := false
 
 func _ready() -> void:
 	super._ready()
@@ -46,6 +52,15 @@ func _ready() -> void:
 	add_to_group(Const.GROUP_SAVEABLE)
 	_progress_width = _progress_fill.size.x
 	_refresh_visual()
+	if prebuilt_level > 0:
+		_spawn_prebuilt.call_deferred()
+
+## Hazır kurulu bina (Karargâh): ertelenir, böylece `Buildings` kapsayıcısı hazır olur ve aynı karede
+## gelen kayıt yüklemesi önceliklidir.
+func _spawn_prebuilt() -> void:
+	if _loaded or state != State.EMPTY or building_data == null or not is_inside_tree():
+		return
+	_spawn_building(-1.0, {}, prebuilt_level)
 
 func _process(delta: float) -> void:
 	if debug_auto_build and job and not job.is_claimed() and (state == State.BUILDING or is_upgrading()):
@@ -285,6 +300,7 @@ func get_save_data() -> Dictionary:
 	return d
 
 func load_save_data(data: Dictionary) -> void:
+	_loaded = true
 	_clear()
 	match int(data.get("state", State.EMPTY)):
 		State.BUILDING:

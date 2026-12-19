@@ -50,6 +50,21 @@ const RESOURCE_NAMES := {
 @export var batch_input: Dictionary = {}
 ## Aynı anda çalışabilecek işçi sayısı (PRODUCE işi yuvası).
 @export var worker_slots := 2
+## Jeneratör çalışırken bu binanın üretimi hızlanır (atölyeler, A2; `Generator.workshop_mult`).
+@export var generator_boost := false
+
+@export_group("Bina etkisi (Aşama 9, A2)")
+## Binaya özgü etki (1. seviye; seviyede `BuildingLevel.effect_mult` ile çarpılır):
+## Kışla asker hasarı bonusu (0.10 = +%10), Tamir İstasyonu bina başına saniyede onarım (can),
+## Jeneratör atölye hız bonusu (0.15 = +%15).
+@export var effect_value := 0.0
+## Etki alanı (px, binanın konumundan; 0: sınırsız). Tamir İstasyonu.
+@export var effect_radius := 0.0
+## Günlük bakım, gün doğumunda harcanır (Jeneratör: {&"fuel": 2}). Ödenemezse bina o gün çalışmaz.
+@export var upkeep: Dictionary = {}
+## Kaynak kapasitesi katkısı (İlaç Deposu: {&"medicine": 15}); seviyede `capacity_mult` ile, ayrıca
+## `storage_capacity` teknolojisiyle çarpılır (EconomyManager).
+@export var capacity_bonus: Dictionary = {}
 
 ## "6 odun, 2 metal" biçiminde maliyet metni.
 static func format_cost(c: Dictionary) -> String:
@@ -71,7 +86,7 @@ func level_data(level: int) -> BuildingLevel:
 	var i := level - 2
 	return levels[i] if i >= 0 and i < levels.size() else null
 
-## Seviye çarpanı: alan adı "health_mult", "production_mult", "capacity_mult" veya "range_mult".
+## Seviye çarpanı: alan adı "health_mult", "production_mult", "capacity_mult", "range_mult" veya "effect_mult".
 func level_mult(level: int, field: StringName) -> float:
 	var ld := level_data(level)
 	return 1.0 if ld == null else float(ld.get(field))
@@ -79,6 +94,10 @@ func level_mult(level: int, field: StringName) -> float:
 ## Araştırma şartı sağlanıyor mu (ResearchManager yoksa şartlı bina kurulamaz).
 func research_met(tree: SceneTree) -> bool:
 	return required_research == &"" or ResearchManager.is_research_done(tree, required_research)
+
+## `level` seviyesindeki bina etkisi (`effect_value` × seviye `effect_mult`).
+func effect_at(level: int) -> float:
+	return effect_value * level_mult(level, &"effect_mult")
 
 func is_producer() -> bool:
 	return produce_type != &""

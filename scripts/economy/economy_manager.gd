@@ -1,7 +1,8 @@
 class_name EconomyManager
 extends Node
 ## Ekonomi yöneticisi (I). Sahne: scenes/systems/economy_manager.tscn.
-## - Depo kapasitesi: temel kapasite + tamamlanmış Depo sayısı × artış → ResourceManager.set_capacity.
+## - Depo kapasitesi: temel kapasite + tamamlanmış Depo sayısı × artış (+ A2 kapasite binaları, ör. İlaç
+##   Deposu: `BuildingData.capacity_bonus`) → ResourceManager.set_capacity.
 ##   Depo kurulunca/yıkılınca (ve kayıt yüklenince) yeniden hesaplanır.
 ## - Yiyecek (KARARLAR #19): gün doğumunda (gün 1 hariç) kişi başı yiyecek harcar,
 ##   yetmezse yetebildiği kadar; EventBus.food_distributed(doyan, aç_kalan) yayar.
@@ -49,6 +50,9 @@ func apply_capacity() -> void:
 	var mult := TechManager.modifier(&"storage_capacity")
 	for type in Const.ALL_RESOURCES:
 		var cap := config.capacity_for_units(type, units, mult)
+		# A2: kapasite binaları (İlaç Deposu) aynı modelle ekler.
+		if cap >= 0:
+			cap += roundi(CapacityBuilding.total_bonus(get_tree(), type) * mult)
 		if cap != ResourceManager.get_capacity(type):
 			ResourceManager.set_capacity(type, cap)
 

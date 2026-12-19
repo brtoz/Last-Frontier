@@ -20,3 +20,5 @@ extends Resource
 @export var capacity_mult := 1.0
 ## Kule menzil çarpanı (kuledeki askerlerin atış menzili).
 @export var range_mult := 1.0
+## Bina etkisi çarpanı (A2: Kışla hasar bonusu, Tamir İstasyonu hızı, Jeneratör bonusu, Karargâh).
+@export var effect_mult := 1.0
