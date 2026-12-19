@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"name": "metal_pickup",
-	"width": 16,
-	"height": 16,
+	"width": 24,
+	"height": 24,
 	"palette": {
 		"$ref": "../palette.json"
 	},
@@ -67,23 +67,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 2,
+					"x": 1,
+					"y": 4,
 					"rows": [
-						"......k.........",
-						"...k.kMk.k......",
-						"..kMkMMkkMkkkk..",
-						"..kMNMMMMkMMMMk.",
-						"..kMMmmMMkkNmk..",
-						".kMMMmmMMMkNmk..",
-						"..kMMmmMMkkNmk..",
-						"..kMMMMMMkkNmk..",
-						".kkkkMMkkkkNmkk.",
-						"kNNNNNNNNNNNNNNk",
-						"kMMkMMMkMMMMkMMk",
-						"kMMMMMMMMRrMMMMk",
-						"kmmmmmmmmmmmmmmk",
-						".kkkkkkkkkkkkkk."
+						"........kk.............",
+						"....k..kMMk..k.........",
+						"...kMkkMMkk.kMk........",
+						"...kMMMMMMMkkMkkkkkk...",
+						"...kMNNMMMMMkkMMMMMMk..",
+						"..kMMMMMMMMMMkkkNmmk...",
+						"..kMMMmmmmMMMk.kNmmk...",
+						".kMMMMmmmmMMMMkkNmmk...",
+						"..kMMMMmmMMMMk.kNmmk...",
+						"...kMMMMMMMMk..kNmmk...",
+						"...kMMMMMMMMk..kNmmk...",
+						"....kMMMMMMk...kNmmk...",
+						".kkkkkkkkkkkkkkkNmmkkk.",
+						"kNNNNNNNNNNNNNNNNNNNNNk",
+						"kMMMkMMMMMkMMMMMMkkMMMk",
+						"kMMMkMMMMMkMMMMMMkkMMMk",
+						"kMMMMMMMMMMMMRrrMMMMMMk",
+						"kmmmmmmmmmmmmmmmmmmmmmk",
+						"kmmmmmmmmmmmmmmmmmmmmmk",
+						".kkkkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]
@@ -94,24 +100,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 1,
+					"x": 1,
+					"y": 4,
 					"rows": [
-						".............y..",
-						"......k.....yYy.",
-						"...k.kYk.k...y..",
-						"..kMkMMkkMkkkk..",
-						"..kMNMMMMkMMMMk.",
-						"..kMMmmMMkkNmk..",
-						".kMMMmmMMMkNmk..",
-						"..kMMmmMMkkNmk..",
-						"..kMMMMMMkkNmk..",
-						".kkkkMMkkkkNmkk.",
-						"kNNNNNNNNNNNNNNk",
-						"kMMkMMMkMMMMkMMk",
-						"kMMMMMMMMRrMMMMk",
-						"kmmmmmmmmmmmmmmk",
-						".kkkkkkkkkkkkkk."
+						"........kk.............",
+						"....k..kYYk..k.........",
+						"...kMkkMMkk.kMk........",
+						"...kMMMMMMMkkMkkkkkk...",
+						"...kMNNMMMMMkkMMMMMMk..",
+						"..kMMMMMMMMMMkkkNmmk...",
+						"..kMMMmmmmMMMk.kNmmk...",
+						".kMMMMmmmmMMMMkkNmmk...",
+						"..kMMMMmmMMMMk.kNmmk...",
+						"...kMMMMMMMMk..kNmmk...",
+						"...kMMMMMMMMk..kNmmk...",
+						"....kMMMMMMk...kNmmk...",
+						".kkkkkkkkkkkkkkkNmmkkk.",
+						"kNNNNNNNNNNNNNNNNNNNNNk",
+						"kMMMkMMMMMkMMMMMMkkMMMk",
+						"kMMMkMMMMMkMMMMMMkkMMMk",
+						"kMMMMMMMMMMMMRrrMMMMMMk",
+						"kmmmmmmmmmmmmmmmmmmmmmk",
+						"kmmmmmmmmmmmmmmmmmmmmmk",
+						".kkkkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]

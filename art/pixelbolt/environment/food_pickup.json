@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"name": "food_pickup",
-	"width": 16,
-	"height": 16,
+	"width": 24,
+	"height": 24,
 	"palette": {
 		"$ref": "../palette.json"
 	},
@@ -67,23 +67,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 2,
+					"x": 1,
+					"y": 4,
 					"rows": [
-						".....kk........",
-						"....kTTk.......",
-						"...kttttk......",
-						"..kTttttk......",
-						".kTTTTTTTk.....",
-						".kTTTTTTTkkkkk.",
-						".kTTTTTTTNNNNNk",
-						".kTTTTTTTNMMMmk",
-						".kTTTtTTTOOOOOk",
-						"kTTTTTTTToooook",
-						"kTTTTTTtToooook",
-						"kTTTTTTTTNMMMmk",
-						"kTTTTTTTTNMMMmk",
-						".kkkkkkkkkkkkk."
+						".......kkk...........",
+						".....kkTTTk..........",
+						"....kttttttk.........",
+						"....kttttttk.........",
+						"...kTttttttk.........",
+						"..kTTTTTTTTTk........",
+						".kTTTTTTTTTTTk.......",
+						".kTTTTTTTTTTTkkkkkkk.",
+						".kTTTTTTTTTTTNNNNNNNk",
+						".kTTTTTTTTTTTNNNNNNNk",
+						"kTTTTTTTTTTTTNMMMMMmk",
+						"kTTTTTTtTTTTTOOOOOOOk",
+						"kTTTTTTtTTTTTOOOOOOOk",
+						"kTTTTTTTTTTTToooooook",
+						"kTTTTTTTTTtTToooooook",
+						"kTTTTTTTTTtTToooooook",
+						"kTTTTTTTTTTTTNMMMMMmk",
+						"kTTTTTTTTTTTTNMMMMMmk",
+						".kTTkkkkkkkkkNMMMMMmk",
+						"..kk.........kkkkkkk."
 					]
 				}
 			]
@@ -94,24 +100,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 1,
+					"x": 1,
+					"y": 4,
 					"rows": [
-						".............y.",
-						".....kk.....yYy",
-						"....kYyk.....y.",
-						"...kttttk......",
-						"..kTttttk......",
-						".kTTTTTTTk.....",
-						".kTTTTTTTkkkkk.",
-						".kTTTTTTTNNNNNk",
-						".kTTTTTTTNMMMmk",
-						".kTTTtTTTOOOOOk",
-						"kTTTTTTTToooook",
-						"kTTTTTTtToooook",
-						"kTTTTTTTTNMMMmk",
-						"kTTTTTTTTNMMMmk",
-						".kkkkkkkkkkkkk."
+						".......kkk...........",
+						".....kkYyyk..........",
+						"....kttttttk.........",
+						"....kttttttk.........",
+						"...kTttttttk.........",
+						"..kTTTTTTTTTk........",
+						".kTTTTTTTTTTTk.......",
+						".kTTTTTTTTTTTkkkkkkk.",
+						".kTTTTTTTTTTTNNNNNNNk",
+						".kTTTTTTTTTTTNNNNNNNk",
+						"kTTTTTTTTTTTTNMMMMMmk",
+						"kTTTTTTtTTTTTOOOOOOOk",
+						"kTTTTTTtTTTTTOOOOOOOk",
+						"kTTTTTTTTTTTToooooook",
+						"kTTTTTTTTTtTToooooook",
+						"kTTTTTTTTTtTToooooook",
+						"kTTTTTTTTTTTTNMMMMMmk",
+						"kTTTTTTTTTTTTNMMMMMmk",
+						".kTTkkkkkkkkkNMMMMMmk",
+						"..kk.........kkkkkkk."
 					]
 				}
 			]

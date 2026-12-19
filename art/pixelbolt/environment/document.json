@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"name": "document",
-	"width": 16,
-	"height": 16,
+	"width": 24,
+	"height": 24,
 	"palette": {
 		"$ref": "../palette.json"
 	},
@@ -67,23 +67,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 1,
-					"y": 2,
+					"x": 2,
+					"y": 4,
 					"rows": [
-						"......kk......",
-						"....kkMMkkkk..",
-						"..kkPPMMPPPPk.",
-						".kppppMMpppPk.",
-						".kpppppppppPk.",
-						"kdpp333333pPdk",
-						"kepppppppppPek",
-						"kepp333333pPek",
-						"kddddddddddddk",
-						"keeeeeeeeeeeek",
-						"keeeeeeeeeeeek",
-						"keeeeeeeeeeeek",
-						"keeeeeeeeeeeek",
-						".kkkkkkkkkkkk."
+						".........kkk........",
+						"......kkkMMMkkkkkk..",
+						".....kPPPMMMPPPPPPk.",
+						"...kkkPPPMMMPPPPPPk.",
+						"..kppppppMMMppppPPk.",
+						"..kpppppppppppppPPk.",
+						".kkpppppppppppppPPk.",
+						"kddppp333333333pPPdk",
+						"keepppppppppppppPPek",
+						"keepppppppppppppPPek",
+						"keeppp333333333pPPek",
+						"kddddddddddddddddddk",
+						"kddddddddddddddddddk",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						".kkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]
@@ -94,24 +100,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 1,
-					"y": 1,
+					"x": 2,
+					"y": 4,
 					"rows": [
-						"............y.",
-						"......kk...yYy",
-						"....kkYykkkky.",
-						"..kkPPMMPPPPk.",
-						".kppppMMpppPk.",
-						".kpppppppppPk.",
-						"kdpp333333pPdk",
-						"kepppppppppPek",
-						"kepp333333pPek",
-						"kddddddddddddk",
-						"keeeeeeeeeeeek",
-						"keeeeeeeeeeeek",
-						"keeeeeeeeeeeek",
-						"keeeeeeeeeeeek",
-						".kkkkkkkkkkkk."
+						".........kkk........",
+						"......kkkYyykkkkkk..",
+						".....kPPPMMMPPPPPPk.",
+						"...kkkPPPMMMPPPPPPk.",
+						"..kppppppMMMppppPPk.",
+						"..kpppppppppppppPPk.",
+						".kkpppppppppppppPPk.",
+						"kddppp333333333pPPdk",
+						"keepppppppppppppPPek",
+						"keepppppppppppppPPek",
+						"keeppp333333333pPPek",
+						"kddddddddddddddddddk",
+						"kddddddddddddddddddk",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						"keeeeeeeeeeeeeeeeeek",
+						".kkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]

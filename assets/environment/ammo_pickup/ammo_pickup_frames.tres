@@ -4,12 +4,12 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 16, 16)
+region = Rect2(0, 0, 24, 24)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_1"]
 atlas = ExtResource("1_sheet")
-region = Rect2(16, 0, 16, 16)
+region = Rect2(24, 0, 24, 24)
 filter_clip = true
 
 [resource]

@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"name": "medicine_pickup",
-	"width": 16,
-	"height": 16,
+	"width": 24,
+	"height": 24,
 	"palette": {
 		"$ref": "../palette.json"
 	},
@@ -67,22 +67,28 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 3,
+					"x": 1,
+					"y": 5,
 					"rows": [
-						".....kkkkkk.....",
-						"....kPPPPPPk....",
-						"....kPkkkkPk....",
-						".kkkkPkkkkPkkkk.",
-						"kpppppppppppppPk",
-						"kpppppxxxxppppPk",
-						"kpppppxxxxppppPk",
-						"kpppxxxxxxxxppPk",
-						"kpppxxxxxxxxppPk",
-						"kpppppxxxxppppPk",
-						"kpppppXXXXppppPk",
-						"kPPPPPPPPPPPPPPk",
-						".kkkkkkkkkkkkkk."
+						".......kkkkkkkkk.......",
+						"......kPPPPPPPPPk......",
+						"......kPPPPPPPPPk......",
+						"......kPkkkkkkPPk......",
+						"......kPk....kPPk......",
+						".kkkkkkPkkkkkkPPkkkkkk.",
+						"kpppppppppppppppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kppppxxxxxxxxxxxxpppPPk",
+						"kppppxxxxxxxxxxxxpppPPk",
+						"kppppxxxxxxxxxxxxpppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppXXXXXXppppppPPk",
+						"kPPPPPPPPPPPPPPPPPPPPPk",
+						"kPPPPPPPPPPPPPPPPPPPPPk",
+						".kkkkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]
@@ -93,24 +99,28 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 1,
+					"x": 1,
+					"y": 5,
 					"rows": [
-						".............y..",
-						"............yYy.",
-						".....kkkkkk..y..",
-						"....kYyPPPPk....",
-						"....kPkkkkPk....",
-						".kkkkPkkkkPkkkk.",
-						"kpppppppppppppPk",
-						"kpppppxxxxppppPk",
-						"kpppppxxxxppppPk",
-						"kpppxxxxxxxxppPk",
-						"kpppxxxxxxxxppPk",
-						"kpppppxxxxppppPk",
-						"kpppppXXXXppppPk",
-						"kPPPPPPPPPPPPPPk",
-						".kkkkkkkkkkkkkk."
+						".......kkkkkkkkk.......",
+						"......kYyyPPPPPPk......",
+						"......kYyyPPPPPPk......",
+						"......kPkkkkkkPPk......",
+						"......kPk....kPPk......",
+						".kkkkkkPkkkkkkPPkkkkkk.",
+						"kpppppppppppppppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kppppxxxxxxxxxxxxpppPPk",
+						"kppppxxxxxxxxxxxxpppPPk",
+						"kppppxxxxxxxxxxxxpppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppxxxxxxppppppPPk",
+						"kpppppppXXXXXXppppppPPk",
+						"kPPPPPPPPPPPPPPPPPPPPPk",
+						"kPPPPPPPPPPPPPPPPPPPPPk",
+						".kkkkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]

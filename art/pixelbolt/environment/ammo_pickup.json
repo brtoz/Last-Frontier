@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"name": "ammo_pickup",
-	"width": 16,
-	"height": 16,
+	"width": 24,
+	"height": 24,
 	"palette": {
 		"$ref": "../palette.json"
 	},
@@ -67,23 +67,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 2,
+					"x": 1,
+					"y": 4,
 					"rows": [
-						"...kk.kk.kk....",
-						"..kRRkRRkRRk...",
-						"..kWWkWWkWWk...",
-						"..kwwkwwkwwk...",
-						"..kwwkwwkwwk...",
-						"..kwwkwwkwwk...",
-						".kkwwmwwmwwkk..",
-						"kMMMMMMMMMMMMk.",
-						"kMmmmmmmmmmmmk.",
-						"kMmmWWWWWWmmmk.",
-						"kMmmwwwwwwmmmmk",
-						"kMmmmmmmmmmmmmk",
-						"kMmmmmmmmmmmmmk",
-						".kkkkkkkkkkkkk."
+						"....kkk.kkk..kkk.....",
+						"...kRRRkRRRkkRRRk....",
+						"...kWWWkWWWkkWWWk....",
+						"...kWWWkWWWkkWWWk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwmwwwmmwwwk....",
+						".kkkwwwmwwwmmwwwkkk..",
+						"kMMMMMMMMMMMMMMMMMMk.",
+						"kMmmmmmmmmmmmmmmmmmk.",
+						"kMmmmmmmmmmmmmmmmmmk.",
+						"kMmmmWWWWWWWWWmmmmmk.",
+						"kMmmmwwwwwwwwwmmmmmmk",
+						"kMmmmwwwwwwwwwmmmmmmk",
+						"kMmmmmmmmmmmmmmmmmmmk",
+						"kMmmmmmmmmmmmmmmmmmmk",
+						"kMmmmmmmmmmmmmmmmmmmk",
+						".kkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]
@@ -94,24 +100,29 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 1,
+					"x": 1,
+					"y": 4,
 					"rows": [
-						".............y.",
-						"...kk.kk.kk.yYy",
-						"..kYykRRkRRk.y.",
-						"..kWWkWWkWWk...",
-						"..kwwkwwkwwk...",
-						"..kwwkwwkwwk...",
-						"..kwwkwwkwwk...",
-						".kkwwmwwmwwkk..",
-						"kMMMMMMMMMMMMk.",
-						"kMmmmmmmmmmmmk.",
-						"kMmmWWWWWWmmmk.",
-						"kMmmwwwwwwmmmmk",
-						"kMmmmmmmmmmmmmk",
-						"kMmmmmmmmmmmmmk",
-						".kkkkkkkkkkkkk."
+						"....kkk.kkk..kkk.....",
+						"...kYyykRRRkkRRRk....",
+						"...kWWWkWWWkkWWWk....",
+						"...kWWWkWWWkkWWWk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwkwwwkkwwwk....",
+						"...kwwwmwwwmmwwwk....",
+						".kkkwwwmwwwmmwwwkkk..",
+						"kMMMMMMMMMMMMMMMMMMk.",
+						"kMmmmmmmmmmmmmmmmmmk.",
+						"kMmmmmmmmmmmmmmmmmmk.",
+						"kMmmmWWWWWWWWWmmmmmk.",
+						"kMmmmwwwwwwwwwmmmmmmk",
+						"kMmmmwwwwwwwwwmmmmmmk",
+						"kMmmmmmmmmmmmmmmmmmmk",
+						"kMmmmmmmmmmmmmmmmmmmk",
+						"kMmmmmmmmmmmmmmmmmmmk",
+						".kkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]

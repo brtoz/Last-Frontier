@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"name": "wood_pickup",
-	"width": 16,
-	"height": 16,
+	"width": 24,
+	"height": 24,
 	"palette": {
 		"$ref": "../palette.json"
 	},
@@ -67,20 +67,25 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 5,
+					"x": 1,
+					"y": 8,
 					"rows": [
-						"....kkkkkkk....",
-						"...kdddddeek...",
-						"...kcccbcedk...",
-						"..kkbbbbbeekk..",
-						".kdddddddddeek.",
-						".kcccbcccccedk.",
-						".kbbbbbbbbbeek.",
-						"kdddddddddddedk",
-						"kcccbcccccccedk",
-						"kbbbbbbbbbbbeek",
-						".kkkkkkkkkkkkk."
+						".....kkkkkkkkkkk.....",
+						"....kddddddddeeek....",
+						"....kddddddddeeek....",
+						"....kcccccbcceddk....",
+						"....kbbbbbbbbeeek....",
+						"..kkkbbbbbbbbeeekkk..",
+						".kddddddddddddddeeek.",
+						".kcccccbcccccccceddk.",
+						".kcccccbcccccccceddk.",
+						".kbbbbbbbbbbbbbbeeek.",
+						"kddddddddddddddddeedk",
+						"kddddddddddddddddeedk",
+						"kccccbbcccccccccceedk",
+						"kbbbbbbbbbbbbbbbbeeek",
+						"kbbbbbbbbbbbbbbbbeeek",
+						".kkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]
@@ -91,24 +96,25 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 0,
-					"y": 1,
+					"x": 1,
+					"y": 8,
 					"rows": [
-						".............y.",
-						"............yYy",
-						".............y.",
-						"...............",
-						"....kkkkkkk....",
-						"...kYydddeek...",
-						"...kcccbcedk...",
-						"..kkbbbbbeekk..",
-						".kdddddddddeek.",
-						".kcccbcccccedk.",
-						".kbbbbbbbbbeek.",
-						"kdddddddddddedk",
-						"kcccbcccccccedk",
-						"kbbbbbbbbbbbeek",
-						".kkkkkkkkkkkkk."
+						".....kkkkkkkkkkk.....",
+						"....kYYydddddeeek....",
+						"....kYYydddddeeek....",
+						"....kcccccbcceddk....",
+						"....kbbbbbbbbeeek....",
+						"..kkkbbbbbbbbeeekkk..",
+						".kddddddddddddddeeek.",
+						".kcccccbcccccccceddk.",
+						".kcccccbcccccccceddk.",
+						".kbbbbbbbbbbbbbbeeek.",
+						"kddddddddddddddddeedk",
+						"kddddddddddddddddeedk",
+						"kccccbbcccccccccceedk",
+						"kbbbbbbbbbbbbbbbbeeek",
+						"kbbbbbbbbbbbbbbbbeeek",
+						".kkkkkkkkkkkkkkkkkkk."
 					]
 				}
 			]

@@ -63,8 +63,13 @@ function building(def) {
 
 function object(def) {
 	const R = rng("nesne:" + def.id);
+	// Nesneler de binalarla aynı 1,5 kat ölçekte çizilir.
+	const S = 1.5;
+	setDrawScale(S);
 	const anims = def.anims(R, tmp, ART);
-	const r = compactRecipe(recipe(def.id, def.w, def.h, anims, "../palette.json"));
+	setDrawScale(1);
+	for (const a of anims) for (const f of a.frames) if (f && f.bake) f.bake();
+	const r = compactRecipe(recipe(def.id, Math.round(def.w * S), Math.round(def.h * S), anims, "../palette.json"));
 	writeJSON(path.join(ART, "environment", `${def.id}.json`), r);
 	console.log(`environment/${def.id}: ${anims.map((a) => `${a.name}×${a.frames.length}`).join(" ")}`);
 }

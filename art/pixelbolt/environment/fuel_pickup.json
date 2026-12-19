@@ -1,8 +1,8 @@
 {
 	"version": 1,
 	"name": "fuel_pickup",
-	"width": 16,
-	"height": 16,
+	"width": 24,
+	"height": 24,
 	"palette": {
 		"$ref": "../palette.json"
 	},
@@ -67,24 +67,31 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 1,
-					"y": 1,
+					"x": 2,
+					"y": 2,
 					"rows": [
-						".........kk..",
-						"...k...kkMmk.",
-						"..krkkkrkmmk.",
-						".kkrrrrrkmmk.",
-						"kORRRRRRRRRrk",
-						"kORRRRRRRRRrk",
-						"kORrRRRRRrRrk",
-						"kORRrRRRrRRrk",
-						"kORRRrRrRRRrk",
-						"kORRRRrRRRRrk",
-						"kORRRrRrRRRrk",
-						"kORRrRRRrRRrk",
-						"kORrRRRRRrRrk",
-						"kORRRRRRRRRrk",
-						".kkkkkkkkkkk."
+						".............kkk...",
+						"............kMMmk..",
+						"....kk....kkkMMmk..",
+						"...krrkkkkrrkmmmk..",
+						"...krrrrrrrrkmmmk..",
+						".kkkrrrrrrrrkmmmkk.",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORrRRRRRRRRrRRrrk",
+						"kOORRrRRRRRRrRRRrrk",
+						"kOORRRrRRRRrRRRRrrk",
+						"kOORRRRrRRrRRRRRrrk",
+						"kOORRRRRrrRRRRRRrrk",
+						"kOORRRRRrrRRRRRRrrk",
+						"kOORRRRrRRrRRRRRrrk",
+						"kOORRRrRRRRrRRRRrrk",
+						"kOORRrRRRRRRrRRRrrk",
+						"kOORrRRRRRRRRrRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						".kkkkkkkkkkkkkkkkk."
 					]
 				}
 			]
@@ -95,24 +102,31 @@
 			"ops": [
 				{
 					"op": "grid",
-					"x": 1,
-					"y": 1,
+					"x": 2,
+					"y": 2,
 					"rows": [
-						".........kk.y.",
-						"...k...kkYykYy",
-						"..krkkkrkmmky.",
-						".kkrrrrrkmmk..",
-						"kORRRRRRRRRrk.",
-						"kORRRRRRRRRrk.",
-						"kORrRRRRRrRrk.",
-						"kORRrRRRrRRrk.",
-						"kORRRrRrRRRrk.",
-						"kORRRRrRRRRrk.",
-						"kORRRrRrRRRrk.",
-						"kORRrRRRrRRrk.",
-						"kORrRRRRRrRrk.",
-						"kORRRRRRRRRrk.",
-						".kkkkkkkkkkk.."
+						".............kkk...",
+						"............kYYyk..",
+						"....kk....kkkYYyk..",
+						"...krrkkkkrrkmmmk..",
+						"...krrrrrrrrkmmmk..",
+						".kkkrrrrrrrrkmmmkk.",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORrRRRRRRRRrRRrrk",
+						"kOORRrRRRRRRrRRRrrk",
+						"kOORRRrRRRRrRRRRrrk",
+						"kOORRRRrRRrRRRRRrrk",
+						"kOORRRRRrrRRRRRRrrk",
+						"kOORRRRRrrRRRRRRrrk",
+						"kOORRRRrRRrRRRRRrrk",
+						"kOORRRrRRRRrRRRRrrk",
+						"kOORRrRRRRRRrRRRrrk",
+						"kOORrRRRRRRRRrRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						"kOORRRRRRRRRRRRRrrk",
+						".kkkkkkkkkkkkkkkkk."
 					]
 				}
 			]
