@@ -20,6 +20,8 @@ const TEXTURE := preload("res://scenes/effects/light_gradient.tres")
 
 var _t := 0.0
 var _darkness := 0.0
+## X2: ateş karesine bağlı titreme çarpanı (FlameSprite kare değişince verir; 1 = sabit).
+var frame_scale := 1.0
 
 static func create(color_: Color, radius_: float, flicker_ := 0.0, energy := 1.0) -> NightLight:
 	var l := NightLight.new()
@@ -60,4 +62,12 @@ func set_darkness(d: float) -> void:
 	enabled = VisualKit.lights_enabled() and energy > 0.01
 
 func _base_energy() -> float:
-	return max_energy * _darkness
+	return max_energy * _darkness * frame_scale
+
+## X2: titremeyi ateş karesine bağlar (sinüs titremesi kapanır).
+func set_frame_scale(v: float) -> void:
+	flicker = 0.0
+	set_process(false)
+	frame_scale = v
+	energy = _base_energy()
+	enabled = VisualKit.lights_enabled() and energy > 0.01

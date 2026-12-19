@@ -21,6 +21,110 @@ const SPECS := {
 
 static var _limit_override := -1
 
+## X2: parçacık türü → V3 efekt karesi kimliği (`assets/effects/<id>/`). Kare dosyası yoksa eski
+## parçacık yolu kalır.
+const SPRITE_IDS := {
+	&"blood": &"blood_zombie",
+	&"blood_human": &"blood_human",
+	&"dust": &"dust",
+	&"spark": &"hit_spark",
+	&"spit": &"spit",
+	&"roar": &"dust",
+	&"sparkle": &"build_sparkle",
+	&"explosion": &"explosion",
+	&"muzzle": &"muzzle_flash",
+}
+## Zemine oturan efektler (karenin alt kenarı nokta); diğerleri noktaya ortalı.
+const GROUNDED: Array[StringName] = [&"dust", &"build_sparkle", &"explosion"]
+## Yön alan efektler (kareler sağa bakar; sola `flip_h`).
+const DIRECTIONAL: Array[StringName] = [&"spit", &"muzzle_flash", &"blood_zombie", &"blood_human", &"hit_spark"]
+## Işık gibi parlayan efektler: additive karışım, gece renginden etkilenmez (Art Bible 9).
+const GLOWING: Array[StringName] = [&"muzzle_flash", &"hit_spark", &"build_sparkle", &"explosion"]
+## Kare yokken de sprite'sız kalan türler (parçacık karşılığı yok).
+const PARTICLE_FREE: Array[StringName] = [&"sparkle", &"explosion", &"muzzle"]
+## Orta kalitede sprite'ın yanındaki parçacık oranı (yüksekte 1, düşükte 0: yalnız sprite).
+const MEDIUM_PARTICLE_SHARE := 0.5
+
+static var _glow_material: CanvasItemMaterial
+
+## Sprite efekti + kaliteye bağlı parçacık (X2). Kare dosyası varsa tek seferlik sprite (havuzdan)
+## oynar; düşük kalitede yalnız sprite, ortada yarım, yüksekte tam parçacık eşlik eder. Kare dosyası
+## yoksa eski parçacık yolu (`spawn`). Döner: oluşan sprite ya da parçacık (yoksa null).
+static func effect(from: Node, kind: StringName, pos: Vector2, dir := 1.0) -> Node2D:
+	var id: StringName = SPRITE_IDS.get(kind, &"")
+	var s: FxSprite = sprite(from, id, pos, dir) if id != &"" else null
+	if s == null:
+		return spawn(from, kind, pos, dir) if not PARTICLE_FREE.has(kind) else null
+	if PARTICLE_FREE.has(kind) or VisualKit.quality() == Settings.Quality.LOW:
+		return s
+	var p := spawn(from, kind, pos, dir)
+	if p and VisualKit.quality() == Settings.Quality.MEDIUM:
+		p.amount = maxi(1, int(round(float(p.amount) * MEDIUM_PARTICLE_SHARE)))
+	return s
+
+## Efekt karesi var mı (`assets/effects/<id>/<id>_frames.tres`).
+static func has_sprite(id: StringName) -> bool:
+	return _effect_frames(id) != null
+
+static func _effect_frames(id: StringName) -> SpriteFrames:
+	var f := VisualKit.load_frames(VisualKit.frames_path("effects", String(id)))
+	if f == null or f.get_animation_names().is_empty():
+		return null
+	return f
+
+## Etkin efekt sprite'ı sayısı.
+static func active_sprites(tree: SceneTree) -> int:
+	return tree.get_nodes_in_group(FxSprite.GROUP).size()
+
+## Tek seferlik efekt sprite'ı (havuzdan). Kare dosyası yoksa ya da efekt sınırı doluysa
+## (`PerfQuality.max_effects`) null.
+static func sprite(from: Node, id: StringName, pos: Vector2, dir := 1.0) -> FxSprite:
+	if from == null or not from.is_inside_tree():
+		return null
+	var f := _effect_frames(id)
+	if f == null:
+		return null
+	if active_sprites(from.get_tree()) >= PerfQuality.max_effects():
+		return null
+	var pool := NodePool.get_pool(from, StringName("fx_" + String(id)), func() -> Node: return FxSprite.new(),
+			PerfQuality.max_effects(Settings.Quality.HIGH))
+	var s := pool.acquire() as FxSprite
+	s.effect_id = id
+	s.z_index = Z_INDEX
+	var anim: StringName = f.get_animation_names()[0]
+	if f.has_animation(&"default"):
+		anim = &"default"
+	var size := VisualKit.frame_size(f)
+	s.flip_h = DIRECTIONAL.has(id) and dir < 0.0
+	if id == &"muzzle_flash":
+		# Namlu karenin sol kenarında (V3): nokta sol kenar, ışık ileri uzanır.
+		s.offset = Vector2(roundf(size.x * 0.5) * (-1.0 if s.flip_h else 1.0), 0.0)
+	elif GROUNDED.has(id):
+		s.offset = Vector2(0.0, -roundf(size.y * 0.5))
+	else:
+		s.offset = Vector2.ZERO
+	s.material = _glow() if GLOWING.has(id) else null
+	s.global_position = pos.round()
+	s.start(f, anim, VisualKit.anim_length(f, anim))
+	return s
+
+static func _glow() -> CanvasItemMaterial:
+	if _glow_material == null:
+		_glow_material = CanvasItemMaterial.new()
+		_glow_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_glow_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _glow_material
+
+## Bina tamamlanınca parıltı (X2; V3 `build_sparkle`). Kare yoksa bir şey yapmaz.
+static func sparkle(from: Node, pos: Vector2) -> Node2D:
+	return effect(from, &"sparkle", pos)
+
+## Patlama (X2; V3 `explosion`): şimdilik tetikleyicisi yok, ileride patlayıcılar için.
+static func explosion(from: Node, pos: Vector2) -> Node2D:
+	var s := effect(from, &"explosion", pos)
+	effect(from, &"dust", pos)
+	return s
+
 ## Aynı anda en çok kaç parçacık efekti.
 static func max_active() -> int:
 	if _limit_override >= 0:
@@ -110,7 +214,13 @@ static func _fade_ramp(c: Color) -> Gradient:
 	return g
 
 ## Namlu ışığı (asker ateşi): 2 kare süren küçük sarı parlama. Parçacık sınırına girmez.
+## X2: `muzzle_flash` karesi varsa sprite oynar (yüksek kalitede yine ek kıvılcım).
 static func muzzle_flash(from: Node, pos: Vector2, dir := 1.0) -> Node2D:
+	var fs := sprite(from, &"muzzle_flash", pos, dir)
+	if fs:
+		if VisualKit.quality() == Settings.Quality.HIGH:
+			spawn(from, &"spark", pos, dir)
+		return fs
 	var parent := container(from)
 	if parent == null:
 		return null
@@ -150,7 +260,7 @@ static func roar(from: Node, pos: Vector2) -> Node2D:
 	tw.tween_property(ring, "scale", Vector2(6, 6), 0.6)
 	tw.tween_property(ring, "modulate:a", 0.0, 0.6)
 	tw.chain().tween_callback(ring.queue_free)
-	spawn(from, &"roar", pos + Vector2(0, -24))
+	effect(from, &"roar", pos + Vector2(0, -24))
 	return ring
 
 ## Ceset / enkaz: `anim` animasyonunu bir kez oynatan bağımsız sprite. Sahibi silinse de kalır;

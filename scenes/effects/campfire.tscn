@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/visual/night_light.gd" id="1_light"]
 [ext_resource type="Script" path="res://scripts/visual/flame.gd" id="2_flame"]
+[ext_resource type="Script" path="res://scripts/visual/flame_sprite.gd" id="3_sprite"]
 
 [node name="Campfire" type="Node2D"]
 
@@ -25,3 +26,9 @@ script = ExtResource("1_light")
 max_energy = 1.1
 flicker = 0.25
 radius = 96.0
+
+[node name="FlameSprite" type="AnimatedSprite2D" parent="."]
+script = ExtResource("3_sprite")
+effect_id = &"campfire"
+light_path = NodePath("../Light")
+placeholders = Array[NodePath]([NodePath("../Logs"), NodePath("../Flame")])
