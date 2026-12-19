@@ -9,6 +9,7 @@ const UM_SCENE := preload("res://scenes/systems/unit_manager.tscn")
 const ZOMBIE_SCENE := preload("res://scenes/enemies/zombie.tscn")
 const WALKER := preload("res://data/zombies/walker.tres")
 const SPITTER := preload("res://data/zombies/spitter.tres")
+const DENEK0 := preload("res://data/zombies/denek0.tres")
 const UNIT_STATS := preload("res://data/units/unit_stats.tres")
 const UNIT_SETUP := preload("res://data/units/unit_setup.tres")
 const WAVES := preload("res://data/zombies/wave_config.tres")
@@ -16,9 +17,11 @@ const WAVES := preload("res://data/zombies/wave_config.tres")
 const W := Const.ROLE_WORKER
 
 ## Gün → [en az, en çok] dalga boyu (bölüm, botun o gün tipik olarak ulaştığı bölüm). İlk 6 gün Z'den
-## önceki eğriyle aynı kalır; kolaylaşma 7. günden sonra.
+## önceki eğriyle aynı kalır. Z eğriyi değiştirmedi (kolaylaşma Denek 0 ve davranış düzeltmelerinden);
+## geç günlerin aralığı eğrinin kaymasını yakalar.
 const WAVE_TABLE := {
 	1: [5, 5], 2: [9, 9], 3: [11, 11], 4: [13, 13], 5: [15, 15], 6: [21, 21],
+	7: [24, 28], 8: [26, 30], 9: [29, 33], 10: [32, 36], 11: [35, 39], 12: [38, 42],
 }
 const WAVE_CHAPTERS := {1: 1, 2: 3, 3: 3, 4: 3, 5: 3, 6: 7, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10}
 
@@ -101,6 +104,16 @@ func _test_data() -> void:
 	check(SPITTER.attack_range < UNIT_STATS.attack_range,
 		"Spitter menzili (%.0f) asker menzilinden (%.0f) kısa" % [SPITTER.attack_range, UNIT_STATS.attack_range])
 	check(SPITTER.hold_distance < SPITTER.attack_range, "Spitter menzilinin içinde durur")
+	# Dalga Denek 0'ı verideki değerlerle doğurur (Z: can ve binaya hasar çarpanı veride).
+	check(WAVES.denek0_stats == DENEK0, "dalga Denek 0 verisini kullanır")
+	var dz := ZOMBIE_SCENE.instantiate() as Zombie
+	dz.stats = DENEK0
+	dz.position = Vector2(5000, 0)
+	add_child(dz)
+	check(is_equal_approx(dz.health.max_health, DENEK0.max_health), "Denek 0 canı veriden")
+	check(is_equal_approx(dz.attack.building_multiplier, DENEK0.building_damage_mult), "Denek 0 bina çarpanı veriden")
+	check(DENEK0.max_health < 1500.0 and DENEK0.building_damage_mult < 3.0, "Denek 0 Z'nin yumuşattığı değerlerde")
+	dz.queue_free()
 	# Birlikler değerleri yüklenen veriden okur.
 	var um := _make_manager()
 	check(um.unit_stats.dusk_return_margin == UNIT_STATS.dusk_return_margin, "dusk_return_margin veriden")
