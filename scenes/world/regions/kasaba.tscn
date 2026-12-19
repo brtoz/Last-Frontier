@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://data/quests/documents/atlas_logosu.tres" id="q_doc_atlas_logosu"]
 [ext_resource type="Resource" path="res://data/quests/documents/karantina_emri.tres" id="q_doc_karantina_emri"]
 [ext_resource type="Resource" path="res://data/quests/documents/kasaba_tahliye_listesi.tres" id="q_doc_kasaba_tahliye_listesi"]
+[ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
 
 [node name="Region_kasaba" type="Node2D"]
 script = ExtResource("1_region")
@@ -197,3 +198,15 @@ document = ExtResource("q_doc_karantina_emri")
 
 [node name="Doc_kasaba_tahliye_listesi" parent="StoryMarkers/DocSpot3" instance=ExtResource("q_doc_scene")]
 document = ExtResource("q_doc_kasaba_tahliye_listesi")
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="kasaba_bodrum" parent="Secrets" instance=ExtResource("a4_secret")]
+position = Vector2(1775, 0)
+secret_id = "bodrum"
+region_id = &"kasaba"
+look = 0
+display_name = "Çatlak bodrum duvarı"
+day_only = true
+reward_equipment = &"buyuk_canta"
+reward_resources = {"food": 6, "medicine": 2}

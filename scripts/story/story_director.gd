@@ -156,6 +156,7 @@ func _on_population_changed(counts: Dictionary) -> void:
 
 ## Açılışta ve kayıt yüklenince durumdan türeyen bayrakları tamamlar.
 func _sync_state() -> void:
+	update_fog_block()
 	if _rescued_ids().has("leyla"):
 		StoryState.set_flag(&"leyla_katildi")
 	if DayNightManager.day > big_night:
@@ -199,8 +200,24 @@ func apply_choice_2(value: StringName) -> void:
 		StoryState.set_flag(&"final_gecesi")
 
 func _on_flag_set(flag: StringName) -> void:
+	update_fog_block()
 	if flag == &"final_gecesi_tamam" and StoryState.has_flag(&"karar2_yayin"):
 		reach_ending(ENDING_NEW_DAWN)
+
+## A4 (KARARLAR 58): final ve Denek 0 gecesinde sis olmaz. Bayrak konduğu anda (gece gelmeden)
+## `Weather.block_fog` kurulur; bugünkü/yarınki sis açığa çevrilir. Gece temizlenince kalkar.
+static func story_blocks_fog() -> bool:
+	return (StoryState.has_flag(&"final_gecesi") and not StoryState.has_flag(&"final_gecesi_tamam")) \
+		or (StoryState.has_flag(&"denek0_gecesi") and not StoryState.has_flag(&"denek0_olduruldu"))
+
+func update_fog_block() -> void:
+	Weather.block_fog = story_blocks_fog()
+	if not Weather.block_fog:
+		return
+	if Weather.current == Weather.FOG:
+		Weather.set_current(Weather.CLEAR)
+	if Weather.forecast == Weather.FOG:
+		Weather.set_forecast(Weather.CLEAR)
 
 ## Finali yayar (bir kez).
 func reach_ending(id: StringName) -> void:
@@ -366,6 +383,7 @@ func _queue_force_attack() -> void:
 	_add_force_attack()
 
 func _on_day_started(day: int) -> void:
+	update_fog_block()
 	if day > big_night:
 		StoryState.set_flag(&"besinci_gece")
 	if _night_running and not _night_building_lost and _quest_active(QUEST_NO_LOSS_NIGHT):

@@ -34,7 +34,7 @@ const SIMPLE_EVENTS := {
 ## Yürüme sesi aralığı (sn) ve en düşük yatay hız.
 @export var step_interval := 0.36
 @export var step_min_speed := 20.0
-## Yağmur açık mı (hava olayı olmadığı için elle; kapalı).
+## Yağmur açık mı. A4: `Weather` yağmura dönünce `weather_changed` ile kendiliğinden açılır/kapanır.
 @export var rain := false:
 	set(v):
 		rain = v
@@ -75,7 +75,13 @@ func _ready() -> void:
 	AudioManager.set_night_ambience(is_night)
 	if RegionManager.current_region != null:
 		AudioManager.set_ambience(RegionManager.current_region.id)
+	# A4: hava olayına bağlı yağmur sesi.
+	EventBus.weather_changed.connect(_on_weather_changed)
+	rain = Weather.current == Weather.RAIN
 	AudioManager.set_weather(&"rain" if rain else &"")
+
+func _on_weather_changed(kind: StringName) -> void:
+	rain = kind == Weather.RAIN
 
 func _connect_simple(sig: StringName, id: StringName) -> void:
 	# Sinyallerin parametre sayısı farklı (0-2); ilk parametre konumlu düğümse ses orada çalar.

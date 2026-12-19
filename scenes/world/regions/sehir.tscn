@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_5.tres" id="q_doc_atlas_gunlugu_5"]
 [ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
 [ext_resource type="Resource" path="res://data/dialogues/erdem_telsiz.tres" id="q_dlg_erdem_telsiz"]
+[ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
+[ext_resource type="Resource" path="res://data/quests/documents/gizli/metro_bakim_kaydi.tres" id="a4_doc"]
 
 [node name="Region_sehir" type="Node2D"]
 script = ExtResource("1_region")
@@ -185,3 +187,16 @@ title = "Erdem'in telsizi"
 required_flags = PackedStringArray("yeralti_kayitlari")
 set_flag = "erdem_konusuldu"
 dialogue = ExtResource("q_dlg_erdem_telsiz")
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="sehir_metro_kapagi" parent="Secrets" instance=ExtResource("a4_secret")]
+position = Vector2(1675, 0)
+secret_id = "metro_kapagi"
+region_id = &"sehir"
+look = 1
+display_name = "Paslı metro bakım kapağı"
+required_equipment = &"alet_cantasi"
+reward_equipment = &"telsiz_yukseltici"
+reward_resources = {"ammo": 10, "fuel": 4}
+document = ExtResource("a4_doc")

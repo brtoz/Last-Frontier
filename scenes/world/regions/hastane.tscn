@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
 [ext_resource type="Resource" path="res://data/quests/documents/sinir7_dosyasi.tres" id="q_doc_sinir7_dosyasi"]
 [ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_2.tres" id="q_doc_atlas_gunlugu_2"]
+[ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
+[ext_resource type="Resource" path="res://data/quests/documents/gizli/hemsire_notu.tres" id="a4_doc"]
 
 [node name="Region_hastane" type="Node2D"]
 script = ExtResource("1_region")
@@ -156,3 +158,16 @@ document = ExtResource("q_doc_sinir7_dosyasi")
 
 [node name="Doc_atlas_gunlugu_2" parent="StoryMarkers/DocSpot2" instance=ExtResource("q_doc_scene")]
 document = ExtResource("q_doc_atlas_gunlugu_2")
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="hastane_morg" parent="Secrets" instance=ExtResource("a4_secret")]
+position = Vector2(2000, 0)
+secret_id = "morg"
+region_id = &"hastane"
+look = 0
+display_name = "Çatlak morg duvarı"
+day_only = true
+reward_equipment = &"sahra_cantasi"
+reward_resources = {"medicine": 5, "food": 3}
+document = ExtResource("a4_doc")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
 [ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_1.tres" id="q_doc_atlas_gunlugu_1"]
 [ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
+[ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
+[ext_resource type="Resource" path="res://data/quests/documents/gizli/avci_notu.tres" id="a4_doc"]
 
 [node name="Region_orman" type="Node2D"]
 script = ExtResource("1_region")
@@ -169,3 +171,15 @@ verb = "Tırman"
 title = "Gözetleme kulesi"
 required_flags = PackedStringArray("bolum4_tamam")
 set_flag = "orman_kulesi"
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="orman_av_kileri" parent="Secrets" instance=ExtResource("a4_secret")]
+position = Vector2(2345, 0)
+secret_id = "av_kileri"
+region_id = &"orman"
+look = 1
+display_name = "Yaprak örtülü kapak"
+reward_equipment = &"fener"
+reward_resources = {"wood": 8, "food": 4}
+document = ExtResource("a4_doc")

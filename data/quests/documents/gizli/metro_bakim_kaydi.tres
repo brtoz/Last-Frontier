@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"metro_bakim_kaydi"
+title = "Metro bakım kaydı"
+text = "Hat 2, bakım odası. Erdem'in adamları kapağı kaynakla kapattı ama kilit hâlâ eski tip.\nOdada telsiz yükselticisi var; ordu frekanslarını dinlemek için kurmuştuk.\nSürü her gece aynı yoldan geçiyor. Onları önceden duyabiliyoruz. Bu, yaşamak demek."
+region = &"sehir"
