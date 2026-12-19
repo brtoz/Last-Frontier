@@ -13,14 +13,14 @@ extends Node2D
 @export var drift := 6.0
 @export var day_color := Color("#b4bcc4")
 ## Gece rengi (CanvasModulate gece mavisiyle çarpılınca soluk mavi-gri görünür).
-@export var night_color := Color("#dfe8f6")
+@export var night_color := Color("#b8c6dc")
 ## Gündüz katman saydamlığı; gece `night_boost` kadar artar.
-@export var base_alpha := 0.34
-@export var night_boost := 0.6
+@export var base_alpha := 0.26
+@export var night_boost := 0.3
 ## Bulut yüksekliği (px); gece `night_height` kadar uzar.
-@export var height := 46.0
+@export var height := 40.0
 @export var night_height := 0.35
-@export var haze_alpha := 0.10
+@export var haze_alpha := 0.08
 
 var intensity := 0.0
 ## Katman başına desen: [[x0, x1, y, kenar mı], ...] (desen koordinatı; y zeminden yukarı, pozitif).
@@ -93,7 +93,7 @@ func _draw() -> void:
 	var n := mini(visible_layers(), _layers.size())
 	for li in n:
 		var f := speeds[li]
-		var a := clampf(base_alpha * density() * (0.7 if front else 1.0), 0.0, 0.85)
+		var a := clampf(base_alpha * density() * (0.6 if front else 1.0), 0.0, 0.85)
 		var c := col
 		c.a = a
 		var edge := col
