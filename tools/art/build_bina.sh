@@ -6,6 +6,8 @@
 # Çıktı: assets/<kat>/<id>/<id>.png + <id>_frames.tres, önizlemeler art/onizleme/<kat>/ (8x, koyu gri).
 # X2: binalar için ayrıca pencere ışığı katmanı assets/buildings/<id>/<id>_light.png + <id>_light_frames.tres
 #     (tools/art/bina_isik.mjs; tarifler art/pixelbolt/buildings/<id>_light.json).
+# A2: Aşama 9 binaları tools/art/bina_binalar2.mjs'te; yönetim ekranı ikonları (16x16)
+#     art/pixelbolt/buildings/icons_a2.icons.json -> assets/ui/icon_bld_<id>.png (kimlik: icons).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PIXELBOLT="${PIXELBOLT:-npx -y pixelbolt@0.26.0}"
@@ -33,7 +35,7 @@ want() {
 for KAT in buildings environment; do
 	for RECIPE in "$ROOT"/art/pixelbolt/$KAT/*.json; do
 		NAME="$(basename "$RECIPE" .json)"
-		case "$NAME" in *.bodies|*.autotile|*.scene) continue ;; esac
+		case "$NAME" in *.bodies|*.autotile|*.scene|*.icons) continue ;; esac
 		want "$NAME" || continue
 		OUT="$ROOT/assets/$KAT/$NAME"
 		# X2: ışık katmanı binanın kendi klasörüne (assets/buildings/<id>/<id>_light.png)
@@ -71,4 +73,18 @@ if want ground; then
 	done
 	cp "$TMP/ground_map.png" "$ROOT/art/onizleme/environment/ground_harita.png"
 	echo "environment/ground"
+fi
+
+# A2: Aşama 9 binalarının yönetim ekranı ikonları (16x16, X1 ikonlarıyla aynı palet ve kontur)
+if want icons; then
+	ICR="$ROOT/art/pixelbolt/buildings/icons_a2.icons.json"
+	NAMES=$(node -e 'const j=require(process.argv[1]);console.log(j.frames.map(f=>f.name).join(" "))' "$ICR")
+	$PIXELBOLT render "$ICR" --out "$TMP/icons_a2" --plain --columns 7 \
+		--expect '{"width":16,"height":16,"transparent":true}' >"$TMP/icons_a2.log" 2>&1 || { cat "$TMP/icons_a2.log"; exit 1; }
+	for n in $NAMES; do cp "$TMP/icons_a2/frames/$n.png" "$ROOT/assets/ui/icon_$n.png"; done
+	$PIXELBOLT render "$ICR" --out "$TMP/icons_a2_8x" --plain --columns 7 --scale 8 \
+		--changes "[{\"set\":\"background\",\"value\":\"$BG\"}]" >/dev/null 2>&1
+	mkdir -p "$ROOT/art/onizleme/ui"
+	cp "$TMP/icons_a2_8x/icons_a2.png" "$ROOT/art/onizleme/ui/icons_a2_8x.png"
+	echo "ui/icons_a2"
 fi

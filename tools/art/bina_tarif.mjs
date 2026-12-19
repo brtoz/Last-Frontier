@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PALETTE, RAMPS, rng, construction, damage, char, collapse, opsToImg, recipe, compactRecipe, writeJSON } from "./lib/piksel.mjs";
 import { BUILDINGS } from "./bina_binalar.mjs";
+import { BUILDINGS2 } from "./bina_binalar2.mjs"; // A2 (Aşama 9)
 import { OBJECTS } from "./bina_nesneler.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -25,9 +26,9 @@ function building(def) {
 	const anims = [];
 	anims.push({ name: "construction", fps: 4, loop: false, frames: [0, 1, 2, 3].map((s) => construction(idle1[0], R.fork(200 + s), s, def.construction || {})) });
 	anims.push({ name: "idle", fps: def.idleFps, loop: true, frames: idle1 });
-	if (def.levels >= 3) {
-		anims.push({ name: "idle_2", fps: def.idleFps, loop: true, frames: lv(2) });
-		anims.push({ name: "idle_3", fps: def.idleFps, loop: true, frames: lv(3) });
+	// Seviye görünümleri: idle_2, idle_3 (A2: 2 seviyeli binalarda yalnız idle_2).
+	for (let level = 2; level <= def.levels; level++) {
+		anims.push({ name: `idle_${level}`, fps: def.idleFps, loop: true, frames: lv(level) });
 	}
 	const dmg = damage(idle1[0], R.fork(300), def.damage || {});
 	anims.push({ name: "damaged", fps: 1, loop: true, frames: [dmg] });
@@ -58,6 +59,6 @@ function object(def) {
 	console.log(`environment/${def.id}: ${anims.map((a) => `${a.name}×${a.frames.length}`).join(" ")}`);
 }
 
-for (const def of BUILDINGS) if (!only.size || only.has(def.id)) building(def);
+for (const def of [...BUILDINGS, ...BUILDINGS2]) if (!only.size || only.has(def.id)) building(def);
 for (const def of OBJECTS) if (!only.size || only.has(def.id)) object(def);
 fs.rmSync(tmp, { recursive: true, force: true });

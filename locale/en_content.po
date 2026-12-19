@@ -29,6 +29,24 @@ msgstr "Defense Wall"
 msgid "Gözetleme Kulesi"
 msgstr "Watchtower"
 
+msgid "Kışla"
+msgstr "Barracks"
+
+msgid "Odun Atölyesi"
+msgstr "Wood Workshop"
+
+msgid "Metal Atölyesi"
+msgstr "Metal Workshop"
+
+msgid "İlaç Deposu"
+msgstr "Medicine Depot"
+
+msgid "Tamir İstasyonu"
+msgstr "Repair Station"
+
+msgid "Karargâh"
+msgstr "Headquarters"
+
 msgid "Ece"
 msgstr "Ece"
 
@@ -932,8 +950,8 @@ msgstr "Master-grade scaffolds and tools. Building and repairs 30% faster."
 msgid "Jeneratör"
 msgstr "Generator"
 
-msgid "Askerî kayıtlardaki şemalarla bir jeneratör kurulur. İnşaat ve üretim %15 hızlanır; her gün 1 yakıt harcar, yakıt yoksa o gün çalışmaz."
-msgstr "A generator built from schematics in the military records. Construction and production 15% faster; uses 1 fuel per day, idle on days without fuel."
+msgid "Askerî kayıtlardaki şemalarla Jeneratör binası kurulabilir. Jeneratör her gün 2 yakıt harcar; çalışırken atölyeleri %15 hızlandırır ve gece ışıklarını yakar, yakıt yoksa durur."
+msgstr "Schematics in the military records make the Generator building possible. The generator uses 2 fuel per day; while running it makes workshops 15% faster and powers the night lights. It stops without fuel."
 
 msgid "Mekanik Savunmalar"
 msgstr "Mechanical Defenses"

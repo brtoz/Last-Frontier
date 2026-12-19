@@ -114,6 +114,9 @@ func can_change_role(from_role: StringName, to_role: StringName) -> bool:
 		return false
 	if to_role == Const.ROLE_ENGINEER and not has_building(ENGINEER_TRAINING_BUILDING):
 		return false
+	# A2: işçi askere yalnız Kışla kuruluyken çevrilir (Kışla noktası olmayan sahnede şart yok).
+	if from_role == Const.ROLE_WORKER and to_role == Const.ROLE_SOLDIER and not Barracks.soldier_training_allowed(get_tree()):
+		return false
 	return _pick_for_change(from_role) != null
 
 ## Mühendis yetiştirmek için gereken bina (BuildingData.id).

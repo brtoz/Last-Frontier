@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/wood_workshop.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/buildings/building_level.gd" id="lv_script"]
+
+[sub_resource type="Resource" id="lv2"]
+script = ExtResource("lv_script")
+cost = {
+&"metal": 6,
+&"wood": 12
+}
+work_required = 12.0
+health_mult = 1.2
+production_mult = 1.4
+
+[sub_resource type="Resource" id="lv3"]
+script = ExtResource("lv_script")
+cost = {
+&"metal": 10,
+&"wood": 16
+}
+work_required = 16.0
+required_research = &"seri_uretim"
+health_mult = 1.4
+production_mult = 1.8
+
+[resource]
+script = ExtResource("1_data")
+id = "wood_workshop"
+display_name = "Odun Atölyesi"
+cost = {
+&"metal": 2,
+&"wood": 10
+}
+work_required = 12.0
+max_health = 180.0
+scene = ExtResource("2_scene")
+produce_type = &"wood"
+produce_amount = 2
+work_per_batch = 20.0
+worker_slots = 1
+generator_boost = true
+levels = Array[ExtResource("lv_script")]([SubResource("lv2"), SubResource("lv3")])

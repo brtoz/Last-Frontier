@@ -5,7 +5,8 @@ extends Building
 ## dolunca `data.batch_input` harcanır ve `data.produce_amount` kadar `data.produce_type` eklenir.
 ## Depo doluysa veya girdi yoksa iş birikmez (üretim durur). Gece işçiler işi bırakır.
 ## Yuvalar: "WorkPoints" altındaki Marker2D'ler (yoksa binanın kendisi).
-## Hız (N): çalışma × seviye üretim çarpanı × `TechManager.modifier("production_speed")`.
+## Hız (N): çalışma × seviye üretim çarpanı × `TechManager.modifier("production_speed")`
+## (A2: `data.generator_boost` ise çalışan Jeneratör çarpanı da).
 
 const GROUP := &"production_buildings"
 
@@ -32,9 +33,10 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_post_jobs()
 
-## Üretim hızı çarpanı (seviye × teknoloji).
+## Üretim hızı çarpanı (seviye × teknoloji × çalışan Jeneratör; Jeneratör yalnız `generator_boost` binalarda).
 func production_multiplier() -> float:
-	return level_mult(&"production_mult") * TechManager.modifier(&"production_speed")
+	var gen := Generator.workshop_mult(get_tree()) if data != null and data.generator_boost and is_inside_tree() else 1.0
+	return level_mult(&"production_mult") * TechManager.modifier(&"production_speed") * gen
 
 func _exit_tree() -> void:
 	for j in jobs:
@@ -83,10 +85,14 @@ func add_production_work(amount: float) -> void:
 	stored_work = minf(stored_work + amount * production_multiplier(), data.work_per_batch)
 	if stored_work >= data.work_per_batch and can_produce():
 		ResourceManager.spend(data.batch_input)
-		ResourceManager.add(data.produce_type, data.produce_amount)
 		stored_work = 0.0
-		produced_total += data.produce_amount
-		produced.emit(self, data.produce_type, data.produce_amount)
+		_on_batch_done(data.produce_amount)
+
+## Parti bitti: ürün stoğa girer. Alt sınıf değiştirebilir (A2 atölyeleri gün doğumunda teslim eder).
+func _on_batch_done(amount: int) -> void:
+	ResourceManager.add(data.produce_type, amount)
+	produced_total += amount
+	produced.emit(self, data.produce_type, amount)
 
 func can_produce() -> bool:
 	return ResourceManager.free_space(data.produce_type) != 0 and ResourceManager.can_afford(data.batch_input)

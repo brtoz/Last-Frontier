@@ -128,7 +128,8 @@ func _test_tree_data() -> void:
 	check(is_equal_approx(float(_rm.get_research(&"verimli_uretim").effects[&"production_speed"]), 1.25), "Verimli Üretim production_speed ×1.25")
 	check(float(_rm.get_research(&"muhimmat_verimliligi").effects[&"ammo_per_shot"]) < 1.0, "Mühimmat Verimliliği ammo_per_shot azaltır")
 	check(_rm.get_research(&"ilac_uretimi").unlocks_building == HOSPITAL, "İlaç Üretimi Hastane'yi gösterir")
-	check(not _rm.get_research(&"jenerator").upkeep.is_empty(), "Jeneratör yakıt harcar")
+	# A2: jeneratör yakıtı tek modelde (Jeneratör binası); araştırma yalnız binayı açar.
+	check(_rm.get_research(&"jenerator").upkeep.is_empty() and _rm.get_research(&"jenerator").unlocks_building != null, "Jeneratör araştırması binayı açar, bakımı binada")
 	check(DESK.prerequisite == ENG and DESK.builder_role == &"", "Araştırma Masası: ön şart Mühendislik Atölyesi, işçi kurar")
 
 func _test_level_data() -> void:
@@ -363,24 +364,18 @@ func _test_units() -> void:
 	await _frames()
 
 # --- Bakım ---
+# A2 (Aşama 9): Jeneratör yakıtı tek modele indirildi: bakım ve etki Jeneratör binasında
+# (tests/test_binalar2.gd). Araştırma yakıt harcamaz ve etki vermez; genel bakım mekanizması durur.
 func _test_upkeep() -> void:
 	_rich()
 	_rm.last_upkeep_day = 1
 	check(_research(&"insaat_teknikleri") and _research(&"jenerator"), "jeneratör araştırıldı")
 	var bs := TechManager.modifier(&"build_speed")
-	check(is_equal_approx(bs, 1.3 * 1.15), "jeneratör etkisi (%s)" % bs)
+	check(is_equal_approx(bs, 1.3), "jeneratör araştırmasının kendi etkisi yok (%s)" % bs)
 	var fuel0 := _amt(Const.RES_FUEL)
 	_rm.pay_upkeep(2)
-	check(fuel0 - _amt(Const.RES_FUEL) == 1 and not _rm.is_suspended(&"jenerator"), "gün doğumunda 1 yakıt")
-	_rm.pay_upkeep(2)
-	check(fuel0 - _amt(Const.RES_FUEL) == 1, "aynı gün iki kez ödenmez")
-	ResourceManager.spend({Const.RES_FUEL: _amt(Const.RES_FUEL)})
-	_rm.pay_upkeep(3)
-	check(_rm.is_suspended(&"jenerator") and is_equal_approx(TechManager.modifier(&"build_speed"), 1.3), "yakıt yoksa jeneratör durur")
+	check(fuel0 - _amt(Const.RES_FUEL) == 0 and not _rm.is_suspended(&"jenerator"), "araştırma gün doğumunda yakıt harcamaz")
 	check(is_equal_approx(TechManager.modifier(&"wall_health"), 1.5 * 1.3), "diğer etkiler sürer")
-	ResourceManager.add(Const.RES_FUEL, 5)
-	_rm.pay_upkeep(4)
-	check(not _rm.is_suspended(&"jenerator") and is_equal_approx(TechManager.modifier(&"build_speed"), 1.3 * 1.15), "yakıt gelince yeniden çalışır")
 
 # --- Hastane'de ilaç üretimi ---
 func _test_hospital_medicine() -> void:

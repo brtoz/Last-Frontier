@@ -10,3 +10,7 @@ extends Survivor
 
 func can_interact(actor: Node) -> bool:
 	return interact_enabled and super.can_interact(actor)
+
+## A2 (KARARLAR 63): hikâye karakterleri nüfus sınırını aşar; hikâye kilitlenmez.
+func is_story_character() -> bool:
+	return true
