@@ -63,6 +63,9 @@ func _reset_game_state() -> void:
 	RegionManager.reset()
 	StoryState.reset()
 	TechManager.reset()
+	Settlement.reset()
+	Weather.reset()
+	Equipment.reset()
 
 ## Ana sahne artık menü olduğundan SaveManager "ana sahne = oyun sahnesi" varsayımı bozulur:
 ## oyundayken otomatik kayda izin ver, menüdeyken verme (boş dünyayı kaydın üstüne yazmasın).

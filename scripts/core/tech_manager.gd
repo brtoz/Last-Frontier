@@ -6,6 +6,10 @@ extends Node
 ## `clear()` + `add()` ile yeniden kurar. Anahtar listesi: `docs/MIMARI.md` → Teknoloji sözleşmesi.
 
 var _mods: Dictionary = {}
+## Ek çarpan kaynakları (Aşama 9): Settlement (moral), Weather (hava), Equipment (ekipman).
+## Her kaynak `source_modifier(key) -> float` sağlar; `modifier()` hepsini araştırma çarpanıyla çarpar.
+## Kaynaklar kendi durumlarını kaydeder; `clear()` yalnızca araştırma çarpanlarını siler.
+var _sources: Array[Object] = []
 
 func reset() -> void:
 	clear()
@@ -14,15 +18,33 @@ func clear() -> void:
 	var keys := _mods.keys()
 	_mods.clear()
 	for k in keys:
-		EventBus.tech_modifier_changed.emit(k, 1.0)
+		EventBus.tech_modifier_changed.emit(k, modifier(k))
 
-## Anahtarın çarpanı (varsayılan 1.0).
+## Anahtarın toplam çarpanı (araştırma × moral × hava × ekipman; varsayılan 1.0).
 func modifier(key: StringName) -> float:
+	var m := research_modifier(key)
+	for src in _sources:
+		if is_instance_valid(src):
+			m *= float(src.call(&"source_modifier", key))
+	return m
+
+## Yalnızca araştırmadan gelen çarpan.
+func research_modifier(key: StringName) -> float:
 	return float(_mods.get(key, 1.0))
+
+## Çarpan kaynağı kaydeder (`source_modifier(key) -> float` olmalı).
+func register_source(src: Object) -> void:
+	if src != null and not _sources.has(src) and src.has_method(&"source_modifier"):
+		_sources.append(src)
+
+## Bir kaynak çarpanını değiştirdiğinde çağırır; okuyanlar `tech_modifier_changed` ile güncellenir.
+func notify_changed(keys: Array) -> void:
+	for k in keys:
+		EventBus.tech_modifier_changed.emit(StringName(k), modifier(StringName(k)))
 
 ## Çarpanı çarparak ekler (iki araştırma +%20 ve +%10 → 1.2 × 1.1).
 func add(key: StringName, multiplier: float) -> void:
-	_mods[key] = modifier(key) * multiplier
+	_mods[key] = research_modifier(key) * multiplier
 	EventBus.tech_modifier_changed.emit(key, modifier(key))
 
 ## Çarpanı doğrudan koyar.

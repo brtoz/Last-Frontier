@@ -105,6 +105,38 @@ signal pause_menu_requested
 
 # --- X. Cila ---
 
+# --- Aşama 9: ortak (koordinatör) ---
+## Moral değişti (0–100; kademe &"low" / &"normal" / &"high").
+signal morale_changed(value: float, tier: StringName)
+## Nüfus sınırı değişti (Karargâh seviyesi).
+signal population_cap_changed(cap: int)
+## Bugünün havası (&"clear" / &"rain" / &"fog").
+signal weather_changed(kind: StringName)
+## Yarının hava tahmini.
+signal weather_forecast_changed(kind: StringName)
+## Nadir ekipman bulundu.
+signal equipment_found(equipment_id: StringName)
+
+# --- A1. Moral ve Sağlık ---
+signal unit_infected(unit: Node)
+signal unit_cured(unit: Node)
+
+# --- A2. Binalar ve Nüfus ---
+
+# --- A3. Oyuncu: Koşu ve Çanta ---
+signal player_stamina_changed(value: float, max_value: float)
+## Çanta içeriği değişti ({&"wood": 3, ...}, kapasite birim olarak).
+signal bag_changed(contents: Dictionary, capacity: int)
+## Çanta depoya boşaltıldı.
+signal bag_deposited(contents: Dictionary)
+
+# --- A4. Hava, Gizli Alanlar, Ekipman ---
+signal secret_found(region_id: StringName, secret_id: StringName)
+
+# --- B2. Ara Sahneler ve Ses Kayıtları ---
+signal cutscene_started(cutscene_id: StringName)
+signal cutscene_finished(cutscene_id: StringName)
+
 # --- E. Arayüz ---
 
 # --- F. Kayıt ---

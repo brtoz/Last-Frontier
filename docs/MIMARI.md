@@ -153,6 +153,15 @@ func load_save_data(data: Dictionary) -> void
 ```
 Çalışma anında oluşan nesneler (binalar, birlikler) için kimlik, kendi yöneticisinin verisinde tutulur; F ayrıntıyı birlikte belirler.
 
+## Aşama 9 sözleşmesi: Yerleşim, Hava, Ekipman (koordinatör)
+- **Çarpan kaynakları:** `TechManager.modifier(key)` = araştırma × `Settlement` × `Weather` × `Equipment`. Kaynaklar `TechManager.register_source(self)` ile kayıtlı, `source_modifier(key) -> float` sağlar; değişince `TechManager.notify_changed(keys)`. `TechManager.clear()` yalnız araştırma çarpanlarını siler (`research_modifier(key)` yalnız araştırma).
+- Yeni anahtarlar: `soldier_range` (asker menzili; sis ve Dürbün), `spitter_infection` (Spitter enfeksiyon olasılığı; Gaz Maskesi). Moral `build_speed`, `repair_speed`, `production_speed`, `soldier_damage`'ı; yağmur iş anahtarlarını; sis gece `soldier_range`, `tower_range`'i çarpar.
+- `Settlement` (autoload, kayıt `settlement`): `morale` (0–100), `add_morale(delta, reason)` (`reason` Türkçe kaynak metin, `recent` listesine girer), `morale_tier()` (`&"low"/&"normal"/&"high"`), `population()`, `population_cap()`, `set_hq_level(level)` (Karargâh çağırır; 0 = yok), `can_accept_survivor(is_story)`. Veri `data/settlement/settlement.tres` (`SettlementConfig`). Sinyaller `morale_changed(value, tier)`, `population_cap_changed(cap)`.
+- `Weather` (autoload, kayıt `weather`): `current`, `forecast` (`&"clear"/&"rain"/&"fog"`); gün doğumunda bugün = dünkü tahmin, yarın zarla. `block_fog` (final/Denek 0), `set_current`, `set_forecast`, `seed_rng`. Veri `data/weather/weather.tres` (`WeatherConfig`). Sinyaller `weather_changed`, `weather_forecast_changed`.
+- `Equipment` (autoload, kayıt `equipment`): `catalog()`, `get_data(id)`, `has(id)`, `owned()`, `grant(id) -> bool`, `bonus(key) -> float` (ör. `bag_capacity`, `stamina_max`). Veri `data/equipment/*.tres` (`EquipmentData`: id, display_name, description, icon, modifiers, bonuses). Sinyal `equipment_found`.
+- EventBus Aşama 9 blokları: `unit_infected/unit_cured` (A1), `player_stamina_changed`, `bag_changed`, `bag_deposited` (A3), `secret_found` (A4), `cutscene_started/finished` (B2).
+- Kayıt: `LOAD_ORDER`'a `settlement`, `weather`, `equipment` (research'ten sonra) ve `secret:` (cache'ten sonra). 1.0.0 kayıtları bu alanlar olmadan açılır (varsayılanlar; test `test_asama9_temel.gd`).
+
 ## Sahiplik (kim hangi klasöre yazar)
 | Bölüm | Klasörler |
 |---|---|
@@ -183,5 +192,9 @@ func load_save_data(data: Dictionary) -> void
 | Y1. Dil: Altyapı ve Arayüz | `scripts/ui/` (menu dahil), `scenes/ui/`, `tools/i18n/`, `locale/en_ui.po`; istisna: diğer klasörlerde görünen metni `tr()` ile saran küçük değişiklikler (davranış değişmez) |
 | Y2. Dil: İçerik | `locale/en_content.po`, `tools/i18n/content_*`; `data/` yalnız okunur (metin hatası bulunursa raporda) |
 | Z. Denge | `data/zombies/`, `data/units/`, `data/buildings/` (sayılar), `data/research/` (etkiler), `data/economy/`; istisna: bulunan davranış hatasının düzeltilmesi (raporda) |
+| A1. Moral ve Sağlık | `scripts/ai/units/`, `scenes/units/`, `scenes/systems/unit_manager*`, `data/units/`; istisna: Spitter isabeti bildirimi (`scripts/ai/zombies/`, `scripts/combat/`), `test_map` → `Systems` |
+| A2. Binalar ve Nüfus | `scripts/buildings/`, `scenes/buildings/`, `data/buildings/`, `data/economy/`, `assets/buildings/`, `art/pixelbolt/buildings/`, `tools/art/build_bina.sh`; istisna: `test_map` → `BuildSites`, `survivor.gd`/`story_survivor.gd` sınır denetimi, `data/research/jenerator.tres`, `economy_manager.gd` |
+| A3. Oyuncu 2 | `scripts/player/`, `scenes/player/`, `scripts/ui/touch_controls/`, `scenes/ui/touch_controls/`, `assets/characters/`, `scenes/world/pickups/`, `resource_pickup.gd`; istisna: `scripts/quests/` toplama sayımı |
+| A4. Hava, Gizli, Ekipman | `scripts/visual/weather*`, `scenes/effects/weather*`, `data/weather/`, `data/equipment/`, `scripts/world/secrets/`, `scenes/world/secrets/`, `assets/environment/secrets/`, `assets/ui/equipment/`; istisna: bölgelerde `Secrets`, `test_map` hava düğümü, `scripts/audio/` yağmur, `WaveManager.next_wave_sides`, `scripts/story/` sis engeli, `data/quests/documents/` |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.

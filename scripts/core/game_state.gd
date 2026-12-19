@@ -39,6 +39,9 @@ func restart() -> void:
 	RegionManager.reset()
 	StoryState.reset()
 	TechManager.reset()
+	Settlement.reset()
+	Weather.reset()
+	Equipment.reset()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
