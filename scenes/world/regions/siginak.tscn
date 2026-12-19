@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
 [ext_resource type="Resource" path="res://data/dialogues/prototip.tres" id="q_dlg_prototip"]
 [ext_resource type="Resource" path="res://data/quests/documents/tedavi_prototipi_notu.tres" id="q_doc_tedavi_prototipi_notu"]
+[ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
 
 [node name="Region_siginak" type="Node2D"]
 script = ExtResource("1_region")
@@ -128,3 +129,16 @@ verb = "Gir"
 title = "Yayın odası"
 required_flags = PackedStringArray("tedavi_prototipi")
 set_flag = "yayin_odasi"
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="siginak_depo" parent="Secrets" instance=ExtResource("a4_secret")]
+position = Vector2(375, 0)
+secret_id = "depo"
+region_id = &"siginak"
+look = 0
+display_name = "Çatlak depo duvarı"
+requires_engineer = true
+day_only = true
+reward_equipment = &"saglam_botlar"
+reward_resources = {"food": 6, "fuel": 4}

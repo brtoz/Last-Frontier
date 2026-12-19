@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scenes/world/regions/story_survivor.gd" id="6_story"]
 [ext_resource type="PackedScene" path="res://scenes/world/documents/document_pickup.tscn" id="q_doc_scene"]
 [ext_resource type="Resource" path="res://data/quests/documents/komutanlik_kayitlari.tres" id="q_doc_komutanlik_kayitlari"]
+[ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
+[ext_resource type="Resource" path="res://data/quests/documents/gizli/nobetci_defteri.tres" id="a4_doc"]
 
 [node name="Region_askeri" type="Node2D"]
 script = ExtResource("1_region")
@@ -154,3 +156,16 @@ position = Vector2(1300, 0)
 
 [node name="Doc_komutanlik_kayitlari" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
 document = ExtResource("q_doc_komutanlik_kayitlari")
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="askeri_siginak" parent="Secrets" instance=ExtResource("a4_secret")]
+position = Vector2(575, 0)
+secret_id = "siginak"
+region_id = &"askeri"
+look = 1
+display_name = "Kilitli sığınak kapağı"
+requires_engineer = true
+reward_equipment = &"durbun"
+reward_resources = {"ammo": 15, "metal": 5}
+document = ExtResource("a4_doc")

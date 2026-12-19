@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/equipment_data.gd" id="1_eq"]
+[ext_resource type="Texture2D" path="res://assets/ui/equipment/alet_cantasi.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_eq")
+id = &"alet_cantasi"
+display_name = "Alet Çantası"
+description = "Eksiksiz bir alet takımı. İnşa ve onarım %15 hızlanır."
+icon = ExtResource("2_icon")
+modifiers = {
+&"build_speed": 1.15,
+&"repair_speed": 1.15
+}
+bonuses = {}

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/quests/documents/atlas_gunlugu_3.tres" id="q_doc_atlas_gunlugu_3"]
 [ext_resource type="PackedScene" path="res://scenes/story/story_point.tscn" id="q_point_scene"]
 [ext_resource type="Resource" path="res://data/dialogues/selim_tanisma.tres" id="q_dlg_selim_tanisma"]
+[ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
 
 [node name="Region_sanayi" type="Node2D"]
 script = ExtResource("1_region")
@@ -180,3 +181,15 @@ cost = {
 "medicine": 6
 }
 set_flag = "selim_ikmal"
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="sanayi_servis_tuneli" parent="Secrets" instance=ExtResource("a4_secret")]
+position = Vector2(2075, 0)
+secret_id = "servis_tuneli"
+region_id = &"sanayi"
+look = 2
+display_name = "Çökmüş servis tüneli"
+requires_engineer = true
+reward_equipment = &"alet_cantasi"
+reward_resources = {"metal": 10, "wood": 6}

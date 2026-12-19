@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DocumentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/documents/document_data.gd" id="1_doc"]
+
+[resource]
+script = ExtResource("1_doc")
+id = &"avci_notu"
+title = "Avcı kulübesindeki not"
+text = "Kardeşim, bunu okursan yeraltı kilerine in. Konserveler ve fener orada.\nKapağı yaprakla örttüm; gece o şeyler ışığa geliyor, sakın yakma.\nAskerler köprüyü uçurmadan önce \"üç gün\" dediler. Bugün yedinci gün."
+region = &"orman"

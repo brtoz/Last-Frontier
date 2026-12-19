@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/campfire.tscn" id="s_campfire"]
 [ext_resource type="PackedScene" path="res://scenes/effects/lamp_post.tscn" id="s_lamp"]
 [ext_resource type="Script" path="res://scripts/visual/ground_tiles.gd" id="x2_ground"]
+[ext_resource type="Script" path="res://scripts/visual/weather_visual.gd" id="a4_weather"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(25400, 64)
@@ -220,6 +221,9 @@ position = Vector2(320, 0)
 
 [node name="Effects" type="Node2D" parent="Visuals"]
 z_index = 20
+
+[node name="Weather" type="Node2D" parent="Visuals"]
+script = ExtResource("a4_weather")
 
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 10

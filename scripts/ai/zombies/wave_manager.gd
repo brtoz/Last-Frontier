@@ -108,6 +108,44 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["time"]) < float(y["time"]))
 	return out
 
+## A4 (Telsiz Yükselticisi): bugünün gecesindeki dalganın geleceği doğum noktaları (0 sol, 1 sağ),
+## zombi sayısı çoktan aza (ilk eleman ana yön). Gece de bu gecenin dalgasını verir. Saf hesap, zar
+## atmaz: `build_plan`'ın yön kuralıyla aynı (final, Denek 0 ve henüz başlamamış ek saldırılar dahil).
+func next_wave_sides() -> Array[int]:
+	var day := DayNightManager.day
+	var counts := wave_side_counts(day, StoryState.chapter, final_due(), denek0_due())
+	for e in _pending_extra:
+		var side := int(e["side"]) % 2
+		for k in e["kinds"]:
+			counts[side] += int(e["kinds"][k])
+	var out: Array[int] = []
+	for s in [0, 1]:
+		if counts[s] > 0:
+			out.append(s)
+	if out.size() == 2 and counts[1] > counts[0]:
+		out.reverse()
+	return out
+
+## Dalganın yönlere göre zombi sayısı [sol, sağ] (build_plan ile aynı dağılım, karıştırmasız).
+func wave_side_counts(day: int, chapter: int, final: bool, with_denek0: bool) -> Array[int]:
+	var comp: Dictionary = config.final_composition() if final else config.composition(day, chapter)
+	var total := 0
+	for kind in [&"walker", &"runner", &"brute", &"spitter"]:
+		total += int(comp.get(kind, 0))
+	var groups := clampi(config.final_groups if final else config.group_count(day), 1, maxi(total, 1))
+	var second := 0.5 if final else config.second_side_ratio(day, chapter)
+	var per_group := int(ceil(float(total) / float(groups)))
+	var counts: Array[int] = [0, 0]
+	for g in groups:
+		var n := maxi(mini((g + 1) * per_group, total) - g * per_group, 0)
+		var n_second := int(round(float(n) * second))
+		var primary := (day + g) % 2
+		counts[1 - primary] += n_second
+		counts[primary] += n - n_second
+	if with_denek0:
+		counts[day % 2] += 1
+	return counts
+
 ## Dalgayı başlatır. Normalde night_started ile çağrılır; test için doğrudan çağrılabilir.
 ## `spawn_window_sec` < 0 ise gece süresinden hesaplanır.
 func start_wave(day: int, spawn_window_sec := -1.0) -> void:
