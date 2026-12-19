@@ -16,8 +16,14 @@ var quality: Quality = Quality.HIGH
 var fps_limit := 60
 ## X1: görülen ilk oyun ipuçları (kimlik → true). `[hints]` bölümünde saklanır.
 var hints_seen: Dictionary = {}
+## Aşama 8: arayüz dili ("tr" kaynak dil, "en"). Boşsa ilk açılışta cihaz dilinden seçilir.
+var language := ""
+## Yüklenen çeviri dosyaları (Y1 `en_ui.po`, Y2 `en_content.po`); yoksa atlanır.
+const TRANSLATION_FILES: Array[String] = ["res://locale/en_ui.po", "res://locale/en_content.po"]
+const LANGUAGES: Array[String] = ["tr", "en"]
 ## Testlerde ayrı dosya kullanmak için değiştirilebilir.
 var path := PATH
+var _translations_loaded := false
 
 func _ready() -> void:
 	load_settings()
@@ -70,7 +76,34 @@ func migrate_legacy_hints(legacy_path := LEGACY_HINTS_PATH) -> int:
 	DirAccess.remove_absolute(legacy_path)
 	return n
 
+# --- Dil (Aşama 8, KARARLAR 49) ---
+## Cihaz dili Türkçe ise "tr", değilse "en".
+static func default_language() -> String:
+	return "tr" if OS.get_locale_language() == "tr" else "en"
+
+func set_language(lang: String) -> void:
+	language = lang if lang in LANGUAGES else "en"
+	_apply_language()
+	_changed()
+
+func _load_translations() -> void:
+	if _translations_loaded:
+		return
+	_translations_loaded = true
+	for f in TRANSLATION_FILES:
+		if ResourceLoader.exists(f):
+			var t := load(f) as Translation
+			if t != null:
+				TranslationServer.add_translation(t)
+
+func _apply_language() -> void:
+	_load_translations()
+	if language == "":
+		language = default_language()
+	TranslationServer.set_locale(language)
+
 func apply() -> void:
+	_apply_language()
 	for b in BUSES:
 		_apply_bus(b)
 	Engine.max_fps = fps_limit
@@ -93,11 +126,13 @@ func save_settings() -> void:
 		cf.set_value("audio", String(b), get_volume(b))
 	cf.set_value("video", "quality", int(quality))
 	cf.set_value("video", "fps_limit", fps_limit)
+	if language != "":
+		cf.set_value("general", "language", language)
 	# Okunamayan/başka sistemin yazdığı bölümleri korumak için önce mevcut dosyayı oku.
 	var old := ConfigFile.new()
 	if old.load(path) == OK:
 		for sec in old.get_sections():
-			if sec in ["audio", "video", "hints"]:
+			if sec in ["audio", "video", "hints", "general"]:
 				continue
 			for key in old.get_section_keys(sec):
 				cf.set_value(sec, key, old.get_value(sec, key))
@@ -122,3 +157,5 @@ func _load_from_file() -> void:
 		volumes[b] = clampf(float(cf.get_value("audio", String(b), get_volume(b))), 0.0, 1.0)
 	quality = clampi(int(cf.get_value("video", "quality", int(quality))), 0, 2) as Quality
 	fps_limit = 30 if int(cf.get_value("video", "fps_limit", fps_limit)) <= 30 else 60
+	var lang := String(cf.get_value("general", "language", language))
+	language = lang if lang in LANGUAGES else ""

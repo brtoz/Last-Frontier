@@ -86,3 +86,7 @@ textures/vram_compression/import_etc2_astc=true
 [physics]
 
 common/max_physics_steps_per_frame=4
+
+[internationalization]
+
+locale/fallback="tr"

@@ -1,6 +1,6 @@
 # Bölme Planı: Aşama 8 (Yayın Hazırlığı)
 
-Durum: **taslak, onay bekliyor** (2026-12-19).
+Durum: **onaylandı** (2026-12-19).
 
 Kapsam: GDD 19 Aşama 7'nin kalan maddeleri (cihaz testleri, AAB, Google Play yayını) ve kullanıcı kararları:
 - Ücretsiz, reklamsız (KARARLAR 48).

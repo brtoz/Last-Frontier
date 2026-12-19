@@ -81,6 +81,14 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 ## Ayarlar (Aşama 7)
 - `Settings.set_volume(bus, 0..1)`, `set_quality(Settings.Quality.LOW|MEDIUM|HIGH)`, `set_fps_limit(30|60)`; değişince `EventBus.settings_changed`. Kaliteye bağlı değerlerin tek tablosu `PerfQuality` (`scripts/perf/quality.gd`, T): ışık, gölge, parçacık çarpanı, efekt sınırı, parallax katmanı, düşük çözünürlük çizimi, fizik adımı. `VisualKit` (S) bu tablodan okur. Kodsuz bağlama için `perf_light`, `perf_particles`, `perf_parallax` grupları.
 
+## Yerelleştirme sözleşmesi (Aşama 8)
+- Diller: `tr` (kaynak) ve `en`. `Settings.language` (`[general] language`); ilk açılışta cihaz dili `tr` ise Türkçe, değilse İngilizce (`Settings.default_language()`), `Settings.set_language(lang)` anında uygular ve `settings_changed` yayar. `project.godot` → `internationalization/locale/fallback="tr"` (İngilizceye düşmesin).
+- Çeviri dosyaları gettext `.po`, anahtar (`msgid`) **Türkçe kaynak metnin kendisi**: `locale/en_ui.po` (Y1: kod/sahne metinleri), `locale/en_content.po` (Y2: `data/` içindeki görünen metinler). `Settings` ikisini de açılışta `TranslationServer`'a ekler; yoksa atlar.
+- Görünen her metin `tr()` ile çizilir. Veriden gelen metin (diyalog satırı, konuşan adı, belge, görev, araştırma, bina, bölge, sonsöz) `.tres`'te Türkçe kalır ve **ekrana basılırken** `tr()` ile çevrilir. Sayı/ad içeren metinler kalıp anahtarla: `tr("%s metal eksik") % n`. Kod içinde metni parçalayarak birleştirme yapılmaz.
+- Özel adlar çevrilmez: "Son Sınır" (oyun adı ve hikâyedeki yayın), karakter adları (Ece, Kemal, Leyla, Selim, Erdem, Denek 0), SINIR-7. Bölge adları çevrilir.
+- Dil değişince kodla yazılmış metinler yenilenmeli: `settings_changed` dinlenir ya da `NOTIFICATION_TRANSLATION_CHANGED` kullanılır.
+- Kaynak metin çıkarma: `tools/i18n/` (Y1). `.po` dosyasında `msgstr` boş kalan anahtar Türkçe görünür; testler İngilizce kapsamı denetler.
+
 ## Ortak sınıflar
 - `Const`: kaynak türleri, grup adları, fizik katmanları (`Const.layer_bit(Const.LAYER_ENEMIES)`).
 - `Balance`: ortak denge değerleri (gün/gece süresi, başlangıç kaynakları, oyuncu canı).
@@ -172,5 +180,7 @@ func load_save_data(data: Dictionary) -> void
 | T. Performans | `scripts/perf/`, `tools/bench/`, `scenes/bench/`; istisna: davranışı değiştirmeyen optimizasyonlar (zombi, birlik, bölge, dalga betikleri; `region_manager.gd`), kalite seviyesine bağlama |
 | X1. Cila Arayüz | `scripts/ui/`, `scenes/ui/` (menu dahil), `assets/ui/`, `art/pixelbolt/ui/`, `tools/art/build_ui.sh`; istisna: `scripts/core/settings.gd` içinde ipucu API'si |
 | X2. Cila Oyun | `scripts/visual/`, `scenes/effects/`, `shaders/`, `scripts/story/`, `data/story/`, `data/dialogues/`, `assets/buildings/` (ışık katmanları), `art/pixelbolt/buildings/`, `tools/art/build_bina.sh`; istisna: `WaveManager.add_extra`, bina kilitleri (`scripts/buildings/`, `data/buildings/`), zemin karoları için `test_map`/bölge sahneleri, `save_manager.gd` LOAD_ORDER |
+| Y1. Dil: Altyapı ve Arayüz | `scripts/ui/` (menu dahil), `scenes/ui/`, `tools/i18n/`, `locale/en_ui.po`; istisna: diğer klasörlerde görünen metni `tr()` ile saran küçük değişiklikler (davranış değişmez) |
+| Y2. Dil: İçerik | `locale/en_content.po`, `tools/i18n/content_*`; `data/` yalnız okunur (metin hatası bulunursa raporda) |
 | G. Sanat | `docs/ART-BIBLE.md`, `docs/pixelbolt/`, `assets/palette/` |
 Her bölüm ayrıca `tests/test_<bolum>.gd` ve `docs/bolumler/<bolum>-RAPOR.md` yazar.

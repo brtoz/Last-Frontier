@@ -1,0 +1,8 @@
+# Son Sınır İngilizce çevirisi. Anahtar (msgid) Türkçe kaynak metindir (MIMARI: Yerelleştirme).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Yeni Oyun"
+msgstr "New Game"

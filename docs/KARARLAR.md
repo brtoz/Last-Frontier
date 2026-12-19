@@ -51,3 +51,8 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 45 | 2026-12-18 | Leyla ölürse | Sonraki diyaloglarda Leyla'nın replikleri "Leyla'nın Notları" olarak gelir: oyuncu onun bıraktığı notları okur; ilk seferde ölümüne kısaca değinilir. | Kullanıcı |
 | 46 | 2026-12-18 | Aşama 7 Dalga B yapısı | İki paralel oturum: X1 Arayüz cilası (ikonlar, portreler, HUD, menü çizimi) ve X2 Oyun cilası (efektler, ışıklar, zemin, Leyla, kilitler, ek saldırı API'si); koordinatör aynı anda debug APK'yı hazırlar. | Kullanıcı |
 | 47 | 2026-12-19 | Aşama 7 Dalga B varsayılanları | X1 ve X2 raporlarındaki "onay bekliyor" kararları onaylandı (HUD'da kaynak adı yerine ikon, telsiz ve bilinmeyen için ayrı portre, uygulama simgesi duvar + kamp ateşi, DÜŞÜK'te yalnız sprite efekt, pencere ışıkları her kalitede, kilit metinleri "Bölüm N'yi bitir", Leyla'nın Notları taslak metinleri vb.; ayrıntı `ENTEGRASYON-ASAMA7-B.md` ve bölüm raporları). | Kullanıcı |
+| 48 | 2026-12-19 | Dağıtım modeli | Ücretsiz, reklamsız; veri toplanmaz. | Kullanıcı |
+| 49 | 2026-12-19 | Dil | Türkçe + İngilizce; ilk açılışta cihaz diline göre, ayarlardan değiştirilebilir. | Kullanıcı |
+| 50 | 2026-12-19 | Denge zamanı | Zorluk/denge düzeltmesi kullanıcının cihaz testinden sonra (Aşama 8 Dalga B). | Kullanıcı |
+| 51 | 2026-12-19 | Google Play | Play Console hesabı şimdilik yok: yayın paketi hazırlanır, yüklemeyi hesap açılınca kullanıcı yapar. | Kullanıcı |
+| 52 | 2026-12-19 | İngilizce ad | Oyun adı her dilde ve mağazada "Son Sınır". | Kullanıcı |
