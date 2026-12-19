@@ -46,20 +46,20 @@ Bölümler, varlıklar gelene kadar aynı adlarla yer tutucu sprite sheet kullan
 - `MIMARI.md` sözleşmeleri, sahiplik, görev dosyaları.
 
 ## Dalga A (paralel, 4 oturum)
-| Bölüm | Dal | - | Kapsam |
-|---|---|---|---|
-| S. Görsel Entegrasyon | `bolum/gorsel` | - | Oyuncu, birlik ve zombi durumlarını animasyonlara bağlamak. Binalarda inşaat aşamaları, hasar, yıkım ve seviye görünümleri. 9 bölgenin parallax arka planları. Gündüz/gece renk geçişi ve ışıklar (lamba, ateş; düşük kalitede kapalı). Efektler (namlu, kan, toz). Toplanabilir, depo, engel, araç ve hikâye noktası sprite'ları. |
-| U. Ses | `bolum/ses` | - | `AudioManager`'ın uygulanması. EventBus olaylarına ses bağlantıları. Müzik durumları ve geçişler (gündüz, gece, hikâye anı, final). Bölge ortam sesleri. Eşzamanlı ses sınırı ve havuz. |
-| W. Menü ve Android | `bolum/menu` | - | Ana menü (Devam, Yeni Oyun, Ayarlar). Duraklatma menüsü. Ayarlar ekranı. Android yaşam döngüsü (arka plana alınınca duraklat ve kaydet; geri tuşu). Güvenli alan ve farklı en-boy oranları (19.5:9, 4:3). İlk bölüm için kısa dokunmatik ipuçları. |
-| T. Performans | `bolum/performans` | - | Ölçüm sahnesi (60 zombi, 25 birlik, tüm binalar) ve kare süresi raporu. Uzak bölgelerde işlemin kapatılması, nesne havuzu, fizik azaltma. `Settings` kalite seviyelerinin ışık, parçacık ve parallax katmanlarına bağlanması. Düşük donanım hedefi (GDD 17.6: 60, en az 30 FPS). |
+| Bölüm | Dal | Kapsam |
+|---|---|---|
+| S. Görsel Entegrasyon | `bolum/gorsel` | Oyuncu, birlik ve zombi durumlarını animasyonlara bağlamak. Binalarda inşaat aşamaları, hasar, yıkım ve seviye görünümleri. 9 bölgenin parallax arka planları. Gündüz/gece renk geçişi ve ışıklar (lamba, ateş; düşük kalitede kapalı). Efektler (namlu, kan, toz). Toplanabilir, depo, engel, araç ve hikâye noktası sprite'ları. |
+| U. Ses | `bolum/ses` | `AudioManager`'ın uygulanması. EventBus olaylarına ses bağlantıları. Müzik durumları ve geçişler (gündüz, gece, hikâye anı, final). Bölge ortam sesleri. Eşzamanlı ses sınırı ve havuz. |
+| W. Menü ve Android | `bolum/menu` | Ana menü (Devam, Yeni Oyun, Ayarlar). Duraklatma menüsü. Ayarlar ekranı. Android yaşam döngüsü (arka plana alınınca duraklat ve kaydet; geri tuşu). Güvenli alan ve farklı en-boy oranları (19.5:9, 4:3). İlk bölüm için kısa dokunmatik ipuçları. |
+| T. Performans | `bolum/performans` | Ölçüm sahnesi (60 zombi, 25 birlik, tüm binalar) ve kare süresi raporu. Uzak bölgelerde işlemin kapatılması, nesne havuzu, fizik azaltma. `Settings` kalite seviyelerinin ışık, parçacık ve parallax katmanlarına bağlanması. Düşük donanım hedefi (GDD 17.6: 60, en az 30 FPS). |
 
 ## Dalga B (Dalga A ve varlıklar birleştikten sonra)
-| Bölüm | Dal | - | Kapsam |
-|---|---|---|---|
-| X1. Cila: Arayüz (KARARLAR 46) | `bolum/cila-arayuz` | - | İkonlar HUD'a, rol/bina ikonları, portreler, ana menü çizimi, HUD düzeni, ipucu bayrağı Settings'e. Görev: `X1-cila-arayuz.md` |
-| X2. Cila: Oyun (KARARLAR 46) | `bolum/cila-oyun` | - | Efekt kareleri, kamp ateşi/lamba, pencere ışıkları, zemin, Leyla'nın notları, `add_extra`, bölüm kilitleri, LOAD_ORDER. Görev: `X2-cila-oyun.md` |
-| ~~X. Cila ve Arayüz İkonları~~ (ikiye bölündü) | | | Arayüzde ikonlar (kaynak, rol, bina). Diyalogda portreler. HUD düzeni. Bilinen eksikler: Leyla ölünce diyalog alternatifi; O'nun resmî ek saldırı API'si; HIKAYE'deki bölüm kilitleri (Çiftlik, Araştırma Masası). |
-| APK (koordinatör) | | | Android dışa aktarma şablonu ve debug imzalı APK. Kullanıcı telefonda dener; bulgulara göre düzeltme turu. |
+| Bölüm | Dal | Kapsam |
+|---|---|---|
+| X1. Cila: Arayüz (KARARLAR 46) | `bolum/cila-arayuz` | İkonlar HUD'a, rol/bina ikonları, portreler, ana menü çizimi, HUD düzeni, ipucu bayrağı Settings'e. Görev: `X1-cila-arayuz.md` |
+| X2. Cila: Oyun (KARARLAR 46) | `bolum/cila-oyun` | Efekt kareleri, kamp ateşi/lamba, pencere ışıkları, zemin, Leyla'nın notları, `add_extra`, bölüm kilitleri, LOAD_ORDER. Görev: `X2-cila-oyun.md` |
+| ~~X. Cila ve Arayüz İkonları~~ (ikiye bölündü) | | Arayüzde ikonlar (kaynak, rol, bina). Diyalogda portreler. HUD düzeni. Bilinen eksikler: Leyla ölünce diyalog alternatifi; O'nun resmî ek saldırı API'si; HIKAYE'deki bölüm kilitleri (Çiftlik, Araştırma Masası). |
+| APK (koordinatör) | | Android dışa aktarma şablonu ve debug imzalı APK. Kullanıcı telefonda dener; bulgulara göre düzeltme turu. |
 
 ## Riskler ve notlar
 - **PixelLab erişimi:** servis yanıt veriyor, ama istekler şu an kimlik bilgisi olmadan gidiyor ("Missing Authorization header"). Grafik üretimi başlamadan bu çözülmeli. Bölümler yer tutucularla beklemeden çalışabilir.

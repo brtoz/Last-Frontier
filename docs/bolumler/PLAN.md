@@ -15,30 +15,30 @@ Tüm bölümler buna dayanır; bitmeden paralel iş başlamaz.
 
 ## Dalga 1 (paralel, 3 oturum)
 
-| Bölüm | Dal | - | Kapsam |
-|---|---|---|---|
-| A. Oyuncu ve Kontroller | `bolum/oyuncu` | - | Oyuncu hareketi, kamera takibi, dokunmatik joystick, etkileşim butonu, etkileşim sistemi, oyuncu ölümü sinyali |
-| B. Ekonomi ve İnşa | `bolum/insa` | - | Odun/metal toplanabilir nesneler, üç inşa noktası, iki bina (MVP: Depo + Gözetleme Kulesi/Duvar), inşaat süreci (işçi bekleyen iş kuyruğu) |
-| C. Zombiler ve Dalgalar | `bolum/zombi` | - | Walker ve Runner, zombi durum makinesi, WaveManager (gece başlayınca dalga), hasar alma/verme |
+| Bölüm | Dal | Kapsam |
+|---|---|---|
+| A. Oyuncu ve Kontroller | `bolum/oyuncu` | Oyuncu hareketi, kamera takibi, dokunmatik joystick, etkileşim butonu, etkileşim sistemi, oyuncu ölümü sinyali |
+| B. Ekonomi ve İnşa | `bolum/insa` | Odun/metal toplanabilir nesneler, üç inşa noktası, iki bina (MVP: Depo + Gözetleme Kulesi/Duvar), inşaat süreci (işçi bekleyen iş kuyruğu) |
+| C. Zombiler ve Dalgalar | `bolum/zombi` | Walker ve Runner, zombi durum makinesi, WaveManager (gece başlayınca dalga), hasar alma/verme |
 
 ## Dalga 2 (Dalga 1 birleştikten sonra)
 
-| Bölüm | Dal | - | Kapsam | Bağımlı |
-|---|---|---|---|---|
-| D. Birlikler | `bolum/birlik` | - | UnitManager, işçi ve asker yapay zekâsı (durum makinesi), basit görev atama, askerlerin otomatik saldırısı | B, C |
-| E. Arayüz | `bolum/arayuz` | - | HUD (kaynak, gün/saat, sağlık), temel yönetim ekranı, Game Over ve yeniden başlatma, güvenli alan | A, B |
+| Bölüm | Dal | Kapsam | Bağımlı |
+|---|---|---|---|
+| D. Birlikler | `bolum/birlik` | UnitManager, işçi ve asker yapay zekâsı (durum makinesi), basit görev atama, askerlerin otomatik saldırısı | B, C |
+| E. Arayüz | `bolum/arayuz` | HUD (kaynak, gün/saat, sağlık), temel yönetim ekranı, Game Over ve yeniden başlatma, güvenli alan | A, B |
 
 ## Dalga 3
 
-| Bölüm | Dal | - | Kapsam | Bağımlı |
-|---|---|---|---|---|
-| F. Kayıt | `bolum/kayit` | - | SaveManager: manuel/otomatik kayıt, bozulmaya karşı yedek dosya, uygulama duraklatılınca kayıt | Hepsi |
+| Bölüm | Dal | Kapsam | Bağımlı |
+|---|---|---|---|
+| F. Kayıt | `bolum/kayit` | SaveManager: manuel/otomatik kayıt, bozulmaya karşı yedek dosya, uygulama duraklatılınca kayıt | Hepsi |
 
 ## Paralel yan iş (istenirse)
 
-| Bölüm | Dal | - | Kapsam |
-|---|---|---|---|
-| G. Art Bible | `bolum/sanat` | - | `docs/ART-BIBLE.md` (pixel ölçeği, karakter boyu, palet, animasyon kare sayıları, sprite sheet düzeni) |
+| Bölüm | Dal | Kapsam |
+|---|---|---|
+| G. Art Bible | `bolum/sanat` | `docs/ART-BIBLE.md` (pixel ölçeği, karakter boyu, palet, animasyon kare sayıları, sprite sheet düzeni) |
 
 ## Sınırlar
 

@@ -21,17 +21,17 @@ Gece dalgaları yerleşime göre sabit uzaklıktan (±1900 px) gelmeye devam ede
 - Yeni sinyaller ve sözleşmeler (`docs/MIMARI.md`): bölge girişi/açılması, engel temizlendi, depo kapasitesi, yiyecek eksikliği, yaralanma/iyileşme, mühimmat.
 
 ## Dalga A (paralel, 3 oturum)
-| Bölüm | Dal | - | Kapsam |
-|---|---|---|---|
-| H. Dünya ve Bölgeler | `bolum/dunya` | - | 4 bölgenin düzeni (yer tutucu görseller, ART-BIBLE'a göre parallax arka plan), engeller (enkaz, köprü) ve açılma: kaynak öder + işçi işi, bölgelere kaynak noktaları ve hayatta kalanlar (doktor ve mühendis adayları dahil), terk edilmiş depolar (GDD 7.2). |
-| I. Ekonomi Genişlemesi | `bolum/ekonomi` | - | Yiyecek, mühimmat, ilaç, yakıt; Depo (kapasite), Gıda Üretim Alanı, Mühimmat Atölyesi, Hastane ve Mühendislik Atölyesi binaları; üretim (binada çalışan işçiyle); gün doğumunda kişi başı 1 yiyecek tüketimi ve eksikliğin bildirilmesi. |
-| J. Birlikler Genişlemesi | `bolum/birlik2` | - | Doktor (yaralıyı tedavi, ilaç kullanır, Hastanede çalışır), Mühendis (gelişmiş binaları kurar, duvar/bina onarır), Yaralı durumu (GDD 6.5-6.6), açlığın etkisi (yavaş çalışma, düşük hasar), askerlerin mühimmat tüketmesi (mühimmat yoksa zayıf yakın dövüş). İşçilerin onarım işi (GDD 6.1). |
+| Bölüm | Dal | Kapsam |
+|---|---|---|
+| H. Dünya ve Bölgeler | `bolum/dunya` | 4 bölgenin düzeni (yer tutucu görseller, ART-BIBLE'a göre parallax arka plan), engeller (enkaz, köprü) ve açılma: kaynak öder + işçi işi, bölgelere kaynak noktaları ve hayatta kalanlar (doktor ve mühendis adayları dahil), terk edilmiş depolar (GDD 7.2). |
+| I. Ekonomi Genişlemesi | `bolum/ekonomi` | Yiyecek, mühimmat, ilaç, yakıt; Depo (kapasite), Gıda Üretim Alanı, Mühimmat Atölyesi, Hastane ve Mühendislik Atölyesi binaları; üretim (binada çalışan işçiyle); gün doğumunda kişi başı 1 yiyecek tüketimi ve eksikliğin bildirilmesi. |
+| J. Birlikler Genişlemesi | `bolum/birlik2` | Doktor (yaralıyı tedavi, ilaç kullanır, Hastanede çalışır), Mühendis (gelişmiş binaları kurar, duvar/bina onarır), Yaralı durumu (GDD 6.5-6.6), açlığın etkisi (yavaş çalışma, düşük hasar), askerlerin mühimmat tüketmesi (mühimmat yoksa zayıf yakın dövüş). İşçilerin onarım işi (GDD 6.1). |
 
 ## Dalga B (Dalga A birleştikten sonra)
-| Bölüm | Dal | - | Kapsam | Bağımlı |
-|---|---|---|---|---|
-| K. Arayüz Genişlemesi | `bolum/arayuz2` | - | HUD'da 6 kaynak + depo kapasitesi, yönetimde 4 rol ve dönüşümler, üretim bilgileri (GDD 15.2), bulunulan bölge, açık bölgeler, açlık/yaralı göstergeleri | H, I, J |
-| L. Keşif Tehlikeleri | `bolum/kesif` | - | Gündüz bölgelerde dolaşan Walker/Runner grupları (GDD 3.4), uzaklığa göre artan risk ve ödül | H |
+| Bölüm | Dal | Kapsam | Bağımlı |
+|---|---|---|---|
+| K. Arayüz Genişlemesi | `bolum/arayuz2` | HUD'da 6 kaynak + depo kapasitesi, yönetimde 4 rol ve dönüşümler, üretim bilgileri (GDD 15.2), bulunulan bölge, açık bölgeler, açlık/yaralı göstergeleri | H, I, J |
+| L. Keşif Tehlikeleri | `bolum/kesif` | Gündüz bölgelerde dolaşan Walker/Runner grupları (GDD 3.4), uzaklığa göre artan risk ve ödül | H |
 
 ## Notlar
 - Gündüz süresi (180 sn) büyük haritada kısa kalabilir; Dalga A birleştikten sonra simülasyonla bakılıp önerilecek (GDD 4.4).

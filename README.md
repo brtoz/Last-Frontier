@@ -1,31 +1,54 @@
 # Son Sınır
 
-Oyun projesi. Oyun, Oyun Tasarım Belgesi'ne (GDD) göre bölümlere ayrılır ve her bölüm ayrı bir oturumda geliştirilir.
+Zombi salgınından sonra küçük bir topluluğu hayatta tutmaya çalıştığın, 2D yandan görünümlü, hikâye odaklı bir hayatta kalma ve koloni yönetimi oyunu. Android için Godot 4 ile geliştirildi.
+
+Sen savaşmazsın; yönetirsin. Gündüz keşfeder, kaynak toplar, insanları kurtarır ve yerleşimi büyütürsün. Gece zombi sürüleri saldırır ve hazırlığın sonucu belli olur.
+
+> İnsanlığı kurtarmak için savaşmak zorunda değilsin. Onları hayatta tutmak zorundasın.
+
+## Özellikler
+- **Gündüz/gece döngüsü:** Gündüz keşif ve hazırlık, gece giderek büyüyen saldırılar.
+- **Dokuz bölge:** Kasaba, orman, askerî kontrol noktası, hastane, sanayi, yer altı tesisi, şehir merkezi ve son sığınak. Köprü onarımı, barikat ve anahtar kart gibi engellerle açılır.
+- **Birlikler:** İşçi, asker, doktor ve mühendis. Hepsi kendi yapay zekâsıyla çalışır.
+- **İnşa:** Belirlenmiş noktalarda inşa ve seviye atlatma. Duvar, kule, depo, çiftlik, atölyeler, hastane ve araştırma masası gibi binalar.
+- **Ekonomi:** Odun, metal, yiyecek, mühimmat, ilaç ve yakıt.
+- **Teknoloji ağacı:** Savunma, üretim, sağlık, mühendislik ve askerî dallar.
+- **Zombiler:** Walker, Runner, Brute, Spitter ve özel bir düşman.
+- **Hikâye:** On bölüm, iki önemli karar ve iki farklı final. Diyaloglar, bulunan belgeler ve telsiz yayınlarıyla anlatılır.
+- **Diğer:** Türkçe ve İngilizce. Otomatik ve elle kayıt. Dokunmatik kontroller. Ücretsiz ve reklamsız; hiçbir veri toplanmaz.
+
+## Geliştirme
+Gereken: [Godot 4.4.1](https://godotengine.org/) (standart sürüm). Android paketi için JDK 17 ve Android SDK gerekir.
+
+| Komut | Ne yapar |
+|---|---|
+| `tools/check.sh` | Projeyi ekransız açar, betik hatalarını yakalar ve ana sahneyi çalıştırır. Godot yoksa indirir. |
+| `tools/test.sh` | `tests/test_*.gd` testlerini çalıştırır. |
+| `tools/export_android.sh apk\|aab\|aab-release` | Android APK ya da AAB üretir. Yayın imzası ortam değişkenleriyle verilir; anahtar depoda tutulmaz. |
+
+Projeyi Godot editöründe açmak için `project.godot` dosyasını seç. Oyun sahnesi `scenes/world/test_map.tscn`, ana menü projenin ana sahnesidir.
+
+## Belgeler
+- `docs/gdd/gdd.md`: Oyun Tasarım Belgesi (GDD).
+- `docs/HIKAYE.md`: Hikâye ve karakterler.
+- `docs/ART-BIBLE.md`: Görsel standartlar.
+- `docs/MIMARI.md`: Sistemler arası sözleşmeler ve klasör düzeni.
+- `docs/KARARLAR.md`: Onaylanmış tasarım kararları.
+- `docs/YAYIN.md`: Google Play yayın rehberi.
+- `docs/bolumler/`: Geliştirme planları, görev tanımları ve raporlar.
+- `docs/KURALLAR.md`: Yapay zekâ destekli geliştirme oturumlarının kod ve çalışma kuralları.
 
 ## Durum
+- Sürüm 1.0.0 tamam: Android AAB hazır, Google Play yüklemesi bekliyor.
+- 1.1.0 geliştiriliyor:
+  - Moral ve enfeksiyon.
+  - Hava koşulları.
+  - Gizli alanlar ve ekipman.
+  - Yeni binalar ve nüfus sınırı.
+  - Koşu ve çanta.
+  - Ara sahneler ve ses kayıtları.
 
-| Konu | Durum |
-|---|---|
-| GDD | v0.2 eklendi (`docs/gdd/gdd.md`) |
-| Oyun motoru | Godot 4.x, GDScript, Android |
-| Bölüm planı | Onaylandı (`docs/bolumler/PLAN.md`) |
-| Ortak temel | Tamam: Godot projesi, autoload'lar, `docs/MIMARI.md` |
-| Dalga 1 | Tamam, main'e birleştirildi (A Oyuncu, B İnşa, C Zombi) |
-| Art Bible | Tamam, onaylandı (`docs/ART-BIBLE.md`) |
-| Dalga 2 | Tamam, main'e birleştirildi (D Birlikler, E Arayüz) |
-| Dalga 3 | Tamam, main'e birleştirildi (F Kayıt) |
-| MVP | Tüm bölümler tamam; Android cihaz testi bekliyor |
-| Aşama 5 | Tamam: bölgeler, ekonomi, birlikler, arayüz, keşif tehlikeleri main'de (`docs/bolumler/ENTEGRASYON-ASAMA5-A.md`); cihazda denenmedi |
-| Aşama 6 | Tamam: görevler, teknoloji, yeni zombiler, 5 yeni bölge ve araç, 10 bölümlük hikâye ve iki final, arayüz 3 main'de (`docs/bolumler/ENTEGRASYON-ASAMA6-A.md`, `ENTEGRASYON-ASAMA6-B.md`); cihazda denenmedi |
-| Aşama 7 | Plan onaylandı; ortak temel tamam (görsel/ses sözleşmesi, Settings, AudioManager); Dalga A: S Görsel, U Ses, W Menü, T Performans (`docs/bolumler/PLAN-ASAMA7.md`) |
+Gerçek Android cihaz testleri henüz yapılmadı.
 
-## Klasörler
-
-- `docs/gdd/`: Oyun Tasarım Belgesi
-- `docs/bolumler/`: Her bölümün görev tanımı (hangi oturum, hangi model, neyi yapacak)
-- `docs/CALISMA-DUZENI.md`: Oturumlar arası çalışma ve birleştirme kuralları
-- `docs/MIMARI.md`: Sistemler arası sözleşmeler ve klasör sahipliği
-- `docs/KARARLAR.md`: Kullanıcının onayladığı tasarım kararları
-- `tools/check.sh`, `tools/test.sh`: Ekransız Godot kontrolü ve testler
-
-Godot 4.4 projesi kök klasördedir (`project.godot`). Ana sahne: `scenes/world/test_map.tscn`.
+## Lisans
+Tüm hakları saklıdır. Ayrıntı için `LICENSE` dosyasına bak.

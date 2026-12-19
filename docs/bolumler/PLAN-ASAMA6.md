@@ -33,18 +33,18 @@ Mevcut 4 bölge yerinde kalır. Yeni bölgeler iki uca eklenir. Gece dalgaları 
 - Yeni sinyal blokları ve kayıt kimlikleri, `SaveManager` yükleme sırası.
 
 ## Dalga A (paralel, 4 oturum)
-| Bölüm | Dal | - | Kapsam |
-|---|---|---|---|
-| M. Görev ve Diyalog | `bolum/gorev` | - | `QuestManager`; görev verisi (`data/quests/`); hedef türleri (topla, kurtar, kur, bölgeye ulaş, belge bul, geceyi geç, bayrak); ana ve yan görev durumu; ödüller; diyalog oynatıcı (veri + olaylar); belge toplanabiliri ve belge arşivi; kayıt; birkaç örnek görev |
-| N. Teknoloji ve Gelişim | `bolum/teknoloji` | - | Araştırma Masası binası; araştırma işi (kaynak + gündüz çalışma); 5 dal (Savunma, Üretim, Sağlık, Mühendislik, Askerî), dal başına 3-4 araştırma; `TechManager.modifier` etkilerinin mevcut sistemlere bağlanması; bina seviyeleri (duvar, kule, depo, üretim binaları için 2-3 seviye, kaynak + iş ile yükseltme); kayıt |
-| O. Yeni Zombiler | `bolum/zombi2` | - | Brute (yüksek can, binalara ağır hasar), Spitter (menzilli, duvar arkasındaki birlikleri vurur), "Denek 0" (Special Infected, hikâye gecesi); dalga ölçeklemesi gün + hikâye bölümüne göre (GDD 4.3: yalnız can artırarak değil, çeşitlilik ve yön ile); karşılaşma gruplarına uzak bölgelerde Brute/Spitter |
-| P. Yeni Bölgeler ve Araç | `bolum/dunya2` | - | 5 yeni bölgenin içeriği (arka plan, kaynak, depolar, karşılaşma noktaları, hayatta kalanlar, özel karakterlerin yerleri, belge noktaları); bayrak şartlı açılma (kilitli kapı, anahtar kart); araç (onarım ve hızlı yolculuk, yakıt) |
+| Bölüm | Dal | Kapsam |
+|---|---|---|
+| M. Görev ve Diyalog | `bolum/gorev` | `QuestManager`; görev verisi (`data/quests/`); hedef türleri (topla, kurtar, kur, bölgeye ulaş, belge bul, geceyi geç, bayrak); ana ve yan görev durumu; ödüller; diyalog oynatıcı (veri + olaylar); belge toplanabiliri ve belge arşivi; kayıt; birkaç örnek görev |
+| N. Teknoloji ve Gelişim | `bolum/teknoloji` | Araştırma Masası binası; araştırma işi (kaynak + gündüz çalışma); 5 dal (Savunma, Üretim, Sağlık, Mühendislik, Askerî), dal başına 3-4 araştırma; `TechManager.modifier` etkilerinin mevcut sistemlere bağlanması; bina seviyeleri (duvar, kule, depo, üretim binaları için 2-3 seviye, kaynak + iş ile yükseltme); kayıt |
+| O. Yeni Zombiler | `bolum/zombi2` | Brute (yüksek can, binalara ağır hasar), Spitter (menzilli, duvar arkasındaki birlikleri vurur), "Denek 0" (Special Infected, hikâye gecesi); dalga ölçeklemesi gün + hikâye bölümüne göre (GDD 4.3: yalnız can artırarak değil, çeşitlilik ve yön ile); karşılaşma gruplarına uzak bölgelerde Brute/Spitter |
+| P. Yeni Bölgeler ve Araç | `bolum/dunya2` | 5 yeni bölgenin içeriği (arka plan, kaynak, depolar, karşılaşma noktaları, hayatta kalanlar, özel karakterlerin yerleri, belge noktaları); bayrak şartlı açılma (kilitli kapı, anahtar kart); araç (onarım ve hızlı yolculuk, yakıt) |
 
 ## Dalga B (Dalga A birleştikten sonra)
-| Bölüm | Dal | - | Kapsam | Bağımlı |
-|---|---|---|---|---|
-| Q. Hikâye İçeriği ve Final | `bolum/hikaye` | - | `HIKAYE.md`'deki 10 bölümün görev zinciri, diyalog ve belge metinleri, telsiz yayınları, özel karakterlerin yan görevleri, Karar 1 ve 2, final gecesi, iki final ve sonsöz ekranı | M, N, O, P |
-| R. Arayüz 3 | `bolum/arayuz3` | - | Diyalog kutusu, Görev ekranı (GDD 15.4) ve belge okuyucu, İnşaat/Geliştirme ekranı (15.3), Araştırma ekranı (teknoloji ağacı), görev takip satırı (HUD), araç yolculuk seçimi | M, N, P |
+| Bölüm | Dal | Kapsam | Bağımlı |
+|---|---|---|---|
+| Q. Hikâye İçeriği ve Final | `bolum/hikaye` | `HIKAYE.md`'deki 10 bölümün görev zinciri, diyalog ve belge metinleri, telsiz yayınları, özel karakterlerin yan görevleri, Karar 1 ve 2, final gecesi, iki final ve sonsöz ekranı | M, N, O, P |
+| R. Arayüz 3 | `bolum/arayuz3` | Diyalog kutusu, Görev ekranı (GDD 15.4) ve belge okuyucu, İnşaat/Geliştirme ekranı (15.3), Araştırma ekranı (teknoloji ağacı), görev takip satırı (HUD), araç yolculuk seçimi | M, N, P |
 
 ## Riskler ve notlar
 - 4 paralel oturum kullanım sınırına takılabilir (Aşama 5'te iki oturum takıldı). Oturumlar ara commit gönderecek; gerekirse Dalga A ikiye bölünür (önce M + O, sonra N + P).
