@@ -183,6 +183,9 @@ func _act() -> void:
 		var want: bool = n is DocumentPickup or n is StoryPoint or n.is_in_group(&"survivors")
 		if not want: continue
 		if economy and n is StoryPoint and not _afford(n.cost): continue
+		# Bedeli karşılanamayan kamp işçisi atlanır (yoksa bot gün boyu ona dokunup kalır).
+		if economy and n.has_method(&"missing_cost") and not (n.missing_cost() as Dictionary).is_empty():
+			continue
 		if n.has_method(&"has_room") and not n.has_room():
 			_skipped_full += 1
 			if _skipped_full % 60 == 1: _p("NÜFUS_DOLU %s atlandı (sınır %d)" % [n.name, Settlement.population_cap()])
