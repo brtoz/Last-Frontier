@@ -4,32 +4,32 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dust_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 48, 48)
+region = Rect2(0, 0, 72, 72)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dust_3"]
 atlas = ExtResource("1_sheet")
-region = Rect2(48, 0, 48, 48)
+region = Rect2(72, 0, 72, 72)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dust_7"]
 atlas = ExtResource("1_sheet")
-region = Rect2(96, 0, 48, 48)
+region = Rect2(144, 0, 72, 72)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dust_10"]
 atlas = ExtResource("1_sheet")
-region = Rect2(144, 0, 48, 48)
+region = Rect2(216, 0, 72, 72)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dust_14"]
 atlas = ExtResource("1_sheet")
-region = Rect2(192, 0, 48, 48)
+region = Rect2(288, 0, 72, 72)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dust_17"]
 atlas = ExtResource("1_sheet")
-region = Rect2(240, 0, 48, 48)
+region = Rect2(360, 0, 72, 72)
 filter_clip = true
 
 [resource]

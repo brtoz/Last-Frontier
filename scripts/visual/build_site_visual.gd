@@ -27,6 +27,9 @@ func _process(_delta: float) -> void:
 	refresh()
 
 ## Bina verisinin kare dosyası (inşa noktasının building_data.id'sine göre).
+## İlerleme çubuğu ile bina çiziminin tepesi arasındaki boşluk (px).
+@export var progress_bar_gap := 6.0
+
 func expected_frames_path() -> String:
 	var d: Variant = site.get("building_data")
 	if d == null or not d is Resource:
@@ -52,6 +55,20 @@ func refresh() -> void:
 	visual.visible = show
 	if show:
 		VisualKit.show_frame(visual, &"construction", ratio)
+	_place_progress_bar()
+
+## İlerleme çubuğunu binanın çiziminin üstüne taşır (uzun binalarda çizimin içinde kalmasın).
+## Kare yoksa sahnedeki varsayılan konum kalır.
+func _place_progress_bar() -> void:
+	var bar := site.get_node_or_null("Progress") as Node2D
+	if bar == null or not visual.has_frames():
+		return
+	var anim := &"idle" if visual.frames.has_animation(&"idle") else &"construction"
+	if not visual.frames.has_animation(anim) or visual.frames.get_frame_count(anim) == 0:
+		return
+	var tex := visual.frames.get_frame_texture(anim, 0)
+	if tex:
+		bar.position.y = -float(tex.get_height()) - progress_bar_gap
 
 func current_ratio() -> float:
 	var job: Variant = site.get("job")

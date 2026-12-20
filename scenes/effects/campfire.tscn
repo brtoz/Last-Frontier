@@ -8,19 +8,19 @@
 
 [node name="Logs" type="Polygon2D" parent="."]
 color = Color(0.29, 0.21, 0.15, 1)
-polygon = PackedVector2Array(-8, 0, -6, -3, 6, -3, 8, 0)
+polygon = PackedVector2Array(-12, 0, -9, -4.5, 9, -4.5, 12, 0)
 
 [node name="Flame" type="Polygon2D" parent="."]
 color = Color(0.91, 0.455, 0.165, 1)
-polygon = PackedVector2Array(-4, -3, -2, -9, 0, -6, 2, -11, 4, -3)
+polygon = PackedVector2Array(-6, -4.5, -3, -13.5, 0, -9, 3, -16.5, 6, -4.5)
 script = ExtResource("2_flame")
 
 [node name="Core" type="Polygon2D" parent="Flame"]
 color = Color(0.961, 0.773, 0.259, 1)
-polygon = PackedVector2Array(-2, -3, 0, -7, 2, -3)
+polygon = PackedVector2Array(-3, -4.5, 0, -10.5, 3, -4.5)
 
 [node name="Light" type="PointLight2D" parent="."]
-position = Vector2(0, -8)
+position = Vector2(0, -12)
 color = Color(0.91, 0.455, 0.165, 1)
 script = ExtResource("1_light")
 max_energy = 1.1

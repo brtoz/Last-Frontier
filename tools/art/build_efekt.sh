@@ -17,16 +17,16 @@ mkdir -p "$SRC" "$PREV"
 
 # id | boyut | kare | fps | döngü | kaynak (preset:<ad> [ek seçenekler] ya da src) | son işlem
 SPECS=(
-	"campfire|16x24|4|6|true|preset:campfire|"
-	"lamp_flame|16x24|4|6|true|preset:torch|--strip-stamps --ground"
-	"build_sparkle|48x48|4|10|false|preset:coin-sparkle|"
-	"dust|48x48|6|12|false|preset:smoke-puff --recolor earth greys|--ground"
-	"hit_spark|16x16|3|16|false|src|"
-	"spit|16x16|4|12|false|src|"
-	"muzzle_flash|16x16|3|24|false|src|"
-	"explosion|48x48|8|16|false|preset:explosion|"
-	"blood_zombie|16x16|4|14|false|src|"
-	"blood_human|16x16|4|14|false|src|"
+	"campfire|24x36|4|6|true|preset:campfire|"
+	"lamp_flame|24x36|4|6|true|preset:torch|--strip-stamps --ground"
+	"build_sparkle|72x72|4|10|false|preset:coin-sparkle|"
+	"dust|72x72|6|12|false|preset:smoke-puff --recolor earth greys|--ground"
+	"hit_spark|24x24|3|16|false|src|"
+	"spit|24x24|4|12|false|src|"
+	"muzzle_flash|24x24|3|24|false|src|"
+	"explosion|72x72|8|16|false|preset:explosion|"
+	"blood_zombie|24x24|4|14|false|src|"
+	"blood_human|24x24|4|14|false|src|"
 )
 
 HAS_PIL=0

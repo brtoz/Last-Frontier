@@ -59,7 +59,7 @@ func _test_effect_sprites() -> void:
 	var s := Fx.sprite(host, &"dust", Vector2(10.4, 0))
 	check(s is FxSprite and s.sprite_frames != null and s.is_playing(), "dust sprite'ı yüklenip oynuyor")
 	check(s != null and s.global_position == Vector2(10, 0), "konum tam piksele yuvarlanır")
-	check(s != null and s.offset.y == -24.0, "zemine oturan efekt: alt kenar nokta")
+	check(s != null and s.offset.y == -36.0, "zemine oturan efekt: alt kenar nokta")
 	var pool := s.get_parent() as NodePool if s else null
 	check(pool != null, "efekt sprite'ı havuzdan geliyor")
 	await _wait(VisualKit.anim_length(s.sprite_frames, &"default") + 0.3)

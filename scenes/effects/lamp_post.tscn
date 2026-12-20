@@ -7,25 +7,25 @@
 
 [node name="Pole" type="Polygon2D" parent="."]
 color = Color(0.231, 0.275, 0.314, 1)
-polygon = PackedVector2Array(-1, 0, -1, -54, 1, -54, 1, 0)
+polygon = PackedVector2Array(-1.5, 0, -1.5, -81, 1.5, -81, 1.5, 0)
 
 [node name="Arm" type="Polygon2D" parent="."]
 color = Color(0.231, 0.275, 0.314, 1)
-polygon = PackedVector2Array(-1, -56, 6, -56, 6, -54, -1, -54)
+polygon = PackedVector2Array(-1.5, -84, 9, -84, 9, -81, -1.5, -81)
 
 [node name="Lamp" type="Polygon2D" parent="."]
 color = Color(0.961, 0.773, 0.259, 1)
-polygon = PackedVector2Array(3, -54, 7, -54, 7, -51, 3, -51)
+polygon = PackedVector2Array(4.5, -81, 10.5, -81, 10.5, -76.5, 4.5, -76.5)
 
 [node name="Light" type="PointLight2D" parent="."]
-position = Vector2(5, -60)
+position = Vector2(7.5, -90)
 color = Color(1, 0.914, 0.627, 1)
 script = ExtResource("1_light")
 max_energy = 0.9
 radius = 80.0
 
 [node name="FlameSprite" type="AnimatedSprite2D" parent="."]
-position = Vector2(5, -53)
+position = Vector2(7.5, -79.5)
 script = ExtResource("2_sprite")
 effect_id = &"lamp_flame"
 light_path = NodePath("../Light")

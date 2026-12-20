@@ -1,8 +1,8 @@
 {
   "version": 1,
   "name": "spit",
-  "width": 16,
-  "height": 16,
+  "width": 24,
+  "height": 24,
   "palette": { "d": "#4f6a2e", "m": "#8aa346", "l": "#c8d878" },
   "symbols": {
     "glob": [
@@ -23,59 +23,59 @@
     ],
     "drop-dark": ["d"]
   },
-  "anchor": [2, 8],
+  "anchor": [6, 12],
   "frames": [
     {
       "name": "default-0",
       "duration": 83,
       "ops": [
-        { "op": "stamp", "symbol": "glob", "x": 1, "y": 6 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 }
+        { "op": "stamp", "symbol": "glob", "x": 5, "y": 10 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 }
       ]
     },
     {
       "name": "default-1",
       "duration": 83,
       "ops": [
-        { "op": "stamp", "symbol": "blob", "x": 2, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 5, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 4, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 4, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 4, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 4, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 5, "y": 6 },
-        { "op": "stamp", "symbol": "drop", "x": 4, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 4, "y": 7 }
+        { "op": "stamp", "symbol": "blob", "x": 6, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 9, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 8, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 8, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 8, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 8, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 9, "y": 10 },
+        { "op": "stamp", "symbol": "drop", "x": 8, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 8, "y": 11 }
       ]
     },
     {
       "name": "default-2",
       "duration": 83,
       "ops": [
-        { "op": "stamp", "symbol": "drop", "x": 8, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 6, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 6, "y": 8 },
-        { "op": "stamp", "symbol": "drop", "x": 6, "y": 8 },
-        { "op": "stamp", "symbol": "drop", "x": 7, "y": 7 },
-        { "op": "stamp", "symbol": "drop", "x": 7, "y": 6 },
-        { "op": "stamp", "symbol": "drop", "x": 6, "y": 8 },
-        { "op": "stamp", "symbol": "drop", "x": 7, "y": 8 }
+        { "op": "stamp", "symbol": "drop", "x": 12, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 10, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 10, "y": 12 },
+        { "op": "stamp", "symbol": "drop", "x": 10, "y": 12 },
+        { "op": "stamp", "symbol": "drop", "x": 11, "y": 11 },
+        { "op": "stamp", "symbol": "drop", "x": 11, "y": 10 },
+        { "op": "stamp", "symbol": "drop", "x": 10, "y": 12 },
+        { "op": "stamp", "symbol": "drop", "x": 11, "y": 12 }
       ]
     },
     {
       "name": "default-3",
       "duration": 83,
       "ops": [
-        { "op": "stamp", "symbol": "drop-dark", "x": 11, "y": 8 },
-        { "op": "stamp", "symbol": "drop-dark", "x": 10, "y": 9 },
-        { "op": "stamp", "symbol": "drop-dark", "x": 10, "y": 10 }
+        { "op": "stamp", "symbol": "drop-dark", "x": 15, "y": 12 },
+        { "op": "stamp", "symbol": "drop-dark", "x": 14, "y": 13 },
+        { "op": "stamp", "symbol": "drop-dark", "x": 14, "y": 14 }
       ]
     }
   ],

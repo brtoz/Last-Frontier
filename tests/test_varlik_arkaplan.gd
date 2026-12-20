@@ -16,16 +16,16 @@ const SEAM_MAX_MISMATCH := 0.25
 
 ## id: [kare boyutu, kare sayısı, fps, döngü, son satır dolu olmalı mı]
 const EFFECTS := {
-	"campfire": [Vector2i(16, 24), 4, 6.0, true, true],
-	"lamp_flame": [Vector2i(16, 24), 4, 6.0, true, true],
-	"build_sparkle": [Vector2i(48, 48), 4, 10.0, false, false],
-	"dust": [Vector2i(48, 48), 6, 12.0, false, true],
-	"hit_spark": [Vector2i(16, 16), 3, 16.0, false, false],
-	"spit": [Vector2i(16, 16), 4, 12.0, false, false],
-	"muzzle_flash": [Vector2i(16, 16), 3, 24.0, false, false],
-	"explosion": [Vector2i(48, 48), 8, 16.0, false, false],
-	"blood_zombie": [Vector2i(16, 16), 4, 14.0, false, false],
-	"blood_human": [Vector2i(16, 16), 4, 14.0, false, false],
+	"campfire": [Vector2i(24, 36), 4, 6.0, true, true],
+	"lamp_flame": [Vector2i(24, 36), 4, 6.0, true, true],
+	"build_sparkle": [Vector2i(72, 72), 4, 10.0, false, false],
+	"dust": [Vector2i(72, 72), 6, 12.0, false, true],
+	"hit_spark": [Vector2i(24, 24), 3, 16.0, false, false],
+	"spit": [Vector2i(24, 24), 4, 12.0, false, false],
+	"muzzle_flash": [Vector2i(24, 24), 3, 24.0, false, false],
+	"explosion": [Vector2i(72, 72), 8, 16.0, false, false],
+	"blood_zombie": [Vector2i(24, 24), 4, 14.0, false, false],
+	"blood_human": [Vector2i(24, 24), 4, 14.0, false, false],
 }
 
 const ICONS: Array[String] = ["wood", "metal", "food", "ammo", "medicine", "fuel", "health", "day", "night", "build", "upgrade"]

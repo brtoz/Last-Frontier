@@ -4,6 +4,28 @@ Kaynak: GDD 13 (Grafik), 17.5-17.6 (Android, performans), 20.4 (Grafik üretim k
 
 Durum: **v1**. "Karar, onay bekliyor" işaretli maddeler koordinatör onayına bağlıdır.
 
+## Sürüm 1.1.0 ölçek güncellemesi (önceliklidir)
+
+Sürüm 1.1.0'da bütün dünya çizimleri 1,5 kat büyütüldü ve karakterler tıknaz orana geçti. Aşağıdaki bölümlerde geçen eski ölçüler bu tabloyla çelişirse bu tablo geçerlidir.
+
+| Konu | Eski | Yeni |
+|---|---|---|
+| Oyuncu, birlik, Walker, Runner, Spitter karesi | 48x48 | 72x72 |
+| Brute ve Denek 0 karesi | 64x64 | 96x96 |
+| Bina kareleri | tablo 7 | her ölçü × 1,5 (ör. duvar 24x72, karargâh 144x108) |
+| Bina genişliği kuralı | 16'nın katı | 8'in katı |
+| Toplanabilir | 16x16 | 24x24 |
+| Sandık, engel, araç | bölüm 7 | her ölçü × 1,5 |
+| Efektler | 16x16, 16x24, 48x48 | 24x24, 24x36, 72x72 |
+| Parallax katmanları | 512x160, 512x144, 512x128 | 768x240, 768x216, 768x192 |
+| Zemin karoları, UI ikonları | 16x16 | değişmedi |
+
+- **Kontur:** karakter ve birliklerde siyah (ink) kontur yok. Kontur, parçanın kendi malzemesinin koyu tonudur (ten, kumaş, saç, metal ayrı ayrı). Zombilerde kontur tenin ve kumaşın koyu tonudur. Toplanabilirlerde 1 px ink kontur sürüyor.
+- **Oran:** insanlar tıknaz: baş yaklaşık 16 px, gövde geniş, bacak kısa. Kafalar, eller, botlar ve aletler elle çizilmiş ızgaradır; kol ve bacaklar kemik parçasıdır.
+- **Doku:** binalarda tahta, taş, sac, pencere ve çatı dokuları gerçek pikselde üretilir; yüzey büyürken doku büyümez, incelir.
+- **Yerleşim:** inşa noktaları 8 px arayla dizilidir, araç ve bölge tabelası için ayrı boşluk vardır; duvarlar −806 ve 866'dadır.
+- **Kod tarafı:** oyun mantığındaki çarpışma ölçüleri değişmedi (oyuncu 16x32); yalnızca çizimler büyüdü. İnşaat ilerleme çubuğu binanın çiziminin üstüne kendisi yerleşir.
+
 ## 0. Ruh ve yaklaşım (referanslar)
 GDD 13.1 gereği iki referans oyun yalnızca **ruh** olarak alınır. Varlıkları kopyalanmaz, birebir taklit edilmez.
 - *Kingdom Two Crowns'tan*: yatay, tek şeritli okunaklı dünya; sade siluetler; az ama net etkileşim işaretleri.

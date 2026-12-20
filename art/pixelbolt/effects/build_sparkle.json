@@ -1,8 +1,8 @@
 {
   "version": 1,
   "name": "build_sparkle",
-  "width": 48,
-  "height": 48,
+  "width": 72,
+  "height": 72,
   "palette": { "W": "#ffffff", "y": "#fff3b0", "g": "#ffd23f", "o": "#f59b1c" },
   "symbols": {
     "tw-1": ["y"],
@@ -40,17 +40,17 @@
       "....o...."
     ]
   },
-  "anchor": [24, 25],
+  "anchor": [36, 38],
   "frames": [
     {
       "name": "build_sparkle-0",
       "duration": 160,
-      "points": { "grab": [24, 25] },
+      "points": { "grab": [36, 38] },
       "ops": [
         {
           "op": "grid",
-          "x": 12,
-          "y": 13,
+          "x": 24,
+          "y": 26,
           "rows": [
             "............g............",
             "............y............",
@@ -85,25 +85,25 @@
       "name": "build_sparkle-4",
       "duration": 171,
       "ops": [
-        { "op": "stamp", "symbol": "tw-7", "x": 36, "y": 20 },
-        { "op": "stamp", "symbol": "tw-5", "x": 31, "y": 29 },
-        { "op": "stamp", "symbol": "tw-7", "x": 22, "y": 36 },
-        { "op": "stamp", "symbol": "tw-7", "x": 11, "y": 30 },
-        { "op": "stamp", "symbol": "tw-9", "x": 7, "y": 20 },
-        { "op": "stamp", "symbol": "tw-9", "x": 12, "y": 13 },
-        { "op": "stamp", "symbol": "tw-9", "x": 20, "y": 9 },
-        { "op": "stamp", "symbol": "tw-9", "x": 29, "y": 10 },
-        { "op": "stamp", "symbol": "tw-5", "x": 29, "y": 25 },
-        { "op": "stamp", "symbol": "tw-5", "x": 25, "y": 30 },
-        { "op": "stamp", "symbol": "tw-3", "x": 20, "y": 31 },
-        { "op": "stamp", "symbol": "tw-3", "x": 17, "y": 24 },
-        { "op": "stamp", "symbol": "tw-5", "x": 14, "y": 18 },
-        { "op": "stamp", "symbol": "tw-3", "x": 23, "y": 15 },
-        { "op": "stamp", "symbol": "tw-3", "x": 28, "y": 18 },
+        { "op": "stamp", "symbol": "tw-7", "x": 48, "y": 33 },
+        { "op": "stamp", "symbol": "tw-5", "x": 43, "y": 42 },
+        { "op": "stamp", "symbol": "tw-7", "x": 34, "y": 49 },
+        { "op": "stamp", "symbol": "tw-7", "x": 23, "y": 43 },
+        { "op": "stamp", "symbol": "tw-9", "x": 19, "y": 33 },
+        { "op": "stamp", "symbol": "tw-9", "x": 24, "y": 26 },
+        { "op": "stamp", "symbol": "tw-9", "x": 32, "y": 22 },
+        { "op": "stamp", "symbol": "tw-9", "x": 41, "y": 23 },
+        { "op": "stamp", "symbol": "tw-5", "x": 41, "y": 38 },
+        { "op": "stamp", "symbol": "tw-5", "x": 37, "y": 43 },
+        { "op": "stamp", "symbol": "tw-3", "x": 32, "y": 44 },
+        { "op": "stamp", "symbol": "tw-3", "x": 29, "y": 37 },
+        { "op": "stamp", "symbol": "tw-5", "x": 26, "y": 31 },
+        { "op": "stamp", "symbol": "tw-3", "x": 35, "y": 28 },
+        { "op": "stamp", "symbol": "tw-3", "x": 40, "y": 31 },
         {
           "op": "grid",
-          "x": 2,
-          "y": 3,
+          "x": 14,
+          "y": 16,
           "rows": [
             "..................ooo..oooo..................",
             ".................oooo...ooo..................",
@@ -158,26 +158,26 @@
       "name": "build_sparkle-8",
       "duration": 217,
       "ops": [
-        { "op": "stamp", "symbol": "tw-3", "x": 44, "y": 21 },
-        { "op": "stamp", "symbol": "tw-1", "x": 36, "y": 33 },
-        { "op": "stamp", "symbol": "tw-3", "x": 25, "y": 43 },
-        { "op": "stamp", "symbol": "tw-3", "x": 9, "y": 34 },
-        { "op": "stamp", "symbol": "tw-5", "x": 4, "y": 21 },
-        { "op": "stamp", "symbol": "tw-7", "x": 10, "y": 12 },
-        { "op": "stamp", "symbol": "tw-5", "x": 21, "y": 6 },
-        { "op": "stamp", "symbol": "tw-7", "x": 33, "y": 6 },
-        { "op": "stamp", "symbol": "tw-1", "x": 34, "y": 28 },
-        { "op": "stamp", "symbol": "tw-1", "x": 27, "y": 35 },
-        { "op": "stamp", "symbol": "tw-3", "x": 18, "y": 34 },
-        { "op": "stamp", "symbol": "tw-1", "x": 14, "y": 24 },
-        { "op": "stamp", "symbol": "tw-1", "x": 13, "y": 16 },
-        { "op": "stamp", "symbol": "tw-1", "x": 25, "y": 11 },
-        { "op": "stamp", "symbol": "tw-5", "x": 29, "y": 15 },
-        { "op": "stamp", "symbol": "tw-3", "x": 20, "y": 3 },
-        { "op": "stamp", "symbol": "tw-3", "x": 44, "y": 21 }
+        { "op": "stamp", "symbol": "tw-3", "x": 56, "y": 34 },
+        { "op": "stamp", "symbol": "tw-1", "x": 48, "y": 46 },
+        { "op": "stamp", "symbol": "tw-3", "x": 37, "y": 56 },
+        { "op": "stamp", "symbol": "tw-3", "x": 21, "y": 47 },
+        { "op": "stamp", "symbol": "tw-5", "x": 16, "y": 34 },
+        { "op": "stamp", "symbol": "tw-7", "x": 22, "y": 25 },
+        { "op": "stamp", "symbol": "tw-5", "x": 33, "y": 19 },
+        { "op": "stamp", "symbol": "tw-7", "x": 45, "y": 19 },
+        { "op": "stamp", "symbol": "tw-1", "x": 46, "y": 41 },
+        { "op": "stamp", "symbol": "tw-1", "x": 39, "y": 48 },
+        { "op": "stamp", "symbol": "tw-3", "x": 30, "y": 47 },
+        { "op": "stamp", "symbol": "tw-1", "x": 26, "y": 37 },
+        { "op": "stamp", "symbol": "tw-1", "x": 25, "y": 29 },
+        { "op": "stamp", "symbol": "tw-1", "x": 37, "y": 24 },
+        { "op": "stamp", "symbol": "tw-5", "x": 41, "y": 28 },
+        { "op": "stamp", "symbol": "tw-3", "x": 32, "y": 16 },
+        { "op": "stamp", "symbol": "tw-3", "x": 56, "y": 34 }
       ]
     },
-    { "name": "build_sparkle-12", "duration": 143, "ops": [{ "op": "stamp", "symbol": "tw-1", "x": 38, "y": 8 }] }
+    { "name": "build_sparkle-12", "duration": 143, "ops": [{ "op": "stamp", "symbol": "tw-1", "x": 50, "y": 21 }] }
   ],
   "animations": {
     "build_sparkle": {

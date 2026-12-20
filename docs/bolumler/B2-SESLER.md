@@ -142,3 +142,25 @@ Seslendirmeyi koordinatör ElevenLabs ile Türkçe ve İngilizce üretir (KARARL
 | Yaşlı bilim insanı / Old scientist | Atlas'tan altı kişi kaçtık. Şimdi dört kişiyiz. | Six of us escaped Atlas. Now there are four. |
 | Yaşlı bilim insanı / Old scientist | SINIR-7'yi biz yaptık. Tersini de biz bulmalıyız. Hastanede kalan Leyla'dan haber yok. | We made SINIR-7. We must find its reversal too. No word from Leyla, who stayed at the hospital. |
 | Yaşlı bilim insanı / Old scientist | Yayını her gece kendim açıyorum. Biri duyarsa... belki affediliriz. | I start the broadcast myself every night. If someone hears it... maybe we will be forgiven. |
+
+## Üretim (sürüm 1.1.0)
+
+Dokuz kaydın Türkçe ve İngilizce seslendirmesi ElevenLabs ile üretildi ve `assets/story/recordings/` altına konuldu (18 dosya, Ogg Vorbis, mono, 44,1 kHz, −18 LUFS). Her konuşmacı iki dilde aynı sesle okundu.
+
+| Konuşan | Ses |
+|---|---|
+| Sığınak telsizcisi | Perihan |
+| Muhtar | Dede Hasan |
+| Atlas çalışanı | Neco |
+| Nöbetçi | Alp |
+| Yzb. Erdem | Hakan |
+| Dr. Leyla Kaya | Elara |
+| Selim | Yavuz Türkmen |
+| Atlas araştırmacısı | Mehmet Arpali |
+| Genç asker | Emirhan |
+| Yaşlı bilim insanı | Yusuf Gevrek |
+
+- Telsiz kayıtlarına dar bant, sıkıştırma ve cızırtı; teyp kayıtlarına hafif dalgalanma ve hışırtı eklendi. Leyla'nın notunda koridor yankısı var.
+- `geri_cekilme_emri` iki konuşmacılıdır: dört satır ayrı üretildi ve yarım saniye arayla birleştirildi.
+- Tarifteki arka plan sesleri (köpek, karga, kamyon, yağmur, kalabalık) eklenmedi; yalnızca cızırtı ve hışırtı var.
+- Süreler hedefin altında kaldı (13–22 sn; hedef 18–22 sn, ±%30 içinde).

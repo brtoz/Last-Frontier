@@ -71,3 +71,18 @@ Ekonomi kipi (`economy=1`):
 
 ## Çekirdek değişiklik istekleri
 Yok.
+
+## Ek: 1.1.0 öncesi denge ölçümleri (koordinatör)
+
+Yerleşim genişletildikten ve görseller yenilendikten sonra yapılan bot koşularının özeti. Hepsinde betik hatası yok.
+
+### Final gecesi
+- Final dalgası 45 zombi, dört grup, iki yönden. Dalga sabaha kadar temizlenemezse ertesi gece yinelenir.
+- Stok dolu koşularda (eski ve yeni yerleşim, beşer tohum) her finalde en az bir duvar 50–95 saniyede yıkıldı; iki yerleşimde de beş koşunun birinde yerleşim tamamen yok oldu. Yerleşimin genişlemesi sonucu değiştirmedi.
+- **Uygulanan ayar:** `final_brute_ratio` 0,2 → 0,12 (9 yerine 5 Brute). Beş tohumda finale ulaşan dört koşunun üçünde duvar ayakta kaldı, final gecesi kaybı en çok 2.
+- Örnek küçük (ayar başına beş koşu) ve aynı tohum koşudan koşuya farklı sonuç veriyor.
+
+### Açık kalanlar
+- **Sıradan geceler:** geç dönemde sıradan bir dalga da iki duvarı birden yıkıp yerleşimi bitirebiliyor (bir koşuda 9. gece, 31 zombi, 19 kayıp). Brute'un bina hasarı (14 × 4, 2,2 sn'de bir) duvar canına (en çok 1287) göre yüksek.
+- **Ekonomi kipi:** bot kendi kaynağıyla finale varamıyor. Karargâh yükseltilmeden nüfus 10'da kalıyor; yükseltilince 16'ya çıkıyor ama mermi 7–10. günlerde bitiyor ve metal sıfıra yakın kalıyor. Denenen ayarlar (mühimmat atölyesi 8 mermi, atölye metal bedeli 4, yüksek moral eşiği 85, başlangıçta hurda yığını, Kasaba ve Orman çarpanı 1,5, Metal Atölyesi parti işi 20) tek başına yetmedi.
+- **Bot notu:** bot oyuncunun canını sürekli doldurduğu için birlikler bitse de oyun "kaybedildi" demiyor; bu oyunun değil botun davranışı.
