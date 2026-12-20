@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/buildings/stands/role_stand.gd" id="1_stand"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_stand"]
-size = Vector2(22, 30)
+size = Vector2(30, 40)
 
 [node name="RoleStand" type="Area2D"]
 collision_layer = 32
@@ -12,11 +12,11 @@ script = ExtResource("1_stand")
 prompt = "Silah ver"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -15)
+position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_stand")
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -18)
+position = Vector2(0, -24)
 
 [node name="Placeholder" type="Node2D" parent="."]
 

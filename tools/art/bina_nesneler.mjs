@@ -523,111 +523,129 @@ function survivorCamp() {
 }
 
 
-// ---------------- rol tezgâhları 24x24 (Kingdom tarzı alet/silah askıları) ----------------
-// ortak: lamba sarısı ince şerit etkileşim vurgusudur (tabeladaki gibi)
-function standFrame(img) {
-	// iki direk ve üst kiriş
-	for (const x of [2, 20]) {
-		img.rect(x, 6, 2, 18, "c");
-		img.vline(x + 1, 6, 23, "b");
-		img.set(x, 6, "d");
+// ---------------- rol tezgâhları 32x32 (Kingdom tarzı alet/silah askıları) ----------------
+// ortak iskelet: iki direk ve üst kiriş; kirişteki lamba sarısı şerit etkileşim vurgusudur
+function standFrame(img, top) {
+	for (const x of [3, 27]) {
+		img.rect(x, top + 1, 2, 31 - top, "c");
+		img.vline(x, top + 1, 31, "d");
+		img.vline(x + 1, top + 1, 31, "b");
 	}
-	img.rect(1, 5, 22, 2, "d");
-	img.hline(1, 22, 5, "y");
-	img.hline(1, 22, 7, "b");
+	img.rect(1, top, 30, 2, "d");
+	img.hline(1, 30, top, "y");
+	img.hline(1, 30, top + 2, "a");
 }
 
-// silah askısı: kirişe yaslı üç tüfek, altta cephane sandığı
+// silah askısı: dört tüfek dik durur, direkte miğfer, yerde cephane sandığı
 function weaponRack() {
-	const img = new Img(24, 24);
-	standFrame(img);
-	img.rect(4, 15, 16, 1, "b"); // alt destek çıtası
-	for (const x of [6, 11, 16]) {
+	const img = new Img(32, 32);
+	standFrame(img, 9);
+	img.hline(5, 26, 22, "b"); // alt destek çıtası
+	img.hline(5, 26, 23, "a");
+	for (const x of [8, 13, 18, 23]) {
 		img.vline(x, 2, 14, "m"); // namlu
 		img.set(x, 2, "N");
-		img.vline(x + 1, 8, 12, "M"); // gövde
-		img.rect(x, 14, 2, 7, "c"); // dipçik
-		img.vline(x, 14, 20, "d");
-		img.set(x + 1, 20, "b");
-		img.set(x + 1, 11, "k"); // tetik
+		img.set(x, 3, "M");
+		img.rect(x - 1, 13, 3, 5, "M"); // gövde
+		img.vline(x - 1, 13, 17, "N");
+		img.vline(x + 1, 13, 17, "m");
+		img.set(x, 15, "k"); // tetik boşluğu
+		img.rect(x - 1, 18, 3, 9, "c"); // dipçik
+		img.vline(x - 1, 18, 26, "d");
+		img.vline(x + 1, 18, 26, "b");
+		img.hline(x - 1, x + 1, 27, "a");
 	}
+	// direkte asılı miğfer
+	img.rect(1, 5, 6, 3, "M");
+	img.hline(2, 5, 4, "M");
+	img.hline(2, 4, 5, "N");
+	img.hline(0, 7, 8, "m");
 	// cephane sandığı
-	img.rect(8, 19, 9, 5, "u");
-	img.hline(8, 16, 19, "U");
-	img.frame(8, 19, 9, 5, "q");
-	img.set(12, 21, "y");
+	img.rect(10, 26, 12, 6, "u");
+	img.hline(10, 21, 26, "U");
+	img.frame(10, 26, 12, 6, "q");
+	img.hline(11, 20, 26, "U");
+	img.rect(15, 28, 2, 2, "y");
 	return img;
 }
 
-// alet tezgâhı: masa, üstünde mengene ve dişli, arkada asılı anahtar ve çekiç
+// alet tezgâhı: koyu pano üstünde açık renkli üç alet, masa, altta dişli ve sandık
 function toolBench() {
-	const img = new Img(24, 24);
-	// arka pano
-	img.rect(2, 3, 20, 10, "b");
-	img.frame(2, 3, 20, 10, "a");
-	img.hline(2, 21, 3, "y");
-	// asılı anahtar
-	img.vline(6, 5, 10, "M");
-	img.rect(5, 5, 3, 2, "N");
-	img.set(6, 5, "b");
-	// asılı çekiç
-	img.vline(11, 6, 11, "d");
-	img.rect(9, 5, 5, 2, "m");
-	img.hline(9, 13, 5, "M");
-	// asılı testere
-	img.poly([[15, 5], [20, 5], [20, 9]], "N");
-	img.hline(15, 20, 5, "M");
-	img.rect(15, 5, 2, 3, "c");
-	// tezgâh tablası ve ayaklar
-	img.rect(1, 13, 22, 3, "d");
-	img.hline(1, 22, 13, "e");
-	img.hline(1, 22, 15, "b");
-	for (const x of [3, 19]) {
-		img.rect(x, 16, 2, 8, "c");
-		img.vline(x + 1, 16, 23, "b");
+	const img = new Img(32, 32);
+	// pano
+	img.rect(3, 2, 26, 14, "a");
+	img.frame(3, 2, 26, 14, "b");
+	img.hline(3, 28, 2, "y");
+	// İngiliz anahtarı
+	img.rect(7, 7, 2, 7, "N");
+	img.vline(8, 7, 13, "M");
+	img.rect(6, 4, 4, 3, "N");
+	img.rect(7, 4, 2, 2, "a"); // ağız
+	img.set(9, 6, "M");
+	// çekiç
+	img.rect(14, 7, 2, 7, "e");
+	img.vline(15, 7, 13, "d");
+	img.rect(12, 4, 7, 3, "N");
+	img.hline(12, 18, 6, "M");
+	img.set(12, 4, "M");
+	// testere
+	img.poly([[21, 5], [27, 5], [27, 11]], "N");
+	img.line(21, 5, 27, 11, "M");
+	img.rect(24, 4, 4, 3, "o");
+	img.hline(24, 27, 4, "O");
+	// masa
+	img.rect(1, 16, 30, 3, "d");
+	img.hline(1, 30, 16, "e");
+	img.hline(1, 30, 18, "b");
+	for (const x of [3, 26]) {
+		img.rect(x, 19, 3, 13, "c");
+		img.vline(x, 19, 31, "d");
+		img.vline(x + 2, 19, 31, "b");
 	}
-	img.hline(5, 18, 20, "b"); // alt raf
-	// mengene
-	img.rect(4, 10, 4, 3, "m");
-	img.hline(4, 7, 10, "M");
-	img.hline(3, 8, 12, "M");
-	// dişli
-	img.rect(14, 9, 4, 4, "M");
-	img.set(15, 10, "q");
-	img.set(16, 11, "q");
-	for (const [x, y] of [[15, 8], [18, 10], [16, 13], [13, 11]]) img.set(x, y, "N");
-	// alt rafta kutu
-	img.rect(8, 17, 6, 3, "r");
-	img.hline(8, 13, 17, "R");
+	img.hline(6, 25, 27, "c"); // alt raf
+	img.hline(6, 25, 28, "a");
+	// rafta dişli
+	img.rect(8, 21, 6, 6, "M");
+	img.frame(8, 21, 6, 6, "m");
+	img.rect(10, 23, 2, 2, "a");
+	for (const [x, y] of [[10, 20], [11, 20], [7, 23], [7, 24], [14, 23], [14, 24]]) img.set(x, y, "M");
+	// rafta kırmızı alet çantası
+	img.rect(17, 22, 8, 5, "X");
+	img.hline(17, 24, 22, "x");
+	img.hline(19, 22, 21, "q");
+	img.rect(20, 24, 2, 1, "y");
 	return img;
 }
 
-// iş önlüğü askısı: kirişte asılı iki önlük ve bir baret, altta alet sepeti
+// iş önlüğü askısı: iki önlük, direkte baret, yerde alet sepeti
 function apronRack() {
-	const img = new Img(24, 24);
-	standFrame(img);
-	// önlükler
-	const apron = (x, body, hi) => {
-		img.set(x + 2, 7, "k"); // kanca
-		img.rect(x + 1, 8, 3, 2, body); // askı
-		img.rect(x, 10, 5, 8, body);
-		img.vline(x, 10, 17, hi);
-		img.rect(x + 1, 13, 3, 2, "b"); // cep
-		img.hline(x, x + 4, 18, "q");
+	const img = new Img(32, 32);
+	standFrame(img, 7);
+	const apron = (x, body, hi, lo) => {
+		img.vline(x + 3, 9, 10, "k"); // kanca
+		img.rect(x + 2, 11, 3, 2, body); // boyun
+		img.rect(x, 13, 7, 11, body);
+		img.vline(x, 13, 23, hi);
+		img.vline(x + 6, 13, 23, lo);
+		img.hline(x, x + 6, 24, "q");
+		img.rect(x + 2, 17, 3, 3, lo); // cep
+		img.hline(x + 2, x + 4, 17, "a");
 	};
-	apron(5, "o", "O");
-	apron(11, "t", "T");
-	// baret
-	img.set(18, 7, "k");
-	img.rect(16, 9, 4, 3, "y");
-	img.hline(15, 20, 11, "w");
-	img.set(17, 9, "Y");
+	apron(7, "o", "O", "r");
+	apron(17, "T", "p", "t");
+	// direkte baret
+	img.rect(1, 3, 6, 3, "y");
+	img.hline(2, 5, 2, "y");
+	img.hline(2, 4, 3, "Y");
+	img.hline(0, 7, 6, "w");
 	// alet sepeti
-	img.rect(8, 20, 9, 4, "c");
-	img.hline(8, 16, 20, "d");
-	img.frame(8, 20, 9, 4, "b");
-	img.vline(11, 17, 20, "d"); // sap
-	img.rect(10, 16, 3, 2, "M"); // çekiç başı
+	img.rect(10, 27, 12, 5, "c");
+	img.hline(10, 21, 27, "d");
+	img.frame(10, 27, 12, 5, "b");
+	img.vline(14, 28, 30, "b");
+	img.vline(18, 28, 30, "b");
+	img.rect(12, 24, 2, 3, "e"); // çekiç sapı
+	img.rect(11, 23, 4, 2, "M");
 	return img;
 }
 
@@ -652,7 +670,7 @@ export const OBJECTS = [
 	{ id: "document", w: 16, h: 16, anims: documentPickup },
 	{ id: "story_point", w: 16, h: 32, anims: single(storyPoint) },
 	{ id: "survivor_camp", w: 48, h: 36, anims: single(survivorCamp) },
-	{ id: "stand_weapon", w: 24, h: 24, anims: single(weaponRack) },
-	{ id: "stand_tool", w: 24, h: 24, anims: single(toolBench) },
-	{ id: "stand_apron", w: 24, h: 24, anims: single(apronRack) },
+	{ id: "stand_weapon", w: 32, h: 32, anims: single(weaponRack) },
+	{ id: "stand_tool", w: 32, h: 32, anims: single(toolBench) },
+	{ id: "stand_apron", w: 32, h: 32, anims: single(apronRack) },
 ];
