@@ -1,7 +1,7 @@
 class_name RoleStand
 extends Interactable
 ## Rol tezgâhı (Kingdom tarzı alet/silah askısı): oyuncu dokunup bedelini ödeyince `from_role` rolündeki
-## bir birlik `to_role` rolüne geçer (silahı ya da aleti alır). Binanın sahnesinde alt düğümdür;
+## bir birlik tezgâha yürür ve varınca `to_role` rolüne geçer (silahı ya da aleti alır). Binanın sahnesinde alt düğümdür;
 ## bina yıkılınca onunla birlikte gider. Roller artık yönetim menüsünden değil buradan verilir.
 ## Kurallar UnitManager'dadır (`can_change_role`): ör. işçi → asker için Kışla, işçi → mühendis için
 ## Mühendislik Atölyesi kurulu olmalıdır.
@@ -60,4 +60,8 @@ func _on_interact(_actor: Node) -> void:
 		typed[StringName(type)] = int(cost[type])
 	if not typed.is_empty() and not ResourceManager.spend(typed):
 		return
-	_manager().call(&"change_role", from_role, to_role)
+	var um := _manager()
+	if um.has_method(&"send_to_stand"):
+		um.call(&"send_to_stand", from_role, to_role, global_position.x)
+	else:
+		um.call(&"change_role", from_role, to_role)

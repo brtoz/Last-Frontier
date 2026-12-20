@@ -102,6 +102,12 @@ var escort_slot := 0
 ## Bu gece savaştı mı (gün doğumunda dinlenme için).
 var fought_tonight := false
 
+## Rol tezgâhına çağrı: birlik `pending_x`'e yürür, varınca `pending_role` rolüne geçer (boşsa çağrı yok).
+var pending_role: StringName = &""
+var pending_x := 0.0
+var _pending_left := 0.0
+## Tezgâha varılamazsa (yol kapalı vb.) bu süre sonunda rol yine de verilir; bedel boşa gitmez.
+const PENDING_TIMEOUT := 30.0
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 var _job_poll := 0.0
 var _patrol_dir := 1.0
@@ -156,6 +162,8 @@ func _physics_process(delta: float) -> void:
 		_set_state(State.IDLE)
 	elif injured or infected:
 		_think_injured(delta)
+	elif pending_role != &"":
+		_think_pending(delta)
 	elif rest_left > 0.0:
 		_think_resting(delta)
 	elif role == Const.ROLE_SOLDIER:
@@ -167,6 +175,29 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 # --- Rol ---
+## Rol tezgâhına çağırır: iş bırakılır, birlik `x`'e yürür ve varınca `new_role` olur.
+func summon_for_role(new_role: StringName, x: float) -> void:
+	if new_role == role or not is_alive():
+		return
+	_drop_job()
+	_release_patient()
+	target = null
+	pending_role = new_role
+	pending_x = x
+	_pending_left = PENDING_TIMEOUT
+
+func has_pending_role() -> bool:
+	return pending_role != &""
+
+func _think_pending(delta: float) -> void:
+	_pending_left -= delta
+	if _pending_left > 0.0 and _move_to(pending_x, State.MOVING):
+		return
+	velocity.x = 0.0
+	var r := pending_role
+	pending_role = &""
+	set_role(r)
+
 func is_alive() -> bool:
 	return state != State.DEAD and not is_queued_for_deletion()
 

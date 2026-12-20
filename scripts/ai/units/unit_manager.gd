@@ -155,6 +155,14 @@ func change_role(from_role: StringName, to_role: StringName) -> bool:
 	_pick_for_change(from_role).set_role(to_role)
 	return true
 
+## Rol tezgâhı: `from_role` rolündeki bir birliği `x`'teki tezgâha çağırır; birlik varınca `to_role` olur.
+func send_to_stand(from_role: StringName, to_role: StringName, x: float) -> Unit:
+	if not can_change_role(from_role, to_role):
+		return null
+	var u := _pick_for_change(from_role)
+	u.summon_for_role(to_role, x)
+	return u
+
 # --- Doğurma ve kurtarma ---
 ## Yeni birlik doğurur. health < 0: tam can. announce: unit_spawned yayılsın mı.
 func spawn_unit(role: StringName, pos: Vector2, health := -1.0, announce := true) -> Unit:
@@ -208,6 +216,8 @@ func _pick_for_change(from_role: StringName) -> Unit:
 	var best: Unit = null
 	var best_score := INF
 	for u: Unit in get_units(from_role):
+		if u.has_pending_role():  # zaten bir tezgâha yürüyor
+			continue
 		var busy := u.job != null or u.state == Unit.State.FIGHTING
 		var score := absf(u.global_position.x - setup.settlement_x) + (100000.0 if busy else 0.0) \
 				+ (1000000.0 if u.needs_care() else 0.0)
@@ -507,7 +517,8 @@ func get_save_data() -> Dictionary:
 	list.sort_custom(func(a: Unit, b: Unit) -> bool: return a.join_index < b.join_index)
 	for u: Unit in list:
 		units.append({
-			"role": String(u.role),
+			# Tezgâha yürüyen birlik kayıtta yeni rolüyle yazılır (bedeli ödendi).
+			"role": String(u.pending_role if u.has_pending_role() else u.role),
 			"x": u.global_position.x,
 			"y": u.global_position.y,
 			"health": u.health.health,

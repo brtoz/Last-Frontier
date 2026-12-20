@@ -68,7 +68,21 @@ func run() -> int:
 	ResourceManager.add(Const.RES_AMMO, 10)
 	ResourceManager.add(Const.RES_METAL, 5)
 	stand.interact(player)
-	check(int(um.get_counts().get(Const.ROLE_SOLDIER, 0)) == soldiers0 + 1, "silah verilince işçi asker oldu")
+	var walker: Unit = null
+	for u: Unit in um.get_units():
+		if u.has_pending_role():
+			walker = u
+	check(walker != null and walker.role == Const.ROLE_WORKER and walker.pending_role == Const.ROLE_SOLDIER,
+			"silah verilince bir işçi tezgâha çağrıldı, rolü yolda değişmez")
+	check(int(um.get_counts().get(Const.ROLE_SOLDIER, 0)) == soldiers0, "tezgâha varmadan asker sayılmaz")
+	if walker != null:
+		var start_x := walker.global_position.x
+		await _physics(20)
+		check(absf(walker.global_position.x - stand.global_position.x) < absf(start_x - stand.global_position.x)
+				or not walker.has_pending_role(), "işçi tezgâha doğru yürüyor")
+		walker.global_position.x = stand.global_position.x
+		await _physics(3)
+	check(int(um.get_counts().get(Const.ROLE_SOLDIER, 0)) == soldiers0 + 1, "tezgâha varınca işçi asker oldu")
 	check(ResourceManager.get_amount(Const.RES_AMMO) == 5 and ResourceManager.get_amount(Const.RES_METAL) == 3, "bedel ödendi")
 	var back: RoleStand = null
 	for b in get_tree().get_nodes_in_group(Const.GROUP_BUILDINGS):
@@ -76,7 +90,11 @@ func run() -> int:
 			back = b.get_node_or_null("RoleStand") as RoleStand
 	check(back != null and back.to_role == Const.ROLE_WORKER, "Karargâh'ta iş önlüğü askısı var")
 	back.interact(player)
-	check(int(um.get_counts().get(Const.ROLE_SOLDIER, 0)) == soldiers0, "asker yeniden işçi oldu")
+	for u: Unit in um.get_units():
+		if u.has_pending_role():
+			u.global_position.x = back.global_position.x
+	await _physics(3)
+	check(int(um.get_counts().get(Const.ROLE_SOLDIER, 0)) == soldiers0, "asker önlük askısına varınca yeniden işçi oldu")
 
 	# --- Menü ---
 	var menu: ManagementMenu = map.get_node("UI/ManagementMenu")
@@ -92,3 +110,7 @@ func run() -> int:
 	Settlement.reset()
 	RegionManager.reset()
 	return failures
+
+func _physics(n: int) -> void:
+	for k in n:
+		await get_tree().physics_frame
