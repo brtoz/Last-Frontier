@@ -70,6 +70,7 @@ func _make_manager() -> UnitManager:
 	var st := (um.unit_stats as UnitStats).duplicate() as UnitStats
 	st.move_speed = 240.0
 	st.rest_heal_rate = 0.0
+	st.ammo_per_shot = 1.0  # mekanik testi: denge değerinden (0,5) bağımsız
 	um.unit_stats = st
 	var setup := (um.setup as UnitSetup).duplicate() as UnitSetup
 	setup.home_spread = 0.0

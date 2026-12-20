@@ -327,6 +327,10 @@ func _test_units() -> void:
 	TechManager.set_modifier(&"soldier_damage", 1.0)
 	TechManager.set_modifier(&"soldier_fire_rate", 1.0)
 	check(is_equal_approx(sol.attack.damage, dmg0), "hasar geri döner")
+	# Mekanik testi: denge değerinden (atış başına 0,5) bağımsız, atış başına 1 mermiyle ölçülür.
+	sol.stats = sol.stats.duplicate()
+	sol.stats.ammo_per_shot = 1.0
+	sol._ammo_credit = 0.0
 	TechManager.set_modifier(&"ammo_per_shot", 0.75)
 	var ammo0 := _amt(Const.RES_AMMO)
 	for i in 4:
