@@ -129,24 +129,25 @@
 		},
 		"head": {
 			"rows": [
-				".....kkkkkk...",
-				".....kkkkkk...",
-				"...kkdddyzzk..",
-				"..kddyzzzzzzkk",
-				"..kddyzzzzzzkk",
-				"kkyzzzzzZzzzkk",
-				"kkyzzzzzzrrzkk",
-				"kkyzzzzzzrrzkk",
-				"kkyyyzzzzzzzkk",
-				"..kyyzzzzzzGkk",
-				"..kyyzzzzzzGkk",
-				"...kkkkkkmmk..",
-				"......kkkkk...",
-				"......kkkkk..."
+				"....kkkkkkk....",
+				"..kkddyyzzzkk..",
+				".kddyyzzzzzzzk.",
+				".kdyyzzZZzzzzzk",
+				"kdyyzzzzZzzzzzk",
+				"kyyzzxxxxzzzzzk",
+				"kyyzzxkrkxzzzzk",
+				"kyyzzzxxxzzzzZk",
+				"kxyyzzzzzzzzzGk",
+				"kxyyzzzzzzkkkmk",
+				".kxyyzzzzkGGmGk",
+				".kxyyyzzzkgGGk.",
+				"..kxxyyyzzkkk..",
+				"...kkxxyyyk....",
+				".....kkkkk....."
 			],
 			"anchor": [
-				6,
-				13
+				5,
+				14
 			]
 		},
 		"thigh": {

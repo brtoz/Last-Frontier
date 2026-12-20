@@ -608,8 +608,8 @@ function zombieSource(id, size, palette, ramps, c0) {
 	for (const k of ["chestW", "legW", "shinW", "armW", "foreW", "farForeW"]) if (c[k]) c[k] = c[k].map((v) => Math.min(16, Math.max(2, Math.round(v * W))));
 	const headH = c.head.length;
 	const anchor0 = c.headAnchor || [4, headH - 1];
-	c.head = up(pad(c.head), F);
-	c.headAnchor = [Math.round(anchor0[0] * F), c.head.length - 1];
+	if (c.headBig) { c.head = pad(c.headBig.rows); c.headAnchor = c.headBig.anchor; }
+	else { c.head = up(pad(c.head), F); c.headAnchor = [Math.round(anchor0[0] * F), c.head.length - 1]; }
 	for (const k of ["handRows", "farHandRows", "bootRows", "farBootRows"]) if (c[k]) c[k] = up(pad(c[k]), F);
 	if (!c.handRows) { c.handRows = up([".kk.", "kzzk", "kyyk", ".kk."], F); c.farHandRows = up([".kk.", "kyyk", "kxxk", ".kk."], F); }
 	if (!c.bootRows) c.bootRows = up(["kcck..", "kccwck", "kkkkkk"], F);
@@ -660,18 +660,24 @@ function walker() {
 	const ramps = [["x", "y", "z", "Z"], ["i", "j", "l"], ["p", "q", "o"], ["b", "c", "w"], ["d", "e"], ["R", "r"]];
 	const CH = 295, UP = -212;
 	const c = {
-		head: [
-			"...kkkk..",
-			"..kdedyk.",
-			".kddyzzzk",
-			"kdyzzZzzk",
-			"kyzzzzrzk",
-			"kyyzzzzzk",
-			".kyzzkRRk",
-			"..kyzRkk.",
-			"...kkk...",
-		],
-		torso: 6, legs: 6, chestAngle: CH, headAngle: 85, upperAngle: UP, foreAngle: -25, farArmOffset: 8,
+		// headBig: yeni ölçekte elle çizilmiş kafa (head yerine kullanılır)
+		head: ["k"], headBig: { rows: [
+			"....kkkkkkk",
+			"..kkdeeyyzzkk",
+			".kdeeyyzzzzzzk",
+			".kdeyyzzZZzzzzk",
+			"kdeyyzzzzZzzzzk",
+			"kdyyzzxxxxzzzzk",
+			"kyyzzxxkkrxzzzk",
+			"kyyzzzxxxxzzzZk",
+			"kxyyzzzzzzzzzk",
+			"kxyyzzRzzzzzzk",
+			".kxyyzzzkkkkkk",
+			".kxyyyzkZkZkRk",
+			"..kxyyyzkkkRk",
+			"...kxxyyyyyk",
+			"....kkkkkkk",
+		], anchor: [5, 14] },		torso: 6, legs: 6, chestAngle: CH, headAngle: 85, upperAngle: UP, foreAngle: -25, farArmOffset: 8,
 		thighAngle: 82, shinAngle: 14, farThighAngle: 96, farShinAngle: 6,
 		foreRamp: 0, handRows: [".kk.", "kzZk", "kyzk", ".kk."], farHandRows: [".kk.", "kyzk", "kxyk", ".kk."],
 		extraParts: { rip: { rows: ["R.", "rR"], anchor: [0, 0] } },
@@ -705,17 +711,22 @@ function runner() {
 	const ramps = [["x", "y", "z", "Z"], ["i", "j", "l"], ["p", "q", "o"], ["b", "c", "w"], ["d", "e"], ["R", "r"]];
 	const CH = 305, UP = -235;
 	const c = {
-		head: [
-			"..kkkk..",
-			".kdyzzk.",
-			"kdyzzZzk",
-			"kyzzzrzk",
-			"kyyzzzzk",
-			".kyzkRRk",
-			"..kkRkk.",
-			"...kk...",
-		],
-		torso: 6, legs: 6, shinL: 5, hipW: 5, chestW: [4, 5], chestAngle: CH, headAngle: 70, upperAngle: UP, foreAngle: -20, farArmOffset: 20,
+		// headBig: yeni ölçekte elle çizilmiş kafa (head yerine kullanılır)
+		head: ["k"], headBig: { rows: [
+			"...kkkkkkk",
+			"..kdyyzzzzk",
+			".kdyzzzZZzzk",
+			".kyyzzzzZzzzk",
+			"kyyzxxxxzzzzk",
+			"kyzzxkrrxzzzk",
+			"kyyzzxxxzzzZk",
+			"kxyyzzzzzzzk",
+			".kxyzzzkkkkk",
+			".kxyyzkZkZkRk",
+			"..kxyykkkRRk",
+			"...kxxyyRkk",
+			"....kkkkk",
+		], anchor: [4, 12] },		torso: 6, legs: 6, shinL: 5, hipW: 5, chestW: [4, 5], chestAngle: CH, headAngle: 70, upperAngle: UP, foreAngle: -20, farArmOffset: 20,
 		thighAngle: 78, shinAngle: 18, farThighAngle: 100, farShinAngle: 8,
 		upperRamp: 0, foreRamp: 0, armL: 6, handRows: [".kk.", "kzZk", "kyzk", ".kk."], farHandRows: [".kk.", "kyzk", "kxyk", ".kk."],
 		shinRamp: 0, bootRows: ["kyyk..", "kyzzzk", "kkkkkk"], farBootRows: ["kxxk..", "kxyyyk", "kkkkkk"],
@@ -752,18 +763,24 @@ function spitter() {
 	const ramps = [["x", "y", "z", "Z"], ["i", "j", "l"], ["p", "q", "o"], ["b", "c", "w"], ["d", "e"], ["R", "r"], ["g", "G", "m"]];
 	const CH = 294, UP = -207;
 	const c = {
-		head: [
-			"...kkkk..",
-			"..kddyzk.",
-			".kdyzzzzk",
-			"kyzzzZzzk",
-			"kyzzzzrzk",
-			"kyyzzzzzk",
-			".kyzzzzGk",
-			"..kkkkmk.",
-			"....kkk..",
-		],
-		torso: 6, legs: 6, hipW: 8, chestW: [7, 8], chestAngle: CH, headAngle: 88, upperAngle: UP, foreAngle: -20, farArmOffset: 8,
+		// headBig: yeni ölçekte elle çizilmiş kafa (head yerine kullanılır)
+		head: ["k"], headBig: { rows: [
+			"....kkkkkkk",
+			"..kkddyyzzzkk",
+			".kddyyzzzzzzzk",
+			".kdyyzzZZzzzzzk",
+			"kdyyzzzzZzzzzzk",
+			"kyyzzxxxxzzzzzk",
+			"kyyzzxkrkxzzzzk",
+			"kyyzzzxxxzzzzZk",
+			"kxyyzzzzzzzzzGk",
+			"kxyyzzzzzzkkkmk",
+			".kxyyzzzzkGGmGk",
+			".kxyyyzzzkgGGk",
+			"..kxxyyyzzkkk",
+			"...kkxxyyyk",
+			".....kkkkk",
+		], anchor: [5, 14] },		torso: 6, legs: 6, hipW: 8, chestW: [7, 8], chestAngle: CH, headAngle: 88, upperAngle: UP, foreAngle: -20, farArmOffset: 8,
 		thighAngle: 84, shinAngle: 10, farThighAngle: 96, farShinAngle: 4,
 		foreRamp: 0, handRows: [".kk.", "kzZk", "kyzk", ".kk."], farHandRows: [".kk.", "kyzk", "kxyk", ".kk."],
 		extraParts: {
@@ -800,20 +817,25 @@ function brute() {
 	const ramps = [["x", "y", "z", "Z"], ["i", "j", "l"], ["p", "q", "o"], ["b", "c", "w"], ["d", "e"], ["R", "r"], ["s", "S"]];
 	const CH = 290, UP = -200;
 	const c = {
-		head: [
-			"...kkkkk...",
-			"..kdyyzzk..",
-			".kdyzzzZzk.",
-			"kdyzzzzzzk.",
-			"kyzzzzzrzk.",
-			"kyyzzzzzzk.",
-			"kxyzzzkkkk.",
-			".kyzzRrRk..",
-			".kkyzzzzk..",
-			"...kkkkk...",
-		],
-		headAnchor: [4, 9],
-		torso: 13, legs: 10, shinL: 8, hipY: 21, hipW: 14, chestW: [13, 15], legW: [6, 5], shinW: [5, 5],
+		// headBig: yeni ölçekte elle çizilmiş kafa (head yerine kullanılır)
+		head: ["k"], headBig: { rows: [
+			".....kkkkkkkk",
+			"...kkdyyyzzzzkk",
+			"..kdyyyzzzzZZzzk",
+			".kdyyzzzzzzzZzzzk",
+			".kyyzzzzzzzzzzzzk",
+			"kyyzzxxxxxxxzzzzzk",
+			"kyyzxxkkrrkxxzzzzk",
+			"kyyzzxxxxxxxzzzzZk",
+			"kxyyzzzzzzzzzzzzzk",
+			"kxyyzzzRzzzzkkkkkk",
+			"kxyyzzRrRzzkZkZkZk",
+			".kxyyzzRzzzkkkkkkk",
+			".kxyyyzzzzzkZkZkk",
+			"..kxxyyyzzzzkkkk",
+			"...kkxxyyyyyyk",
+			".....kkkkkkkk",
+		], anchor: [6, 15] },		torso: 13, legs: 10, shinL: 8, hipY: 21, hipW: 14, chestW: [13, 15], legW: [6, 5], shinW: [5, 5],
 		chestAngle: CH, headAngle: 84, upperAngle: UP, foreAngle: -25, farArmOffset: 6,
 		thighAngle: 84, shinAngle: 8, farThighAngle: 96, farShinAngle: 4,
 		armL: 9, armW: [5, 5], foreW: [6, 5], upperRamp: 0, foreRamp: 0,
@@ -864,19 +886,24 @@ function denek0() {
 	const ramps = [["x", "y", "z", "Z"], ["i", "j", "l"], ["p", "q", "o"], ["b", "c", "w"], ["d", "e"], ["R", "r"], ["g", "h", "n"], ["v", "V"]];
 	const CH = 280, UP = -195;
 	const c = {
-		head: [
-			"..kkkkkk..",
-			".kgzzzZZk.",
-			"kghzzzZZZk",
-			"kgyzzzzZZk",
-			"kyyzzzrrzk",
-			"kyyzzzzzzk",
-			"kxyzzkkkkk",
-			".kyzkVnVnk",
-			".kkyzkkkk.",
-			"...kkkk...",
-		],
-		torso: 11, legs: 10, shinL: 10, hipY: 23, hipW: 9, chestW: [9, 11],
+		// headBig: yeni ölçekte elle çizilmiş kafa (head yerine kullanılır)
+		head: ["k"], headBig: { rows: [
+			"....kkkkkkkk",
+			"..kkghzzzZZZkk",
+			".kgghzzzzZZZZZk",
+			".kghhzzzzzZZZZk",
+			"kgghnzzzzzzZZZZk",
+			"kghkkzzxxxxxzzZk",
+			"kgyzzzxkrrrkxzzk",
+			"kyyzzzzxxxxxzzZk",
+			"kyyzzzzzzzzzzzzk",
+			"kxyyzzzzzkkkkkkk",
+			"kxyyzzzzkVnVnVnk",
+			".kxyyzzzkkkkkkkk",
+			".kxyyyzzkVnVnVk",
+			"..kxxyyyzkkkkk",
+			"....kkkkkkk",
+		], anchor: [6, 14] },		torso: 11, legs: 10, shinL: 10, hipY: 23, hipW: 9, chestW: [9, 11],
 		chestAngle: CH, headAngle: 85, upperAngle: UP, foreAngle: -25, farArmOffset: 10,
 		thighAngle: 86, shinAngle: 6, farThighAngle: 94, farShinAngle: 2,
 		legW: [4, 4], shinW: [4, 3], armL: 8, armW: [3, 3], upperRamp: 0, foreRamp: 0,

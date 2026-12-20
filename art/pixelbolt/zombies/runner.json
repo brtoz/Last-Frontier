@@ -121,22 +121,23 @@
 		},
 		"head": {
 			"rows": [
-				"...kkkkkk...",
-				"...kkkkkk...",
-				"..kddyzzzkk.",
-				"kkdyyzzzZzzk",
-				"kkdyyzzzZzzk",
-				"kkyzzzzzrzzk",
-				"kkyyyzzzzzzk",
-				"kkyyyzzzzzzk",
-				"..kyyzkkRRRk",
-				"...kkkRRkkk.",
-				"...kkkRRkkk.",
-				".....kkk...."
+				"...kkkkkkk...",
+				"..kdyyzzzzk..",
+				".kdyzzzZZzzk.",
+				".kyyzzzzZzzzk",
+				"kyyzxxxxzzzzk",
+				"kyzzxkrrxzzzk",
+				"kyyzzxxxzzzZk",
+				"kxyyzzzzzzzk.",
+				".kxyzzzkkkkk.",
+				".kxyyzkZkZkRk",
+				"..kxyykkkRRk.",
+				"...kxxyyRkk..",
+				"....kkkkk...."
 			],
 			"anchor": [
-				6,
-				11
+				4,
+				12
 			]
 		},
 		"thigh": {
