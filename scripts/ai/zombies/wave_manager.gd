@@ -15,6 +15,8 @@ extends Node
 ##   Bu durumda `wave_cleared` yayılmaz (dalga temizlenmedi, atlatıldı).
 ## `zombie_died` sinyalini zombinin kendisi yayar (MIMARI: ölen nesne kendi sinyalini yollar).
 
+## GDD 9.4: sıradan dalga yerleşim nüfusuna göre ölçeklensin mi (WaveConfig.settlement_factor).
+@export var scale_with_settlement := true
 @export var config: WaveConfig
 @export var zombie_scene: PackedScene
 @export var enemy_container_path := NodePath("../../Enemies")
@@ -81,6 +83,18 @@ func final_due() -> bool:
 	return StoryState.has_flag(&"final_gecesi") and not StoryState.has_flag(&"final_gecesi_tamam")
 
 ## Dalga planını kurar (saf hesap; sahneye dokunmaz). Normal dalga: gün + bölüm; final: en büyük dalga.
+## Karışık tür listesini katsayıya göre kısaltır ya da (rastgele türleri yineleyerek) uzatır; en az 1.
+func _scale_kinds(kinds: Array[StringName], factor: float) -> void:
+	if kinds.is_empty() or is_equal_approx(factor, 1.0):
+		return
+	var want := maxi(1, roundi(float(kinds.size()) * factor))
+	while kinds.size() > want:
+		kinds.pop_back()
+	var i := 0
+	while kinds.size() < want:
+		kinds.append(kinds[i % kinds.size()])
+		i += 1
+
 func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_sec: float) -> Array[Dictionary]:
 	var comp: Dictionary = config.final_composition() if final else config.composition(day, chapter)
 	var kinds: Array[StringName] = []
@@ -88,6 +102,8 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 		for i in int(comp.get(kind, 0)):
 			kinds.append(kind)
 	_shuffle_kinds(kinds)
+	if not final and scale_with_settlement:
+		_scale_kinds(kinds, config.settlement_factor(Settlement.population()))
 	var groups := config.final_groups if final else config.group_count(day)
 	groups = clampi(groups, 1, maxi(kinds.size(), 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
@@ -225,6 +241,11 @@ func _spawn_one(stats: ZombieStats, side := 0) -> Zombie:
 	z.spawn_x = p.x
 	z.tree_exiting.connect(_on_zombie_gone.bind(z))
 	enemy_container.add_child(z)
+	# GDD 4.3: gün ilerledikçe hafif dayanıklılık artışı (Denek 0 hariç; onun canı veriden).
+	var hm := config.health_mult(current_day)
+	if hm > 1.0 and z.health != null and String(stats.id) != "denek0":
+		z.health.max_health = stats.max_health * hm
+		z.health.health = z.health.max_health
 	z.global_position = p
 	spawned_count += 1
 	_wave_zombies.append(z)

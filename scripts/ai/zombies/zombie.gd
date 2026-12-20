@@ -67,6 +67,13 @@ var _search_cache: Array = [null, null, null]
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 @onready var _visual: Polygon2D = $Visual
 
+## Duvar aşma (GDD 4.2): sıçrama hızı ve iç durum.
+const CLIMB_HOP := 150.0
+var _climb_wait := 0.0
+var _climbing := false
+var _climb_dir := 1.0
+var _climb_until_x := 0.0
+
 func _ready() -> void:
 	add_to_group(Const.GROUP_ZOMBIES)
 	collision_layer = Const.layer_bit(Const.LAYER_ENEMIES)
@@ -116,7 +123,9 @@ func _physics_process(delta: float) -> void:
 			_roar_timer = stats.roar_interval
 			roar()
 
-	if state == State.RETREAT:
+	if _climbing:
+		_do_climb()
+	elif state == State.RETREAT:
 		_do_retreat()
 	elif GameState.is_game_over:
 		_set_state(State.IDLE)
@@ -127,6 +136,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_blocking_building = _find_blocking_building()
+	_update_climb_wait(delta)
 
 ## Hedef ve durum seçimi (öncelik sırası sınıf açıklamasında).
 func _think() -> void:
@@ -310,6 +320,41 @@ func _do_retreat() -> void:
 	velocity.x = _dir_to(spawn_x) * _speed()
 
 ## Son move_and_slide'da çarpılan canlı bina; yoksa null.
+## Duvara dayanma süresini sayar; `stats.climb_delay` dolunca duvarın üstünden aşmaya başlar.
+func _update_climb_wait(delta: float) -> void:
+	if stats.climb_delay <= 0.0 or _climbing or state == State.RETREAT or state == State.DEAD:
+		return
+	var b := _blocking_building
+	var d: Variant = b.get("data") if b != null else null
+	if d == null or String(d.id) != "wall":
+		_climb_wait = maxf(_climb_wait - delta, 0.0)
+		return
+	_climb_wait += delta
+	if _climb_wait < stats.climb_delay:
+		return
+	_climb_wait = 0.0
+	_climbing = true
+	_climb_dir = _dir_to(settlement_x) if not is_equal_approx(global_position.x, settlement_x) else 1.0
+	var wall_half := 8.0
+	var cs := b.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if cs != null and cs.shape is RectangleShape2D:
+		wall_half = (cs.shape as RectangleShape2D).size.x * 0.5
+	_climb_until_x = b.global_position.x + _climb_dir * (wall_half + stats.body_size.x * 0.5 + 2.0)
+	collision_mask = Const.layer_bit(Const.LAYER_WORLD)
+	velocity.y = -CLIMB_HOP
+	target = null
+	_set_state(State.WALK)
+
+## Aşma sırasında binalarla çarpışmaz, yerleşime doğru ilerler; duvarı geçince çarpışma geri gelir.
+func _do_climb() -> void:
+	velocity.x = _climb_dir * _speed()
+	if (global_position.x - _climb_until_x) * _climb_dir >= 0.0:
+		_climbing = false
+		collision_mask = Const.layer_bit(Const.LAYER_WORLD) | Const.layer_bit(Const.LAYER_BUILDINGS)
+
+func is_climbing() -> bool:
+	return _climbing
+
 func _find_blocking_building() -> Node2D:
 	for i in get_slide_collision_count():
 		var body := get_slide_collision(i).get_collider() as Node2D

@@ -19,9 +19,14 @@ var level := 1
 
 @onready var health: HealthComponent = HealthComponent.of(self)
 
+## GDD 10 (mekanik savunmalar): > 0 ise ve "Mekanik Savunmalar" araştırıldıysa (çarpan `wall_thorns`),
+## binaya vuran zombi her vuruşta bu kadar hasar alır (dikenli tel).
+@export var thorn_damage := 0.0
+
 func _ready() -> void:
 	add_to_group(Const.GROUP_BUILDINGS)
 	health.died.connect(_on_died)
+	health.damaged.connect(_on_damaged_thorns)
 	EventBus.tech_modifier_changed.connect(_on_tech_modifier_changed)
 
 ## Ağaca eklenmeden ÖNCE çağrılır; HealthComponent _ready'de canı doldurur.
@@ -93,3 +98,14 @@ static func count_of(tree: SceneTree, id: String) -> int:
 		if b is Building and not b.is_queued_for_deletion() and b.data != null and b.data.id == id:
 			n += 1
 	return n
+
+## Dikenli tel: araştırma `wall_thorns` çarpanını 1'in üstüne çıkarınca saldırana hasar döner.
+func _on_damaged_thorns(_amount: float, source: Node) -> void:
+	if thorn_damage <= 0.0 or source == null or not is_instance_valid(source):
+		return
+	var k := TechManager.modifier(&"wall_thorns") - 1.0
+	if k <= 0.0:
+		return
+	var hc := HealthComponent.of(source)
+	if hc != null and hc.health > 0.0:
+		hc.take_damage(thorn_damage * k, self)

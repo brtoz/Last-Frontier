@@ -851,8 +851,8 @@ msgstr "Repair the ruined bridge"
 msgid "Başlangıç Yerleşimi"
 msgstr "Starting Settlement"
 
-msgid "Hastane yolundaki kilitli kapıyı mühendisle aç"
-msgstr "Open the locked hospital road gate with an engineer"
+msgid "İnşaat Teknikleri'ni araştır, sonra hastane yolundaki kilitli kapıyı mühendisle aç"
+msgstr "Research Construction Techniques, then open the locked hospital road gate with an engineer"
 
 msgid "Terk Edilmiş Kasaba"
 msgstr "Abandoned Town"
@@ -953,8 +953,8 @@ msgstr "Schematics in the military records make the Generator building possible.
 msgid "Mekanik Savunmalar"
 msgstr "Mechanical Defenses"
 
-msgid "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar."
-msgstr "Barbed wire, pulley gates and traps. Wall and building health +20%."
+msgid "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar; duvara vuran zombi her vuruşta hasar alır."
+msgstr "Barbed wire, pulley gates and traps. Wall and building health +20%; a zombie that hits a wall takes damage with every blow."
 
 msgid "Mühimmat Verimliliği"
 msgstr "Ammo Efficiency"

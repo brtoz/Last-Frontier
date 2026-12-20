@@ -23,6 +23,9 @@ extends Resource
 
 ## Binalara verilen hasarın çarpanı (Brute: ağır). 1 = aynı hasar.
 @export var building_damage_mult := 1.0
+## GDD 4.2: > 0 ise bu tür, bir Savunma Duvarı'na bu kadar saniye dayandıktan sonra üstünden aşar.
+## 0: duvarı aşamaz (yalnızca yıkar).
+@export var climb_delay := 0.0
 ## >= 0 ise birlik/oyuncuyu yalnızca bu yatay mesafede fark eder (Brute: birliklere düşük öncelik).
 ## -1: `detect_range` kullanılır.
 @export var unit_detect_range := -1.0

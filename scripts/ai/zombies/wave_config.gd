@@ -57,6 +57,25 @@ extends Resource
 @export var spitter_stats: ZombieStats
 @export var denek0_stats: ZombieStats
 
+## GDD 4.3: günler geçtikçe zombiler biraz daha dayanıklı olur (gün başına oran, üst sınırlı).
+## Zorluğun asıl kaynağı sayı ve çeşittir; bu küçük bir eklemedir.
+@export var health_per_day := 0.01
+@export var health_mult_max := 1.25
+## GDD 9.4: sıradan dalga yerleşimin büyüklüğüne göre ölçeklenir. Nüfus `settlement_ref_population`
+## iken katsayı 1; daha küçük yerleşime daha küçük dalga gelir (alt ve üst sınırlı). Final etkilenmez.
+@export var settlement_ref_population := 16
+@export var settlement_min_factor := 0.75
+@export var settlement_max_factor := 1.1
+
+func health_mult(day: int) -> float:
+	return clampf(1.0 + health_per_day * float(maxi(day, 1) - 1), 1.0, maxf(health_mult_max, 1.0))
+
+## Nüfus bilinmiyorsa (0) katsayı 1'dir.
+func settlement_factor(population: int) -> float:
+	if population <= 0 or settlement_ref_population <= 0:
+		return 1.0
+	return clampf(float(population) / float(settlement_ref_population), settlement_min_factor, settlement_max_factor)
+
 func wave_size(day: int, chapter := 0) -> int:
 	var d := maxi(day, 1)
 	var n := float(base_count) + count_per_day * float(d - 1) \

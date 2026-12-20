@@ -28,6 +28,8 @@ enum State { INTACT, CLEARING, CLEARED }
 @export var locked_hint := ""
 ## Boş değilse CLEAR işini yalnız bu roldeki birlik alır (Job.required_role), ör. &"engineer".
 @export var required_role: StringName = &""
+## GDD 3.3: boş değilse bu araştırma (ResearchManager) tamamlanana kadar engel kilitlidir.
+@export var required_research: StringName = &""
 ## İşçiler CLEAR işini alana kadar (J): iş, sahipsizken kendiliğinden ilerler.
 @export var debug_auto_clear := false
 ## Otomatik temizlemede saniyedeki iş miktarı.
@@ -66,7 +68,12 @@ func is_cleared() -> bool:
 
 ## Hikâye bayrağı eksik olduğu için kilitli mi?
 func is_locked() -> bool:
-	return required_flag != &"" and not StoryState.has_flag(required_flag)
+	return (required_flag != &"" and not StoryState.has_flag(required_flag)) or needs_research()
+
+## Gerekli araştırma henüz yapılmadı mı?
+func needs_research() -> bool:
+	return required_research != &"" and is_inside_tree() \
+			and not ResearchManager.is_research_done(get_tree(), required_research)
 
 ## İşçinin yürüyeceği nokta (yerleşim tarafında).
 func get_work_point() -> Marker2D:
@@ -83,8 +90,10 @@ func get_prompt() -> String:
 			return tr("%s: çalışılıyor (%%%d)") % [tr(display_name), int(job.ratio() * 100.0) if job else 0]
 		State.CLEARED:
 			return tr(display_name)
-	if is_locked():
+	if required_flag != &"" and not StoryState.has_flag(required_flag):
 		return tr(locked_hint) if locked_hint != "" else tr("%s: kilitli") % tr(display_name)
+	if needs_research():
+		return tr("%s: %s araştırması gerekli") % [tr(display_name), ResearchManager.title_of(get_tree(), required_research)]
 	var missing := missing_resources()
 	if not missing.is_empty():
 		return tr("%s: %s eksik") % [tr(display_name), BuildingData.format_cost(missing)]

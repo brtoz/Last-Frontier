@@ -109,6 +109,7 @@ role = &"worker"
 position = Vector2(3476, 0)
 region_id = &"hastane"
 obstacle_id = "hastane_kapi"
+required_research = &"insaat_teknikleri"
 
 [node name="Caches" type="Node2D" parent="."]
 

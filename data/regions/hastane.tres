@@ -9,4 +9,4 @@ display_name = "Hastane"
 danger_level = 2
 resource_multiplier = 1.5
 featured_resources = Array[StringName]([&"medicine", &"food", &"metal"])
-unlock_hint = "Hastane yolundaki kilitli kapıyı mühendisle aç"
+unlock_hint = "İnşaat Teknikleri'ni araştır, sonra hastane yolundaki kilitli kapıyı mühendisle aç"

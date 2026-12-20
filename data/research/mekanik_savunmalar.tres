@@ -7,7 +7,7 @@ script = ExtResource("1_data")
 id = &"mekanik_savunmalar"
 branch = &"engineering"
 title = "Mekanik Savunmalar"
-description = "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar."
+description = "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar; duvara vuran zombi her vuruşta hasar alır."
 cost = {
 &"metal": 18,
 &"wood": 12
@@ -17,6 +17,7 @@ prerequisites = Array[StringName]([&"elektrik_sistemleri"])
 required_flags = Array[StringName]([])
 effects = {
 &"wall_health": 1.2,
+&"wall_thorns": 2.0,
 &"building_health": 1.2
 }
 upkeep = {}
