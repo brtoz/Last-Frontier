@@ -128,7 +128,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	refresh_time()
 	tick_notices(delta)
-	_notice_box.position = _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
+	_place_below()
 
 func _build() -> void:
 	_panel = PanelContainer.new()
@@ -279,6 +279,10 @@ func layout() -> void:
 	var vp := get_viewport_rect().size
 	var ins := UiStyle.safe_insets(vp)
 	_panel.position = Vector2(ins.x + edge_margin, ins.y + edge_margin)
+	_place_below()
+
+## Görev satırı ve bildirimler panelin altına dizilir (bildirimler görev satırının üstüne binmez).
+func _place_below() -> void:
 	var below := _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
 	if compact:
 		_quest_label.position = below + Vector2(2, 0)

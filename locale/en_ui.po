@@ -1174,3 +1174,6 @@ msgstr "Tool bench"
 #: scripts/buildings/stands/role_stand.gd
 msgid "İş önlüğü askısı"
 msgstr "Work apron rack"
+
+msgid "önce Karargâh'ı kur"
+msgstr "build the Headquarters first"

@@ -51,7 +51,7 @@ var _dim: ColorRect
 var _panel: PanelContainer
 var _pop_box: VBoxContainer
 var _pop_count_label: Label
-var _role_labels: VBoxContainer
+var _role_labels: Container
 ## Rol değiştirme düğmeleri menüde görünsün mü. Oyun haritasında kapalıdır: roller binalardaki
 ## tezgâhlardan verilir (RoleStand; Kışla'da silah, Mühendislik Atölyesi'nde alet).
 @export var allow_role_swaps := true
@@ -126,7 +126,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	_dim = ColorRect.new()
-	_dim.color = Color(UiStyle.INK, 0.7)
+	_dim.color = Color(UiStyle.INK, 0.9)
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dim)
 	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -138,30 +138,6 @@ func _build() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 4)
 	_panel.add_child(root)
-
-	# Başlık satırı: ad, kayıt sonucu, Kaydet / Yükle / Kapat
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 6)
-	root.add_child(title_row)
-	var title := UiStyle.label_t("Yönetim", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(title)
-	_save_label = UiStyle.label_t("", UiStyle.WARN)
-	_save_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_save_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(_save_label)
-	_save_button = UiStyle.button_t("Kaydet", 72)
-	_save_button.pressed.connect(_on_save_pressed)
-	title_row.add_child(_save_button)
-	_load_button = UiStyle.button_t("Yükle", 72)
-	_load_button.pressed.connect(_on_load_pressed)
-	title_row.add_child(_load_button)
-	_pause_button = UiStyle.button_t("Duraklat", 72)
-	_pause_button.pressed.connect(_on_pause_pressed)
-	title_row.add_child(_pause_button)
-	_close_button = UiStyle.button_t("Kapat", 72)
-	_close_button.pressed.connect(close)
-	title_row.add_child(_close_button)
 
 	# Sekme düğmeleri (en az 32 px yüksekliğinde)
 	var tab_row := HBoxContainer.new()
@@ -223,7 +199,33 @@ func _build() -> void:
 	_pages[TAB_BUILDINGS].add_child(_upgrade_list)
 	_region_list = _pages[TAB_REGIONS]
 	_build_equipment_page(_pages[TAB_EQUIPMENT])
+
+	# Alt satır: kayıt sonucu, Kaydet / Yükle / Duraklat (silik) ve Kapat. Üstte yalnız sekmeler kalır.
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 4)
+	root.add_child(foot)
+	_save_label = UiStyle.label_t("", UiStyle.WARN)
+	_save_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_save_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(_save_label)
+	_save_button = UiStyle.button_t("Kaydet", 64)
+	_save_button.pressed.connect(_on_save_pressed)
+	_load_button = UiStyle.button_t("Yükle", 64)
+	_load_button.pressed.connect(_on_load_pressed)
+	_pause_button = UiStyle.button_t("Duraklat", 64)
+	_pause_button.pressed.connect(_on_pause_pressed)
+	for fb: Button in [_save_button, _load_button, _pause_button]:
+		_quiet_button(fb)
+		foot.add_child(fb)
+	_close_button = UiStyle.button_t("Kapat", 72)
+	_close_button.pressed.connect(close)
+	foot.add_child(_close_button)
 	select_tab(TAB_UNITS)
+
+## İkincil düğme: çerçevesiz, silik yazı (basılıyken sarı). Asıl içerikten göz çalmaz.
+static func _quiet_button(b: Button) -> void:
+	b.add_theme_stylebox_override("normal", UiStyle.flat_box(Color(UiStyle.NIGHT_SHADOW, 0.6), UiStyle.STONE_DARK, 1, 6))
+	b.add_theme_color_override("font_color", UiStyle.STONE_LIGHT)
 
 ## Sekme düğmesi: daha dar iç boşluk (renkler temadaki düğmeyle aynı).
 static func _compact_tab(b: Button) -> void:
@@ -238,12 +240,17 @@ func _build_units_page(page: VBoxContainer) -> void:
 	_pop_box = VBoxContainer.new()
 	_pop_box.add_theme_constant_override("separation", 3)
 	page.add_child(_pop_box)
-	_pop_count_label = UiStyle.make_label("")
-	_pop_box.add_child(_pop_count_label)
-	_role_labels = VBoxContainer.new()
+	# Özet: roller tek satırda (ikon + sayı), altında toplam ve yaralı/aç.
+	_role_labels = HFlowContainer.new()
+	_role_labels.add_theme_constant_override("h_separation", 14)
 	_pop_box.add_child(_role_labels)
+	var sum_row := HBoxContainer.new()
+	sum_row.add_theme_constant_override("separation", 14)
+	_pop_box.add_child(sum_row)
+	_pop_count_label = UiStyle.make_label("", UiStyle.BONE)
+	sum_row.add_child(_pop_count_label)
 	_status_label = UiStyle.make_label("")
-	_pop_box.add_child(_status_label)
+	sum_row.add_child(_status_label)
 	# Dönüşüm düğmeleri UnitManager.ROLE_CHANGES'e göre (işçi↔asker, işçi→mühendis).
 	var swap_row := HBoxContainer.new()
 	swap_row.add_theme_constant_override("separation", 6)
@@ -267,7 +274,7 @@ func _build_units_page(page: VBoxContainer) -> void:
 
 ## B1: yerleşim bölümü (Birlikler sekmesinin altında).
 func _build_settlement_section(page: VBoxContainer) -> void:
-	page.add_child(UiStyle.label_t("Yerleşim", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE))
+	page.add_child(_section("Yerleşim"))
 	var mrow := HBoxContainer.new()
 	mrow.add_theme_constant_override("separation", 4)
 	page.add_child(mrow)
@@ -281,7 +288,7 @@ func _build_settlement_section(page: VBoxContainer) -> void:
 	mcol.add_child(_morale_label)
 	_morale_effect_label = UiStyle.make_label("", UiStyle.BONE)
 	mcol.add_child(_morale_effect_label)
-	page.add_child(UiStyle.label_t("Son olaylar", UiStyle.BONE))
+	page.add_child(UiStyle.label_t("Son olaylar", UiStyle.STONE_LIGHT))
 	_recent_box = VBoxContainer.new()
 	_recent_box.add_theme_constant_override("separation", 0)
 	page.add_child(_recent_box)
@@ -304,10 +311,24 @@ func _build_settlement_section(page: VBoxContainer) -> void:
 	page.add_child(_infected_box)
 	_escort_heading = UiStyle.make_label("", UiStyle.LAMP)
 	page.add_child(_escort_heading)
-	page.add_child(UiStyle.label_t("Eşlik eden asker gündüz duvar dışında seni izler.", UiStyle.BONE))
+	page.add_child(UiStyle.label_t("Eşlik eden asker gündüz duvar dışında seni izler.", UiStyle.STONE_LIGHT))
 	_escort_box = VBoxContainer.new()
 	_escort_box.add_theme_constant_override("separation", 3)
 	page.add_child(_escort_box)
+
+## Bölüm başlığı: küçük sarı yazı ve yanında ince çizgi (büyük başlık yerine).
+static func _section(key: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.add_child(UiStyle.label_t(key, UiStyle.LAMP))
+	var line := ColorRect.new()
+	line.color = UiStyle.STONE_DARK
+	line.custom_minimum_size = Vector2(0, 1)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(line)
+	return row
 
 ## B1: Ekipman sayfası (KARARLAR 60).
 func _build_equipment_page(page: VBoxContainer) -> void:
@@ -461,7 +482,7 @@ func _refresh_population() -> void:
 			if u.get("hungry") == true:
 				hungry += 1
 		_status_label.text = tr("Yaralı: %d    Aç: %d") % [injured, hungry]
-		_status_label.add_theme_color_override("font_color", UiStyle.BAD if (injured > 0 or hungry > 0) else UiStyle.PAPER)
+		_status_label.add_theme_color_override("font_color", UiStyle.BAD if (injured > 0 or hungry > 0) else UiStyle.BONE)
 	for i in _swaps.size():
 		_swap_buttons[i].visible = allow_role_swaps
 		_swap_buttons[i].disabled = not um.can_change_role(_swaps[i][0], _swaps[i][1])
@@ -678,8 +699,8 @@ func _refresh_upgrades(sites: Array) -> void:
 	if any:
 		_upgrade_list.move_child(_upgrade_heading(), 0)
 
-func _upgrade_heading() -> Label:
-	var h := UiStyle.label_t("Geliştirme", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
+func _upgrade_heading() -> Control:
+	var h := _section("Geliştirme")
 	_upgrade_list.add_child(h)
 	return h
 
@@ -804,7 +825,9 @@ static func site_row_text(site: Node) -> Array:
 			return [UiStyle.tx("%s (%s): tamam") % [name_text, side], UiStyle.GOOD]
 	var reason := build_block_reason(site)
 	if reason != "":
-		return ["%s (%s): %s" % [name_text, side, reason], UiStyle.BAD]
+		# Kilitli nokta soluk (henüz sırası gelmedi); kurulabilir ama şartı eksik nokta kırmızı.
+		var locked: bool = site.has_method("is_locked") and site.is_locked()
+		return ["%s (%s): %s" % [name_text, side, reason], UiStyle.STONE_MID if locked else UiStyle.BAD]
 	return [UiStyle.tx("%s (%s): boş") % [name_text, side], UiStyle.STONE_LIGHT]
 
 ## Boş inşa noktası neden kurulamıyor? Ön şart bina yoksa "<Bina> gerekli", inşaatçı rolde birlik yoksa
@@ -814,8 +837,11 @@ static func build_block_reason(site: Node) -> String:
 	if data == null or not site.is_inside_tree():
 		return ""
 	var tree := site.get_tree()
+	if site.has_method("needs_hq") and site.needs_hq():
+		return UiStyle.tx("önce Karargâh'ı kur")
 	if site.has_method("is_locked") and site.is_locked():  # X2: hikâye kilidi
-		return UiStyle.tx("kilitli: %s") % UiStyle.tx(String(site.get("locked_reason")))
+		var why := String(site.get("locked_reason"))
+		return UiStyle.tx("kilitli: %s") % UiStyle.tx(why if why != "" else "hikâyede ilerle")
 	if data.has_method("prerequisite_met") and not data.prerequisite_met(tree):
 		return UiStyle.tx("%s gerekli") % UiStyle.tx(data.prerequisite.display_name)
 	var role: StringName = data.builder_role
