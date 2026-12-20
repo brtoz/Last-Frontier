@@ -61,6 +61,7 @@ from_role = &"worker"
 to_role = &"engineer"
 display_name = "Alet tezgâhı"
 action_verb = "Alet ver"
+texture_path = "res://assets/environment/stand_tool/stand_tool.png"
 cost = {
 "metal": 4
 }

@@ -1,0 +1,114 @@
+{
+	"version": 1,
+	"name": "stand_apron",
+	"width": 36,
+	"height": 36,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 8,
+					"rows": [
+						"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+						"ddddddddddddddddddddddddddddddddd",
+						"ddddddddddddddddddddddddddddddddd",
+						"bbbbbbbbbkbbbbbbbbkbbbbbbkkbbbbbb",
+						".ccb...ooooo....ttttt.......ccb..",
+						".ccb...ooooo....ttttt.......ccb..",
+						".ccb...ooooo....ttttt.yyYyyyccb..",
+						".ccb..Ooooooo..Tttttttyyyyyyccb..",
+						".ccb..Ooooooo..Tttttttyyyyyyccb..",
+						".ccb..Ooooooo..Ttttttwwwwwwwwwb..",
+						".ccb..Ooooooo..Ttttttt......ccb..",
+						".ccb..Ooooooo..Ttttttt......ccb..",
+						".ccb..Obbbbbo..Tbbbbbt......ccb..",
+						".ccb..Obbbbbo..Tbbbbbt......ccb..",
+						".ccb..Obbbbbo..Tbbbbbt......ccb..",
+						".ccb..Ooooooo..Ttttttt......ccb..",
+						".ccb..OooooooMMMMMtttt......ccb..",
+						".ccb..OooooooMMMMMtttt......ccb..",
+						".ccb..OooooooMMMMMtttt......ccb..",
+						".ccb..qqqqqqq..dqqqqqq......ccb..",
+						".ccb..qqqqqqq..dqqqqqq......ccb..",
+						".ccb...........d............ccb..",
+						".ccb......bbbbbdbbbbbbbb....ccb..",
+						".ccb......bbbbbdbbbbbbbb....ccb..",
+						".ccb......bbccccccccccbb....ccb..",
+						".ccb......bbccccccccccbb....ccb..",
+						".ccb......bbccccccccccbb....ccb..",
+						".ccb......bbbbbbbbbbbbbb....ccb.."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

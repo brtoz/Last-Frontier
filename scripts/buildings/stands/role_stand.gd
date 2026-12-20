@@ -20,6 +20,18 @@ const VERB_DISARM := "Silahı bıraktır"  # i18n
 @export var action_verb := "Silah ver"  # i18n
 ## Bedel, ör. {"ammo": 5, "metal": 2}. Boşsa bedelsiz.
 @export var cost: Dictionary = {}
+## Tezgâh çizimi (Pixelbolt). Dosya yoksa yer tutucu çokgenler görünür.
+@export var texture_path := "res://assets/environment/stand_weapon/stand_weapon.png"
+
+func _ready() -> void:
+	super._ready()
+	var sprite := get_node_or_null("Sprite") as Sprite2D
+	var placeholder := get_node_or_null("Placeholder") as Node2D
+	var tex: Texture2D = load(texture_path) as Texture2D if texture_path != "" and ResourceLoader.exists(texture_path) else null
+	if sprite != null:
+		sprite.texture = tex
+	if placeholder != null:
+		placeholder.visible = tex == null
 
 func can_interact(_actor: Node) -> bool:
 	return true

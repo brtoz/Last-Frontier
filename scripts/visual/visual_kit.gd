@@ -80,14 +80,14 @@ static func show_frame(v: VisualComponent, anim: StringName, ratio: float) -> vo
 	v.sprite.frame = i
 
 ## Kare dosyası yokken gizlenecek yer tutucular: `root`un altındaki CanvasItem çocukları
-## (`keep` adları ve VisualComponent/sürücü hariç).
+## (`keep` adları, VisualComponent/sürücü ve etkileşim noktaları hariç).
 static func set_placeholders_visible(root: Node, visible: bool, keep: PackedStringArray = PackedStringArray()) -> void:
 	if root == null:
 		return
 	for c in root.get_children():
 		if c is VisualComponent or c is BuildingVisual or not c is CanvasItem or keep.has(String(c.name)):
 			continue
-		if c is Light2D:
+		if c is Light2D or c is Interactable:  # etkileşim noktaları (rol tezgâhı) yer tutucu değildir
 			continue
 		(c as CanvasItem).visible = visible
 

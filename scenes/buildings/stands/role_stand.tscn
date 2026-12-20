@@ -15,18 +15,23 @@ prompt = "Silah ver"
 position = Vector2(0, -15)
 shape = SubResource("RectangleShape2D_stand")
 
-[node name="Post" type="Polygon2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -18)
+
+[node name="Placeholder" type="Node2D" parent="."]
+
+[node name="Post" type="Polygon2D" parent="Placeholder"]
 color = Color(0.29, 0.208, 0.149, 1)
 polygon = PackedVector2Array(-8, 0, -8, -22, -6, -22, -6, 0, 6, 0, 6, -22, 8, -22, 8, 0)
 
-[node name="Bar" type="Polygon2D" parent="."]
+[node name="Bar" type="Polygon2D" parent="Placeholder"]
 color = Color(0.431, 0.306, 0.204, 1)
 polygon = PackedVector2Array(-10, -22, 10, -22, 10, -19, -10, -19)
 
-[node name="Item" type="Polygon2D" parent="."]
+[node name="Item" type="Polygon2D" parent="Placeholder"]
 color = Color(0.498, 0.576, 0.627, 1)
 polygon = PackedVector2Array(-4, -19, -2, -19, -2, -4, -4, -4, 2, -19, 4, -19, 4, -6, 2, -6)
 
-[node name="Marker" type="Polygon2D" parent="."]
+[node name="Marker" type="Polygon2D" parent="Placeholder"]
 color = Color(0.961, 0.773, 0.259, 1)
 polygon = PackedVector2Array(-2, -34, 2, -34, 2, -27, -2, -27)

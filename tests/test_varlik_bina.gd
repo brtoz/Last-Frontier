@@ -51,6 +51,9 @@ const OBJECTS := {
 	"document": [24, 24, PICKUP],
 	"story_point": [24, 48, STILL],
 	"survivor_camp": [72, 54, STILL],
+	"stand_weapon": [36, 36, STILL],
+	"stand_tool": [36, 36, STILL],
+	"stand_apron": [36, 36, STILL],
 }
 
 func run() -> int:

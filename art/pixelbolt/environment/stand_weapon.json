@@ -1,0 +1,119 @@
+{
+	"version": 1,
+	"name": "stand_weapon",
+	"width": 36,
+	"height": 36,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 3,
+					"rows": [
+						".......NN......N......NN.........",
+						".......NN......N......NN.........",
+						".......mm......m......mm.........",
+						".......mm......m......mm.........",
+						".......mm......m......mm.........",
+						"yyyyyyymmyyyyyymyyyyyymmyyyyyyyyy",
+						"dddddddmmddddddmddddddmmddddddddd",
+						"dddddddmmddddddmddddddmmddddddddd",
+						"bbbbbbbmmbbbbbbmbbbbbbmmbbbbbbbbb",
+						".ccb...mmM.....mMM....mmM...ccb..",
+						".ccb...mmM.....mMM....mmM...ccb..",
+						".ccb...mmM.....mMM....mmM...ccb..",
+						".ccb...mmM.....mMM....mmM...ccb..",
+						".ccb...mmM.....mMM....mmM...ccb..",
+						".ccb...mmk.....mkk....mmk...ccb..",
+						".ccb...mmM.....mMM....mmM...ccb..",
+						".ccb...mmM.....mMM....mmM...ccb..",
+						".ccb...mm......m......mm....ccb..",
+						".ccb...ddc.....dcc....ddc...ccb..",
+						".ccb...ddc.....dcc....ddc...ccb..",
+						".ccbbbbddcbbbbbdccbbbbddcbbbccb..",
+						".ccb...ddc.....dcc....ddc...ccb..",
+						".ccb...ddc.....dcc....ddc...ccb..",
+						".ccb...ddc.....dcc....ddc...ccb..",
+						".ccb...ddc.....dcc....ddc...ccb..",
+						".ccb...ddc.....dcc....ddc...ccb..",
+						".ccb...ddcqqqqqqqqqqqqqqc...ccb..",
+						".ccb...ddbqquuuuuuuuuuqqb...ccb..",
+						".ccb...ddbqquuuuuuuuuuqqb...ccb..",
+						".ccb......qquuuuyyuuuuqq....ccb..",
+						".ccb......qquuuuuuuuuuqq....ccb..",
+						".ccb......qquuuuuuuuuuqq....ccb..",
+						".ccb......qqqqqqqqqqqqqq....ccb.."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}

@@ -1,0 +1,117 @@
+{
+	"version": 1,
+	"name": "stand_tool",
+	"width": 36,
+	"height": 36,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 5,
+					"rows": [
+						".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy..",
+						".aabbbbbbbbbbbbbbbbbbbbbbbbbbba..",
+						".aabbbbbbbbbbbbbbbbbNNNNNNNNbba..",
+						".aabbbNbbNbbMMMMMMMbbcccMMMMMMa..",
+						".aabbbNNNNbbmmmmmmmbbcccNNNNbba..",
+						".aabbbNNNNbbmmmmmmmbbcccNNNNbba..",
+						".aabbbbMMbbbbbbdbbbbbcccbNNNbba..",
+						".aabbbbMMbbbbbbdbbbbbNbbbbbNbba..",
+						".aabbbbMMbbbbbbdbbbbbNbbbbbbbba..",
+						".aabbbbMMbbbbbbdbbbMMMMMMbbbbba..",
+						".aabMMMMMMbbbbbdbbbMMqMMMNNbbba..",
+						".aabMMMMMMbbbbbdbbbMMqMMMNNbbba..",
+						".aabmmmmmmbbbbbdbbNMMMqqMbbbbba..",
+						".aaMMMMMMMMMaaaaaaaMMMMMMaaaaaa..",
+						".aaMMMMMMMMMaaaaaaaMMMMMMaaaaaa..",
+						"eeeeeeeeeeeeeeeeeeeeeeNNeeeeeeeee",
+						"ddddddddddddddddddddddddddddddddd",
+						"ddddddddddddddddddddddddddddddddd",
+						"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"...cbb.....................cbb...",
+						"...cbb.....................cbb...",
+						"...cbb....RRRRRRRRR........cbb...",
+						"...cbb....rrrrrrrrr........cbb...",
+						"...cbb....rrrrrrrrr........cbb...",
+						"...cbb....rrrrrrrrr........cbb...",
+						"...cbbbbbbbbbbbbbbbbbbbbbbbcbb...",
+						"...cbbbbbbbbbbbbbbbbbbbbbbbcbb...",
+						"...cbb.....................cbb...",
+						"...cbb.....................cbb...",
+						"...cbb.....................cbb...",
+						"...cbb.....................cbb..."
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}
