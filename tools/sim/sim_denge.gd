@@ -262,7 +262,17 @@ func _on_day(_d: int) -> void:
 	_summary.append(row)
 	print("GECE_OZET ", JSON.stringify(row))
 
+var _finished := false
+
+func _exit_tree() -> void:
+	# Süre dolunca (SimStory çıkar) da özet yazılsın.
+	if not _finished:
+		_finish("sure_doldu")
+
 func _finish(result: String) -> void:
+	if _finished:
+		return
+	_finished = true
 	var per := []
 	for r in _summary:
 		per.append([r["gun"], r["dalga"], r["olum"]])

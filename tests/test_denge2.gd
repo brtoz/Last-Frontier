@@ -114,4 +114,26 @@ func _test_manager() -> void:
 
 ## Denge değerleri (B3 ayarları) beklenen aralıkta.
 func _test_balance() -> void:
-	pass
+	# Bölgesel yükleme payı: görüş yarı genişliği (320) + dolaşan zombinin tasması (leash) + pay.
+	var enc := load("res://data/encounters/encounters.tres") as EncounterConfig
+	check(RegionManager.chunk_margin >= 320.0 + enc.leash_range + enc.aggro_range, "parça payı ekran + tasma payından büyük (%.0f)" % RegionManager.chunk_margin)
+	check(RegionManager.chunk_margin < RegionManager.ACTIVE_MARGIN, "parça payı bölge payından küçük")
+	# Ekonomi (B3): ilk mermi yolu başlangıç çevresindeki metalle açılabilsin.
+	var eng := load("res://data/buildings/engineering_workshop.tres") as BuildingData
+	var ammo := load("res://data/buildings/ammo_workshop.tres") as BuildingData
+	var first_ammo_metal := int(eng.cost.get(&"metal", 0)) + int(ammo.cost.get(&"metal", 0))
+	check(first_ammo_metal <= 8, "ilk mermi için atölyeler en çok 8 metal (%d)" % first_ammo_metal)
+	check(ammo.produce_amount >= 6 and ammo.produce_amount <= 10, "metal başına mermi 6..10 (%d)" % ammo.produce_amount)
+	check(int(ammo.batch_input.get(&"metal", 0)) == 1, "parti girdisi 1 metal")
+	# Moral (KARARLAR 56): yüksek kademe ancak süregelen başarıyla; eşikler mantıklı sırada.
+	var sc := Settlement.config
+	check(sc.low_threshold < sc.start_morale and sc.start_morale < sc.high_threshold, "düşük < başlangıç < yüksek")
+	check(sc.high_threshold >= 80.0 and sc.high_threshold <= 90.0, "yüksek eşik 80..90 (%.0f)" % sc.high_threshold)
+	check(sc.work_mult_low >= 0.8 and sc.damage_mult_low >= 0.85, "düşük moral cezalandırıcı değil")
+	# Enfeksiyon ve hava: fark edilir ama cezalandırıcı değil.
+	var inf := load("res://data/units/infection.tres") as InfectionConfig
+	check(inf.melee_chance > 0.0 and inf.melee_chance <= 0.35, "yakın dövüş bulaşma 0..0,35")
+	check(inf.spitter_chance <= 0.5 and inf.death_days >= 3, "Spitter ≤ 0,5, ölüm ≥ 3 gün")
+	var wc := load("res://data/weather/weather.tres") as WeatherConfig
+	check(wc.rain_chance + wc.fog_chance <= 0.4, "kötü hava günlerin en çok %%40'ı")
+	check(wc.start_day >= 3, "hava 3. günden sonra (KARARLAR 58)")
