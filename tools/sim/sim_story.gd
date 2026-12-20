@@ -141,7 +141,10 @@ func _act() -> void:
 		if um.change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER): _p("ROL işçi→mühendis")
 	var rm := get_tree().get_first_node_in_group(&"research_manager")
 	if rm and rm.active() == &"" and (not economy or _core_built(sites)):
-		for rd in rm.available():
+		var avail: Array = rm.available()
+		if economy:
+			avail.sort_custom(func(a, b) -> bool: return _research_rank(a.id) < _research_rank(b.id))
+		for rd in avail:
 			if rm.can_start(rd.id):
 				rm.start(rd.id); break
 	if DayNightManager.is_night():
@@ -157,6 +160,10 @@ func _act() -> void:
 	var mo := _main_obj()
 	if mo.is_empty() or mo[1] == null:
 		if economy: _gather(pl)
+		return
+	# Ekonomi kipinde hikâye aceleye getirilmez (her bölüm dalgayı büyütür): 4. bölümden sonra iki günde bir bölüm.
+	if economy and StoryState.chapter >= 4 and DayNightManager.day < (StoryState.chapter - 3) * 2 + 4:
+		_gather(pl)
 		return
 	var obj = mo[1]
 	var key := "%s:%s:%s" % [mo[0], obj.type, obj.target]
@@ -216,7 +223,29 @@ func _site_open(s: BuildSite) -> bool:
 	return s.state == BuildSite.State.EMPTY and s.building_data != null and not s.is_locked() \
 		and s.building_data.prerequisite_met(get_tree())
 
+## Araştırmada savunma önce (küçük = önce).
+const RESEARCH_ORDER: Array[StringName] = [&"gelismis_duvarlar", &"guclendirilmis_kuleler", &"celik_takviye",
+	&"silah_gelistirme", &"asker_egitimi", &"muhimmat_verimliligi", &"mekanik_savunmalar"]
+## Çekirdek kurulduktan sonra her fırsatta denenen savunma geliştirmeleri (en üst seviyeye kadar).
+const DEFENSE_UPGRADES: Array[String] = ["Headquarters", "WallLeft", "WallRight", "Tower", "Storage"]
+
+func _research_rank(id: StringName) -> int:
+	var i := RESEARCH_ORDER.find(id)
+	return i if i >= 0 else RESEARCH_ORDER.size()
+
 func _economy_build(sites: Node, pl: Node2D) -> void:
+	# Yıkılan duvar her şeyden önce yeniden kurulur.
+	for nm in ["WallLeft", "WallRight"]:
+		var w := sites.get_node_or_null(nm) as BuildSite
+		if w and _site_open(w):
+			if ResourceManager.can_afford(w.building_data.cost): w.interact(pl)
+			return
+	if _core_built(sites):
+		for nm in DEFENSE_UPGRADES:
+			var d := sites.get_node_or_null(nm) as BuildSite
+			if d and d.can_upgrade():
+				d.start_upgrade()
+				return
 	for nm in ECO_ORDER:
 		var up := nm.ends_with("+")
 		var s := sites.get_node_or_null(nm.trim_suffix("+")) as BuildSite
@@ -228,6 +257,7 @@ func _economy_build(sites: Node, pl: Node2D) -> void:
 			if s.can_upgrade(): s.start_upgrade()
 			return
 		if not _site_open(s): continue
+		if not s.building_data.research_met(get_tree()): continue  # araştırması eksik bina sırayı tıkamaz
 		if ResourceManager.can_afford(s.building_data.cost):
 			s.interact(pl)
 		return  # sıradakini bekle (biriktir)
