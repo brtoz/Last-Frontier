@@ -112,7 +112,9 @@ func _ready() -> void:
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
 		_refresh_resource(type)
-	_show_region(RegionManager.current_region)
+	# Önceki sahneden kalmış (silinmiş) bölge başvurusu yok sayılır.
+	var cur = RegionManager.current_region
+	_show_region(cur if is_instance_valid(cur) else null)
 	refresh_quest()
 	refresh_status()
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)

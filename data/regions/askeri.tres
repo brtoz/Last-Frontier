@@ -7,6 +7,6 @@ script = ExtResource("1_data")
 id = &"askeri"
 display_name = "Askerî Kontrol Noktası"
 danger_level = 3
-resource_multiplier = 1.5
+resource_multiplier = 1.75
 featured_resources = Array[StringName]([&"ammo", &"fuel", &"metal"])
 unlock_hint = "Yıkık köprüyü onar"

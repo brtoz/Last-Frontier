@@ -717,10 +717,6 @@ msgstr "Food handed out: %d fed"
 msgid "Yiyecek yetmedi: %d kişi aç kaldı"
 msgstr "Not enough food: %d went hungry"
 
-#: scripts/ui/management_menu.gd:109
-msgid "Yönetim"
-msgstr "Base"
-
 #: scripts/ui/management_menu.gd:119
 msgid "Yükle"
 msgstr "Load"

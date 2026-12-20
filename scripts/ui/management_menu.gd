@@ -274,7 +274,7 @@ func _build_units_page(page: VBoxContainer) -> void:
 
 ## B1: yerleşim bölümü (Birlikler sekmesinin altında).
 func _build_settlement_section(page: VBoxContainer) -> void:
-	page.add_child(_section("Yerleşim"))
+	page.add_child(_section("Yerleşim"))  # i18n
 	var mrow := HBoxContainer.new()
 	mrow.add_theme_constant_override("separation", 4)
 	page.add_child(mrow)
@@ -700,7 +700,7 @@ func _refresh_upgrades(sites: Array) -> void:
 		_upgrade_list.move_child(_upgrade_heading(), 0)
 
 func _upgrade_heading() -> Control:
-	var h := _section("Geliştirme")
+	var h := _section("Geliştirme")  # i18n
 	_upgrade_list.add_child(h)
 	return h
 
