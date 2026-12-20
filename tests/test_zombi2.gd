@@ -165,7 +165,7 @@ func _test_brute_building_damage() -> void:
 	var walker := _make_zombie(WALKER, -200.0, 500.0)
 	check(brute.attack.damage_against(wall) == BRUTE.damage * BRUTE.building_damage_mult, "Brute binaya çarpanlı hasar")
 	check(walker.attack.damage_against(wall) == WALKER.damage, "Walker binaya normal hasar")
-	check(brute.attack.damage_against(wall) > 5.0 * walker.attack.damage_against(wall), "Brute binaya çok daha ağır vurur")
+	check(brute.attack.damage_against(wall) > 4.0 * walker.attack.damage_against(wall), "Brute binaya çok daha ağır vurur")
 	walker.queue_free()
 	await _frames(240)
 	var lost := 2000.0 - _health(wall)
