@@ -851,8 +851,8 @@ msgstr "Repair the ruined bridge"
 msgid "Başlangıç Yerleşimi"
 msgstr "Starting Settlement"
 
-msgid "İnşaat Teknikleri'ni araştır, sonra hastane yolundaki kilitli kapıyı mühendisle aç"
-msgstr "Research Construction Techniques, then open the locked hospital road gate with an engineer"
+msgid "İnşaat Teknikleri'ni araştır, kapıyı mühendisle aç"
+msgstr "Research Construction Techniques; an engineer opens the gate"
 
 msgid "Terk Edilmiş Kasaba"
 msgstr "Abandoned Town"

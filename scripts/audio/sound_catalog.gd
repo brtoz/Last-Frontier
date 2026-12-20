@@ -67,7 +67,7 @@ const ENTRIES: Array = [
 	[&"amb_underground", &"ambience", 1, "Yer altı tesisi: havalandırma uğultusu, damlama, ~40 sn döngü"],
 	[&"amb_city", &"ambience", 1, "Şehir merkezi: büyük boş şehir, rüzgâr ve uzak alarm, ~40 sn döngü"],
 	[&"amb_shelter", &"ambience", 1, "Son Sığınak: derin beton uğultusu, uzak jeneratör, ~40 sn döngü"],
-	[&"amb_night", &"ambience", 1, "gece ortamı: cırcır böceği, rüzgâr, uzak uluma, ~40 sn döngü"],
+	[&"amb_night", &"ambience", 1, "gece ortamı: cırcır böceği, rüzgâr, uzakta inleyen zombi sürüsü, ~20 sn döngü"],
 	[&"amb_rain", &"ambience", 1, "yağmur: orta şiddette sürekli yağmur, ~40 sn döngü"],
 ]
 

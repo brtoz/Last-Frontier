@@ -18,7 +18,7 @@ const HOSPITAL := preload("res://data/buildings/hospital.tres")
 const DESK := preload("res://data/buildings/research_desk.tres")
 
 ## MIMARI → Teknoloji sözleşmesindeki anahtarlar.
-const KEYS: Array[StringName] = [&"wall_health", &"tower_range", &"building_health", &"build_speed",
+const KEYS: Array[StringName] = [&"wall_thorns", &"wall_health", &"tower_range", &"building_health", &"build_speed",
 	&"repair_speed", &"production_speed", &"storage_capacity", &"heal_rate", &"medicine_per_treatment",
 	&"soldier_damage", &"soldier_fire_rate", &"ammo_per_shot", &"vehicle_fuel_cost"]
 
