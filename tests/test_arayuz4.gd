@@ -159,7 +159,8 @@ func _test_hud_and_notices() -> void:
 	# Taşma: HUD paneli ekran içinde, menü düğmesiyle çakışmıyor
 	var vp: Vector2 = hud.get_viewport_rect().size
 	check(Rect2(Vector2.ZERO, vp).encloses(hud.panel_rect()), "HUD ekran içinde: %s" % hud.panel_rect())
-	check(hud.panel_rect().size.x <= 300.0, "HUD paneli dar kalır: %s" % hud.panel_rect())
+	# Sade görünüm: iki ince satır. En dar ekranda (480) menü düğmesine (x >= 432) değmemeli.
+	check(hud.panel_rect().size.x <= 400.0 and hud.panel_rect().size.y <= 60.0, "HUD paneli ince ve dar kalır: %s" % hud.panel_rect())
 	Equipment.reset()
 	m.sv.free()
 	await _frames()

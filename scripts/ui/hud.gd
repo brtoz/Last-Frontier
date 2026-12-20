@@ -19,6 +19,10 @@ extends Control
 @export var edge_margin := 12.0
 ## X1: evre adı ("Gündüz"/"Gece") ikonun yanında yazı olarak da gösterilsin mi (varsayılan: yalnız ikon).
 @export var show_phase_name := false
+## Sade görünüm: ince, yarı saydam iki satır (üstte zaman, can, moral, nüfus; altta kaynaklar ve bölge),
+## görev satırı panelin dışında. Kaynaklarda yalnız miktar yazar (dolu depo lamba renginde); "miktar/kapasite"
+## ve can sayısı yönetim ekranındadır. false: eski kutulu, beş satırlı görünüm.
+@export var compact := true
 
 var _panel: PanelContainer
 var _day_label: Label
@@ -54,6 +58,7 @@ const HP_BAR_SIZE := Vector2(64, 8)
 ## Kaynak sayısının sabit genişliği ("999/999" sığar; sütunlar kaymaz).
 const RES_LABEL_WIDTH := 36.0
 const RES_PER_ROW := 3
+const COMPACT_RES_WIDTH := 20.0
 const QUEST_LINE_WIDTH := 240.0
 ## B1: moral sayısının sabit genişliği ("100").
 const STATUS_NUM_WIDTH := 18.0
@@ -64,6 +69,10 @@ const WEATHER_ICONS := {&"clear": &"weather_clear", &"rain": &"weather_rain", &"
 var _health := 0.0
 var _max_health := 1.0
 var _last_clock := ""
+
+## Sade görünümde etikette kısa metin yazar; erişimciler tam metni buradan verir.
+var _res_full := {}
+var _region_full := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -124,10 +133,12 @@ func _process(delta: float) -> void:
 func _build() -> void:
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if compact:
+		_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.INK, 0.5), Color(UiStyle.INK, 0.0), 0, 4))
 	add_child(_panel)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 3)
+	col.add_theme_constant_override("separation", 2 if compact else 3)
 	_panel.add_child(col)
 
 	# Gün, saat, gündüz/gece (X1: güneş/ay ikonu; evre adı ikonun ipucunda)
@@ -163,15 +174,20 @@ func _build() -> void:
 	_hp_fill.size = HP_BAR_SIZE - Vector2(2, 2)
 	_hp_back.add_child(_hp_fill)
 	_hp_label = UiStyle.make_label("")
+	_hp_label.visible = not compact
 	time_row.add_child(_hp_label)
 
 	# Kaynaklar: iki satır, 16 px ikon + "miktar/kapasite" (ad ikonun ipucunda; resource_text() adı da verir)
 	var res_grid := GridContainer.new()
-	res_grid.columns = RES_PER_ROW
+	res_grid.columns = maxi(shown_resources.size(), 1) if compact else RES_PER_ROW
 	res_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	res_grid.add_theme_constant_override("h_separation", 8)
+	res_grid.add_theme_constant_override("h_separation", 6 if compact else 8)
 	res_grid.add_theme_constant_override("v_separation", 0)
-	col.add_child(res_grid)
+	var res_row := HBoxContainer.new()
+	res_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	res_row.add_theme_constant_override("separation", 8)
+	col.add_child(res_row)
+	res_row.add_child(res_grid)
 	for type in shown_resources:
 		var box := HBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -191,23 +207,34 @@ func _build() -> void:
 			sw.color = UiStyle.resource_color(type)
 			box.add_child(sw)
 		var l := UiStyle.make_label("0")
-		l.custom_minimum_size = Vector2(RES_LABEL_WIDTH, 0)
+		l.custom_minimum_size = Vector2(COMPACT_RES_WIDTH if compact else RES_LABEL_WIDTH, 0)
 		box.add_child(l)
 		res_grid.add_child(box)
 		_res_labels[type] = l
 
-	_build_status_row(col)
+	_build_status_row(time_row if compact else col)
 
-	# Bölge adı
-	_region_label = UiStyle.make_label("", UiStyle.BONE)
-	col.add_child(_region_label)
+	# Bölge adı (sade görünümde kaynak satırının sonunda, soluk)
+	_region_label = UiStyle.make_label("", UiStyle.STONE_LIGHT if compact else UiStyle.BONE)
+	if compact:
+		_region_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		res_row.add_child(_region_label)
+	else:
+		col.add_child(_region_label)
 
 	# Görev satırı (etkin ana görevin hedefi)
 	_quest_label = UiStyle.make_label("", UiStyle.LAMP)
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_label.custom_minimum_size = Vector2(QUEST_LINE_WIDTH, 0)
 	_quest_label.visible = false
-	col.add_child(_quest_label)
+	if compact:
+		# Panelin dışında, kutusuz: koyu gölgeli tek satır.
+		_quest_label.add_theme_color_override("font_shadow_color", Color(UiStyle.INK, 0.9))
+		_quest_label.add_theme_constant_override("shadow_offset_x", 1)
+		_quest_label.add_theme_constant_override("shadow_offset_y", 1)
+		add_child(_quest_label)
+	else:
+		col.add_child(_quest_label)
 
 	# Bildirim satırları (panelin altında, kendiliğinden kaybolur)
 	_notice_box = VBoxContainer.new()
@@ -217,7 +244,7 @@ func _build() -> void:
 
 ## B1: durum satırı: [moral simgesi] değer · [bugün] → [yarın] · [nüfus] n/sınır · [dalga yönü]
 ## (simge + kısa sayı; ayrıntı yönetim ekranında).
-func _build_status_row(col: VBoxContainer) -> void:
+func _build_status_row(col: BoxContainer) -> void:
 	_status_row = HBoxContainer.new()
 	_status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_row.add_theme_constant_override("separation", 2)
@@ -252,7 +279,12 @@ func layout() -> void:
 	var vp := get_viewport_rect().size
 	var ins := UiStyle.safe_insets(vp)
 	_panel.position = Vector2(ins.x + edge_margin, ins.y + edge_margin)
-	_notice_box.position = _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
+	var below := _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
+	if compact:
+		_quest_label.position = below + Vector2(2, 0)
+		if _quest_label.visible and _quest_label.text != "":
+			below.y += _quest_label.get_combined_minimum_size().y + 2
+	_notice_box.position = below
 
 ## Y1: dil değişince kodla yazılan metinler yenilenir (bildirimler kısa ömürlü, dokunulmaz).
 func _notification(what: int) -> void:
@@ -299,7 +331,8 @@ func _refresh_resource(type: StringName) -> void:
 			color = UiStyle.LAMP
 	if type == Const.RES_AMMO and amount < ammo_low_threshold:
 		color = UiStyle.BAD
-	l.text = text
+	_res_full[type] = text
+	l.text = ("%d" % amount) if compact else text
 	l.add_theme_color_override("font_color", color)
 
 func _on_health_changed(current: float, maximum: float) -> void:
@@ -476,6 +509,8 @@ func refresh_quest() -> void:
 		text = q.title if q != null else String(id)
 	_quest_label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))
 	_quest_label.visible = true
+	if compact and _panel != null:
+		layout()
 
 func _on_quest_started(id: StringName) -> void:
 	refresh_quest()
@@ -499,8 +534,9 @@ func _on_region_entered(region: Node) -> void:
 
 func _show_region(region: Region) -> void:
 	_region_label.visible = region != null
+	_region_full = (tr("Bölge: %s") % tr(region.display_name)) if region != null else ""
 	if region != null:
-		_region_label.text = tr("Bölge: %s") % tr(region.display_name)
+		_region_label.text = tr(region.display_name) if compact else _region_full
 
 func _on_region_unlocked(region: Node) -> void:
 	var r := region as Region
@@ -562,7 +598,7 @@ func _remove_notice(index: int) -> void:
 ## Testler için: gösterilen metinler.
 func resource_text(type: StringName) -> String:
 	var l: Label = _res_labels.get(type)
-	return "%s %s" % [UiStyle.resource_name(type), l.text] if l != null else ""
+	return "%s %s" % [UiStyle.resource_name(type), String(_res_full.get(type, l.text))] if l != null else ""
 
 ## X1: kaynağın ikon düğümü (yoksa null).
 func resource_icon_node(type: StringName) -> TextureRect:
@@ -597,7 +633,7 @@ func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.get_combined_minimum_size())
 
 func region_text() -> String:
-	return _region_label.text if _region_label.visible else ""
+	return _region_full if _region_label.visible else ""
 
 func notice_count() -> int:
 	return _notices.size()
