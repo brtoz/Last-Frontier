@@ -1,9 +1,10 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_pickups.gd" id="3_pickups"]
+[ext_resource type="PackedScene" path="res://scenes/world/camps/survivor_camp.tscn" id="camp_scene"]
 [ext_resource type="PackedScene" path="res://scenes/units/survivor.tscn" id="4_survivor"]
 [ext_resource type="PackedScene" path="res://scenes/world/caches/supply_cache.tscn" id="5_cache"]
 [ext_resource type="PackedScene" path="res://scenes/world/pickups/wood_pickup.tscn" id="p_wood"]
@@ -112,6 +113,13 @@ pickup_id = "kasaba_medicine_3"
 position = Vector2(2850, 0)
 amount = 4
 pickup_id = "kasaba_metal_6"
+
+[node name="Camps" type="Node2D" parent="."]
+
+[node name="Kamp" parent="Camps" instance=ExtResource("camp_scene")]
+position = Vector2(1300, 0)
+camp_id = "kasaba"
+initial_min = 0
 
 [node name="Survivors" type="Node2D" parent="."]
 

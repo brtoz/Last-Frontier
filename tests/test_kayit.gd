@@ -78,8 +78,14 @@ func _test_roundtrip() -> void:
 	var some_unit: Unit = um.get_units()[0]
 	some_unit.global_position.x = 123.0
 	some_unit.health.set_health(20.0)
-	var surv := a.get_node("Regions/Baslangic/Survivors/SurvivorL1") as Survivor
+	# Sıradan işçiler artık kamp çadırında bekler: Başlangıç'ın batı kampından biri kurtarılır.
+	var camp := a.get_node("Regions/Baslangic/Camps/KampBati") as SurvivorCamp
+	check(camp.waiting_count() >= 1 and camp.waiting_count() <= camp.max_waiting, "kampta 1-2 kişi bekliyor (%d)" % camp.waiting_count())
+	var surv := camp.waiting()[0]
+	var surv_id := surv.get_survivor_id()
+	var waiting_before := camp.waiting_count()
 	check(um.rescue(surv) != null, "hayatta kalan kurtarıldı")
+	check(camp.waiting_count() == waiting_before - 1, "kurtarılan kamptan ayrıldı")
 	var player := a.get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	player.global_position.x = -310.0
 	player.health.set_health(55.0)
@@ -118,8 +124,8 @@ func _test_roundtrip() -> void:
 	var xs_after: Array = um2.get_units().map(func(u: Unit) -> float: return snappedf(u.global_position.x, 0.01))
 	xs_after.sort()
 	check(xs_after == xs_before, "birlik konumları")
-	check(um2.rescued_ids.has("SurvivorL1"), "kurtarılan kimliği")
-	check((b.get_node("Regions/Baslangic/Survivors/SurvivorL1") as Survivor).rescued, "kurtarılan gizli")
+	check(um2.rescued_ids.has(surv_id), "kurtarılan kimliği")
+	check((b.get_node("Regions/Baslangic/Camps/KampBati") as SurvivorCamp).waiting_count() == waiting_before - 1, "kampta bekleyen sayısı kayıttan geldi")
 	check(not (b.get_node("Regions/Orman/Survivors/SurvivorL2") as Survivor).rescued, "diğer hayatta kalan kurtarılmamış")
 	var p2 := b.get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	check(is_equal_approx(p2.global_position.x, -310.0), "oyuncu konumu")

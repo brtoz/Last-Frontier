@@ -1,0 +1,117 @@
+class_name SurvivorCamp
+extends Node2D
+## Hayatta kalan kampı: bir çadır. Sıradan işçiler burada 1-2 kişi olarak, rastgele belirir ve oyuncunun
+## gelip onları yerleşime almasını bekler (Survivor: "Kurtar"). Her sabah, bekleyen sayısı sınırın
+## altındaysa `spawn_chance` olasılıkla yeni kişiler gelir. Kurtarılan kişi kamptan ayrılır.
+## Kayıt: bekleyen kişi sayısı ve sıradaki kimlik numarası.
+
+const GROUP := &"survivor_camps"
+
+## Kayıt kimliği; boşsa düğüm adı. Haritada benzersiz olmalı.
+@export var camp_id := ""
+## Kampta aynı anda bekleyebilecek en çok kişi.
+@export var max_waiting := 2
+## Oyun başında kampta bulunan kişi sayısı aralığı.
+@export var initial_min := 1
+@export var initial_max := 2
+## Her sabah yeni kişilerin gelme olasılığı ve gelen kişi sayısı aralığı.
+@export_range(0.0, 1.0) var spawn_chance := 0.6
+@export var arrive_min := 1
+@export var arrive_max := 2
+## Kişilerin çadırın çevresine dağılma yarıçapı (px).
+@export var spread := 34.0
+@export var survivor_scene: PackedScene = preload("res://scenes/units/survivor.tscn")
+## Çadır görseli (tek kare); yoksa yer tutucu çokgen görünür.
+@export var texture_path := "res://assets/environment/survivor_camp/survivor_camp.png"
+
+var _next := 0
+var _pending_load := false
+var _rng := RandomNumberGenerator.new()
+
+@onready var _people: Node2D = $People
+@onready var _sprite: Sprite2D = $Sprite
+@onready var _placeholder: Node2D = $Placeholder
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	add_to_group(Const.GROUP_SAVEABLE)
+	_rng.randomize()
+	_load_visual()
+	EventBus.day_started.connect(_on_day_started)
+	EventBus.survivor_rescued.connect(_on_survivor_rescued)
+	# Kayıt yüklemesi gelirse (aynı kare) kişiler ona göre kurulur; gelmezse ilk grup belirir.
+	_pending_load = true
+	_deferred_initial.call_deferred()
+
+func _load_visual() -> void:
+	var tex: Texture2D = load(texture_path) as Texture2D if ResourceLoader.exists(texture_path) else null
+	_sprite.visible = tex != null
+	_placeholder.visible = tex == null
+	if tex:
+		_sprite.texture = tex
+		_sprite.centered = false
+		_sprite.offset = Vector2(-roundf(tex.get_width() * 0.5), -tex.get_height())
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+func _deferred_initial() -> void:
+	if not _pending_load:
+		return
+	_pending_load = false
+	_add_people(_rng.randi_range(initial_min, maxi(initial_min, initial_max)))
+
+func get_camp_id() -> String:
+	return camp_id if camp_id != "" else String(name)
+
+## Kampta bekleyen (kurtarılmamış) kişiler.
+func waiting() -> Array[Survivor]:
+	var out: Array[Survivor] = []
+	for c in _people.get_children():
+		if c is Survivor and not (c as Survivor).rescued and not c.is_queued_for_deletion():
+			out.append(c)
+	return out
+
+func waiting_count() -> int:
+	return waiting().size()
+
+func _add_people(n: int) -> int:
+	var added := 0
+	for i in n:
+		if waiting_count() >= max_waiting:
+			break
+		var s := survivor_scene.instantiate() as Survivor
+		_next += 1
+		s.survivor_id = "kamp_%s_%d" % [get_camp_id(), _next]
+		s.name = "Kisi%d" % _next
+		s.role = Const.ROLE_WORKER
+		s.position = Vector2(_rng.randf_range(-spread, spread), 0.0)
+		_people.add_child(s)
+		added += 1
+	return added
+
+func _on_day_started(_day: int) -> void:
+	if waiting_count() >= max_waiting or _rng.randf() > spawn_chance:
+		return
+	_add_people(_rng.randi_range(arrive_min, maxi(arrive_min, arrive_max)))
+
+## Kurtarılan kişi kamptan ayrılır (düğümü silinir; birlik olarak yerleşime katılmıştır).
+func _on_survivor_rescued(_unit: Node) -> void:
+	for c in _people.get_children():
+		if c is Survivor and (c as Survivor).rescued:
+			c.queue_free()
+
+# --- Kayıt sözleşmesi ---
+func get_save_id() -> String:
+	return "survivor_camp:" + get_camp_id()
+
+func get_save_data() -> Dictionary:
+	return {"waiting": waiting_count(), "next": _next}
+
+func load_save_data(data: Dictionary) -> void:
+	_pending_load = false
+	for c in _people.get_children():
+		_people.remove_child(c)
+		c.queue_free()
+	_next = int(data.get("next", 0))
+	var n := clampi(int(data.get("waiting", 0)), 0, max_waiting)
+	# Bekleyenler yeni kimlikle kurulur; kimlik sayacı ilerlemeye devam eder.
+	_add_people(n)

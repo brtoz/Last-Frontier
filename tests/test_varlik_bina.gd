@@ -50,6 +50,7 @@ const OBJECTS := {
 	"vehicle_sign": [24, 48, STILL],
 	"document": [24, 24, PICKUP],
 	"story_point": [24, 48, STILL],
+	"survivor_camp": [72, 54, STILL],
 }
 
 func run() -> int:

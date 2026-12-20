@@ -22,6 +22,9 @@ const PICKUP_DIR := "res://scenes/world/pickups/"
 const REWARD_OFFSET := 28.0
 
 ## Kayıt kimliği; boşsa düğüm adı. Haritada benzersiz olmalı.
+## Grup bu günden önce ortaya çıkmaz (1: hemen). Oyun haritası ilk gün yerleşim çevresi sakin kalsın
+## diye bunu 2 yapar (test_map.gd `encounter_first_day`).
+@export var first_spawn_day := 1
 @export var encounter_id := ""
 @export var config: EncounterConfig
 ## >= 0 ise bölge verisi yerine bu tehlike seviyesi kullanılır (test için).
@@ -55,6 +58,12 @@ func _deferred_initial_spawn() -> void:
 	if not _pending_load:
 		return
 	_pending_load = false
+	# İlk gün(ler) grup yok: nokta "temizlenmiş" gibi bekler ve `first_spawn_day` sabahı dolar.
+	var wait := first_spawn_day - DayNightManager.day
+	if wait > 0:
+		cleared_state = true
+		days_left = wait
+		return
 	spawn_group()
 
 # --- Veri ---

@@ -431,7 +431,7 @@ func _test_map() -> void:
 			var r := RegionManager.region_at((n as Node2D).global_position.x)
 			check(r != null and r.is_ancestor_of(n), "%s kendi bölgesinin sahnesinde" % n.name)
 	check(m.get_node_or_null("Regions/Baslangic/Pickups/WoodL1") is ResourcePickup, "WoodL1 Başlangıç'ta")
-	check(m.get_node_or_null("Regions/Baslangic/Survivors/SurvivorL1") is Survivor, "SurvivorL1 Başlangıç'ta")
+	check(m.get_node_or_null("Regions/Baslangic/Camps/KampBati") is SurvivorCamp, "batı kampı Başlangıç'ta")
 	check(m.get_node_or_null("Regions/Orman/Survivors/SurvivorL2") is Survivor, "SurvivorL2 Orman'da")
 	m.free()
 	await get_tree().process_frame

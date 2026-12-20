@@ -489,6 +489,39 @@ function storyPoint() {
 	return img;
 }
 
+// ---------------- Hayatta kalan kampı (çadır) 48x36 ----------------
+function survivorCamp() {
+	const img = new Img(48, 36);
+	// gergi ipleri
+	img.line(3, 35, 15, 12, "b");
+	img.line(45, 35, 33, 12, "b");
+	// çadır bezi: sol yüz ışıkta, sağ yüz gölgede
+	img.poly([[24, 6], [43, 36], [5, 36]], "T");
+	img.poly([[24, 6], [43, 36], [27, 36]], "t");
+	// giriş ve içerisi
+	img.poly([[24, 15], [31, 36], [17, 36]], "n");
+	img.line(24, 15, 17, 35, "t");
+	img.line(24, 15, 31, 35, "b");
+	// dikiş ve yamalar
+	img.line(24, 6, 6, 35, "P");
+	img.line(14, 22, 20, 24, "t");
+	img.rect(10, 27, 4, 3, "o");
+	img.set(10, 27, "O");
+	img.rect(35, 24, 3, 3, "c");
+	// tepe direği ve bez şerit
+	img.vline(24, 1, 7, "c");
+	img.rect(25, 1, 5, 3, "o");
+	img.hline(25, 29, 1, "O");
+	// önünde sandık ve çuval
+	img.rect(39, 30, 7, 6, "c");
+	img.frame(39, 30, 7, 6, "a");
+	img.hline(40, 44, 32, "d");
+	img.rect(1, 32, 6, 4, "t");
+	img.hline(1, 6, 32, "T");
+	img.set(3, 31, "t");
+	return img;
+}
+
 const single = (fn) => (R) => [{ name: "idle", fps: 1, loop: true, frames: [fn(R)] }];
 
 export const OBJECTS = [
@@ -509,4 +542,5 @@ export const OBJECTS = [
 	{ id: "vehicle_sign", w: 16, h: 32, anims: single(vehicleSign) },
 	{ id: "document", w: 16, h: 16, anims: documentPickup },
 	{ id: "story_point", w: 16, h: 32, anims: single(storyPoint) },
+	{ id: "survivor_camp", w: 48, h: 36, anims: single(survivorCamp) },
 ];

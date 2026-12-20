@@ -1,0 +1,138 @@
+{
+	"version": 1,
+	"name": "survivor_camp",
+	"width": 72,
+	"height": 54,
+	"palette": {
+		"$ref": "../palette.json"
+	},
+	"ramps": [
+		[
+			"q",
+			"1",
+			"2",
+			"3",
+			"4"
+		],
+		[
+			"a",
+			"b",
+			"c",
+			"d",
+			"e"
+		],
+		[
+			"m",
+			"M",
+			"N"
+		],
+		[
+			"r",
+			"R"
+		],
+		[
+			"P",
+			"p"
+		],
+		[
+			"X",
+			"x"
+		],
+		[
+			"W",
+			"w"
+		],
+		[
+			"t",
+			"T"
+		],
+		[
+			"u",
+			"U"
+		],
+		[
+			"o",
+			"O"
+		]
+	],
+	"sheet": {
+		"columns": 1,
+		"padding": 0,
+		"scale": 1
+	},
+	"frames": [
+		{
+			"name": "idle-0",
+			"duration": 1000,
+			"ops": [
+				{
+					"op": "grid",
+					"x": 2,
+					"y": 2,
+					"rows": [
+						"..................................ccOOOOOOO........................",
+						"..................................ccooooooo........................",
+						"..................................ccooooooo........................",
+						"..................................ccooooooo........................",
+						"..................................cc...............................",
+						"..................................cc...............................",
+						"..................................cc...............................",
+						"..................................cc...............................",
+						".................................Pcc...............................",
+						"................................TPcc...............................",
+						"................................PTtt...............................",
+						"...............................TPTttt..............................",
+						"...............................PTTTtt..............................",
+						"..............................PTTTTttt.............................",
+						".............................TPTTTTtttt............................",
+						".............................PTTTTTtttt............................",
+						".....................b......PTTTTTTttttt........b..................",
+						"....................b......TPTTTTTTtttttt........b.................",
+						"....................b......PTTTTTTTtttttt........b.................",
+						"...................b......TPTTTTTTTttttttt........b................",
+						"...................b.....TPTTTTTTTTtttttttt.......b................",
+						"..................b......PTTTTTTTTbtttttttt........b...............",
+						"..................b.....TPTTTTTTTnbTtttttttt.......b...............",
+						".................b......PTTTTTTTTtnbtttttttt........b..............",
+						".................b.....TPTTTTTTTTtnbttttttttt.......b..............",
+						"................b.....TPTTTTTTTTntnbtttttttttt.......b.............",
+						"................b.....PTTTTTTTTTtnnnbttttttttt.......b.............",
+						"...............b.....TPTTTTTTTTTtnnnbtttttttttt.......b............",
+						"...............b....TPTTTTTTTTTntnnnnbtttttttttt......b............",
+						"..............b.....PTTTTTTTTTTtnnnnnbtttttttttt.......b...........",
+						"..............b....TPTTTTTTTTTTtnnnnnbttttttttttt......b...........",
+						".............b....TttTTTTTTTTTntnnnnnnbttttttttttt......b..........",
+						".............b....TPTtttTTTTTTtnnnnnnnbttttttttttt......b..........",
+						"............b....TPTTTTTtttTTTtnnnnnnnbtttttttttttt......b.........",
+						"............b....PTTTTTTTTTttntnnnnnnnnbtttttttttttcccc..b.........",
+						"...........b....TPTTTTTTTTTTTtnnnnnnnnnbtttttttttttcccc...b........",
+						"...........b...TPTTTTTTTTTTTTtnnnnnnnnntbttttttttttcccc...b........",
+						"..........b....TPTTTTTTTTTTTntnnnnnnnnnnbttttttttttcccc....b.......",
+						"..........b...TPTTTTTTTTTTTTtnnnnnnnnnnnbttttttttttcccc....b.......",
+						".........b...OOooooTTTTTTTTTtnnnnnnnnnnntbttttttttttttt.....b......",
+						".........b...ooooooTTTTTTTTntnnnnnnnnnnnnbttttttttttttt.....b......",
+						"........b...TooooooTTTTTTTTtnnnnnnnnnnnnnbtttttttttttttt.....b.....",
+						"........b...TooooooTTTTTTTTtnnnnnnnnnnnnntbttttttttttttt.....b.....",
+						".......b...TPTTTTTTTTTTTTTntnnnnnnnnnnnnnnbttttttttttttttaaaaaaaaaa",
+						".......b..TPTTTTTTTTTTTTTTtnnnnnnnnnnnnnnnbttttttttttttttaaaaaaaaaa",
+						"...t..b...TPTTTTTTTTTTTTTTtnnnnnnnnnnnnnnntbtttttttttttttacccccccca",
+						"TTTTTTTTTTPTTTTTTTTTTTTTTntnnnnnnnnnnnnnnnnbtttttttttttttadddddddda",
+						"TTTTTTTTTPTTTTTTTTTTTTTTTtnnnnnnnnnnnnnnnnntbttttttttttttadddddddda",
+						"tttttttttPTTTTTTTTTTTTTTTtnnnnnnnnnnnnnnnnntbttttttttttttacccccccca",
+						"tttttttttTTTTTTTTTTTTTTTntnnnnnnnnnnnnnnnnnnbttttttttttttacccccccca",
+						"tttttttttTTTTTTTTTTTTTTTtnnnnnnnnnnnnnnnnnnntbtttttttttttacccccccca",
+						"tttttttttTTTTTTTTTTTTTTTtnnnnnnnnnnnnnnnnnnntbtttttttttttaaaaaaaaaa"
+					]
+				}
+			]
+		}
+	],
+	"animations": {
+		"idle": {
+			"frames": [
+				"idle-0"
+			],
+			"loop": true
+		}
+	}
+}
