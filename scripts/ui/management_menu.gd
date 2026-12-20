@@ -52,6 +52,10 @@ var _panel: PanelContainer
 var _pop_box: VBoxContainer
 var _pop_count_label: Label
 var _role_labels: VBoxContainer
+## Rol değiştirme düğmeleri menüde görünsün mü. Oyun haritasında kapalıdır: roller binalardaki
+## tezgâhlardan verilir (RoleStand; Kışla'da silah, Mühendislik Atölyesi'nde alet).
+@export var allow_role_swaps := true
+var _stand_hint: Label
 var _swap_buttons: Array[Button] = []
 ## Dönüşüm düğmelerinin [from, to] çiftleri (UnitManager.ROLE_CHANGES'ten).
 var _swaps: Array = []
@@ -255,6 +259,10 @@ func _build_units_page(page: VBoxContainer) -> void:
 	_barracks_label = UiStyle.label_t("Asker eğitmek için Kışla gerekli", UiStyle.STONE_LIGHT)
 	_barracks_label.visible = false
 	_pop_box.add_child(_barracks_label)
+	_stand_hint = UiStyle.label_t("Roller binalardan verilir: Kışla'da silah, Mühendislik Atölyesi'nde alet", UiStyle.STONE_LIGHT)
+	_stand_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stand_hint.visible = false
+	_pop_box.add_child(_stand_hint)
 	_build_settlement_section(page)
 
 ## B1: yerleşim bölümü (Birlikler sekmesinin altında).
@@ -455,10 +463,12 @@ func _refresh_population() -> void:
 		_status_label.text = tr("Yaralı: %d    Aç: %d") % [injured, hungry]
 		_status_label.add_theme_color_override("font_color", UiStyle.BAD if (injured > 0 or hungry > 0) else UiStyle.PAPER)
 	for i in _swaps.size():
+		_swap_buttons[i].visible = allow_role_swaps
 		_swap_buttons[i].disabled = not um.can_change_role(_swaps[i][0], _swaps[i][1])
 	# A2: işçi → asker için Kışla gerekiyorsa nedeni yazılır.
-	_barracks_label.visible = is_inside_tree() and int(counts.get(Const.ROLE_WORKER, 0)) > 0 \
+	_barracks_label.visible = allow_role_swaps and is_inside_tree() and int(counts.get(Const.ROLE_WORKER, 0)) > 0 \
 			and not Barracks.soldier_training_allowed(get_tree())
+	_stand_hint.visible = not allow_role_swaps
 
 func _on_swap_pressed(from_role: StringName, to_role: StringName) -> void:
 	var um := unit_manager()

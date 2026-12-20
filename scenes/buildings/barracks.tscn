@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/barracks.gd" id="1_bld"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
 [ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
 [ext_resource type="Script" path="res://scripts/visual/building_visual.gd" id="s_2_vis"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/stands/role_stand.tscn" id="role_stand"]
 
 [node name="Barracks" type="StaticBody2D"]
 collision_layer = 0
@@ -37,3 +38,14 @@ frames_path = "res://assets/buildings/barracks/barracks_frames.tres"
 script = ExtResource("s_2_vis")
 footprint = 72.0
 lights = PackedVector2Array(-20, -30)
+
+[node name="RoleStand" parent="." instance=ExtResource("role_stand")]
+position = Vector2(50, 0)
+from_role = &"worker"
+to_role = &"soldier"
+display_name = "Silah askısı"
+action_verb = "Silah ver"
+cost = {
+"ammo": 5,
+"metal": 2
+}

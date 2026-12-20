@@ -11,6 +11,9 @@ const GROUP := &"survivors"
 ## Kurtarılınca katılacağı rol (KARARLAR #18: doktor ve mühendis adayları bölgelerde bulunur).
 ## J, doktor ve mühendis davranışını yazana kadar bu roller işçi gibi davranır.
 @export var role: StringName = Const.ROLE_WORKER
+## İşe alma bedeli, ör. {"food": 2}. Boşsa bedelsiz kurtarılır (hikâye karakterleri, sabit kişiler).
+## Kamplarda bekleyen işçiler (SurvivorCamp) bedelle işe alınır.
+@export var recruit_cost: Dictionary = {}
 
 var rescued := false
 
@@ -36,14 +39,37 @@ func has_room() -> bool:
 func get_prompt() -> String:
 	if not rescued and not has_room():
 		return tr("Yer yok: Karargâh'ı geliştir")
-	return super.get_prompt()
+	if recruit_cost.is_empty():
+		return super.get_prompt()
+	var missing := missing_cost()
+	if not missing.is_empty():
+		return tr("İşe al: %s eksik") % BuildingData.format_cost(missing)
+	return tr("İşe al (%s)") % BuildingData.format_cost(recruit_cost)
+
+## İşe alma bedelinden eksik kalan kaynaklar.
+func missing_cost() -> Dictionary:
+	var out := {}
+	for type in recruit_cost:
+		var lack := int(recruit_cost[type]) - ResourceManager.get_amount(StringName(type))
+		if lack > 0:
+			out[type] = lack
+	return out
+
+func _cost_typed() -> Dictionary:
+	var out := {}
+	for type in recruit_cost:
+		out[StringName(type)] = int(recruit_cost[type])
+	return out
 
 func _on_interact(_actor: Node) -> void:
 	if not has_room():
 		return
 	var m := _manager()
-	if m:
-		m.rescue(self)
+	if m == null:
+		return
+	if not recruit_cost.is_empty() and not ResourceManager.spend(_cost_typed()):
+		return
+	m.rescue(self)
 
 ## Kurtarılmış/kurtarılmamış görünümü (kayıt yüklemesi de bunu kullanır).
 func set_rescued(value: bool) -> void:

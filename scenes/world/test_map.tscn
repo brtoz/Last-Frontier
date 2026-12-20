@@ -289,6 +289,7 @@ layer = 10
 [node name="HintOverlay" parent="UI" instance=ExtResource("w_hint")]
 
 [node name="ManagementMenu" parent="UI" instance=ExtResource("5_menu")]
+allow_role_swaps = false
 
 [node name="DialogueBox" parent="UI" instance=ExtResource("r_dialogue")]
 

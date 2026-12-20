@@ -1132,3 +1132,45 @@ msgstr "Skip"
 #: scripts/buildings/build_site.gd
 msgid "%s: önce Karargâh'ı kur"
 msgstr "%s: build the Headquarters first"
+
+# --- Kingdom tarzı işe alma ve rol tezgâhları ---
+
+#: scripts/ai/units/survivor.gd
+msgid "İşe al: %s eksik"
+msgstr "Recruit: need %s"
+
+#: scripts/ai/units/survivor.gd
+msgid "İşe al (%s)"
+msgstr "Recruit (%s)"
+
+#: scripts/buildings/stands/role_stand.gd
+msgid "%s: uygun %s yok"
+msgstr "%s: no %s available"
+
+#: scripts/buildings/stands/role_stand.gd
+msgid "Silah askısı"
+msgstr "Weapon rack"
+
+#: scripts/buildings/stands/role_stand.gd
+msgid "Silah ver"
+msgstr "Arm"
+
+#: scenes/buildings/engineering_workshop.tscn
+msgid "Alet ver"
+msgstr "Give tools"
+
+#: scenes/buildings/headquarters.tscn
+msgid "Silahı bıraktır"
+msgstr "Disarm"
+
+#: scripts/ui/management_menu.gd
+msgid "Roller binalardan verilir: Kışla'da silah, Mühendislik Atölyesi'nde alet"
+msgstr "Roles are given at buildings: weapons at the Barracks, tools at the Engineering Workshop"
+
+#: scripts/buildings/stands/role_stand.gd
+msgid "Alet tezgâhı"
+msgstr "Tool bench"
+
+#: scripts/buildings/stands/role_stand.gd
+msgid "İş önlüğü askısı"
+msgstr "Work apron rack"

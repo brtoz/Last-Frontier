@@ -20,6 +20,8 @@ const GROUP := &"survivor_camps"
 @export var arrive_max := 2
 ## Kişilerin çadırın çevresine dağılma yarıçapı (px).
 @export var spread := 34.0
+## Kamptaki bir işçiyi işe almanın bedeli (Kingdom tarzı: aç insanı doyurup yanına alırsın).
+@export var recruit_cost: Dictionary = {"food": 2}
 @export var survivor_scene: PackedScene = preload("res://scenes/units/survivor.tscn")
 ## Çadır görseli (tek kare); yoksa yer tutucu çokgen görünür.
 @export var texture_path := "res://assets/environment/survivor_camp/survivor_camp.png"
@@ -83,6 +85,7 @@ func _add_people(n: int) -> int:
 		s.survivor_id = "kamp_%s_%d" % [get_camp_id(), _next]
 		s.name = "Kisi%d" % _next
 		s.role = Const.ROLE_WORKER
+		s.recruit_cost = recruit_cost.duplicate()
 		s.position = Vector2(_rng.randf_range(-spread, spread), 0.0)
 		_people.add_child(s)
 		added += 1

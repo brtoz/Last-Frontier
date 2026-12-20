@@ -1,0 +1,63 @@
+class_name RoleStand
+extends Interactable
+## Rol tezgâhı (Kingdom tarzı alet/silah askısı): oyuncu dokunup bedelini ödeyince `from_role` rolündeki
+## bir birlik `to_role` rolüne geçer (silahı ya da aleti alır). Binanın sahnesinde alt düğümdür;
+## bina yıkılınca onunla birlikte gider. Roller artık yönetim menüsünden değil buradan verilir.
+## Kurallar UnitManager'dadır (`can_change_role`): ör. işçi → asker için Kışla, işçi → mühendis için
+## Mühendislik Atölyesi kurulu olmalıdır.
+
+## Sahnelerde verilen adlar ve eylemler (çeviri çıkarma betiği buradan okur).
+const NAME_TOOL_BENCH := "Alet tezgâhı"  # i18n
+const NAME_APRON_RACK := "İş önlüğü askısı"  # i18n
+const VERB_GIVE_TOOLS := "Alet ver"  # i18n
+const VERB_DISARM := "Silahı bıraktır"  # i18n
+
+@export var from_role: StringName = Const.ROLE_WORKER
+@export var to_role: StringName = Const.ROLE_SOLDIER
+## Görünen ad, ör. "Silah askısı".
+@export var display_name := "Silah askısı"  # i18n
+## Eylem, ör. "Silah ver".
+@export var action_verb := "Silah ver"  # i18n
+## Bedel, ör. {"ammo": 5, "metal": 2}. Boşsa bedelsiz.
+@export var cost: Dictionary = {}
+
+func can_interact(_actor: Node) -> bool:
+	return true
+
+func _manager() -> Node:
+	return get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) if is_inside_tree() else null
+
+## Dönüştürülebilecek bir birlik var mı (kurallar UnitManager'da).
+func has_candidate() -> bool:
+	var um := _manager()
+	return um != null and um.has_method(&"can_change_role") and bool(um.call(&"can_change_role", from_role, to_role))
+
+func missing_resources() -> Dictionary:
+	var out := {}
+	for type in cost:
+		var lack := int(cost[type]) - ResourceManager.get_amount(StringName(type))
+		if lack > 0:
+			out[type] = lack
+	return out
+
+func get_prompt() -> String:
+	var n := tr(display_name)
+	if not has_candidate():
+		return tr("%s: uygun %s yok") % [n, UiStyle.role_name(from_role).to_lower()]
+	var missing := missing_resources()
+	if not missing.is_empty():
+		return tr("%s: %s eksik") % [n, BuildingData.format_cost(missing)]
+	var change := "%s → %s" % [UiStyle.role_name(from_role), UiStyle.role_name(to_role)]
+	if cost.is_empty():
+		return "%s: %s" % [tr(action_verb), change]
+	return "%s: %s (%s)" % [tr(action_verb), change, BuildingData.format_cost(cost)]
+
+func _on_interact(_actor: Node) -> void:
+	if not has_candidate():
+		return
+	var typed := {}
+	for type in cost:
+		typed[StringName(type)] = int(cost[type])
+	if not typed.is_empty() and not ResourceManager.spend(typed):
+		return
+	_manager().call(&"change_role", from_role, to_role)
