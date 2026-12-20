@@ -12,6 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = join(ROOT, "art", "pixelbolt", "environment");
 const W = 512;
 const HEIGHTS = { 1: 160, 2: 144, 3: 128 };
+const SCALE = 1.5;
 
 // ---------- yardımcılar ----------
 function rng(seed) {
@@ -88,13 +89,24 @@ class Layer {
 		for (let i = 0; i < n; i++) this.px(x + ri(this.r, 0, w - 1), y + ri(this.r, 0, h - 1), c);
 	}
 	recipe() {
+		// Katmanlar 1x koordinatlarla kurulur, tarife yazılırken SCALE ile büyütülür (binalar ve
+		// karakterlerle aynı 1,5 kat; şekiller gerçek pikselde çizildiği için kenarlar keskin kalır).
+		const k = (v) => Math.round(v * SCALE);
+		const ops = this.ops.map((o) => {
+			if (o.op === "rect") return { ...o, x: k(o.x), y: k(o.y), w: Math.max(1, k(o.x + o.w) - k(o.x)), h: Math.max(1, k(o.y + o.h) - k(o.y)) };
+			if (o.op === "pixel") return { op: "rect", x: k(o.x), y: k(o.y), w: Math.max(1, k(o.x + 1) - k(o.x)), h: Math.max(1, k(o.y + 1) - k(o.y)), color: o.color };
+			if (o.op === "line") return { ...o, x: k(o.x), y: k(o.y), x2: k(o.x2), y2: k(o.y2) };
+			if (o.op === "polygon") return { ...o, points: o.points.map(([x, y]) => [k(x), k(y)]) };
+			if (o.op === "ellipse") return { ...o, x: k(o.x), y: k(o.y), w: Math.max(1, k(o.w)), h: Math.max(1, k(o.h)) };
+			throw new Error("ölçeklenmeyen işlem: " + o.op);
+		});
 		return {
 			version: 1,
 			name: `${this.region}_layer_${this.n}`,
-			width: W,
-			height: this.h,
+			width: k(W),
+			height: k(this.h),
 			palette: this.palette,
-			frames: [{ name: "layer", ops: this.ops }],
+			frames: [{ name: "layer", ops }],
 			animations: {},
 		};
 	}
