@@ -7,6 +7,6 @@ script = ExtResource("1_data")
 id = &"kasaba"
 display_name = "Terk Edilmiş Kasaba"
 danger_level = 1
-resource_multiplier = 1.0
+resource_multiplier = 1.5
 featured_resources = Array[StringName]([&"food", &"metal", &"medicine"])
 unlock_hint = ""

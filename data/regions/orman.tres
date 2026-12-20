@@ -7,6 +7,6 @@ script = ExtResource("1_data")
 id = &"orman"
 display_name = "Orman"
 danger_level = 2
-resource_multiplier = 1.25
+resource_multiplier = 1.5
 featured_resources = Array[StringName]([&"wood", &"food"])
 unlock_hint = "Yoldaki enkazı temizle"
