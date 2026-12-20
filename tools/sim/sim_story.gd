@@ -202,9 +202,9 @@ func _act() -> void:
 ## "+" eki: o binayı bir seviye geliştir (araştırma şartı karşılanmamışsa atla).
 ## Odun Atölyesi erken: başlangıç bölgesindeki odun bitince başka odun kaynağı kalmıyor ve sıra tıkanıyordu.
 const ECO_ORDER: Array[String] = ["Headquarters", "WallLeft", "WallRight", "WoodWorkshop", "Storage", "Farm", "Barracks",
-	"EngineeringWorkshop", "AmmoWorkshop", "Headquarters+", "WallLeft+", "WallRight+", "Tower", "MetalWorkshop",
+	"EngineeringWorkshop", "AmmoWorkshop", "MetalWorkshop", "Headquarters+", "WallLeft+", "WallRight+", "Tower",
 	"Hospital", "ResearchDesk", "MedicineDepot", "Generator", "RepairStation"]
-const ECO_CORE := 9
+const ECO_CORE := 10
 const ECO_UPGRADES: Array[String] = ["WallLeft", "WallRight", "Storage", "Headquarters"]
 ## Toplamada ihtiyaç hedefleri (stok bunun altındaysa o kaynak öncelikli).
 const NEED_TARGET := {&"ammo": 60, &"food": 20, &"metal": 25, &"wood": 30, &"medicine": 8, &"fuel": 8}

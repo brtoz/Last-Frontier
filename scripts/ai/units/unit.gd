@@ -108,6 +108,8 @@ var pending_x := 0.0
 var _pending_left := 0.0
 ## Tezgâha varılamazsa (yol kapalı vb.) bu süre sonunda rol yine de verilir; bedel boşa gitmez.
 const PENDING_TIMEOUT := 30.0
+## İşçi, başka bir üretim işi bu kadar daha acilse elindeki üretim işini bırakıp ona geçer.
+const PRODUCE_SWITCH_MARGIN := 0.3
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 var _job_poll := 0.0
 var _patrol_dir := 1.0
@@ -299,6 +301,14 @@ func _think_worker(delta: float) -> void:
 	_job_poll -= delta
 	if _job_poll <= 0.0:
 		_job_poll = stats.job_poll_interval
+		# Üretim işi boşa çalışmaysa (depo dolu, girdi yok) bırak; çok daha acil bir üretim işi varsa ona geç.
+		if job != null and job.type == Job.Type.PRODUCE:
+			if job.score() < 0.0:
+				_drop_job()
+			else:
+				var other := JobBoard.peek_best(self, global_position, [Job.Type.PRODUCE])
+				if other != null and other.score() > job.score() + PRODUCE_SWITCH_MARGIN:
+					_drop_job()
 		var better := _claim_job(_job_rank(job) if job != null else INF)
 		if better != null:
 			_drop_job()

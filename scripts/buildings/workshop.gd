@@ -22,6 +22,9 @@ func _ready() -> void:
 func _on_batch_done(amount: int) -> void:
 	pending += amount
 
+func pending_amount() -> int:
+	return pending
+
 func can_produce() -> bool:
 	return data != null and pending < data.produce_amount * maxi(max_pending_batches, 1) \
 		and ResourceManager.can_afford(data.batch_input)
