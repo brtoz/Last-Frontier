@@ -144,12 +144,17 @@ func update_animation() -> void:
 ## Şu anki durum için animasyon adı (kare dosyasında olmayanlar yedeğe düşer).
 func desired_animation() -> StringName:
 	var f := visual.frames
+	var vx := _horizontal_speed()
+	var moving := vx > 2.0
+	# Etkileşim animasyonu yürümeyi örtmez: karakter hareket ediyorsa kısa animasyon bırakılır
+	# (yoksa yerde kayıyor gibi görünür).
+	if _transient == &"interact" and moving:
+		_transient = &""
+		_transient_left = 0.0
 	if _transient != &"":
 		var t := VisualKit.pick(f, [_transient])
 		if t != &"":
 			return t
-	var vx := _horizontal_speed()
-	var moving := vx > 2.0
 	var state: int = int(body.get("state")) if body.get("state") != null else -1
 	match kind:
 		Kind.PLAYER:

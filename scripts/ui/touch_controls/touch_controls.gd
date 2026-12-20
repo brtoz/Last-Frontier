@@ -10,6 +10,14 @@ extends Control
 @export var gauges_size := Vector2(34, 44)
 @export var gauges_gap := 2.0
 
+## Dokunuş sayılması için parmağın en çok kayabileceği mesafe (px) ve en uzun basma süresi (sn).
+@export var tap_max_move := 14.0
+@export var tap_max_sec := 0.4
+
+var _tap_finger := -1
+var _tap_start := Vector2.ZERO
+var _tap_time := 0.0
+
 @onready var joystick: VirtualJoystick = $Joystick
 @onready var interact_button: ContextButton = $InteractButton
 @onready var menu_button: TouchButton = $MenuButton
@@ -26,6 +34,32 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		menu_button.set_label_text(tr("Menü"))
+
+## Ekrana kısa dokunuş etkileşimdir (sağdaki düğmenin yerine). Menü, diyalog gibi arayüzler dokunuşu
+## kendileri tüketir; joystick ve menü düğmesinin üstündeki dokunuşlar sayılmaz.
+func _unhandled_input(event: InputEvent) -> void:
+	if not interact_button.tap_anywhere:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if _tap_finger == -1 and not _on_control(event.position):
+				_tap_finger = event.index
+				_tap_start = event.position
+				_tap_time = Time.get_ticks_msec() / 1000.0
+		elif event.index == _tap_finger:
+			_tap_finger = -1
+			var held := Time.get_ticks_msec() / 1000.0 - _tap_time
+			if held <= tap_max_sec and event.position.distance_to(_tap_start) <= tap_max_move:
+				interact_button.tap()
+	elif event is InputEventScreenDrag and event.index == _tap_finger:
+		if event.position.distance_to(_tap_start) > tap_max_move:
+			_tap_finger = -1
+
+func _on_control(pos: Vector2) -> bool:
+	for c in [joystick, menu_button, gauges]:
+		if c != null and c.is_visible_in_tree() and (c as Control).get_global_rect().grow(6.0).has_point(pos):
+			return true
+	return false
 
 func layout() -> void:
 	var vp := get_viewport_rect().size

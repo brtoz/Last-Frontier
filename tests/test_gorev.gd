@@ -454,13 +454,17 @@ func _test_sample_quests() -> void:
 	check(qm.is_active(&"bolum1_ilk_siginak"), "oyun açılışında Bölüm 1 kendiliğinden başlar")
 	check(_dialogues.has(&"bolum1_baslangic"), "Bölüm 1 başlangıç diyaloğu istenir")
 	check(not qm.is_active(&"yan_eczaci"), "yan görev Bölüm 1 bitmeden başlamaz")
+	# Yerleşim Karargâh'la başlar: ilk hedef Karargâh'ı kurmak.
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 0, "ilk hedef Karargâh")
+	EventBus.building_completed.emit(_make_building("headquarters"))
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 1, "Karargâh sonrası duvar hedefi")
 	var walls := [_make_building("wall"), _make_building("wall")]
 	for w in walls:
 		EventBus.building_completed.emit(w)
-	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 1, "iki duvar sonrası kule hedefi")
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 2, "iki duvar sonrası kule hedefi")
 	var tower := _make_building("watchtower")
 	EventBus.building_completed.emit(tower)
-	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 2, "kule sonrası gece hedefi")
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 3, "kule sonrası gece hedefi")
 	EventBus.day_started.emit(2)
 	check(qm.is_completed(&"bolum1_ilk_siginak"), "ilk gece geçince Bölüm 1 biter")
 	check(StoryState.chapter == 2, "Bölüm 1 ödülü: bölüm 2")

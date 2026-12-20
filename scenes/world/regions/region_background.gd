@@ -33,6 +33,10 @@ enum Style { SETTLEMENT, TOWN, FOREST, MILITARY, HOSPITAL, INDUSTRIAL, UNDERGROU
 @export var texture_speeds: PackedFloat32Array = PackedFloat32Array([0.0, 0.10, 0.30, 0.60, 0.80])
 ## Doku klasörü kimliği; boşsa üst Region'un `id`'si.
 @export var region_id := ""
+## Komşu bölgeyle geçiş genişliğinin yarısı (px); 0: eski sert kesik.
+@export var blend_width := 96.0
+## Geçiş şeridi sayısı (saydamlık basamakları).
+const BLEND_STEPS := 12
 ## Aranacak en yüksek katman numarası.
 const MAX_TEXTURE_LAYERS := 6
 
@@ -70,8 +74,16 @@ var _textures: Array[Texture2D] = []
 func _ready() -> void:
 	_build()
 	load_textures()
+	_order_by_position.call_deferred()
 	if not EventBus.settings_changed.is_connected(queue_redraw):
 		EventBus.settings_changed.connect(queue_redraw)
+
+## Sağdaki bölgenin arka planı soldakinin üstüne çizilsin (sınır geçişi için): z sırası konumdan.
+func _order_by_position() -> void:
+	var rr := _region_range()
+	if is_inf(rr.x) or blend_width <= 0.0:
+		return
+	z_index += clampi(roundi((rr.x + rr.y) * 0.5 / maxf(rr.y - rr.x, 1.0)), -20, 20)
 
 func _process(_delta: float) -> void:
 	var cx := _camera_x()
@@ -154,18 +166,35 @@ func _draw() -> void:
 	var rr := _region_range()
 	var cam_x := _last_cam_x if not is_inf(_last_cam_x) else _camera_x()
 	var half := _half_view_width()
-	var vmin := floorf(maxf(cam_x - half, rr.x))
-	var vmax := ceilf(minf(cam_x + half, rr.y))
+	var view_min := floorf(cam_x - half)
+	var view_max := ceilf(cam_x + half)
+	if is_inf(rr.x) or blend_width <= 0.0:
+		_draw_span(rr, cam_x, maxf(view_min, rr.x), minf(view_max, rr.y), 1.0)
+		return
+	# Bölge sınırında sert kesik olmasın: bu bölge sağ komşusunun içine `blend_width` kadar taşar
+	# (tam opak), sol sınırında ise 2 × blend_width boyunca şeritler hâlinde belirir. Sağdaki bölge
+	# soldakinin üstüne çizilir (z sırası _ready'de konumdan), böylece iki arka plan birbirine geçer.
+	var ramp_min := rr.x - blend_width
+	var ramp_max := rr.x + blend_width
+	var step := (ramp_max - ramp_min) / float(BLEND_STEPS)
+	for i in BLEND_STEPS:
+		var x0 := ramp_min + step * i
+		_draw_span(rr, cam_x, maxf(view_min, floorf(x0)), minf(view_max, floorf(x0 + step)), (float(i) + 0.5) / float(BLEND_STEPS))
+	_draw_span(rr, cam_x, maxf(view_min, floorf(ramp_max)), minf(view_max, rr.y + blend_width), 1.0)
+
+## Bölgenin katmanlarını [vmin, vmax) dünya aralığına kırparak, verilen saydamlıkla çizer.
+func _draw_span(rr: Vector2, cam_x: float, vmin: float, vmax: float, alpha: float) -> void:
 	if vmin >= vmax:
 		return
 	var center := (rr.x + rr.y) * 0.5 if not is_inf(rr.x) else 0.0
 	var origin := global_position.x
 	var base := rr.x if not is_inf(rr.x) else 0.0
+	var mod := Color(1, 1, 1, alpha)
 	if _sky_texture:
-		_draw_texture_layer(_sky_texture, _texture_speed(0), cam_x, center, base, origin, vmin, vmax)
+		_draw_texture_layer(_sky_texture, _texture_speed(0), cam_x, center, base, origin, vmin, vmax, mod)
 	if uses_textures():
 		for i in visible_layer_count():
-			_draw_texture_layer(_textures[i], _texture_speed(i + 1), cam_x, center, base, origin, vmin, vmax)
+			_draw_texture_layer(_textures[i], _texture_speed(i + 1), cam_x, center, base, origin, vmin, vmax, mod)
 		return
 	if _layers.is_empty():
 		return
@@ -187,6 +216,7 @@ func _draw() -> void:
 				if x1 <= x0:
 					continue
 				var col: Color = details[i] if shape[1] else colors[i]
+				col.a *= alpha
 				draw_rect(Rect2(x0 - origin, rect.position.y, x1 - x0, rect.size.y), col)
 
 func _texture_speed(n: int) -> float:
@@ -194,7 +224,7 @@ func _texture_speed(n: int) -> float:
 
 ## Dokuyu bölge aralığına kırparak yatayda tekrarlar; alt kenarı y = 0. Konumlar tam sayı.
 func _draw_texture_layer(tex: Texture2D, speed: float, cam_x: float, center: float, base: float,
-		origin: float, vmin: float, vmax: float) -> void:
+		origin: float, vmin: float, vmax: float, mod := Color.WHITE) -> void:
 	var w := tex.get_width()
 	var h := tex.get_height()
 	if w <= 0 or h <= 0:
@@ -209,7 +239,7 @@ func _draw_texture_layer(tex: Texture2D, speed: float, cam_x: float, center: flo
 		var x1 := minf(off + period_px, vmax)
 		if x1 <= x0:
 			continue
-		draw_texture_rect_region(tex, Rect2(x0 - origin, -h, x1 - x0, h), Rect2(x0 - off, 0, x1 - x0, h))
+		draw_texture_rect_region(tex, Rect2(x0 - origin, -h, x1 - x0, h), Rect2(x0 - off, 0, x1 - x0, h), mod)
 
 func _colors(custom: PackedColorArray, defaults: Dictionary) -> Array:
 	var out: Array = (defaults[style] as Array).duplicate()

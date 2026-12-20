@@ -199,6 +199,10 @@ func apply(saveables: Dictionary) -> void:
 			_log("'%s' verisi geçersiz, atlandı." % id)
 			continue
 		nodes[id].load_save_data(saveables[id])
+	# Kayıtta hiç yer almayan düğümler (eski sürüm kayıtları): isteyen kendi varsayılanını kurar.
+	for id: String in nodes:
+		if not saveables.has(id) and nodes[id].has_method("on_missing_from_save"):
+			nodes[id].on_missing_from_save()
 
 func _order(id: String) -> int:
 	for i in LOAD_ORDER.size():

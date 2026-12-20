@@ -1128,3 +1128,7 @@ msgstr "running, workshops +%d%%"
 #: scripts/story/cutscene_player.gd
 msgid "Atla"
 msgstr "Skip"
+
+#: scripts/buildings/build_site.gd
+msgid "%s: önce Karargâh'ı kur"
+msgstr "%s: build the Headquarters first"

@@ -11,6 +11,10 @@ const BUTTON_TEXT := "Kullan"  # i18n
 const DEFAULT_PROMPT := "Etkileşim"  # i18n
 const PROMPT_WIDTH := 240.0
 
+## Ekrana dokununca etkileşim (TouchControls dokunuşu yakalar): daire çizilmez ve düğmenin kendisi
+## dokunuş almaz; yalnızca istem şeridi görünür. false: eski görünür düğme.
+@export var tap_anywhere := true
+
 var target: Node = null
 var _prompt: Label
 
@@ -34,8 +38,35 @@ func _ready() -> void:
 	_prompt.offset_bottom = -6.0
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(_prompt)
+	if tap_anywhere:
+		# Daire yok: istem şeridi düğmenin alt kenarına iner.
+		_prompt.offset_top = -18.0
+		_prompt.offset_bottom = 0.0
+		_prompt.anchor_top = 1.0
+		_prompt.anchor_bottom = 1.0
+		if _label != null:
+			_label.visible = false
 	EventBus.interaction_target_changed.connect(set_target)
 	set_target(null)
+
+func _hit(pos: Vector2) -> bool:
+	return false if tap_anywhere else super._hit(pos)
+
+func _draw() -> void:
+	if not tap_anywhere:
+		super._draw()
+
+## Ekrana dokunuşla etkileşim: hedef varsa `interact` eylemini bir kez yollar. true: yollandı.
+func tap() -> bool:
+	if not enabled or not is_visible_in_tree():
+		return false
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		ev.strength = 1.0 if pressed else 0.0
+		Input.parse_input_event(ev)
+	return true
 
 func set_target(t: Node) -> void:
 	target = t

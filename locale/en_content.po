@@ -455,9 +455,6 @@ msgstr "Decide: broadcast or hand over?"
 msgid "İlk Sığınak"
 msgstr "First Shelter"
 
-msgid "Benzin istasyonunun çevresini duvarlarla kapat, bir gözetleme kulesi kur ve ilk geceden sağ çık."
-msgstr "Wall off the gas station, build a watchtower and survive the first night."
-
 msgid "İki savunma duvarı kur"
 msgstr "Build two defense walls"
 
@@ -1455,3 +1452,9 @@ msgstr "We made SINIR-7. We must find its reversal too. No word from Leyla, who 
 
 msgid "Yayını her gece kendim açıyorum. Biri duyarsa... belki affediliriz."
 msgstr "I start the broadcast myself every night. If someone hears it... maybe we will be forgiven."
+
+msgid "Karargâh'ı kur"
+msgstr "Build the Headquarters"
+
+msgid "Önce Karargâh'ı kur. Sonra çevresini duvarlarla kapat, bir gözetleme kulesi kur ve ilk geceden sağ çık."
+msgstr "Build the Headquarters first. Then wall it in, build a watchtower and survive the first night."

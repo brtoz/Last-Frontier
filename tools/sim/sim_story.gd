@@ -200,8 +200,8 @@ func _act() -> void:
 # --- Ekonomi kipi ---
 ## Ekonomi kipinde kurma sırası: sıradaki bina karşılanamıyorsa kaynak biriktirilir (alttakiler kurulmaz).
 ## "+" eki: o binayı bir seviye geliştir (araştırma şartı karşılanmamışsa atla).
-const ECO_ORDER: Array[String] = ["WallLeft", "WallRight", "Storage", "Farm", "Barracks", "EngineeringWorkshop",
-	"AmmoWorkshop", "Headquarters", "Headquarters+", "WallLeft+", "WallRight+", "Tower", "Hospital", "MetalWorkshop",
+const ECO_ORDER: Array[String] = ["Headquarters", "WallLeft", "WallRight", "Storage", "Farm", "Barracks", "EngineeringWorkshop",
+	"AmmoWorkshop", "Headquarters+", "WallLeft+", "WallRight+", "Tower", "Hospital", "MetalWorkshop",
 	"WoodWorkshop", "ResearchDesk", "MedicineDepot", "Generator", "RepairStation"]
 const ECO_CORE := 8
 const ECO_UPGRADES: Array[String] = ["WallLeft", "WallRight", "Storage", "Headquarters"]

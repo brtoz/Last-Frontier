@@ -141,71 +141,86 @@ position = Vector2(1900, 0)
 [node name="WallLeft" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-806, 0)
 building_data = ExtResource("b_wall")
+requires_hq = true
 
 [node name="Tower" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-194, 0)
 building_data = ExtResource("b_tower")
+requires_hq = true
 
 [node name="WallRight" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(866, 0)
 building_data = ExtResource("b_wall")
+requires_hq = true
 
 [node name="Storage" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-450, 0)
 building_data = ExtResource("i_storage")
+requires_hq = true
 
 [node name="Farm" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-102, 0)
 building_data = ExtResource("i_farm")
+requires_hq = true
 required_flag = &"bolum2_tamam"
 locked_reason = "Bölüm 2'yi bitir"
 
 [node name="EngineeringWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(346, 0)
 building_data = ExtResource("i_eng")
+requires_hq = true
 
 [node name="AmmoWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(462, 0)
 building_data = ExtResource("i_ammo")
+requires_hq = true
 
 [node name="Hospital" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(590, 0)
 building_data = ExtResource("i_hospital")
+requires_hq = true
 
 [node name="ResearchDesk" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-262, 0)
 building_data = ExtResource("n_desk")
+requires_hq = true
 required_flag = &"bolum3_tamam"
 locked_reason = "Bölüm 3'ü bitir"
 
 [node name="Headquarters" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(78, 0)
 building_data = ExtResource("a2_headquarters")
-prebuilt_level = 1
+legacy_prebuilt_level = 1
 
 [node name="Barracks" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(218, 0)
 building_data = ExtResource("a2_barracks")
+requires_hq = true
 
 [node name="WoodWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-554, 0)
 building_data = ExtResource("a2_wood_workshop")
+requires_hq = true
 
 [node name="MedicineDepot" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-646, 0)
 building_data = ExtResource("a2_medicine_depot")
+requires_hq = true
 
 [node name="MetalWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(-738, 0)
 building_data = ExtResource("a2_metal_workshop")
+requires_hq = true
 
 [node name="Generator" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(706, 0)
 building_data = ExtResource("a2_generator")
+requires_hq = true
 
 [node name="RepairStation" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(798, 0)
 building_data = ExtResource("a2_repair_station")
+requires_hq = true
 
 [node name="Buildings" type="Node2D" parent="."]
 

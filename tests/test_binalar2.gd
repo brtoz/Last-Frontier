@@ -415,7 +415,14 @@ func _test_map_hq_and_save() -> void:
 		var s := a.get_node_or_null("BuildSites/" + SITE_NAMES[id]) as BuildSite
 		check(s != null and s.building_data != null and s.building_data.id == id, "test_map'te %s noktası" % id)
 	var hq := a.get_node("BuildSites/Headquarters") as BuildSite
-	check(hq.state == BuildSite.State.BUILT and hq.level() == 1 and Settlement.hq_level == 1, "yeni oyunda Karargâh seviye 1 kurulu")
+	# Yeni oyunda yerleşim kurulu gelmez: Karargâh'ı oyuncu kurar, öbür noktalar o zamana dek kilitlidir.
+	check(hq.state == BuildSite.State.EMPTY and Settlement.hq_level == 0, "yeni oyunda Karargâh kurulu değil")
+	var wall_site := a.get_node("BuildSites/WallLeft") as BuildSite
+	check(wall_site.needs_hq() and wall_site.is_locked() and wall_site.get_prompt().contains("Karargâh"), "Karargâh yokken duvar kilitli")
+	check(not hq.is_locked() and ResourceManager.can_afford(hq.building_data.cost), "Karargâh başlangıç kaynağıyla kurulabilir")
+	hq._spawn_building(-1.0, {}, 1)
+	check(hq.state == BuildSite.State.BUILT and hq.level() == 1 and Settlement.hq_level == 1, "Karargâh kurulunca seviye 1")
+	check(not wall_site.needs_hq(), "Karargâh kurulunca duvar açılır")
 	# duvarların içinde, birbiriyle çakışmayan noktalar
 	var wl := (a.get_node("BuildSites/WallLeft") as Node2D).position.x
 	var wr := (a.get_node("BuildSites/WallRight") as Node2D).position.x

@@ -25,6 +25,11 @@ enum State { EMPTY, BUILDING, BUILT }
 ## > 0 ise yeni oyunda bina bu seviyede kurulu gelir (A2: Karargâh seviye 1). Kayıt yüklenirse kayıttaki
 ## durum geçerlidir; kayıtta bu nokta yoksa (1.0.0 kayıtları) kurulu kalır.
 @export var prebuilt_level := 0
+## > 0 ise, bu noktayı içermeyen eski bir kayıt yüklendiğinde bina bu seviyede kurulu gelir
+## (1.0.0 kayıtlarında Karargâh noktası yoktu; yeni oyunda Karargâh'ı oyuncu kurar).
+@export var legacy_prebuilt_level := 0
+## true ise Karargâh kurulmadan bu noktada inşaat başlatılamaz (yerleşim önce Karargâh'la başlar).
+@export var requires_hq := false
 
 @export_group("Hikâye kilidi (X2)")
 ## Boş değilse bu hikâye bayrağı (StoryState) konana kadar nokta kilitli: inşa edilemez, istemde
@@ -57,6 +62,11 @@ func _ready() -> void:
 
 ## Hazır kurulu bina (Karargâh): ertelenir, böylece `Buildings` kapsayıcısı hazır olur ve aynı karede
 ## gelen kayıt yüklemesi önceliklidir.
+## Eski kayıt (SaveManager.apply): bu nokta kayıtta yoksa bina `legacy_prebuilt_level` seviyesinde kurulu gelir.
+func on_missing_from_save() -> void:
+	if legacy_prebuilt_level > 0 and state == State.EMPTY and building_data != null and is_inside_tree():
+		_spawn_building(-1.0, {}, legacy_prebuilt_level)
+
 func _spawn_prebuilt() -> void:
 	if _loaded or state != State.EMPTY or building_data == null or not is_inside_tree():
 		return
@@ -81,6 +91,8 @@ func get_prompt() -> String:
 			return tr("%s inşa ediliyor (%%%d)") % [tr(building_data.display_name), int(job.ratio() * 100.0) if job else 0]
 		State.BUILT:
 			return _upgrade_prompt()
+	if needs_hq():
+		return tr("%s: önce Karargâh'ı kur") % tr(building_data.display_name)
 	if is_locked():
 		return tr("%s kilitli: %s") % [tr(building_data.display_name), tr(locked_reason) if locked_reason != "" else tr("hikâyede ilerle")]
 	if not building_data.prerequisite_met(get_tree()):
@@ -107,9 +119,13 @@ func _on_interact(_actor: Node) -> void:
 	_start_job(0.0)
 	EventBus.construction_started.emit(self)
 
-## Hikâye kilidi: `required_flag` konmadıysa true.
+## Kilit: hikâye bayrağı (`required_flag`) konmadıysa ya da Karargâh şartı sağlanmadıysa true.
 func is_locked() -> bool:
-	return required_flag != &"" and not StoryState.has_flag(required_flag)
+	return needs_hq() or (required_flag != &"" and not StoryState.has_flag(required_flag))
+
+## Karargâh şartı: `requires_hq` açıkken yerleşimde Karargâh yoksa true (Karargâh'ın kendisi hariç).
+func needs_hq() -> bool:
+	return requires_hq and building_data != null and building_data.id != "headquarters" and Settlement.hq_level <= 0
 
 # --- Geliştirme (GDD 8.3) ---
 ## Bina seviyesi (bina yoksa 0).

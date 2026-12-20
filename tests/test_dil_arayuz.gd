@@ -513,7 +513,7 @@ func _test_turkish_unchanged() -> void:
 	var site := get_tree().get_first_node_in_group(Const.GROUP_BUILD_SITES)
 	if site != null and site.has_method("get_prompt"):
 		var p: String = site.get_prompt()
-		check(p.contains("İnşa et") or p.contains("eksik") or p.contains("gerekli") or p.contains("kilitli") or p.contains("Sv."), "Türkçe istem aynı: %s" % p)
+		check(p.contains("İnşa et") or p.contains("eksik") or p.contains("gerekli") or p.contains("kilitli") or p.contains("Sv.") or p.contains("Karargâh"), "Türkçe istem aynı: %s" % p)
 	menu.close()
 	sv2.free()
 	await _frames(2)
