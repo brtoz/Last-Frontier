@@ -31,7 +31,7 @@ cost = {
 &"wood": 6
 }
 work_required = 8.0
-max_health = 300.0
+max_health = 400.0
 scene = ExtResource("2_scene")
 health_modifier_key = &"wall_health"
 levels = Array[ExtResource("lv_script")]([SubResource("lv2"), SubResource("lv3")])

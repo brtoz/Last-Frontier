@@ -86,3 +86,9 @@ Yerleşim genişletildikten ve görseller yenilendikten sonra yapılan bot koşu
 - **Sıradan geceler:** geç dönemde sıradan bir dalga da iki duvarı birden yıkıp yerleşimi bitirebiliyor (bir koşuda 9. gece, 31 zombi, 19 kayıp). Brute'un bina hasarı (14 × 4, 2,2 sn'de bir) duvar canına (en çok 1287) göre yüksek.
 - **Ekonomi kipi:** bot kendi kaynağıyla finale varamıyor. Karargâh yükseltilmeden nüfus 10'da kalıyor; yükseltilince 16'ya çıkıyor ama mermi 7–10. günlerde bitiyor ve metal sıfıra yakın kalıyor. Denenen ayarlar (mühimmat atölyesi 8 mermi, atölye metal bedeli 4, yüksek moral eşiği 85, başlangıçta hurda yığını, Kasaba ve Orman çarpanı 1,5, Metal Atölyesi parti işi 20) tek başına yetmedi.
 - **Bot notu:** bot oyuncunun canını sürekli doldurduğu için birlikler bitse de oyun "kaybedildi" demiyor; bu oyunun değil botun davranışı.
+
+### Sıradan gecelerdeki çöküş (uygulanan ayar)
+- **Bulgu:** stok dolu koşularda (final 14. günde, 4 tohum) kayıpların 79'da 74'ü yerleşimin içinde ve 56'sı asker; öldürenler Runner (39) ve Brute (32). Bir duvar yıkılınca içeri giren zombiler askerleri yakın mesafede öldürüyor, sonraki geceler tutulamıyor. Dört koşunun ikisi kaybedildi.
+- **Yalnız Brute bina çarpanı 4 → 2,5:** duvar yıkılan gece sayısı azaldı (13 gecede 5–8 yerine 1–5) ama yine dört koşunun ikisi kaybedildi.
+- **Uygulanan:** Brute `building_damage_mult` 4 → 2,5 ve duvar `max_health` 300 → 400 (seviye ve araştırma çarpanlarıyla en çok ~2060). Altı tohumun altısı finale ulaştı; sıradan gecelerde kayıp 0–3, duvar yıkılan gece 1–3, toplam kayıp 2–14.
+- Örnek küçük (altı koşu) ve bot stok dolu oynuyor; gerçek oyuncuda sonuç farklı olabilir.

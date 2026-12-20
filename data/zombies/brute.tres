@@ -15,5 +15,5 @@ detect_range = 80.0
 death_linger_sec = 0.5
 body_size = Vector2(22, 36)
 color = Color(0.3, 0.3, 0.38, 1)
-building_damage_mult = 4.0
+building_damage_mult = 2.5
 unit_detect_range = 24.0
