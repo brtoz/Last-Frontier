@@ -273,7 +273,8 @@ func _core_built(sites: Node) -> bool:
 	for i in ECO_CORE:
 		if ECO_ORDER[i].ends_with("+"): continue
 		var s := sites.get_node_or_null(ECO_ORDER[i]) as BuildSite
-		if s and s.state == BuildSite.State.EMPTY: return false
+		# Hikâye kilidindeki nokta çekirdeği bekletmez (yoksa Karargâh geliştirilemez, nüfus dolar, hikâye de ilerlemez).
+		if s and s.state == BuildSite.State.EMPTY and not s.is_locked(): return false
 	return true
 
 func _need(type: StringName) -> float:
