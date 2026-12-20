@@ -39,9 +39,13 @@ func loot() -> Dictionary:
 func _on_interact(_actor: Node) -> void:
 	if opened:
 		return
-	var got := loot()
-	for type in got:
-		ResourceManager.add(type, int(got[type]))
+	# Bildirilen miktar, depo kapasitesi kestikten sonra gerçekten eklenendir (dolu türde 0).
+	var got := {}
+	var want := loot()
+	for type in want:
+		var before := ResourceManager.get_amount(type)
+		ResourceManager.add(type, int(want[type]))
+		got[type] = ResourceManager.get_amount(type) - before
 	opened = true
 	_refresh()
 	EventBus.cache_opened.emit(self, got)

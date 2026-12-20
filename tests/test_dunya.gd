@@ -287,6 +287,18 @@ func _test_cache() -> void:
 	check(ResourceManager.get_amount(Const.RES_AMMO) == before, "yüklenen boş depo kaynak vermez")
 	cache2.load_save_data({"opened": false})
 	check(cache2.can_interact(null), "kapalı kayıt depoyu yeniden doldurur")
+	# Depo kapasitesi doluyken bildirilen miktar gerçekten eklenendir.
+	ResourceManager.set_capacity(Const.RES_AMMO, ResourceManager.get_amount(Const.RES_AMMO) + 3)
+	var capped := [{}]
+	var on_capped := func(c: Node, loot: Dictionary) -> void:
+		if c == cache2:
+			capped[0] = loot
+	EventBus.cache_opened.connect(on_capped)
+	cache2.interact(null)
+	EventBus.cache_opened.disconnect(on_capped)
+	check(int(capped[0].get(Const.RES_AMMO, -1)) == 3, "kapasite kesince cache_opened eklenen miktarı bildirir (%s)" % [capped[0]])
+	check(ResourceManager.get_amount(Const.RES_AMMO) == ResourceManager.get_capacity(Const.RES_AMMO), "stok kapasitede")
+	ResourceManager.set_capacity(Const.RES_AMMO, -1)
 	cache2.free()
 	region.free()
 	ResourceManager.reset()
