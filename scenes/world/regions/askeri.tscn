@@ -166,6 +166,7 @@ region_id = &"askeri"
 look = 1
 display_name = "Kilitli sığınak kapağı"
 requires_engineer = true
+required_research = &"insaat_teknikleri"
 reward_equipment = &"durbun"
 reward_resources = {"ammo": 15, "metal": 5}
 document = ExtResource("a4_doc")

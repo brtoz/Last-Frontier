@@ -27,6 +27,7 @@ const FRAMES := {
 const BLOCK_NONE := &""
 const BLOCK_OPENED := &"opened"
 const BLOCK_ENGINEER := &"engineer"
+const BLOCK_RESEARCH := &"research"
 const BLOCK_EQUIPMENT := &"equipment"
 const BLOCK_NIGHT := &"night"
 
@@ -43,6 +44,8 @@ const BLOCK_NIGHT := &"night"
 @export_group("Şartlar")
 @export var requires_engineer := false
 @export var required_equipment: StringName = &""
+## GDD 3.3: boş değilse bu araştırma tamamlanmadan açılamaz.
+@export var required_research: StringName = &""
 @export var day_only := false
 
 @export_group("İçerik")
@@ -108,6 +111,8 @@ func block_reason() -> StringName:
 		return BLOCK_NIGHT
 	if required_equipment != &"" and not Equipment.has(required_equipment):
 		return BLOCK_EQUIPMENT
+	if required_research != &"" and is_inside_tree() and not ResearchManager.is_research_done(get_tree(), required_research):
+		return BLOCK_RESEARCH
 	if requires_engineer and not has_engineer():
 		return BLOCK_ENGINEER
 	return BLOCK_NONE
@@ -141,6 +146,8 @@ func get_prompt() -> String:
 			var d := Equipment.get_data(required_equipment)
 			var eq := tr(d.display_name) if d != null else String(required_equipment)
 			return tr("%s: %s gerekli") % [n, eq]
+		BLOCK_RESEARCH:
+			return tr("%s: %s araştırması gerekli") % [n, ResearchManager.title_of(get_tree(), required_research)]
 		BLOCK_ENGINEER:
 			return tr("%s: mühendis gerekli") % n
 	return "%s: %s" % [tr(action_verb), n]
