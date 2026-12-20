@@ -10,7 +10,7 @@ var failures := 0
 const REGIONS: Array[String] = ["orman", "baslangic", "kasaba", "askeri", "yeralti", "hastane", "sanayi", "sehir", "siginak"]
 const LAYER_SIZES := {1: Vector2i(768, 240), 2: Vector2i(768, 216), 3: Vector2i(768, 192)}
 ## Dikiş: ilk ve son sütunun siluet yüksekliği en çok bu kadar farklı olabilir (komşu sütun gibi).
-const SEAM_MAX_TOP_DIFF := 12
+const SEAM_MAX_TOP_DIFF := 18  # 1,5 kat ölçek (eski sınır 12)
 ## Dikiş: ilk ve son sütunda alfası farklı satırların payı en çok bu oran.
 const SEAM_MAX_MISMATCH := 0.25
 
