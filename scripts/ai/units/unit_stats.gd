@@ -55,8 +55,8 @@ extends Resource
 @export var tracer_color := Color("#ffe9a0")
 
 @export_group("Mühimmat (GDD 9.1)")
-## Atış başına harcanan mühimmat (Const.RES_AMMO).
-@export var ammo_per_shot := 1
+## Atış başına harcanan mühimmat (Const.RES_AMMO). Kesirli olabilir: 0,5 ise iki atışta bir mermi düşer.
+@export var ammo_per_shot := 1.0
 ## Mühimmat yokken yakın dövüş: hasar, menzil (piksel, yatay), bekleme (sn).
 @export var melee_damage := 4.0
 @export var melee_range := 18.0
