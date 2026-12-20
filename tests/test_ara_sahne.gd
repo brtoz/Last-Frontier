@@ -270,14 +270,26 @@ func _test_recordings() -> void:
 	check(rec != null, "muhtar teybi")
 	var rp := RecordingPlayer.ensure(get_tree(), self)
 	check(rp != null and RecordingPlayer.ensure(get_tree()) == rp, "tek oynatıcı")
-	check(rec.audio_stream("tr") == null, "ses dosyası henüz yok (sessiz kip)")
+	# Seslendirme dosyası var (1.1.0): ses çalar, süre ses dosyasından gelir.
+	check(rec.audio_stream("tr") != null and rec.audio_stream("en") != null, "seslendirme dosyaları var (TR ve EN)")
 	check(rp.play(rec), "kayıt çalar")
-	check(rp.is_playing() and rp.is_silent(), "sessiz kipte altyazıyla oynar")
+	check(rp.is_playing() and not rp.is_silent(), "seslendirmeyle oynar")
 	check(rp.subtitle_text() == tr(String(rec.lines[0].text)), "ilk altyazı")
 	check(rp.speaker_text() == tr(String(rec.lines[0].speaker)), "konuşan adı")
-	check(rp.total_time() >= rec.target_seconds, "en az hedef süre kadar (%.1f)" % rp.total_time())
+	check(absf(rp.total_time() - rec.target_seconds) <= rec.target_seconds * 0.4, "süre hedefe yakın (%.1f)" % rp.total_time())
 	rp._process(rp.total_time() * 0.6)
 	check(rp.line_index() > 0, "altyazı ilerler")
+	rp.stop()
+	check(not rp.is_playing(), "durdurulunca kapanır")
+	# Sessiz kip: ses dosyası olmayan kayıt yalnız altyazıyla, okuma süresince oynar.
+	var mute := rec.duplicate() as RecordingData
+	mute.id = &"test_sessiz_kayit"
+	check(mute.audio_stream("tr") == null, "ses dosyası olmayan kayıt (sessiz kip)")
+	check(rp.play(mute), "sessiz kayıt çalar")
+	check(rp.is_playing() and rp.is_silent(), "sessiz kipte altyazıyla oynar")
+	check(rp.total_time() >= mute.target_seconds, "en az hedef süre kadar (%.1f)" % rp.total_time())
+	rp._process(rp.total_time() * 0.6)
+	check(rp.line_index() > 0, "sessiz kipte altyazı ilerler")
 	rp._process(rp.total_time())
 	check(not rp.is_playing(), "okuma süresi bitince kapanır")
 	# Dokununca kapanır.
