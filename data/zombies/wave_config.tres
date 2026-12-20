@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("1_cfg")
 base_count = 4
-count_per_day = 2.0
+count_per_day = 1.5
 late_start_day = 8
 count_per_day_late = 1.0
 count_per_chapter = 1.0
