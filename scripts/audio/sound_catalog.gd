@@ -51,6 +51,7 @@ const ENTRIES: Array = [
 	[&"sfx_ending", &"sfx", 1, "final ekranı açılışı: ağır, duygusal tek vuruş ve yankı, 3 sn"],
 	# --- Arayüz ---
 	[&"ui_click", &"ui", 3, "arayüz düğmesi: kısa mekanik tık, 0.1 sn"],
+	[&"ui_deny", &"ui", 1, "yapılamadı (kaynak yetmiyor, kilitli): alçalan iki kısa, tok tını, 0.25 sn"],
 	# --- Müzik (döngü; kuyruk-başı pürüzsüz) ---
 	[&"music_menu", &"music", 1, "ana menü: sade, kasvetli piyano ve pad, ~90 sn döngü"],
 	[&"music_day", &"music", 1, "gündüz: sakin, melankolik akustik gitar ve pad, ~120 sn döngü"],

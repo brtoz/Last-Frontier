@@ -277,6 +277,9 @@ func _test_upgrade_buttons() -> void:
 	_build(site)
 	check(site.state == BuildSite.State.BUILT and site.level() == 1, "duvar kuruldu Sv.1")
 	ResourceManager.reset()
+	# Başlangıç stoğu 2. seviyeye yeter; eksik durumu için boşalt.
+	for t in [Const.RES_WOOD, Const.RES_METAL]:
+		ResourceManager.spend({t: ResourceManager.get_amount(t)})
 	menu.open()
 	check(menu.upgrade_button_count() == 1, "kurulu binada geliştirme düğmesi")
 	var info := ManagementMenu.upgrade_info(site)

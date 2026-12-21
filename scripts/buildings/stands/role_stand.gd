@@ -66,11 +66,13 @@ func get_prompt() -> String:
 
 func _on_interact(_actor: Node) -> void:
 	if not has_candidate():
+		deny()
 		return
 	var typed := {}
 	for type in cost:
 		typed[StringName(type)] = int(cost[type])
 	if not typed.is_empty() and not ResourceManager.spend(typed):
+		deny()
 		return
 	var um := _manager()
 	if um.has_method(&"send_to_stand"):

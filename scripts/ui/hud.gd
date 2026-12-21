@@ -88,6 +88,7 @@ func _ready() -> void:
 	EventBus.obstacle_cleared.connect(_on_obstacle_cleared)
 	EventBus.unit_injured.connect(_on_unit_injured)
 	EventBus.unit_died.connect(_on_unit_died)
+	EventBus.interaction_denied.connect(func(_t: Node, reason: String) -> void: notify(reason, UiStyle.WARN))
 	EventBus.quest_started.connect(_on_quest_started)
 	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())
 	EventBus.quest_completed.connect(_on_quest_completed)

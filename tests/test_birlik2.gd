@@ -33,7 +33,9 @@ func run() -> int:
 	await _test_roles()
 	await _test_role_jobs()
 	await _test_job_priority()
+	await _test_shared_build()
 	await _test_repair()
+	await _test_repair_cost()
 	await _test_injury()
 	await _test_doctor()
 	await _test_hunger()
@@ -229,6 +231,55 @@ func _test_job_priority() -> void:
 		t.queue_free()
 	await _free_manager(um)
 
+# --- 3b. Aynı inşaatta birden çok işçi ---
+func _test_shared_build() -> void:
+	_set_night(false)
+	ResourceManager.reset()
+	var um := _make_manager()
+	var site := (load("res://scenes/buildings/build_site.tscn") as PackedScene).instantiate() as BuildSite
+	var data := WALL_DATA.duplicate() as BuildingData
+	data.work_required = 1000.0
+	site.building_data = data
+	site.site_id = "OrtakInsaat"
+	add_child(site)
+	var ws: Array[Unit] = []
+	for i in 2:
+		ws.append(um.spawn_unit(W, Vector2(-20.0 + i * 40.0, 0)))
+	site.interact(null)
+	await _frames(40)
+	check(site.job != null and site.job.worker_count() == 2, "iki işçi aynı inşaatta")
+	check(ws[0].state == Unit.State.WORKING and ws[1].state == Unit.State.WORKING, "ikisi de çalışıyor")
+	check(absf(ws[0].global_position.x - ws[1].global_position.x) >= 5.0, "iki işçi üst üste durmaz")
+	var d0 := site.job.work_done
+	await _frames(30)
+	var per_frame := (site.job.work_done - d0) / 30.0 * Engine.physics_ticks_per_second
+	check(absf(per_frame - 2.0 * um.unit_stats.work_speed) < 0.15, "iki işçi iki kat hızlı kurar (%.2f/sn)" % per_frame)
+	for i in 2:
+		ws.append(um.spawn_unit(W, Vector2(60.0 + i * 20.0, 0)))
+	await _frames(60)
+	check(site.job.worker_count() == data.max_builders and data.max_builders == 3, "bir inşaatta en çok 3 işçi (%d)" % site.job.worker_count())
+	var first := site.job.worker as Unit
+	first.health.take_damage(10000.0)
+	check(site.job.worker_count() == 2 and not site.job.has_worker(first), "ölen işçi listeden düşer")
+	await _frames(40)
+	check(site.job.worker_count() == 3 and site.job.has_worker(ws[3]), "ölen işçinin yerini boştaki alır")
+	_set_night(true)
+	await _frames(3)
+	check(not site.job.is_claimed(), "gece herkes inşaatı bırakır")
+	_set_night(false)
+	await _frames(40)
+	var progress := site.job.work_done
+	check(site.job.worker_count() == 3 and progress > 0.0, "gündüz kaldığı yerden sürer")
+	site.job.add_work(1000.0)
+	await _frames(3)
+	check(site.state == BuildSite.State.BUILT, "inşaat biter")
+	check(um.get_units(W).all(func(u: Unit) -> bool: return u.job == null), "bitince bütün işçiler boşa çıkar")
+	site.building.queue_free()
+	site.queue_free()
+	await _free_manager(um)
+	Settlement.reset()  # ölen işçi morali düşürdü
+	ResourceManager.reset()
+
 # --- 4. Onarım ---
 func _test_repair() -> void:
 	_set_night(false)
@@ -236,6 +287,8 @@ func _test_repair() -> void:
 	var um := _make_manager()
 	var rm := um.get_node("RepairManager") as RepairManager
 	rm.hp_per_work = 100.0  # testte hızlı onarım
+	rm.max_cost_ratio = 10.0  # burada can başına odun sınanır; tavan _test_repair_cost'ta
+	DayNightManager.day = rm.free_days + 1  # bedelsiz günlerden sonra
 	var wall := _make_wall(150.0)
 	await _frames(2)
 	var hc := HealthComponent.of(wall)
@@ -315,6 +368,83 @@ func _test_repair() -> void:
 	tw.queue_free()
 	await _free_manager(um)
 	ResourceManager.reset()
+	DayNightManager.day = 1
+
+## Onarım bedeli: ilk günler bedelsiz; sonra bir onarım, binaya harcanan odunun yarısını geçmez.
+func _test_repair_cost() -> void:
+	_set_night(false)
+	ResourceManager.reset()
+	var um := _make_manager()
+	var rm := um.get_node("RepairManager") as RepairManager
+	rm.scan_interval = 1000.0  # taramayı test yapar
+	await _frames(2)
+	var wall := _make_wall(150.0)
+	var hc := HealthComponent.of(wall)
+	check(rm.free_days == 3, "ilk üç gün bedelsiz")
+	check(rm.wood_cap(wall) == 3, "6 odunluk duvarın onarım tavanı 3 (%d)" % rm.wood_cap(wall))
+
+	# 3. gün, odun yokken bile onarılır ve odun harcanmaz.
+	DayNightManager.day = 3
+	ResourceManager.spend({Const.RES_WOOD: ResourceManager.get_amount(Const.RES_WOOD)})
+	hc.take_damage(hc.max_health * 0.7)
+	rm.scan()
+	check(rm.job_for(wall) != null, "bedelsiz günlerde odun olmadan da onarım ilan edilir")
+	rm.job_for(wall).add_work(INF)
+	check(is_equal_approx(hc.health, hc.max_health), "bedelsiz onarım bitti (%s)" % hc.health)
+	ResourceManager.add(Const.RES_WOOD, 100)
+	hc.take_damage(hc.max_health * 0.7)
+	rm.scan()
+	rm.job_for(wall).add_work(INF)
+	check(ResourceManager.get_amount(Const.RES_WOOD) == 100, "bedelsiz onarım odun harcamaz")
+
+	# 4. gün: 280 can eskiden 14 odundu; şimdi tavan 3. İş adım adım ilerler.
+	DayNightManager.day = 4
+	hc.take_damage(hc.max_health * 0.7)
+	rm.scan()
+	var j := rm.job_for(wall)
+	for i in 100:
+		if not j.is_done:
+			j.add_work(j.work_required / 90.0)
+	check(is_equal_approx(hc.health, hc.max_health), "tavanlı onarım tam cana getirir (%s)" % hc.health)
+	check(ResourceManager.get_amount(Const.RES_WOOD) == 97, "ağır onarım 3 odun (%d)" % (100 - ResourceManager.get_amount(Const.RES_WOOD)))
+
+	# Küçük hasarda tavan değil can başına odun geçerli.
+	hc.take_damage(41.0)
+	rm.scan()
+	rm.job_for(wall).add_work(INF)
+	check(ResourceManager.get_amount(Const.RES_WOOD) == 94, "41 canlık onarım 3 odun")
+	hc.take_damage(hc.max_health * 0.1 + 0.5)
+	rm.scan()
+	rm.job_for(wall).add_work(INF)
+	check(ResourceManager.get_amount(Const.RES_WOOD) == 91, "yeni onarımın tavanı baştan sayılır")
+
+	# Odun yarıda biterse kaldığı yerden sürer; toplam yine tavanı geçmez.
+	ResourceManager.spend({Const.RES_WOOD: 90})
+	hc.take_damage(hc.max_health * 0.75)
+	rm.scan()
+	j = rm.job_for(wall)
+	for i in 100:
+		if not j.is_done and rm.job_for(wall) == j:
+			j.add_work(j.work_required / 90.0)
+			await get_tree().process_frame
+	check(rm.job_for(wall) == null and is_equal_approx(hc.health, 200.0), "odun bitince eksiğin üçte biri onarılmış durur (%s)" % hc.health)
+	ResourceManager.add(Const.RES_WOOD, 50)
+	rm.scan()
+	j = rm.job_for(wall)
+	for i in 100:
+		if not j.is_done and rm.job_for(wall) == j:
+			j.add_work(j.work_required / 90.0)
+			await get_tree().process_frame
+	check(is_equal_approx(hc.health, hc.max_health) and ResourceManager.get_amount(Const.RES_WOOD) == 48,
+			"bölünen onarım toplam 3 odun (ikinci bölüm %d)" % (50 - ResourceManager.get_amount(Const.RES_WOOD)))
+
+	# Geliştirilmiş duvarın tavanı seviye odununu da sayar: (6 + 10) / 2.
+	wall.set_level(2)
+	check(rm.wood_cap(wall) == 8, "2. seviye duvarın tavanı 8 (%d)" % rm.wood_cap(wall))
+	wall.queue_free()
+	await _free_manager(um)
+	ResourceManager.reset()
+	DayNightManager.day = 1
 
 # --- 5. Yaralanma ---
 func _test_injury() -> void:

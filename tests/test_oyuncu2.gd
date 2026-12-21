@@ -179,11 +179,12 @@ func _test_deposit() -> void:
 	var on_dep := func(c: Dictionary) -> void: deposits.append(c)
 	EventBus.bag_deposited.connect(on_dep)
 	var wood0 := ResourceManager.get_amount(Const.RES_WOOD)
+	var metal0 := ResourceManager.get_amount(Const.RES_METAL)
 	bag.tick(0.1, 1500.0)
 	check(bag.total() == 9 and deposits.is_empty(), "yerleşim dışında boşalmaz")
 	bag.tick(0.1, 100.0)
 	check(bag.is_empty(), "yerleşimde çanta boşalır")
-	check(ResourceManager.get_amount(Const.RES_WOOD) == wood0 + 6 and ResourceManager.get_amount(Const.RES_METAL) == 3, "kaynak depoya geçer")
+	check(ResourceManager.get_amount(Const.RES_WOOD) == wood0 + 6 and ResourceManager.get_amount(Const.RES_METAL) == metal0 + 3, "kaynak depoya geçer")
 	check(deposits.size() == 1 and int(deposits[0].get(Const.RES_WOOD, 0)) == 6 and int(deposits[0].get(Const.RES_METAL, 0)) == 3, "bag_deposited içeriği")
 	# Depo doluyken artan çantada kalır.
 	ResourceManager.set_capacity(Const.RES_WOOD, ResourceManager.get_amount(Const.RES_WOOD) + 2)

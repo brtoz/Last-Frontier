@@ -69,6 +69,7 @@ func _ready() -> void:
 		game_over = true
 		update_music())
 	EventBus.game_restart_requested.connect(_on_restart)
+	EventBus.interaction_denied.connect(_on_interaction_denied)
 	get_tree().node_added.connect(_on_node_added)
 	is_night = DayNightManager.is_night()
 	update_music()
@@ -165,6 +166,9 @@ func _on_node_added(n: Node) -> void:
 		(n as Zombie).roared.connect(_on_roared.bind(n))
 	elif n is BaseButton:
 		(n as BaseButton).pressed.connect(_on_button_pressed)
+
+func _on_interaction_denied(_target: Node, _reason: String) -> void:
+	AudioManager.play_ui(&"ui_deny")
 
 func _on_button_pressed() -> void:
 	AudioManager.play_ui(&"ui_click")

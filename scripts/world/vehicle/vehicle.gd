@@ -288,10 +288,11 @@ func point_prompt(kind: VehiclePoint.Kind) -> String:
 			return tr("Dön: Yerleşim (%d yakıt)") % cost
 	return ""
 
-func point_interact(kind: VehiclePoint.Kind) -> void:
+## Noktanın eylemini yapar. Kaynak yetmediği için yapılamadıysa false (nokta reddeder).
+func point_interact(kind: VehiclePoint.Kind) -> bool:
 	match kind:
 		VehiclePoint.Kind.WRECK:
-			start_repair()
+			return start_repair()
 		VehiclePoint.Kind.SELECT:
 			select_next()
 		VehiclePoint.Kind.DRIVE:
@@ -299,9 +300,10 @@ func point_interact(kind: VehiclePoint.Kind) -> void:
 			if menu_available():
 				EventBus.vehicle_menu_requested.emit(self)
 			else:
-				travel_to(selected_destination())
+				return travel_to(selected_destination())
 		VehiclePoint.Kind.RETURN:
-			return_home()
+			return return_home()
+	return true
 
 ## Yolculuk ekranı (R) dinliyor mu.
 func menu_available() -> bool:

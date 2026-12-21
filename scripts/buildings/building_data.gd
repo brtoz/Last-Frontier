@@ -19,6 +19,8 @@ const RESOURCE_NAMES := {
 @export var cost: Dictionary = {}
 ## Tamamlanması için gereken iş (işçi saniyesi).
 @export var work_required := 10.0
+## Aynı inşaatta (ve geliştirmede) birlikte çalışabilecek en çok işçi.
+@export var max_builders := 3
 @export var max_health := 100.0
 ## Tamamlanınca oluşturulacak sahne (kökü Building olmalı).
 @export var scene: PackedScene

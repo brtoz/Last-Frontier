@@ -4,9 +4,10 @@ class_name Balance
 
 const DAY_LENGTH_SEC := 180.0
 const NIGHT_LENGTH_SEC := 90.0
+## 20 odun Karargâh'ı (8) ve iki yakın duvarı (6'şar) tam karşılar; metal kuleye ya da ilk yan binaya yeter (Aşama 1a).
 const STARTING_RESOURCES := {
-	Const.RES_WOOD: 10,
-	Const.RES_METAL: 0,
+	Const.RES_WOOD: 20,
+	Const.RES_METAL: 4,
 	Const.RES_FOOD: 10,
 	Const.RES_AMMO: 80,
 }

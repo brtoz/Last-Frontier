@@ -5,10 +5,16 @@ extends Node
 ## Sahne: scenes/systems/unit_manager.tscn → `UnitManager/RepairManager`.
 ##
 ## İş miktarı = eksik can / `hp_per_work`. İşçi çalıştıkça (job.progressed) bina iyileşir ve odun
-## harcanır: her `hp_per_wood` can için 1 odun, ilerledikçe peşin ödenir. Odun biterse iş iptal edilir;
-## odun gelince yeniden ilan edilir. İşçiler gece çalışmaz, onarım gündüz yapılır. Mühendis onarımı
+## harcanır: her `hp_per_wood` can için 1 odun, ilerledikçe peşin ödenir. İlk `free_days` gün onarım
+## bedelsizdir; sonrasında bir onarımın toplamı binaya harcanan odunun `max_cost_ratio` katını geçmez (tavan
+## bağlıyorsa odun, eksik cana eşit yayılır). Odun biterse iş iptal edilir; odun gelince kaldığı yerden,
+## ödenen tavandan düşülerek yeniden ilan edilir. İşçiler gece çalışmaz, onarım gündüz yapılır. Mühendis onarımı
 ## `UnitStats.engineer_repair_mult` kat hızlı yapar (Unit tarafında).
 ## Bina yıkılırsa iş iptal edilir. Onarım işleri kaydedilmez: yüklemeden sonra hasarlı bina için yeniden ilan edilir.
+
+## Bina verisi olmayan yapıda (test) onarım tavanı yok.
+const NO_CAP := 1 << 30
+const EPS := 0.001
 
 ## Canı azami canın bu oranının altına düşen bina onarılır.
 @export_range(0.0, 1.0) var repair_below := 0.9
@@ -16,13 +22,20 @@ extends Node
 @export var hp_per_work := 10.0
 ## 1 odun karşılığı onarılan can.
 @export var hp_per_wood := 20.0
+## Oyunun ilk bu kadar gününde onarım odun harcamaz.
+@export var free_days := 3
+## Bir onarımın en yüksek odun bedeli: binanın kuruluş ve seviye odununun bu katı (en az 1 odun).
+@export_range(0.0, 1.0) var max_cost_ratio := 0.5
 ## Binaları tarama aralığı (sn).
 @export var scan_interval := 0.5
 
 ## Bina örnek kimliği → iş.
 var _jobs: Dictionary = {}
-## İş → {"building": Node, "credit": float (peşin ödenmiş, henüz onarılmamış can), "applied": float}
+## İş → {"building": Node, "credit": float (peşin ödenmiş, henüz onarılmamış can), "applied": float,
+## "hp_per_wood": float (tavana göre), "cap": int}
 var _info: Dictionary = {}
+## Bina örnek kimliği → süren onarımda harcanan odun. Bina tam cana dönünce ya da yıkılınca silinir.
+var _spent: Dictionary = {}
 var _scan_left := 0.0
 
 func _process(delta: float) -> void:
@@ -46,7 +59,7 @@ func scan() -> void:
 		var hc := HealthComponent.of(n)
 		if hc == null or hc.health >= hc.max_health * repair_below:
 			continue
-		if not ResourceManager.can_afford({Const.RES_WOOD: 1}):
+		if not _is_free(n.get_instance_id(), wood_cap(n)) and not ResourceManager.can_afford({Const.RES_WOOD: 1}):
 			continue
 		_post(n as Node2D, hc)
 
@@ -54,11 +67,29 @@ func scan() -> void:
 func job_for(building: Node) -> Job:
 	return _jobs.get(building.get_instance_id(), null) if building != null else null
 
+## Bir onarımın bu binada harcayabileceği en çok odun.
+func wood_cap(building: Node) -> int:
+	var data := building.get("data") as BuildingData
+	if data == null:
+		return NO_CAP
+	var wood := int(data.cost.get(Const.RES_WOOD, 0))
+	for lv in range(2, int(building.get("level")) + 1):
+		var ld := data.level_data(lv)
+		if ld != null:
+			wood += int(ld.cost.get(Const.RES_WOOD, 0))
+	return maxi(floori(wood * max_cost_ratio), 1)
+
+func _is_free(id: int, cap: int) -> bool:
+	return DayNightManager.day <= free_days or int(_spent.get(id, 0)) >= cap
+
 func _post(b: Node2D, hc: HealthComponent) -> void:
 	var missing := hc.max_health - hc.health
+	var cap := wood_cap(b)
+	var left := maxi(cap - int(_spent.get(b.get_instance_id(), 0)), 1)
 	var j := Job.new(Job.Type.REPAIR, b, missing / hp_per_work)
 	_jobs[b.get_instance_id()] = j
-	_info[j] = {"building": b, "id": b.get_instance_id(), "credit": 0.0, "applied": 0.0}
+	_info[j] = {"building": b, "id": b.get_instance_id(), "credit": 0.0, "applied": 0.0,
+			"hp_per_wood": maxf(hp_per_wood, missing / left), "cap": cap}
 	j.progressed.connect(_on_progressed)
 	j.completed.connect(_on_ended)
 	j.cancelled.connect(_on_ended)
@@ -74,15 +105,17 @@ func _on_progressed(j: Job, _ratio: float) -> void:
 	var gain: float = target_hp - float(info.applied)
 	if gain <= 0.0:
 		return
-	while float(info.credit) < gain:
+	# EPS: kayan nokta artığı için fazladan odun harcanmasın.
+	while float(info.credit) < gain - EPS and not _is_free(info.id, info.cap):
 		if not ResourceManager.spend({Const.RES_WOOD: 1}):
 			break
-		info.credit = float(info.credit) + hp_per_wood
-	var heal := minf(gain, float(info.credit))
-	info.credit = float(info.credit) - heal
+		_spent[info.id] = int(_spent.get(info.id, 0)) + 1
+		info.credit = float(info.credit) + float(info.hp_per_wood)
+	var heal := gain if _is_free(info.id, info.cap) else minf(gain, float(info.credit))
+	info.credit = maxf(float(info.credit) - heal, 0.0)
 	info.applied = float(info.applied) + heal
 	hc.heal(heal)
-	if heal < gain:
+	if heal < gain - EPS:
 		# Odun bitti: işi durdur, odun gelince yeniden ilan edilir.
 		_cancel.call_deferred(j)
 	elif hc.health >= hc.max_health and not j.is_done:
@@ -99,8 +132,13 @@ func _cancel(j: Job) -> void:
 func _on_ended(j: Job) -> void:
 	if not _info.has(j):
 		return
-	_jobs.erase(_info[j].id)
+	var info: Dictionary = _info[j]
+	_jobs.erase(info.id)
 	_info.erase(j)
+	var hc := HealthComponent.of(info.building) if _building_alive(info.building) else null
+	var finished: bool = float(info.applied) >= j.work_required * hp_per_work - 0.01
+	if finished or hc == null or hc.health >= hc.max_health:
+		_spent.erase(info.id)
 
 ## Parametre tipsiz: silinmiş bina güvenle false döner.
 func _building_alive(b: Variant) -> bool:

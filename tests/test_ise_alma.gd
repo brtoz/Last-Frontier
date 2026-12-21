@@ -15,6 +15,16 @@ func _frames(n := 3) -> void:
 	for i in n:
 		await get_tree().process_frame
 
+## Reddedilen etkileşimin nedeni HUD bildiriminde görünür mü.
+func _denied(map: Node, target: Interactable, player: Node) -> bool:
+	var hud := map.get_node("UI/Hud") as Hud
+	hud.tick_notices(1000.0)
+	target.interact(player)
+	for i in hud.notice_count():
+		if hud.notice_text(i) == target.get_prompt():
+			return true
+	return false
+
 func run() -> int:
 	var sm := SaveManager
 	var old := [sm.require_main_scene, sm.min_autosave_interval_sec]
@@ -40,7 +50,7 @@ func run() -> int:
 	ResourceManager.spend({Const.RES_FOOD: food0})
 	check(s.get_prompt().contains("eksik"), "yiyecek yokken istem eksiği söyler: %s" % s.get_prompt())
 	var n0 := um.get_units().size()
-	s.interact(player)
+	check(_denied(map, s, player), "yiyecek yokken ret bildirimi çıkar")
 	check(um.get_units().size() == n0 and not s.rescued, "yiyecek yokken işe alınamaz")
 	ResourceManager.add(Const.RES_FOOD, 5)
 	check(s.get_prompt().begins_with("İşe al ("), "bedel yetince istem: %s" % s.get_prompt())
@@ -63,7 +73,7 @@ func run() -> int:
 	for t in [Const.RES_AMMO, Const.RES_METAL]:
 		ResourceManager.spend({t: ResourceManager.get_amount(t)})
 	check(stand.get_prompt().contains("eksik"), "kaynak yokken tezgâh eksiği söyler: %s" % stand.get_prompt())
-	stand.interact(player)
+	check(_denied(map, stand, player), "kaynak yokken tezgâh ret bildirimi verir")
 	check(int(um.get_counts().get(Const.ROLE_SOLDIER, 0)) == soldiers0, "kaynak yokken rol değişmez")
 	ResourceManager.add(Const.RES_AMMO, 10)
 	ResourceManager.add(Const.RES_METAL, 5)
@@ -89,12 +99,17 @@ func run() -> int:
 		if b.get("data") != null and String(b.data.id) == "headquarters":
 			back = b.get_node_or_null("RoleStand") as RoleStand
 	check(back != null and back.to_role == Const.ROLE_WORKER, "Karargâh'ta iş önlüğü askısı var")
-	back.interact(player)
+	check(int(um.get_counts()[Const.ROLE_SOLDIER]) > 0 and not _denied(map, back, player), "yapılabilen değişimde ret yok")
 	for u: Unit in um.get_units():
 		if u.has_pending_role():
 			u.global_position.x = back.global_position.x
 	await _physics(3)
 	check(int(um.get_counts().get(Const.ROLE_SOLDIER, 0)) == soldiers0, "asker önlük askısına varınca yeniden işçi oldu")
+
+	# Uygun birlik yokken de ret duyulur.
+	for u: Unit in um.get_units(Const.ROLE_SOLDIER):
+		u.set_role(Const.ROLE_WORKER)
+	check(_denied(map, back, player), "asker yokken önlük askısı reddeder")
 
 	# --- Menü ---
 	var menu: ManagementMenu = map.get_node("UI/ManagementMenu")

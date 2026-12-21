@@ -316,7 +316,7 @@ func _think_worker(delta: float) -> void:
 	if job == null:
 		_go_home()
 		return
-	var tx := job.target.global_position.x
+	var tx := job.target.global_position.x + job.slot_offset(self)
 	if absf(tx - global_position.x) <= stats.work_reach:
 		velocity.x = 0.0
 		_set_state(State.REPAIRING if job.type == Job.Type.REPAIR else State.WORKING)
@@ -371,11 +371,11 @@ func _claim_role_job() -> Job:
 			best = j
 			best_d = d
 	if best != null:
-		best.worker = self
+		best.add_worker(self)
 	return best
 
 func _job_valid() -> bool:
-	return job != null and not job.is_done and job.worker == self and is_instance_valid(job.target)
+	return job != null and not job.is_done and job.has_worker(self) and is_instance_valid(job.target)
 
 func _take_job(j: Job) -> void:
 	if j == null:
@@ -393,8 +393,8 @@ func _drop_job() -> void:
 	if j.completed.is_connected(_on_job_ended):
 		j.completed.disconnect(_on_job_ended)
 		j.cancelled.disconnect(_on_job_ended)
-	if not j.is_done and j.worker == self:
-		JobBoard.release(j)
+	if not j.is_done and j.has_worker(self):
+		JobBoard.release(j, self)
 
 func _on_job_ended(_j: Job) -> void:
 	_drop_job()

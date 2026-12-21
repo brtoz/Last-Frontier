@@ -63,11 +63,13 @@ func _cost_typed() -> Dictionary:
 
 func _on_interact(_actor: Node) -> void:
 	if not has_room():
+		deny()
 		return
 	var m := _manager()
 	if m == null:
 		return
 	if not recruit_cost.is_empty() and not ResourceManager.spend(_cost_typed()):
+		deny()
 		return
 	m.rescue(self)
 

@@ -21,5 +21,5 @@ func get_prompt() -> String:
 
 func _on_interact(_actor: Node) -> void:
 	var v := _vehicle()
-	if v:
-		v.point_interact(kind)
+	if v and not v.point_interact(kind):
+		deny()

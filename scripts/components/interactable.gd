@@ -28,5 +28,9 @@ func interact(actor: Node) -> void:
 	_on_interact(actor)
 	interacted.emit(actor)
 
+## Etkileşim reddedildi (ör. kaynak yetmiyor): ret sesi çalar ve nedeni (istem metni) kısa bildirim olarak çıkar.
+func deny() -> void:
+	EventBus.interaction_denied.emit(self, get_prompt())
+
 func _on_interact(_actor: Node) -> void:
 	pass

@@ -138,6 +138,63 @@ func _test_old_save() -> void:
 	b.free()
 	await _frames(2)
 
+## Yeni oyun, başlangıç stoğuyla: Karargâh ve iki yakın duvar iki köylüyle 90 saniyede biter; Bölüm 1'in
+## istediği her yapının noktası oyuncuya açık, kilitsiz ve oyuncunun ödeyebileceği bedeldedir.
+func _test_opening_economy() -> void:
+	ResourceManager.reset()
+	GameState.reset()
+	StoryState.reset()
+	Settlement.reset()
+	RegionManager.reset()
+	JobBoard.reset()
+	DayNightManager.reset()
+	var map: Node = load(MAP).instantiate()
+	add_child(map)
+	await _frames(4)
+	check(ResourceManager.get_amount(Const.RES_WOOD) == 20 and ResourceManager.get_amount(Const.RES_METAL) == 4
+			and ResourceManager.get_amount(Const.RES_FOOD) == 10 and ResourceManager.get_amount(Const.RES_AMMO) == 80, "başlangıç stoğu")
+	var hq := _site(map, "Headquarters")
+	var walls: Array[BuildSite] = [_site(map, "WallNearLeft"), _site(map, "WallNearRight")]
+	var old_scale := Engine.time_scale
+	Engine.time_scale = 4.0
+	var elapsed := 0.0
+	var most := 0
+	hq.interact(null)
+	check(hq.state == BuildSite.State.BUILDING, "Karargâh başlangıç odunuyla başlar")
+	while elapsed < 90.0 and not (walls[0].state == BuildSite.State.BUILT and walls[1].state == BuildSite.State.BUILT):
+		await get_tree().physics_frame
+		elapsed += get_physics_process_delta_time()
+		if hq.job != null:
+			most = maxi(most, hq.job.worker_count())
+		for w in walls:
+			if w.state == BuildSite.State.EMPTY and w.can_interact(null):
+				w.interact(null)
+				check(w.state == BuildSite.State.BUILDING, "duvar toplama yapmadan karşılanır")
+	Engine.time_scale = old_scale
+	print("  açılış: Karargâh ve iki duvar %.0f sn" % elapsed)
+	check(most == 2, "iki köylü Karargâh'ı birlikte kurar (%d)" % most)
+	check(elapsed < 90.0, "Karargâh ve iki duvar 90 sn içinde biter")
+	check(ResourceManager.get_amount(Const.RES_WOOD) == 0 and ResourceManager.get_amount(Const.RES_METAL) == 4, "odun tam yeter, metal kuleye kalır")
+
+	var quest := load("res://data/quests/bolum1_ilk_siginak.tres") as QuestData
+	for o: QuestObjective in quest.objectives:
+		if o.type != "build":
+			continue
+		var usable := 0
+		for s in map.get_node("BuildSites").get_children():
+			var site := s as BuildSite
+			if site == null or site.building_data.id != o.target or not site.visible:
+				continue
+			if site.state == BuildSite.State.BUILT or (site.can_interact(null) and not site.is_locked()
+					and site.building_data.prerequisite_met(get_tree()) and site.building_data.research_met(get_tree())
+					and int(site.building_data.cost.get(Const.RES_METAL, 0)) <= ResourceManager.get_amount(Const.RES_METAL)):
+				usable += 1
+		check(usable >= o.amount, "Bölüm 1 hedefi '%s' için açık nokta var (%d/%d)" % [o.description, usable, o.amount])
+	map.free()
+	DayNightManager.reset()
+	JobBoard.reset()
+	await _frames(2)
+
 func run() -> int:
 	var sm := SaveManager
 	var old := [sm.require_main_scene, sm.min_autosave_interval_sec]
@@ -198,6 +255,7 @@ func run() -> int:
 	map.queue_free()
 	await _frames(2)
 	await _test_old_save()
+	await _test_opening_economy()
 	sm.require_main_scene = old[0]
 	sm.min_autosave_interval_sec = old[1]
 	ResourceManager.reset()

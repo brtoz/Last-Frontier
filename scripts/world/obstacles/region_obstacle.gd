@@ -81,7 +81,7 @@ func get_work_point() -> Marker2D:
 
 # --- Etkileşim ---
 func can_interact(_actor: Node) -> bool:
-	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact bir şey yapmaz.
+	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact reddeder (`deny`).
 	return state == State.INTACT
 
 func get_prompt() -> String:
@@ -110,9 +110,10 @@ func missing_resources() -> Dictionary:
 	return out
 
 func _on_interact(_actor: Node) -> void:
-	if state != State.INTACT or is_locked():
+	if state != State.INTACT:
 		return
-	if not ResourceManager.spend(_cost_typed()):
+	if is_locked() or not ResourceManager.spend(_cost_typed()):
+		deny()
 		return
 	if work_required <= 0.0:
 		_clear_obstacle(true)

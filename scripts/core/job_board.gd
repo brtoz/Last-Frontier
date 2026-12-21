@@ -14,15 +14,18 @@ func post(job: Job) -> void:
 func cancel(job: Job) -> void:
 	job.cancelled.emit(job)
 
-## Sahipsiz, `from` konumuna en yakın işi verir ve işçiye atar. İş yoksa null.
+## İşçi yeri olan, `from` konumuna en yakın işi verir ve işçiyi ona ekler. İş yoksa null.
 func claim_nearest(worker: Node, from: Vector2, types: Array = []) -> Job:
 	var best := peek_best(worker, from, types)
 	if best:
-		best.worker = worker
+		best.add_worker(worker)
 	return best
 
 ## Uzaklığın aciliyete karşı ağırlığı: 500 px uzaklık 0,1 aciliyet farkına denktir.
 const DISTANCE_WEIGHT := 0.0002
+## İşte çalışan her işçi, işi bu kadar uzakmış gibi gösterir (px): yakında boş iş varsa işçiler dağılır,
+## yoksa aynı inşaatta birleşir.
+const CROWD_DISTANCE := 250.0
 
 ## `claim_nearest` gibi seçer ama işi almaz. Aciliyeti olmayan işlerde en yakını; aciliyeti olanlarda
 ## (üretim) önce stoğu en düşük ürünün işi. Aciliyeti negatif iş (boşa çalışma) seçilmez.
@@ -30,7 +33,7 @@ func peek_best(worker: Node, from: Vector2, types: Array = []) -> Job:
 	var best: Job = null
 	var best_value := -INF
 	for job in _jobs:
-		if job.is_claimed() or job.is_done or not is_instance_valid(job.target):
+		if job.is_done or not job.has_room() or job.has_worker(worker) or not is_instance_valid(job.target):
 			continue
 		if not types.is_empty() and not types.has(job.type):
 			continue
@@ -39,19 +42,24 @@ func peek_best(worker: Node, from: Vector2, types: Array = []) -> Job:
 		var sc := job.score()
 		if sc < 0.0:
 			continue
-		var value := sc - from.distance_to(job.target.global_position) * DISTANCE_WEIGHT
+		var value := sc - (from.distance_to(job.target.global_position) + job.worker_count() * CROWD_DISTANCE) * DISTANCE_WEIGHT
 		if value > best_value:
 			best = job
 			best_value = value
 	return best
 
-## İşçi ölürse veya işi bırakırsa çağrılır; iş yeniden alınabilir olur.
-func release(job: Job) -> void:
-	if job:
+## İşçi ölürse veya işi bırakırsa çağrılır; yeri yeniden alınabilir olur. `worker` verilmezse bütün işçiler bırakır.
+func release(job: Job, worker: Node = null) -> void:
+	if job == null:
+		return
+	if worker != null:
+		job.remove_worker(worker)
+	else:
 		job.worker = null
 
+## İşçi alabilecek (yeri olan, bitmemiş) işler.
 func open_jobs() -> Array[Job]:
-	return _jobs.filter(func(j: Job) -> bool: return not j.is_claimed() and not j.is_done)
+	return _jobs.filter(func(j: Job) -> bool: return j.has_room() and not j.is_done)
 
 func reset() -> void:
 	_jobs.clear()

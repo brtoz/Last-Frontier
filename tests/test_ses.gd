@@ -239,6 +239,11 @@ func _test_director() -> void:
 	b.pressed.emit()
 	check(played.has(&"ui_click"), "düğme sesi")
 	b.queue_free()
+	# Yapılamayan etkileşim.
+	played.clear()
+	EventBus.interaction_denied.emit(null, "Duvar: 3 odun eksik")
+	check(played.has(&"ui_deny") and not played.has(&"ui_click"), "ret sesi")
+	check((load(AudioManager.BANK_PATH) as SoundBank).has_sound(&"ui_deny"), "ret sesinin dosyası var")
 	# Saldırı sesleri: AttackComponent'li sahte sahipler.
 	played.clear()
 	var z := Node2D.new()

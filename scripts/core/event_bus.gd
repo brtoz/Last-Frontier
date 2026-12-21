@@ -28,6 +28,8 @@ signal player_health_changed(current: float, maximum: float)
 signal player_died
 ## Etkileşim alanındaki en yakın nesne değişti. null: yakında nesne yok.
 signal interaction_target_changed(target: Node)
+## Etkileşim yapılamadı (kaynak yetmiyor, kilitli, yer yok). reason: oyuncuya gösterilecek, çevrilmiş neden.
+signal interaction_denied(target: Node, reason: String)
 
 # --- B. Ekonomi ve İnşa ---
 signal construction_started(site: Node)

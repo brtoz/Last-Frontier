@@ -88,7 +88,7 @@ func set_revealed(value: bool) -> void:
 	_set_state(state)
 
 func can_interact(_actor: Node) -> bool:
-	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact bir şey yapmaz.
+	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact reddeder (`deny`).
 	if building_data == null or not revealed:
 		return false
 	return state == State.EMPTY or (state == State.BUILT and can_upgrade_now_or_later())
@@ -118,13 +118,14 @@ func _on_interact(_actor: Node) -> void:
 	if building_data == null:
 		return
 	if state == State.BUILT:
-		start_upgrade()
+		if not start_upgrade():
+			deny()
 		return
-	if state != State.EMPTY or is_locked():
+	if state != State.EMPTY:
 		return
-	if not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree()):
-		return
-	if not ResourceManager.spend(building_data.cost):
+	if is_locked() or not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree()) \
+			or not ResourceManager.spend(building_data.cost):
+		deny()
 		return
 	_start_job(0.0)
 	EventBus.construction_started.emit(self)
@@ -193,6 +194,7 @@ func _start_upgrade_job(ld: BuildingLevel, work_done: float) -> void:
 	job = Job.new(Job.Type.BUILD, self, ld.work_required)
 	job.work_done = clampf(work_done, 0.0, job.work_required)
 	job.required_role = building_data.builder_role
+	job.max_workers = building_data.max_builders
 	job.progressed.connect(_on_job_progressed)
 	job.completed.connect(_on_upgrade_completed)
 	job.cancelled.connect(_on_upgrade_cancelled)
@@ -219,6 +221,7 @@ func _start_job(work_done: float) -> void:
 	job = Job.new(Job.Type.BUILD, self, building_data.work_required)
 	job.work_done = clampf(work_done, 0.0, job.work_required)
 	job.required_role = building_data.builder_role
+	job.max_workers = building_data.max_builders
 	job.progressed.connect(_on_job_progressed)
 	job.completed.connect(_on_job_completed)
 	job.cancelled.connect(_on_job_cancelled)

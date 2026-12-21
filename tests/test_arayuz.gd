@@ -66,15 +66,15 @@ func _test_hud() -> void:
 	var hud: Hud = load("res://scenes/ui/hud.tscn").instantiate()
 	add_child(hud)
 	check(hud.resource_text(Const.RES_WOOD) == "Odun %d" % Balance.STARTING_RESOURCES[Const.RES_WOOD], "HUD başlangıç odunu")
-	check(hud.resource_text(Const.RES_METAL) == "Metal 0", "HUD başlangıç metali")
+	check(hud.resource_text(Const.RES_METAL) == "Metal %d" % Balance.STARTING_RESOURCES[Const.RES_METAL], "HUD başlangıç metali")
 	# K ile 6 kaynağın hepsi görünür (eski beklenti: yiyecek gizli).
 	check(hud.resource_text(Const.RES_FOOD) == "Yiyecek %d" % ResourceManager.get_amount(Const.RES_FOOD), "yiyecek HUD'da görünür")
 	ResourceManager.add(Const.RES_WOOD, 5)
 	check(hud.resource_text(Const.RES_WOOD) == "Odun %d" % (Balance.STARTING_RESOURCES[Const.RES_WOOD] + 5), "odun artınca HUD güncellenir")
 	ResourceManager.add(Const.RES_METAL, 3)
-	check(hud.resource_text(Const.RES_METAL) == "Metal 3", "metal artınca HUD güncellenir")
+	check(hud.resource_text(Const.RES_METAL) == "Metal %d" % (Balance.STARTING_RESOURCES[Const.RES_METAL] + 3), "metal artınca HUD güncellenir")
 	check(ResourceManager.spend({Const.RES_METAL: 2}), "harcama")
-	check(hud.resource_text(Const.RES_METAL) == "Metal 1", "harcayınca HUD güncellenir")
+	check(hud.resource_text(Const.RES_METAL) == "Metal %d" % (Balance.STARTING_RESOURCES[Const.RES_METAL] + 1), "harcayınca HUD güncellenir")
 
 	EventBus.player_health_changed.emit(100.0, 100.0)
 	check(hud.health_text() == "100/100" and is_equal_approx(hud.health_ratio(), 1.0), "tam can")

@@ -60,7 +60,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `GameState` | İstatistikler, Game Over, `restart()`. |
 | `ResourceManager` | `add(type, n)`, `can_afford(cost)`, `spend(cost) -> bool`, `get_amount(type)`. Maliyet: `{Const.RES_WOOD: 5}`. |
 | `DayNightManager` | `day`, `is_night()`, `phase_progress()`, `clock_hours()`, `skip_phase()`, `time_scale`. |
-| `JobBoard` | İş panosu: `post(job)`, `claim_nearest(worker, pos, types)`, `release(job)`. |
+| `JobBoard` | İş panosu: `post(job)`, `claim_nearest(worker, pos, types)`, `release(job, worker)` (işçi verilmezse herkes bırakır), `open_jobs()` (işçi yeri olan işler). |
 | `RegionManager` | Bölgeler (yukarıda). |
 | `SaveManager` | Kayıt/yükleme (F). |
 | `StoryState` | Hikâye bayrakları, bölüm, kararlar (Aşama 6). |
@@ -98,8 +98,8 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - `Const`: kaynak türleri, grup adları, fizik katmanları (`Const.layer_bit(Const.LAYER_ENEMIES)`).
 - `Balance`: ortak denge değerleri (gün/gece süresi, başlangıç kaynakları, oyuncu canı).
 - `HealthComponent`: can taşıyan her düğümün **"HealthComponent" adlı** alt düğümü. `take_damage(n, source)`, `died` sinyali. Bulmak için `HealthComponent.of(node)`.
-- `Interactable` (Area2D): etkileşim nesnelerinin temeli. Alt sınıf `_on_interact(actor)` ve `can_interact(actor)` yazar, `prompt` metni verir.
-- `Job`: işçi işi. `add_work(n) -> bool`, `completed` sinyali.
+- `Interactable` (Area2D): etkileşim nesnelerinin temeli. Alt sınıf `_on_interact(actor)` ve `can_interact(actor)` yazar, `prompt` metni verir. Yapılamayan etkileşimde sessizce dönmek yerine `deny()` çağırır: `EventBus.interaction_denied(target, reason)` → `ui_deny` sesi ve HUD bildirimi (neden = istem metni).
+- `Job`: işçi işi. `add_work(n) -> bool`, `completed` sinyali. Birden çok işçi alabilir: `max_workers` (varsayılan 1; inşaat ve geliştirmede `BuildingData.max_builders` = 3), `workers`, `has_room()`, `has_worker(w)`, `add_worker(w)`, `remove_worker(w)`, `worker_count()`; `worker` ilk işçidir. Yakında (`JobBoard.CROWD_DISTANCE`) boş iş varsa işçiler dağılır.
 
 ## Gruplar
 | Grup | Kim ekler |
@@ -136,6 +136,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 2. B kaynağı `ResourceManager.spend()` ile harcar, `Job.new(Job.Type.BUILD, site, iş_miktarı)` oluşturup `JobBoard.post()` eder, `construction_started` yayar.
 3. D'nin işçileri `JobBoard.claim_nearest()` ile işi alır, hedefe yürür, her kare `job.add_work(delta * hız)` çağırır.
 4. `job.completed` → B binayı oluşturur, `building_completed` yayar.
+- Onarım (`RepairManager`): ilk `free_days` (3) gün odunsuz; sonra bir onarım, binaya harcanan odunun (kuruluş + seviyeler) `max_cost_ratio` (0,5) katını geçmez.
 - D gelmeden test için B, hata ayıklama amaçlı "otomatik işçi" bayrağı (`@export var debug_auto_build`) kullanabilir.
 
 ## Birlik yönetimi sözleşmesi (D yazar, E kullanır)
