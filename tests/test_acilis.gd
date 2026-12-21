@@ -78,6 +78,10 @@ func _test_layout(map: Node) -> void:
 		var tex := VisualKit.load_frames(VisualKit.frames_path("buildings", (s as BuildSite).building_data.id)).get_frame_texture(&"idle", 0)
 		var x: float = (s as Node2D).global_position.x
 		spans.append([String(s.name), x - tex.get_width() * 0.5, x + tex.get_width() * 0.5])
+	# Karargâh'ın soldaki boşlukta duran silah askısı da çizimlere binmez.
+	var rack := _site(map, "Headquarters").building.get_node("WeaponStand") as RoleStand
+	var rack_w := (rack.get_node("Sprite") as Sprite2D).texture.get_width()
+	spans.append(["Silah askısı", rack.global_position.x - rack_w * 0.5, rack.global_position.x + rack_w * 0.5])
 	for c in map.get_node("Regions/Baslangic/Camps").get_children():
 		var w := (c.get_node("Sprite") as Sprite2D).texture.get_width()
 		spans.append([String(c.name), (c as Node2D).global_position.x - w * 0.5, (c as Node2D).global_position.x + w * 0.5])

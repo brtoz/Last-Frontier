@@ -130,12 +130,15 @@ func _test_roles() -> void:
 	check(UnitManager.ROLES.size() == 4, "ROLES dört rol")
 	check(um.get_counts() == {W: 1, S: 1, D: 1, E: 1}, "dört rol sayısı: %s" % [um.get_counts()])
 	check(um.get_units(D) == [d] and um.get_units(E) == [e], "get_units(doktor/mühendis)")
-	check(um.can_change_role(W, S) and um.can_change_role(S, W), "işçi↔asker serbest")
+	check(um.role_change_block(W, S) == &"last_worker" and um.can_change_role(S, W), "son işçi asker olamaz, asker→işçi serbest")
+	var w2 := um.spawn_unit(W, Vector2(-500, 0))
+	check(um.can_change_role(W, S), "ikinci işçi varken işçi→asker serbest")
 	for pair in [[W, D], [W, E], [S, D], [S, E], [D, W], [D, S], [E, W], [E, S], [D, E], [E, D]]:
 		check(not um.can_change_role(pair[0], pair[1]), "%s→%s izinsiz" % pair)
 	check(not um.change_role(D, W), "doktor işçiye çevrilmez")
 	check(um.get_counts()[D] == 1, "doktor sayısı değişmedi")
-	check(um.change_role(W, S) and um.get_counts() == {W: 0, S: 2, D: 1, E: 1}, "işçi→asker")
+	check(um.change_role(W, S) and um.get_counts() == {W: 1, S: 2, D: 1, E: 1}, "işçi→asker")
+	check(w.role == S and w2.role == W, "merkeze yakın işçi seçildi")
 	# Rol renkleri (palet): dördü de farklı.
 	var colors := {}
 	for u: Unit in [w, s, d, e]:

@@ -4,6 +4,8 @@ extends Building
 ## `BuildSite.prebuilt_level`); seviye 2 ve 3 kaynakla yükseltilir. Seviyesi nüfus sınırını belirler:
 ## `Settlement.set_hq_level(level)` (10 / 16 / 24, veri `data/settlement/settlement.tres`).
 ## Kurulunca, seviye değişince, yüklemede ve yıkılınca (0: Karargâh yok) bildirir.
+## Tezgâhlar (sahnede): sağda iş önlüğü (`RoleStand`), solda ilk askerin silah askısı (`WeaponStand`).
+## Gece köylüler içine sığınır (`Unit.State.SHELTERED`).
 
 const GROUP := &"headquarters"
 

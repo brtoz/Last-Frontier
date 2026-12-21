@@ -46,3 +46,14 @@ to_role = &"worker"
 display_name = "İş önlüğü askısı"
 action_verb = "Silahı bıraktır"
 texture_path = "res://assets/environment/stand_apron/stand_apron.png"
+
+[node name="WeaponStand" parent="." instance=ExtResource("role_stand")]
+position = Vector2(-96, 0)
+from_role = &"worker"
+to_role = &"soldier"
+display_name = "Silah askısı"
+action_verb = "Silah ver"
+cost = {
+"ammo": 5,
+"metal": 2
+}

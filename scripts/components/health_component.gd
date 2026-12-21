@@ -9,6 +9,8 @@ signal died
 @export var max_health := 100.0
 var health := 0.0
 var is_dead := false
+## true iken `Targeting` bu düğümü hedef saymaz (ör. Karargâh'a sığınan köylü). Canı ve hasarı etkilemez.
+var untargetable := false
 
 func _ready() -> void:
 	health = max_health

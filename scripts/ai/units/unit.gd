@@ -14,7 +14,11 @@ extends CharacterBody2D
 ##   yeni gelir işi almaz); gece yükle dönerse de önce teslim eder.
 ##   Daha öncelikli bir iş açılırsa elindekini bırakıp ona geçer (PRODUCE hiç bitmez).
 ##   Hedefe yürür (MOVING), çalışır (WORKING). İş yoksa merkeze döner (RETURNING) ve bekler (IDLE).
-##   Gece işi bırakır (JobBoard.release) ve merkeze döner; gündüz yeniden iş alır.
+##   Gece işi bırakır (JobBoard.release) ve kurulu Karargâh'a girer (SHELTERED); Karargâh yoksa merkezde
+##   bekler. Gündüz çıkıp yeniden iş alır.
+## Sığınma (SHELTERED, Aşama 1a): Karargâh'ın içindeki birlik görünmez ve zombiler onu hedef alamaz. Gece
+##   işçi ve mühendis; güvenli Hastane yoksa yaralılar ve boştaki doktor da girer. Sabah olunca, tezgâha
+##   çağrılınca ya da Karargâh yıkılınca çıkar.
 ## Mühendis: `required_role = engineer` işleri önce alır; onarımı `engineer_repair_mult` kat hızlı yapar.
 ## Asker:
 ##   Menzildeki en yakın zombiye ateş eder (FIGHTING); her atış `ammo_per_shot` mühimmat harcar.
@@ -37,7 +41,7 @@ extends CharacterBody2D
 signal state_changed(state: State)
 
 ## Yeni durumlar sona eklenir (CharacterAnimator sayısal değerlere bakar).
-enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED, RESTING, FOLLOWING, REPAIRING }
+enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED, RESTING, FOLLOWING, REPAIRING, SHELTERED }
 
 const ZOMBIE_GROUPS: Array[StringName] = [Const.GROUP_ZOMBIES]
 ## Ölü birliğin silinmeden önce görünür kalma süresi (sn).
@@ -174,7 +178,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	if GameState.is_game_over:
 		velocity.x = 0.0
-		_set_state(State.IDLE)
+		if not is_sheltered():
+			_set_state(State.IDLE)
 	elif injured or infected:
 		_think_injured(delta)
 	elif pending_role != &"":
@@ -308,7 +313,7 @@ func work_rate() -> float:
 func _think_worker(delta: float) -> void:
 	if DayNightManager.is_night() or _must_return_before_night():
 		_drop_job()
-		if not _carry_to_hq():
+		if not _carry_to_hq() and not _seek_shelter():
 			_go_home()
 		return
 	if job != null and not _job_valid():
@@ -525,6 +530,25 @@ func _go_home() -> void:
 	if not _move_to(_home_x(), State.RETURNING):
 		_set_state(State.IDLE)
 
+# --- Gece sığınma (Aşama 1a) ---
+## Gece kurulu Karargâh'a yürür ve içine girer. Gündüzse ya da Karargâh yoksa false.
+func _seek_shelter() -> bool:
+	if not DayNightManager.is_night():
+		return false
+	var hq := SettlementBounds.headquarters(get_tree())
+	if hq == null:
+		return false
+	if not _move_to(hq.global_position.x, State.RETURNING):
+		_set_state(State.SHELTERED)
+	return true
+
+func is_sheltered() -> bool:
+	return state == State.SHELTERED
+
+## Bakım için gidilebilecek güvenli bir Hastane var mı (yoksa yaralı ve doktor gece Karargâh'a sığınır).
+func _has_safe_hospital() -> bool:
+	return manager != null and manager.has_method("has_safe_hospital") and manager.has_safe_hospital(self)
+
 # --- Doktor ---
 func _think_doctor(delta: float) -> void:
 	if patient != null and not _patient_valid(patient):
@@ -534,13 +558,17 @@ func _think_doctor(delta: float) -> void:
 	if patient == null and manager != null and manager.has_method("claim_patient"):
 		patient = manager.claim_patient(self)
 	if patient == null:
+		if not _has_safe_hospital() and _seek_shelter():
+			return
 		if not _move_to(_care_x(), State.RETURNING):
 			_set_state(State.IDLE)
 		return
 	var px := patient.global_position.x
 	if absf(px - global_position.x) <= stats.treat_reach:
-		velocity.x = 0.0
-		_set_state(State.WORKING)
+		# İçerideki hastaya içeride bakar.
+		if not patient.is_sheltered() or not _seek_shelter():
+			velocity.x = 0.0
+			_set_state(State.WORKING)
 		treat(patient, delta)
 	else:
 		_move_to(px, State.MOVING)
@@ -764,10 +792,14 @@ func _think_resting(delta: float) -> void:
 		_set_state(State.RESTING)
 
 func _think_injured(delta: float) -> void:
-	if _move_to(_care_x(), State.INJURED):
+	if not _has_safe_hospital() and _seek_shelter():
+		if not is_sheltered():
+			return
+	elif _move_to(_care_x(), State.INJURED):
 		return
-	velocity.x = 0.0
-	_set_state(State.INJURED)
+	else:
+		velocity.x = 0.0
+		_set_state(State.INJURED)
 	if not is_instance_valid(caretaker):
 		health.heal(stats.rest_heal_rate * delta * TechManager.modifier(&"heal_rate"))
 
@@ -927,6 +959,9 @@ func _set_state(s: State) -> void:
 	if state == s:
 		return
 	state = s
+	# Karargâh'ın içindeyken görünmez ve hedef alınmaz.
+	visible = s != State.SHELTERED
+	health.untargetable = s == State.SHELTERED
 	state_changed.emit(s)
 
 # --- Ölüm ---

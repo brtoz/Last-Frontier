@@ -146,6 +146,10 @@ func level() -> int:
 func is_upgrading() -> bool:
 	return state == State.BUILT and job != null
 
+## Ödenmiş inşaat ya da geliştirme işçi bekliyor mu ("işçi yok" simgesi; BuildSiteVisual).
+func needs_worker() -> bool:
+	return job != null and not job.is_claimed() and not debug_auto_build and (state == State.BUILDING or is_upgrading())
+
 ## Bir sonraki seviyenin verisi (yoksa null).
 func next_level_data() -> BuildingLevel:
 	if state != State.BUILT or not is_instance_valid(building):

@@ -71,12 +71,15 @@ func _test_engineer_training() -> void:
 	ws.set("data", load("res://data/buildings/engineering_workshop.tres"))
 	ws.add_to_group(Const.GROUP_BUILDINGS)
 	add_child(ws)
+	check(um.role_change_block(Const.ROLE_WORKER, Const.ROLE_ENGINEER) == &"last_worker", "son işçi mühendis de olamaz")
+	var w2: Unit = um.spawn_unit(Const.ROLE_WORKER, Vector2(400, 0), -1.0, false)
 	check(um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER), "atölye varken işçi mühendis olabilir")
 	check(um.change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER) and w.role == Const.ROLE_ENGINEER, "dönüşüm yapılır")
 	check(not um.can_change_role(Const.ROLE_ENGINEER, Const.ROLE_WORKER), "mühendis geri çevrilmez")
 	ws.queue_free()
 	um.queue_free()
 	w.queue_free()
+	w2.queue_free()
 	await get_tree().process_frame
 
 ## KARARLAR #8: tek asker gece merkezde bekler, zombi yaklaşan yana geçer.

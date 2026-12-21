@@ -1144,6 +1144,14 @@ msgid "%s: uygun %s yok"
 msgstr "%s: no %s available"
 
 #: scripts/buildings/stands/role_stand.gd
+msgid "Son işçi: önce birini işe al"
+msgstr "Last worker: recruit someone first"
+
+#: scripts/buildings/stands/role_stand.gd
+msgid "Yeni asker için Kışla gerekli"
+msgstr "Another soldier needs Barracks"
+
+#: scripts/buildings/stands/role_stand.gd
 msgid "Silah askısı"
 msgstr "Weapon rack"
 
@@ -1160,8 +1168,8 @@ msgid "Silahı bıraktır"
 msgstr "Disarm"
 
 #: scripts/ui/management_menu.gd
-msgid "Roller binalardan verilir: Kışla'da silah, Mühendislik Atölyesi'nde alet"
-msgstr "Roles are given at buildings: weapons at the Barracks, tools at the Engineering Workshop"
+msgid "Roller binalardan verilir: ilk silah Karargâh'ta, sonrakiler Kışla'da; alet Mühendislik Atölyesi'nde"
+msgstr "Roles are given at buildings: the first weapon at the Headquarters, later ones at the Barracks, tools at the Engineering Workshop"
 
 #: scripts/buildings/stands/role_stand.gd
 msgid "Alet tezgâhı"

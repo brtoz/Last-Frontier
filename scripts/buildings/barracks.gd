@@ -1,7 +1,7 @@
 class_name Barracks
 extends Building
 ## Kışla (Aşama 9, A2, GDD 8.2).
-## - İşçiyi askere çevirme yalnız Kışla kuruluyken yapılabilir: `UnitManager.can_change_role` bunu
+## - İlk askerden sonrakiler yalnız Kışla kuruluyken yetişir (ilkine Karargâh yeter): `UnitManager.can_change_role` bunu
 ##   `Barracks.soldier_training_allowed(tree)` ile sorar. Kışla inşa noktası olmayan sahnelerde (birim
 ##   testleri, bench) şart yoktur. Var olan askerler Kışla yokken de kalır (eski kayıtlar dahil).
 ## - Askerlere hasar bonusu: `data.effect_at(level)` (+%10, seviye 2'de +%20). Uygulama yöntemi:

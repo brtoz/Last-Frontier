@@ -321,6 +321,7 @@ func _test_barracks() -> void:
 	var um := _make_manager()
 	um.spawn_unit(Const.ROLE_WORKER, Vector2(0, 0))
 	um.spawn_unit(Const.ROLE_WORKER, Vector2(10, 0))
+	um.spawn_unit(Const.ROLE_WORKER, Vector2(12, 0))
 	var sol := um.spawn_unit(Const.ROLE_SOLDIER, Vector2(20, 0))
 	check(um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER), "Kışla noktası olmayan sahnede şart yok")
 	_rich()
@@ -347,7 +348,7 @@ func _test_barracks() -> void:
 	await _frames()
 	check(is_equal_approx(TechManager.modifier(&"soldier_damage"), 1.0), "Kışla yıkılınca bonus gider")
 	check(um.get_counts()[Const.ROLE_SOLDIER] == 2, "askerler korunur")
-	check(not um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER), "yeniden Kışla gerekir")
+	check(um.role_change_block(Const.ROLE_WORKER, Const.ROLE_SOLDIER) == &"barracks", "yeniden Kışla gerekir")
 	for u: Unit in um.get_units():
 		u.remove_silently()
 	_clear_children()
@@ -438,7 +439,10 @@ func _test_map_hq_and_save() -> void:
 	check(absf((a.get_node("BuildSites/Headquarters") as Node2D).position.x) < 120.0 and absf((a.get_node("BuildSites/Barracks") as Node2D).position.x) < 220.0, "Karargâh ve Kışla merkeze yakın")
 	# Kışla şartı haritada geçerli
 	var um := a.get_node("Systems/UnitManager") as UnitManager
-	check(not um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER), "haritada Kışla yokken işçi askere çevrilmez")
+	await _frames(3)
+	check(um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER), "haritada Kışla yokken ilk askere Karargâh yeter")
+	um.spawn_unit(Const.ROLE_SOLDIER, Vector2.ZERO, -1.0, false)
+	check(um.role_change_block(Const.ROLE_WORKER, Const.ROLE_SOLDIER) == &"barracks", "asker varken yenisi için Kışla gerekir")
 	# durum kur
 	for t in Const.ALL_RESOURCES:
 		ResourceManager.add(t, 60)

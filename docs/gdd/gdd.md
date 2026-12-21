@@ -372,7 +372,7 @@ Oyuncu istediği yere serbestçe bina yerleştiremez.
 | Odun Atölyesi | Odun işleme |
 | Gıda Üretim Alanı | Yiyecek üretimi |
 | Metal Atölyesi | Metal işleme |
-| Kışla | Asker yetiştirme |
+| Kışla | Asker yetiştirme (ilk asker Karargâh'taki silah askısından) |
 | Gözetleme Kulesi | Savunma |
 | Savunma Duvarı | Zombi saldırılarını engelleme |
 | Mühimmat Atölyesi | Mühimmat üretimi |

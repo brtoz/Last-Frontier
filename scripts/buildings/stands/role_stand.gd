@@ -3,8 +3,8 @@ extends Interactable
 ## Rol tezgâhı (Kingdom tarzı alet/silah askısı): oyuncu dokunup bedelini ödeyince `from_role` rolündeki
 ## bir birlik tezgâha yürür ve varınca `to_role` rolüne geçer (silahı ya da aleti alır). Binanın sahnesinde alt düğümdür;
 ## bina yıkılınca onunla birlikte gider. Roller artık yönetim menüsünden değil buradan verilir.
-## Kurallar UnitManager'dadır (`can_change_role`): ör. işçi → asker için Kışla, işçi → mühendis için
-## Mühendislik Atölyesi kurulu olmalıdır.
+## Kurallar UnitManager'dadır (`role_change_block`): ilk asker Karargâh'taki silah askısından çıkar, sonrakiler
+## için Kışla; işçi → mühendis için Mühendislik Atölyesi kurulu olmalıdır. Son işçi hiçbir tezgâha çağrılmaz.
 
 ## Sahnelerde verilen adlar ve eylemler (çeviri çıkarma betiği buradan okur).
 const NAME_TOOL_BENCH := "Alet tezgâhı"  # i18n
@@ -44,6 +44,13 @@ func has_candidate() -> bool:
 	var um := _manager()
 	return um != null and um.has_method(&"can_change_role") and bool(um.call(&"can_change_role", from_role, to_role))
 
+## Dönüşümü engelleyen neden (`UnitManager.role_change_block`; engel yoksa boş).
+func block_reason() -> StringName:
+	var um := _manager()
+	if um != null and um.has_method(&"role_change_block"):
+		return um.call(&"role_change_block", from_role, to_role)
+	return &"" if has_candidate() else &"no_unit"
+
 func missing_resources() -> Dictionary:
 	var out := {}
 	for type in cost:
@@ -54,8 +61,15 @@ func missing_resources() -> Dictionary:
 
 func get_prompt() -> String:
 	var n := tr(display_name)
-	if not has_candidate():
-		return tr("%s: uygun %s yok") % [n, UiStyle.role_name(from_role).to_lower()]
+	match block_reason():
+		&"":
+			pass
+		&"last_worker":
+			return tr("Son işçi: önce birini işe al")
+		&"barracks":
+			return tr("Yeni asker için Kışla gerekli")
+		_:
+			return tr("%s: uygun %s yok") % [n, UiStyle.role_name(from_role).to_lower()]
 	var missing := missing_resources()
 	if not missing.is_empty():
 		return tr("%s: %s eksik") % [n, BuildingData.format_cost(missing)]

@@ -19,6 +19,8 @@ static var _frame := -1
 static var _count := -1
 static var _cached := Vector2.ZERO
 static var _hq_x := CENTER_X
+## Kurulu Karargâh. Tipsiz: silinmiş olabilir.
+static var _hq: Variant = null
 
 static func invalidate() -> void:
 	_frame = -1
@@ -35,6 +37,12 @@ static func hq_x(tree: SceneTree) -> float:
 
 ## Kurulu Karargâh; kurulmamış ya da yıkılmışsa null.
 static func headquarters(tree: SceneTree) -> Building:
+	_update(tree)
+	if not is_instance_valid(_hq) or (_hq as Building).is_queued_for_deletion():
+		return null
+	return _hq
+
+static func _find_hq(tree: SceneTree) -> Building:
 	for n in tree.get_nodes_in_group(Const.GROUP_BUILDINGS):
 		var b := n as Building
 		if b != null and not b.is_queued_for_deletion() and b.data != null and b.data.id == HQ_ID:
@@ -46,6 +54,7 @@ static func _update(tree: SceneTree) -> void:
 	var count := tree.get_node_count_in_group(Const.GROUP_BUILDINGS) * 1000 + tree.get_node_count_in_group(Const.GROUP_BUILD_SITES)
 	if frame != _frame or count != _count:
 		_hq_x = _find_hq_x(tree)
+		_hq = _find_hq(tree)
 		_cached = Vector2(_compute(tree, -1.0), _compute(tree, 1.0))
 		_frame = frame
 		_count = count

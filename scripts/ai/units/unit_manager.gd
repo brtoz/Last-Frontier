@@ -126,16 +126,37 @@ func get_units(role: StringName = &"") -> Array:
 	return out
 
 func can_change_role(from_role: StringName, to_role: StringName) -> bool:
+	return role_change_block(from_role, to_role) == &""
+
+## Rol değişimini engelleyen neden (tezgâh istemi buradan yazar):
+##   &"" engel yok · &"invalid" izinsiz dönüşüm · &"building" gereken bina yok · &"barracks" ilk askerden
+##   sonrası için Kışla gerekli · &"last_worker" geriye işçi kalmaz · &"no_unit" uygun birlik yok.
+func role_change_block(from_role: StringName, to_role: StringName) -> StringName:
 	if from_role == to_role or not ROLES.has(from_role) or not ROLES.has(to_role):
-		return false
+		return &"invalid"
 	if not (ROLE_CHANGES.get(from_role, []) as Array).has(to_role):
-		return false
+		return &"invalid"
 	if to_role == Const.ROLE_ENGINEER and not has_building(ENGINEER_TRAINING_BUILDING):
-		return false
-	# A2: işçi askere yalnız Kışla kuruluyken çevrilir (Kışla noktası olmayan sahnede şart yok).
-	if from_role == Const.ROLE_WORKER and to_role == Const.ROLE_SOLDIER and not Barracks.soldier_training_allowed(get_tree()):
-		return false
-	return _pick_for_change(from_role) != null
+		return &"building"
+	if _pick_for_change(from_role) == null:
+		return &"no_unit"
+	# Son işçi korunur: işçisi kalmayan yerleşim ne inşa edebilir ne kaynak toplayabilir.
+	if from_role == Const.ROLE_WORKER and _count_expected(Const.ROLE_WORKER) <= 1:
+		return &"last_worker"
+	# A2: işçi askere Kışla kuruluyken çevrilir (Kışla noktası olmayan sahnede şart yok). Aşama 1a: yerleşimde
+	# asker yokken kurulu Karargâh yeter.
+	if to_role == Const.ROLE_SOLDIER and not Barracks.soldier_training_allowed(get_tree()) \
+			and (_count_expected(Const.ROLE_SOLDIER) > 0 or SettlementBounds.headquarters(get_tree()) == null):
+		return &"barracks"
+	return &""
+
+## Bu roldeki birlik sayısı; tezgâha yürüyenler varacakları rolde sayılır.
+func _count_expected(role: StringName) -> int:
+	var n := 0
+	for u: Unit in get_units():
+		if (u.pending_role if u.has_pending_role() else u.role) == role:
+			n += 1
+	return n
 
 ## Mühendis yetiştirmek için gereken bina (BuildingData.id).
 const ENGINEER_TRAINING_BUILDING := &"engineering_workshop"
@@ -344,10 +365,19 @@ func claim_patient(doctor: Unit) -> Unit:
 ## Yaralıların çekildiği (Hastane yatağı), doktorların beklediği (doktor noktası) x;
 ## Hastane yoksa birliğin merkezdeki yeri.
 func care_x(unit: Unit) -> float:
-	var h := hospital_x(unit != null and unit.needs_care())
-	if not is_nan(h) and not _care_point_threatened(h):
+	var h := _safe_hospital_x(unit)
+	if not is_nan(h):
 		return h
 	return setup.settlement_x + (unit.home_offset if unit != null else 0.0)
+
+## Birliğin gidebileceği, yakınında zombi olmayan bir Hastane var mı.
+func has_safe_hospital(unit: Unit) -> bool:
+	return not is_nan(_safe_hospital_x(unit))
+
+## Hastanedeki bakım noktası; Hastane yoksa ya da yakınında zombi varsa NAN.
+func _safe_hospital_x(unit: Unit) -> float:
+	var h := hospital_x(unit != null and unit.needs_care())
+	return NAN if is_nan(h) or _care_point_threatened(h) else h
 
 ## Bakım noktasının `care_danger_radius` içinde canlı zombi var mı (yarım saniyede bir hesaplanır).
 var _care_threat_x := NAN

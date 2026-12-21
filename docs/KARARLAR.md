@@ -87,3 +87,4 @@ GDD'de karşılığı olmayan, kullanıcının onayladığı kararlar. Bölüm o
 | 81 | 2026-12-21 | Yakın duvar halkası | Karargâh kurulunca iki yakın duvar noktası açılır; önceki uzak duvarlar ikinci halkadır ve ötesindeki bina noktalarını açar. | Kullanıcı |
 | 82 | 2026-12-21 | Kaybetme koşulu | Karargâh yıkılınca oyun biter. Lider düşerse Karargâh'ta ayağa kalkar ve çantasındakileri kaybeder. Her sabah otomatik kayıt alınır. | Kullanıcı |
 | 83 | 2026-12-21 | Üç görünür kaynak | Odun, metal ve yiyecek görünür; mermi stok olmaktan çıkar, ilaç ve yakıt ilgili bina kurulunca görünür. Sonraki aşamada uygulanır. | Kullanıcı |
+| 84 | 2026-12-21 | İlk asker ve gece sığınma | Karar 71'in Kışla şartı ilk asker için kalktı: silah askısı Karargâh'ın yanında da var (aynı bedel); yerleşimde asker varken yenisi Kışla ister. Son işçi rol değiştirmez. Gece köylüler Karargâh'a sığınır, içeride zarar görmezler. | Kullanıcı (yeniden tasarım planı) |

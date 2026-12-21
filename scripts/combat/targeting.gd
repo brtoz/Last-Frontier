@@ -5,7 +5,7 @@ class_name Targeting
 ##   var z := Targeting.nearest_in_groups(get_tree(), [Const.GROUP_ZOMBIES], global_position, 200.0)
 ##   if z: $AttackComponent.try_attack(z)
 
-## Düğüm geçerli, ağaçta ve HealthComponent'i ölü değilse true.
+## Düğüm geçerli, ağaçta, HealthComponent'i ölü değil ve hedef alınabilirse (sığınmamışsa) true.
 ## Parametre bilerek tipsiz: silinmiş (freed) bir nesne tipli parametreye verilince betik hatası olur.
 static func is_alive(node: Variant) -> bool:
 	if node == null or not is_instance_valid(node) or not node is Node or not node.is_inside_tree():
@@ -13,7 +13,7 @@ static func is_alive(node: Variant) -> bool:
 	if node.is_queued_for_deletion():
 		return false
 	var hc := HealthComponent.of(node)
-	return hc != null and not hc.is_dead
+	return hc != null and not hc.is_dead and not hc.untargetable
 
 ## `from` noktasından `node`'a uzaklık. horizontal_only: yalnızca x farkı.
 static func distance(from: Vector2, node: Node2D, horizontal_only := true) -> float:

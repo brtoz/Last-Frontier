@@ -36,6 +36,28 @@ class Foundation extends Node2D:
 			draw_rect(Rect2(px + float(i) * 1.5, y, w, 4.0), Color("9a7448") if i % 2 == 0 else Color("6e4e34"))
 			draw_rect(Rect2(px + float(i) * 1.5, y, w, 1.0), Color("c9a46a"))
 
+## "İşçi yok" simgesi: işi yapacak rolün ikonu, üstünde kırmızı çizgi. İlerleme çubuğunun üstünde yanıp söner.
+class NoWorkerSign extends Node2D:
+	var role: StringName = Const.ROLE_WORKER:
+		set(value):
+			if role != value:
+				role = value
+				queue_redraw()
+	func _draw() -> void:
+		draw_rect(Rect2(-11, -11, 22, 22), Color("2b2438"))
+		draw_rect(Rect2(-10, -10, 20, 20), Color("f2ead8"))
+		var tex := UiIcons.role_icon(role)
+		if tex != null:
+			draw_texture(tex, Vector2(-8, -8))
+		draw_line(Vector2(-8, 8), Vector2(8, -8), Color("d6453d"), 3.0)
+	func _process(_delta: float) -> void:
+		modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.006)
+
+## İşçisiz kalan iş bu kadar sürünce simge çıkar (işçiler iş değiştirirken yanıp sönmesin).
+@export var no_worker_delay := 1.0
+
+var _sign: NoWorkerSign
+var _idle_time := 0.0
 var site: Node2D
 var visual: VisualComponent
 var _foundation: Foundation
@@ -52,8 +74,29 @@ func _ready() -> void:
 	visual.visible = false
 	refresh()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	refresh()
+	_refresh_sign(delta)
+
+func _refresh_sign(delta: float) -> void:
+	var s := site as BuildSite
+	_idle_time = _idle_time + delta if s != null and s.needs_worker() else 0.0
+	var show := _idle_time > no_worker_delay
+	if show and _sign == null:
+		var bar := site.get_node_or_null("Progress")
+		if bar == null:
+			return
+		_sign = NoWorkerSign.new()
+		_sign.name = "NoWorkerSign"
+		_sign.position = Vector2(0, -16)
+		bar.add_child(_sign)
+	if _sign != null:
+		_sign.visible = show
+		if show:
+			_sign.role = s.job.required_role if s.job.required_role != &"" else Const.ROLE_WORKER
+
+func is_no_worker_sign_visible() -> bool:
+	return _sign != null and _sign.visible
 
 ## Bina verisinin kare dosyası (inşa noktasının building_data.id'sine göre).
 ## İlerleme çubuğu ile bina çiziminin tepesi arasındaki boşluk (px).

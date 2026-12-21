@@ -240,11 +240,13 @@ func _test_roles_and_counts() -> void:
 	check(pops[-1] == _cnt(1, 2), "rol değişiminde population_changed")
 	var changed := roles[0][0] as Unit
 	check(changed.attack.enabled and changed.role == S, "asker olunca saldırı açık")
-	check(um.change_role(W, S), "ikinci change_role")
+	check(um.role_change_block(W, S) == &"last_worker" and not um.change_role(W, S), "son işçi askere çevrilmez")
+	check(busy.role == W and busy.job == job, "son işçi işinin başında kalır")
+	um.spawn_unit(W, Vector2(5000, 0), -1.0, false).set_injured(true, false)
+	check(um.change_role(W, S), "geride işçi kalınca ikinci change_role")
 	check(busy.role == S and busy.job == null and job.worker == null, "işi olan işçi asker olunca işi bıraktı")
-	check(not um.can_change_role(W, S) and not um.change_role(W, S), "işçi kalmayınca değişim yok")
 	check(um.change_role(S, W), "asker→işçi")
-	check(um.get_counts() == _cnt(1, 2), "asker→işçi sonrası sayılar")
+	check(um.get_counts() == _cnt(2, 2), "asker→işçi sonrası sayılar")
 	var back := roles[-1][0] as Unit
 	check(not back.attack.enabled, "işçi olunca saldırı kapalı")
 	check(w1 != null, "birlik doğdu")
