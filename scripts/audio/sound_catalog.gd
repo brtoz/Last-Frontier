@@ -36,6 +36,7 @@ const ENTRIES: Array = [
 	[&"sfx_denek0_roar", &"sfx", 1, "Denek 0 kükremesi: derin, çatlak, korkutucu, 2 sn"],
 	[&"sfx_denek0_death", &"sfx", 1, "Denek 0 ölümü: uzun, derin çığlık ve çöküş, 2.5 sn"],
 	[&"sfx_wave_warning", &"sfx", 1, "dalga uyarısı: uzaktan siren/boru, gergin, 2.5 sn"],
+	[&"sfx_wave_cleared", &"sfx", 1, "dalga temizlendi: yükselen iki sıcak çan notası, 1.2 sn"],
 	# --- Hikâye ve sistemler ---
 	[&"sfx_quest_start", &"sfx", 1, "görev başladı: kısa not tınısı, 0.6 sn"],
 	[&"sfx_quest_done", &"sfx", 1, "görev tamamlandı: iki notalık yükselen tını, 0.8 sn"],

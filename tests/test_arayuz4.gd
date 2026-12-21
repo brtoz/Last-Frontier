@@ -129,14 +129,17 @@ func _test_hud_and_notices() -> void:
 	Settlement.set_hq_level(2)
 	check(_has_notice(hud, "Nüfus sınırı doldu"), "nüfus sınırı doldu bildirimi")
 	Settlement.config = _old_cfg
-	# Dalga yönü: Telsiz Yükselticisi yokken gizli, varken WaveManager'ın yönleri
-	check(hud.wave_sides_shown().is_empty(), "Telsiz Yükselticisi yokken dalga yönü gizli")
+	# Dalga yönü oku: akşam ekipmansız belirir; Telsiz Yükselticisi sabahtan gösterir ve sayıyı yazar
+	# (ayrıntı: test_gece.gd)
+	hud.refresh_wave()
+	check(hud.wave_sides_shown().is_empty(), "Telsiz Yükselticisi yokken sabah ok yok")
 	Equipment.grant(&"telsiz_yukseltici")
 	var wm: WaveManager = m.map.get_node_or_null("Systems/WaveManager")
 	check(wm != null, "haritada WaveManager var")
 	if wm != null:
 		var sides := wm.next_wave_sides()
 		check(not sides.is_empty() and hud.wave_sides_shown() == sides, "dalga yönü gösterilir: %s / %s" % [hud.wave_sides_shown(), sides])
+		check(hud.wave_arrows.count_text(sides[0]) == str(wm.next_wave_counts()[sides[0]]), "okta zombi sayısı yazar")
 	check(_has_notice(hud, "Ekipman bulundu"), "ekipman bildirimi")
 	# Bildirimler
 	var units: Array = um.get_units()

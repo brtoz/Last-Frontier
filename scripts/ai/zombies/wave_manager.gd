@@ -11,10 +11,15 @@ extends Node
 ## - `final_gecesi` bayrağı varsa (ve `final_gecesi_tamam` yoksa) o gece en büyük dalga gelir (iki yönden,
 ##   tüm türler); dalga temizlenince `final_gecesi_tamam` bayrağı konur. Final gecesi temizlenene kadar
 ##   sabah olmaz (`DayNightManager.night_hold`, güvenlik sınırı aşılırsa ertesi gece tekrar).
-## - Dalganın tüm zombileri doğup öldürülünce `wave_cleared(day)` yayılır.
+## - Dalganın tüm zombileri doğup öldürülünce `wave_cleared(day)` yayılır ve gece erken biter
+##   (`DayNightManager.end_night_early`). Final ve Denek 0 gecelerinde erken şafak yoktur.
+## - İlk gece (`WaveConfig.two_sided_from_day` öncesi) dalga tek yandan gelir.
 ## - Gün doğunca kalan doğumlar iptal edilir; hayattakiler kendileri çekilir (Zombie.retreat).
 ##   Bu durumda `wave_cleared` yayılmaz (dalga temizlenmedi, atlatıldı).
 ## `zombie_died` sinyalini zombinin kendisi yayar (MIMARI: ölen nesne kendi sinyalini yollar).
+
+## Arayüz ve hikâye dalga yöneticisini bu gruptan bulur.
+const GROUP := &"wave_manager"
 
 ## GDD 9.4: sıradan dalga yerleşim nüfusuna göre ölçeklensin mi (WaveConfig.settlement_factor).
 @export var scale_with_settlement := true
@@ -46,6 +51,7 @@ var _elapsed := 0.0
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if config == null:
 		config = load("res://data/zombies/wave_config.tres")
 	if zombie_scene == null:
@@ -73,11 +79,10 @@ func final_due() -> bool:
 	return StoryState.has_flag(&"final_gecesi") and not StoryState.has_flag(&"final_gecesi_tamam")
 
 ## Dalga planını kurar (saf hesap; sahneye dokunmaz). Normal dalga: gün + bölüm; final: en büyük dalga.
-## Karışık tür listesini katsayıya göre kısaltır ya da (rastgele türleri yineleyerek) uzatır; en az 1.
-func _scale_kinds(kinds: Array[StringName], factor: float) -> void:
-	if kinds.is_empty() or is_equal_approx(factor, 1.0):
+## Karışık tür listesini `want` uzunluğuna kısaltır ya da (türleri yineleyerek) uzatır.
+func _scale_kinds(kinds: Array[StringName], want: int) -> void:
+	if kinds.is_empty():
 		return
-	var want := maxi(1, roundi(float(kinds.size()) * factor))
 	while kinds.size() > want:
 		kinds.pop_back()
 	var i := 0
@@ -93,7 +98,7 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 			kinds.append(kind)
 	_shuffle_kinds(kinds)
 	if not final and scale_with_settlement:
-		_scale_kinds(kinds, config.settlement_factor(Settlement.population()))
+		_scale_kinds(kinds, config.scaled_count(kinds.size(), Settlement.population()))
 	var groups := config.final_groups if final else config.group_count(day)
 	groups = clampi(groups, 1, maxi(kinds.size(), 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
@@ -114,16 +119,11 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["time"]) < float(y["time"]))
 	return out
 
-## A4 (Telsiz Yükselticisi): bugünün gecesindeki dalganın geleceği doğum noktaları (0 sol, 1 sağ),
+## Yön oku: bugünün gecesindeki dalganın geleceği doğum noktaları (0 sol, 1 sağ),
 ## zombi sayısı çoktan aza (ilk eleman ana yön). Gece de bu gecenin dalgasını verir. Saf hesap, zar
 ## atmaz: `build_plan`'ın yön kuralıyla aynı (final, Denek 0 ve henüz başlamamış ek saldırılar dahil).
 func next_wave_sides() -> Array[int]:
-	var day := DayNightManager.day
-	var counts := wave_side_counts(day, StoryState.chapter, final_due(), denek0_due())
-	for e in _pending_extra:
-		var side := int(e["side"]) % 2
-		for k in e["kinds"]:
-			counts[side] += int(e["kinds"][k])
+	var counts := next_wave_counts()
 	var out: Array[int] = []
 	for s in [0, 1]:
 		if counts[s] > 0:
@@ -132,12 +132,34 @@ func next_wave_sides() -> Array[int]:
 		out.reverse()
 	return out
 
+## Bugünün gecesinde gelecek zombi sayısı [sol, sağ]: final, Denek 0 ve bekleyen ek saldırılar dahil.
+func next_wave_counts() -> Array[int]:
+	var counts := wave_side_counts(DayNightManager.day, StoryState.chapter, final_due(), denek0_due())
+	for e in _pending_extra:
+		var side := int(e["side"]) % 2
+		for k in e["kinds"]:
+			counts[side] += maxi(int(e["kinds"][k]), 0)
+	return counts
+
+## Bu gecenin dalgasından henüz doğmamış zombi sayısı [sol, sağ].
+func unspawned_counts() -> Array[int]:
+	var counts: Array[int] = [0, 0]
+	for e in plan:
+		counts[int(e["side"]) % 2] += 1
+	return counts
+
+## Bu gecenin dalgasından sahnede yaşayan zombiler.
+func living_zombies() -> Array[Zombie]:
+	return _wave_zombies.filter(func(z: Zombie) -> bool: return Targeting.is_alive(z))
+
 ## Dalganın yönlere göre zombi sayısı [sol, sağ] (build_plan ile aynı dağılım, karıştırmasız).
 func wave_side_counts(day: int, chapter: int, final: bool, with_denek0: bool) -> Array[int]:
 	var comp: Dictionary = config.final_composition() if final else config.composition(day, chapter)
 	var total := 0
 	for kind in [&"walker", &"runner", &"brute", &"spitter"]:
 		total += int(comp.get(kind, 0))
+	if not final and scale_with_settlement:
+		total = config.scaled_count(total, Settlement.population())
 	var groups := clampi(config.final_groups if final else config.group_count(day), 1, maxi(total, 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
 	var per_group := int(ceil(float(total) / float(groups)))
@@ -193,6 +215,7 @@ func add_extra(kinds: Dictionary, side: int, delay_frac: float) -> int:
 	n = _append_extra(kinds, side, delay_frac, window, _elapsed)
 	extra_count += n
 	wave_active = true
+	DayNightManager.cancel_early_dawn()
 	return n
 
 ## Bekleyen (henüz başlamamış dalgaya eklenecek) ek zombi sayısı.
@@ -223,12 +246,17 @@ func _process(delta: float) -> void:
 		var e: Dictionary = plan.pop_front()
 		_spawn_one(e["stats"], int(e["side"]))
 
-## Yanın (0 sol, 1 sağ) doğum konumu: ortak yerleşim sınırının `config.spawn_distance` px ötesi.
+## Yanın (0 sol, 1 sağ) doğum konumu: ortak yerleşim sınırının `config.spawn_distance` px ötesi. Oyuncu
+## oranın yakınındaysa ekranında belirmesin diye daha dışarısı. Ek saldırılar da aynı kuralı kullanır.
 func spawn_position(side: int) -> Vector2:
 	if not spawn_points.is_empty():
 		return spawn_points[side % spawn_points.size()]
 	var dir := -1.0 if side % 2 == 0 else 1.0
-	return Vector2(SettlementBounds.edge_x(get_tree(), dir) + dir * config.spawn_distance, 0.0)
+	var x := SettlementBounds.edge_x(get_tree(), dir) + dir * config.spawn_distance
+	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
+	if player != null and absf(player.global_position.x - x) < config.spawn_view_clearance:
+		x = player.global_position.x + dir * config.spawn_view_clearance
+	return Vector2(x, 0.0)
 
 func _spawn_one(stats: ZombieStats, side := 0) -> Zombie:
 	var z := zombie_scene.instantiate() as Zombie
@@ -261,6 +289,8 @@ func _on_zombie_gone(z: Zombie) -> void:
 		if is_final:
 			DayNightManager.night_hold = false
 			StoryState.set_flag(&"final_gecesi_tamam")
+		elif not denek0_in_wave:
+			DayNightManager.end_night_early(config.early_dawn_sec)
 		EventBus.wave_cleared.emit(current_day)
 
 func _on_day_started(_day: int) -> void:

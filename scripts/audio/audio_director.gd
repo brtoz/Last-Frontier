@@ -7,6 +7,7 @@ extends Node
 ## Olay → ses kimliği (yalnız konum gerektirmeyen düz eşleşmeler).
 const SIMPLE_EVENTS := {
 	&"wave_started": &"sfx_wave_warning",
+	&"wave_cleared": &"sfx_wave_cleared",
 	&"unit_injured": &"sfx_unit_hurt",
 	&"unit_healed": &"sfx_unit_healed",
 	&"quest_started": &"sfx_quest_start",

@@ -45,6 +45,8 @@ var _morale_min := 100.0
 var _morale_max := 0.0
 var _days: Array = []
 var _last_day_logged := 0
+## Bu gecenin süresi (oyun saniyesi).
+var _night_sec := 0.0
 var _wall_x := Vector2(-360.0, 360.0)
 
 func _ready() -> void:
@@ -115,6 +117,7 @@ func _on_night(d: int) -> void:
 	_ammo_out = false
 	_med_out = false
 	_outside_samples = 0
+	_night_sec = 0.0
 	_samples = 0
 	_soldier_melee_samples = 0
 	_wall_start = _walls()
@@ -131,6 +134,7 @@ func _process(delta: float) -> void:
 	_track(delta)
 	if not _night:
 		return
+	_night_sec += delta * DayNightManager.time_scale
 	if _day == _trace_night:
 		_trace_left -= delta
 		if _trace_left <= 0.0:
@@ -245,6 +249,7 @@ func _on_day(_d: int) -> void:
 	var row := {
 		"gun": _day,
 		"dalga": _wave,
+		"sure": snappedf(_night_sec, 0.1),
 		"bas": _start_counts,
 		"son": um.get_counts() if um else {},
 		"olum": _deaths.size(),

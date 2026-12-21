@@ -7,7 +7,7 @@
 script = ExtResource("1_eq")
 id = &"telsiz_yukseltici"
 display_name = "Telsiz Yükselticisi"
-description = "Telsizin menzilini artıran anten. Gece sürünün hangi yönden geleceği önceden duyulur."
+description = "Telsizin menzilini artıran anten. Gece sürüsünün yönü sabahtan bilinir; ok, o yandan kaç zombi geleceğini de yazar."
 icon = ExtResource("2_icon")
 modifiers = {}
 bonuses = {}

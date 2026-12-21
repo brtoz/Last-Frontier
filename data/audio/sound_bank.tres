@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundBank" load_steps=119 format=3]
+[gd_resource type="Resource" script_class="SoundBank" load_steps=121 format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/sound_entry.gd" id="1_17eb1"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_city.ogg" id="2_1x5fc"]
@@ -61,6 +61,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_zombie_death.ogg" id="58_4j0r5"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_click.ogg" id="59_xt4hs"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_deny.ogg" id="60_deny"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_wave_cleared.ogg" id="61_clear"]
 
 [sub_resource type="Resource" id="Resource_1h5gw"]
 script = ExtResource("1_17eb1")
@@ -510,6 +511,12 @@ pitch_jitter = 0.05
 max_instances = 3
 bus = &"UI"
 
+[sub_resource type="Resource" id="Resource_clear"]
+script = ExtResource("1_17eb1")
+streams = Array[AudioStream]([ExtResource("61_clear")])
+volume_db = -4.0
+max_instances = 1
+
 [sub_resource type="Resource" id="Resource_deny"]
 script = ExtResource("1_17eb1")
 streams = Array[AudioStream]([ExtResource("60_deny")])
@@ -573,6 +580,7 @@ entries = {
 &"sfx_unit_hurt": SubResource("Resource_es6rg"),
 &"sfx_upgrade": SubResource("Resource_vim1x"),
 &"sfx_vehicle_travel": SubResource("Resource_4usny"),
+&"sfx_wave_cleared": SubResource("Resource_clear"),
 &"sfx_wave_warning": SubResource("Resource_mv3sf"),
 &"sfx_zombie_attack": SubResource("Resource_7ru6g"),
 &"sfx_zombie_death": SubResource("Resource_2sadd"),

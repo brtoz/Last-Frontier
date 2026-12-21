@@ -17,6 +17,15 @@ var running := true
 var night_hold := false
 var night_hold_max_sec := Balance.NIGHT_LENGTH_SEC * 2.0
 var _night_held := 0.0
+## Erken şafak (`end_night_early`): gecenin sonuna kalan süre (sn, < 0: yok), toplam süresi ve başladığı
+## gece saati (`cancel_early_dawn` buraya döner).
+var _dawn_left := -1.0
+var _dawn_total := 0.0
+var _dawn_from := 0.0
+## Erken şafakta gökyüzünün ağarmaya başladığı gece oranı (05:24, `DayNightVisual.KEYS`) ve bu ana kadar
+## geçen payı: saat hızla ilerler, ağarma yavaşça görünür.
+const DAWN_GLOW := 0.94
+const DAWN_RUSH := 0.35
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_SAVEABLE)
@@ -25,7 +34,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not running or GameState.is_game_over:
 		return
-	phase_time += delta * time_scale
+	if is_early_dawn():
+		_advance_early_dawn(delta * time_scale)
+	else:
+		phase_time += delta * time_scale
 	if phase == Phase.NIGHT and night_hold and phase_time >= night_length:
 		_night_held += delta * time_scale
 		if _night_held < night_hold_max_sec:
@@ -34,6 +46,7 @@ func _process(delta: float) -> void:
 		night_hold = false
 	if phase_time >= current_phase_length():
 		_night_held = 0.0
+		_dawn_left = -1.0
 		phase_time = 0.0
 		if phase == Phase.DAY:
 			phase = Phase.NIGHT
@@ -42,6 +55,35 @@ func _process(delta: float) -> void:
 			phase = Phase.DAY
 			day += 1
 			EventBus.day_started.emit(day)
+
+## Dalga temizlenince geceyi `delay` saniyede bitirir: saat hızlanır, gökyüzü ağarır, gün doğar. Gece
+## değilse, gece tutuluyorsa ya da şafağa zaten daha az kaldıysa bir şey yapmaz (false).
+func end_night_early(delay: float) -> bool:
+	if phase != Phase.NIGHT or night_hold or is_early_dawn() or night_length - phase_time <= delay:
+		return false
+	_dawn_total = maxf(delay, 0.01)
+	_dawn_left = _dawn_total
+	_dawn_from = phase_time
+	return true
+
+## Erken şafağı geri alır (gece yeni saldırı eklendi): saat kaldığı yere döner.
+func cancel_early_dawn() -> void:
+	if not is_early_dawn():
+		return
+	phase_time = _dawn_from
+	_dawn_left = -1.0
+
+func is_early_dawn() -> bool:
+	return _dawn_left >= 0.0 and phase == Phase.NIGHT
+
+func _advance_early_dawn(step: float) -> void:
+	_dawn_left = maxf(_dawn_left - step, 0.0)
+	var done := 1.0 - _dawn_left / _dawn_total
+	var glow := maxf(_dawn_from, night_length * DAWN_GLOW)
+	if done < DAWN_RUSH:
+		phase_time = lerpf(_dawn_from, glow, done / DAWN_RUSH)
+	else:
+		phase_time = lerpf(glow, night_length, (done - DAWN_RUSH) / (1.0 - DAWN_RUSH))
 
 func is_night() -> bool:
 	return phase == Phase.NIGHT
@@ -71,6 +113,7 @@ func reset() -> void:
 	running = true
 	night_hold = false
 	_night_held = 0.0
+	_dawn_left = -1.0
 
 # --- Kayıt sözleşmesi ---
 func get_save_id() -> String:
@@ -80,6 +123,7 @@ func get_save_data() -> Dictionary:
 	return {"day": day, "phase": phase, "phase_time": phase_time}
 
 func load_save_data(data: Dictionary) -> void:
+	_dawn_left = -1.0
 	day = int(data.get("day", 1))
 	phase = int(data.get("phase", Phase.DAY)) as Phase
 	phase_time = float(data.get("phase_time", 0.0))

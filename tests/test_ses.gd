@@ -157,6 +157,7 @@ func _test_director() -> void:
 	# Olay → ses.
 	var cases := {
 		"wave_started": [[3, 10], &"sfx_wave_warning"],
+		"wave_cleared": [[3], &"sfx_wave_cleared"],
 		"quest_started": [[&"q"], &"sfx_quest_start"],
 		"quest_completed": [[&"q"], &"sfx_quest_done"],
 		"document_found": [[&"d"], &"sfx_document"],

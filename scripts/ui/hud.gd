@@ -2,7 +2,7 @@ class_name Hud
 extends Control
 ## Ana oyun ekranı bilgileri (GDD 15.1): gün, saat, gündüz/gece, 6 kaynak (kapasiteyle), oyuncu canı,
 ## bulunulan bölge, aktif ana görev satırı ve kısa bildirim satırı. B1 (Aşama 9): durum satırı (moral simgesi
-## ve değeri, bugünün havası → yarının tahmini, nüfus/sınır, Telsiz Yükselticisi varsa gece dalgasının yönü) ve
+## ve değeri, bugünün havası → yarının tahmini, nüfus/sınır), ekran kenarında gece dalgasının yön okları ve
 ## enfeksiyon, ekipman, gizli oda, nüfus sınırı, hava uyarısı, çanta teslimi bildirimleri. Sol üst köşede durur; sağ üstte
 ## A'nın menü butonu, alt köşelerde kontroller var. Görev satırı: etkin hedef ve ilerlemesi
 ## ("Kasaba'da 3 kişiyi kurtar 1/3"); görev başlayınca/bitince kısa bildirim.
@@ -48,8 +48,8 @@ var _weather_icon: TextureRect
 var _forecast_icon: TextureRect
 var _pop_icon: TextureRect
 var _pop_label: Label
-var _wave_box: HBoxContainer
-var _wave_sides: Array[int] = []
+## Gece dalgasının yönünü gösteren kenar okları.
+var wave_arrows: WaveArrows
 var _pop_full := false
 ## İlk okuma bitti mi (ilk okumada "sınır doldu" bildirimi verilmez).
 var _status_ready := false
@@ -113,6 +113,7 @@ func _ready() -> void:
 	EventBus.day_started.connect(func(_d: int) -> void: refresh_wave())
 	EventBus.night_started.connect(func(_d: int) -> void: refresh_wave())
 	EventBus.story_chapter_changed.connect(func(_c: int) -> void: refresh_wave())
+	EventBus.wave_cleared.connect(_on_wave_cleared)
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
 		_refresh_resource(type)
@@ -256,7 +257,12 @@ func _build() -> void:
 	_notice_box.add_theme_constant_override("separation", 1)
 	add_child(_notice_box)
 
-## B1: durum satırı: [moral simgesi] değer · [bugün] → [yarın] · [nüfus] n/sınır · [dalga yönü]
+	wave_arrows = WaveArrows.new()
+	wave_arrows.name = "WaveArrows"
+	wave_arrows.warned.connect(_on_wave_warned)
+	add_child(wave_arrows)
+
+## B1: durum satırı: [moral simgesi] değer · [bugün] → [yarın] · [nüfus] n/sınır
 ## (simge + kısa sayı; ayrıntı yönetim ekranında).
 func _build_status_row(col: BoxContainer) -> void:
 	_status_row = HBoxContainer.new()
@@ -283,11 +289,6 @@ func _build_status_row(col: BoxContainer) -> void:
 	_pop_label = UiStyle.make_label("0/0")
 	_pop_label.custom_minimum_size = Vector2(RES_LABEL_WIDTH, 0)
 	_status_row.add_child(_pop_label)
-	_wave_box = HBoxContainer.new()
-	_wave_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_wave_box.add_theme_constant_override("separation", 0)
-	_wave_box.visible = false
-	_status_row.add_child(_wave_box)
 
 func layout() -> void:
 	var vp := get_viewport_rect().size
@@ -451,35 +452,21 @@ func refresh_population() -> void:
 		notify(tr("Nüfus sınırı doldu (%d/%d): Karargâhı geliştir") % [pop, cap], UiStyle.WARN)
 	_pop_full = full
 
-## Telsiz Yükselticisi varsa bu gecenin dalgasının geleceği yön(ler) (A4, `WaveManager.next_wave_sides`).
+## Dalga yönü oklarını yeniler (`WaveArrows`).
 func refresh_wave() -> void:
 	_status_ready = true
-	var sides: Array[int] = []
-	var wm := _wave_manager()
-	if wm != null and Equipment.has(&"telsiz_yukseltici"):
-		sides = wm.next_wave_sides()
-	_wave_sides = sides
-	for c in _wave_box.get_children():
-		_wave_box.remove_child(c)
-		c.queue_free()
-	for side in sides:
-		var ic := UiIcons.make_icon(UiIcons.icon(&"wave_left" if side == 0 else &"wave_right"))
-		ic.tooltip_text = tr("Gece sürüsü soldan gelecek") if side == 0 else tr("Gece sürüsü sağdan gelecek")
-		_wave_box.add_child(ic)
-	_wave_box.visible = not sides.is_empty()
+	wave_arrows.refresh()
 
-func _wave_manager() -> WaveManager:
-	if not is_inside_tree():
-		return null
-	for n in get_tree().get_nodes_in_group(&"wave_manager"):
-		if n is WaveManager:
-			return n
-	var root := owner if owner != null else get_tree().current_scene
-	if root != null:
-		var wm := root.get_node_or_null("Systems/WaveManager")
-		if wm is WaveManager:
-			return wm
-	return null
+func _on_wave_cleared(_day: int) -> void:
+	refresh_wave()
+	notify(tr("Sürü temizlendi, şafak söküyor") if DayNightManager.is_early_dawn() else tr("Sürü temizlendi"), UiStyle.GOOD)
+
+## Ok akşam ilk belirdiğinde yönü bir kez yazıyla da söyler.
+func _on_wave_warned(sides: Array[int]) -> void:
+	var text := tr("Gece sürüsü iki yandan gelecek")
+	if sides.size() == 1:
+		text = tr("Gece sürüsü soldan gelecek") if sides[0] == 0 else tr("Gece sürüsü sağdan gelecek")
+	notify(text, UiStyle.WARN)
 
 # --- B1: bildirimler ---
 func _on_unit_infected(unit: Node) -> void:
@@ -692,7 +679,7 @@ func population_text() -> String:
 	return _pop_label.text
 
 func wave_sides_shown() -> Array[int]:
-	return _wave_sides if _wave_box.visible else ([] as Array[int])
+	return wave_arrows.sides()
 
 func status_row() -> HBoxContainer:
 	return _status_row

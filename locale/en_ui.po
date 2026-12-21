@@ -1185,3 +1185,15 @@ msgstr "build the Headquarters first"
 #: scripts/ui/hud.gd
 msgid "Mermin bitti: Karargâh'ın yanında dolar"
 msgstr "Out of ammo: refills near the Headquarters"
+
+#: scripts/ui/hud.gd
+msgid "Gece sürüsü iki yandan gelecek"
+msgstr "Tonight's horde comes from both sides"
+
+#: scripts/ui/hud.gd
+msgid "Sürü temizlendi, şafak söküyor"
+msgstr "Horde cleared, dawn is breaking"
+
+#: scripts/ui/hud.gd
+msgid "Sürü temizlendi"
+msgstr "Horde cleared"

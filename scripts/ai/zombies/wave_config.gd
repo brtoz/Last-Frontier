@@ -40,6 +40,8 @@ extends Resource
 @export var side_ratio_per_day := 0.03
 @export var side_ratio_per_chapter := 0.02
 @export var side_ratio_max := 0.5
+## Dalganın iki yandan birden gelmeye başladığı gün; öncesinde (ilk gece) hepsi tek yandan gelir.
+@export var two_sided_from_day := 2
 ## Dalga içindeki grup sayısı: 1 + gün / group_every_days (en çok max_groups). Gruplar arasında ara verilir.
 @export var group_every_days := 4
 @export var max_groups := 4
@@ -47,6 +49,13 @@ extends Resource
 @export_range(0.05, 1.0) var spawn_window_fraction := 0.3
 ## Zombilerin doğduğu yer: yerleşim sınırının (`SettlementBounds`) bu kadar ötesi (px, ekran dışı).
 @export var spawn_distance := 600.0
+## Oyuncu duvarın dışında, doğum yerinin yakınındaysa zombi ondan en az bu kadar ötede, daha dışarıda
+## doğar (px; en geniş ekranın yarısından büyük olmalı ki gözünün önünde belirmesin).
+@export var spawn_view_clearance := 460.0
+## Son zombi ölünce günün kaç saniyede doğacağı (final ve Denek 0 gecelerinde erken şafak yok).
+@export var early_dawn_sec := 4.0
+## Dalganın yönünü gösteren kırmızı okun geceden kaç saniye önce belireceği.
+@export var side_warning_sec := 40.0
 ## Final gecesi (`final_gecesi` bayrağı): en büyük dalga, iki yönden eşit, tüm türler.
 @export var final_count := 80
 @export var final_groups := 4
@@ -77,6 +86,10 @@ func settlement_factor(population: int) -> float:
 	if population <= 0 or settlement_ref_population <= 0:
 		return 1.0
 	return clampf(float(population) / float(settlement_ref_population), settlement_min_factor, settlement_max_factor)
+
+## Yerleşim nüfusuna göre ölçeklenmiş dalga boyu (en az 1; boş dalga boş kalır).
+func scaled_count(count: int, population: int) -> int:
+	return maxi(1, roundi(float(count) * settlement_factor(population))) if count > 0 else 0
 
 ## İlk gece dalgası (oyun iki köylüyle, askersiz başlar). 0: formül geçerli.
 @export var first_night_count := 2
@@ -131,6 +144,8 @@ func final_composition() -> Dictionary:
 
 ## Zıt (ikinci) yönden gelen pay (0..side_ratio_max).
 func second_side_ratio(day: int, chapter := 0) -> float:
+	if day < two_sided_from_day:
+		return 0.0
 	return clampf(side_ratio_base + side_ratio_per_day * float(maxi(day - 1, 0)) + side_ratio_per_chapter * float(maxi(chapter, 0)), 0.0, side_ratio_max)
 
 func group_count(day: int) -> int:

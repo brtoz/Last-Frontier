@@ -295,7 +295,7 @@ func _test_equipment_data() -> void:
 	check(is_equal_approx(Equipment.bonus(&"stamina_max"), 40.0), "Sağlam Botlar: dayanıklılık +40")
 	Equipment.reset()
 
-# --- Telsiz Yükselticisi: next_wave_sides ---
+# --- Dalganın yönü: next_wave_sides ---
 func _side_counts_from_plan(wm: WaveManager, day: int, final: bool, denek0: bool) -> Array[int]:
 	var plan := wm.build_plan(day, StoryState.chapter, final, denek0, 10.0)
 	var c: Array[int] = [0, 0]

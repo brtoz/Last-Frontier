@@ -173,7 +173,7 @@ Gündüz ve gece süreleri henüz kesinleştirilmemiştir.
 Oynanış testlerinde:
 - Keşfe yeterli zaman tanınmalı.
 - İnşa ve yönetim için zaman kalmalı.
-- Gece savunması sıkıcı derecede uzun olmamalı.
+- Gece savunması sıkıcı derecede uzun olmamalı: dalga temizlenince gün erken doğar (büyük hikâye geceleri hariç).
 - Oyuncunun her gün anlamlı kararlar vermesi sağlanmalıdır.
 
 ---
