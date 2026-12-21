@@ -324,7 +324,7 @@ func _test_defense() -> void:
 	for i in 3:
 		um.spawn_unit(S, Vector2(i * 10.0, 0))
 	await _frames(2)
-	# Duvar ve kule yok: merkezden fallback_defend_offset uzaklık, iki yana dengeli.
+	# Duvar ve kule yok: varsayılan sınırın (merkez ± bounds_fallback) iç tarafı, iki yana dengeli.
 	var left := 0
 	var right := 0
 	for u: Unit in um.get_units(S):
@@ -332,7 +332,7 @@ func _test_defense() -> void:
 			left += 1
 		else:
 			right += 1
-		check(absf(absf(u.defend_x) - um.setup.fallback_defend_offset) <= 2.0 * um.setup.defend_spacing,
+		check(absf(absf(u.defend_x) - (Settlement.config.bounds_fallback - um.setup.wall_inset)) <= 2.0 * um.setup.defend_spacing,
 				"duvarsız savunma noktası: %s" % u.defend_x)
 	check(left == 2 and right == 1, "askerler iki yana dengeli (2/1)")
 	# Sol kule + sağ duvar.

@@ -124,7 +124,7 @@ func _act() -> void:
 			if s is BuildSite:
 				if s.state == BuildSite.State.EMPTY and s.can_interact(pl):
 					s.interact(pl)
-				elif s.has_method("can_upgrade") and s.can_upgrade() and s.name in ["WallLeft", "WallRight", "Storage", "Headquarters"]:
+				elif s.has_method("can_upgrade") and s.can_upgrade() and (WALLS.has(String(s.name)) or s.name in ["Storage", "Headquarters"]):
 					s.start_upgrade()
 	# asker sayısı (%50)
 	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
@@ -211,13 +211,17 @@ func _act() -> void:
 ## Ekonomi kipinde kurma sırası: sıradaki bina karşılanamıyorsa kaynak biriktirilir (alttakiler kurulmaz).
 ## "+" eki: o binayı bir seviye geliştir (araştırma şartı karşılanmamışsa atla).
 ## Odun Atölyesi erken: başlangıç bölgesindeki odun bitince başka odun kaynağı kalmıyor ve sıra tıkanıyordu.
-const ECO_ORDER: Array[String] = ["Headquarters", "WallLeft", "WallRight", "WoodWorkshop", "Barracks", "Tower", "Storage",
-	"Farm", "EngineeringWorkshop", "AmmoWorkshop", "MedicineDepot", "MetalWorkshop", "Headquarters+", "WallLeft+",
-	"WallRight+", "Hospital", "ResearchDesk", "Generator", "RepairStation"]
-## Noktalar zincirleme açılır (sol: Odun Atölyesi → Çiftlik → Kule → Depo → Araştırma Masası → İlaç Deposu →
-## Metal Atölyesi; sağ: Kışla → Mühendislik → Mühimmat → Hastane → Jeneratör → Onarım); sıra buna uyar.
-const ECO_CORE := 12
-const ECO_UPGRADES: Array[String] = ["WallLeft", "WallRight", "Storage", "Headquarters"]
+const ECO_ORDER: Array[String] = ["Headquarters", "WallNearLeft", "WallNearRight", "WoodWorkshop", "Barracks", "Tower",
+	"Storage", "Farm", "EngineeringWorkshop", "TowerRight", "WallLeft", "WallRight", "AmmoWorkshop", "MedicineDepot",
+	"MetalWorkshop", "Headquarters+", "WallNearLeft+", "WallNearRight+", "WallLeft+", "WallRight+", "Hospital",
+	"ResearchDesk", "Generator", "RepairStation"]
+## Her fırsatta geliştirilen duvarlar (hikâye kipi): yakın halka ve dış duvarlar.
+const WALLS: Array[String] = ["WallNearLeft", "WallNearRight", "WallLeft", "WallRight"]
+## Karargâh'la iki yakın duvar ve iki kule açılır. Bina zinciri: sol Odun Atölyesi → Çiftlik → Depo, sağ Kışla →
+## Mühendislik; dış duvardan sonra sol Araştırma Masası → İlaç Deposu → Metal Atölyesi, sağ Mühimmat → Hastane →
+## Jeneratör → Onarım. Sıra buna uyar.
+const ECO_CORE := 15
+const ECO_UPGRADES: Array[String] = ["WallNearLeft", "WallNearRight", "WallLeft", "WallRight", "Storage", "Headquarters"]
 ## Toplamada ihtiyaç hedefleri (stok bunun altındaysa o kaynak öncelikli).
 const NEED_TARGET := {&"ammo": 60, &"food": 20, &"metal": 25, &"wood": 30, &"medicine": 8, &"fuel": 8}
 
@@ -229,15 +233,16 @@ func _site_open(s: BuildSite) -> bool:
 const RESEARCH_ORDER: Array[StringName] = [&"gelismis_duvarlar", &"guclendirilmis_kuleler", &"celik_takviye",
 	&"silah_gelistirme", &"asker_egitimi", &"muhimmat_verimliligi", &"mekanik_savunmalar"]
 ## Çekirdek kurulduktan sonra her fırsatta denenen savunma geliştirmeleri (en üst seviyeye kadar).
-const DEFENSE_UPGRADES: Array[String] = ["Headquarters", "WallLeft", "WallRight", "Tower", "Storage"]
+const DEFENSE_UPGRADES: Array[String] = ["Headquarters", "WallNearLeft", "WallNearRight", "WallLeft", "WallRight",
+	"Tower", "TowerRight", "Storage"]
 
 func _research_rank(id: StringName) -> int:
 	var i := RESEARCH_ORDER.find(id)
 	return i if i >= 0 else RESEARCH_ORDER.size()
 
 func _economy_build(sites: Node, pl: Node2D) -> void:
-	# Yıkılan duvar her şeyden önce yeniden kurulur.
-	for nm in ["WallLeft", "WallRight"]:
+	# Yakın halkada yıkılan duvar her şeyden önce yeniden kurulur (dış duvar sıradaki yerinde).
+	for nm in ["WallNearLeft", "WallNearRight"]:
 		var w := sites.get_node_or_null(nm) as BuildSite
 		if w and _site_open(w):
 			if ResourceManager.can_afford(w.building_data.cost): w.interact(pl)

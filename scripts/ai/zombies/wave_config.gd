@@ -45,6 +45,8 @@ extends Resource
 @export var max_groups := 4
 ## Doğumların yayıldığı süre, gece süresinin oranı olarak (0..1).
 @export_range(0.05, 1.0) var spawn_window_fraction := 0.3
+## Zombilerin doğduğu yer: yerleşim sınırının (`SettlementBounds`) bu kadar ötesi (px, ekran dışı).
+@export var spawn_distance := 600.0
 ## Final gecesi (`final_gecesi` bayrağı): en büyük dalga, iki yönden eşit, tüm türler.
 @export var final_count := 80
 @export var final_groups := 4

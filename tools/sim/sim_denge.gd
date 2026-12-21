@@ -95,7 +95,11 @@ func _walls() -> Dictionary:
 		var bld := b as Building
 		if bld and bld.data and bld.data.id == "wall":
 			var hc := HealthComponent.of(bld)
-			out["L" if bld.global_position.x < 0 else "R"] = [hc.health if hc else -1.0, hc.max_health if hc else -1.0]
+			# L/R: yakın halka, L_dis/R_dis: dış duvar.
+			var key := "L" if bld.global_position.x < 0 else "R"
+			if not String(bld.name).contains("WallNear"):
+				key += "_dis"
+			out[key] = [hc.health if hc else -1.0, hc.max_health if hc else -1.0]
 	return out
 
 func _um() -> Node:
@@ -104,6 +108,7 @@ func _um() -> Node:
 func _on_night(d: int) -> void:
 	_night = true
 	_day = d
+	_update_wall_x()
 	_deaths.clear()
 	_injured = 0
 	_healed = 0
@@ -162,16 +167,9 @@ func _track(delta: float) -> void:
 		if ResourceManager.get_amount(k) <= 0:
 			_zero_time[String(k)] = float(_zero_time.get(String(k), 0.0)) + delta
 
-## Duvar inşa noktalarının x'i (A2: -640/700). Yoksa eski ±360.
+## Yerleşimin o anki sınırı (oyunla aynı tanım: `SettlementBounds`).
 func _update_wall_x() -> void:
-	var scene := get_tree().current_scene
-	var sites := scene.get_node_or_null("BuildSites") if scene else null
-	if sites == null:
-		return
-	var l := sites.get_node_or_null("WallLeft") as Node2D
-	var r := sites.get_node_or_null("WallRight") as Node2D
-	if l and r:
-		_wall_x = Vector2(l.global_position.x, r.global_position.x)
+	_wall_x = SettlementBounds.edges(get_tree())
 
 func _where(x: float) -> String:
 	if x < _wall_x.x - 12.0 or x > _wall_x.y + 12.0:
@@ -292,7 +290,7 @@ func _trace() -> void:
 	var zs := []
 	for z in get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES):
 		var zz := z as Zombie
-		if zz and absf(zz.global_position.x) < 700.0:
+		if zz and SettlementBounds.contains(get_tree(), zz.global_position.x, 250.0):
 			zs.append("%s@%d:%d%s" % [String(zz.stats.id).substr(0, 3), int(zz.global_position.x), int(zz.health.health), "B" if zz.target and zz.target.is_in_group(Const.GROUP_BUILDINGS) else ""])
 	var us := []
 	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):

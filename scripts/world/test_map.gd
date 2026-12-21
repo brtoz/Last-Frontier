@@ -6,10 +6,16 @@ extends Node2D
 @export var encounter_first_day := 2
 
 ## Kingdom tarzı açılış: yeni oyunda yalnız Karargâh'ın kaba inşaatı görünür. Karargâh kurulunca iki
-## yanındaki nokta ve iki duvar noktası açılır; sonra kurulan her nokta o yandaki bir sonrakini açar.
+## yanındaki bina noktası, iki yakın duvar ve iki kule açılır; sonra kurulan her bina noktası o yandaki bir
+## sonrakini açar. İki yakın duvar kurulunca dış duvarlar açılır; yakın duvarın ötesindeki bina noktaları
+## ancak o yandaki dış duvar kurulunca açılmaya başlar.
 @export var progressive_reveal := true
 const HQ_SITE := "Headquarters"
-const WALL_SITES: Array[String] = ["WallLeft", "WallRight"]
+## Yakın halka [sol, sağ]. Dış duvarların adları eski kayıtlar için değişmedi.
+const NEAR_WALLS: Array[String] = ["WallNearLeft", "WallNearRight"]
+const OUTER_WALLS: Array[String] = ["WallLeft", "WallRight"]
+## Karargâh'la birlikte açılan, bina zincirine girmeyen noktalar.
+const RING_SITES: Array[String] = ["WallNearLeft", "WallNearRight", "Tower", "TowerRight"]
 
 func _sites() -> Array:
 	var root := get_node_or_null("BuildSites")
@@ -37,22 +43,47 @@ func refresh_reveals() -> void:
 			hq = s
 	if hq == null or hq.state != BuildSite.State.BUILT:
 		return
-	for side in [-1.0, 1.0]:
-		var chain: Array = []
+	var by_name := {}
+	for s: BuildSite in sites:
+		by_name[String(s.name)] = s
+	var ring_closed := true
+	for nm in RING_SITES:
+		if by_name.has(nm):
+			(by_name[nm] as BuildSite).set_revealed(true)
+	for nm in NEAR_WALLS:
+		ring_closed = ring_closed and _is_built(by_name.get(nm))
+	if ring_closed:
+		for nm in OUTER_WALLS:
+			if by_name.has(nm):
+				(by_name[nm] as BuildSite).set_revealed(true)
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var near := by_name.get(NEAR_WALLS[i]) as BuildSite
+		var near_dist := absf(near.global_position.x - hq.global_position.x) if near else INF
+		var inner: Array = []
+		var outer: Array = []
 		for s: BuildSite in sites:
 			var nm := String(s.name)
-			if WALL_SITES.has(nm):
-				s.set_revealed(true)
-			elif s != hq and signf(s.global_position.x - hq.global_position.x) == side:
-				chain.append(s)
-		chain.sort_custom(func(a: BuildSite, b: BuildSite) -> bool:
-			return absf(a.global_position.x - hq.global_position.x) < absf(b.global_position.x - hq.global_position.x))
-		# İçten dışa: nokta açılır; kurulmuşsa ya da hikâye kilidindeyse zincir bir sonrakine geçer.
-		for s: BuildSite in chain:
-			s.set_revealed(true)
-			var story_locked := s.required_flag != &"" and not StoryState.has_flag(s.required_flag)
-			if s.state != BuildSite.State.BUILT and not story_locked:
-				break
+			var dx := s.global_position.x - hq.global_position.x
+			if s == hq or RING_SITES.has(nm) or OUTER_WALLS.has(nm) or signf(dx) != side:
+				continue
+			(outer if absf(dx) > near_dist else inner).append(s)
+		_reveal_chain(inner, hq.global_position.x)
+		if _is_built(by_name.get(OUTER_WALLS[i])):
+			_reveal_chain(outer, hq.global_position.x)
+
+func _is_built(s: BuildSite) -> bool:
+	return s != null and s.state == BuildSite.State.BUILT
+
+## İçten dışa: nokta açılır; kurulmuşsa ya da hikâye kilidindeyse zincir bir sonrakine geçer.
+func _reveal_chain(chain: Array, hq_x: float) -> void:
+	chain.sort_custom(func(a: BuildSite, b: BuildSite) -> bool:
+		return absf(a.global_position.x - hq_x) < absf(b.global_position.x - hq_x))
+	for s: BuildSite in chain:
+		s.set_revealed(true)
+		var story_locked := s.required_flag != &"" and not StoryState.has_flag(s.required_flag)
+		if not _is_built(s) and not story_locked:
+			return
 
 var _reveal_poll := 0.0
 

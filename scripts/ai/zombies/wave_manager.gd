@@ -3,7 +3,8 @@ extends Node
 ## Gece dalgaları (GDD 4.2, 4.3). Sahne: scenes/systems/wave_manager.tscn, test haritasında `Systems` altında.
 ##
 ## - `night_started(day)` gelince dalga başlar: `wave_started(day, sayı)` yayılır.
-## - Zombiler iki doğum noktasından (0: sol, 1: sağ), gecenin ilk `spawn_window_fraction` kısmına
+## - Zombiler iki yandan (0: sol, 1: sağ), yerleşim sınırının (`SettlementBounds`) `spawn_distance` px
+##   ötesinde, ekran dışında; gecenin ilk `spawn_window_fraction` kısmına
 ##   yayılarak, birden çok GRUP hâlinde doğar. Sayı, tür karışımı (Walker/Runner/Brute/Spitter), iki
 ##   yönden geliş oranı ve grup sayısı güne ve hikâye bölümüne göre artar (WaveConfig).
 ## - `denek0_gecesi` bayrağı varsa ve `denek0_olduruldu` yoksa dalgaya Denek 0 katılır.
@@ -20,12 +21,8 @@ extends Node
 @export var config: WaveConfig
 @export var zombie_scene: PackedScene
 @export var enemy_container_path := NodePath("../../Enemies")
-@export var spawn_left_path := NodePath("../../ZombieSpawnLeft")
-@export var spawn_right_path := NodePath("../../ZombieSpawnRight")
-## Doğum noktaları bulunamazsa kullanılacak x değerleri (MIMARI: -1900 / +1900).
-@export var fallback_spawn_x := 1900.0
 
-## Doğum konumları; sırayla dönülür. _ready'de işaretçilerden doldurulur, testte elle verilebilir.
+## Sabit doğum konumları (testler için; sırayla dönülür). Boşken konum ortak yerleşim sınırından hesaplanır.
 var spawn_points: Array[Vector2] = []
 ## Zombilerin ekleneceği düğüm.
 var enemy_container: Node = null
@@ -53,13 +50,6 @@ func _ready() -> void:
 		config = load("res://data/zombies/wave_config.tres")
 	if zombie_scene == null:
 		zombie_scene = load("res://scenes/enemies/zombie.tscn")
-	if spawn_points.is_empty():
-		for path in [spawn_left_path, spawn_right_path]:
-			var m := get_node_or_null(path) as Node2D
-			if m:
-				spawn_points.append(m.global_position)
-		if spawn_points.is_empty():
-			spawn_points = [Vector2(-fallback_spawn_x, 0), Vector2(fallback_spawn_x, 0)]
 	if enemy_container == null:
 		enemy_container = get_node_or_null(enemy_container_path)
 		if enemy_container == null:
@@ -233,10 +223,17 @@ func _process(delta: float) -> void:
 		var e: Dictionary = plan.pop_front()
 		_spawn_one(e["stats"], int(e["side"]))
 
+## Yanın (0 sol, 1 sağ) doğum konumu: ortak yerleşim sınırının `config.spawn_distance` px ötesi.
+func spawn_position(side: int) -> Vector2:
+	if not spawn_points.is_empty():
+		return spawn_points[side % spawn_points.size()]
+	var dir := -1.0 if side % 2 == 0 else 1.0
+	return Vector2(SettlementBounds.edge_x(get_tree(), dir) + dir * config.spawn_distance, 0.0)
+
 func _spawn_one(stats: ZombieStats, side := 0) -> Zombie:
 	var z := zombie_scene.instantiate() as Zombie
 	z.stats = stats
-	var p := spawn_points[side % spawn_points.size()]
+	var p := spawn_position(side)
 	z.position = p
 	z.spawn_x = p.x
 	z.tree_exiting.connect(_on_zombie_gone.bind(z))

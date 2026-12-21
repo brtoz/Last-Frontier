@@ -2,7 +2,12 @@
 
 ## Dünya
 - Ana sahne: `scenes/world/test_map.tscn`. Zemin üst yüzeyi **y = 0**; her şey y = 0 üzerinde durur (yukarısı negatif y).
-- Harita x = -10500 ile +14500 arası (Aşama 6); yerleşim merkezi x = 0. Gece zombileri `ZombieSpawnLeft` (-1900) ve `ZombieSpawnRight` (+1900) noktalarından gelir (harita büyüse de değişmez).
+- Harita x = -10500 ile +14500 arası (Aşama 6); yerleşim merkezi x = 0. Gece zombileri yerleşim sınırının `WaveConfig.spawn_distance` (600) px ötesinde doğar (`WaveManager.spawn_position(yan)`).
+
+## Yerleşim sınırı ve halkalar (Aşama 1a)
+- **Tek sınır tanımı:** `SettlementBounds` (`scripts/world/settlement_bounds.gd`): `edges(tree) -> Vector2(sol, sağ)`, `edge_x(tree, yan)`, `contains(tree, x, pay)`. Bir yanın sınırı: kurulu en dış duvar; yoksa açılmış en yakın duvar noktası; o da yoksa Karargâh ± `SettlementConfig.bounds_fallback`. Kullananlar: asker hattı (`UnitManager.wall_inner_x`), birliklerin "duvar dışı" hesabı (`Unit._is_outside`, pay `UnitStats.outside_margin`), çanta (`PlayerBag.is_in_settlement`), dalganın doğum yeri, `tools/sim/sim_denge.gd`. Yeni kod duvarın içini/dışını kendisi hesaplamaz.
+- **Noktalar (`BuildSites`), soldan sağa:** WallLeft -922 · Metal Atölyesi · İlaç Deposu · Araştırma Masası · [araç -590, batı kampı -502] · **WallNearLeft -450** · Tower · Depo · Çiftlik · Odun Atölyesi · Karargâh 78 · Kışla · Mühendislik · TowerRight · **WallNearRight 486** · [hurda yığını 526, doğu kampı 590] · Mühimmat · Hastane · Jeneratör · Onarım · WallRight 1076. Çizimler birbirine binmez (`tests/test_acilis.gd`).
+- **Açılma (`test_map.gd`):** Karargâh → yakın duvarlar, iki kule, iki yan bina. İçteki binalar sırayla açılır. İki yakın duvar kurulunca dış duvarlar (`WallLeft`/`WallRight`, eski kayıttaki adlar) açılır; dışarıdaki bina noktaları o yandaki dış duvar kurulunca sırayla açılır.
 
 ## Bölgeler (Aşama 5)
 `Regions` altında soldan sağa: Orman [-4000, -1000) kilitli · Başlangıç [-1000, 1000) · Kasaba [1000, 4000) · Askerî [4000, 6500) kilitli.

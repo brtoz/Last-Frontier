@@ -53,7 +53,7 @@ position = Vector2(1240, 0)
 pickup_id = "WoodR1"
 
 [node name="WoodR2" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(1620, 0)
+position = Vector2(1660, 0)
 pickup_id = "WoodR2"
 
 [node name="MetalR1" parent="Pickups" instance=ExtResource("p_metal")]
@@ -69,11 +69,11 @@ pickup_id = "WoodR3"
 [node name="Camps" type="Node2D" parent="."]
 
 [node name="KampBati" parent="Camps" instance=ExtResource("camp_scene")]
-position = Vector2(90, 0)
+position = Vector2(498, 0)
 camp_id = "baslangic_bati"
 
 [node name="KampDogu" parent="Camps" instance=ExtResource("camp_scene")]
-position = Vector2(1905, 0)
+position = Vector2(1590, 0)
 camp_id = "baslangic_dogu"
 
 [node name="Obstacles" type="Node2D" parent="."]
@@ -81,7 +81,7 @@ camp_id = "baslangic_dogu"
 [node name="Caches" type="Node2D" parent="."]
 
 [node name="baslangic_hurda" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(620, 0)
+position = Vector2(1526, 0)
 contents = {
 &"metal": 12,
 &"ammo": 20
@@ -90,7 +90,7 @@ display_name = "Hurda yığını"
 cache_id = "baslangic_hurda"
 
 [node name="baslangic_sandik" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(1520, 0)
+position = Vector2(40, 0)
 contents = {
 &"wood": 4,
 &"food": 3

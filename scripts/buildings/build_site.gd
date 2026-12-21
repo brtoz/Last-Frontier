@@ -83,6 +83,7 @@ func _process(delta: float) -> void:
 ## Noktayı açar ya da gizler. Kurulmuş/kurulmakta olan nokta gizlenemez.
 func set_revealed(value: bool) -> void:
 	revealed = value or state != State.EMPTY
+	SettlementBounds.invalidate()
 	visible = revealed
 	_set_state(state)
 
@@ -294,6 +295,7 @@ func _disconnect_job() -> void:
 
 func _set_state(s: State) -> void:
 	state = s
+	SettlementBounds.invalidate()
 	# Boşken ve geliştirilebilir binayla oyuncunun etkileşim alanında görünür.
 	if s != State.EMPTY and not revealed:
 		revealed = true

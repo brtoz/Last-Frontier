@@ -16,12 +16,8 @@ extends Resource
 @export var home_spread := 30.0
 
 @export_group("Savunma")
-## Duvar sayılan bina kimliği (BuildingData.id).
-@export var wall_id := &"wall"
-## Askerler duvarın bu kadar içinde (merkez tarafında) durur.
+## Askerler yerleşim sınırının (`SettlementBounds`) bu kadar içinde (merkez tarafında) durur.
 @export var wall_inset := 24.0
-## Hiç duvar ya da duvar noktası yoksa savunma hattı merkezden bu uzaklıkta.
-@export var fallback_defend_offset := 300.0
 ## Bir kulede en çok kaç asker durur; fazlası duvara gider.
 @export var tower_capacity := 2
 ## Aynı noktadaki askerler arasındaki aralık (piksel).

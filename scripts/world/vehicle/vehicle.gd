@@ -19,9 +19,9 @@ const HOME := &"baslangic"
 
 ## Hurda aracın dünya x konumu (Askerî bölgesi).
 @export var wreck_x := 5350.0
-## Onarılan aracın yerleşimdeki dünya x konumu (duvarların içinde; duvarlar ±350, inşa noktaları
-## -350, -250, -185, -120, -40, 70, 170, 270, 350: sol duvar ile Depo arasındaki boşluk).
-@export var parking_x := -478.0
+## Onarılan aracın yerleşimdeki dünya x konumu (sol yakın duvarın hemen dışında, batı kampı ile
+## Araştırma Masası arasındaki boşluk).
+@export var parking_x := -590.0
 ## Hedef seçme tabelasının dünya x konumu (Çiftlik ile Mühendislik Atölyesi arasındaki boşluk).
 ## Araçla aynı yerde olamaz: oyuncu en yakın etkileşimi seçer, iki nokta ayrı durmalı.
 @export var selector_x := -18.0

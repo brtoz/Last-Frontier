@@ -7,10 +7,10 @@ extends Resource
 @export var max_health := 50.0
 ## Yürüme hızı (piksel/sn).
 @export var move_speed := 55.0
-## Yerleşim merkezinden bu uzaklığın (duvarların) dışında işe gidip dönerken hız çarpanı
+## Yerleşim sınırının (`SettlementBounds`) bu kadar dışına çıkınca "duvar dışı" sayılır; orada işe gidip dönerken hız çarpanı
 ## (KARARLAR 36: uzak engellere bir gündüzde ulaşılabilsin). Dövüşte uygulanmaz; savunma noktası duvarın
 ## içinde olduğundan savunmada yalnız uzaktan dönen askeri hızlandırır (Z).
-@export var outside_radius := 380.0
+@export var outside_margin := 30.0
 @export var outside_speed_mult := 2.5
 ## Duvar dışındaki işçi/mühendis, gece bastırmadan merkeze varacak kadar erken döner: kalan gündüz
 ## (sn) eve dönüş süresi + bu pay kadar olunca işi bırakır (Z: gece duvar dışında yakalanıp ölüyorlardı).

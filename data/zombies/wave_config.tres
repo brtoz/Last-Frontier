@@ -38,6 +38,7 @@ side_ratio_max = 0.5
 group_every_days = 4
 max_groups = 4
 spawn_window_fraction = 0.3
+spawn_distance = 600.0
 final_count = 45
 final_groups = 4
 final_runner_ratio = 0.25

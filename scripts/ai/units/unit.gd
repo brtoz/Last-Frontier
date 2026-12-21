@@ -409,13 +409,17 @@ func _must_return_before_night() -> bool:
 
 ## `x` duvar dışındaysa ve kalan gündüz (`dusk_return_margin` payıyla) oradan eve dönüşe yetmiyorsa true.
 func _too_late_outside(x: float) -> bool:
-	if stats.dusk_return_margin < 0.0 or absf(x - settlement_x) <= stats.outside_radius:
+	if stats.dusk_return_margin < 0.0 or not _is_outside(x):
 		return false
 	var speed := maxf(stats.move_speed * stats.outside_speed_mult, 0.001)
 	# Evre süresi DayNightManager.time_scale ile akar; yürüme gerçek zamanlı.
 	var travel := absf(x - _home_x()) / speed * DayNightManager.time_scale
 	var left := DayNightManager.current_phase_length() - DayNightManager.phase_time
 	return left <= travel + stats.dusk_return_margin
+
+## x duvarların dışında mı (ortak sınır + `outside_margin`).
+func _is_outside(x: float) -> bool:
+	return is_inside_tree() and not SettlementBounds.contains(get_tree(), x, stats.outside_margin)
 
 func _home_x() -> float:
 	return settlement_x + home_offset
@@ -713,7 +717,7 @@ func escort_goal() -> float:
 	if p == null:
 		return NAN
 	var px := p.global_position.x
-	if absf(px - settlement_x) <= stats.outside_radius:
+	if not _is_outside(px):
 		return NAN
 	if _too_late_outside(global_position.x) or _too_late_outside(px):
 		return NAN
@@ -808,7 +812,7 @@ func _move_to(x: float, moving_state: State) -> bool:
 	var speed := stats.move_speed
 	if (moving_state == State.MOVING or moving_state == State.RETURNING or moving_state == State.INJURED \
 			or moving_state == State.DEFENDING or moving_state == State.FOLLOWING or moving_state == State.RESTING) \
-			and absf(global_position.x - settlement_x) > stats.outside_radius:
+			and _is_outside(global_position.x):
 		speed *= stats.outside_speed_mult
 	velocity.x = signf(dx) * speed
 	_face(x)

@@ -293,31 +293,9 @@ func _assign_side(soldiers: Array, side: float) -> void:
 		u.front_x = front
 		used += 1
 
-## Bir yandaki (side: -1 sol, +1 sağ) savunma hattı: en dıştaki duvarın iç tarafı. Duvar yoksa o yandaki
-## duvar inşa noktası, o da yoksa merkezden `fallback_defend_offset` uzaklık.
+## Bir yandaki (side: -1 sol, +1 sağ) savunma hattı: ortak yerleşim sınırının (`SettlementBounds`) iç tarafı.
 func wall_inner_x(side: float) -> float:
-	var wall_x := NAN
-	for b in get_tree().get_nodes_in_group(Const.GROUP_BUILDINGS):
-		var bld := b as Building
-		if bld == null or bld.is_queued_for_deletion() or bld.data == null or bld.data.id != setup.wall_id:
-			continue
-		wall_x = _outer(wall_x, bld.global_position.x, side)
-	if is_nan(wall_x):
-		for s in get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES):
-			var site := s as BuildSite
-			if site and site.building_data and site.building_data.id == setup.wall_id:
-				wall_x = _outer(wall_x, site.global_position.x, side)
-	if is_nan(wall_x):
-		return setup.settlement_x + side * setup.fallback_defend_offset
-	return wall_x - side * setup.wall_inset
-
-## x, `side` yanındaysa ve şimdikinden daha dıştaysa onu döndürür.
-func _outer(current: float, x: float, side: float) -> float:
-	if signf(x - setup.settlement_x) != side:
-		return current
-	if is_nan(current) or (x - current) * side > 0.0:
-		return x
-	return current
+	return SettlementBounds.edge_x(get_tree(), side) - side * setup.wall_inset
 
 ## O yandaki kuleler, merkezden dışa doğru sıralı.
 func _towers_on_side(side: float) -> Array[Watchtower]:

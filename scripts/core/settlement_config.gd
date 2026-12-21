@@ -18,5 +18,7 @@ extends Resource
 @export var no_hq_cap := 10
 ## Karargâh seviyesine göre nüfus sınırı (indeks 0 = seviye 1).
 @export var hq_caps: Array[int] = [10, 16, 24]
+## Yerleşim sınırı (`SettlementBounds`): açılmış duvar noktası yokken Karargâh'ın iki yanına bu uzaklık (px).
+@export var bounds_fallback := 350.0
 ## Yönetim ekranında gösterilecek son moral olayı sayısı.
 @export var recent_events_max := 8
