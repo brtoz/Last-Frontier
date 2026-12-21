@@ -211,11 +211,11 @@ func _act() -> void:
 ## Ekonomi kipinde kurma sırası: sıradaki bina karşılanamıyorsa kaynak biriktirilir (alttakiler kurulmaz).
 ## "+" eki: o binayı bir seviye geliştir (araştırma şartı karşılanmamışsa atla).
 ## Odun Atölyesi erken: başlangıç bölgesindeki odun bitince başka odun kaynağı kalmıyor ve sıra tıkanıyordu.
-const ECO_ORDER: Array[String] = ["Headquarters", "WallLeft", "WallRight", "Barracks", "Tower", "Storage", "WoodWorkshop",
+const ECO_ORDER: Array[String] = ["Headquarters", "WallLeft", "WallRight", "WoodWorkshop", "Barracks", "Tower", "Storage",
 	"Farm", "EngineeringWorkshop", "AmmoWorkshop", "MedicineDepot", "MetalWorkshop", "Headquarters+", "WallLeft+",
 	"WallRight+", "Hospital", "ResearchDesk", "Generator", "RepairStation"]
-## Noktalar zincirleme açılır (sol: Kule → Depo → Odun Atölyesi → İlaç Deposu → Metal Atölyesi; sağ: Kışla →
-## Mühendislik → Mühimmat → Hastane → Jeneratör → Onarım); sıra buna uyar.
+## Noktalar zincirleme açılır (sol: Odun Atölyesi → Çiftlik → Kule → Depo → Araştırma Masası → İlaç Deposu →
+## Metal Atölyesi; sağ: Kışla → Mühendislik → Mühimmat → Hastane → Jeneratör → Onarım); sıra buna uyar.
 const ECO_CORE := 12
 const ECO_UPGRADES: Array[String] = ["WallLeft", "WallRight", "Storage", "Headquarters"]
 ## Toplamada ihtiyaç hedefleri (stok bunun altındaysa o kaynak öncelikli).

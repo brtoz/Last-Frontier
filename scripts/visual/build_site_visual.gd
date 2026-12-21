@@ -11,8 +11,34 @@ extends Node
 @export var ghost_when_empty := true
 @export var ghost_alpha := 1.0
 
+## Kaba inşaatın zemini: taş temel şeridi ve kenarda kalas yığını (iskele karesinin altında, kodla çizilir).
+class Foundation extends Node2D:
+	var width := 48.0
+	func _draw() -> void:
+		var half := width * 0.5
+		# taş temel (zemin çizgisinin üstünde, 10 px)
+		draw_rect(Rect2(-half, -12.0, width, 10.0), Color("433a52"))
+		draw_rect(Rect2(-half, -12.0, width, 2.0), Color("9a8f95"))
+		draw_rect(Rect2(-half, -4.0, width, 2.0), Color("2b2438"))
+		var x := -half + 8.0
+		while x < half - 2.0:
+			draw_rect(Rect2(x, -10.0, 1.0, 6.0), Color("6a5f72"))
+			x += 10.0
+		# köşe kazıkları (lamba sarısı uçlu)
+		for cx: float in [-half, half - 3.0]:
+			draw_rect(Rect2(cx, -24.0, 3.0, 22.0), Color("6e4e34"))
+			draw_rect(Rect2(cx, -24.0, 3.0, 2.0), Color("f5c542"))
+		# kalas yığını
+		var px := half - 26.0
+		for i in 3:
+			var w := 18.0 - float(i) * 3.0
+			var y := -16.0 - float(i) * 4.0
+			draw_rect(Rect2(px + float(i) * 1.5, y, w, 4.0), Color("9a7448") if i % 2 == 0 else Color("6e4e34"))
+			draw_rect(Rect2(px + float(i) * 1.5, y, w, 1.0), Color("c9a46a"))
+
 var site: Node2D
 var visual: VisualComponent
+var _foundation: Foundation
 var _loaded_id := ""
 var _was_building := false
 var _last_dust := 0.0
@@ -59,9 +85,27 @@ func refresh() -> void:
 	var show: bool = (building or (empty and ghost_when_empty)) and visual.has_frames() and visual.frames.has_animation(&"construction")
 	visual.visible = show
 	visual.modulate = Color(1, 1, 1, 1.0 if building else ghost_alpha)
+	_refresh_foundation(show and empty)
 	if show:
 		VisualKit.show_frame(visual, &"construction", ratio)
 	_place_progress_bar()
+
+## Boş (açılmış) noktada temel şeridini gösterir; genişliği binanın karesinden alınır.
+func _refresh_foundation(on: bool) -> void:
+	if not on:
+		if _foundation:
+			_foundation.visible = false
+		return
+	if _foundation == null:
+		_foundation = Foundation.new()
+		_foundation.name = "Foundation"
+		site.add_child.call_deferred(_foundation)  # sahne kurulurken doğrudan eklenemez
+	var tex := visual.frames.get_frame_texture(&"construction", 0) if visual.frames.get_frame_count(&"construction") > 0 else null
+	var w := float(tex.get_width()) - 8.0 if tex else 48.0
+	if not is_equal_approx(_foundation.width, w):
+		_foundation.width = w
+		_foundation.queue_redraw()
+	_foundation.visible = true
 
 ## İlerleme çubuğunu binanın çiziminin üstüne taşır (uzun binalarda çizimin içinde kalmasın).
 ## Kare yoksa sahnedeki varsayılan konum kalır.

@@ -144,7 +144,7 @@ building_data = ExtResource("b_wall")
 requires_hq = true
 
 [node name="Tower" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-194, 0)
+position = Vector2(-298, 0)
 building_data = ExtResource("b_tower")
 requires_hq = true
 
@@ -154,12 +154,12 @@ building_data = ExtResource("b_wall")
 requires_hq = true
 
 [node name="Storage" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-450, 0)
+position = Vector2(-378, 0)
 building_data = ExtResource("i_storage")
 requires_hq = true
 
 [node name="Farm" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-102, 0)
+position = Vector2(-206, 0)
 building_data = ExtResource("i_farm")
 requires_hq = true
 required_flag = &"bolum2_tamam"
@@ -181,7 +181,7 @@ building_data = ExtResource("i_hospital")
 requires_hq = true
 
 [node name="ResearchDesk" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-262, 0)
+position = Vector2(-566, 0)
 building_data = ExtResource("n_desk")
 requires_hq = true
 required_flag = &"bolum3_tamam"
@@ -198,7 +198,7 @@ building_data = ExtResource("a2_barracks")
 requires_hq = true
 
 [node name="WoodWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-554, 0)
+position = Vector2(-90, 0)
 building_data = ExtResource("a2_wood_workshop")
 requires_hq = true
 
