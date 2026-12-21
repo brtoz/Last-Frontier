@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GatherConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/gather_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+types = Array[StringName]([&"wood", &"metal", &"food"])
+carry_amount = 3
+gather_time = 3.0
+max_gatherers = 2
+refill_ratio = 0.5
+max_outside = 200.0
+last_trip_sec = 20.0
+danger_radius = 200.0

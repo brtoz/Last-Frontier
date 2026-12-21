@@ -30,38 +30,55 @@ style = 0
 seed_value = 11
 
 [node name="Pickups" type="Node2D" parent="."]
+z_index = 1
 script = ExtResource("3_pickups")
 
+[node name="MetalL2" parent="Pickups" instance=ExtResource("p_metal")]
+position = Vector2(198, 0)
+pickup_id = "MetalL2"
+
 [node name="MetalL1" parent="Pickups" instance=ExtResource("p_metal")]
-position = Vector2(50, 0)
+position = Vector2(358, 0)
 pickup_id = "MetalL1"
 
-[node name="WoodL3" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(180, 0)
-pickup_id = "WoodL3"
-
 [node name="WoodL2" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(400, 0)
+position = Vector2(460, 0)
 pickup_id = "WoodL2"
 
+[node name="WoodL3" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(626, 0)
+pickup_id = "WoodL3"
+
+[node name="FoodL1" parent="Pickups" instance=ExtResource("p_food")]
+position = Vector2(730, 0)
+pickup_id = "FoodL1"
+
 [node name="WoodL1" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(760, 0)
+position = Vector2(858, 0)
 pickup_id = "WoodL1"
 
+[node name="FoodR1" parent="Pickups" instance=ExtResource("p_food")]
+position = Vector2(1172, 0)
+pickup_id = "FoodR1"
+
 [node name="WoodR1" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(1240, 0)
+position = Vector2(1300, 0)
 pickup_id = "WoodR1"
 
-[node name="WoodR2" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(1660, 0)
-pickup_id = "WoodR2"
-
 [node name="MetalR1" parent="Pickups" instance=ExtResource("p_metal")]
-position = Vector2(1800, 0)
+position = Vector2(1556, 0)
 pickup_id = "MetalR1"
 
+[node name="WoodR2" parent="Pickups" instance=ExtResource("p_wood")]
+position = Vector2(1629, 0)
+pickup_id = "WoodR2"
+
+[node name="FoodR2" parent="Pickups" instance=ExtResource("p_food")]
+position = Vector2(1731, 0)
+pickup_id = "FoodR2"
+
 [node name="WoodR3" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(1950, 0)
+position = Vector2(1881, 0)
 pickup_id = "WoodR3"
 
 [node name="Survivors" type="Node2D" parent="."]

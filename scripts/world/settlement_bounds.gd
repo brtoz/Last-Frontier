@@ -18,19 +18,36 @@ const CENTER_X := 0.0
 static var _frame := -1
 static var _count := -1
 static var _cached := Vector2.ZERO
+static var _hq_x := CENTER_X
 
 static func invalidate() -> void:
 	_frame = -1
 
 ## Sınırın sol (x) ve sağ (y) ucu.
 static func edges(tree: SceneTree) -> Vector2:
+	_update(tree)
+	return _cached
+
+## Karargâh noktasının x'i (kurulu olsun olmasın; nokta yoksa merkez). Köylüler yükü buraya getirir.
+static func hq_x(tree: SceneTree) -> float:
+	_update(tree)
+	return _hq_x
+
+static func _update(tree: SceneTree) -> void:
 	var frame := Engine.get_physics_frames()
 	var count := tree.get_node_count_in_group(Const.GROUP_BUILDINGS) * 1000 + tree.get_node_count_in_group(Const.GROUP_BUILD_SITES)
 	if frame != _frame or count != _count:
+		_hq_x = _find_hq_x(tree)
 		_cached = Vector2(_compute(tree, -1.0), _compute(tree, 1.0))
 		_frame = frame
 		_count = count
-	return _cached
+
+static func _find_hq_x(tree: SceneTree) -> float:
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s != null and not s.is_queued_for_deletion() and s.building_data != null and s.building_data.id == HQ_ID:
+			return s.global_position.x
+	return CENTER_X
 
 ## Bir yanın sınırı (side: -1 sol, +1 sağ).
 static func edge_x(tree: SceneTree, side: float) -> float:
@@ -44,7 +61,6 @@ static func contains(tree: SceneTree, x: float, margin := 0.0) -> bool:
 
 static func _compute(tree: SceneTree, side: float) -> float:
 	var best := NAN
-	var hq_x := CENTER_X
 	for n in tree.get_nodes_in_group(Const.GROUP_BUILDINGS):
 		var b := n as Building
 		if b == null or b.is_queued_for_deletion() or b.data == null or b.data.id != WALL_ID:
@@ -59,9 +75,7 @@ static func _compute(tree: SceneTree, side: float) -> float:
 		if s == null or s.is_queued_for_deletion() or s.building_data == null:
 			continue
 		var x := s.global_position.x
-		if s.building_data.id == HQ_ID:
-			hq_x = x
-		elif s.building_data.id == WALL_ID and s.revealed and signf(x - CENTER_X) == side \
+		if s.building_data.id == WALL_ID and s.revealed and signf(x - CENTER_X) == side \
 				and (is_nan(best) or (x - best) * side < 0.0):
 			best = x
-	return hq_x + side * Settlement.config.bounds_fallback if is_nan(best) else best
+	return _hq_x + side * Settlement.config.bounds_fallback if is_nan(best) else best

@@ -1,29 +1,54 @@
 class_name ResourcePickup
 extends Interactable
-## Haritadan toplanan kaynak (GDD 7.2). Her etkileşimde `amount` kadar kaynak verir;
-## `uses` biter ise gizlenir ve etkileşime kapanır (kayıt için düğüm silinmez).
-## A3 (KARARLAR 59): toplanan kaynak stoğa değil oyuncunun çantasına (PlayerBag) girer; yerleşime
-## dönünce depoya geçer. Çanta doluyken toplanamaz, istem "Çanta dolu" olur (nesne seçili kalır ki istem
-## görünsün). Çantaya kısmen sığarsa sığan kısım alınır, kalan bu kullanımda bekler (`taken`).
-## Çantası olmayan bir aktör (test, eski çağrılar) doğrudan stoğa ekler.
+## Haritadaki kaynak yığını (GDD 7.2). Tam miktarı `amount` × `uses` birimdir; bitince gizlenir ve
+## etkileşime kapanır (düğüm silinmez).
+## Oyuncu tek dokunuşla çantasına (PlayerBag, KARARLAR 59) sığan her şeyi alır; sığmayan yığında kalır.
+## Çanta doluyken istem "Çanta dolu" olur ve dokunuş reddedilir. Çantası olmayan aktör doğrudan stoğa ekler.
+## Aşama 1a (`GatherConfig.types` türleri, `renews` açıkken):
+## - Köylüler için bitmeyen bir Job.Type.GATHER işi ilan eder. Aciliyeti (`need_score`) üretim binalarıyla aynı
+##   ölçektedir; toplanamıyorsa (boş, uzak, tehlikeli, depo dolu, akşam) negatiftir. Yükü köylü (Unit) taşır.
+## - Gün doğumunda tam miktarın `refill_ratio` kadarı geri gelir.
 
-@export_enum("wood", "metal") var resource_type: String = "wood"
-## Bir etkileşimde verilen miktar.
+const CONFIG: GatherConfig = preload("res://data/economy/gather.tres")
+
+@export_enum("wood", "metal", "food", "ammo", "medicine", "fuel") var resource_type: String = "wood"
+## Bir kullanımın miktarı (bölge çarpanı bunu ölçekler).
 @export var amount := 2
-## Kaç kez toplanabileceği.
+## Kullanım sayısı.
 @export var uses := 3
 ## Kayıt kimliği; boşsa düğüm adı kullanılır.
 @export var pickup_id := ""
+## Köylüler toplar ve sabah yenilenir. Karşılaşma ödüllerinde kapalı.
+@export var renews := true
 
+## Kalan kullanım; sonuncusundan `taken` kadarı alınmıştır (0..amount-1).
 var remaining := 0
-## Şu anki kullanımdan çantaya alınmış kısım (0..amount-1).
 var taken := 0
+## Köylülerin GATHER işi (yoksa null).
+var job: Job = null
+## Yenilenmenin en son işlendiği gün.
+var _last_day := 1
 
 func _ready() -> void:
 	super._ready()
 	add_to_group(Const.GROUP_SAVEABLE)
 	remaining = uses
+	_last_day = DayNightManager.day
+	if is_gatherable():
+		job = Job.new(Job.Type.GATHER, self, INF)
+		job.product = StringName(resource_type)
+		job.urgency = need_score
+		JobBoard.post(job)
+		EventBus.day_started.connect(_on_day_started)
 	_refresh()
+
+func _exit_tree() -> void:
+	if job != null:
+		JobBoard.cancel(job)
+		job = null
+
+func is_gatherable() -> bool:
+	return renews and CONFIG.types.has(StringName(resource_type))
 
 func can_interact(_actor: Node) -> bool:
 	return remaining > 0
@@ -32,29 +57,84 @@ func get_prompt() -> String:
 	var bag := _player_bag()
 	if bag != null and bag.is_full():
 		return tr("Çanta dolu")
-	return tr("Topla: %d %s") % [left_in_use(), tr(BuildingData.RESOURCE_NAMES.get(StringName(resource_type), resource_type))]
+	return tr("Topla: %d %s") % [units_left(), tr(BuildingData.RESOURCE_NAMES.get(StringName(resource_type), resource_type))]
 
-## Bu kullanımda kalan miktar.
-func left_in_use() -> int:
-	return maxi(amount - taken, 0)
+func units_max() -> int:
+	return amount * uses
+
+func units_left() -> int:
+	return maxi(remaining * amount - taken, 0)
+
+## En çok `n` birim alır; alınan miktarı döner.
+func take(n: int) -> int:
+	var got := clampi(n, 0, units_left())
+	_set_units(units_left() - got)
+	return got
+
+## Birim ekler (yenilenme, depoya sığmayan yük); tam miktarı aşmaz.
+func put_back(n: int) -> void:
+	_set_units(units_left() + maxi(n, 0))
+
+func _set_units(n: int) -> void:
+	var u := clampi(n, 0, units_max())
+	remaining = ceili(float(u) / maxi(amount, 1))
+	taken = remaining * amount - u
+	_refresh()
 
 func _on_interact(actor: Node) -> void:
 	var type := StringName(resource_type)
-	var want := left_in_use()
 	var bag := PlayerBag.of(actor)
-	var got := want
+	var got := units_left()
 	if bag != null:
-		got = bag.add(type, want)
+		got = bag.add(type, got)
 		if got <= 0:
+			deny()
 			return
 	else:
-		ResourceManager.add(type, want)
+		ResourceManager.add(type, got)
+	play_gather_sound()
+	take(got)
+
+func play_gather_sound() -> void:
 	AudioManager.play_sfx(StringName("sfx_gather_" + resource_type), global_position)
-	taken += got
-	if taken >= amount:
-		taken = 0
-		remaining -= 1
-	_refresh()
+
+# --- Köylüler (GATHER) ---
+## Bu yığından toplamanın aciliyeti: kaynağın stoğu ne kadar düşükse o kadar yüksek (0..1).
+## Köylü şu an toplayamıyorsa -1.
+func need_score() -> float:
+	var x := global_position.x
+	if units_left() <= 0 or not SettlementBounds.contains(get_tree(), x, CONFIG.max_outside):
+		return -1.0
+	# İlk gün önce Karargâh kurulur. Sonradan yıkılırsa köylüler yine çalışır (odunsuz kalınmasın).
+	if Settlement.hq_level <= 0 and DayNightManager.day <= 1:
+		return -1.0
+	var free := ResourceManager.free_space(StringName(resource_type))
+	if free >= 0 and free < CONFIG.carry_amount:
+		return -1.0
+	# Komşu bölgeler (engelli Orman, Kasaba) oyuncuya kalır.
+	if RegionManager.region_at(x) != RegionManager.region_at(SettlementBounds.CENTER_X):
+		return -1.0
+	if not SettlementBounds.contains(get_tree(), x) and _dusk_is_near():
+		return -1.0
+	if TargetIndex.nearest_in_groups(get_tree(), Unit.ZOMBIE_GROUPS, global_position, CONFIG.danger_radius) != null:
+		return -1.0
+	return ResourceManager.need_ratio(StringName(resource_type))
+
+func _dusk_is_near() -> bool:
+	if DayNightManager.is_night():
+		return true
+	var left := DayNightManager.current_phase_length() - DayNightManager.phase_time
+	return left < CONFIG.last_trip_sec * DayNightManager.time_scale
+
+# --- Yenilenme ---
+func _on_day_started(day: int) -> void:
+	# Yüklemede gün sinyali yeniden yayılır; o zaman miktarı kayıt belirler.
+	if day > _last_day and not SaveManager.is_loading():
+		refill()
+	_last_day = day
+
+func refill() -> void:
+	put_back(ceili(units_max() * CONFIG.refill_ratio))
 
 ## İstem için oyuncunun çantası (yoksa null): bu nesneyi seçmiş oyuncu, yoksa en yakın oyuncu.
 func _player_bag() -> PlayerBag:
@@ -78,6 +158,8 @@ func is_depleted() -> bool:
 
 func _refresh() -> void:
 	visible = remaining > 0
+	if job != null:
+		job.max_workers = clampi(ceili(float(units_left()) / CONFIG.carry_amount), 1, CONFIG.max_gatherers)
 	set_deferred("monitorable", remaining > 0)
 
 # --- Kayıt sözleşmesi ---
@@ -85,9 +167,14 @@ func get_save_id() -> String:
 	return "pickup:" + (pickup_id if pickup_id != "" else String(name))
 
 func get_save_data() -> Dictionary:
-	return {"remaining": remaining, "taken": taken}
+	return {"remaining": remaining, "taken": taken, "day": _last_day}
 
 func load_save_data(data: Dictionary) -> void:
 	remaining = clampi(int(data.get("remaining", uses)), 0, uses)
-	taken = clampi(int(data.get("taken", 0)), 0, maxi(amount - 1, 0))
+	taken = clampi(int(data.get("taken", 0)), 0, maxi(amount - 1, 0)) if remaining > 0 else 0
+	# Sabah kaydı yenilenmeden hemen önce alınmış olabilir: o günün payı burada verilir. Eski kayıtta gün yok.
+	var saved_day := int(data.get("day", DayNightManager.day))
+	_last_day = DayNightManager.day
+	if is_gatherable() and saved_day < _last_day:
+		refill()
 	_refresh()

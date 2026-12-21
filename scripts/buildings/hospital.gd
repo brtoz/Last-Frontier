@@ -59,8 +59,14 @@ func _refresh_production() -> void:
 		var j := Job.new(Job.Type.PRODUCE, bed_point if bed_point else self, INF)
 		production_jobs.append(j)
 		_last_work[j] = 0.0
+		j.product = Const.RES_MEDICINE
+		j.urgency = medicine_need_score
 		j.progressed.connect(_on_production_progressed)
 		JobBoard.post(j)
+
+## İlaç üretmenin aciliyeti (üretim binaları ve toplama ile aynı ölçek); üretilemiyorsa -1.
+func medicine_need_score() -> float:
+	return ResourceManager.need_ratio(Const.RES_MEDICINE) if can_produce_medicine() else -1.0
 
 func _on_production_progressed(j: Job, _ratio: float) -> void:
 	var delta: float = j.work_done - float(_last_work.get(j, 0.0))

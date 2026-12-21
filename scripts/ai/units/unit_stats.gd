@@ -27,8 +27,9 @@ extends Resource
 ## İş panosunu yoklama aralığı (sn).
 @export var job_poll_interval := 0.3
 ## İş alma önceliği (Job.Type sırası; baştaki önce). Gece hiçbir iş yapılmaz.
-## RESEARCH (Araştırma Masası, N) üretimden önce gelir.
-@export var job_priority: Array[int] = [Job.Type.BUILD, Job.Type.REPAIR, Job.Type.CLEAR, Job.Type.RESEARCH, Job.Type.PRODUCE]
+## RESEARCH (Araştırma Masası, N) üretimden önce gelir. PRODUCE ve GATHER gelir işleridir: listedeki yerleri
+## ne olursa olsun aynı sırada sayılır, aralarında kaynağın ihtiyacı (`Job.urgency`) seçer.
+@export var job_priority: Array[int] = [Job.Type.BUILD, Job.Type.REPAIR, Job.Type.CLEAR, Job.Type.RESEARCH, Job.Type.PRODUCE, Job.Type.GATHER]
 @export var worker_body_size := Vector2(14, 30)
 ## Art Bible 3.3: işçi toprak tonu + lamp sarısı baret.
 @export var worker_color := Color("#9a7448")

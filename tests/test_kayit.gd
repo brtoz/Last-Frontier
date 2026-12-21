@@ -69,7 +69,7 @@ func _test_roundtrip() -> void:
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	DayNightManager.phase_time = 42.0
 	GameState.stats.zombies_killed = 4
-	(a.get_node("Regions/Baslangic/Pickups/WoodL1") as ResourcePickup).remaining = 1
+	(a.get_node("Regions/Baslangic/Pickups/WoodL1") as ResourcePickup).load_save_data({"remaining": 1})
 	(a.get_node("BuildSites/WallLeft") as BuildSite).load_save_data({"state": BuildSite.State.BUILDING, "work_done": 2.0})
 	(a.get_node("BuildSites/Tower") as BuildSite).load_save_data({"state": BuildSite.State.BUILT, "health": 33.0})
 	# A2: işçi→asker için Kışla gerekir.

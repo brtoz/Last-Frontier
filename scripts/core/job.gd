@@ -33,7 +33,9 @@ var worker: Node:
 ## Boş değilse yalnızca bu roldeki birlik işi alabilir (ör. gelişmiş binalar için Const.ROLE_ENGINEER).
 var required_role: StringName = &""
 var is_done := false
-## İsteğe bağlı aciliyet ölçer (PRODUCE: ürünün stoğu ne kadar düşükse o kadar yüksek, 0..1; üretemiyorsa < 0).
+## PRODUCE ve GATHER: işin getirdiği kaynak (boş olabilir). İşçiler aynı kaynağa yığılmasın diye JobBoard bakar.
+var product: StringName = &""
+## İsteğe bağlı aciliyet ölçer (PRODUCE, GATHER: ürünün stoğu ne kadar düşükse o kadar yüksek, 0..1; üretemiyorsa < 0).
 ## Boşsa aciliyet 0'dır ve işler yalnız uzaklığa göre seçilir.
 var urgency: Callable = Callable()
 

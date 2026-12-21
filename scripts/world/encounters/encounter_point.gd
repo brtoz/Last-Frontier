@@ -181,6 +181,7 @@ func _spawn_reward() -> void:
 	p.resource_type = String(_reward_type)
 	p.amount = _reward_amount
 	p.uses = 1
+	p.renews = false  # ödülü yalnız oyuncu alır; yenilenmesini bu nokta yönetir
 	p.position = Vector2(REWARD_OFFSET, 0.0)
 	add_child(p)
 	# Kaydı bu nokta tutar; ödül düğümü kendi kimliğiyle kaydedilmesin.

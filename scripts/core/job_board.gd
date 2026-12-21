@@ -26,12 +26,18 @@ const DISTANCE_WEIGHT := 0.0002
 ## İşte çalışan her işçi, işi bu kadar uzakmış gibi gösterir (px): yakında boş iş varsa işçiler dağılır,
 ## yoksa aynı inşaatta birleşir.
 const CROWD_DISTANCE := 250.0
+## Aynı kaynağı (`Job.product`) getiren her işçi, o kaynağın öbür işlerinin aciliyetini bu kadar düşürür.
+const PRODUCT_CROWD := 0.1
 
 ## `claim_nearest` gibi seçer ama işi almaz. Aciliyeti olmayan işlerde en yakını; aciliyeti olanlarda
-## (üretim) önce stoğu en düşük ürünün işi. Aciliyeti negatif iş (boşa çalışma) seçilmez.
+## (üretim, toplama) önce stoğu en düşük kaynağın işi. Aciliyeti negatif iş (boşa çalışma) seçilmez.
 func peek_best(worker: Node, from: Vector2, types: Array = []) -> Job:
 	var best: Job = null
 	var best_value := -INF
+	var busy := {}  # kaynak -> getiren işçi sayısı
+	for job in _jobs:
+		if job.product != &"":
+			busy[job.product] = int(busy.get(job.product, 0)) + job.worker_count() - int(job.has_worker(worker))
 	for job in _jobs:
 		if job.is_done or not job.has_room() or job.has_worker(worker) or not is_instance_valid(job.target):
 			continue
@@ -42,7 +48,7 @@ func peek_best(worker: Node, from: Vector2, types: Array = []) -> Job:
 		var sc := job.score()
 		if sc < 0.0:
 			continue
-		var value := sc - (from.distance_to(job.target.global_position) + job.worker_count() * CROWD_DISTANCE) * DISTANCE_WEIGHT
+		var value := sc - int(busy.get(job.product, 0)) * PRODUCT_CROWD - (from.distance_to(job.target.global_position) + job.worker_count() * CROWD_DISTANCE) * DISTANCE_WEIGHT
 		if value > best_value:
 			best = job
 			best_value = value

@@ -137,26 +137,29 @@ func _test_bag_pickup() -> void:
 	var on_bag := func(c: Dictionary, cap: int) -> void: changes.append([c, cap])
 	EventBus.bag_changed.connect(on_bag)
 	p.interact(player)
-	check(bag.get_amount(Const.RES_WOOD) == 4, "pickup çantaya girer")
+	check(bag.total() == 20 and bag.is_full(), "tek dokunuş çantayı doldurur")
 	check(ResourceManager.get_amount(Const.RES_WOOD) == wood0, "pickup stoğa doğrudan girmez")
-	check(not changes.is_empty() and int(changes[-1][0].get(Const.RES_WOOD, 0)) == 4 and int(changes[-1][1]) == 20, "bag_changed içerik ve kapasite")
-	for i in 4:
-		p.interact(player)
-	check(bag.total() == 20 and bag.is_full(), "çanta 20'de dolar")
-	check(p.remaining == 5, "dolana kadar 5 kullanım")
+	check(not changes.is_empty() and int(changes[-1][0].get(Const.RES_WOOD, 0)) == 20 and int(changes[-1][1]) == 20, "bag_changed içerik ve kapasite")
+	check(p.remaining == 5 and p.units_left() == 20, "sığmayan yığında kalır")
 	player.update_target([p])
 	check(p.get_prompt() == "Çanta dolu", "dolu çanta istemi")
 	check(p.can_interact(player), "dolu çantada nesne seçili kalır (istem görünsün)")
+	var denied: Array = []
+	var on_denied := func(_t: Node, reason: String) -> void: denied.append(reason)
+	EventBus.interaction_denied.connect(on_denied)
 	p.interact(player)
-	check(bag.total() == 20 and p.remaining == 5, "dolu çantayla toplanamaz")
-	# Kısmi sığma: kalan kısım kullanımda bekler.
+	EventBus.interaction_denied.disconnect(on_denied)
+	check(bag.total() == 20 and p.units_left() == 20, "dolu çantayla toplanamaz")
+	check(denied == ["Çanta dolu"], "dolu çantada dokunuş reddedilir: %s" % [denied])
+	# Kısmi sığma: kalan kısım yığında bekler.
 	bag.contents[Const.RES_WOOD] = 18
 	p.interact(player)
 	check(bag.total() == 20 and p.taken == 2 and p.remaining == 5, "kısmen sığan alınır, kalan bekler")
-	check(p.left_in_use() == 2, "kalan miktar istemde")
 	bag.contents[Const.RES_WOOD] = 0
+	check(p.get_prompt().contains("18"), "istem yığında kalan miktarı gösterir: %s" % p.get_prompt())
+	bag.contents[Const.RES_WOOD] = 6
 	p.interact(player)
-	check(p.taken == 0 and p.remaining == 4 and bag.get_amount(Const.RES_WOOD) == 2, "kullanımın kalanı alınınca kullanım biter")
+	check(p.taken == 0 and p.remaining == 1 and bag.get_amount(Const.RES_WOOD) == 20, "kalan 18'in sığan 14'ü alınır")
 	# Çantasız aktör (eski yol): doğrudan stok.
 	var w := ResourceManager.get_amount(Const.RES_WOOD)
 	p.interact(null)
@@ -262,9 +265,8 @@ func _test_quest_count() -> void:
 	qm.start(&"t_a3_topla")
 	var p: ResourcePickup = WOOD_SCENE.instantiate()
 	p.amount = 4
-	p.uses = 5
+	p.uses = 2
 	add_child(p)
-	p.interact(player)
 	p.interact(player)
 	check(bag.get_amount(Const.RES_WOOD) == 8, "8 odun çantada")
 	check(int(qm.progress(&"t_a3_topla").progress) == base and qm.is_active(&"t_a3_topla"), "çantadaki kaynak görevi ilerletmez")

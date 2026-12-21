@@ -508,6 +508,8 @@ func get_save_data() -> Dictionary:
 			"cure_medicated": u.cure_medicated,
 			"cure_progress": u.cure_progress,
 			"escort": u.escort,
+			"cargo_type": String(u.cargo_type),
+			"cargo_amount": u.cargo_amount,
 		})
 	return {"units": units, "rescued": rescued_ids.duplicate()}
 
@@ -541,6 +543,9 @@ func load_save_data(data: Dictionary) -> void:
 			u.cure_medicated = bool(d.get("cure_medicated", false))
 			u.cure_progress = float(d.get("cure_progress", 0.0))
 		u.escort = bool(d.get("escort", false)) and role == Const.ROLE_SOLDIER
+		var cargo := StringName(String(d.get("cargo_type", "")))
+		if Const.ALL_RESOURCES.has(cargo):
+			u.set_cargo(cargo, int(d.get("cargo_amount", 0)))
 	# Fazla eşlikçi (elle düzenlenmiş kayıt) sınıra indirilir.
 	var esc := escorts()
 	for i in range(setup.max_escorts, esc.size()):

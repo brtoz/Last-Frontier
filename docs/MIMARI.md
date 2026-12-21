@@ -51,6 +51,9 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 
 ## İş türleri (Aşama 5)
 `Job.Type`: `BUILD`, `REPAIR`, `GATHER`, `CLEAR` (bölge engeli), `PRODUCE` (üretim binası; `work_required = INF`, hiç bitmez, bina `job.progressed` ile üretir). `RESEARCH` (Aşama 6, Araştırma Masası; N). `job.required_role` boş değilse yalnız o roldeki birlik alır (gelişmiş binalar: `Const.ROLE_ENGINEER`). `JobBoard.claim_nearest` bu şartı uygular.
+- **Gelir işleri** `PRODUCE` ve `GATHER` aynı önceliktedir; aciliyetleri ortak ölçektedir (`ResourceManager.need_ratio(tür, bekleyen)`: stok kapasiteye göre ne kadar düşükse o kadar yüksek, yapılamıyorsa -1). Yeni gelir işi `job.urgency` ve `job.product` verir; aynı kaynağa çalışan her işçi o kaynağın öbür işlerini geri iter (`JobBoard.PRODUCT_CROWD`).
+- **Toplama (Aşama 1a):** `ResourcePickup` odun, metal ve yiyecekte (`data/economy/gather.tres`, `GatherConfig`) bitmeyen bir GATHER işi ilan eder. Köylü yükü alınca işi bırakır (`Unit.cargo_type/cargo_amount`, `set_cargo`), Karargâh'a (`SettlementBounds.hq_x`) taşır; depoya sığmayan kısım yığınına döner. Sınırın en çok `max_outside` dışına çıkılır; başka bölgeler, akşam dışarısı ve yakınında zombi olan yığın alınmaz. Yığın her sabah tam miktarının `refill_ratio` katı kadar dolar. API: `units_left()`, `take(n)`, `put_back(n)`, `refill()`; `renews = false` ikisini de kapatır (karşılaşma ödülü).
+
 - Kapsayıcı düğümler: `Player`, `Pickups`, `BuildSites`, `Buildings`, `Units`, `Enemies`, `Systems`, `UI` (CanvasLayer). `TempCamera`, A bölümü kendi kamerasını ekleyince silinir.
 
 ## Autoload'lar (çekirdek, koordinatörün)

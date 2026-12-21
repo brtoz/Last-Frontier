@@ -149,9 +149,8 @@ func run() -> int:
 	var pickup: ResourcePickup = WOOD_SCENE.instantiate()
 	add_child(pickup)
 	check(pickup.is_in_group(Const.GROUP_INTERACTABLES), "pickup interactables grubunda")
-	for i in pickup.uses:
-		pickup.interact(null)
-	check(ResourceManager.get_amount(Const.RES_WOOD) == pickup.amount * pickup.uses, "toplama kaynak ekler")
+	pickup.interact(null)
+	check(ResourceManager.get_amount(Const.RES_WOOD) == pickup.amount * pickup.uses, "tek dokunuş yığının hepsini alır")
 	check(pickup.is_depleted() and not pickup.can_interact(null) and not pickup.visible, "tükenen pickup kaybolur")
 	pickup.interact(null)
 	check(ResourceManager.get_amount(Const.RES_WOOD) == pickup.amount * pickup.uses, "tükenen pickup kaynak vermez")

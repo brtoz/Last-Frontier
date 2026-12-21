@@ -68,22 +68,17 @@ func _post_jobs() -> void:
 		var j := Job.new(Job.Type.PRODUCE, target, INF)
 		jobs.append(j)
 		_last_work[j] = 0.0
+		j.product = data.produce_type
 		j.urgency = need_score
 		j.progressed.connect(_on_job_progressed)
 		JobBoard.post(j)
-
-## Sınırsız depolu üründe "dolu" sayılan stok (aciliyet hesabı için).
-const NEED_REFERENCE := 100.0
 
 ## Bu binada çalışmanın aciliyeti: ürünün stoğu (bekleyen dahil) ne kadar düşükse o kadar yüksek (0..1).
 ## Üretemiyorsa (depo dolu, girdi yok) -1: işçi burada boşa beklemez, başka işe gider.
 func need_score() -> float:
 	if data == null or not can_produce():
 		return -1.0
-	var cap := ResourceManager.get_capacity(data.produce_type)
-	var ref := float(cap) if cap > 0 else NEED_REFERENCE
-	var stock := float(ResourceManager.get_amount(data.produce_type) + pending_amount())
-	return 1.0 - clampf(stock / ref, 0.0, 1.0)
+	return ResourceManager.need_ratio(data.produce_type, pending_amount())
 
 ## Stoğa henüz geçmemiş ürün (atölyelerde gün doğumunu bekleyen miktar).
 func pending_amount() -> int:

@@ -8,7 +8,10 @@ extends CharacterBody2D
 ##   gündüz duvar dışındaki oyuncuyu izler), REPAIRING (onarım işinde çalışma). Enfekte birlik INJURED gibi
 ##   bakım noktasında bekler.
 ## İşçi (ve mühendis):
-##   Gündüz JobBoard'dan iş alır; öncelik `stats.job_priority` (BUILD > REPAIR > CLEAR > PRODUCE).
+##   Gündüz JobBoard'dan iş alır; öncelik `stats.job_priority` (BUILD > REPAIR > CLEAR > RESEARCH > gelir işleri).
+##   Gelir işleri (PRODUCE ve GATHER) aynı sıradadır; stoğu en düşük kaynağın işi seçilir.
+##   GATHER: yığından yük alır, işi bırakır, yükü Karargâh'a taşır (yük varken inşaat gibi öncelikli işe koşar,
+##   yeni gelir işi almaz); gece yükle dönerse de önce teslim eder.
 ##   Daha öncelikli bir iş açılırsa elindekini bırakıp ona geçer (PRODUCE hiç bitmez).
 ##   Hedefe yürür (MOVING), çalışır (WORKING). İş yoksa merkeze döner (RETURNING) ve bekler (IDLE).
 ##   Gece işi bırakır (JobBoard.release) ve merkeze döner; gündüz yeniden iş alır.
@@ -108,8 +111,18 @@ var pending_x := 0.0
 var _pending_left := 0.0
 ## Tezgâha varılamazsa (yol kapalı vb.) bu süre sonunda rol yine de verilir; bedel boşa gitmez.
 const PENDING_TIMEOUT := 30.0
-## İşçi, başka bir üretim işi bu kadar daha acilse elindeki üretim işini bırakıp ona geçer.
-const PRODUCE_SWITCH_MARGIN := 0.3
+## İşçi, başka bir gelir işi bu kadar daha acilse elindekini bırakıp ona geçer.
+const INCOME_SWITCH_MARGIN := 0.3
+## Bitmeyen gelir işleri: üretim ve toplama. Aynı öncelikte sayılır.
+const INCOME_JOBS: Array[int] = [Job.Type.PRODUCE, Job.Type.GATHER]
+
+## Sırtındaki yük (GATHER); yoksa 0.
+var cargo_amount := 0
+var cargo_type: StringName = &""
+## Yükün alındığı yığın: depoya sığmayan kısım geri konur. Tipsiz: bölgeyle birlikte silinmiş olabilir.
+var _cargo_source: Variant = null
+var _cargo_sprite: Sprite2D = null
+var _gather_progress := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 var _job_poll := 0.0
 var _patrol_dir := 1.0
@@ -208,6 +221,7 @@ func set_role(new_role: StringName) -> void:
 	if new_role == role or not is_alive():
 		return
 	_drop_job()
+	_deliver_cargo()
 	_release_patient()
 	role = new_role
 	target = null
@@ -294,31 +308,36 @@ func work_rate() -> float:
 func _think_worker(delta: float) -> void:
 	if DayNightManager.is_night() or _must_return_before_night():
 		_drop_job()
-		_go_home()
+		if not _carry_to_hq():
+			_go_home()
 		return
 	if job != null and not _job_valid():
 		_drop_job()
 	_job_poll -= delta
 	if _job_poll <= 0.0:
 		_job_poll = stats.job_poll_interval
-		# Üretim işi boşa çalışmaysa (depo dolu, girdi yok) bırak; çok daha acil bir üretim işi varsa ona geç.
-		if job != null and job.type == Job.Type.PRODUCE:
+		# Gelir işi boşa çalışmaysa (depo dolu, girdi yok, yığın bitti) bırak; çok daha acil bir gelir işi varsa ona geç.
+		if job != null and INCOME_JOBS.has(job.type):
 			if job.score() < 0.0:
 				_drop_job()
 			else:
-				var other := JobBoard.peek_best(self, global_position, [Job.Type.PRODUCE])
-				if other != null and other.score() > job.score() + PRODUCE_SWITCH_MARGIN:
+				var other := JobBoard.peek_best(self, global_position, INCOME_JOBS)
+				if other != null and other.score() > job.score() + INCOME_SWITCH_MARGIN:
 					_drop_job()
 		var better := _claim_job(_job_rank(job) if job != null else INF)
 		if better != null:
 			_drop_job()
 			_take_job(better)
 	if job == null:
-		_go_home()
+		if not _carry_to_hq():
+			_go_home()
 		return
 	var tx := job.target.global_position.x + job.slot_offset(self)
 	if absf(tx - global_position.x) <= stats.work_reach:
 		velocity.x = 0.0
+		if job.type == Job.Type.GATHER:
+			_gather(delta)
+			return
 		_set_state(State.REPAIRING if job.type == Job.Type.REPAIR else State.WORKING)
 		var amount := delta * work_rate()
 		if job.type == Job.Type.REPAIR and role == Const.ROLE_ENGINEER:
@@ -327,6 +346,62 @@ func _think_worker(delta: float) -> void:
 	else:
 		_move_to(tx, State.MOVING)
 
+# --- Toplama ve taşıma (Aşama 1a) ---
+## Yığının başında çalışır; yük hazır olunca sırtlar ve işi bırakır (yer başka köylüye açılır).
+func _gather(delta: float) -> void:
+	_set_state(State.WORKING)
+	_gather_progress += delta * work_rate() * _job_speed_mult(job)
+	if _gather_progress < ResourcePickup.CONFIG.gather_time:
+		return
+	var pile := job.target as ResourcePickup
+	_drop_job()
+	if pile == null:
+		return
+	var got := pile.take(ResourcePickup.CONFIG.carry_amount)
+	if got > 0:
+		pile.play_gather_sound()
+		set_cargo(StringName(pile.resource_type), got, pile)
+
+## Yük varsa Karargâh'a taşır, varınca teslim eder. Taşıyorsa true.
+func _carry_to_hq() -> bool:
+	if cargo_amount <= 0:
+		return false
+	var x := SettlementBounds.hq_x(get_tree())
+	if absf(x - global_position.x) > stats.work_reach and _move_to(x, State.RETURNING):
+		return true
+	_deliver_cargo()
+	_job_poll = 0.0
+	return false
+
+## Yükü stoğa ekler; depoya sığmayan kısım yığınına döner.
+func _deliver_cargo() -> void:
+	if cargo_amount <= 0:
+		return
+	var before := ResourceManager.get_amount(cargo_type)
+	ResourceManager.add(cargo_type, cargo_amount)
+	var rest := cargo_amount - (ResourceManager.get_amount(cargo_type) - before)
+	if rest > 0 and is_instance_valid(_cargo_source):
+		(_cargo_source as ResourcePickup).put_back(rest)
+	set_cargo(&"", 0)
+
+func set_cargo(type: StringName, amount: int, source: ResourcePickup = null) -> void:
+	cargo_type = type
+	cargo_amount = maxi(amount, 0)
+	_cargo_source = source
+	if cargo_amount > 0 and _cargo_sprite == null:
+		_cargo_sprite = Sprite2D.new()
+		_cargo_sprite.name = "Cargo"
+		_cargo_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_cargo_sprite)
+	if _cargo_sprite != null:
+		_cargo_sprite.visible = cargo_amount > 0
+		_cargo_sprite.texture = UiIcons.resource_icon(type)
+		_place_cargo()
+
+## Yük sırtta, yürüme yönünün arkasında durur.
+func _place_cargo() -> void:
+	_cargo_sprite.position = Vector2(-8.0 * signf(_visual.scale.x), -28.0)
+
 ## İş türüne göre teknoloji ve rol çarpanı (N).
 func _job_speed_mult(j: Job) -> float:
 	match j.type:
@@ -334,6 +409,8 @@ func _job_speed_mult(j: Job) -> float:
 			return TechManager.modifier(&"build_speed")
 		Job.Type.REPAIR:
 			return TechManager.modifier(&"repair_speed")
+		Job.Type.GATHER:  # moral, yağmur ve üretim araştırmaları toplamayı da etkiler
+			return TechManager.modifier(&"production_speed")
 		Job.Type.RESEARCH:
 			return stats.engineer_research_mult if role == Const.ROLE_ENGINEER else 1.0
 	return 1.0
@@ -342,8 +419,21 @@ func _job_speed_mult(j: Job) -> float:
 func _job_rank(j: Job) -> float:
 	if role == Const.ROLE_ENGINEER and j.required_role == Const.ROLE_ENGINEER:
 		return -1.0
-	var i := stats.job_priority.find(j.type)
+	return _type_rank(j.type)
+
+## Gelir işleri, listede önce gelenin sırasını paylaşır.
+func _type_rank(type: int) -> float:
+	var i := stats.job_priority.find(type)
+	if i >= 0 and INCOME_JOBS.has(type):
+		for t in INCOME_JOBS:
+			var k := stats.job_priority.find(t)
+			if k >= 0:
+				i = mini(i, k)
 	return INF if i < 0 else float(i)
+
+## Listedeki gelir işi türleri.
+func _income_types() -> Array:
+	return INCOME_JOBS.filter(func(t: int) -> bool: return stats.job_priority.has(t))
 
 ## `max_rank`'tan daha öncelikli bir iş alır (yoksa null). Alınan iş bu birliğe atanır.
 func _claim_job(max_rank: float) -> Job:
@@ -354,7 +444,13 @@ func _claim_job(max_rank: float) -> Job:
 	for i in stats.job_priority.size():
 		if float(i) >= max_rank:
 			break
-		var j := JobBoard.claim_nearest(self, global_position, [stats.job_priority[i]])
+		var types: Array = [stats.job_priority[i]]
+		if INCOME_JOBS.has(stats.job_priority[i]):
+			# Sırtında yük varken önce teslim eder.
+			if cargo_amount > 0 or _type_rank(stats.job_priority[i]) < float(i):
+				continue
+			types = _income_types()
+		var j := JobBoard.claim_nearest(self, global_position, types)
 		if j != null:
 			return j
 	return null
@@ -381,6 +477,7 @@ func _take_job(j: Job) -> void:
 	if j == null:
 		return
 	job = j
+	_gather_progress = 0.0
 	job.completed.connect(_on_job_ended)
 	job.cancelled.connect(_on_job_ended)
 
@@ -823,6 +920,8 @@ func _face(x: float) -> void:
 	var dx := x - global_position.x
 	if dx != 0.0:
 		_visual.scale.x = signf(dx)
+		if _cargo_sprite != null:
+			_place_cargo()
 
 func _set_state(s: State) -> void:
 	if state == s:
@@ -837,6 +936,7 @@ func _die() -> void:
 	_set_state(State.DEAD)
 	_drop_job()
 	_release_patient()
+	set_cargo(&"", 0)
 	target = null
 	velocity = Vector2.ZERO
 	attack.enabled = false
