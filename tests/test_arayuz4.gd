@@ -199,7 +199,11 @@ func _test_management() -> void:
 	# Eşlik: üç asker; en çok iki eşlik
 	for e in um.escorts():
 		um.set_escort(e, false)
+	# Oyun iki köylüyle başlar: üç asker için eksik kalan doğrudan doğurulur.
+	while um.get_units().size() < 4:
+		um.spawn_unit(Const.ROLE_SOLDIER, Vector2(um.setup.settlement_x, 0.0))
 	var soldiers: Array = um.get_units(Const.ROLE_SOLDIER)
+	units = um.get_units()
 	var i := 0
 	while soldiers.size() < 3 and i < units.size():
 		var w: Unit = units[i]

@@ -446,7 +446,11 @@ func _test_construction() -> void:
 	var v := VisualComponent.of(site)
 	var sv := site.get_node("SiteVisual") as BuildSiteVisual
 	sv.refresh()
-	check(not v.visible, "boş inşa noktasında inşaat görseli gizli")
+	check(v.visible and v.sprite.frame == 0, "boş inşa noktası kaba inşaat (iskele karesi) olarak görünür")
+	sv.ghost_when_empty = false
+	sv.refresh()
+	check(not v.visible, "kaba inşaat kapalıyken boş noktada görsel gizli")
+	sv.ghost_when_empty = true
 	check((site.get_node("Marker") as CanvasItem).visible, "boş noktada işaret görünür")
 	site.load_save_data({"state": BuildSite.State.BUILDING, "work_done": 0.0})
 	sv.refresh()
@@ -460,7 +464,10 @@ func _test_construction() -> void:
 	check(not v.sprite.is_playing(), "inşaat karesi ilerlemeye göre durur")
 	site._clear()
 	sv.refresh()
-	check(not v.visible, "inşaat bitince/iptalde görsel gizlenir")
+	check(v.visible and v.sprite.frame == 0, "iptalde nokta yeniden kaba inşaata döner")
+	site.revealed = false
+	sv.refresh()
+	check(not v.visible, "açılmamış noktada görsel gizli")
 	site.queue_free()
 	VisualKit.frames_override.clear()
 	await _wait(1)
