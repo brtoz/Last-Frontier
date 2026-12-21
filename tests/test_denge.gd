@@ -19,9 +19,10 @@ const W := Const.ROLE_WORKER
 ## Gün → [en az, en çok] dalga boyu (bölüm, botun o gün tipik olarak ulaştığı bölüm). İlk 6 gün Z'den
 ## önceki eğriyle aynı kalır. Z eğriyi değiştirmedi (kolaylaşma Denek 0 ve davranış düzeltmelerinden);
 ## geç günlerin aralığı eğrinin kaymasını yakalar.
+## KARARLAR 77: dalga günde 1,5 zombi büyür (önce 2).
 const WAVE_TABLE := {
-	1: [5, 5], 2: [9, 9], 3: [11, 11], 4: [13, 13], 5: [15, 15], 6: [21, 21],
-	7: [24, 28], 8: [26, 30], 9: [29, 33], 10: [32, 36], 11: [35, 39], 12: [38, 42],
+	1: [5, 5], 2: [8, 8], 3: [10, 10], 4: [11, 11], 5: [13, 13], 6: [18, 18],
+	7: [21, 25], 8: [22, 26], 9: [25, 29], 10: [27, 31], 11: [30, 34], 12: [32, 36],
 }
 const WAVE_CHAPTERS := {1: 1, 2: 3, 3: 3, 4: 3, 5: 3, 6: 7, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10}
 

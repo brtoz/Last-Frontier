@@ -133,7 +133,7 @@ func _test_scaling() -> void:
 	var early := cfg.wave_size(8) - cfg.wave_size(7)
 	var late := cfg.wave_size(10) - cfg.wave_size(9)
 	check(late > early, "8. günden sonra dalga büyümesi hızlanır")
-	check(cfg.wave_size(10) > cfg.wave_size(7) + 6, "gün 10 dalgası gün 7'den belirgin büyük")
+	check(cfg.wave_size(10) > cfg.wave_size(7) + 4, "gün 10 dalgası gün 7'den belirgin büyük")
 	# İki yön ve grup sayısı.
 	check(cfg.second_side_ratio(10, 6) > cfg.second_side_ratio(1, 0), "zıt yönden geliş oranı artar")
 	check(cfg.second_side_ratio(1000, 10) <= cfg.side_ratio_max, "yön oranı üst sınırda kalır")
