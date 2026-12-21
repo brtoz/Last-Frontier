@@ -2,7 +2,7 @@
 
 Zombi salgınından sonra küçük bir topluluğu hayatta tutmaya çalıştığın, 2D yandan görünümlü, hikâye odaklı bir hayatta kalma ve koloni yönetimi oyunu. Android için Godot 4 ile geliştirildi.
 
-Sen savaşmazsın; yönetirsin. Gündüz keşfeder, kaynak toplar, insanları kurtarır ve yerleşimi büyütürsün. Gece zombi sürüleri saldırır ve hazırlığın sonucu belli olur.
+Önce lidersin: yönetir, karar verir, gerektiğinde sınırlı mermiyle savunmaya katılırsın. Gündüz keşfeder, kaynak toplar, insanları kurtarır ve yerleşimi büyütürsün. Gece zombi sürüleri saldırır ve hazırlığın sonucu belli olur.
 
 > İnsanlığı kurtarmak için savaşmak zorunda değilsin. Onları hayatta tutmak zorundasın.
 

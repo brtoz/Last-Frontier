@@ -131,7 +131,8 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 
 ## Hasar ve hedefleme
 - Hasar her zaman `HealthComponent.of(hedef).take_damage(miktar, saldıran)` ile verilir.
-- Zombiler `player`, `units`, `buildings` gruplarını hedefler. Askerler `zombies` grubunu hedefler.
+- Zombiler `player`, `units`, `buildings` gruplarını hedefler. Askerler ve lider `zombies` grubunu hedefler.
+- **Liderin silahı (Aşama 1a, KARARLAR 80):** `PlayerGun` (oyuncunun `Gun` çocuğu, `PlayerGun.of(oyuncu)`), sayılar `data/player/leader.tres` (`LeaderConfig`). Yalnız dururken ateş eder; `Player.target` şu anki hedeftir. `magazine`, `reserve`, `total()`, `set_ammo(şarjör, yedek)`, `fill()`, `is_near_hq()`. Mermi `Const.RES_AMMO` stoğundan düşmez. Kurulu Karargâh'ın (`SettlementBounds.headquarters(tree)`) yanında, son atış ya da yaradan `calm_delay` sonra mermi ve can dolar. Toplam değişince `EventBus.player_ammo_changed(toplam, kapasite)`. Kayıt: oyuncunun `gun` alanı; yoksa dolu başlar.
 - Ölen nesne kendi sinyalini EventBus'a yollar (`zombie_died`, `unit_died`, `building_destroyed`, `player_died`) ve kendini siler. Oyuncu silinmez; `player_died` → `GameState` Game Over yayar.
 
 ## İnşa ve işçi akışı

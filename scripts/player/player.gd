@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody2D
-## Oyuncu karakteri (GDD 5). Yalnızca sağa/sola yürür; saldıramaz.
+## Oyuncu karakteri, lider (GDD 5). Yalnızca sağa/sola yürür; dururken `Gun` çocuğu (PlayerGun) yakındaki
+## zombiye kendiliğinden ateş eder, yürürken edemez (KARARLAR 80).
 ## Girdi eylemleri: move_left, move_right, interact (dokunmatik kontroller de bu eylemleri tetikler).
 ## Koşu (A3, GDD 5.3): joystick `run_threshold`'dan fazla itilince hız ×`run_multiplier`; dayanıklılık
 ## `Stamina` çocuğunda (PlayerStamina). Masaüstünde Shift yalnızca test içindir (klavye A/D tam eksen
@@ -23,6 +24,8 @@ extends CharacterBody2D
 
 var current_target: Interactable = null
 var is_dead := false
+## Silahın şu anki hedefi (yoksa null); Animator lideri ona döndürür.
+var target: Node2D = null
 var bounds_left := -2000.0
 var bounds_right := 2000.0
 ## Bu karede koşuyor mu.
@@ -35,6 +38,7 @@ var run_input_override := -1
 @onready var camera: Camera2D = $Camera2D
 @onready var stamina: PlayerStamina = $Stamina
 @onready var bag: PlayerBag = $Bag
+@onready var gun: PlayerGun = $Gun
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_PLAYER)
@@ -73,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	apply_bounds()
 	bag.tick(delta, global_position.x)
+	target = gun.tick(delta, not is_dead and not GameState.is_game_over, velocity.x)
 	_refresh_target()
 
 ## Yatay hızı ve dayanıklılığı bir adım ilerletir (koşu yalnız hareket ederken).
@@ -155,7 +160,7 @@ func get_save_id() -> String:
 	return "player"
 
 func get_save_data() -> Dictionary:
-	return {"x": global_position.x, "y": global_position.y, "health": health.health, "bag": bag.to_save()}
+	return {"x": global_position.x, "y": global_position.y, "health": health.health, "bag": bag.to_save(), "gun": gun.to_save()}
 
 func load_save_data(data: Dictionary) -> void:
 	global_position = Vector2(float(data.get("x", global_position.x)), float(data.get("y", global_position.y)))
@@ -165,4 +170,6 @@ func load_save_data(data: Dictionary) -> void:
 		health.set_health(hp)
 	# A3: 1.1.0 öncesi kayıtta "bag" yok: çanta boş başlar.
 	bag.from_save(data.get("bag", {}))
+	# Aşama 1a öncesi kayıtta "gun" yok: mermi dolu başlar.
+	gun.from_save(data.get("gun"))
 	camera.reset_smoothing()

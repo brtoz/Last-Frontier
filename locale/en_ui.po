@@ -1173,3 +1173,7 @@ msgstr "Work apron rack"
 
 msgid "önce Karargâh'ı kur"
 msgstr "build the Headquarters first"
+
+#: scripts/ui/hud.gd
+msgid "Mermin bitti: Karargâh'ın yanında dolar"
+msgstr "Out of ammo: refills near the Headquarters"

@@ -7,7 +7,8 @@ extends Node
 ## Eşleme:
 ##   hareket → walk; hız `run_speed` üstündeyse run (yoksa walk)
 ##   birlik WORKING → work · FIGHTING/DEFENDING dururken → defend · INJURED dururken → injured
-##   saldırı (AttackComponent.attacked/fired) → attack, animasyon süresince
+##   saldırı (AttackComponent.attacked/fired) → attack, animasyon süresince; oyuncuda `attack` karesi yok,
+##          kolunu uzattığı `interact` oynar (yanında namlu ışığı)
 ##   hasar (HealthComponent.damaged) → zombi `hit`, oyuncu `injured` (kısa); hepsinde kısa kırmızı parlama
 ##   ölüm → zombi/birlik: düğüm silinse de oynayan bağımsız ceset (Fx.remains), sonra solar;
 ##          oyuncu silinmez, death son karede kalır.
@@ -30,6 +31,8 @@ enum Kind { PLAYER, UNIT, ZOMBIE }
 ## Oyuncunun hasar aldıktan sonra injured oynama süresi (sn).
 @export var hurt_time := 0.35
 
+## Oyuncunun atışta kolunu uzatma süresi (sn).
+const SHOOT_POSE_SEC := 0.3
 const FLASH_COLOR := Color(1.0, 0.55, 0.55)
 ## Zombi/birlik durum sabitleri (Zombie.State, Unit.State ile aynı sıra).
 const Z_ATTACK := 2
@@ -239,6 +242,11 @@ func _on_damaged(_amount: float, _source: Node) -> void:
 			Fx.effect(body, &"blood_human", body.global_position + Vector2(0, -16), -visual.facing())
 
 func _on_attacked(target: Node, _damage: float) -> void:
+	if kind == Kind.PLAYER:
+		visual.face((target as Node2D).global_position.x - body.global_position.x)
+		play_transient(&"interact", SHOOT_POSE_SEC)
+		Fx.muzzle_flash(body, body.global_position + Vector2(PlayerGun.MUZZLE.x * visual.facing(), PlayerGun.MUZZLE.y), visual.facing())
+		return
 	play_transient(&"attack")
 	if kind == Kind.UNIT and String(body.get("role")) == String(Const.ROLE_SOLDIER) and not bool(body.get("melee")):
 		Fx.muzzle_flash(body, body.global_position + Vector2(10.0 * visual.facing(), -19.0), visual.facing())

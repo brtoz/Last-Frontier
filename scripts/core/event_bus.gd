@@ -26,6 +26,8 @@ signal settings_changed
 # --- A. Oyuncu ---
 signal player_health_changed(current: float, maximum: float)
 signal player_died
+## Liderin üstündeki toplam mermi değişti (Aşama 1a; stoktaki mermi değil).
+signal player_ammo_changed(total: int, capacity: int)
 ## Etkileşim alanındaki en yakın nesne değişti. null: yakında nesne yok.
 signal interaction_target_changed(target: Node)
 ## Etkileşim yapılamadı (kaynak yetmiyor, kilitli, yer yok). reason: oyuncuya gösterilecek, çevrilmiş neden.

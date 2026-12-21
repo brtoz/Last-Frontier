@@ -4,9 +4,9 @@ extends Node2D
 ## Grup boyutu ve Runner oranı bölgenin `RegionData.danger_level` değerine göre artar
 ## (EncounterConfig). Zombiler noktanın altında doğar, dolaşma kipindedir (Zombie.enable_roam)
 ## ve gece dalgasına (WaveManager) karışmaz. Bölge devre dışı kalınca noktayla birlikte donarlar.
-## Noktada grubun koruduğu küçük bir ödül (bölgenin öne çıkan kaynağı) durur: oyuncu saldıramadığı
-## için (GDD 1) grubu atlatıp ödülü kapabilir. Ödül alınınca `respawn_days` gün sonra yenisi çıkar.
-## Grup temizlenirse (ör. ileride askerlerle) `respawn_days` gün sonra yeniden dolar.
+## Noktada grubun koruduğu küçük bir ödül (bölgenin öne çıkan kaynağı) durur: oyuncu grubu
+## atlatıp ödülü kapabilir ya da durup sınırlı mermisiyle savaşabilir (KARARLAR 80; ölçüm: tests/test_lider.gd). Ödül alınınca `respawn_days` gün sonra yenisi çıkar.
+## Grup temizlenirse `respawn_days` gün sonra yeniden dolar.
 ## Dolaşan zombiler yalnızca oyuncuyu hedefler. Kayıt: `encounter:<id>`; canlı zombiler kaydedilmez.
 
 signal cleared(point: EncounterPoint)

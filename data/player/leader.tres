@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LeaderConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/leader_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+damage = 8.0
+attack_range = 110.0
+cooldown = 0.8
+ammo_max = 18
+magazine_size = 6
+reload_time = 1.5
+refill_radius = 80.0
+ammo_per_sec = 4.0
+heal_per_sec = 10.0
+calm_delay = 3.0

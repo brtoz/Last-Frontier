@@ -33,6 +33,14 @@ static func hq_x(tree: SceneTree) -> float:
 	_update(tree)
 	return _hq_x
 
+## Kurulu Karargâh; kurulmamış ya da yıkılmışsa null.
+static func headquarters(tree: SceneTree) -> Building:
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILDINGS):
+		var b := n as Building
+		if b != null and not b.is_queued_for_deletion() and b.data != null and b.data.id == HQ_ID:
+			return b
+	return null
+
 static func _update(tree: SceneTree) -> void:
 	var frame := Engine.get_physics_frames()
 	var count := tree.get_node_count_in_group(Const.GROUP_BUILDINGS) * 1000 + tree.get_node_count_in_group(Const.GROUP_BUILD_SITES)

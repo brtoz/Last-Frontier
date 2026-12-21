@@ -17,7 +17,7 @@
 
 Son Sınır, zombi salgını sonrasında insanlığın hayatta kalmak için verdiği mücadeleyi konu alan, 2D yandan görünümlü, hikâye odaklı bir hayatta kalma ve koloni yönetimi oyunudur.
 
-Oyuncu, küçük bir hayatta kalan grubun liderini kontrol eder. Ancak karakter doğrudan savaşamaz. Oyuncunun görevi çevreyi keşfetmek, kaynakları toplamak, hayatta kalan insanları kurtarmak, yerleşimi geliştirmek ve askerî birlikleri yöneterek topluluğun hayatta kalmasını sağlamaktır.
+Oyuncu, küçük bir hayatta kalan grubun liderini kontrol eder. Lider yalnız dururken ve sınırlı mermiyle yakındaki zombilere ateş edebilir; asıl güç yerleşimdir. Oyuncunun görevi çevreyi keşfetmek, kaynakları toplamak, hayatta kalan insanları kurtarmak, yerleşimi geliştirmek ve askerî birlikleri yöneterek topluluğun hayatta kalmasını sağlamaktır.
 
 Gündüzleri keşif ve hazırlık yapılırken geceleri zombi sürüleri yerleşime saldırır.
 
@@ -25,8 +25,8 @@ Oyuncunun temel amacı yalnızca hayatta kalmak değil, salgının ardındaki ge
 
 ## 1.2. Temel Oyun Felsefesi
 
-- Oyuncu bir savaşçı değil, liderdir.
-- Oyuncu doğrudan saldırı gerçekleştiremez.
+- Oyuncu önce liderdir; silahı savunmayı destekler, yerini tutmaz.
+- Saldırı düğmesi yoktur: lider dururken kendiliğinden ateş eder, yürürken edemez (KARARLAR 80).
 - Hayatta kalmak kaynakları doğru yönetmeye bağlıdır.
 - Kurtarılan her insan yerleşimin geleceğini etkiler.
 - Her gece daha büyük bir tehditle karşılaşılabilir.
@@ -184,9 +184,14 @@ Oynanış testlerinde:
 
 Oyuncu, yerleşimin lideridir.
 
-Karakter doğrudan savaşamaz ve silah kullanarak zombilere saldırmaz.
+Lider dövüşür, ama sınırlı biçimde (KARARLAR 80; başlangıç sayıları `data/player/leader.tres`):
+- Durduğunda yaklaşık 110 px içindeki zombiye kendiliğinden ateş eder. Yürürken ya da koşarken edemez.
+- Üstünde 18 mermi taşır. 6'lık şarjörü 1,5 saniyede doldurur. Mermisi yerleşim stoğundan düşmez.
+- Hasarı askerinkinden düşüktür.
+- Mermisi ve canı kurulu Karargâh'ın yanında, çatışma yokken bedava dolar.
+- Aynı kural gece savunmasında ve gündüz keşifte geçerlidir.
 
-Oyuncunun gücü savaşmak değil, karar vermek ve topluluğu yönetmektir.
+Oyuncunun asıl gücü karar vermek, konumunu seçmek ve topluluğu yönetmektir.
 
 ## 5.2. Kontroller
 
@@ -205,6 +210,7 @@ Kontroller farklı ekran boyutlarında kullanılabilir olmalıdır.
 ## 5.3. Karakter Özellikleri
 
 - Sağlık.
+- Taşınan mermi.
 - Hareket hızı.
 - Dayanıklılık.
 - Taşıma kapasitesi.
@@ -395,9 +401,7 @@ Binalar seviye atlayabilir.
 
 ## 9.1. Savaş Sistemi
 
-Oyuncu doğrudan savaşmaz.
-
-Savaşlar birlikler, savunma yapıları ve otomatik sistemler üzerinden gerçekleşir.
+Savaşın ağırlığını birlikler, savunma yapıları ve otomatik sistemler taşır. Lider dururken kendiliğinden ateş ederek destek olur (5.1); oyuncu hedef seçmez, düğmeye basmaz.
 
 Askerler:
 - Zombileri algılar.
@@ -1113,7 +1117,7 @@ Bu kararlar, erken aşamada gereksiz yere sabitlenmemelidir.
 
 **Son Sınır**, zombi kıyametinde küçük bir topluluğun liderliğini üstlendiğimiz, gündüz keşif ve yerleşim yönetimi, gece savunma üzerine kurulu, detaylı pixel art grafiklere sahip, hikâye odaklı bir 2D hayatta kalma strateji oyunudur.
 
-Oyuncu savaşmaz; yönetir, keşfeder, karar verir ve hayatta kalmaya çalışır.
+Oyuncu yönetir, keşfeder, karar verir; gerektiğinde durup sınırlı mermisiyle savunmaya katılır.
 
 **Temel Tasarım İlkesi:**
 İnsanlığı kurtarmak için savaşmak zorunda değilsin. Onları hayatta tutmak zorundasın.

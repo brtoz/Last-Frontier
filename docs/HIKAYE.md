@@ -29,7 +29,7 @@ Ordu tesisi kapatmak için şehrin çevresine bir karantina hattı çeker. Hatt�
 | 5 | Askerî bölge | Askerî | Köprüyü onar; Usta Kemal'i kurtar; komutanlık kayıtları ("Son Sınır" hattı) | Mühendislik, araç görevi |
 | 6 | İpuçları | Hastane | Hastane yolunu aç; Dr. Leyla'yı kurtar ve yerleşime getir; SINIR-7 dosyası | Hastane binası, ilaç araştırmaları |
 | 7 | Büyük topluluk | Sanayi | Selim'in topluluğuyla tanış. **Karar 1:** yardım et (kaynak + koruma görevi) ya da kartı zorla al (gece Sanayi'ye bir saldırı daha) | Anahtar kart; Selim'in topluluğu (karara göre) |
-| 8 | Yer Altı Tesisi | Yer Altı | Kartla içeri gir; jeneratörü yakıtla çalıştır; laboratuvar kayıtlarını al ve kaç. O gece Special Infected "Denek 0" yerleşime saldırır (oyuncu saldıramadığı için karşılaşma gece savunmasında olur) | SINIR-7 kayıtları |
+| 8 | Yer Altı Tesisi | Yer Altı | Kartla içeri gir; jeneratörü yakıtla çalıştır; laboratuvar kayıtlarını al ve kaç. O gece Special Infected "Denek 0" yerleşime saldırır (karşılaşma gece savunmasında olur; lider de dururken ateş eder) | SINIR-7 kayıtları |
 | 9 | Gerçek | Şehir Merkezi | Şehir Merkezi'ni geç (yüksek risk); Erdem'in telsiziyle konuş: ordu tedaviyi saklamak istiyor | Son Sığınak yolu |
 | 10 | Son Sınır | Son Sığınak | Sığınağa ulaş, tedavi prototipini bul. **Karar 2 (final)** | Final |
 

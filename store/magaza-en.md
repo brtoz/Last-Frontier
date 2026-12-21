@@ -8,7 +8,7 @@ Scavenge and build by day. Hold your settlement against the dead by night.
 **Full description (max 4000):**
 Three months after the outbreak, you lead a small band of survivors. The radio keeps repeating the same broadcast: "Son Sınır is open. Survivors, head east..."
 
-Son Sınır is a story-driven 2D survival strategy game about exploring and managing your settlement by day and defending it by night. You don't fight. You lead, explore and decide.
+Son Sınır is a story-driven 2D survival strategy game about exploring and managing your settlement by day and defending it by night. You are the leader: you manage, explore and decide, and when it matters you stand your ground with a few rounds of your own.
 
 DAY: EXPLORE AND BUILD
 • Gather wood, metal, food, ammo, medicine and fuel.

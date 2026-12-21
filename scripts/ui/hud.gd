@@ -35,6 +35,7 @@ var _night := false
 var _res_labels: Dictionary = {}
 var _hp_fill: ColorRect
 var _hp_label: Label
+var _ammo_label: Label
 var _hp_back: ColorRect
 var _region_label: Label
 var _quest_label: Label
@@ -54,7 +55,7 @@ var _pop_full := false
 var _status_ready := false
 ## Görünen bildirimler: {label: Label, left: float}
 var _notices: Array[Dictionary] = []
-const HP_BAR_SIZE := Vector2(64, 8)
+const HP_BAR_SIZE := Vector2(48, 8)
 ## Kaynak sayısının sabit genişliği ("999/999" sığar; sütunlar kaymaz).
 const RES_LABEL_WIDTH := 36.0
 const RES_PER_ROW := 3
@@ -68,6 +69,7 @@ const WEATHER_ICONS := {&"clear": &"weather_clear", &"rain": &"weather_rain", &"
 
 var _health := 0.0
 var _max_health := 1.0
+var _ammo_total := 0
 var _last_clock := ""
 
 ## Sade görünümde etikette kısa metin yazar; erişimciler tam metni buradan verir.
@@ -80,6 +82,7 @@ func _ready() -> void:
 	_build()
 	EventBus.resource_changed.connect(_on_resource_changed)
 	EventBus.player_health_changed.connect(_on_health_changed)
+	EventBus.player_ammo_changed.connect(_on_ammo_changed)
 	EventBus.resource_capacity_changed.connect(func(type: StringName, _c: int) -> void: _refresh_resource(type))
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.region_unlocked.connect(_on_region_unlocked)
@@ -124,6 +127,9 @@ func _ready() -> void:
 		_on_health_changed(hc.health, hc.max_health)
 	else:
 		_on_health_changed(Balance.PLAYER_MAX_HEALTH, Balance.PLAYER_MAX_HEALTH)
+	var gun := PlayerGun.of(player)
+	if gun != null:
+		_on_ammo_changed(gun.total(), gun.config.ammo_max)
 	get_viewport().size_changed.connect(layout)
 	layout()
 	refresh_time()
@@ -179,6 +185,11 @@ func _build() -> void:
 	_hp_label = UiStyle.make_label("")
 	_hp_label.visible = not compact
 	time_row.add_child(_hp_label)
+	# Liderin üstündeki mermi (şarjör + yedek); stoktaki mermi alt satırdadır.
+	time_row.add_child(UiIcons.make_icon(UiIcons.resource_icon(Const.RES_AMMO)))
+	_ammo_label = UiStyle.make_label("0")
+	_ammo_label.custom_minimum_size = Vector2(STATUS_NUM_WIDTH, 0)
+	time_row.add_child(_ammo_label)
 
 	# Kaynaklar: iki satır, 16 px ikon + "miktar/kapasite" (ad ikonun ipucunda; resource_text() adı da verir)
 	var res_grid := GridContainer.new()
@@ -341,6 +352,18 @@ func _refresh_resource(type: StringName) -> void:
 	_res_full[type] = text
 	l.text = ("%d" % amount) if compact else text
 	l.add_theme_color_override("font_color", color)
+
+## Liderin mermisi: son şarjörde uyarı rengi, bitince kırmızı ve bir kez bildirim.
+func _on_ammo_changed(total: int, _capacity: int) -> void:
+	_ammo_label.text = str(total)
+	var c := UiStyle.BAD if total <= 0 else (UiStyle.WARN if total <= PlayerGun.CONFIG.magazine_size else UiStyle.PAPER)
+	_ammo_label.add_theme_color_override("font_color", c)
+	if total <= 0 and _ammo_total > 0:
+		notify(tr("Mermin bitti: Karargâh'ın yanında dolar"), UiStyle.WARN)
+	_ammo_total = total
+
+func ammo_text() -> String:
+	return _ammo_label.text
 
 func _on_health_changed(current: float, maximum: float) -> void:
 	_health = current
