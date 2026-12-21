@@ -40,6 +40,9 @@ enum State { EMPTY, BUILDING, BUILT }
 @export var locked_reason := ""
 
 var state: State = State.EMPTY
+## Nokta oyuncuya açıldı mı (Kingdom tarzı: yerleşim Karargâh'tan dışa doğru adım adım belirir).
+## Kapalıyken nokta görünmez ve etkileşilemez. Açılınca kalıcıdır; kayıtta tutulur.
+var revealed := true
 ## İnşaat işi (BUILDING) ya da geliştirme işi (BUILT iken; `is_upgrading()`).
 var job: Job = null
 var building: Building = null
@@ -77,9 +80,15 @@ func _process(delta: float) -> void:
 		job.add_work(delta * debug_build_speed * TechManager.modifier(&"build_speed"))
 
 # --- Etkileşim ---
+## Noktayı açar ya da gizler. Kurulmuş/kurulmakta olan nokta gizlenemez.
+func set_revealed(value: bool) -> void:
+	revealed = value or state != State.EMPTY
+	visible = revealed
+	_set_state(state)
+
 func can_interact(_actor: Node) -> bool:
 	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact bir şey yapmaz.
-	if building_data == null:
+	if building_data == null or not revealed:
 		return false
 	return state == State.EMPTY or (state == State.BUILT and can_upgrade_now_or_later())
 
@@ -121,7 +130,7 @@ func _on_interact(_actor: Node) -> void:
 
 ## Kilit: hikâye bayrağı (`required_flag`) konmadıysa ya da Karargâh şartı sağlanmadıysa true.
 func is_locked() -> bool:
-	return needs_hq() or (required_flag != &"" and not StoryState.has_flag(required_flag))
+	return not revealed or needs_hq() or (required_flag != &"" and not StoryState.has_flag(required_flag))
 
 ## Karargâh şartı: `requires_hq` açıkken yerleşimde Karargâh yoksa true (Karargâh'ın kendisi hariç).
 func needs_hq() -> bool:
@@ -286,7 +295,10 @@ func _disconnect_job() -> void:
 func _set_state(s: State) -> void:
 	state = s
 	# Boşken ve geliştirilebilir binayla oyuncunun etkileşim alanında görünür.
-	set_deferred("monitorable", s == State.EMPTY or (s == State.BUILT and building_data != null and building_data.max_level() > 1))
+	if s != State.EMPTY and not revealed:
+		revealed = true
+		visible = true
+	set_deferred("monitorable", revealed and (s == State.EMPTY or (s == State.BUILT and building_data != null and building_data.max_level() > 1)))
 	_refresh_visual()
 
 func _refresh_visual() -> void:
@@ -302,7 +314,7 @@ func get_save_id() -> String:
 	return "build_site:" + (site_id if site_id != "" else String(name))
 
 func get_save_data() -> Dictionary:
-	var d := {"state": int(state)}
+	var d := {"state": int(state), "revealed": revealed}
 	if state == State.BUILDING and job:
 		d["work_done"] = job.work_done
 	elif state == State.BUILT and is_instance_valid(building):
@@ -318,6 +330,9 @@ func get_save_data() -> Dictionary:
 func load_save_data(data: Dictionary) -> void:
 	_loaded = true
 	_clear()
+	# Eski kayıtta alan yok: nokta açık sayılır.
+	revealed = bool(data.get("revealed", true))
+	visible = revealed
 	match int(data.get("state", State.EMPTY)):
 		State.BUILDING:
 			_start_job(float(data.get("work_done", 0.0)))

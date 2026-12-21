@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_setup")
 start_workers = 2
-start_soldiers = 1
+start_soldiers = 0

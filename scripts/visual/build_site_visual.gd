@@ -7,6 +7,9 @@ extends Node
 
 ## Toz aralığı (ilerleme oranı).
 @export var dust_step := 0.25
+## Boş noktada binanın iskele karesi soluk gösterilsin mi (kaba inşaat) ve saydamlığı.
+@export var ghost_when_empty := true
+@export var ghost_alpha := 1.0
 
 var site: Node2D
 var visual: VisualComponent
@@ -51,8 +54,11 @@ func refresh() -> void:
 		_last_dust = ratio
 		Fx.effect(site, &"dust", site.global_position)
 	_was_building = building
-	var show := building and visual.has_frames() and visual.frames.has_animation(&"construction")
+	# Boş (açılmış) nokta kaba inşaat olarak görünür: iskele karesi, soluk. İnşaat başlayınca netleşir.
+	var empty: bool = int(site.get("state")) == BuildSite.State.EMPTY and site.get("revealed") != false
+	var show: bool = (building or (empty and ghost_when_empty)) and visual.has_frames() and visual.frames.has_animation(&"construction")
 	visual.visible = show
+	visual.modulate = Color(1, 1, 1, 1.0 if building else ghost_alpha)
 	if show:
 		VisualKit.show_frame(visual, &"construction", ratio)
 	_place_progress_bar()

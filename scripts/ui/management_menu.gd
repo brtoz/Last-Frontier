@@ -669,6 +669,7 @@ func _refresh_sites() -> void:
 		_site_list.remove_child(c)
 		c.queue_free()
 	var sites := get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES)
+	sites = sites.filter(func(n: Node) -> bool: return n.get("revealed") != false)  # açılmamış nokta listelenmez
 	sites.sort_custom(func(a: Node, b: Node) -> bool: return a.global_position.x < b.global_position.x)
 	for site in sites:
 		var row := site_row_text(site)

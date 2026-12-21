@@ -76,8 +76,13 @@ func settlement_factor(population: int) -> float:
 		return 1.0
 	return clampf(float(population) / float(settlement_ref_population), settlement_min_factor, settlement_max_factor)
 
+## İlk gece dalgası (oyun iki köylüyle, askersiz başlar). 0: formül geçerli.
+@export var first_night_count := 2
+
 func wave_size(day: int, chapter := 0) -> int:
 	var d := maxi(day, 1)
+	if d == 1 and first_night_count > 0:
+		return first_night_count
 	var n := float(base_count) + count_per_day * float(d - 1) \
 		+ count_per_day_late * float(maxi(d - late_start_day, 0)) \
 		+ count_per_chapter * float(maxi(chapter, 0))
