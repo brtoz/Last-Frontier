@@ -52,18 +52,22 @@ func run() -> int:
 	hq._spawn_building(-1.0, {}, 1)
 	map.refresh_reveals()
 	var open1 := _open(map)
-	check(open1 == ["Barracks", "Farm", "Headquarters", "Tower", "WallLeft", "WallRight"],
-			"Karargâh kurulunca iki yan nokta, kilitli Çiftlik'in ardındaki Kule ve iki duvar açılır: %s" % str(open1))
+	check(open1 == ["Barracks", "Headquarters", "WallLeft", "WallRight", "WoodWorkshop"],
+			"Karargâh kurulunca iki yan nokta (Odun Atölyesi, Kışla) ve iki duvar açılır: %s" % str(open1))
 	check(barracks.visible and barracks.can_interact(null), "açılan nokta etkileşilebilir")
 	check(not storage.revealed, "zincirin ilerisi henüz kapalı")
 
-	(map.get_node("BuildSites/Tower") as BuildSite)._spawn_building(-1.0, {}, 1)
+	(map.get_node("BuildSites/WoodWorkshop") as BuildSite)._spawn_building(-1.0, {}, 1)
 	barracks._spawn_building(-1.0, {}, 1)
 	map.refresh_reveals()
 	var open2 := _open(map)
-	check(open2.has("Storage") and open2.has("ResearchDesk") and open2.has("EngineeringWorkshop"),
-			"kurulan nokta o yandaki bir sonrakini açar: %s" % str(open2))
-	check(not open2.has("WoodWorkshop") and not open2.has("AmmoWorkshop"), "zincir bir adım ilerler")
+	check(open2.has("Farm") and open2.has("Tower") and open2.has("EngineeringWorkshop"),
+			"kurulan nokta sonrakini açar; hikâye kilidindeki Çiftlik zinciri bekletmez: %s" % str(open2))
+	check((map.get_node("BuildSites/Farm") as BuildSite).is_locked(), "Çiftlik görünür ama kilitli")
+	check(not open2.has("Storage") and not open2.has("AmmoWorkshop"), "zincir bir adım ilerler")
+	(map.get_node("BuildSites/Tower") as BuildSite)._spawn_building(-1.0, {}, 1)
+	map.refresh_reveals()
+	check(storage.revealed, "Kule kurulunca Depo açılır")
 
 	# Kayıt: açıklık kalıcıdır; eski kayıtta (alan yok) nokta açık gelir.
 	var d := storage.get_save_data()

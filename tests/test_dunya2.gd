@@ -350,7 +350,7 @@ func _test_vehicle_travel() -> void:
 	ret.interact(null)
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	check(v.at_home() and ResourceManager.get_amount(Const.RES_FUEL) == 50 - cost * 2, "dönüş yakıtla")
-	check(home.contains_x(player.global_position.x) and absf(player.global_position.x) < 350.0, "oyuncu yerleşimde (x=%.0f)" % player.global_position.x)
+	check(home.contains_x(player.global_position.x) and absf(player.global_position.x - v.parking_x) < 40.0, "oyuncu yerleşimde, aracın yanında (x=%.0f)" % player.global_position.x)
 	check(traveled.size() == 2 and traveled[1] == Vehicle.HOME, "dönüşte vehicle_traveled(baslangic)")
 	# Yakıtsız dönüş olmaz.
 	check(v.travel_to(&"p_far"), "uzak bölgeye gidildi")
