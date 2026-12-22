@@ -77,6 +77,10 @@ func runner_count_for_day(day: int) -> int:
 func denek0_due() -> bool:
 	return StoryState.has_flag(&"denek0_gecesi") and not StoryState.has_flag(&"denek0_olduruldu")
 
+## Bu gece Denek 0'ın gecesi mi: gelecek ya da bu gecenin dalgasındaydı (öldürülünce gece büyük sürüye dönmez).
+func is_denek0_night() -> bool:
+	return denek0_due() or (denek0_in_wave and DayNightManager.is_night() and current_day == DayNightManager.day)
+
 ## Bu gece final dalgası mı?
 func final_due() -> bool:
 	return StoryState.has_flag(&"final_gecesi") and not StoryState.has_flag(&"final_gecesi_tamam")
@@ -139,7 +143,7 @@ func next_wave_sides() -> Array[int]:
 
 ## Bugünün gecesinde gelecek zombi sayısı [sol, sağ]: final, Denek 0 ve bekleyen ek saldırılar dahil.
 func next_wave_counts() -> Array[int]:
-	var counts := wave_side_counts(DayNightManager.day, StoryState.chapter, final_due(), denek0_due())
+	var counts := wave_side_counts(DayNightManager.day, StoryState.chapter, final_due(), is_denek0_night())
 	for e in _pending_extra:
 		var side := int(e["side"]) % 2
 		for k in e["kinds"]:
@@ -148,7 +152,7 @@ func next_wave_counts() -> Array[int]:
 
 ## Bugünün gecesi büyük mü: takvim günü ya da final. Büyük dalganın yerini Denek 0 aldıysa (`night_count`) değil.
 func is_big_tonight() -> bool:
-	return final_due() or (config.is_big_day(DayNightManager.day) and not denek0_due())
+	return final_due() or (config.is_big_day(DayNightManager.day) and not is_denek0_night())
 
 func is_big_tomorrow() -> bool:
 	return config.is_big_day(DayNightManager.day + 1)

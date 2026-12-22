@@ -389,6 +389,12 @@ func _test_camp_night() -> void:
 	_open_map()
 	await _physics(5)
 	var camp := map.get_node("Regions/Baslangic/Camps/KampDogu") as SurvivorCamp
+	for i in 20:
+		camp.load_save_data({"waiting": 2, "next": 0})
+		var people := camp.waiting()
+		if people.size() != 2 or absf(people[0].position.x - people[1].position.x) < camp.min_gap:
+			check(false, "bekleyenler üst üste durmaz: %s" % [people.map(func(p: Survivor) -> float: return p.position.x)])
+			break
 	var s := camp.waiting()[0]
 	var home := s.position.x
 	check(s.visible and s.can_interact(player), "gündüz kişi kampın önünde")

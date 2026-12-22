@@ -253,6 +253,8 @@ func _test_extractor() -> void:
 	check(ck.size() > 200, "içerik anahtarları bulundu: %d" % ck.size())
 	check(ck.has("Yeni Şafak") and ck.has("Kapalı Kapılar"), "sonsöz başlıkları (varsayılan değerler) çıkarıldı")
 	check(ck.has("Mühendislik Atölyesi") and ck.has("Telsiz"), "bina adı ve konuşan adı çıkarıldı")
+	var content_cmp := Extract.compare_content(ck, Extract.load_po(Extract.CONTENT_PO))
+	check(content_cmp.missing.is_empty() and content_cmp.extra.is_empty(), "içerik denetimi: eksik %s, fazla %s" % [content_cmp.missing, content_cmp.extra])
 	var d: DialogueData = load("res://data/dialogues/bolum1_baslangic.tres")
 	check(d != null and ck.has(String(d.lines[0].get("text", ""))), "diyalog satırı çıkarıldı")
 	# .pot yazma ve .po okuma (kaçışlı ve çok satırlı)

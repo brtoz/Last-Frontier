@@ -8,43 +8,48 @@ const RING_IDS: Array[String] = ["wall", "watchtower"]
 
 ## Hedefin `from_x`'e en yakın yerinin x'i; yoksa NAN. `built`: bina hedefinde şimdiye dek kurulan sayı.
 static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:
+	if StringName(o.type) == QuestObjective.REACH_REGION:
+		var r := RegionManager.get_region(StringName(o.target))
+		return r.center_x() if r != null and not r.contains_x(from_x) else NAN
+	return _nearest(nodes_for(tree, o, built), from_x)
+
+## Hedefin gösterdiği nesneler (bina, kişi, askı, belge, engel, hikâye noktası); yeri olmayan hedefte ve bölge
+## hedefinde boş.
+static func nodes_for(tree: SceneTree, o: QuestObjective, built := 0) -> Array:
 	match StringName(o.type):
 		QuestObjective.BUILD:
-			return _nearest(build_sites(tree, o.target, o.goal() - built), from_x)
+			return build_sites(tree, o.target, o.goal() - built)
 		QuestObjective.UPGRADE:
-			return _nearest(_upgrade_sites(tree, o.target), from_x)
+			return upgrade_sites(tree, o.target)
 		QuestObjective.RESCUE:
-			return _nearest(tree.get_nodes_in_group(Survivor.GROUP).filter(func(n: Node) -> bool:
+			return tree.get_nodes_in_group(Survivor.GROUP).filter(func(n: Node) -> bool:
 				var s := n as Survivor
-				return s != null and not s.rescued and (o.target == "" or s.get_survivor_id() == o.target)), from_x)
+				return s != null and not s.rescued and (o.target == "" or s.get_survivor_id() == o.target))
 		QuestObjective.SURVIVE_NIGHTS:
-			return _nearest(NightPrep.targets(tree, o), from_x) if NightPrep.applies(o) else NAN
+			return NightPrep.targets(tree, o) if NightPrep.applies(o) else []
 		QuestObjective.UNLOCK_REGION:
-			return _nearest(tree.get_nodes_in_group(Const.GROUP_OBSTACLES).filter(func(n: Node) -> bool:
+			return tree.get_nodes_in_group(Const.GROUP_OBSTACLES).filter(func(n: Node) -> bool:
 				var b := n as RegionObstacle
-				return b != null and b.state == RegionObstacle.State.INTACT and String(b.region_id) == o.target), from_x)
-		QuestObjective.REACH_REGION:
-			var r := RegionManager.get_region(StringName(o.target))
-			return r.center_x() if r != null and not r.contains_x(from_x) else NAN
+				return b != null and b.state == RegionObstacle.State.INTACT and String(b.region_id) == o.target)
 		QuestObjective.ROLE:
-			return _nearest(_interactables(tree, func(n: Node) -> bool:
-				return n is RoleStand and String((n as RoleStand).to_role) == o.target), from_x)
+			return _interactables(tree, func(n: Node) -> bool:
+				return n is RoleStand and String((n as RoleStand).to_role) == o.target)
 		QuestObjective.FIND_DOCUMENT:
-			return _nearest(_interactables(tree, func(n: Node) -> bool:
+			return _interactables(tree, func(n: Node) -> bool:
 				var d := n as DocumentPickup
 				if d != null:
 					return not d.found and d.document != null and String(d.document.id) == o.target
 				var p := n as StoryPoint
-				return p != null and p.document != null and String(p.document.id) == o.target and not p.is_done()), from_x)
+				return p != null and p.document != null and String(p.document.id) == o.target and not p.is_done())
 		QuestObjective.FLAG:
 			if SoldierPrep.applies(o):
-				return _nearest(SoldierPrep.targets(tree), from_x)
+				return SoldierPrep.targets(tree)
 			if NightPrep.applies(o):
-				return _nearest(NightPrep.targets(tree, o), from_x)
-			return _nearest(_interactables(tree, func(n: Node) -> bool:
+				return NightPrep.targets(tree, o)
+			return _interactables(tree, func(n: Node) -> bool:
 				var p := n as StoryPoint
-				return p != null and p.set_flag == o.target and not p.is_done()), from_x)
-	return NAN
+				return p != null and p.set_flag == o.target and not p.is_done())
+	return []
 
 ## Bina hedefi için oyuncunun gideceği boş noktalar. İnşaatı süren noktalar `needed`'dan düşülür (yeten kadarı
 ## ödenmişse boş). Bina zincirde henüz açılmadıysa onu açacak nokta döner.
@@ -117,7 +122,8 @@ static func _missing_wall(tree: SceneTree, hidden: BuildSite, hq_x: float) -> Bu
 		return null
 	return outer if outer.revealed or near_open == null else near_open
 
-static func _upgrade_sites(tree: SceneTree, id: String) -> Array[BuildSite]:
+## Bu türden yükseltilebilecek kurulu binalar; biri zaten yükseltiliyorsa boş.
+static func upgrade_sites(tree: SceneTree, id: String) -> Array[BuildSite]:
 	var out: Array[BuildSite] = []
 	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
 		var s := n as BuildSite

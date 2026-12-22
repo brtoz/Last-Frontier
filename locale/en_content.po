@@ -467,8 +467,8 @@ msgstr "Bring the Town's trapped people to the settlement. Build a depot for the
 msgid "Kasaba'ya git"
 msgstr "Go to the Town"
 
-msgid "Kasaba girişindeki kişiyi kurtar"
-msgstr "Rescue the person at the Town entrance"
+msgid "Kasaba girişindeki kişiyi kurtar (zombilere dikkat)"
+msgstr "Rescue the person at the Town entrance (watch out for zombies)"
 
 msgid "Kasaba'daki ikinci kişiyi kurtar"
 msgstr "Rescue the second person in the Town"
@@ -1045,9 +1045,6 @@ msgstr "Spitter"
 
 msgid "Walker"
 msgstr "Walker"
-
-msgid "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
-msgstr "Leyla is gone. But her notes are with us; the answers we need are in them."
 
 
 # Sahne içi adlar (koordinatör, entegrasyon)

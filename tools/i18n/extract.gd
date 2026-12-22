@@ -32,6 +32,8 @@ const UI_TEXT_TYPES: Array[String] = ["Label", "Button", "RichTextLabel", "LineE
 ## Veri kaynaklarında ve sahne düğümlerinde görünen metin taşıyan özellikler.
 const CONTENT_PROPS: Array[String] = ["display_name", "title", "description", "day_description", "text", "unlock_hint", "speaker",
 		"hint", "subtitle"]
+## Görünmeyen kimlik taşıyan alanlar: betik adı → alanlar (kaydın her satırında görünen konuşmacı adı ayrıca var).
+const CONTENT_IDS := {"recording_data.gd": ["speaker"]}
 ## Tamamı görünen metin olan kaynak betikleri (her String özelliği alınır).
 const CONTENT_ALL_SCRIPTS: Array[String] = ["epilogue_data.gd"]
 
@@ -48,7 +50,7 @@ func _ready() -> void:
 	var po := _arg(args, "--po", CONTENT_PO if content else UI_PO)
 	var keys := content_keys() if content else ui_keys()
 	write_pot(keys, pot)
-	var cmp := compare(keys, load_po(po))
+	var cmp := compare_content(keys, load_po(po)) if content else compare(keys, load_po(po))
 	print("[i18n] %s: %d anahtar → %s" % ["içerik" if content else "arayüz", keys.size(), pot])
 	print("[i18n] %s: eksik %d, fazla %d" % [po, cmp.missing.size(), cmp.extra.size()])
 	for k in cmp.missing:
@@ -142,6 +144,14 @@ static func _scan_scene_ui(path: String, out: Dictionary) -> void:
 				_add(out, v, where)
 
 # --- İçerik anahtarları (Y2) ---
+## İçerik karşılaştırması. Askı ve tezgâh adları gibi hem sahnede hem kodda geçenlerin çevirisi arayüz dosyasındadır;
+## onlar eksik sayılmaz.
+static func compare_content(keys: Dictionary, po: Dictionary) -> Dictionary:
+	var cmp := compare(keys, po)
+	var ui_po := load_po(UI_PO)
+	cmp.missing = (cmp.missing as Array).filter(func(k: String) -> bool: return String(ui_po.get(k, "")) == "")
+	return cmp
+
 static func content_keys() -> Dictionary:
 	var out := {}
 	var seen := {}
@@ -186,6 +196,7 @@ static func _collect_resource(res: Resource, where: String, out: Dictionary, see
 	seen[res] = true
 	var script_path := String((res.get_script() as Script).resource_path)
 	var take_all := CONTENT_ALL_SCRIPTS.any(func(s: String) -> bool: return script_path.ends_with(s))
+	var ids: Array = CONTENT_IDS.get(script_path.get_file(), [])
 	var src := res.resource_path.trim_prefix("res://") if res.resource_path != "" and not res.resource_path.contains("::") else where
 	for p in res.get_property_list():
 		if not (int(p.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE):
@@ -194,7 +205,7 @@ static func _collect_resource(res: Resource, where: String, out: Dictionary, see
 		var v: Variant = res.get(pname)
 		match typeof(v):
 			TYPE_STRING:
-				if take_all or CONTENT_PROPS.has(pname):
+				if take_all or (CONTENT_PROPS.has(pname) and not ids.has(pname)):
 					_add(out, v, src)
 			TYPE_PACKED_STRING_ARRAY:
 				if pname == "choices":

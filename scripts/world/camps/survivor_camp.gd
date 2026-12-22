@@ -21,6 +21,8 @@ const GROUP := &"survivor_camps"
 @export var arrive_max := 2
 ## Kişilerin çadırın çevresine dağılma yarıçapı (px).
 @export var spread := 34.0
+## Bekleyenler arasındaki en az aralık (px): üst üste durup tek kişi gibi görünmesinler.
+@export var min_gap := 18.0
 ## Çadıra girip çıkarkenki yürüme hızı (px/sn).
 @export var walk_speed := 30.0
 ## Kamptaki bir işçiyi işe almanın bedeli (Kingdom tarzı: aç insanı doyurup yanına alırsın).
@@ -93,13 +95,22 @@ func _add_people(n: int) -> int:
 		s.name = "Kisi%d" % _next
 		s.role = Const.ROLE_WORKER
 		s.recruit_cost = recruit_cost.duplicate()
-		s.position = Vector2(_rng.randf_range(-spread, spread), 0.0)
+		s.position = Vector2(_free_x(), 0.0)
 		_people.add_child(s)
 		_homes[s] = s.position.x
 		if DayNightManager.is_night():
 			_shelter(s, true, false)
 		added += 1
 	return added
+
+## Çadırın çevresinde bekleyenlerden en az `min_gap` uzak bir yer (birkaç denemede bulunamazsa sonuncusu).
+func _free_x() -> float:
+	var x := 0.0
+	for i in 20:
+		x = _rng.randf_range(-spread, spread)
+		if waiting().all(func(s: Survivor) -> bool: return absf(float(_homes.get(s, s.position.x)) - x) >= min_gap):
+			break
+	return x
 
 # --- Gece ---
 func _shelter_all(inside: bool) -> void:

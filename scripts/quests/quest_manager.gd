@@ -227,16 +227,21 @@ func main_build_target() -> String:
 	var o := _objective(_main_active())
 	return o.target if o != null and StringName(o.type) == QuestObjective.BUILD else ""
 
-## Ana görevin bina hedefi için oyuncunun gideceği noktalar (`QuestTarget.build_sites`). İnşa noktasındaki hedef
-## işareti buna bakar.
-func main_build_sites() -> Array[BuildSite]:
+## Ana görevin şu an gösterdiği nesneler (`QuestTarget.nodes_for`). Liderin seçim önceliği buna bakar.
+func main_targets() -> Array:
 	var id := _main_active()
 	var o := _objective(id)
-	if SoldierPrep.applies(o) and is_inside_tree():
-		return SoldierPrep.build_sites(get_tree())
-	if o == null or StringName(o.type) != QuestObjective.BUILD or not is_inside_tree():
-		return []
-	return QuestTarget.build_sites(get_tree(), o.target, o.goal() - int(progress(id).progress))
+	var out: Array = []  # türsüz: `has()` başka türden nesneyle de sorulur
+	if o != null and is_inside_tree():
+		out.assign(QuestTarget.nodes_for(get_tree(), o, int(progress(id).progress)))
+	return out
+
+## Bunların inşa noktaları: kurulacak boş nokta, yükseltilecek bina ya da hazırlıkta güçlendirilecek duvar. İnşa
+## noktasındaki hedef işareti buna bakar.
+func main_build_sites() -> Array[BuildSite]:
+	var out: Array[BuildSite] = []
+	out.assign(main_targets().filter(func(n: Node) -> bool: return n is BuildSite))
+	return out
 
 ## Ana görev şu an bu binanın yükseltilmesini mi istiyor.
 func wants_upgrade(building_id: String) -> bool:

@@ -77,7 +77,8 @@ class SiteBadge extends Node2D:
 		draw_rect(Rect2(-5, 0, 10, 6), Color("f5c542"))
 		draw_rect(Rect2(-1, 1, 2, 4), Color("2b2438"))
 
-## Görev hedefi işareti: ana görevin istediği (gizliyse onu açacak) boş inşa noktasının üstünde inip kalkan lamba sarısı ok.
+## Görev hedefi işareti: ana görevin istediği (gizliyse onu açacak) boş noktanın ya da güçlendirilecek kurulu binanın
+## üstünde inip kalkan lamba sarısı ok.
 class GoalMark extends Node2D:
 	var base_y := -60.0
 	func _draw() -> void:
@@ -160,7 +161,7 @@ func _on_target_changed(t: Node) -> void:
 func refresh_goal() -> void:
 	var s := site as BuildSite
 	var qm := QuestManager.find(get_tree())
-	var on: bool = s != null and not _targeted and qm != null and s.state == BuildSite.State.EMPTY \
+	var on: bool = s != null and not _targeted and qm != null and s.state != BuildSite.State.BUILDING \
 			and qm.main_build_sites().has(s)
 	if on and _goal == null:
 		_goal = GoalMark.new()
@@ -169,7 +170,10 @@ func refresh_goal() -> void:
 		site.add_child(_goal)
 	if _goal != null:
 		_goal.visible = on
-		if on and visual.has_frames() and visual.frames.has_animation(&"construction"):
+		if on and s.state == BuildSite.State.BUILT:
+			_goal.base_y = s.top_y() - GOAL_GAP
+			_goal_tex = null
+		elif on and visual.has_frames() and visual.frames.has_animation(&"construction"):
 			var tex := visual.frames.get_frame_texture(&"construction", 0)
 			if tex != null and tex != _goal_tex:
 				# Karenin üstündeki boşluk sayılmaz: ok iskelenin hemen üstünde durur.

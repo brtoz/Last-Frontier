@@ -333,6 +333,24 @@ func _test_four_soldiers() -> void:
 	check(hud.quest_text() == "Görev: Dört askere ulaş (önce birini işe al)", "köylü azken işe alma: %s" % hud.quest_text())
 	var x := qm.target_x(Q3, 0.0)
 	check(Survivor.all(get_tree()).any(func(s: Survivor) -> bool: return is_equal_approx(s.global_position.x, x)), "ok kamptaki kişiyi gösterir (%.0f)" % x)
+	# Son işçiyken alınamıyorsa satır nedenini söyler: önce yiyecek, sonra dolu nüfus.
+	var second: Unit = _um().get_units(Const.ROLE_WORKER)[1]
+	second.set_role(Const.ROLE_ENGINEER)
+	await _stock(Const.RES_FOOD, 1)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Dört askere ulaş (işe almak için 1 yiyecek gerekli)" and not is_nan(qm.target_x(Q3, 0.0)), "yiyecek yetmezken eksiği ve kampı gösterir: %s" % hud.quest_text())
+	await _stock(Const.RES_FOOD, 20)
+	var full: Array[Unit] = []
+	while Settlement.can_accept_survivor(false) and full.size() < 40:
+		full.append(_um().spawn_unit(Const.ROLE_ENGINEER, Vector2(50, 0), 1.0))
+		await _frames(1)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Dört askere ulaş (önce Karargâh'ı geliştir)" and is_equal_approx(qm.target_x(Q3, 0.0), _site("Headquarters").global_position.x), "nüfus doluyken Karargâh: %s" % hud.quest_text())
+	check(_mark("Headquarters"), "yükseltilecek Karargâh'ta hedef işareti")
+	for u in full:
+		u.free()
+	await _frames(1)
+	second.set_role(Const.ROLE_WORKER)
 	for u: Unit in extra:
 		u.set_role(Const.ROLE_WORKER)
 	for i in 3:
@@ -341,6 +359,7 @@ func _test_four_soldiers() -> void:
 	x = qm.target_x(Q3, 0.0)
 	check(hud.quest_text() == "Görev: Dört askere ulaş" and get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES).any(func(n: Node) -> bool:
 		return n is RoleStand and (n as RoleStand).to_role == Const.ROLE_SOLDIER and is_equal_approx((n as Node2D).global_position.x, x)), "köylü yeterken silah askısı: %s %.0f" % [hud.quest_text(), x])
+	check(qm.main_build_sites().is_empty() and not _mark("Headquarters"), "askı hedefken inşa noktasında işaret yok")
 	# Büyük sürü hedefi: gündüz sırayla eksik duvar, yükseltme, kazık; hiçbiri yoksa hedefin kendi metni.
 	qm._active.assign([{"id": Q3, "objective": 2, "progress": 0}])
 	var near := _site("WallNearRight")
@@ -351,12 +370,69 @@ func _test_four_soldiers() -> void:
 	hud._process(Hud.POLL_SEC)
 	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: duvarları güçlendir" and is_equal_approx(qm.target_x(Q3, 450.0), near.global_position.x), "yıkılan duvar: %s %.0f" % [hud.quest_text(), qm.target_x(Q3, 450.0)])
 	near.state = was
+	await _test_wall_choice(near)
+	# Yükseltmeye kaynak yokken: kamptaki kişi, köylü çoksa silah askısı, sonra kazık.
+	var day := DayNightManager.day
+	var clock := DayNightManager.phase_time
+	DayNightManager.day = 3
+	DayNightManager.phase_time = Wall.CONFIG.rows_for(3)[0] + 1.0
 	await _stock(Const.RES_WOOD, 0)
+	await _stock(Const.RES_FOOD, 20)
+	hud._process(Hud.POLL_SEC)
+	var person := qm.main_targets()[0] as Survivor
+	var pile := (load("res://scenes/world/pickups/wood_pickup.tscn") as PackedScene).instantiate() as ResourcePickup
+	map.add_child(pile)
+	pile.global_position = person.global_position + Vector2(4, 0)
+	player.global_position.x = pile.global_position.x
+	check(player.pick_target([pile, person]) == person, "görevin istediği kişi üstündeki yığından önce seçilir")
+	player.global_position.x = pile.global_position.x + 16.0
+	check(player.pick_target([pile, person]) == pile, "biraz uzaklaşınca yığın seçilir")
+	pile.free()
+	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: kamptan birini işe al" and not is_nan(qm.target_x(Q3, 0.0)), "yükseltme yokken kamp: %s" % hud.quest_text())
+	await _stock(Const.RES_FOOD, 1)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: birini silahlandır", "köylü çokken askı: %s" % hud.quest_text())
+	await _stock(Const.RES_METAL, 0)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Geceye hazırlan: duvarları güçlendir" and not qm.main_build_sites().is_empty(), "3. günün kazığı beşinci geceye kalmaz, satır da öyle demez: %s" % hud.quest_text())
+	DayNightManager.day = 5
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: duvarları güçlendir", "5. gün kazık beşinci gece içindir: %s" % hud.quest_text())
+	DayNightManager.day = day
+	DayNightManager.phase_time = clock
 	await _stock(Const.RES_FOOD, 0)
 	hud._process(Hud.POLL_SEC)
 	check(hud.quest_text() == "Görev: Beşinci gecenin büyük sürüsünden sağ çık" and is_nan(qm.target_x(Q3, 0.0)), "kaynak yokken hedefin kendisi: %s" % hud.quest_text())
 	qm._active.assign(active)
 	hud.refresh_quest()
+
+## Güçlendirilecek duvarda hedef işareti durur; yanındaki kamp kişisi ya da sandık seçimi kapmaz.
+func _test_wall_choice(wall: BuildSite) -> void:
+	# Eksik duvar kalmasın ki sıra yükseltmeye gelsin.
+	var hidden: Array[BuildSite] = []
+	for nm: String in ["WallLeft", "WallRight", "WallNearLeft", "WallNearRight"]:
+		if _site(nm).state == BuildSite.State.EMPTY and _site(nm).revealed:
+			_site(nm).revealed = false
+			hidden.append(_site(nm))
+	hud.refresh_quest()
+	check(not qm.main_targets().is_typed(), "hedef listesi türsüz: başka türden nesneyle sorulunca hata vermez")
+	check(qm.main_build_sites().has(wall) and _mark(String(wall.name)), "güçlendirilecek duvarda hedef işareti")
+	var who := (load("res://scenes/units/survivor.tscn") as PackedScene).instantiate() as Survivor
+	who.survivor_id = "deneme_kisi"
+	map.add_child(who)
+	who.global_position = Vector2(wall.global_position.x + 22.0, 0)
+	player.global_position.x = wall.global_position.x + 14.0
+	check(player.pick_target([who, wall]) == wall, "duvarın yanında kişi varken duvar seçilir")
+	player.global_position.x = who.global_position.x
+	check(player.pick_target([who, wall]) == who, "duvardan uzaklaşınca kişi seçilir")
+	who.free()
+	# Yükseltme isteyen hedefte de aynı işaret.
+	var kept := qm._active.duplicate(true)
+	qm._active.assign([{"id": &"bolum3_buyuk_saldiri", "objective": 0, "progress": 0}])
+	check(_mark(String(wall.name)), "yükseltme hedefinde duvarın işareti")
+	qm._active.assign(kept)
+	for s in hidden:
+		s.revealed = true
 
 ## Nesne adı komşu inşaatın ilerleme çubuğunu örtmez.
 func _test_prompt_over_progress() -> void:

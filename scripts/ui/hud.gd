@@ -11,7 +11,7 @@ extends Control
 ## Gösterilecek kaynaklar, sırasıyla. `HudUnlocks.KEYS` içindekiler ancak açılınca görünür.
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
 		Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]
-## Mühimmat bu değerin altına inince uyarı renginde görünür.
+## Mühimmat bu değerin altına inince uyarı renginde görünür; asker varsa bir kez bildirilir.
 @export var ammo_low_threshold := 10
 ## Bildirim satırlarının ekranda kalma süresi (sn) ve en çok kaç satır görüneceği.
 @export var notice_duration := 4.0
@@ -88,6 +88,9 @@ var _res_full := {}
 ## Deposu dolu diye bildirilmiş kaynaklar.
 var _full_stores := {}
 const STORE_REARM := 0.8
+const AMMO_WORKSHOP := "ammo_workshop"
+## Azalan asker mermisi bildirildi mi (stok eşiğin iki katına çıkınca yeniden kurulur).
+var _ammo_warned := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -314,6 +317,8 @@ static func _number(row: HBoxContainer, width: float) -> Label:
 func refresh_unlocks() -> void:
 	_morale_box.visible = unlocks.is_shown(HudUnlocks.MORALE)
 	_weather_box.visible = unlocks.is_shown(HudUnlocks.WEATHER)
+	# Hava göstergesinin yanında ikinci bir güneş, tahmin zincirinin devamı gibi okunuyordu.
+	_phase_icon.visible = not _weather_box.visible
 	for type: StringName in _res_boxes:
 		(_res_boxes[type] as Control).visible = not HudUnlocks.KEYS.has(type) or unlocks.is_shown(type)
 
@@ -382,6 +387,23 @@ func refresh_time() -> void:
 func _on_resource_changed(type: StringName, _amount: int) -> void:
 	_refresh_resource(type)
 	_check_store_full(type)
+	if type == Const.RES_AMMO:
+		_check_soldier_ammo()
+
+## Askerlerin mermi stoğu azalınca bir kez bildirir: mermisi biten asker yakın dövüşe geçer. Atölye yoksa onu önerir.
+func _check_soldier_ammo() -> void:
+	var amount := ResourceManager.get_amount(Const.RES_AMMO)
+	if amount >= ammo_low_threshold:
+		_ammo_warned = _ammo_warned and amount < ammo_low_threshold * 2
+		return
+	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if _ammo_warned or not _status_ready or SaveManager.is_loading() or um == null or not um.expects_role(Const.ROLE_SOLDIER):
+		return
+	_ammo_warned = true
+	var has_workshop := get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES).any(func(n: Node) -> bool:
+		var s := n as BuildSite
+		return s != null and s.state != BuildSite.State.EMPTY and s.building_data != null and s.building_data.id == AMMO_WORKSHOP)
+	notify(tr("Askerlerin mermisi azalıyor") if has_workshop else tr("Askerlerin mermisi azalıyor: Mühimmat Atölyesi kur"), UiStyle.WARN)
 
 ## Köylülerin topladığı bir kaynağın deposu dolunca (bir yük daha sığmıyorsa) bir kez bildirir. Stok kapasitenin
 ## `STORE_REARM` oranının altına inmeden aynı kaynak yeniden bildirilmez.

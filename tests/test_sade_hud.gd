@@ -56,6 +56,31 @@ func _day(day: int) -> void:
 	DayNightManager.phase_time = 0.0
 	EventBus.day_started.emit(day)
 
+## Askerlerin mermisi azalınca bir kez bildirilir; stok toparlanıp yeniden azalınca yine.
+func _check_ammo_notice(hud: Hud) -> void:
+	var said := func() -> int:
+		var n := 0
+		for i in hud.notice_count():
+			n += int(hud.notice_text(i) == "Askerlerin mermisi azalıyor: Mühimmat Atölyesi kur")
+		return n
+	var set_ammo := func(n: int) -> void:
+		ResourceManager.add(Const.RES_AMMO, 1000)
+		ResourceManager.spend({Const.RES_AMMO: ResourceManager.get_amount(Const.RES_AMMO) - n})
+	hud.tick_notices(100.0)
+	set_ammo.call(hud.ammo_low_threshold)
+	check(said.call() == 0, "eşikte bildirim yok")
+	ResourceManager.spend({Const.RES_AMMO: 1})
+	check(said.call() == 1, "eşiğin altında askerlerin mermisi bildirilir")
+	hud.tick_notices(100.0)
+	ResourceManager.spend({Const.RES_AMMO: 1})
+	ResourceManager.add(Const.RES_AMMO, 5)
+	ResourceManager.spend({Const.RES_AMMO: 5})
+	check(said.call() == 0, "aynı azalmada yinelenmez")
+	set_ammo.call(hud.ammo_low_threshold - 1)
+	check(said.call() == 1, "toparlanıp yeniden azalınca yine bildirilir")
+	set_ammo.call(80)
+	hud.tick_notices(100.0)
+
 func _build(map: Node, id: StringName) -> void:
 	for s in map.get_node("BuildSites").get_children():
 		if (s as BuildSite).building_data.id == id:
@@ -88,6 +113,7 @@ func _test_first_days() -> void:
 	var um := map.get_node("Systems/UnitManager") as UnitManager
 	um.spawn_unit(Const.ROLE_SOLDIER, Vector2(100, 0), 1.0)
 	check(hud.unlocks.is_open(Const.RES_AMMO), "ilk askerle mermi stoğu anlam kazanır")
+	_check_ammo_notice(hud)
 	check(not hud.unlocks.is_open(Const.RES_MEDICINE) and not hud.unlocks.is_open(Const.RES_FUEL), "ilaç ve yakıt henüz kapalı")
 	_build(map, &"hospital")
 	check(hud.unlocks.is_open(Const.RES_MEDICINE), "Hastane ilacı açar")
@@ -110,6 +136,7 @@ func _test_first_days() -> void:
 	Weather.set_current(Weather.CLEAR)
 	Weather.set_forecast(Weather.CLEAR)
 	check(hud.indicators().has(HudUnlocks.MORALE) and hud.indicators().has(HudUnlocks.WEATHER), "açılan gösterge kapanmaz")
+	check(hud.is_day_shown() and not hud.phase_icon().is_visible_in_tree(), "hava göstergesi varken gün numarasının yanında ikinci güneş durmaz")
 	check(Rect2(0, 0, 400, 60).encloses(Rect2(Vector2.ZERO, hud.panel_rect().size)), "bütün göstergelerle panel dar kalır: %s" % hud.panel_rect())
 	await _free_maps()
 

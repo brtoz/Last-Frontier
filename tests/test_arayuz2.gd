@@ -90,6 +90,7 @@ func _test_hud_resources() -> void:
 	check(hud.resource_color_now(Const.RES_AMMO) == UiStyle.PAPER, "mühimmat yeterliyken normal renk")
 	ResourceManager.spend({Const.RES_AMMO: ResourceManager.get_amount(Const.RES_AMMO) - 3})
 	check(hud.resource_text(Const.RES_AMMO) == "Mühimmat 3" and hud.resource_color_now(Const.RES_AMMO) == UiStyle.BAD, "mühimmat düşükken uyarı rengi")
+	check(hud.notice_count() == 0 or not hud.notice_text(hud.notice_count() - 1).begins_with("Askerlerin"), "asker yokken stok bildirimi yok")
 	ResourceManager.add(Const.RES_AMMO, 20)
 	check(hud.resource_color_now(Const.RES_AMMO) == UiStyle.PAPER, "mühimmat artınca uyarı kalkar")
 	ResourceManager.reset()

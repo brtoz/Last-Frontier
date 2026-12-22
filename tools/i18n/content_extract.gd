@@ -24,7 +24,6 @@ const WARMUP_SCRIPTS: PackedStringArray = ["res://scripts/research/research_mana
 ## Veride olmayan ama veri gibi diyalog kutusunda gösterilen metinler: [betik, alan/sabit adı].
 const CODE_CONTENT: Array = [
 	["res://scripts/story/story_director.gd", "NOTES_SPEAKER"],
-	["res://scripts/story/story_director.gd", "notes_intro"],
 ]
 
 

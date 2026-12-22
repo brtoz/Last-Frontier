@@ -374,17 +374,20 @@ func _test_defense() -> void:
 	# Gece askerler savunma noktasına gider.
 	_set_night(true)
 	EventBus.night_started.emit(DayNightManager.day)
-	await _frames(90)
-	var in_place := true
-	for u: Unit in um.get_units(S):
-		in_place = in_place and absf(u.global_position.x - u.defend_x) <= 6.0
-		in_place = in_place and u.state == Unit.State.DEFENDING
+	var in_place := false
+	for i in 180:
+		await get_tree().physics_frame
+		in_place = um.get_units(S).all(func(u: Unit) -> bool: return u.state == Unit.State.DEFENDING and absf(u.global_position.x - u.defend_x) <= 6.0)
+		if in_place:
+			break
 	check(in_place, "gece askerler savunma noktasında (DEFENDING)")
 	_set_night(false)
-	await _frames(30)
 	var patrolling := false
-	for u: Unit in um.get_units(S):
-		patrolling = patrolling or u.state == Unit.State.MOVING
+	for i in 150:  # devriye ucundaki mola (patrol_pause) dahil
+		await get_tree().physics_frame
+		patrolling = um.get_units(S).any(func(u: Unit) -> bool: return u.state == Unit.State.MOVING)
+		if patrolling:
+			break
 	check(patrolling, "gündüz devriye")
 	tower.queue_free()
 	wall.queue_free()

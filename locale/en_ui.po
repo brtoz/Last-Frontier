@@ -1229,6 +1229,30 @@ msgstr "Prepare for night: strengthen the walls"
 msgid "Beşinci geceye hazırlan: duvarları güçlendir"
 msgstr "Prepare for the fifth night: strengthen the walls"
 
+#: scripts/quests/night_prep.gd
+msgid "Beşinci geceye hazırlan: kamptan birini işe al"
+msgstr "Prepare for the fifth night: hire someone from a camp"
+
+#: scripts/quests/night_prep.gd
+msgid "Beşinci geceye hazırlan: birini silahlandır"
+msgstr "Prepare for the fifth night: arm someone"
+
+#: scripts/quests/soldier_prep.gd
+msgid "Dört askere ulaş (işe almak için %s gerekli)"
+msgstr "Reach four soldiers (hiring needs %s)"
+
+#: scripts/quests/soldier_prep.gd
+msgid "Dört askere ulaş (önce Karargâh'ı geliştir)"
+msgstr "Reach four soldiers (upgrade the Headquarters first)"
+
+#: scripts/ui/hud.gd
+msgid "Askerlerin mermisi azalıyor"
+msgstr "Soldiers are running low on ammo"
+
+#: scripts/ui/hud.gd
+msgid "Askerlerin mermisi azalıyor: Mühimmat Atölyesi kur"
+msgstr "Soldiers are running low on ammo: build an Ammo Workshop"
+
 #: scripts/quests/soldier_prep.gd
 msgid "Dört askere ulaş (önce Kışla)"
 msgstr "Reach four soldiers (Barracks first)"

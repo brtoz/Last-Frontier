@@ -169,17 +169,20 @@ func pick_target(candidates: Array) -> Interactable:
 	for c in candidates:
 		if is_instance_valid(c) and c is Interactable and (c as Interactable).can_interact(self) and not _hidden_now(c):
 			usable.append(c)
-	# Görevin istediği nokta, bitişiğindeki kişi ya da yığın yüzünden kaçırılmasın.
-	var wanted: Array[BuildSite] = []
+	# Görevin istediği nesne, bitişiğindeki başka bir nesne yüzünden kaçırılmasın.
+	var wanted: Array = []
 	if usable.size() > 1:
 		var qm := QuestManager.find(get_tree())
 		if qm != null:
-			wanted = qm.main_build_sites()
+			wanted = qm.main_targets()
 	var best: Interactable = null
 	var best_dist := INF
 	for it in usable:
 		var d := global_position.distance_to(it.global_position)
-		if it is BuildSite and wanted.has(it):
+		# Boş nokta bir kez kurulur. Duvar, kişi, belge gibi hedefler ise yalnız önlerinde dururken önceliklidir:
+		# günlerce hedef kalabilirler, yanlarındaki nesne de seçilebilsin.
+		var site := it as BuildSite
+		if wanted.has(it) and ((site != null and site.state == BuildSite.State.EMPTY) or d <= gun.config.quest_target_bonus * 0.5):
 			d -= gun.config.quest_target_bonus
 		if d < best_dist:
 			best_dist = d

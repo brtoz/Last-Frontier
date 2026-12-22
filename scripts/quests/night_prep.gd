@@ -4,8 +4,9 @@ class_name NightPrep
 ## gösterilmez; yapılacak başka iş kalmadıysa satır eksik kaynağı, o da yoksa duvarları
 ## (yükseltme ya da kazık), o da yoksa geceyi beklemeyi söyler.
 ## Hazırlığı olan hedef: `day_description` dolu `survive_nights`; o metin iki iş de yapılabilirken gösterilir.
-## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz duvarları gösterir: önce yıkılan ya da kurulmamış duvar,
-## sonra yükseltme, sonra kazık; hiçbirine kaynak yoksa hedefin kendi metni kalır ve ok sönmüş olur.
+## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz sırayla yıkılan ya da kurulmamış duvarı, yükseltmeyi,
+## kamptaki kişiyi, silah askısını ve kazığı gösterir (`_horde_step`); hiçbirine kaynak yoksa hedefin kendi metni kalır
+## ve ok sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_ARM := "Geceye hazırlan: silah askısında birini silahlandır"  # i18n
@@ -14,6 +15,9 @@ const TEXT_ARM_SHORT := "Geceye hazırlan: silahlandırmak için %s gerekli"  # 
 const TEXT_WALLS := "Geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_WAIT := "Geceyi duvarın arkasında bekle"  # i18n
 const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
+const TEXT_HORDE_RECRUIT := "Beşinci geceye hazırlan: kamptan birini işe al"  # i18n
+const TEXT_HORDE_ARM := "Beşinci geceye hazırlan: birini silahlandır"  # i18n
+const WAVES: WaveConfig = preload("res://data/zombies/wave_config.tres")
 const HORDE_FLAG := "besinci_gece"
 ## Kamptakilerin kimliği böyle başlar (`SurvivorCamp`).
 const CAMP_ID_PREFIX := "kamp_"
@@ -28,7 +32,8 @@ static func _is_horde(o: QuestObjective) -> bool:
 ## Görev satırının metni. İki iş birden duruyorsa hedefin kendi metni (çevrilmemiş), yoksa çevrilmiş metin.
 static func text(tree: SceneTree, o: QuestObjective) -> String:
 	if _is_horde(o):
-		return o.description if _horde_sites(tree).is_empty() else UiStyle.tx(TEXT_HORDE)
+		var step := _horde_step(tree)
+		return o.description if step.is_empty() else UiStyle.tx(step[0])
 	var recruits := _recruits(tree)
 	var stands := _stands(tree)
 	var can_recruit := not affordable(recruits).is_empty()
@@ -48,24 +53,39 @@ static func text(tree: SceneTree, o: QuestObjective) -> String:
 ## Okun göstereceği kişi, yoksa silah askısı (ikisinden de `from_x`'e en yakını); yapılacak iş yoksa boş.
 static func targets(tree: SceneTree, o: QuestObjective) -> Array[Interactable]:
 	if _is_horde(o):
-		return _horde_sites(tree)
+		var none: Array[Interactable] = []
+		var step := _horde_step(tree)
+		return none if step.is_empty() else step[1]
 	var out := affordable(_recruits(tree))
 	if out.is_empty():
 		out = affordable(_stands(tree))
 	return _wall_sites(tree) if out.is_empty() and _recruits(tree).is_empty() and _stands(tree).is_empty() else out
 
-## Büyük sürüden önce sıradaki duvar işi (kurma, yükseltme, kazık sırasıyla ilk boş olmayanı).
-static func _horde_sites(tree: SceneTree) -> Array[Interactable]:
+## Büyük sürüden önce şimdi ödenebilen sıradaki iş: [metin, yerler]; yoksa boş.
+static func _horde_step(tree: SceneTree) -> Array:
 	var empty: Array[Interactable] = []
 	for s in QuestTarget.build_sites(tree, SettlementBounds.WALL_ID, 99):
 		if s.building_data.id == SettlementBounds.WALL_ID:
 			empty.append(s)
 	empty = affordable(empty)
 	if not empty.is_empty():
-		return empty
+		return [TEXT_HORDE, empty]
 	var walls := _wall_sites(tree)
 	var upgrades := walls.filter(func(i: Interactable) -> bool: return (i as BuildSite).stake_wall() == null)
-	return walls if upgrades.is_empty() else upgrades
+	if not upgrades.is_empty():
+		return [TEXT_HORDE, upgrades]
+	var people := affordable(camp_people(tree))
+	if not people.is_empty():
+		return [TEXT_HORDE_RECRUIT, people]
+	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	# İşçi askerden az kalmasın: gelir kesilir.
+	if um != null and um.get_units(Const.ROLE_WORKER).size() > maxi(SoldierPrep.FEW_WORKERS, um.get_units(Const.ROLE_SOLDIER).size()):
+		var stands := affordable(_open_stands(tree))
+		if not stands.is_empty():
+			return [TEXT_HORDE_ARM, stands]
+	if walls.is_empty():
+		return []
+	return [TEXT_HORDE if DayNightManager.day >= WAVES.big_wave_first_day else TEXT_WALLS, walls]
 
 ## Yükseltmesi ya da kazığı şimdi ödenebilen duvarlar.
 static func _wall_sites(tree: SceneTree) -> Array[Interactable]:
@@ -84,22 +104,25 @@ static func _recruits(tree: SceneTree) -> Array[Interactable]:
 		return []
 	return camp_people(tree)
 
-## Yerleşimin bölgesindeki kamplarda bekleyen ve yeri olan kişiler.
-static func camp_people(tree: SceneTree) -> Array[Interactable]:
+## Yerleşimin bölgesindeki kamplarda bekleyen kişiler; `room_only` ise yalnız yerleşimde yeri olanlar.
+static func camp_people(tree: SceneTree, room_only := true) -> Array[Interactable]:
 	var out: Array[Interactable] = []
 	var home := RegionManager.region_at(SettlementBounds.hq_x(tree))
 	for s in Survivor.all(tree):
-		if s.get_survivor_id().begins_with(CAMP_ID_PREFIX) and s.can_interact(null) and s.has_room() \
+		if s.get_survivor_id().begins_with(CAMP_ID_PREFIX) and s.can_interact(null) and (s.has_room() or not room_only) \
 				and (home == null or home.contains_x(s.global_position.x)):
 			out.append(s)
 	return out
 
-## Bir köylüyü şimdi asker yapabilen askılar; asker varsa (ya da biri askıya yürüyorsa) boş.
+## İlk askeri yapabilen askılar; asker varsa (ya da biri askıya yürüyorsa) boş.
 static func _stands(tree: SceneTree) -> Array[Interactable]:
-	var out: Array[Interactable] = []
 	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
-	if um == null or um.expects_role(Const.ROLE_SOLDIER):
-		return out
+	var none: Array[Interactable] = []
+	return none if um == null or um.expects_role(Const.ROLE_SOLDIER) else _open_stands(tree)
+
+## Bir köylüyü şimdi asker yapabilen askılar.
+static func _open_stands(tree: SceneTree) -> Array[Interactable]:
+	var out: Array[Interactable] = []
 	for n in tree.get_nodes_in_group(Const.GROUP_INTERACTABLES):
 		var s := n as RoleStand
 		if s != null and s.to_role == Const.ROLE_SOLDIER and s.block_reason() == &"":

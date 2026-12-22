@@ -4,7 +4,7 @@ extends Node
 ## Komut satırı (oyun argümanlarından sonra): seed=N (rastgele tohum).
 ## Her gecenin sonunda (gün doğumunda) bir "GECE_OZET" satırı yazar:
 ##   gün, dalga sayısı, gece başı birlik (rol dağılımı), ölümler (rol/öldüren tür/konum: içeride|duvarda|dışarıda),
-##   duvar canı (gece başı → gece sonu, en düşük), yaralanma/iyileşme sayısı, mühimmat/ilaç tükenmesi.
+##   duvar canı (gece başı → gece sonu, en düşük), Karargâh'ın en düşük canı ve oranı, yaralanma/iyileşme sayısı, mühimmat/ilaç tükenmesi.
 ## Bittiğinde "DENGE_SONUC" satırı (JSON).
 ## B3 ekleri (Aşama 9 sistemleri): her gün doğumunda "GUN_OZET" (moral, hava, nüfus/sınır, bölüm, stok, aç),
 ## sonuçta toplamlar: enfeksiyon (bulaşma/iyileşme/enfeksiyondan ölüm), moral kademelerinde geçen süre (oyun sn),
@@ -22,6 +22,9 @@ var _injured := 0
 var _healed := 0
 var _wall_start := {}
 var _wall_min := {}
+## Karargâh'ın bu geceki en düşük canı ve en yüksek canı (yoksa 0).
+var _hq_min := 0.0
+var _hq_max := 0.0
 var _start_counts := {}
 var _ammo_out := false
 var _med_out := false
@@ -115,6 +118,9 @@ func _walls() -> Dictionary:
 			out[key] = [hc.health if hc else -1.0, hc.max_health if hc else -1.0]
 	return out
 
+func _hq_health() -> HealthComponent:
+	return HealthComponent.of(SettlementBounds.headquarters(get_tree()))
+
 func _um() -> Node:
 	return get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
 
@@ -132,6 +138,9 @@ func _on_night(d: int) -> void:
 	_samples = 0
 	_soldier_melee_samples = 0
 	_wall_start = _walls()
+	var hq := _hq_health()
+	_hq_min = hq.health if hq != null else 0.0
+	_hq_max = hq.max_health if hq != null else 0.0
 	_wall_min = {}
 	for k in _wall_start:
 		_wall_min[k] = _wall_start[k][0]
@@ -151,6 +160,8 @@ func _process(delta: float) -> void:
 		if _trace_left <= 0.0:
 			_trace_left = 2.0
 			_trace()
+	var hq := _hq_health()
+	_hq_min = minf(_hq_min, hq.health if hq != null else 0.0)
 	var w := _walls()
 	for k in w:
 		_wall_min[k] = minf(float(_wall_min.get(k, w[k][0])), w[k][0])
@@ -304,6 +315,8 @@ func _on_day(_d: int) -> void:
 		"olum": _deaths.size(),
 		"olumler": _deaths.duplicate(),
 		"duvar": walls,
+		"karargah_min": roundi(_hq_min),
+		"karargah_oran": snappedf(_hq_min / maxf(_hq_max, 1.0), 0.01),
 		"yaralanan": _injured,
 		"iyilesen": _healed,
 		"mermi_bitti": _ammo_out,

@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_stats")
 melee_damage = 6.0
-ammo_per_shot = 0.5
+ammo_per_shot = 0.15
