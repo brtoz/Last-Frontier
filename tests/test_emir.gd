@@ -126,7 +126,10 @@ func run() -> int:
 # --- Düğme ---
 func _test_button() -> void:
 	await _open_map(WALLS)
-	check(touch.is_visible_in_tree() and not button.visible, "asker yokken düğme yok")
+	# Gündüz düğme köylüler içindir (test_koylu_emri); askersiz gecede işe yaramaz ve gizlenir.
+	_night()
+	button.refresh()
+	check(touch.is_visible_in_tree() and not button.visible, "gece asker yokken düğme yok")
 	var s := _soldier(40.0)
 	await _physics()
 	check(button.visible and button.label_text == "Topla", "ilk askerle düğme belirir: %s" % button.label_text)
@@ -144,7 +147,7 @@ func _test_button() -> void:
 	var on_denied := func(_t: Node, reason: String) -> void: denied.append(reason)
 	EventBus.interaction_denied.connect(on_denied)
 	await _press_order()
-	check(not s.escort and denied == ["Yakında asker yok"], "yakında asker yoksa bildirilir: %s" % [denied])
+	check(not s.escort and denied == ["Yakında çağrılacak kimse yok"], "yakında kimse yoksa bildirilir: %s" % [denied])
 	EventBus.interaction_denied.disconnect(on_denied)
 	player.global_position.x = 0.0
 	await _press_order()
@@ -153,7 +156,7 @@ func _test_button() -> void:
 	check(not s.escort and s.is_holding() and button.label_text == "Topla", "ikinci basış mevzilendirir")
 	um.change_role(S, Const.ROLE_WORKER)
 	await _physics()
-	check(not button.visible and not s.has_order(), "asker kalmayınca düğme gizlenir, emir düşer")
+	check(not button.visible and not s.has_order(), "gece asker kalmayınca düğme gizlenir, emir düşer")
 	await _close_map()
 
 # --- Basılı ödeme ---
@@ -182,7 +185,8 @@ func _test_payment() -> void:
 	check(await _wait(func() -> bool: return wall.state != BuildSite.State.EMPTY, 4.0), "ödeme kesilmeden tamamlanır")
 	_touch(false, FREE, 0)
 	await _physics()
-	# Düğme gizliyken köşe yine ekrana dokunma yeridir.
+	# Düğme gizliyken (askersiz gece) köşe yine ekrana dokunma yeridir.
+	_night()
 	um.change_role(S, Const.ROLE_WORKER)
 	s.free()
 	await _physics()
@@ -193,7 +197,7 @@ func _test_payment() -> void:
 	await _physics()
 	_touch(true, button.get_global_rect().get_center(), 0)
 	await _physics()
-	check(touch.is_holding(), "düğme gizliyken köşeden de ödenir")
+	check(not button.visible and touch.is_holding(), "düğme gizliyken köşeden de ödenir")
 	_touch(false, button.get_global_rect().get_center(), 0)
 	await _physics()
 	await _close_map()

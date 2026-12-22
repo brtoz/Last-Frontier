@@ -50,6 +50,11 @@ func peek_best(worker: Node, from: Vector2, types: Array = []) -> Job:
 			best_value = value
 	return best
 
+## İşi doğrudan bu işçiye verir (bedeli ödenen işe girenler; `UnitManager.send_workers`). Rolü uymuyorsa, yer
+## yoksa ya da iş bittiyse false. İşçinin elindeki işi bırakması çağırana aittir (`Unit.start_job`).
+func assign(job: Job, worker: Node) -> bool:
+	return job != null and not job.is_done and is_instance_valid(job.target) and job.accepts(worker) and job.add_worker(worker)
+
 ## İşin bu işçi için seçim puanı (`peek_best` ile aynı ölçü; işçinin kendisi kalabalık sayılmaz). Boşa çalışmaysa -INF.
 ## Elindeki işi başkasıyla kıyaslayan işçi bunu kullanmalıdır; ham `Job.score()` kalabalığı ve uzaklığı bilmez.
 func value_of(job: Job, worker: Node, from: Vector2) -> float:

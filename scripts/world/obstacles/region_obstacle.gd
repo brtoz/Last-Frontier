@@ -119,6 +119,7 @@ func _on_interact(_actor: Node) -> void:
 		_clear_obstacle(true)
 		return
 	_start_job(0.0)
+	UnitManager.staff(get_tree(), job)
 
 func pay_cost(_actor: Node) -> Dictionary:
 	return typed_cost(cost) if state == State.INTACT and not is_locked() else {}

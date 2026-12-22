@@ -36,9 +36,11 @@ extends Resource
 @export_group("Emir (Topla / Burada tut)")
 ## Aynı anda en çok kaç asker liderin peşine takılır.
 @export var max_escorts := 12
-## "Topla" bu yatay uzaklıktaki askerleri çağırır (yakın duvardaki lider Karargâh'takini duyurabilsin).
+## "Topla" bu yatay uzaklıktaki askerleri ve köylüleri çağırır (yakın duvardaki lider Karargâh'takini duyurabilsin).
 @export var rally_radius := 480.0
 ## "Burada tut" bu kadar yakındaki kuleyi ya da savunma hattını (duvarın içi) tercih eder.
 @export var hold_snap := 90.0
 ## Mevzideki asker, kendi yanından Karargâh'ın bu kadar ötesine kadar içeri giren zombiye gider.
 @export var hold_hq_margin := 80.0
+## "Topla" ile gelen köylü en çok bu kadar (sn) liderin peşinde kalır, sonra kendi işine döner.
+@export var villager_follow_sec := 20.0

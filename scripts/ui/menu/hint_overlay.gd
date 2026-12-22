@@ -16,6 +16,7 @@ const CAMP := &"camp"
 const STAND := &"stand"
 const FIRE := &"fire"
 const ORDER := &"order"
+const CALL := &"call"
 const RUN := &"run"
 const HINTS: Array = [
 	[MOVE, "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
@@ -24,7 +25,8 @@ const HINTS: Array = [
 	[CAMP, "Basılı tut: karnını doyurduğun kişi yerleşime katılır."],  # i18n
 	[STAND, "Basılı tut: bir köylü gelip silahı alır, asker olur."],  # i18n
 	[FIRE, "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."],  # i18n
-	[ORDER, "Topla: yakındaki askerler peşine takılır. Yeniden basınca durduğun yeri sabaha kadar tutarlar."],  # i18n
+	[CALL, "Topla: köylüler kısa süre peşine takılır, bedelini ödediğin işe girer. Çağırmasan da çalışırlar."],  # i18n
+	[ORDER, "Topla: yakındaki askerler de peşine takılır. Yeniden basınca durduğun yeri sabaha kadar tutarlar."],  # i18n
 	[RUN, "Koşmak için çubuğu dış halkaya kadar sürükle ve orada tut."],  # i18n
 ]
 const ZOMBIES: Array[StringName] = [Const.GROUP_ZOMBIES]
@@ -110,6 +112,7 @@ func _ready() -> void:
 	EventBus.player_ammo_changed.connect(_on_ammo_changed)
 	EventBus.unit_orders_changed.connect(_check_orders)
 	EventBus.population_changed.connect(func(_c: Dictionary) -> void: _check_orders())
+	EventBus.building_completed.connect(func(_b: Node) -> void: _check_orders())
 	_sync.call_deferred()
 	# B1: olay ipuçlarının tetikleri
 	EventBus.morale_changed.connect(_on_morale_changed)
@@ -208,15 +211,19 @@ func _on_ammo_changed(total: int, _capacity: int) -> void:
 		mark_done(FIRE)
 	_last_ammo = total
 
-## Emir düğmesi ilk askerle belirir; ipucusu da onunla çıkar.
+## Emir düğmesinin iki ipucusu: köylüler için düğme belirince (Karargâh kurulunca), askerler için ilk askerle.
 func _check_orders() -> void:
 	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager if is_inside_tree() else null
 	if um == null:
 		return
+	if not um.called().is_empty():
+		mark_done(CALL)
 	if not um.escorts().is_empty():
 		mark_done(ORDER)
 	elif not um.get_units(Const.ROLE_SOLDIER).is_empty():
 		request_hint(ORDER)
+	elif um.can_order():
+		request_hint(CALL)
 
 ## Telsiz ya da ses kaydı altyazısı aynı yere çizilir: o sürerken ipucu gizlenir, süresi işlemez.
 func _is_subtitle_on() -> bool:

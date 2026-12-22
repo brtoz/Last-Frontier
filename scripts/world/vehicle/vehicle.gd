@@ -88,6 +88,7 @@ func start_repair() -> bool:
 	if state != State.BROKEN or not ResourceManager.spend(_typed(repair_cost)):
 		return false
 	_start_job(0.0)
+	UnitManager.staff(get_tree(), job)
 	return true
 
 func _start_job(work_done: float) -> void:

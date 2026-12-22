@@ -87,7 +87,7 @@
 | yiyecek, ilaç, metal, yakıt, mühimmat, odun | food, medicine, metal, fuel, ammo, wood | |
 | moral | morale | B1. Kademeler: Düşük/Normal/Yüksek → Low/Normal/High. |
 | enfekte / enfeksiyon | infected / infection | B1. "tedavi ediliyor" → "being treated" (hastanın tedavisi; aranan çare "cure"). |
-| Topla / Burada tut (asker emri) | Gather / Hold here | KARARLAR 89. "Topla" yığın istemiyle aynı anahtardır. |
+| Topla / Burada tut / Bırak (emir) | Gather / Hold here / Release | KARARLAR 89, 96. "Topla" yığın istemiyle aynı anahtardır. |
 | ekipman | equipment | B1. Yönetim sekmesinin adı kısa: "Gear". |
 | gizli oda | secret room | B1/A4. |
 | nüfus / nüfus sınırı | population / population limit | B1. |

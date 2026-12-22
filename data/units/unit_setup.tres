@@ -10,3 +10,4 @@ max_escorts = 12
 rally_radius = 480.0
 hold_snap = 90.0
 hold_hq_margin = 80.0
+villager_follow_sec = 20.0

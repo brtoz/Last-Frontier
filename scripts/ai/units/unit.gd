@@ -5,7 +5,7 @@ extends CharacterBody2D
 ##
 ## Durumlar (GDD 6.5): IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED,
 ##   RESTING (gece savaşan asker gün doğumunda / iyileşen yaralı kısa dinlenir), FOLLOWING (liderin
-##   peşindeki ya da mevzisine yürüyen asker), REPAIRING (onarım işinde çalışma). Enfekte birlik INJURED gibi
+##   peşindeki asker ya da köylü, mevzisine yürüyen asker), REPAIRING (onarım işinde çalışma). Enfekte birlik INJURED gibi
 ##   bakım noktasında bekler.
 ## İşçi (ve mühendis):
 ##   Gündüz JobBoard'dan iş alır; öncelik `stats.job_priority` (BUILD > REPAIR > CLEAR > RESEARCH > gelir işleri).
@@ -16,6 +16,9 @@ extends CharacterBody2D
 ##   Hedefe yürür (MOVING), çalışır (WORKING). İş yoksa merkeze döner (RETURNING) ve bekler (IDLE).
 ##   Gece işi bırakır (JobBoard.release) ve kurulu Karargâh'a girer (SHELTERED); Karargâh yoksa merkezde
 ##   bekler. Gündüz çıkıp yeniden iş alır.
+##   "Topla" (KARARLAR 96): boştaki ya da gelir işindeki işçi kısa süre (`called_left`) liderin peşinden gelir
+##   (FOLLOWING) ve bu sırada iş almaz; bedeli ödenen işe girince (`start_job`), süre dolunca, gece bastırınca ya
+##   da lider yerleşimin bölgesinden çıkınca biter ve her zamanki düzene döner.
 ## Sığınma (SHELTERED, Aşama 1a): Karargâh'ın içindeki birlik görünmez ve zombiler onu hedef alamaz. Gece
 ##   işçi ve mühendis; güvenli Hastane yoksa yaralılar ve boştaki doktor da girer. Sabah olunca, tezgâha
 ##   çağrılınca ya da Karargâh yıkılınca çıkar.
@@ -108,9 +111,11 @@ var infection: InfectionConfig = null
 var rest_left := 0.0
 ## Emir "Topla": liderin peşinde (yalnız asker, UnitManager.set_escort).
 var escort := false
-## Liderin peşindeki askerler arasındaki sıra (aynı noktada durmasınlar).
+## Köylünün liderin peşinde kalacağı süre (sn; UnitManager.rally). 0: peşinde değil. Kayda yazılmaz.
+var called_left := 0.0
+## Liderin peşindekiler arasındaki sıra (aynı noktada durmasınlar): önce askerler, sonra köylüler.
 var escort_slot := 0
-## Arka arkaya duran asker sayısı; fazlası ilk sıranın yanına dizilir (menzilden uzağa düşmesinler).
+## Arka arkaya duran kişi sayısı; fazlası ilk sıranın yanına dizilir (menzilden uzağa düşmesinler).
 const ESCORT_ROW := 4
 ## Emir "Burada tut": nöbet yeri (UnitManager.hold_here). NAN: emir yok.
 var hold_x := NAN
@@ -137,6 +142,8 @@ var _cargo_sprite: Sprite2D = null
 var _gather_progress := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 var _job_poll := 0.0
+## Elindeki işi oyuncu verdi (peşindeyken bedeli ödendi): bitene kadar daha öncelikli iş için bırakılmaz.
+var _job_ordered := false
 var _patrol_dir := 1.0
 var _patrol_wait := 0.0
 var _tracer_left := 0.0
@@ -207,6 +214,7 @@ func _physics_process(delta: float) -> void:
 func summon_for_role(new_role: StringName, x: float) -> void:
 	if new_role == role or not is_alive():
 		return
+	end_call()
 	_drop_job()
 	_release_patient()
 	target = null
@@ -320,9 +328,13 @@ func work_rate() -> float:
 # --- İşçi ve mühendis ---
 func _think_worker(delta: float) -> void:
 	if DayNightManager.is_night() or _must_return_before_night():
+		end_call()
 		_drop_job()
 		if not _carry_to_hq() and not _seek_shelter():
 			_go_home()
+		return
+	if is_called():
+		_think_called(delta)
 		return
 	if job != null and not _job_valid():
 		_drop_job()
@@ -337,7 +349,7 @@ func _think_worker(delta: float) -> void:
 				var other := JobBoard.peek_best(self, global_position, INCOME_JOBS)
 				if other != null and JobBoard.value_of(other, self, global_position) > JobBoard.value_of(job, self, global_position) + INCOME_SWITCH_MARGIN:
 					_drop_job()
-		var better := _claim_job(_job_rank(job) if job != null else INF)
+		var better: Job = null if job != null and _job_ordered else _claim_job(_job_rank(job) if job != null else INF)
 		if better != null:
 			_drop_job()
 			_take_job(better)
@@ -358,6 +370,58 @@ func _think_worker(delta: float) -> void:
 		job.add_work(amount * _job_speed_mult(job))
 	else:
 		_move_to(tx, State.MOVING)
+
+# --- Liderin peşindeki köylü (KARARLAR 96) ---
+func is_called() -> bool:
+	return called_left > 0.0
+
+## Köylüyü `sec` saniye liderin peşine takar; elindeki işi bırakır (yükü sırtında kalır).
+func call_to_leader(sec: float) -> void:
+	_drop_job()
+	rest_left = 0.0
+	called_left = sec
+	EventBus.unit_orders_changed.emit()
+
+## Takibi bitirir; köylü hemen kendi işine bakar.
+func end_call() -> void:
+	if not is_called():
+		return
+	called_left = 0.0
+	_job_poll = 0.0
+	EventBus.unit_orders_changed.emit()
+
+func _think_called(delta: float) -> void:
+	called_left -= delta
+	var goal := _leader_goal()
+	if called_left <= 0.0 or is_nan(goal) or not _leader_in_reach():
+		called_left = maxf(called_left, 0.001)  # end_call sinyali yaysın
+		end_call()
+		return
+	if absf(goal - global_position.x) <= stats.escort_slack or not _move_to(goal, State.FOLLOWING):
+		velocity.x = 0.0
+		_set_state(State.FOLLOWING)
+
+## Köylü yalnız yerleşimin bölgesinde izler; lider başka bölgeye geçince ya da dönüş vakti gelince bırakır.
+func _leader_in_reach() -> bool:
+	var px := (get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D).global_position.x
+	return RegionManager.region_at(px) == RegionManager.region_at(SettlementBounds.CENTER_X) and not _too_late_outside(px)
+
+## Verilen işe girer (JobBoard.assign), elindekini bırakır. `ordered`: oyuncunun verdiği iş, bitene kadar bırakılmaz.
+func start_job(j: Job, ordered := false) -> bool:
+	if not JobBoard.assign(j, self):
+		return false
+	_drop_job()
+	_take_job(j)
+	_job_ordered = ordered
+	end_call()
+	return true
+
+## Bedeli ödenen işe gönderilebilir mi: sağlam işçi ya da mühendis, tezgâha gitmiyor, dinlenmiyor ve gece
+## bastırmadan `x`'ten dönebilir.
+func can_be_sent(x: float) -> bool:
+	return is_alive() and (role == Const.ROLE_WORKER or role == Const.ROLE_ENGINEER) and not needs_care() \
+			and not has_pending_role() and rest_left <= 0.0 and not DayNightManager.is_night() \
+			and not _too_late_outside(x) and not _too_late_outside(global_position.x)
 
 # --- Toplama ve taşıma (Aşama 1a) ---
 ## Yığının başında çalışır; yük hazır olunca sırtlar ve işi bırakır (yer başka köylüye açılır).
@@ -500,6 +564,7 @@ func _drop_job() -> void:
 		return
 	var j := job
 	job = null
+	_job_ordered = false
 	if j.completed.is_connected(_on_job_ended):
 		j.completed.disconnect(_on_job_ended)
 		j.cancelled.disconnect(_on_job_ended)
@@ -865,9 +930,9 @@ func _think_soldier(delta: float) -> void:
 func order_x() -> float:
 	return escort_goal() if escort else hold_goal()
 
-## Emir var mı (liderin peşinde ya da mevzide). Emirli asker UnitManager'ın yan dağılımına girmez.
+## Emir var mı (liderin peşinde ya da mevzide; köylüde kısa takip). Emirli asker UnitManager'ın yan dağılımına girmez.
 func has_order() -> bool:
-	return escort or is_holding()
+	return escort or is_holding() or is_called()
 
 func is_holding() -> bool:
 	return not is_nan(hold_x)
@@ -877,12 +942,16 @@ func clear_orders() -> void:
 		return
 	escort = false
 	hold_x = NAN
+	called_left = 0.0
 	EventBus.unit_orders_changed.emit()
 
 ## Liderin peşindeki askerin duracağı x: liderin yerleşim tarafında, `escort_distance` geride. Gece ve dönüş
 ## vakti gelince sınırın dışına çıkmaz, duvarın içinde bekler. Emir ya da lider yoksa NAN.
 func escort_goal() -> float:
-	if not escort or role != Const.ROLE_SOLDIER or not is_inside_tree():
+	return _leader_goal() if escort and role == Const.ROLE_SOLDIER else NAN
+
+func _leader_goal() -> float:
+	if not is_inside_tree():
 		return NAN
 	var p := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
 	if p == null:

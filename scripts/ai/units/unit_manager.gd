@@ -15,6 +15,7 @@ extends Node
 ## A1: enfeksiyon zarı (`roll_infection`, `seed_infection`), gün doğumunda enfeksiyonun ilerlemesi ve
 ## gece savaşan askerlerin dinlenmesi, `get_infected()`.
 ## 1b: asker emri (`toggle_order`, `rally`, `hold_here`, `escorts`); emirli asker yan dağılımına girmez.
+## Aşama 2: Topla köylüleri de kısa süre peşe takar (`called`); bedeli ödenen işe `send_workers` köylü yollar.
 
 const UNIT_SCENE := preload("res://scenes/units/unit.tscn")
 const INFECTION_PATH := Unit.INFECTION_PATH
@@ -238,7 +239,7 @@ func _spawn_start_units() -> void:
 		var x := setup.settlement_x + (float(i) - float(n - 1) * 0.5) * setup.start_spacing
 		spawn_unit(roles[i], Vector2(x, 0.0))
 
-## Rol değişiminde seçilecek birlik: işçiden önce işsiz olan, askerden önce savaşmayan, yaralı en son;
+## Rol değişiminde seçilecek birlik: önce liderin peşindeki köylü, sonra işçiden işsiz olan, askerden önce savaşmayan, yaralı en son;
 ## eşitlikte merkeze en yakın.
 func _pick_for_change(from_role: StringName) -> Unit:
 	var best: Unit = null
@@ -248,7 +249,7 @@ func _pick_for_change(from_role: StringName) -> Unit:
 			continue
 		var busy := u.job != null or u.state == Unit.State.FIGHTING
 		var score := absf(u.global_position.x - setup.settlement_x) + (100000.0 if busy else 0.0) \
-				+ (1000000.0 if u.needs_care() else 0.0)
+				+ (1000000.0 if u.needs_care() else 0.0) - (100000.0 if u.is_called() else 0.0)
 		if score < best_score:
 			best = u
 			best_score = score
@@ -545,14 +546,75 @@ func _on_day_started(day: int) -> void:
 		if u.is_alive():
 			u.on_day_started()
 
-# --- Emir: Topla / Burada tut (KARARLAR 89) ---
-## Tek düğme: peşinde asker yoksa yakındakileri toplar, varsa liderin durduğu yerde (`x`) mevzilendirir.
-## Verilen emir: &"rally", &"hold" ya da yakında asker yoksa &"".
+# --- Emir: Topla / Burada tut / Bırak (KARARLAR 89, 96) ---
+## Tek düğme: peşinde kimse yoksa yakındakileri toplar; asker varsa liderin durduğu yerde (`x`) mevzilendirir
+## (peşindeki köylüler işine döner), yalnız köylü varsa onları bırakır.
+## Verilen emir: &"rally", &"hold", &"release" ya da yakında çağrılacak kimse yoksa &"".
 func toggle_order(x: float) -> StringName:
 	if not escorts().is_empty():
 		hold_here(x)
+		release_called()
 		return &"hold"
-	return &"rally" if rally(x) > 0 else &""
+	if not called().is_empty():
+		release_called()
+		return &"release"
+	return &"rally" if rally(x) + call_villagers(x) > 0 else &""
+
+## Emir düğmesinin işe yaradığı an: asker varken her zaman; asker yokken Karargâh kurulduktan sonra gündüz.
+func can_order() -> bool:
+	if not get_units(Const.ROLE_SOLDIER).is_empty():
+		return true
+	return not DayNightManager.is_night() and SettlementBounds.headquarters(get_tree()) != null \
+			and not (get_units(Const.ROLE_WORKER).is_empty() and get_units(Const.ROLE_ENGINEER).is_empty())
+
+## `rally_radius` içindeki boş ya da gelir işindeki (toplama, üretim) köylüleri `villager_follow_sec` süreyle
+## liderin peşine takar. İnşaat, onarım gibi ödenmiş işte çalışan yerinde kalır. Sayısını verir.
+func call_villagers(x: float) -> int:
+	var n := 0
+	for u: Unit in get_units():
+		if absf(u.global_position.x - x) <= setup.rally_radius and u.can_be_sent(x) \
+				and (u.job == null or Unit.INCOME_JOBS.has(u.job.type)):
+			u.call_to_leader(setup.villager_follow_sec)
+			n += 1
+	return n
+
+## Liderin peşindeki köylüler (katılım sırasıyla).
+func called() -> Array:
+	var out := get_units().filter(func(u: Unit) -> bool: return u.is_called())
+	out.sort_custom(func(a: Unit, b: Unit) -> bool: return a.join_index < b.join_index)
+	return out
+
+func release_called() -> void:
+	for u: Unit in called():
+		u.end_call()
+
+## Bedeli yeni ödenen işe köylü yollar (`job` sahibinin çağırdığı kısa yol; yönetici yoksa bir şey olmaz).
+static func staff(tree: SceneTree, job: Job) -> void:
+	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if um != null:
+		um.send_workers(job)
+
+## Liderin peşindeki köylüler (yer oldukça, yakından uzağa) işe girer; giren olmazsa en yakın boş köylü, o da
+## yoksa gelir işindeki en yakın köylü gelir. Kalan yerler eskisi gibi kendiliğinden dolar. Giren sayısını verir.
+func send_workers(job: Job) -> int:
+	if job == null or not is_instance_valid(job.target):
+		return 0
+	var x := job.target.global_position.x
+	var able := get_units().filter(func(u: Unit) -> bool: return u.can_be_sent(x) and job.accepts(u))
+	able.sort_custom(func(a: Unit, b: Unit) -> bool: return absf(a.global_position.x - x) < absf(b.global_position.x - x))
+	var n := 0
+	for u: Unit in able:
+		if u.is_called() and u.start_job(job, true):
+			n += 1
+	if n > 0:
+		return n
+	for idle: bool in [true, false]:
+		for u: Unit in able:
+			if u.is_called() or (u.job != null if idle else (u.job == null or not Unit.INCOME_JOBS.has(u.job.type))):
+				continue
+			if u.start_job(job):
+				return 1
+	return 0
 
 ## `rally_radius` içindeki savaşabilen askerleri (en yakın `max_escorts`) liderin peşine takar. Sayısını verir.
 func rally(x: float) -> int:
@@ -618,7 +680,7 @@ func escorts() -> Array:
 	return out
 
 func _refresh_escorts() -> void:
-	var list := escorts()
+	var list := escorts() + called()
 	for i in list.size():
 		(list[i] as Unit).escort_slot = i
 

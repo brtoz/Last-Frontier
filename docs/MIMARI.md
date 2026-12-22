@@ -81,7 +81,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `GameState` | İstatistikler, `restart()`; `building_destroyed` Karargâh içinse oyunu bitirir (`is_game_over`, `game_over`). |
 | `ResourceManager` | `add(type, n)`, `can_afford(cost)`, `spend(cost) -> bool`, `get_amount(type)`. Maliyet: `{Const.RES_WOOD: 5}`. |
 | `DayNightManager` | `day`, `is_night()`, `phase_progress()`, `clock_hours()`, `skip_phase()`, `time_scale`. |
-| `JobBoard` | İş panosu: `post(job)`, `claim_nearest(worker, pos, types)`, `release(job, worker)` (işçi verilmezse herkes bırakır), `open_jobs()` (işçi yeri olan işler). |
+| `JobBoard` | İş panosu: `post(job)`, `claim_nearest(worker, pos, types)`, `assign(job, worker)` (doğrudan verir), `release(job, worker)` (işçi verilmezse herkes bırakır), `open_jobs()` (işçi yeri olan işler). |
 | `RegionManager` | Bölgeler (yukarıda). |
 | `SaveManager` | Kayıt/yükleme (F). Yuvalar: `SLOT_AUTO` (`save.json`), `SLOT_MANUAL` (`save_manual.json`, yalnız "Kaydet" düğmesi), `SLOT_MORNING` (`save_morning.json`, her gün doğumu). `save_game(yuva)`, `load_game(yuva)`, `has_save(yuva)`; yuva verilmezse en yeni kayıt okunur. Yükleme sırasında yayılan `day_started` sabah kaydı yazmaz (`is_loading()`). |
 | `StoryState` | Hikâye bayrakları, bölüm, kararlar (Aşama 6). |
@@ -155,11 +155,13 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - **Karargâh ve lider (Aşama 1b, KARARLAR 82, 87):** Karargâh'ın çarpışması katman 5'tedir; dalga zombisinin `settlement_x`'i Karargâh'tır, dibine gelince vurur. `HealthBar` (`BuildingHealthBar`) hasarlıyken görünür, HUD'daki `HqAlarm` saldırıyı duyurur. Lider düşünce `player_died`, `LeaderConfig.down_sec` sonra Karargâh'ta kalkınca `player_revived(bag_lost)`; Karargâh yoksa `DayNightManager.end_night_early`. Çekilen zombi binalarla çarpışmaz.
 - **Tek asker ve içeri giren zombi:** `UnitManager.threatened_side()` uzaklığı o yanın duvarına ölçer ve seçilen yanın dışında zombi kaldıkça değiştirmez. Duvarı aşan her zombiye dövüşmeyen en yakın asker atanır (`Unit.intercept`).
 
-## Asker emri (Aşama 1b, KARARLAR 89)
+## Asker ve köylü emri (Aşama 1b ve 2, KARARLAR 89, 96)
 - `UnitManager.toggle_order(x)` (`x`: liderin yeri; `&"rally"`, `&"hold"`, yakında asker yoksa `&""`), `rally(x)`, `hold_here(x)`, `escorts()`. Sayılar `UnitSetup.rally_radius`, `hold_snap`, `hold_hq_margin`, `max_escorts`; `UnitStats.escort_*`, `follow_speed_mult`.
 - `Unit.escort` (peşinde), `Unit.hold_x` (mevzi, yoksa NAN), `has_order()`, `is_holding()`, `clear_orders()`. Değişince `EventBus.unit_orders_changed`. Gece hedef `clamp_inside` ile sınırın içinde kalır.
 - `assign_defense`, `solo_side` / `threatened_side` yalnız emirsiz askerlere uygulanır. Hattı menzilinde tutan mevzi o yanın askeri sayılır. Mevzinin yanı `Unit.hold_goal()` ile (gece duvarın içine çekilen yer) bulunur.
-- Düğme `TouchControls.order_button` (`OrderButton`). Kayıt: birliğin `escort`, `hold`, `hold_x` alanları (yoksa emirsiz).
+- Düğme `TouchControls.order_button` (`OrderButton`). Kayıt: birliğin `escort`, `hold`, `hold_x` alanları (yoksa emirsiz). Görünmesi `UnitManager.can_order()`: asker varsa hep, yoksa Karargâh kurulduktan sonra gündüz.
+- **Köylü takibi:** `toggle_order` köylüleri de `call_villagers(x)` ile takar; yalnız köylü varken ikinci basış `&"release"` döner. `Unit.called_left` (kalan sn, `UnitSetup.villager_follow_sec`), `is_called()`, `call_to_leader(sn)`, `end_call()`; liste `UnitManager.called()`, bırakma `release_called()`. `escorts()` yalnız askerleri verir. Köylünün takibi kayda yazılmaz.
+- **Bedeli ödenen iş:** iş sahibi, ödeme anında (kayıt yüklemesinde değil) işi ilan ettikten sonra `UnitManager.staff(get_tree(), job)` çağırır; `send_workers(job)` peşindekileri, yoksa en yakın boş köylüyü `Unit.start_job(iş, ordered)` → `JobBoard.assign(iş, işçi)` ile işe koyar. `ordered` işi köylü daha öncelikli iş için bırakmaz. Yeni bedelli iş ekleyen de `staff` çağırmalıdır.
 
 ## Bedel ve basılı tutma (Aşama 1b, KARARLAR 88)
 - Bedelli `Interactable` alt sınıfı `pay_cost(actor)` ({StringName: int}; kilitliyse boş, kaynak yetmese de dolu) ve `get_title()` (bedelsiz kısa ad) verir. Boş bedel = kısa dokunuş. Sahnedeki String anahtarlı bedel `Interactable.typed_cost()` ile çevrilir. `top_y()` çizimin tepesidir.

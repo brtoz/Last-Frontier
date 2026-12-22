@@ -1168,12 +1168,15 @@ msgstr "Drive: %s"
 msgid "Dön: Yerleşim"
 msgstr "Return: Settlement"
 
-# Asker emri (KARARLAR 89)
+# Asker ve köylü emri (KARARLAR 89, 96)
 msgid "Burada tut"
 msgstr "Hold here"
 
-msgid "Yakında asker yok"
-msgstr "No soldiers nearby"
+msgid "Bırak"
+msgstr "Release"
+
+msgid "Yakında çağrılacak kimse yok"
+msgstr "No one nearby to call"
 
 # Kontrol ipuçları (KARARLAR 91)
 msgid "Basılı tut: karnını doyurduğun kişi yerleşime katılır."
@@ -1185,8 +1188,11 @@ msgstr "Hold: a villager comes, takes the weapon and becomes a soldier."
 msgid "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."
 msgstr "You shoot nearby zombies on your own while standing still, not while walking."
 
-msgid "Topla: yakındaki askerler peşine takılır. Yeniden basınca durduğun yeri sabaha kadar tutarlar."
-msgstr "Gather: nearby soldiers follow you. Press again and they hold where you stand until morning."
+msgid "Topla: köylüler kısa süre peşine takılır, bedelini ödediğin işe girer. Çağırmasan da çalışırlar."
+msgstr "Gather: villagers follow you for a short while and take the job you pay for. They also work without orders."
+
+msgid "Topla: yakındaki askerler de peşine takılır. Yeniden basınca durduğun yeri sabaha kadar tutarlar."
+msgstr "Gather: nearby soldiers follow you too. Press again and they hold where you stand until morning."
 
 msgid "Koşmak için çubuğu dış halkaya kadar sürükle ve orada tut."
 msgstr "To run, drag the stick to the outer ring and keep it there."

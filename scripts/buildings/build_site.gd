@@ -1,7 +1,7 @@
 class_name BuildSite
 extends Interactable
 ## Sabit inşa noktası (GDD 8.1). Oyuncu etkileşince maliyet ödenir, JobBoard'a BUILD işi
-## ilan edilir; iş bitince bina oluşur. Bina yıkılınca nokta yeniden kullanılabilir olur.
+## ilan edilir ve liderin peşindeki köylüler (yoksa en yakın boş köylü) o işe girer; iş bitince bina oluşur. Bina yıkılınca nokta yeniden kullanılabilir olur.
 ## Geliştirme (GDD 8.3, N): bina kuruluyken (BUILT) bir sonraki seviye varsa etkileşim "Geliştir" olur:
 ## seviye maliyeti ödenir, yine BUILD işi ilan edilir (bina bu sırada çalışmaya devam eder); iş bitince
 ## `Building.set_level()` ve `EventBus.building_upgraded(building, level)`. Seviye kayda girer.
@@ -160,6 +160,7 @@ func _on_interact(_actor: Node) -> void:
 		deny()
 		return
 	_start_job(0.0)
+	UnitManager.staff(get_tree(), job)
 	EventBus.construction_started.emit(self)
 
 ## Kilit: hikâye bayrağı (`required_flag`) konmadıysa ya da Karargâh şartı sağlanmadıysa true.
@@ -209,6 +210,7 @@ func start_upgrade() -> bool:
 	if not ResourceManager.spend(ld.cost):
 		return false
 	_start_upgrade_job(ld, 0.0)
+	UnitManager.staff(get_tree(), job)
 	EventBus.construction_started.emit(self)
 	return true
 
