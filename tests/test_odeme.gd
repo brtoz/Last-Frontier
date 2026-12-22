@@ -114,6 +114,7 @@ func run() -> int:
 	await _test_fingers()
 	await _test_interrupted()
 	await _test_free_tap()
+	await _test_long_press()
 	await _test_recruit_and_stand()
 	await _test_upgrade()
 	await _test_joystick_pause()
@@ -124,6 +125,7 @@ func run() -> int:
 	map.queue_free()
 	await _physics()
 	_test_durations()
+	_test_empty_slot()
 	_test_place()
 	JobBoard.reset()
 	ResourceManager.reset()
@@ -316,6 +318,72 @@ func _test_free_tap() -> void:
 	pile.queue_free()
 	await _physics()
 
+## Bedelsiz nesnede uzun basış da parmak kalkınca bir kez etkileşir.
+func _test_long_press() -> void:
+	var long := touch.tap_max_sec + 0.3
+	var used := [0, 0]
+	var spots: Array[Interactable] = []
+	for i in 2:
+		var it := Interactable.new()
+		var shape := CollisionShape2D.new()
+		shape.shape = RectangleShape2D.new()
+		it.add_child(shape)
+		it.position = Vector2(_site("WallNearRight").global_position.x + 150.0 + i * 120.0, 0)
+		it.interacted.connect(func(_a: Node) -> void: used[i] += 1)
+		map.add_child(it)
+		spots.append(it)
+	await _stand_at(spots[0])
+	check(player.current_target == spots[0], "bedelsiz nesne seçili")
+	await _hold(long)
+	check(used[0] == 1, "uzun basış bir kez etkileşir: %d" % used[0])
+	await _sec(0.5)
+	check(used[0] == 1, "uzun basış yinelenmez: %d" % used[0])
+	# Parmak kayarsa sayılmaz (geri dönse de).
+	_touch(true)
+	await _sec(long)
+	_drag(FREE + Vector2(touch.tap_max_move + 6.0, 0))
+	await _physics()
+	_drag(FREE)
+	_touch(false)
+	await _physics()
+	check(used[0] == 1, "sürükleme uzun basış sayılmaz")
+	# Çubuğu uzun tutmak etkileşim değildir.
+	var joy_c := touch.joystick.get_global_rect().get_center()
+	_touch(true, joy_c)
+	await _sec(long)
+	_touch(false, joy_c)
+	await _physics()
+	check(used[0] == 1, "çubuğu tutup bırakmak etkileşmez")
+	# Basılıyken başka nesneye geçilirse o da ilk nesne de tetiklenmez.
+	_touch(true)
+	await _sec(long)
+	await _stand_at(spots[1])
+	check(player.current_target == spots[1], "ikinci nesne seçili")
+	_touch(false)
+	await _physics()
+	check(used == [1, 0], "basış başladıktan sonra seçilen nesne tetiklenmez: %s" % [used])
+	# Ödemeyi bitiren basış, ödemeden sonra seçilen bedelsiz nesneyi tetiklemez.
+	var s := SURVIVOR.instantiate() as Survivor
+	s.survivor_id = "uzun_basis_testi"
+	s.recruit_cost = {"food": 2}
+	s.position = spots[0].position + Vector2(4, 0)
+	map.add_child(s)
+	_set_stock({Const.RES_FOOD: 2})
+	player.global_position.x = s.global_position.x + 3.0
+	player.camera.reset_smoothing()
+	await _physics(4)
+	check(player.current_target == s, "bedelli kişi seçili")
+	_touch(true)
+	await _sec(player.payment.duration(2) + 0.2)
+	check(s.rescued and player.current_target == spots[0], "ödeme bitti, seçim bedelsiz nesneye geçti")
+	await _sec(player.tap_lock_sec + long)
+	_touch(false)
+	await _physics()
+	check(used == [1, 0], "ödemeyi bitiren basış yeni hedefi tetiklemez: %s" % [used])
+	for it in spots:
+		it.free()
+	await _physics()
+
 # --- Kamp ve silah askısı ---
 func _test_recruit_and_stand() -> void:
 	var s := SURVIVOR.instantiate() as Survivor
@@ -443,8 +511,48 @@ func _test_choice_and_role() -> void:
 	z.global_position = Vector2(player.global_position.x + 200.0, 0)
 	await _physics(20)
 	check(player.pick_target([hq]) == null, "yakında zombi varken yükseltme istemi yok")
+	# Kurulmamış noktanın yuvaları da gizlenir; gündüz ve zombi 300 px'ten uzaktayken durur.
+	var empty := _site("WallNearRight") if _site("WallNearRight").state == BuildSite.State.EMPTY else _site("Tower")
+	empty.required_flag = &""
+	check(empty.state == BuildSite.State.EMPTY and not empty.pay_cost(player).is_empty(), "denenecek boş nokta bedelli")
+	await _stand_at(empty)
+	z.global_position.x = player.global_position.x + 200.0
+	TargetIndex.invalidate()
+	await _physics(4)
+	check(player.current_target != empty and not slots.visible, "yakında zombi varken gece boş noktanın yuvaları yok")
+	z.global_position.x = player.global_position.x + CONFIG.fight_radius + 40.0
+	TargetIndex.invalidate()
+	await _physics(4)
+	check(player.current_target == empty and slots.visible, "zombi uzaktayken gece yuvalar durur")
+	z.global_position.x = player.global_position.x + 200.0
+	TargetIndex.invalidate()
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	await _physics(4)
+	check(player.current_target == empty and slots.visible, "gündüz zombi yuvaları gizlemez")
 	z.free()
 	DayNightManager.phase = DayNightManager.Phase.DAY
+
+# --- Boş yuva okunur ---
+## Kaynak simgesinin ortalama parlaklığı ile yuvanın zemini arasında yeterli fark var; dolu yuva boştan ayrılır.
+func _test_empty_slot() -> void:
+	check((CostSlots.FULL_BACK as Color).get_luminance() > 0.0 and CostSlots.EMPTY_ICON_ALPHA < 0.8, "boş yuvanın simgesi soluk")
+	var back := CostSlots.EMPTY_BACK
+	var full := CostSlots.FULL_BACK
+	check(Vector3(back.r - full.r, back.g - full.g, back.b - full.b).length() > 0.25, "dolu ile boş yuvanın zemini ayrı")
+	for type: StringName in [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD, Const.RES_AMMO]:
+		var img := UiIcons.resource_icon(type).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var lo := 1.0
+		var hi := 0.0
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a > 0.5:
+					var l := back.lerp(Color(c, 1.0), CostSlots.EMPTY_ICON_ALPHA).get_luminance()
+					lo = minf(lo, l)
+					hi = maxf(hi, l)
+		check(hi - lo > 0.25 and back.get_luminance() - lo > 0.15, "%s simgesi boş yuvada seçilir: %.2f-%.2f, zemin %.2f" % [type, lo, hi, back.get_luminance()])
 
 # --- Süre ve yer hesabı ---
 func _test_durations() -> void:

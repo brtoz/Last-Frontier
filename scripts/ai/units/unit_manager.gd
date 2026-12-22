@@ -161,6 +161,10 @@ func _count_expected(role: StringName) -> int:
 			n += 1
 	return n
 
+## Bu rolde sağ biri var mı (tezgâha yürüyen de sayılır).
+func expects_role(role: StringName) -> bool:
+	return _count_expected(role) > 0
+
 ## Mühendis yetiştirmek için gereken bina (BuildingData.id).
 const ENGINEER_TRAINING_BUILDING := &"engineering_workshop"
 

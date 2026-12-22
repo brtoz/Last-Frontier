@@ -12,7 +12,8 @@ extends Control
 @export var gauges_size := Vector2(34, 44)
 @export var gauges_gap := 2.0
 
-## Dokunuş sayılması için parmağın en çok kayabileceği mesafe (px) ve en uzun basma süresi (sn).
+## Dokunuş sayılması için parmağın en çok kayabileceği mesafe (px). Bundan uzun (sn) basış da bir kez etkileşir,
+## ama yalnız basıldığı andaki bedelsiz nesneyle.
 @export var tap_max_move := 14.0
 @export var tap_max_sec := 0.4
 ## Bedelli nesnede basılı tutarken parmağın kayabileceği mesafe (px): titreyen parmak ödemeyi kesmesin.
@@ -21,6 +22,8 @@ extends Control
 var _tap_finger := -1
 var _tap_start := Vector2.ZERO
 var _tap_time := 0.0
+## Basış başladığından beri seçili olan nesne (`get_instance_id`; seçim değiştiyse ya da yoksa 0).
+var _tap_target := 0
 ## Dokunan parmak bedelli bir nesneyi ödemek için basılı tutuluyor.
 var _holding := false
 
@@ -34,6 +37,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_button.action = &"open_menu"
 	menu_button.set_label_text(tr("Menü"))
+	EventBus.interaction_target_changed.connect(func(_t: Node) -> void: _tap_target = 0)
 	get_viewport().size_changed.connect(layout)
 	layout()
 
@@ -56,8 +60,8 @@ func _input(event: InputEvent) -> void:
 	if _holding and event is InputEventScreenTouch and not event.pressed and event.index == _tap_finger:
 		_end_touch()
 
-## Ekrana dokunuş etkileşimdir (sağdaki düğmenin yerine): bedelsiz nesnede kısa dokunuş, bedelli nesnede
-## basılı tutma. Yalnız ilk parmak sayılır; joystick'i tutan parmak ve joystick, gösterge, menü ve emir
+## Ekrana dokunuş etkileşimdir (sağdaki düğmenin yerine): bedelsiz nesnede dokunuş (uzun basış da
+## sayılır, parmak kalkınca bir kez), bedelli nesnede basılı tutma. Yalnız ilk parmak sayılır; joystick'i tutan parmak ve joystick, gösterge, menü ve emir
 ## düğmesinin üstünde başlayan dokunuşlar sayılmaz. Emir düğmesine ikinci parmakla basmak ödemeyi kesmez. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
 func _unhandled_input(event: InputEvent) -> void:
 	if not interact_button.tap_anywhere:
@@ -70,6 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_tap_finger = event.index
 				_tap_start = event.position
 				_tap_time = Time.get_ticks_msec() / 1000.0
+				_tap_target = _target_id()
 				_holding = not interact_button.target_cost().is_empty() and interact_button.press()
 		elif event.index == _tap_finger:
 			if _holding:
@@ -77,12 +82,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			_tap_finger = -1
 			var held := Time.get_ticks_msec() / 1000.0 - _tap_time
-			if held <= tap_max_sec and event.position.distance_to(_tap_start) <= tap_max_move:
+			if event.position.distance_to(_tap_start) <= tap_max_move and (held <= tap_max_sec or _same_free_target()):
 				interact_button.tap()
 	elif event is InputEventScreenDrag and event.index == _tap_finger:
 		if event.position.distance_to(_tap_start) > (hold_max_move if _holding else tap_max_move) \
 				or (_holding and _on_control(event.position)):
 			_end_touch()
+
+func _target_id() -> int:
+	return interact_button.target.get_instance_id() if is_instance_valid(interact_button.target) else 0
+
+## Uzun basış bitince: seçili nesne hâlâ basıldığı andaki nesne ve bedelsiz mi.
+func _same_free_target() -> bool:
+	return _tap_target != 0 and _tap_target == _target_id() and interact_button.target_cost().is_empty()
 
 ## Dokunuşu bitirir; basılı tutuluyorsa ödemeyi bırakır.
 func _end_touch() -> void:

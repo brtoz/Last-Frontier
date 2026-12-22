@@ -1,7 +1,7 @@
 class_name CostSlots
 extends Control
 ## Nesnenin üstündeki bedel yuvaları (Aşama 1b): her kaynak bir satır, her birim oyunun kendi kaynak
-## simgesiyle bir yuva. Boş yuvada simge soluktur; basılı tuttukça tek tek dolar (`HoldPayment`). Stoğun
+## simgesiyle bir yuva. Boş yuvada simge açık zeminde soluktur; basılı tuttukça tek tek dolar (`HoldPayment`). Stoğun
 ## yetmediği yuvaların kenarı kırmızıdır; ödeme oraya gelince titrer. Bir satıra `MAX_SLOTS` yuvadan çoğu
 ## sığmaz: büyük bedelde her yuva birkaç birim sayılır ve satırın sonunda miktar yazar.
 ## Ekran katmanında çizilir (gece kararmaz, ekran dışına taşmaz); yerini `ContextButton` verir.
@@ -14,6 +14,11 @@ const COUNT_GAP := 4.0
 ## Titremenin genliği (px) ve parmak kalktıktan sonra sürdüğü süre (sn).
 const SHAKE := 2.0
 const SHAKE_HOLD := 0.35
+## Boş yuvanın zemini açık taş: koyu simge (odun) soluk da olsa üstünde seçilir. Dolu yuva lamba sarısı zemin ve
+## kenarla, tam renkli simgeyle ayrılır.
+const EMPTY_BACK := UiStyle.STONE_MID
+const FULL_BACK := Color("8a6420")
+const EMPTY_ICON_ALPHA := 0.6
 
 var target: Interactable = null
 var cost: Dictionary = {}
@@ -109,12 +114,12 @@ func _draw() -> void:
 		y += SLOT + ROW_GAP
 
 func _draw_slot(r: Rect2, type: StringName, tex: Texture2D, full: bool, missing: bool) -> void:
-	var back := UiStyle.STONE_DARK if full else UiStyle.INK
+	var back := FULL_BACK if full else EMPTY_BACK
 	if missing and is_shaking():
 		back = UiStyle.BAD.darkened(0.45)
-	draw_rect(r, Color(back, 0.95 if full else 0.8))
+	draw_rect(r, Color(back, 0.95))
 	draw_rect(r.grow(-0.5), UiStyle.LAMP if full else (UiStyle.BAD if missing else UiStyle.STONE_LIGHT), false, 1.0)
-	var tint := Color(1, 1, 1, 1.0 if full else 0.35)
+	var tint := Color(1, 1, 1, 1.0 if full else EMPTY_ICON_ALPHA)
 	if tex != null:
 		draw_texture(tex, r.position + Vector2.ONE, tint)
 	else:

@@ -182,14 +182,15 @@ func _test_first_chapter() -> void:
 	check(await _side_at(150.0) == -1, "sağ duvar ödenince ok sola döner")
 	await _build("WallNearRight")
 	await _build("WallNearLeft")
-	# Gece geçirme hedefinin yeri yok.
-	check(is_nan(qm.target_x(Q1, 0.0)) and await _side_at(700.0) == 0, "ilk gece hedefinde ok yok")
 	var night_goal := qm.current_objective(Q1)
-	check(night_goal.day_description != "" and hud.quest_text().contains(tr(night_goal.day_description)), "gündüz görev satırı hazırlığı söyler: %s" % hud.quest_text())
+	await _test_night_prep(night_goal)
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
 	hud.refresh_quest()
+	check(is_nan(qm.target_x(Q1, 0.0)), "gece hedefinin yeri yok")
 	check(hud.quest_text().contains(tr(night_goal.description)), "gece görev satırı savunmayı söyler")
 	DayNightManager.phase = DayNightManager.Phase.DAY
+	for u: Unit in _um().get_units(Const.ROLE_SOLDIER):  # hazırlıkta silahlanan: sıradaki hedef yine asker ister
+		u.set_role(Const.ROLE_WORKER)
 	EventBus.day_started.emit(2)
 	await _frames()
 	var stand := hq.building.global_position.x
@@ -206,6 +207,76 @@ func _test_first_chapter() -> void:
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	DayNightManager.phase_time = 10.0
 	DayNightManager.running = was_running
+
+func _um() -> UnitManager:
+	return map.get_node("Systems/UnitManager") as UnitManager
+
+func _stock(type: StringName, n: int) -> void:
+	ResourceManager.spend({type: ResourceManager.get_amount(type)})
+	ResourceManager.add(type, n)
+	await _frames()
+
+## İlk gece hedefinin gündüzü: ok ve metin yapılan işe ve kaynağa göre değişir.
+func _test_night_prep(goal: QuestObjective) -> void:
+	var camps: Array[SurvivorCamp] = []
+	for nm in ["KampBati", "KampDogu"]:
+		camps.append(map.get_node("Regions/Baslangic/Camps/" + nm) as SurvivorCamp)
+	var stand := _site("Headquarters").building.get_node("WeaponStand") as RoleStand
+	var stand_x := stand.global_position.x
+	var says := func(text: String) -> bool: return hud.quest_text() == tr("Görev: %s") % tr(text)
+	await _stock(Const.RES_FOOD, 10)
+	await _stock(Const.RES_METAL, 4)
+	await _stock(Const.RES_AMMO, 80)
+	check(goal.day_description != "" and says.call(goal.day_description), "gündüz görev satırı hazırlığı söyler: %s" % hud.quest_text())
+	var x := qm.target_x(Q1, 0.0)
+	check(camps.any(func(c: SurvivorCamp) -> bool: return absf(c.global_position.x - x) <= c.spread), "ok önce kamptakini gösterir (%.0f)" % x)
+	check(await _side_at(stand_x) == int(signf(x - stand_x)), "kampa ok")
+	# Yiyecek yetmiyor: kampa gönderilmez. İkisi de yetmiyorsa eksik yazılır, ok söner.
+	await _stock(Const.RES_FOOD, 1)
+	check(says.call(NightPrep.TEXT_ARM) and is_equal_approx(qm.target_x(Q1, 0.0), stand_x), "yiyecek yokken askı: %s" % hud.quest_text())
+	await _stock(Const.RES_METAL, 1)
+	check(hud.quest_text().contains(tr(NightPrep.TEXT_RECRUIT_SHORT) % "1 yiyecek") and is_nan(qm.target_x(Q1, 0.0)), "ikisi de yetmezken eksik yazılır: %s" % hud.quest_text())
+	check(await _side_at(700.0) == 0, "yapılamayan işe ok yok")
+	await _stock(Const.RES_FOOD, 10)
+	check(says.call(NightPrep.TEXT_RECRUIT) and is_equal_approx(qm.target_x(Q1, 0.0), x), "metal yokken kamp: %s" % hud.quest_text())
+	# Kamptan biri alınınca o parça düşer.
+	var before := _um().get_units().size()
+	var who: Survivor = null
+	for s in Survivor.all(get_tree()):
+		if is_equal_approx(s.global_position.x, x):
+			who = s
+	who.interact(player)
+	await _frames()
+	check(_um().get_units().size() == before + 1, "kamptan biri alındı")
+	check(hud.quest_text().contains(tr(NightPrep.TEXT_ARM_SHORT) % "1 metal") and is_nan(qm.target_x(Q1, 0.0)), "alınınca kalan işin eksiği yazılır: %s" % hud.quest_text())
+	await _stock(Const.RES_METAL, 4)
+	check(says.call(NightPrep.TEXT_ARM) and is_equal_approx(qm.target_x(Q1, 0.0), stand_x), "işe alınınca askı: %s" % hud.quest_text())
+	check(await _side_at(-700.0) == 1, "askıya ok")
+	# Askıya biri yürürken iş bitmiş sayılır.
+	stand.interact(player)
+	await _frames()
+	check(says.call(NightPrep.TEXT_WAIT) and is_nan(qm.target_x(Q1, 0.0)), "ikisi de bitince duvarın arkasında bekle: %s" % hud.quest_text())
+	check(await _side_at(-700.0) == 0, "iki iş de bitince ok söner")
+	# Asker önce yapılırsa yalnız işe alma kalır; kampta kimse yoksa o da istenmez.
+	var rescued := _um().rescued_ids.duplicate()
+	_um().rescued_ids.clear()
+	hud.refresh_quest()
+	check(says.call(NightPrep.TEXT_RECRUIT), "asker varken yalnız işe alma: %s" % hud.quest_text())
+	var hidden: Array[Survivor] = []
+	for c in camps:
+		for s in c.waiting():
+			s.set_sheltered(true)
+			hidden.append(s)
+	hud.refresh_quest()
+	check(says.call(NightPrep.TEXT_WAIT) and is_nan(qm.target_x(Q1, 0.0)), "kampta kimse yokken komşu bölgenin kampına gönderilmez: %s" % hud.quest_text())
+	for s in hidden:
+		s.set_sheltered(false)
+	_um().rescued_ids.assign(rescued)
+	for u: Unit in _um().get_units():
+		if u.has_pending_role():
+			u.global_position.x = stand_x
+	for i in 4:
+		await get_tree().physics_frame
 
 ## Sonraki bölümlerin hedefleri: bölge, kişi, zincirde gizli bina, engel, belge, hikâye noktası; yan görev.
 func _test_later_targets() -> void:

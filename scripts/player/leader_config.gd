@@ -6,7 +6,7 @@ extends Resource
 @export_group("Nesne seçimi")
 ## Etkin ana görevin istediği nokta, yanındaki başka nesneden en çok bu kadar (px) uzaktayken de seçilir.
 @export var quest_target_bonus := 30.0
-## Bu kadar yakında (px) zombi varken kurulu binanın yükseltme istemi çıkmaz.
+## Bu kadar yakında (px) zombi varken gece inşa noktasının bedeli ve yükseltme istemi çıkmaz.
 @export var fight_radius := 300.0
 
 @export_group("Koşu")

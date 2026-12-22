@@ -1250,3 +1250,23 @@ msgstr "Gather: nearby soldiers follow you. Press again and they hold where you 
 
 msgid "Koşmak için çubuğu dış halkaya kadar sürükle ve orada tut."
 msgstr "To run, drag the stick to the outer ring and keep it there."
+
+#: scripts/quests/night_prep.gd:7
+msgid "Geceye hazırlan: kamptan birini işe al"
+msgstr "Prepare for night: hire someone from a camp"
+
+#: scripts/quests/night_prep.gd:8
+msgid "Geceye hazırlan: silah askısında birini silahlandır"
+msgstr "Prepare for night: arm someone at the weapon rack"
+
+#: scripts/quests/night_prep.gd:9
+msgid "Geceye hazırlan: işe almak için %s gerekli"
+msgstr "Prepare for night: hiring needs %s"
+
+#: scripts/quests/night_prep.gd:10
+msgid "Geceye hazırlan: silahlandırmak için %s gerekli"
+msgstr "Prepare for night: arming needs %s"
+
+#: scripts/quests/night_prep.gd:11
+msgid "Geceyi duvarın arkasında bekle"
+msgstr "Wait out the night behind the wall"

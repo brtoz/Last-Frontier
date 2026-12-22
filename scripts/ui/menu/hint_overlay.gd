@@ -4,7 +4,7 @@ extends Control
 ## sıfırlanabilir. Dokunuşları engellemez; oyun duraklıyken (menü, karar diyaloğu) ilerlemez.
 ## - Kontrol ipuçları (`HINTS`): zamana değil, yapılacak işe bağlıdır. Lider ilgili nesneye ilk kez yaklaşınca
 ##   (`near_hint`: kaba inşaat, yığın, kamp, silah askısı, zombi) ya da koşul oluşunca çıkar. Oyuncu o işi zaten
-##   yaptıysa ipucu görülmüş sayılır; ekrandaki ipucu da iş yapılınca kapanır.
+##   yaptıysa ipucu görülmüş sayılır; ekrandaki ipucu da iş yapılınca ya da nesneden ayrılınca kapanır.
 ## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, hava, gizli oda, ekipman, nüfus. İlgili olay ilk kez
 ##   olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
 ## Yer: HUD panelinin altında, görev satırının sağında; görev satırına, bildirimlere ve Karargâh alarmına binmez.
@@ -28,6 +28,8 @@ const HINTS: Array = [
 	[RUN, "Koşmak için çubuğu dış halkaya kadar sürükle ve orada tut."],  # i18n
 ]
 const ZOMBIES: Array[StringName] = [Const.GROUP_ZOMBIES]
+## Yanındaki nesneyi anlatan ipuçları: lider ayrılınca kapanır.
+const OBJECT_HINTS: Array[StringName] = [PAY, GATHER, CAMP, STAND]
 ## B1: olaya bağlı ipuçları (kimlik, metin). Kimlikler Settings'te ilk oyun ipuçlarıyla aynı yerde tutulur.
 const CONTEXT_HINTS: Array = [
 	[&"morale", "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."],  # i18n
@@ -46,8 +48,10 @@ const CONTEXT_HINTS: Array = [
 @export var near_delay := 0.3
 @export var passing_rate := 0.3
 @export var show_time := 7.0
-## İş yapılınca ya da başka bir nesneye varılınca ekrandaki ipucu en az bu kadar görünmüş olarak kapanır.
+## İş yapılınca, nesneden ayrılınca ya da başka bir nesneye varılınca ekrandaki ipucu en az bu kadar görünmüş olarak kapanır.
 @export var min_read := 2.0
+## Nesneden bu kadar (sn) uzak kalınca ipucusu kapanır; bir anlık seçim değişimi kapatmaz.
+@export var leave_delay := 0.5
 ## Lider bu kadar yürüyünce "yürüdü" sayılır; bu kadar koşmadan yürüyünce koşu ipucu istenir (px).
 @export var walked_enough := 24.0
 @export var run_after := 700.0
@@ -69,6 +73,8 @@ var _held := false
 var _label: Label
 var _left := 0.0
 var _shown_for := 0.0
+## Ekrandaki ipucunun nesnesinden ayrılalı geçen süre.
+var _away := 0.0
 ## Ekrandaki (ya da son gösterilen) ipucu.
 var _shown: StringName = &""
 var _wait := 0.0
@@ -164,6 +170,13 @@ static func hint_for(t: Interactable, actor: Node) -> StringName:
 		return CAMP
 	return STAND if t is RoleStand and (t as RoleStand).to_role == Const.ROLE_SOLDIER else &""
 
+## Ekrandaki ipucu bir nesneyi anlatıyor ama lider artık öyle bir nesnenin yanında değil.
+func _left_object() -> bool:
+	if not OBJECT_HINTS.has(_shown):
+		return false
+	var p := _leader()
+	return p == null or not is_instance_valid(p.current_target) or hint_for(p.current_target, p) != _shown
+
 func _leader() -> Player:
 	return get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player if is_inside_tree() else null
 
@@ -235,6 +248,9 @@ func _process(delta: float) -> void:
 		layout()
 		_shown_for += delta
 		_left -= delta
+		_away = _away + delta if _left_object() else 0.0
+		if _away >= leave_delay:
+			_left = minf(_left, min_read - _shown_for)
 		if _left <= 0.0:
 			_panel.visible = false
 			_ctx_wait = context_delay
@@ -255,6 +271,7 @@ func show_hint(id: StringName) -> void:
 	HintStore.mark_seen(id)
 	_shown = id
 	_shown_for = 0.0
+	_away = 0.0
 	_left = show_time
 	_panel.visible = true
 	layout()

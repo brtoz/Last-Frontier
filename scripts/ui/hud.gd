@@ -39,6 +39,7 @@ var _ammo_label: Label
 var _hp_back: ColorRect
 var _region_label: Label
 var _quest_label: Label
+var _quest_dirty := false
 var _notice_box: VBoxContainer
 # B1: durum satırı
 var _status_row: HBoxContainer
@@ -107,6 +108,10 @@ func _ready() -> void:
 	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())
 	EventBus.quest_completed.connect(_on_quest_completed)
 	EventBus.quest_failed.connect(func(_q: StringName) -> void: refresh_quest())
+	# İlk gece hazırlığının metni yapılan işe ve stoğa göre değişir (`NightPrep`).
+	EventBus.resource_changed.connect(func(_t: StringName, _a: int) -> void: _queue_quest_refresh())
+	EventBus.population_changed.connect(func(_c: Dictionary) -> void: _queue_quest_refresh())
+	EventBus.survivor_rescued.connect(func(_u: Node) -> void: _queue_quest_refresh())
 	# Yüklenen görevler için olay yayılmaz.
 	EventBus.load_completed.connect(func(_ok: bool) -> void: refresh_quest())
 	# B1: Aşama 9 durum satırı ve bildirimleri
@@ -585,6 +590,15 @@ func _tracked_quest(qm: QuestManager) -> StringName:
 		if first == &"":
 			first = id
 	return first
+
+## Görev satırını olayın işi bitince (askıya biri çağrılınca) bir kez yeniler.
+func _queue_quest_refresh() -> void:
+	if _quest_dirty:
+		return
+	_quest_dirty = true
+	(func() -> void:
+		_quest_dirty = false
+		refresh_quest()).call_deferred()
 
 ## Görev satırını günceller: "<hedef> p/g" (hedef tek adımlıksa yalnız hedef); görev yoksa gizlenir.
 func refresh_quest() -> void:

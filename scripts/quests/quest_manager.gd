@@ -197,8 +197,14 @@ func progress(quest_id: StringName) -> Dictionary:
 		"objective_count": q.objectives.size(),
 		"progress": int(e.progress),
 		"goal": obj.goal() if obj else 1,
-		"description": obj.current_description() if obj else "",
+		"description": _description(obj),
 	}
+
+## Hedefin şu anki metni; ilk gece hazırlığında yapılan işe göre değişir (`NightPrep`).
+func _description(obj: QuestObjective) -> String:
+	if obj == null:
+		return ""
+	return NightPrep.text(get_tree(), obj) if is_inside_tree() and NightPrep.applies(obj) else obj.current_description()
 
 ## Etkin hedef (yoksa null).
 func current_objective(quest_id: StringName) -> QuestObjective:

@@ -233,7 +233,40 @@ func _test_near_hints() -> void:
 	player.velocity.x = 0.0
 	hints._process(hints.near_delay)
 	check(hints.current_id() == HintOverlay.STAND and hints.queued_hints().has(&"morale"), "durunca askının ipucu çıkar, yarıda kalan sıraya döner: %s" % hints.current_id())
+	_test_leave_closes(rack)
 	player.set_physics_process(true)
+
+## Nesnenin ipucusu, lider nesneden ayrılınca kısa sürede kapanır.
+func _test_leave_closes(rack: RoleStand) -> void:
+	hints.set_process(false)
+	hints._queue.clear()
+	player.velocity.x = 0.0
+	player._set_target(rack)
+	hints.show_hint(HintOverlay.STAND)
+	for i in 12:
+		hints._process(0.25)
+	check(hints.current_id() == HintOverlay.STAND, "nesnenin yanındayken ipucu durur")
+	player._set_target(null)
+	hints._process(hints.leave_delay * 0.5)
+	player._set_target(rack)
+	hints._process(0.1)
+	player._set_target(null)
+	hints._process(hints.leave_delay * 0.5)
+	check(hints.is_showing(), "bir anlık seçim değişimi kapatmaz")
+	hints._process(hints.leave_delay)
+	check(not hints.is_showing(), "ayrılınca kapanır")
+	# Yeni çıkmış ipucu okunacak kadar kalır, sonra kapanır.
+	hints.show_hint(HintOverlay.STAND)
+	hints._process(hints.min_read * 0.5)
+	check(hints.is_showing(), "ayrılsa da en az %.0f sn görünür" % hints.min_read)
+	hints._process(hints.min_read * 0.6)
+	check(not hints.is_showing(), "en az süre dolunca kapanır")
+	# Nesneye bağlı olmayan ipucu etkilenmez.
+	hints.show_hint(HintOverlay.RUN)
+	hints._process(hints.min_read + 1.0)
+	check(hints.current_id() == HintOverlay.RUN, "nesnesiz ipucu süresince durur")
+	hints._panel.visible = false
+	hints.set_process(true)
 
 ## Kayıt yüklenince görev satırı ilk ilerlemeyi beklemeden görünür.
 func _test_quest_line_after_load() -> void:

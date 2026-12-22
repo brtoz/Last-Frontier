@@ -1,6 +1,7 @@
 class_name QuestTarget
 ## Görev hedefinin dünyadaki yeri (Aşama 1b): ekran kenarındaki görev oku (`QuestArrow`) ve inşa noktasındaki
-## hedef işareti (`BuildSiteVisual`) buna bakar. Yeri olmayan hedefte (gece geçir, zombi öldür, topla, karar) NAN.
+## hedef işareti (`BuildSiteVisual`) buna bakar. Gece hedefinin yeri gündüz
+## hazırlığıdır (`NightPrep`). Yeri olmayan hedefte (zombi öldür, topla, karar) NAN.
 
 ## Yapımı duvar halkasına ait, bina zincirinde yer tutmayan binalar.
 const RING_IDS: Array[String] = ["wall", "watchtower"]
@@ -16,6 +17,8 @@ static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0)
 			return _nearest(tree.get_nodes_in_group(Survivor.GROUP).filter(func(n: Node) -> bool:
 				var s := n as Survivor
 				return s != null and not s.rescued and (o.target == "" or s.get_survivor_id() == o.target)), from_x)
+		QuestObjective.SURVIVE_NIGHTS:
+			return _nearest(NightPrep.targets(tree), from_x) if NightPrep.applies(o) else NAN
 		QuestObjective.UNLOCK_REGION:
 			return _nearest(tree.get_nodes_in_group(Const.GROUP_OBSTACLES).filter(func(n: Node) -> bool:
 				var b := n as RegionObstacle

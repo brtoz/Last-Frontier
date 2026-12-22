@@ -20,6 +20,7 @@ func run() -> int:
 	sm.delete_save()
 	_reset_autoloads()
 
+	_test_game_version()
 	await _test_roundtrip()
 	await _test_corruption()
 	await _test_autosave()
@@ -56,6 +57,12 @@ func _free_map(m: Node) -> void:
 
 func _um(m: Node) -> UnitManager:
 	return m.get_node("Systems/UnitManager") as UnitManager
+
+## Kayda yazılan sürüm, Android paketinin sürümüyle aynıdır.
+func _test_game_version() -> void:
+	var cf := ConfigFile.new()
+	check(cf.load("res://export_presets.cfg") == OK, "export_presets.cfg okunur")
+	check(String(cf.get_value("preset.0.options", "version/name", "")) == SaveManager.GAME_VERSION, "paket sürümü ile GAME_VERSION aynı")
 
 func _test_roundtrip() -> void:
 	var sm := SaveManager
