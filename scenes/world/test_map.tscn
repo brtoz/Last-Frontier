@@ -210,12 +210,12 @@ building_data = ExtResource("a2_wood_workshop")
 requires_hq = true
 
 [node name="MedicineDepot" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-762, 0)
+position = Vector2(-866, 0)
 building_data = ExtResource("a2_medicine_depot")
 requires_hq = true
 
 [node name="MetalWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
-position = Vector2(-854, 0)
+position = Vector2(-774, 0)
 building_data = ExtResource("a2_metal_workshop")
 requires_hq = true
 

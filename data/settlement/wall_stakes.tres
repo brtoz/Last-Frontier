@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WallStakesConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/wall_stakes_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+cost = {
+&"food": 1
+}
+row_from_sec = Array[float]([0.0, 60.0, 110.0, 155.0])
+hits_per_row = 3
+damage = 5.0
+first_day = 2
+reach = 60.0

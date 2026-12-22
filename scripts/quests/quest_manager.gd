@@ -234,6 +234,11 @@ func main_build_sites() -> Array[BuildSite]:
 		return []
 	return QuestTarget.build_sites(get_tree(), o.target, o.goal() - int(progress(id).progress))
 
+## Ana görev şu an bu binanın yükseltilmesini mi istiyor.
+func wants_upgrade(building_id: String) -> bool:
+	var o := _objective(_main_active())
+	return o != null and StringName(o.type) == QuestObjective.UPGRADE and o.target == building_id
+
 ## İlk etkin ana görev (yoksa boş).
 func _main_active() -> StringName:
 	for e in _active:

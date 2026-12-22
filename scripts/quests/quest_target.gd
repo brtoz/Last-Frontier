@@ -67,15 +67,19 @@ static func build_sites(tree: SceneTree, id: String, needed := 1) -> Array[Build
 			open.append(opener)
 	return open
 
-## Gizli noktayı açacak nokta: aynı yanda, Karargâh'a ondan yakın, sırası gelmiş boş nokta (en dıştaki).
+## Gizli noktayı açacak nokta: yakın duvarın ötesindeyse ve o yanda dış duvar yoksa duvar noktası; değilse aynı
+## yanda, Karargâh'a ondan yakın, sırası gelmiş kilitsiz boş nokta (en dıştaki).
 static func _opener(tree: SceneTree, hidden: BuildSite) -> BuildSite:
 	var hq_x := SettlementBounds.hq_x(tree)
 	var reach := hidden.global_position.x - hq_x
 	var best: BuildSite = null
 	var best_d := -1.0
+	var wall := _missing_wall(tree, hidden, hq_x)
+	if wall != null:
+		return wall if wall.state == BuildSite.State.EMPTY and wall.revealed else null
 	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
 		var s := n as BuildSite
-		if s == null or s.building_data == null or s.state != BuildSite.State.EMPTY or s.is_locked() \
+		if s == null or s.building_data == null or s.state != BuildSite.State.EMPTY or s.is_locked() or s.is_gated() \
 				or RING_IDS.has(s.building_data.id):
 			continue
 		var d := (s.global_position.x - hq_x) * signf(reach)
@@ -83,6 +87,31 @@ static func _opener(tree: SceneTree, hidden: BuildSite) -> BuildSite:
 			best_d = d
 			best = s
 	return best
+
+## Yakın duvarın ötesindeki noktanın beklediği duvar: kendi yanındaki dış duvar, o da kapalıysa kurulmamış yakın
+## duvar. Nokta halkanın içindeyse ya da duvar kuruluysa null.
+static func _missing_wall(tree: SceneTree, hidden: BuildSite, hq_x: float) -> BuildSite:
+	if RING_IDS.has(hidden.building_data.id):
+		return null
+	var side := signf(hidden.global_position.x - hq_x)
+	var reach := absf(hidden.global_position.x - hq_x)
+	var outer: BuildSite = null
+	var near_open: BuildSite = null
+	var is_outside := false
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s == null or s.building_data == null or s.building_data.id != SettlementBounds.WALL_ID:
+			continue
+		var d := (s.global_position.x - hq_x) * side
+		if d > reach:
+			outer = s
+		elif d > 0.0:
+			is_outside = true
+		if s.revealed and s.state != BuildSite.State.BUILT and absf(d) < reach:
+			near_open = s
+	if not is_outside or outer == null or outer.state == BuildSite.State.BUILT:
+		return null
+	return outer if outer.revealed or near_open == null else near_open
 
 static func _upgrade_sites(tree: SceneTree, id: String) -> Array[BuildSite]:
 	var out: Array[BuildSite] = []

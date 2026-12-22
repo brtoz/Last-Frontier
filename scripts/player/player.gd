@@ -186,14 +186,18 @@ func pick_target(candidates: Array) -> Interactable:
 			best = it
 	return best
 
-## Gece dövüşünde bedel yuvaları ekranı kapatmasın: yakında zombi varken inşa noktası (boş ya da kurulu) seçilmez.
-## Kilitli yükseltme gece hiç çıkmaz.
+## Gece dövüşünde istemler ekranı kapatmasın: yakında zombi varken inşa noktası (boş ya da kurulu) ve kaynak
+## yığını seçilmez. Kilitli yükseltme gece hiç çıkmaz.
 func _hidden_now(it: Interactable) -> bool:
 	var site := it as BuildSite
-	if site == null or not DayNightManager.is_night():
+	if (site == null and not it is ResourcePickup) or not DayNightManager.is_night():
 		return false
-	return (site.state == BuildSite.State.BUILT and site.pay_cost(self).is_empty()) \
-		or TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, global_position, gun.config.fight_radius) != null
+	return (site != null and site.state == BuildSite.State.BUILT and site.pay_cost(self).is_empty()) or is_in_night_fight()
+
+## Gece ve yakında (`LeaderConfig.fight_radius`) zombi var.
+func is_in_night_fight() -> bool:
+	return DayNightManager.is_night() and not is_dead \
+		and TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, global_position, gun.config.fight_radius) != null
 
 func _set_target(t: Interactable) -> void:
 	if t == current_target:

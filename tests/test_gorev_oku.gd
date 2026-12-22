@@ -285,12 +285,17 @@ func _test_later_targets() -> void:
 	check(at.call(QuestObjective.REACH_REGION, "kasaba") > 1000.0 and is_nan(at.call(QuestObjective.REACH_REGION, "kasaba", 1500.0)), "bölgeye git: içindeyken ok yok")
 	var r2: float = at.call(QuestObjective.RESCUE, "SurvivorR2")
 	check(r2 > 1000.0 and r2 < 2000.0, "kurtarılacak kişinin yeri (%.0f)" % r2)
-	# Depo: Odun Atölyesi, sonra Çiftlik kurulmadan açılmaz; ok zincirdeki sıradaki noktayı gösterir.
+	# Depo: Odun Atölyesi kurulmadan açılmaz; ok zincirdeki sıradaki noktayı gösterir.
 	check(is_equal_approx(at.call(QuestObjective.BUILD, "storage"), _site("WoodWorkshop").global_position.x), "gizli Depo: önce Odun Atölyesi")
 	await _build("WoodWorkshop")
-	check(is_equal_approx(at.call(QuestObjective.BUILD, "storage"), _site("Farm").global_position.x), "sonra Çiftlik")
+	check(is_equal_approx(at.call(QuestObjective.BUILD, "storage"), _site("Storage").global_position.x), "ilk binadan sonra Depo'nun kendisi (Çiftlik beklenmez)")
+	# Yakın duvarın ötesindeki nokta dış duvarı bekler, sonra zincirdeki sırasını.
+	check(is_equal_approx(at.call(QuestObjective.BUILD, "medicine_depot"), _site("WallLeft").global_position.x), "dış duvar yokken ok duvar noktasını gösterir")
+	await _build("WallLeft")
 	await _build("Farm")
-	check(is_equal_approx(at.call(QuestObjective.BUILD, "storage"), _site("Storage").global_position.x), "Çiftlik kurulunca Depo'nun kendisi")
+	check(is_equal_approx(at.call(QuestObjective.BUILD, "medicine_depot"), _site("MetalWorkshop").global_position.x), "dış duvardan sonra zincirdeki sıra (kilitli masa değil)")
+	await _build("MetalWorkshop")
+	check(is_equal_approx(at.call(QuestObjective.BUILD, "medicine_depot"), _site("MedicineDepot").global_position.x), "yer açılınca noktanın kendisi")
 	check(at.call(QuestObjective.UPGRADE, "wall") < 0.0 and at.call(QuestObjective.UPGRADE, "wall", 300.0) > 0.0, "geliştirilecek yakın duvar")
 	for t in [[QuestObjective.UNLOCK_REGION, "orman", -1.0], [QuestObjective.UNLOCK_REGION, "askeri", 1.0],
 			[QuestObjective.FIND_DOCUMENT, "atlas_logosu", 1.0], [QuestObjective.FIND_DOCUMENT, "laboratuvar_kayitlari", -1.0],

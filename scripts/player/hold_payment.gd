@@ -2,7 +2,7 @@ class_name HoldPayment
 extends RefCounted
 ## Basılı tutarak ödeme (Aşama 1b). Oyuncu bedelli bir nesnenin yanında `interact` eylemini basılı tutar:
 ## bedel yuvaları tek tek dolar, hepsi dolunca nesnenin `interact()` işlevi bir kez çağrılır (bedeli o öder).
-## Erken bırakınca, lider yürüyünce ya da hedef değişince yuvalar geri boşalır. Stok yalnız sonda düşer;
+## Erken bırakınca, lider yürüyünce, hedef ya da bedel değişince yuvalar geri boşalır. Stok yalnız sonda düşer;
 ## bu yüzden yarım ödemede kaynak kaybolmaz ve kayda girecek bir ara durum yoktur.
 ## Kaynak yetmiyorsa eldeki kadar yuva dolar, `is_short()` true olur ve nesne bir kez reddeder.
 ## Süreler `LeaderConfig` ("Ödeme"). Çizim: `CostSlots`. Botlar `Interactable.interact()` ile doğrudan öder.
@@ -61,8 +61,8 @@ func tick(delta: float, actor: Node, current: Interactable, standing: bool) -> b
 		if c.is_empty():
 			release()
 		elif c != cost:
-			cost = c
-			_units = 0.0
+			# Bedel basılıyken değişti (duvarda kazık yerine yükseltme): yenisi yeni bir basış ister.
+			release()
 	var total := total_units()
 	if not _pressed or not standing:
 		_short = false

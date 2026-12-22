@@ -29,6 +29,14 @@ msgstr "%s (%s): done"
 msgid "%s (%s): tamam, %s"
 msgstr "%s (%s): done, %s"
 
+#: scripts/buildings/build_site.gd
+msgid "Kazık çak (%d/%d)"
+msgstr "Drive stakes (%d/%d)"
+
+#: scripts/buildings/build_site.gd
+msgid "Kazık çak (%s)"
+msgstr "Drive stakes (%s)"
+
 #: scripts/buildings/build_site.gd:145
 msgid "%s Sv.%d: %s araştırması gerekli"
 msgstr "%s Lv.%d: needs %s research"

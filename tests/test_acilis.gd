@@ -1,7 +1,7 @@
 extends Node
 ## Kingdom tarzı açılış: oyun iki köylüyle başlar, yalnız Karargâh'ın kaba inşaatı görünür; Karargâh
-## kurulunca iki yan nokta, iki yakın duvar ve iki kule açılır, sonra her kurulan nokta o yandaki bir
-## sonrakini açar. İki yakın duvar dış duvarları, dış duvar kendi yanındaki dış noktaları açar.
+## kurulunca iki yan nokta, iki yakın duvar ve iki kule açılır; bir yanda ilk bina kurulunca o yanda iki kilitsiz
+## nokta birden açık durur (ayrıntı: test_zincir.gd). İki yakın duvar dış duvarları, dış duvar kendi yanındaki dış noktaları açar.
 ## Ayrıca: ortak yerleşim sınırı (SettlementBounds) ve yerleşimdeki çizimlerin birbirine binmemesi.
 
 const MAP := "res://scenes/world/test_map.tscn"
@@ -58,10 +58,10 @@ func _test_rings(map: Node) -> void:
 
 	_build(map, "WallRight")
 	check(SettlementBounds.edges(get_tree()) == Vector2(near_l, outer_r), "dış duvar yalnız kendi yanında sınırı genişletir")
-	check(_site(map, "AmmoWorkshop").revealed and not _site(map, "Hospital").revealed, "sağ dış duvar kendi yanındaki ilk noktayı açar")
+	check(_site(map, "AmmoWorkshop").revealed and _site(map, "RepairStation").revealed, "sağ dış duvar kendi yanını sıraya sokar; kilitliler arkasını bekletmez")
 	check(not _site(map, "ResearchDesk").revealed, "öbür yan kapalı kalır")
 	_build(map, "WallLeft")
-	check(_site(map, "ResearchDesk").revealed and _site(map, "MedicineDepot").revealed and not _site(map, "MetalWorkshop").revealed,
+	check(_site(map, "ResearchDesk").revealed and _site(map, "MetalWorkshop").revealed and not _site(map, "MedicineDepot").revealed,
 			"sol dış duvar: hikâye kilitli masa zinciri bekletmez")
 	check(not u._is_outside(outer_l), "dış duvar kurulunca dışarısı onun ötesi")
 	check(is_equal_approx(wm.spawn_position(0).x, outer_l - wm.config.spawn_distance), "doğum yeri dış duvarla birlikte uzaklaşır")
@@ -250,20 +250,19 @@ func run() -> int:
 	var farm := map.get_node("BuildSites/Farm") as BuildSite
 	check(open2.has("Farm") and open2.has("EngineeringWorkshop"), "kurulan nokta sonrakini açar: %s" % str(open2))
 	check(not farm.is_locked() and not farm.pay_cost(null).is_empty(), "Çiftlik hikâyeyi beklemeden kurulabilir")
-	check(not open2.has("Storage"), "Depo, Çiftlik kurulmadan açılmaz")
+	check(open2.has("Storage"), "ilk binadan sonra Çiftlik ile Depo birlikte açılır")
 	farm._spawn_building(-1.0, {}, 1)
 	map.refresh_reveals()
-	check(_open(map).has("Storage"), "Çiftlik kurulunca Depo açılır")
 	check(not open2.has("WallLeft") and not open2.has("WallRight"), "yakın halka kapanmadan dış duvarlar kapalı")
 	_test_rings(map)
 
 	# Kayıt: açıklık kalıcıdır; eski kayıtta (alan yok) nokta açık gelir.
 	var d := storage.get_save_data()
 	check(d.get("revealed") == true, "açıklık kayda yazılır")
-	var metal := map.get_node("BuildSites/MetalWorkshop") as BuildSite
-	check(metal.get_save_data().get("revealed") == false, "kapalı nokta kayıtta kapalı")
-	metal.load_save_data({"state": BuildSite.State.EMPTY})
-	check(metal.revealed and metal.visible, "eski kayıtta nokta açık sayılır")
+	var last := map.get_node("BuildSites/MedicineDepot") as BuildSite
+	check(last.get_save_data().get("revealed") == false, "kapalı nokta kayıtta kapalı")
+	last.load_save_data({"state": BuildSite.State.EMPTY})
+	check(last.revealed and last.visible, "eski kayıtta nokta açık sayılır")
 
 	# İlk gece küçük dalga.
 	var cfg := load("res://data/zombies/wave_config.tres") as WaveConfig

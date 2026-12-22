@@ -151,7 +151,7 @@ func _test_spawn() -> void:
 	var p := _player()
 	var left := _wall_x(map, "WallNearLeft") - cfg.spawn_distance
 	var right := _wall_x(map, "WallNearRight") + cfg.spawn_distance
-	check(is_equal_approx(wm.spawn_position(0).x, left) and is_equal_approx(wm.spawn_position(1).x, right), "zombiler yakın duvarların 600 px ötesinde doğar")
+	check(is_equal_approx(wm.spawn_position(0).x, left) and is_equal_approx(wm.spawn_position(1).x, right), "zombiler yakın duvarların doğum uzaklığı kadar ötesinde doğar")
 	for x in [right - 200.0, right, right + 200.0]:
 		p.global_position.x = x
 		var sx := wm.spawn_position(1).x
@@ -187,7 +187,7 @@ func _test_spawn() -> void:
 				births.append(absf(z.spawn_x - (left if z.spawn_x < 0.0 else right)))
 				HealthComponent.of(z).take_damage(1.0e6)
 		early = early or (DayNightManager.is_early_dawn() and wm.wave_active)
-	check(births.size() == total and births.max() < 1.0, "baskının ve dalganın hepsi sınırın 600 px ötesinde doğdu (%d)" % births.size())
+	check(births.size() == total and births.max() < 1.0, "baskının ve dalganın hepsi sınırın doğum uzaklığı kadar ötesinde doğdu (%d)" % births.size())
 	check(not early and DayNightManager.is_early_dawn(), "baskın da ölünce şafak söker")
 	Engine.time_scale = old_scale
 	map.free()

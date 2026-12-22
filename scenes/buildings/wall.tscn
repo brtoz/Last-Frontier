@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://scripts/buildings/building.gd" id="1_bld"]
+[ext_resource type="Script" path="res://scripts/buildings/wall.gd" id="1_bld"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
 [ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
 [ext_resource type="Script" path="res://scripts/visual/building_visual.gd" id="s_2_vis"]

@@ -91,7 +91,7 @@ func can_interact(_actor: Node) -> bool:
 	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact reddeder (`deny`).
 	if building_data == null or not revealed:
 		return false
-	return state == State.EMPTY or (state == State.BUILT and can_upgrade_now_or_later())
+	return state == State.EMPTY or (state == State.BUILT and (can_upgrade_now_or_later() or stake_wall() != null))
 
 func get_prompt() -> String:
 	if building_data == null:
@@ -120,11 +120,17 @@ func pay_cost(_actor: Node) -> Dictionary:
 		return {}
 	if state == State.EMPTY:
 		return {} if _is_blocked() else typed_cost(building_data.cost)
+	var w := stake_wall()
+	if w != null:
+		return w.stake_cost()
 	var ld := next_level_data()
 	return typed_cost(ld.cost) if ld != null and not is_upgrading() and _upgrade_researched(ld) else {}
 
 func get_title() -> String:
 	var title := tr(building_data.display_name)
+	var w := stake_wall()
+	if w != null:
+		return tr("Kazık çak (%d/%d)") % [w.stake_rows() + 1, Wall.max_rows()]
 	if state == State.BUILT:
 		title = tr("%s Sv.%d") % [title, level() + 1]
 	if missing_builder():
@@ -142,7 +148,22 @@ func top_y() -> float:
 	return VisualKit.top_y(building) if state == State.BUILT and is_instance_valid(building) else super.top_y()
 
 func _is_blocked() -> bool:
-	return is_locked() or not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree())
+	return is_locked() or is_gated()
+
+## Hikâye, araştırma ya da ön şart (başka bina) kilidinde mi: nokta soluk ve kilit simgeli durur, zincirde
+## arkasındakini bekletmez (`test_map.gd`).
+func is_gated() -> bool:
+	return building_data != null and ((required_flag != &"" and not StoryState.has_flag(required_flag))
+			or not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree()))
+
+## Şu an kazık çakılabilecek duvar (yoksa null). Yükseltme önce gelir: karşılanabiliyorsa ya da ana görev onu
+## istiyorsa kazık sunulmaz. Yiyecek yetmiyorsa da yükseltmenin bedeli görünür.
+func stake_wall() -> Wall:
+	var w := building as Wall if state == State.BUILT and is_instance_valid(building) else null
+	if w == null or is_upgrading() or not w.can_stake() or not ResourceManager.can_afford(w.stake_cost()) or can_upgrade():
+		return null
+	var qm := QuestManager.find(get_tree())
+	return null if qm != null and qm.wants_upgrade(building_data.id) and next_level_data() != null else w
 
 func _upgrade_researched(ld: BuildingLevel) -> bool:
 	return ld.required_research == &"" or ResearchManager.is_research_done(get_tree(), ld.required_research)
@@ -151,7 +172,8 @@ func _on_interact(_actor: Node) -> void:
 	if building_data == null:
 		return
 	if state == State.BUILT:
-		if not start_upgrade():
+		var w := stake_wall()
+		if not (w.order_stakes() if w != null else start_upgrade()):
 			deny()
 		return
 	if state != State.EMPTY:
@@ -215,6 +237,9 @@ func start_upgrade() -> bool:
 	return true
 
 func _upgrade_prompt() -> String:
+	var w := stake_wall()
+	if w != null:
+		return tr("Kazık çak (%s)") % BuildingData.format_cost(w.stake_cost())
 	if is_upgrading():
 		return tr("%s geliştiriliyor (%%%d)") % [tr(building_data.display_name), int(job.ratio() * 100.0)]
 	var ld := next_level_data()

@@ -157,6 +157,8 @@ func near_hint() -> StringName:
 		return &""
 	if not HintStore.is_seen(FIRE) and TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, p.global_position, fire_range) != null:
 		return FIRE
+	if p.is_in_night_fight():
+		return &""
 	# Bina yıkılınca seçili nesne bir kare silinmiş kalabilir.
 	var id := hint_for(p.current_target, p) if is_instance_valid(p.current_target) else &""
 	return id if id != &"" and not HintStore.is_seen(id) else &""
@@ -225,6 +227,13 @@ func _check_orders() -> void:
 	elif um.can_order():
 		request_hint(CALL)
 
+## Gece dövüşünde ateş ipucundan başkası görünmez; ekrandaki gizlenir, sıradakiler bekler.
+func _is_fight_quiet() -> bool:
+	var p := _leader()
+	if p == null or not p.is_in_night_fight():
+		return false
+	return not (_shown == FIRE and (_panel.visible or _held)) and near_hint() != FIRE
+
 ## Telsiz ya da ses kaydı altyazısı aynı yere çizilir: o sürerken ipucu gizlenir, süresi işlemez.
 func _is_subtitle_on() -> bool:
 	var rp := get_tree().get_first_node_in_group(RecordingPlayer.GROUP) as RecordingPlayer if is_inside_tree() else null
@@ -232,16 +241,19 @@ func _is_subtitle_on() -> bool:
 
 func _process(delta: float) -> void:
 	_refused = null
-	if _is_subtitle_on():
+	if _is_subtitle_on() or _is_fight_quiet():
 		if _panel.visible:
 			_panel.visible = false
 			_held = true
 		return
 	if _held:
 		_held = false
-		_left = maxf(_left, min_after_hold)
-		_panel.visible = true
-		layout.call_deferred()
+		if near_hint() == FIRE and _is_context(_shown):
+			_queue.append(_shown)
+		elif near_hint() != FIRE:
+			_left = maxf(_left, min_after_hold)
+			_panel.visible = true
+			layout.call_deferred()
 	# Oyun duraklıyken ya da bir pencere açıkken _process zaten çalışmaz (duraklatılabilir düğüm).
 	if GameState.is_game_over:
 		return

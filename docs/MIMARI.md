@@ -2,12 +2,14 @@
 
 ## Dünya
 - Ana sahne: `scenes/world/test_map.tscn`. Zemin üst yüzeyi **y = 0**; her şey y = 0 üzerinde durur (yukarısı negatif y).
-- Harita x = -10500 ile +14500 arası (Aşama 6); yerleşim merkezi x = 0. Gece zombileri yerleşim sınırının `WaveConfig.spawn_distance` (600) px ötesinde doğar (`WaveManager.spawn_position(yan)`).
+- Harita x = -10500 ile +14500 arası (Aşama 6); yerleşim merkezi x = 0. Gece zombileri yerleşim sınırının `WaveConfig.spawn_distance` (500) px ötesinde doğar (`WaveManager.spawn_position(yan)`).
 
 ## Yerleşim sınırı ve halkalar (Aşama 1a)
 - **Tek sınır tanımı:** `SettlementBounds` (`scripts/world/settlement_bounds.gd`): `edges(tree) -> Vector2(sol, sağ)`, `edge_x(tree, yan)`, `contains(tree, x, pay)`. Bir yanın sınırı: kurulu en dış duvar; yoksa açılmış en yakın duvar noktası; o da yoksa Karargâh ± `SettlementConfig.bounds_fallback`. Kullananlar: asker hattı (`UnitManager.wall_inner_x`), birliklerin "duvar dışı" hesabı (`Unit._is_outside`, pay `UnitStats.outside_margin`), çanta (`PlayerBag.is_in_settlement`), dalganın doğum yeri, `tools/sim/sim_denge.gd`. Yeni kod duvarın içini/dışını kendisi hesaplamaz.
-- **Noktalar (`BuildSites`), soldan sağa:** WallLeft -922 · Metal Atölyesi · İlaç Deposu · Araştırma Masası · [araç -590, batı kampı -502] · **WallNearLeft -450** · Tower · Depo · Çiftlik · Odun Atölyesi · Karargâh 78 · Kışla · Mühendislik · TowerRight · **WallNearRight 486** · [hurda yığını 526, doğu kampı 590] · Mühimmat · Hastane · Jeneratör · Onarım · WallRight 1076. Çizimler birbirine binmez (`tests/test_acilis.gd`).
-- **Açılma (`test_map.gd`):** Karargâh → yakın duvarlar, iki kule, iki yan bina. İçteki binalar sırayla açılır. İki yakın duvar kurulunca dış duvarlar (`WallLeft`/`WallRight`, eski kayıttaki adlar) açılır; dışarıdaki bina noktaları o yandaki dış duvar kurulunca sırayla açılır.
+- **Noktalar (`BuildSites`), soldan sağa:** WallLeft -922 · İlaç Deposu · Metal Atölyesi · Araştırma Masası · [araç -590, batı kampı -502] · **WallNearLeft -450** · Tower · Depo · Çiftlik · Odun Atölyesi · Karargâh 78 · Kışla · Mühendislik · TowerRight · **WallNearRight 486** · [hurda yığını 526, doğu kampı 590] · Mühimmat · Hastane · Jeneratör · Onarım · WallRight 1076. Çizimler birbirine binmez (`tests/test_acilis.gd`).
+- **Açılma (`test_map.gd`):** Karargâh → yakın duvarlar, iki kule, iki yan bina. Bir yanda ilk bina kurulunca o yanda aynı anda `OPEN_PER_SIDE` (2) kilitsiz nokta açık durur (inşaatı süren de sayılır). Kilitli nokta (`BuildSite.is_gated()`: bayrak, ön şart binası ya da araştırma eksik) sayılmaz ve arkasını bekletmez. İki yakın duvar kurulunca dış duvarlar (`WallLeft`/`WallRight`, eski kayıttaki adlar) açılır; dışarıdaki bina noktaları o yandaki dış duvar kurulunca aynı sıraya eklenir. Açılan nokta kapanmaz (`tests/test_zincir.gd`).
+- **Nokta simgesi (`BuildSiteVisual`):** `badge()`: `&"lock"` (kilitli; nokta ayrıca `locked_alpha` ile soluk), rol adı (yalnız o rol kurar) ya da `&""`. `refresh_badge()` belli aralıkla çağrılır.
+- **Kazık (`Wall`, `scenes/buildings/wall.tscn`):** sayılar `data/settlement/wall_stakes.tres` (`WallStakesConfig`). `can_stake()`, `stake_cost()`, `order_stakes()`, `stake_rows()`, `Wall.max_rows()`; kayıtta `stake_hits` ve `stake_day` (binanın `building` alanı). İstem ve bedel `BuildSite.stake_wall()` üzerinden çıkar: karşılanabilen yükseltme ve ana görevin istediği yükseltme (`QuestManager.wants_upgrade(id)`) önce gelir.
 
 ## Bölgeler (Aşama 5)
 `Regions` altında soldan sağa: Orman [-4000, -1000) kilitli · Başlangıç [-1000, 1000) · Kasaba [1000, 4000) · Askerî [4000, 6500) kilitli.
@@ -165,10 +167,10 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 
 ## Bedel ve basılı tutma (Aşama 1b, KARARLAR 88)
 - Bedelli `Interactable` alt sınıfı `pay_cost(actor)` ({StringName: int}; kilitliyse boş, kaynak yetmese de dolu) ve `get_title()` (bedelsiz kısa ad) verir. Boş bedel = kısa dokunuş. Sahnedeki String anahtarlı bedel `Interactable.typed_cost()` ile çevrilir. `top_y()` çizimin tepesidir.
-- `Player.payment` (`HoldPayment`) `interact` basılıyken ve lider dururken ilerler, sonunda `interact()`'i bir kez çağırır; stoktan yine nesne düşer. Yarım ödeme kayda girmez. Süreler `LeaderConfig.pay_*`.
+- `Player.payment` (`HoldPayment`) `interact` basılıyken ve lider dururken ilerler, sonunda `interact()`'i bir kez çağırır; stoktan yine nesne düşer. Yarım ödeme kayda girmez; basılıyken bedel değişirse ödeme durur, yeni basış ister. Süreler `LeaderConfig.pay_*`.
 - `TouchControls` parmağı izler (joystick, düğmeler, uzun sürükleme ve ikinci parmak ödeme sayılmaz). `ContextButton` adı ve `CostSlots`'u nesnenin üstüne, ekranın içine ve HUD'un dışına yerleştirir (`block_rect()`). Duraklayınca, uygulama arkaya geçince ve kontroller gizlenince ödeme, emir düğmesi ve `VirtualJoystick` parmağı bırakır.
 - Üst şerit: ipucu (`HintOverlay`) ve telsiz altyazısı (`RecordingPlayer`) `Hud.message_band(alan)` / `message_spot(alan, boy)` ile görev satırının sağına yerleşir; `Hud` `hud` grubundadır. Altyazı oyun sürerken dokunuşu almaz ve `ContextButton` onun yerinden kaçınır (`RecordingPlayer.panel_rect()`).
-- Nesne seçimi `Player.pick_target`: en yakın nesne; ana görevin istediği noktaya `LeaderConfig.quest_target_bonus` px öncelik. Gece `fight_radius` içinde zombi varken ya da yükseltme kilitliyken kurulu bina seçilmez. `BuildSite.missing_builder()`: binanın istediği özel rol yerleşimde yok (ad bunu yazar, ödeme sürer).
+- Nesne seçimi `Player.pick_target`: en yakın nesne; ana görevin istediği noktaya `LeaderConfig.quest_target_bonus` px öncelik. Gece `fight_radius` içinde zombi varken ya da yükseltme kilitliyken kurulu bina seçilmez; zombi yakınken yığın da seçilmez ve ateş dışındaki ipuçları gizlenir (`Player.is_in_night_fight()`). `BuildSite.missing_builder()`: binanın istediği özel rol yerleşimde yok (ad bunu yazar, ödeme sürer).
 - Botlar ve testler `Player.try_interact()` ya da `interact()` ile basılı tutmadan öder.
 
 ## İnşa ve işçi akışı

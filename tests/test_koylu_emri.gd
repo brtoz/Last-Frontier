@@ -252,10 +252,12 @@ func _test_room_and_roles() -> void:
 	ej.required_role = E
 	JobBoard.post(ej)
 	check(um.send_workers(ej) == 1 and ej.has_worker(eng) and um.called().size() == 5 - site.job.max_workers, "mühendis işine peşindeki köylü değil mühendis girer")
-	var left := um.called()[0] as Unit
+	# Kalanlardan işe en yakını girer (hangisi olduğu koşudan koşuya değişir).
+	var rest := um.called()
 	var clear := Job.new(Job.Type.CLEAR, spot, 1000.0)
 	JobBoard.post(clear)
-	check(um.send_workers(clear) == 1 and clear.has_worker(left), "kalan köylü sonraki işe girer")
+	check(um.send_workers(clear) == 1 and rest.has(clear.worker), "kalan köylü sonraki işe girer")
+	var left := clear.worker as Unit
 	# Daha öncelikli bir inşaat açılınca verilen iş bırakılmaz; bitince her zamanki sıra geçerlidir.
 	var other := Job.new(Job.Type.BUILD, spot, 1000.0)
 	other.max_workers = 1
@@ -277,9 +279,10 @@ func _test_who_is_called() -> void:
 	var builder := _workers()[0] as Unit
 	var other := _workers()[1] as Unit
 	site.interact(player)
-	JobBoard.release(site.job)
-	builder.start_job(site.job)
+	# Ödemeyle hangisinin çağrıldığı yerlerine bağlıdır: ikisi de bıraktırılır, işe `builder` girer.
+	builder._drop_job()
 	other._drop_job()
+	check(builder.start_job(site.job), "inşaata biri verildi")
 	other.global_position.x = um.setup.rally_radius + 100.0
 	other.process_mode = Node.PROCESS_MODE_DISABLED
 	var denied: Array[String] = []

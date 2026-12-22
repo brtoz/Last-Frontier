@@ -10,6 +10,10 @@ extends Node
 ## Boş noktada binanın iskele karesi soluk gösterilsin mi (kaba inşaat) ve saydamlığı.
 @export var ghost_when_empty := true
 @export var ghost_alpha := 1.0
+## Kilitli noktanın saydamlığı.
+@export var locked_alpha := 0.4
+## Kilit ve mühendis simgesinin yüksekliği (yerel y).
+@export var badge_y := -36.0
 
 ## Kaba inşaatın zemini: taş temel şeridi ve kenarda kalas yığını (iskele karesinin altında, kodla çizilir).
 class Foundation extends Node2D:
@@ -53,6 +57,26 @@ class NoWorkerSign extends Node2D:
 	func _process(_delta: float) -> void:
 		modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.006)
 
+## Boş noktanın simgesi: kilitliyse asma kilit, yoksa işi yapacak özel rol (mühendis).
+class SiteBadge extends Node2D:
+	var role: StringName = &"":
+		set(value):
+			if role != value:
+				role = value
+				queue_redraw()
+	func _draw() -> void:
+		draw_rect(Rect2(-11, -11, 22, 22), Color("2b2438"))
+		draw_rect(Rect2(-10, -10, 20, 20), Color("f2ead8"))
+		if role != &"":
+			var tex := UiIcons.role_icon(role)
+			if tex != null:
+				draw_texture(tex, Vector2(-8, -8))
+			return
+		draw_rect(Rect2(-4, -7, 8, 8), Color("6a5f72"), false, 2.0)
+		draw_rect(Rect2(-6, -1, 12, 8), Color("2b2438"))
+		draw_rect(Rect2(-5, 0, 10, 6), Color("f5c542"))
+		draw_rect(Rect2(-1, 1, 2, 4), Color("2b2438"))
+
 ## Görev hedefi işareti: ana görevin istediği (gizliyse onu açacak) boş inşa noktasının üstünde inip kalkan lamba sarısı ok.
 class GoalMark extends Node2D:
 	var base_y := -60.0
@@ -70,6 +94,9 @@ const GOAL_GAP := 12.0
 
 var _sign: NoWorkerSign
 var _idle_time := 0.0
+var _badge: SiteBadge
+## Nokta kilitli mi (`BuildSite.is_gated`; aralıklarla yoklanır).
+var _gated := false
 var _goal: GoalMark
 var _goal_tex: Texture2D
 var _goal_poll := 0.0
@@ -98,6 +125,30 @@ func _process(delta: float) -> void:
 	if _goal_poll <= 0.0:
 		_goal_poll = GOAL_POLL_SEC
 		refresh_goal()
+		refresh_badge()
+
+## Kilit durumunu ve boş noktanın simgesini tazeler.
+func refresh_badge() -> void:
+	var s := site as BuildSite
+	var empty := s != null and s.revealed and s.state == BuildSite.State.EMPTY and s.building_data != null
+	_gated = empty and s.is_gated()
+	var role: StringName = &"" if not empty or _gated else s.building_data.builder_role
+	var on := _gated or role != &""
+	if on and _badge == null:
+		_badge = SiteBadge.new()
+		_badge.name = "SiteBadge"
+		_badge.position.y = badge_y
+		_badge.z_index = 4
+		site.add_child(_badge)
+	if _badge != null:
+		_badge.visible = on
+		_badge.role = role
+
+## Boş noktadaki simge: &"lock", rol adı ya da boş.
+func badge() -> StringName:
+	if _badge == null or not _badge.visible:
+		return &""
+	return &"lock" if _gated else _badge.role
 
 ## Oyuncu yanına gelince görev oku yerini bedel yuvalarına bırakır.
 func _on_target_changed(t: Node) -> void:
@@ -179,8 +230,10 @@ func refresh() -> void:
 	var empty: bool = int(site.get("state")) == BuildSite.State.EMPTY and site.get("revealed") != false
 	var show: bool = (building or (empty and ghost_when_empty)) and visual.has_frames() and visual.frames.has_animation(&"construction")
 	visual.visible = show
-	visual.modulate = Color(1, 1, 1, 1.0 if building else ghost_alpha)
+	visual.modulate = Color(1, 1, 1, 1.0 if building else (locked_alpha if _gated else ghost_alpha))
 	_refresh_foundation(show and empty)
+	if _foundation != null:
+		_foundation.modulate.a = locked_alpha if _gated else 1.0
 	if show:
 		VisualKit.show_frame(visual, &"construction", ratio)
 	_place_progress_bar()

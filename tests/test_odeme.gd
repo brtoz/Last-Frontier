@@ -520,8 +520,15 @@ func _test_choice_and_role() -> void:
 	TargetIndex.invalidate()
 	await _physics(4)
 	check(player.current_target != empty and not slots.visible, "yakında zombi varken gece boş noktanın yuvaları yok")
+	var heap := WOOD_PICKUP.instantiate() as ResourcePickup
+	map.add_child(heap)
+	heap.global_position = player.global_position
+	check(player.pick_target([heap]) == null and not slots.visible, "gece dövüşünde yığın istemi çıkmaz")
 	z.global_position.x = player.global_position.x + CONFIG.fight_radius + 40.0
 	TargetIndex.invalidate()
+	await _physics(4)
+	check(player.pick_target([heap]) == heap, "zombi uzaktayken gece yığın toplanır")
+	heap.free()
 	await _physics(4)
 	check(player.current_target == empty and slots.visible, "zombi uzaktayken gece yuvalar durur")
 	z.global_position.x = player.global_position.x + 200.0

@@ -6,11 +6,13 @@ extends Node2D
 @export var encounter_first_day := 2
 
 ## Kingdom tarzı açılış: yeni oyunda yalnız Karargâh'ın kaba inşaatı görünür. Karargâh kurulunca iki
-## yanındaki bina noktası, iki yakın duvar ve iki kule açılır; sonra kurulan her bina noktası o yandaki bir
-## sonrakini açar. İki yakın duvar kurulunca dış duvarlar açılır; yakın duvarın ötesindeki bina noktaları
-## ancak o yandaki dış duvar kurulunca açılmaya başlar.
+## yanındaki ilk bina noktası, iki yakın duvar ve iki kule açılır. Bir yanda ilk bina kurulunca o yanda aynı anda
+## `OPEN_PER_SIDE` kurulmamış nokta açık durur; kilitli nokta (`BuildSite.is_gated`) sayılmaz, arkasını bekletmez.
+## İki yakın duvar kurulunca dış duvarlar açılır; yakın duvarın ötesindeki bina noktaları ancak o yandaki dış
+## duvar kurulunca sıraya girer.
 @export var progressive_reveal := true
 const HQ_SITE := "Headquarters"
+const OPEN_PER_SIDE := 2
 ## Yakın halka [sol, sağ]. Dış duvarların adları eski kayıtlar için değişmedi.
 const NEAR_WALLS: Array[String] = ["WallNearLeft", "WallNearRight"]
 const OUTER_WALLS: Array[String] = ["WallLeft", "WallRight"]
@@ -68,22 +70,29 @@ func refresh_reveals() -> void:
 			if s == hq or RING_SITES.has(nm) or OUTER_WALLS.has(nm) or signf(dx) != side:
 				continue
 			(outer if absf(dx) > near_dist else inner).append(s)
-		_reveal_chain(inner, hq.global_position.x)
+		_sort_outward(inner, hq.global_position.x)
 		if _is_built(by_name.get(OUTER_WALLS[i])):
-			_reveal_chain(outer, hq.global_position.x)
+			_sort_outward(outer, hq.global_position.x)
+			inner.append_array(outer)
+		_reveal_chain(inner)
 
 func _is_built(s: BuildSite) -> bool:
 	return s != null and s.state == BuildSite.State.BUILT
 
-## İçten dışa: nokta açılır; kurulmuşsa ya da hikâye kilidindeyse zincir bir sonrakine geçer.
-func _reveal_chain(chain: Array, hq_x: float) -> void:
+func _sort_outward(chain: Array, hq_x: float) -> void:
 	chain.sort_custom(func(a: BuildSite, b: BuildSite) -> bool:
 		return absf(a.global_position.x - hq_x) < absf(b.global_position.x - hq_x))
+
+## İçten dışa: sıradaki kilitsiz noktalar açılır (yanda bina yokken bir, sonra `OPEN_PER_SIDE`). Aradaki kurulu ve
+## kilitli noktalar da açılır ama sayılmaz. İnşaatı süren nokta yerini bina bitince bırakır.
+func _reveal_chain(chain: Array) -> void:
+	var left := OPEN_PER_SIDE if chain.any(_is_built) else 1
 	for s: BuildSite in chain:
 		s.set_revealed(true)
-		var story_locked := s.required_flag != &"" and not StoryState.has_flag(s.required_flag)
-		if not _is_built(s) and not story_locked:
-			return
+		if not _is_built(s) and (s.state == BuildSite.State.BUILDING or not s.is_gated()):
+			left -= 1
+			if left <= 0:
+				return
 
 var _reveal_poll := 0.0
 
