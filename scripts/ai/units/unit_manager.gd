@@ -13,7 +13,8 @@ extends Node
 ## Alt düğüm `RepairManager` hasarlı binalar için onarım işi ilan eder; `MoraleEvents` moral olaylarını
 ## `Settlement`'e bağlar (A1).
 ## A1: enfeksiyon zarı (`roll_infection`, `seed_infection`), gün doğumunda enfeksiyonun ilerlemesi ve
-## gece savaşan askerlerin dinlenmesi, eşlik (`set_escort`, `escorts`), `get_infected()`.
+## gece savaşan askerlerin dinlenmesi, `get_infected()`.
+## 1b: asker emri (`toggle_order`, `rally`, `hold_here`, `escorts`); emirli asker yan dağılımına girmez.
 
 const UNIT_SCENE := preload("res://scenes/units/unit.tscn")
 const INFECTION_PATH := Unit.INFECTION_PATH
@@ -84,6 +85,7 @@ func _ready() -> void:
 	EventBus.day_started.connect(_on_phase_changed)
 	EventBus.building_completed.connect(_on_building_event)
 	EventBus.building_destroyed.connect(_on_building_event)
+	EventBus.unit_orders_changed.connect(_on_orders_changed)
 	EventBus.unit_injured.connect(_on_injury_event)
 	EventBus.unit_healed.connect(_on_injury_event)
 	EventBus.unit_infected.connect(_on_injury_event)
@@ -252,15 +254,17 @@ func _pick_for_change(from_role: StringName) -> Unit:
 ## Askerleri iki yana dengeli dağıtır (sol: ceil(n/2), sağ: floor(n/2)). Her yanda önce sınırı vurabilen
 ## kulelerin DefendPoint'i (kule başına `tower_capacity`), sonra duvarın iç tarafı kullanılır. Dış duvar
 ## kurulunca yakın halkada kalan kule savunma noktası sayılmaz: askerler dış duvara gider.
+## Emirli askere dokunulmaz; bir yanın hattını tutan mevzi o yanın askeri sayılır, emirsizler öbür yanı doldurur.
 func assign_defense() -> void:
-	var soldiers := _fit_soldiers()
+	var soldiers := _free_soldiers()
 	if soldiers.is_empty():
 		return
-	if soldiers.size() == 1:
+	var held := _held_sides()
+	if soldiers.size() == 1 and held == Vector2i.ZERO:
 		_apply_solo(soldiers[0], solo_side)
 		return
 	soldiers.sort_custom(func(a: Unit, b: Unit) -> bool: return a.global_position.x < b.global_position.x)
-	var n_left := ceili(soldiers.size() / 2.0)
+	var n_left := clampi(ceili((soldiers.size() + held.x + held.y) / 2.0) - held.x, 0, soldiers.size())
 	var left := soldiers.slice(0, n_left)
 	var right := soldiers.slice(n_left)
 	right.reverse()  # en sağdaki en dış noktaya
@@ -268,10 +272,11 @@ func assign_defense() -> void:
 	_assign_side(right, 1.0)
 
 ## Tek asker (KARARLAR #8): gece merkezde bekler, zombi yaklaşan yana geçer; o yanın duvarının
-## iç tarafına kadar gidebilir. Gündüz ve zombi yokken merkez.
+## iç tarafına kadar gidebilir. Gündüz ve zombi yokken merkez. Yalnız emirsiz askere uygulanır; bir yanı
+## mevzideki asker tutuyorsa tek emirsiz asker öbür yanda durur (`assign_defense`).
 func _update_solo_soldier() -> void:
-	var soldiers := _fit_soldiers()
-	if soldiers.size() != 1:
+	var soldiers := _free_soldiers()
+	if soldiers.size() != 1 or _held_sides() != Vector2i.ZERO:
 		solo_side = 0.0
 		return
 	var side := threatened_side() if DayNightManager.is_night() else 0.0
@@ -304,9 +309,10 @@ func threatened_side() -> float:
 func _is_attacker(z: Node) -> bool:
 	return Targeting.is_alive(z) and not (z is Zombie and (z as Zombie).roam_enabled)
 
-## Duvarı aşan her zombiye, o an dövüşmeyen en yakın asker gönderilir (Karargâh'ı dövmesin).
+## Duvarı aşan her zombiye, o an dövüşmeyen en yakın asker gönderilir (Karargâh'ı dövmesin). Liderin
+## peşindekiler gitmez; mevzideki yalnız kendi bölgesine (`_guards`), emirsiz boş asker yoksa gider.
 func _update_intercepts() -> void:
-	var soldiers := _fit_soldiers() if DayNightManager.is_night() else []
+	var soldiers := _fit_soldiers().filter(func(u: Unit) -> bool: return not u.escort) if DayNightManager.is_night() else []
 	for u: Unit in get_units(Const.ROLE_SOLDIER):
 		if not soldiers.has(u) or not Targeting.is_alive(u.intercept):
 			u.intercept = null
@@ -320,13 +326,26 @@ func _update_intercepts() -> void:
 		if not SettlementBounds.contains(get_tree(), x):
 			continue
 		var best: Unit = null
+		var best_score := INF
 		for u: Unit in soldiers:
-			if u.intercept == null and u.state != Unit.State.FIGHTING \
-					and (best == null or absf(u.global_position.x - x) < absf(best.global_position.x - x)):
+			if u.intercept != null or u.state == Unit.State.FIGHTING or not _guards(u, x):
+				continue
+			var score := absf(u.global_position.x - x) + (100000.0 if u.is_holding() else 0.0)
+			if score < best_score:
 				best = u
-		if best == null:
-			return
-		best.intercept = z
+				best_score = score
+		if best != null:
+			best.intercept = z
+
+## İçerideki `x` bu askerin bölgesinde mi: emirsiz asker her yere bakar, mevzideki kendi çevresine ve
+## mevzisinden Karargâh'a kadar olan araya (Karargâh'ın dibi dahil).
+func _guards(u: Unit, x: float) -> bool:
+	if not u.is_holding():
+		return true
+	var post := u.hold_goal()
+	var hq := SettlementBounds.hq_x(get_tree())
+	return absf(x - post) <= unit_stats.detect_range \
+			or (x >= minf(post, hq) - setup.hold_hq_margin and x <= maxf(post, hq) + setup.hold_hq_margin)
 
 func _apply_solo(u: Unit, side: float) -> void:
 	if side == 0.0:
@@ -375,6 +394,19 @@ func _towers_on_side(side: float) -> Array[Watchtower]:
 ## Savaşabilen (yaralı ya da enfekte olmayan) askerler.
 func _fit_soldiers() -> Array:
 	return get_units(Const.ROLE_SOLDIER).filter(func(u: Unit) -> bool: return not u.needs_care())
+
+## Emirsiz, savaşabilen askerler (yan dağılımı bunlara uygulanır).
+func _free_soldiers() -> Array:
+	return _fit_soldiers().filter(func(u: Unit) -> bool: return not u.has_order())
+
+## Mevzisi sol (x) ve sağ (y) savunma hattını menzilinde tutan asker sayısı.
+func _held_sides() -> Vector2i:
+	var out := Vector2i.ZERO
+	for u: Unit in _fit_soldiers():
+		if u.is_holding():
+			out.x += int(absf(u.hold_x - wall_inner_x(-1.0)) <= unit_stats.attack_range)
+			out.y += int(absf(u.hold_x - wall_inner_x(1.0)) <= unit_stats.attack_range)
+	return out
 
 # --- Yaralılar ve doktorlar ---
 ## Yaralı canlı birlikler.
@@ -494,7 +526,7 @@ func roll_infection(chance: float) -> bool:
 func seed_infection(seed_value: int) -> void:
 	_infection_rng.seed = seed_value
 
-## Gün doğumu: enfeksiyon bir gün ilerler (ölüm / uyarı), gece savaşan askerler dinlenir.
+## Gün doğumu: enfeksiyon bir gün ilerler (ölüm / uyarı), mevzi emri biter, gece savaşan askerler dinlenir.
 ## Kayıt yüklemesinde ve aynı gün için tekrar yayılan day_started sayılmaz.
 func _on_day_started(day: int) -> void:
 	if day <= _last_day or SaveManager.is_loading():
@@ -502,29 +534,80 @@ func _on_day_started(day: int) -> void:
 	var steps := day - _last_day
 	_last_day = day
 	for u: Unit in get_units():
+		if u.is_holding():
+			u.clear_orders()
 		for i in steps:
 			u.advance_infection_day()
 		if u.is_alive():
 			u.on_day_started()
 
-# --- Eşlik (A1, GDD 6.5 FOLLOWING) ---
-## Askerin "Eşlik" ayarını açar/kapatır. Yalnız asker; en çok `setup.max_escorts` asker. Olmadıysa false.
+# --- Emir: Topla / Burada tut (KARARLAR 89) ---
+## Tek düğme: peşinde asker yoksa yakındakileri toplar, varsa liderin durduğu yerde (`x`) mevzilendirir.
+## Verilen emir: &"rally", &"hold" ya da yakında asker yoksa &"".
+func toggle_order(x: float) -> StringName:
+	if not escorts().is_empty():
+		hold_here(x)
+		return &"hold"
+	return &"rally" if rally(x) > 0 else &""
+
+## `rally_radius` içindeki savaşabilen askerleri (en yakın `max_escorts`) liderin peşine takar. Sayısını verir.
+func rally(x: float) -> int:
+	var near := _fit_soldiers().filter(func(u: Unit) -> bool:
+		return not u.has_pending_role() and absf(u.global_position.x - x) <= setup.rally_radius)
+	near.sort_custom(func(a: Unit, b: Unit) -> bool:
+		return absf(a.global_position.x - x) < absf(b.global_position.x - x))
+	var n := 0
+	for u: Unit in near:
+		if set_escort(u, true):
+			n += 1
+	return n
+
+## Liderin peşindekiler `x`'te mevzilenir. Yakındaki kule (yer varsa), sonra savunma hattı (duvarın içi)
+## yeğlenir; ikisi de uzaksa tam orası. Emir gün doğunca biter.
+func hold_here(x: float) -> void:
+	var side := -1.0 if x < setup.settlement_x else 1.0
+	var front := wall_inner_x(side)
+	var at_wall := absf(front - x) <= setup.hold_snap
+	var points: Array[Vector2] = []  # x: konum, y: kapasite
+	for t in _towers_on_side(side):
+		var tx := t.get_defend_position().x
+		if absf(tx - x) <= setup.hold_snap and (not at_wall or _tower_covers(t, front)):
+			points.append(Vector2(tx, setup.tower_capacity))
+	points.append(Vector2(front if at_wall else x, INF))
+	var idx := 0
+	var slot := 0
+	for u: Unit in escorts():
+		while slot >= points[idx].y or _is_held(points[idx].x - side * slot * setup.defend_spacing):
+			slot += 1
+			if slot >= points[idx].y:
+				idx += 1
+				slot = 0
+		u.escort = false
+		u.hold_x = points[idx].x - side * slot * setup.defend_spacing
+	EventBus.unit_orders_changed.emit()
+
+## `x`'te mevzilenmiş asker var mı.
+func _is_held(x: float) -> bool:
+	return _fit_soldiers().any(func(u: Unit) -> bool: return absf(u.hold_x - x) < setup.defend_spacing * 0.5)
+
+## Sınırın içindeki en yakın x (savunma hattının içi).
+func clamp_inside(x: float) -> float:
+	return clampf(x, wall_inner_x(-1.0), wall_inner_x(1.0))
+
+## Askeri liderin peşine takar ya da bırakır. Yalnız asker; en çok `setup.max_escorts` asker. Olmadıysa false.
 func set_escort(unit: Unit, on: bool) -> bool:
 	if unit == null or not unit.is_alive():
 		return false
-	if not on:
-		unit.escort = false
-		_refresh_escorts()
-		return true
-	if unit.role != Const.ROLE_SOLDIER:
+	if on and (unit.role != Const.ROLE_SOLDIER or (not unit.escort and escorts().size() >= setup.max_escorts)):
 		return false
-	if not unit.escort and escorts().size() >= setup.max_escorts:
-		return false
-	unit.escort = true
-	_refresh_escorts()
+	unit.escort = on
+	if on:
+		unit.hold_x = NAN
+		unit.rest_left = 0.0
+	EventBus.unit_orders_changed.emit()
 	return true
 
-## Eşlik ayarı açık canlı askerler (katılım sırasıyla).
+## Liderin peşindeki canlı askerler (katılım sırasıyla).
 func escorts() -> Array:
 	var out := get_units(Const.ROLE_SOLDIER).filter(func(u: Unit) -> bool: return u.escort)
 	out.sort_custom(func(a: Unit, b: Unit) -> bool: return a.join_index < b.join_index)
@@ -534,6 +617,10 @@ func _refresh_escorts() -> void:
 	var list := escorts()
 	for i in list.size():
 		(list[i] as Unit).escort_slot = i
+
+func _on_orders_changed() -> void:
+	_refresh_escorts()
+	_defense_dirty = true
 
 # --- Açlık (KARARLAR #19) ---
 ## Gün doğumunda I yayar: `hungry` kadar birlik o gün aç kalır (en son katılanlar). Diğerleri doyar.
@@ -587,6 +674,8 @@ func get_save_data() -> Dictionary:
 			"cure_medicated": u.cure_medicated,
 			"cure_progress": u.cure_progress,
 			"escort": u.escort,
+			"hold": u.is_holding(),
+			"hold_x": u.hold_x if u.is_holding() else 0.0,
 			"cargo_type": String(u.cargo_type),
 			"cargo_amount": u.cargo_amount,
 		})
@@ -621,7 +710,11 @@ func load_save_data(data: Dictionary) -> void:
 			u.infected_days = int(d.get("infected_days", 0))
 			u.cure_medicated = bool(d.get("cure_medicated", false))
 			u.cure_progress = float(d.get("cure_progress", 0.0))
-		u.escort = bool(d.get("escort", false)) and role == Const.ROLE_SOLDIER
+		# Emir kayda girer (eski kayıtta mevzi yoktur; "Eşlik" açık asker liderin peşinde başlar).
+		if role == Const.ROLE_SOLDIER and not u.needs_care():
+			u.escort = bool(d.get("escort", false))
+			if bool(d.get("hold", false)) and not u.escort:
+				u.hold_x = float(d.get("hold_x", 0.0))
 		var cargo := StringName(String(d.get("cargo_type", "")))
 		if Const.ALL_RESOURCES.has(cargo):
 			u.set_cargo(cargo, int(d.get("cargo_amount", 0)))
@@ -629,7 +722,7 @@ func load_save_data(data: Dictionary) -> void:
 	var esc := escorts()
 	for i in range(setup.max_escorts, esc.size()):
 		(esc[i] as Unit).escort = false
-	_refresh_escorts()
+	EventBus.unit_orders_changed.emit()
 	_last_day = DayNightManager.day
 	_defense_dirty = true
 	EventBus.population_changed.emit(get_counts())

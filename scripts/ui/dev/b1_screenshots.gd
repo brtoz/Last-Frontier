@@ -66,11 +66,11 @@ func _run(lang: String) -> void:
 	menu.open()
 	await _frames(5)
 	await _shot("%s_03_yonetim_moral" % lang)
-	# Birlikler sayfasını enfekte listesi ve eşlik bölümüne kaydır
+	# Birlikler sayfasını enfekte listesine kaydır
 	var scroll := menu._pages[ManagementMenu.TAB_UNITS].get_parent() as ScrollContainer
 	scroll.scroll_vertical = 10000
 	await _frames(5)
-	await _shot("%s_04_yonetim_enfekte_eslik" % lang)
+	await _shot("%s_04_yonetim_enfekte" % lang)
 	menu.select_tab(ManagementMenu.TAB_EQUIPMENT)
 	await _frames(5)
 	await _shot("%s_05_ekipman" % lang)

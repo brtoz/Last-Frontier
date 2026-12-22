@@ -52,6 +52,8 @@ signal zombie_died(zombie: Node)
 # --- D. Birlikler ---
 signal unit_spawned(unit: Node)
 signal unit_died(unit: Node)
+## Bir askerin emri (peşinde / mevzide) değişti.
+signal unit_orders_changed
 signal unit_role_changed(unit: Node, role: StringName)
 ## Rol başına birlik sayısı değişti, ör. {&"worker": 2, &"soldier": 1}.
 signal population_changed(counts: Dictionary)

@@ -5,7 +5,7 @@ extends Node
 ## - Bildirimler: enfeksiyon, enfeksiyon uyarısı ("yarın ölecek"), iyileşme, ekipman, gizli oda, nüfus sınırı,
 ##   hava uyarısı, çanta teslimi, moral kademesi.
 ## - Yönetim ekranı: moral ayrıntısı ve son olaylar (çevrilmiş neden), nüfus + Karargâh, enfekte listesi ve kalan
-##   gün, Eşlik düğmeleri sınırı (en çok 2) korur, atölye/jeneratör satırı.
+##   gün, atölye/jeneratör satırı.
 ## - Ekipman sayfası: bulunan (simge, ad, açıklama) ve bulunmayan ("?") durumları.
 ## - Game Over ve sonsöz ekranında "Tamamlanan görevler" satırı.
 ## - Bağlamsal ipuçları sıraya girer, bir kez gösterilir.
@@ -199,36 +199,6 @@ func _test_management() -> void:
 	check(menu.infected_lines()[0].contains("yarın ölecek"), "son gün: %s" % str(menu.infected_lines()))
 	sick.infected = false
 	sick.infected_days = 0
-	# Eşlik: üç asker; en çok iki eşlik
-	for e in um.escorts():
-		um.set_escort(e, false)
-	# Oyun iki köylüyle başlar: üç asker için eksik kalan doğrudan doğurulur.
-	while um.get_units().size() < 4:
-		um.spawn_unit(Const.ROLE_SOLDIER, Vector2(um.setup.settlement_x, 0.0))
-	var soldiers: Array = um.get_units(Const.ROLE_SOLDIER)
-	units = um.get_units()
-	var i := 0
-	while soldiers.size() < 3 and i < units.size():
-		var w: Unit = units[i]
-		if w.role != Const.ROLE_SOLDIER and w != sick:
-			w.role = Const.ROLE_SOLDIER
-		soldiers = um.get_units(Const.ROLE_SOLDIER)
-		i += 1
-	menu.refresh()
-	check(menu.escort_button_count() == soldiers.size() and soldiers.size() >= 3, "her asker için eşlik düğmesi: %d" % menu.escort_button_count())
-	check(menu.escort_heading_text() == "Eşlik: 0/2", "eşlik başlığı: %s" % menu.escort_heading_text())
-	menu.escort_button(0).pressed.emit()
-	menu.escort_button(1).pressed.emit()
-	check(um.escorts().size() == 2, "iki asker eşlikte")
-	check(menu.escort_heading_text() == "Eşlik: 2/2", "eşlik başlığı 2/2")
-	check(menu.escort_button(0).button_pressed and menu.escort_button(0).text == "Eşlik: açık", "açık düğme metni")
-	check(menu.escort_button(2).disabled and menu.escort_button(2).text == "Eşlik: kapalı", "sınır dolunca üçüncü düğme kapalı")
-	menu.escort_button(2).pressed.emit()
-	check(um.escorts().size() == 2, "üçüncü asker sınırı aşamaz")
-	menu.escort_button(0).pressed.emit()
-	check(um.escorts().size() == 1 and not menu.escort_button(2).disabled, "biri kapanınca üçüncü düğme açılır")
-	for e in um.escorts():
-		um.set_escort(e, false)
 	# Ekipman sayfası
 	menu.select_tab(ManagementMenu.TAB_EQUIPMENT)
 	await _frames()
@@ -329,7 +299,7 @@ func _english_at(y1: Node, size: Vector2i) -> void:
 	var hud: Hud = m.hud
 	var menu: ManagementMenu = m.menu
 	var um: UnitManager = m.um
-	# Doldurulmuş durum: moral olayları, yağmur/sis, enfekte, eşlik, Telsiz Yükselticisi, ekipman
+	# Doldurulmuş durum: moral olayları, yağmur/sis, enfekte, Telsiz Yükselticisi, ekipman
 	for r in ManagementMenu.MORALE_REASONS:
 		Settlement.add_morale(-6.0, r)
 	Weather.set_current(Weather.RAIN)

@@ -143,6 +143,12 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - **Karargâh ve lider (Aşama 1b, KARARLAR 82, 87):** Karargâh'ın çarpışması katman 5'tedir; dalga zombisinin `settlement_x`'i Karargâh'tır, dibine gelince vurur. `HealthBar` (`BuildingHealthBar`) hasarlıyken görünür, HUD'daki `HqAlarm` saldırıyı duyurur. Lider düşünce `player_died`, `LeaderConfig.down_sec` sonra Karargâh'ta kalkınca `player_revived(bag_lost)`; Karargâh yoksa `DayNightManager.end_night_early`. Çekilen zombi binalarla çarpışmaz.
 - **Tek asker ve içeri giren zombi:** `UnitManager.threatened_side()` uzaklığı o yanın duvarına ölçer ve seçilen yanın dışında zombi kaldıkça değiştirmez. Duvarı aşan her zombiye dövüşmeyen en yakın asker atanır (`Unit.intercept`).
 
+## Asker emri (Aşama 1b, KARARLAR 89)
+- `UnitManager.toggle_order(x)` (`x`: liderin yeri; `&"rally"`, `&"hold"`, yakında asker yoksa `&""`), `rally(x)`, `hold_here(x)`, `escorts()`. Sayılar `UnitSetup.rally_radius`, `hold_snap`, `hold_hq_margin`, `max_escorts`; `UnitStats.escort_*`, `follow_speed_mult`.
+- `Unit.escort` (peşinde), `Unit.hold_x` (mevzi, yoksa NAN), `has_order()`, `is_holding()`, `clear_orders()`. Değişince `EventBus.unit_orders_changed`. Gece hedef `clamp_inside` ile sınırın içinde kalır.
+- `assign_defense`, `solo_side` / `threatened_side` yalnız emirsiz askerlere uygulanır. Hattı menzilinde tutan mevzi o yanın askeri sayılır.
+- Düğme `TouchControls.order_button` (`OrderButton`). Kayıt: birliğin `escort`, `hold`, `hold_x` alanları (yoksa emirsiz).
+
 ## Bedel ve basılı tutma (Aşama 1b, KARARLAR 88)
 - Bedelli `Interactable` alt sınıfı `pay_cost(actor)` ({StringName: int}; kilitliyse boş, kaynak yetmese de dolu) ve `get_title()` (bedelsiz kısa ad) verir. Boş bedel = kısa dokunuş. Sahnedeki String anahtarlı bedel `Interactable.typed_cost()` ile çevrilir. `top_y()` çizimin tepesidir.
 - `Player.payment` (`HoldPayment`) `interact` basılıyken ve lider dururken ilerler, sonunda `interact()`'i bir kez çağırır; stoktan yine nesne düşer. Yarım ödeme kayda girmez. Süreler `LeaderConfig.pay_*`.

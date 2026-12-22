@@ -4,7 +4,7 @@ extends Control
 ## Kaynaklar (miktar / kapasite), Binalar (durum, üretim, inşaat ön şartı, geliştirme düğmeleri),
 ## Bölgeler (açık/kilitli, ipucu), Görevler (görev + belge okuyucu), Araştırma (teknoloji ağacı).
 ## B1 (Aşama 9): Birlikler sekmesinde yerleşim bölümü (moral ayrıntısı ve son olaylar, nüfus/sınır ve Karargâh
-## seviyesi, enfekte birlikler ve kalan gün, askerler için "Eşlik" aç/kapa), Binalar'da atölye bekleyen ürünü ve
+## seviyesi, enfekte birlikler ve kalan gün), Binalar'da atölye bekleyen ürünü ve
 ## Jeneratör durumu, yedinci sekme Ekipman (bulunanlar simge/ad/açıklama, bulunmayanlar "?").
 ## Açıkken oyun duraklar (process_mode = ALWAYS).
 ## `open_menu` eylemi BIRAKILDIĞINDA açılıp kapanır: A'nın menü butonu, bırakma olayını
@@ -85,9 +85,6 @@ var _morale_effect_label: Label
 var _recent_box: VBoxContainer
 var _pop_line: Label
 var _infected_box: VBoxContainer
-var _escort_heading: Label
-var _escort_box: VBoxContainer
-var _escort_buttons: Array[Button] = []
 var _equip_header: Label
 var _equip_list: VBoxContainer
 
@@ -309,12 +306,6 @@ func _build_settlement_section(page: VBoxContainer) -> void:
 	_infected_box = VBoxContainer.new()
 	_infected_box.add_theme_constant_override("separation", 0)
 	page.add_child(_infected_box)
-	_escort_heading = UiStyle.make_label("", UiStyle.LAMP)
-	page.add_child(_escort_heading)
-	page.add_child(UiStyle.label_t("Eşlik eden asker gündüz duvar dışında seni izler.", UiStyle.STONE_LIGHT))
-	_escort_box = VBoxContainer.new()
-	_escort_box.add_theme_constant_override("separation", 3)
-	page.add_child(_escort_box)
 
 ## Bölüm başlığı: küçük sarı yazı ve yanında ince çizgi (büyük başlık yerine).
 static func _section(key: String) -> Control:
@@ -522,7 +513,6 @@ func _refresh_settlement(force := false) -> void:
 	_pop_line.text = tr("Nüfus: %d/%d · Karargâh Sv.%d") % [pop, cap, hq] if hq > 0 else tr("Nüfus: %d/%d · Karargâh yok") % [pop, cap]
 	_pop_line.add_theme_color_override("font_color", UiStyle.LAMP if pop >= cap else UiStyle.PAPER)
 	_refresh_infected()
-	_refresh_escorts()
 
 ## Moral kademesinin etkisi: "Etki: iş ×0.85, hasar ×0.9" (normalde "Etki yok").
 static func morale_effect_text(tier: StringName) -> String:
@@ -569,50 +559,6 @@ static func infected_row_text(u: Node) -> Array:
 	if days == 1:
 		return [UiStyle.tx("%s: yarın ölecek, %s") % [UiStyle.unit_label(u), status], color]
 	return [UiStyle.tx("%s: %d gün kaldı, %s") % [UiStyle.unit_label(u), maxi(days, 0), status], color]
-
-func _refresh_escorts() -> void:
-	for c in _escort_box.get_children():
-		_escort_box.remove_child(c)
-		c.queue_free()
-	_escort_buttons.clear()
-	var um := unit_manager()
-	var can := um != null and um.has_method("set_escort") and um.has_method("escorts")
-	var max_n := max_escorts()
-	var on_n: int = (um.escorts() as Array).size() if can else 0
-	_escort_heading.text = tr("Eşlik: %d/%d") % [on_n, max_n]
-	if not can:
-		return
-	var soldiers: Array = um.get_units(Const.ROLE_SOLDIER)
-	for u in soldiers:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
-		row.add_child(UiIcons.make_icon(UiIcons.role_icon(Const.ROLE_SOLDIER)))
-		var l := UiStyle.make_label(UiStyle.unit_label(u))
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(l)
-		var on: bool = u.get("escort") == true
-		var b := UiStyle.button_t("Eşlik: açık" if on else "Eşlik: kapalı", 96)  # i18n
-		b.toggle_mode = true
-		b.set_pressed_no_signal(on)
-		b.disabled = not on and on_n >= max_n
-		b.pressed.connect(_on_escort_pressed.bind(u))
-		row.add_child(b)
-		_escort_box.add_child(row)
-		_escort_buttons.append(b)
-	if soldiers.is_empty():
-		_escort_box.add_child(UiStyle.label_t("Asker yok", UiStyle.STONE_LIGHT))
-
-func max_escorts() -> int:
-	var um := unit_manager()
-	var setup = um.get("setup") if um != null else null
-	return int(setup.max_escorts) if setup != null else 2
-
-func _on_escort_pressed(u: Node) -> void:
-	var um := unit_manager()
-	if um != null and is_instance_valid(u) and um.has_method("set_escort"):
-		um.set_escort(u, not bool(u.get("escort")))
-	_refresh_settlement(true)
 
 # --- B1: Ekipman ---
 func _refresh_equipment(force := false) -> void:
@@ -993,15 +939,6 @@ func infected_lines() -> PackedStringArray:
 	for c in _infected_box.get_children():
 		out.append((c as Label).text)
 	return out
-
-func escort_heading_text() -> String:
-	return _escort_heading.text
-
-func escort_button_count() -> int:
-	return _escort_buttons.size()
-
-func escort_button(index: int) -> Button:
-	return _escort_buttons[index]
 
 func barracks_reason_visible() -> bool:
 	return _barracks_label.visible

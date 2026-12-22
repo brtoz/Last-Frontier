@@ -4,8 +4,8 @@ extends CharacterBody2D
 ## Katman 3 (units), maske 1 (world) + 7 (obstacles): duvarların içinden geçer, bölge engelinde durur.
 ##
 ## Durumlar (GDD 6.5): IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED,
-##   RESTING (gece savaşan asker gün doğumunda / iyileşen yaralı kısa dinlenir), FOLLOWING (eşlik eden asker
-##   gündüz duvar dışındaki oyuncuyu izler), REPAIRING (onarım işinde çalışma). Enfekte birlik INJURED gibi
+##   RESTING (gece savaşan asker gün doğumunda / iyileşen yaralı kısa dinlenir), FOLLOWING (liderin
+##   peşindeki ya da mevzisine yürüyen asker), REPAIRING (onarım işinde çalışma). Enfekte birlik INJURED gibi
 ##   bakım noktasında bekler.
 ## İşçi (ve mühendis):
 ##   Gündüz JobBoard'dan iş alır; öncelik `stats.job_priority` (BUILD > REPAIR > CLEAR > RESEARCH > gelir işleri).
@@ -24,6 +24,8 @@ extends CharacterBody2D
 ##   Menzildeki en yakın zombiye ateş eder (FIGHTING); her atış `ammo_per_shot` mühimmat harcar.
 ##   Mühimmat yoksa kısa menzilli, düşük hasarlı yakın dövüşe geçer (GDD 9.1).
 ##   Gece UnitManager'ın verdiği savunma noktasında durur (DEFENDING); gündüz merkez çevresinde devriye.
+##   Emir (KARARLAR 89) bunun yerine geçer: `escort` liderin peşinde (FOLLOWING), `hold_x` mevzide (DEFENDING).
+##   Gece emri de sınırın dışına çıkarmaz.
 ## Doktor: gündüz ve gece yaralıları tedavi eder (yanına gider, ilaç harcar, canı doldurur).
 ##   Yaralı yokken bakım noktasında (Hastane, yoksa merkez) bekler.
 ## Yaralı (her rol): can `injury_ratio` altına düşünce savaşmaz/çalışmaz, bakım noktasına çekilir
@@ -104,10 +106,14 @@ var cure_progress := 0.0
 var infection: InfectionConfig = null
 ## Kalan dinlenme süresi (evre saniyesi; RESTING).
 var rest_left := 0.0
-## Eşlik ayarı (FOLLOWING; yalnız asker, UnitManager.set_escort).
+## Emir "Topla": liderin peşinde (yalnız asker, UnitManager.set_escort).
 var escort := false
-## Eşlik eden askerler arasındaki sıra (aynı noktada durmasınlar).
+## Liderin peşindeki askerler arasındaki sıra (aynı noktada durmasınlar).
 var escort_slot := 0
+## Arka arkaya duran asker sayısı; fazlası ilk sıranın yanına dizilir (menzilden uzağa düşmesinler).
+const ESCORT_ROW := 4
+## Emir "Burada tut": nöbet yeri (UnitManager.hold_here). NAN: emir yok.
+var hold_x := NAN
 ## Bu gece savaştı mı (gün doğumunda dinlenme için).
 var fought_tonight := false
 
@@ -234,7 +240,7 @@ func set_role(new_role: StringName) -> void:
 	target = null
 	_patrol_wait = 0.0
 	if role != Const.ROLE_SOLDIER:
-		escort = false
+		clear_orders()
 	_apply_role()
 	_set_state(State.INJURED if needs_care() else State.IDLE)
 	EventBus.unit_role_changed.emit(self, role)
@@ -661,6 +667,7 @@ func set_injured(value: bool, announce := true) -> void:
 	injured = value
 	medicated = false
 	if value:
+		clear_orders()
 		_drop_job()
 		_release_patient()
 		target = null
@@ -728,6 +735,7 @@ func set_infected(value: bool, announce := true) -> void:
 	cure_medicated = false
 	cure_progress = 0.0
 	if value:
+		clear_orders()
 		_drop_job()
 		_release_patient()
 		target = null
@@ -766,9 +774,10 @@ func on_day_started() -> void:
 		rest(stats.rest_after_night)
 	fought_tonight = false
 
-## `sec` evre saniyesi dinlenir (iş almaz, devriye/eşlik yapmaz; asker menzildeki zombiye yine ateş eder).
+## `sec` evre saniyesi dinlenir (iş almaz, devriye yapmaz; asker menzildeki zombiye yine ateş eder).
+## Emirli asker dinlenmez.
 func rest(sec: float) -> void:
-	if sec <= 0.0 or not is_alive():
+	if sec <= 0.0 or not is_alive() or has_order():
 		return
 	_drop_job()
 	rest_left = sec
@@ -811,7 +820,16 @@ func _think_soldier(delta: float) -> void:
 	if not melee:
 		attack.attack_range = ranged_range()
 	var night := DayNightManager.is_night()
-	target = _find_zombie(maxf(stats.detect_range, attack.attack_range) if night else attack.attack_range, delta)
+	var goal := order_x()
+	var ordered := not is_nan(goal)
+	# Lider uzaklaştıysa dövüş bırakılır: "Topla" askeri zombinin başından da çeker.
+	if escort and ordered and absf(goal - global_position.x) > stats.escort_break:
+		target = null
+		_move_to(goal, State.FOLLOWING)
+		return
+	# Emirli asker yerinden ateş eder; yalnız mermisi yoksa (yakın dövüş) zombinin üstüne yürür.
+	var seeks := night and (melee or not ordered)
+	target = _find_zombie(maxf(stats.detect_range, attack.attack_range) if seeks else attack.attack_range, delta)
 	if target != null:
 		_face(target.global_position.x)
 		if attack.is_in_range(target):
@@ -831,33 +849,60 @@ func _think_soldier(delta: float) -> void:
 		if not _move_to(clampf(target.global_position.x, lim.x, lim.y), State.FIGHTING):
 			velocity.x = 0.0
 		return
+	if ordered:
+		var slack := stats.escort_slack if escort else 0.0
+		if absf(goal - global_position.x) <= slack or not _move_to(goal, State.FOLLOWING):
+			velocity.x = 0.0
+			_set_state(State.FOLLOWING if escort else State.DEFENDING)
+		return
 	if night:
 		if not _move_to(_defend_anchor(), State.DEFENDING):
 			_set_state(State.DEFENDING)
 		return
-	var fx := escort_goal()
-	if not is_nan(fx):
-		if absf(fx - global_position.x) <= stats.escort_slack or not _move_to(fx, State.FOLLOWING):
-			velocity.x = 0.0
-			_set_state(State.FOLLOWING)
-		return
 	_patrol(delta)
 
-## Eşlik (FOLLOWING): gündüz oyuncu duvar dışındaysa askerin duracağı x (oyuncunun yerleşim tarafında,
-## `escort_distance` geride). Eşlik kapalı, gece, oyuncu içeride ya da gece öncesi dönüş vakti geldiyse NAN.
+## Emirle gidilecek x: liderin peşindeyse arkasındaki yeri, mevzideyse nöbet yeri; emir yoksa NAN.
+func order_x() -> float:
+	return escort_goal() if escort else hold_goal()
+
+## Emir var mı (liderin peşinde ya da mevzide). Emirli asker UnitManager'ın yan dağılımına girmez.
+func has_order() -> bool:
+	return escort or is_holding()
+
+func is_holding() -> bool:
+	return not is_nan(hold_x)
+
+func clear_orders() -> void:
+	if not has_order():
+		return
+	escort = false
+	hold_x = NAN
+	EventBus.unit_orders_changed.emit()
+
+## Liderin peşindeki askerin duracağı x: liderin yerleşim tarafında, `escort_distance` geride. Gece ve dönüş
+## vakti gelince sınırın dışına çıkmaz, duvarın içinde bekler. Emir ya da lider yoksa NAN.
 func escort_goal() -> float:
-	if not escort or role != Const.ROLE_SOLDIER or DayNightManager.is_night() or not is_inside_tree():
+	if not escort or role != Const.ROLE_SOLDIER or not is_inside_tree():
 		return NAN
 	var p := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
 	if p == null:
 		return NAN
 	var px := p.global_position.x
-	if not _is_outside(px):
-		return NAN
-	if _too_late_outside(global_position.x) or _too_late_outside(px):
-		return NAN
-	var side := signf(px - settlement_x)
-	return px - side * (stats.escort_distance + escort_slot * stats.escort_spacing)
+	@warning_ignore("integer_division")
+	var back := stats.escort_distance + (escort_slot % ESCORT_ROW) * stats.escort_spacing + escort_slot / ESCORT_ROW * 6.0
+	var x := px - signf(px - settlement_x) * back
+	if DayNightManager.is_night() or _too_late_outside(px) or _too_late_outside(global_position.x):
+		return _inside_x(x)
+	return x
+
+## Mevzi: gündüz duvar dışı da olabilir; gece ve dönüş vakti gelince sınırın içine çekilir. Emir yoksa NAN.
+func hold_goal() -> float:
+	if is_holding() and (DayNightManager.is_night() or _too_late_outside(hold_x)):
+		return _inside_x(hold_x)
+	return hold_x
+
+func _inside_x(x: float) -> float:
+	return manager.clamp_inside(x) if manager != null and manager.has_method("clamp_inside") else x
 
 ## Menzildeki en yakın zombi (T: düşük frekanslı arama). Hedef yokken her karede arar; hedef varken
 ## `retarget_interval` dolunca (daha yakını için) ya da hedef ölmüş/menzilden çıkmışsa yeniden arar.
@@ -905,8 +950,11 @@ func _defend_anchor() -> float:
 	return _home_x() if is_nan(defend_x) else defend_x
 
 ## Askerin gece hareket edebileceği x aralığı: dış sınır (duvarın içi) ile savunma noktasının
-## yerleşime doğru `leash` kadar ötesi arası.
+## yerleşime doğru `leash` kadar ötesi arası. Emirliyse yerinin iki yanına `leash`, yine sınırın içinde.
 func _defense_limits() -> Vector2:
+	var order := order_x()
+	if not is_nan(order):
+		return Vector2(_inside_x(order - stats.leash), _inside_x(order + stats.leash))
 	var anchor := _defend_anchor()
 	var front := anchor if is_nan(front_x) else front_x
 	var inward := signf(settlement_x - anchor)
@@ -949,6 +997,8 @@ func _move_to(x: float, moving_state: State) -> bool:
 			or moving_state == State.DEFENDING or moving_state == State.FOLLOWING or moving_state == State.RESTING) \
 			and _is_outside(global_position.x):
 		speed *= stats.outside_speed_mult
+	elif moving_state == State.FOLLOWING:
+		speed *= stats.follow_speed_mult
 	velocity.x = signf(dx) * speed
 	_face(x)
 	_set_state(moving_state)

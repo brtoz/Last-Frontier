@@ -6,6 +6,8 @@ extends Control
 @export var joystick_size := Vector2(130, 110)
 @export var interact_size := Vector2(64, 64)
 @export var menu_size := Vector2(36, 36)
+## Topla / Burada tut düğmesi (KARARLAR 89: en az 48 px).
+@export var order_size := Vector2(52, 52)
 ## A3: dayanıklılık halkası + çanta göstergesi (joystick'in sağında, alt kenara hizalı).
 @export var gauges_size := Vector2(34, 44)
 @export var gauges_gap := 2.0
@@ -26,6 +28,7 @@ var _holding := false
 @onready var interact_button: ContextButton = $InteractButton
 @onready var menu_button: TouchButton = $MenuButton
 @onready var gauges: PlayerGauges = $PlayerGauges
+@onready var order_button: OrderButton = $OrderButton
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -54,8 +57,8 @@ func _input(event: InputEvent) -> void:
 		_end_touch()
 
 ## Ekrana dokunuş etkileşimdir (sağdaki düğmenin yerine): bedelsiz nesnede kısa dokunuş, bedelli nesnede
-## basılı tutma. Yalnız ilk parmak sayılır; joystick'i tutan parmak ve joystick, gösterge, menü düğmesinin
-## üstündeki dokunuşlar sayılmaz. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
+## basılı tutma. Yalnız ilk parmak sayılır; joystick'i tutan parmak ve joystick, gösterge, menü ve emir
+## düğmesinin üstünde başlayan dokunuşlar sayılmaz. Emir düğmesine ikinci parmakla basmak ödemeyi kesmez. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
 func _unhandled_input(event: InputEvent) -> void:
 	if not interact_button.tap_anywhere:
 		return
@@ -63,7 +66,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed:
 			if event.index == _tap_finger:
 				_end_touch()  # kalktığı duyulmamış parmak yeniden bastı
-			if _tap_finger == -1 and not _on_control(event.position):
+			if _tap_finger == -1 and not _on_control(event.position) and not _on_order(event.position):
 				_tap_finger = event.index
 				_tap_start = event.position
 				_tap_time = Time.get_ticks_msec() / 1000.0
@@ -97,6 +100,9 @@ func _on_control(pos: Vector2) -> bool:
 			return true
 	return false
 
+func _on_order(pos: Vector2) -> bool:
+	return order_button.is_visible_in_tree() and order_button.get_global_rect().has_point(pos)
+
 func layout() -> void:
 	var vp := get_viewport_rect().size
 	position = Vector2.ZERO
@@ -108,6 +114,10 @@ func layout() -> void:
 	gauges.position = Vector2(joystick.position.x + joystick_size.x + gauges_gap, vp.y - ins.w - margin - gauges_size.y)
 	interact_button.size = interact_size
 	interact_button.position = Vector2(vp.x - ins.z - margin - interact_size.x, vp.y - ins.w - margin - interact_size.y)
+	# Sağ alt köşe; eski görünür etkileşim düğmesi kullanılıyorsa onun üstü.
+	order_button.size = order_size
+	order_button.position = Vector2(vp.x - ins.z - margin - order_size.x, vp.y - ins.w - margin - order_size.y
+			- (0.0 if interact_button.tap_anywhere else interact_size.y + margin))
 	menu_button.size = menu_size
 	menu_button.position = Vector2(vp.x - ins.z - margin - menu_size.x, ins.y + margin)
 

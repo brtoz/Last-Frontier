@@ -469,7 +469,7 @@ func _test_save_load() -> void:
 	check(not o.infected and o.infected_days == 0 and not o.escort, "eski kayıt varsayılanlarla açılır")
 	# Elle düzenlenmiş kayıt: eşlik sınırı korunur.
 	var many: Array = []
-	for i in 4:
+	for i in um.setup.max_escorts + 2:
 		many.append({"role": "soldier", "x": float(i), "y": 0.0, "health": 50.0, "escort": true})
 	um.load_save_data({"units": many, "rescued": []})
 	check(um.escorts().size() == um.setup.max_escorts, "yüklemede eşlik sınırı")
@@ -525,14 +525,14 @@ func _test_states() -> void:
 	check(not s.injured and s.state == Unit.State.RESTING, "iyileşen yaralı RESTING")
 	await _frames(40)
 
-	# FOLLOWING: eşlik açıkken gündüz duvar dışındaki oyuncuyu izler.
+	# FOLLOWING: emirli asker lideri yerleşimin içinde de dışında da izler.
 	var player := Node2D.new()
 	player.add_to_group(Const.GROUP_PLAYER)
 	player.position = Vector2(100, 0)
 	add_child(player)
 	check(um.set_escort(s, true), "eşlik açıldı")
 	await _frames(10)
-	check(s.state != Unit.State.FOLLOWING, "oyuncu duvar içindeyken eşlik yok")
+	check(s.state == Unit.State.FOLLOWING, "lider duvar içindeyken de izler (%s)" % s.state)
 	player.position = Vector2(900, 0)
 	var saw_follow := false
 	var goal := 900.0 - um.unit_stats.escort_distance
@@ -548,12 +548,14 @@ func _test_states() -> void:
 	await _frames(10)
 	check(HealthComponent.of(z2).health < zhp, "eşlikçi yakındaki zombiye ateş eder")
 	z2.queue_free()
-	# Gece öncesi dönüş payı: gündüz bitmek üzereyken eşlik bırakılır.
+	# Gece öncesi dönüş payı: gündüz bitmek üzereyken duvarın içine çekilir, lider dışarıdaysa orada bekler.
+	var inner := um.wall_inner_x(1.0)
+	check(s.escort_goal() > inner, "gündüz duvar dışına çıkar")
 	DayNightManager.phase_time = DayNightManager.day_length - 1.0
-	check(is_nan(s.escort_goal()), "gece öncesi dönüş vaktinde eşlik bırakılır")
+	check(is_equal_approx(s.escort_goal(), inner), "gece öncesi duvarın içine döner")
 	DayNightManager.phase_time = 0.0
 	_set_night(true)
-	check(is_nan(s.escort_goal()), "gece eşlik yok")
+	check(is_equal_approx(s.escort_goal(), inner), "gece sınırın dışına çıkmaz")
 	_set_night(false)
 	player.queue_free()
 	target.queue_free()
@@ -564,6 +566,8 @@ func _test_states() -> void:
 func _test_escort_limit() -> void:
 	_set_night(false)
 	var um := _make_manager()
+	um.setup = um.setup.duplicate()
+	um.setup.max_escorts = 2
 	var s1 := um.spawn_unit(S, Vector2(0, 0))
 	var s2 := um.spawn_unit(S, Vector2(5, 0))
 	var s3 := um.spawn_unit(S, Vector2(10, 0))

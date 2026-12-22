@@ -140,12 +140,14 @@ func block_rect() -> Rect2:
 	var r := Rect2(_prompt.position, _prompt.size)
 	return r.merge(Rect2(slots.position, slots.size)) if slots.visible else r
 
-## Üstüne binilmeyecek arayüz: HUD paneli, görev satırı, bildirimler, Karargâh alarmı, ipucu, menü düğmesi.
+## Üstüne binilmeyecek arayüz: HUD paneli, görev satırı, bildirimler, Karargâh alarmı, ipucu, menü ve emir düğmesi.
 func _busy_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var controls := get_parent()
 	if controls is TouchControls:
 		out.append((controls as TouchControls).menu_button.get_global_rect())
+		if (controls as TouchControls).order_button.visible:
+			out.append((controls as TouchControls).order_button.get_global_rect())
 	var ui := controls.get_parent() if controls != null else null
 	if ui == null:
 		return out

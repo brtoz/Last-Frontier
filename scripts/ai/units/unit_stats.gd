@@ -108,9 +108,13 @@ extends Resource
 @export var rest_after_night := 15.0
 ## İyileşen yaralı bu kadar evre saniyesi dinlenir (RESTING).
 @export var rest_after_heal := 10.0
-## Eşlik eden asker oyuncunun bu kadar gerisinde (yerleşim tarafında) durur (FOLLOWING).
+## Liderin peşindeki asker onun bu kadar gerisinde (yerleşim tarafında) durur (FOLLOWING).
 @export var escort_distance := 40.0
-## İkinci eşlikçi bir öncekinden bu kadar daha geride durur.
+## Sıradaki asker bir öncekinden bu kadar daha geride durur.
 @export var escort_spacing := 18.0
 ## Eşlikçi hedef noktaya bu kadar yakınsa yürümez (oyuncu kıpırdadıkça titremesin).
 @export var escort_slack := 16.0
+## Liderin peşindeki asker yerinden bu kadar geride kalırsa ateşi bırakıp yetişir.
+@export var escort_break := 100.0
+## Liderin peşinde ya da mevzisine giderken yerleşim içindeki hız çarpanı (lider 110 px/sn yürür).
+@export var follow_speed_mult := 1.8
