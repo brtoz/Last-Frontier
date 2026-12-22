@@ -3,7 +3,9 @@ extends CanvasLayer
 ## Ses kaydı oynatıcı (B2). Sahne: scenes/story/recording_player.tscn. Oyunu durdurmaz.
 ## Etkin dilin ses dosyası (`RecordingData.audio_path`) varsa çalar ve altyazıları süreye bölüştürür;
 ## yoksa "sessiz kip": altyazılar okuma süresince (en az `target_seconds`) gösterilir.
-## Açık bir diyalog ya da ara sahne varsa onların bitmesini bekler. Dokununca kapanır.
+## Açık bir diyalog ya da ara sahne varsa onların bitmesini bekler. Oyun sürerken
+## altyazı üst şeritte durur (`Hud.message_spot`) ve dokunuşu almaz: altındaki ödeme dokunuşu yutulmaz. Oyun duraklıyken
+## (belge arşivinden dinlerken) ortada durur, dokununca kapanır.
 
 signal finished(recording_id: StringName)
 
@@ -39,15 +41,16 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	_panel.theme = UiStyle.make_theme()
 	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.INK, 0.85), UiStyle.STONE_DARK, 1, 6))
-	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_panel.gui_input.connect(_on_gui_input)
 	add_child(_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	_panel.add_child(box)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 4)
 	box.add_child(head)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_icon = UiStyle.make_label("", UiStyle.BAD, 9)
 	head.add_child(_icon)
 	_speaker = UiStyle.make_label("", UiStyle.LAMP, 10)
@@ -163,6 +166,7 @@ func _show_line(i: int) -> void:
 func _process(delta: float) -> void:
 	if not _playing:
 		return
+	_layout()  # bildirimler, görev satırı ve duraklama yeri değiştirir
 	_t += delta
 	var i := _line
 	while i < _line_ends.size() - 1 and _t >= _line_ends[i]:
@@ -184,12 +188,20 @@ func _finish() -> void:
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var ins := UiStyle.safe_insets(vp)
-	var w := minf(panel_width, vp.x - ins.x - ins.z - 16.0)
+	var paused := get_tree().paused
+	_panel.mouse_filter = Control.MOUSE_FILTER_STOP if paused else Control.MOUSE_FILTER_IGNORE
+	var area := MenuLayout.content_rect(vp, ins, MenuLayout.DEFAULT_MARGIN)
+	var hud := get_tree().get_first_node_in_group(Hud.GROUP) as Hud
+	var on_hud := not paused and hud != null and hud.is_visible_in_tree()
+	var w := minf(panel_width, hud.message_band(area).size.x if on_hud else area.size.x)
 	_text.custom_minimum_size.x = w - 12.0
 	_panel.reset_size()
 	_panel.size.x = w
-	# HUD (üst sol kutu ve görev satırı) altında, ortada.
-	_panel.position = Vector2(round((vp.x - w) * 0.5), ins.y + 128.0)
+	_panel.position = hud.message_spot(area, _panel.size) if on_hud else Vector2(roundf((vp.x - w) * 0.5), ins.y + 128.0)
+
+## Altyazının ekranda kapladığı yer (çalmıyorsa alansız).
+func panel_rect() -> Rect2:
+	return Rect2(_panel.position, _panel.size) if _playing else Rect2()
 
 func _on_gui_input(event: InputEvent) -> void:
 	# Dokunuşla birlikte gelen fare basışı sayılmaz (yoksa bir dokunuş iki kez işler).

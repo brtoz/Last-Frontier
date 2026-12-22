@@ -68,6 +68,7 @@ func _ready() -> void:
 	_selector.global_position = Vector2(selector_x, 0.0)
 	_work_point.position = Vector2(-40.0 if wreck_x > 0.0 else 40.0, 0.0)
 	EventBus.story_flag_set.connect(_on_story_flag_set)
+	EventBus.player_revived.connect(func(_bag_lost: bool) -> void: _bring_home())
 	if StoryState.has_flag(FLAG_REPAIRED):
 		state = State.READY
 	_refresh()
@@ -200,6 +201,14 @@ func return_home() -> bool:
 	_refresh()
 	EventBus.vehicle_traveled.emit(HOME)
 	return true
+
+## Düşen lider Karargâh'ta kalkınca uzakta kalan araç da yerleşime döner (yakıt gitmez; yoksa lider araca yürüyerek
+## dönmek zorunda kalırdı).
+func _bring_home() -> void:
+	if at_home():
+		return
+	location = &""
+	_refresh()
 
 ## Seçili hedef (etkileşim metniyle seçilir); hedef yoksa &"".
 func selected_destination() -> StringName:

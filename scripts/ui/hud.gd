@@ -59,6 +59,7 @@ var _pop_full := false
 var _status_ready := false
 ## Görünen bildirimler: {label: Label, left: float}
 var _notices: Array[Dictionary] = []
+const GROUP := &"hud"
 const HP_BAR_SIZE := Vector2(48, 8)
 ## Kaynak sayısının sabit genişliği ("999/999" sığar; sütunlar kaymaz).
 const RES_LABEL_WIDTH := 36.0
@@ -85,6 +86,7 @@ var _region_full := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(GROUP)
 	theme = UiStyle.make_theme()
 	_build()
 	EventBus.resource_changed.connect(_on_resource_changed)
@@ -121,8 +123,12 @@ func _ready() -> void:
 	EventBus.equipment_found.connect(_on_equipment_found)
 	EventBus.secret_found.connect(_on_secret_found)
 	EventBus.bag_deposited.connect(_on_bag_deposited)
-	EventBus.day_started.connect(func(_d: int) -> void: refresh_wave())
-	EventBus.night_started.connect(func(_d: int) -> void: refresh_wave())
+	EventBus.day_started.connect(func(_d: int) -> void:
+		refresh_wave()
+		refresh_quest())
+	EventBus.night_started.connect(func(_d: int) -> void:
+		refresh_wave()
+		refresh_quest())
 	EventBus.story_chapter_changed.connect(func(_c: int) -> void: refresh_wave())
 	EventBus.wave_cleared.connect(_on_wave_cleared)
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
@@ -256,9 +262,7 @@ func _build() -> void:
 	_quest_label.visible = false
 	if compact:
 		# Panelin dışında, kutusuz: koyu gölgeli tek satır.
-		_quest_label.add_theme_color_override("font_shadow_color", Color(UiStyle.INK, 0.9))
-		_quest_label.add_theme_constant_override("shadow_offset_x", 1)
-		_quest_label.add_theme_constant_override("shadow_offset_y", 1)
+		_add_shadow(_quest_label)
 		add_child(_quest_label)
 	else:
 		col.add_child(_quest_label)
@@ -324,6 +328,26 @@ func _place_below() -> void:
 		if _quest_label.visible and _quest_label.text != "":
 			below.y += _quest_label.get_combined_minimum_size().y + 2
 	_notice_box.position = below
+
+## İpucu ve telsiz altyazısının şeridi: panelin altında, görev satırının sağında, `area`nın sağ kenarına kadar.
+func message_band(area: Rect2) -> Rect2:
+	var at := Vector2(area.position.x, panel_rect().end.y + 4.0)
+	if quest_rect().has_area():
+		at.x = quest_rect().end.x + 8.0
+	return Rect2(at, (area.end - at).max(Vector2.ZERO))
+
+## `s` boyundaki kutunun şeritteki yeri; görev satırına, bildirimlere ve Karargâh alarmına binmez, altlarına iner.
+func message_spot(area: Rect2, s: Vector2) -> Vector2:
+	var band := message_band(area)
+	var pos := Vector2(minf(maxf(area.position.x + (area.size.x - s.x) * 0.5, band.position.x), area.end.x - s.x), band.position.y)
+	var busy: Array[Rect2] = [quest_rect(), notice_rect()]
+	if hq_alarm.is_bar_visible():
+		busy.append(hq_alarm.bar_rect().grow_side(SIDE_TOP, 16.0))
+	for i in busy.size():
+		for r in busy:
+			if r.has_area() and r.intersects(Rect2(pos, s)):
+				pos.y = r.end.y + 4.0
+	return pos.round()
 
 ## Y1: dil değişince kodla yazılan metinler yenilenir (bildirimler kısa ömürlü, dokunulmaz).
 func _notification(what: int) -> void:
@@ -645,10 +669,17 @@ func notify(text: String, color: Color = UiStyle.PAPER) -> void:
 			n.left = notice_duration
 			return
 	var l := UiStyle.make_label(text, color)
+	_add_shadow(l)
 	_notice_box.add_child(l)
 	_notices.append({"label": l, "left": notice_duration})
 	while _notices.size() > maxi(max_notices, 1):
 		_remove_notice(0)
+
+## Kutusuz yazı açık gökyüzünde de okunsun.
+static func _add_shadow(l: Label) -> void:
+	l.add_theme_color_override("font_shadow_color", Color(UiStyle.INK, 0.9))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 1)
 
 ## Bildirim sürelerini ilerletir (_process çağırır; testler de doğrudan çağırabilir).
 func tick_notices(delta: float) -> void:

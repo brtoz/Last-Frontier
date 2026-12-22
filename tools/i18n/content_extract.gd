@@ -12,7 +12,7 @@ extends Node
 
 const DATA_DIR := "res://data"
 ## Görünen metin taşıyan alan adları (bütün veri sınıflarında aynı anlam).
-const TEXT_FIELDS: PackedStringArray = ["title", "description", "text", "display_name", "unlock_hint"]
+const TEXT_FIELDS: PackedStringArray = ["title", "description", "day_description", "text", "display_name", "unlock_hint"]
 ## Diyalog satırı sözlüğündeki görünen anahtarlar.
 const LINE_KEYS: PackedStringArray = ["speaker", "text"]
 ## Diyalog seçenekleri.
@@ -88,7 +88,7 @@ static func _scan_scenes(dir_path: String, out: Dictionary) -> void:
 	if dir == null:
 		return
 	var re := RegEx.new()
-	re.compile('^(title|display_name|description|unlock_hint) = "((?:[^"\\\\]|\\\\.)*)"$')
+	re.compile('^(title|display_name|description|day_description|unlock_hint) = "((?:[^"\\\\]|\\\\.)*)"$')
 	for f in dir.get_files():
 		if not f.ends_with(".tscn"):
 			continue

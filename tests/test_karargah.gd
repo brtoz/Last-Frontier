@@ -206,6 +206,15 @@ func _test_save_slots() -> void:
 	check(_saved_wood(sm.SLOT_MORNING) == 22, "gün içi kayıt sabahı ezmez")
 	check(FileAccess.get_file_as_string(sm.main_path(sm.SLOT_MANUAL)) == manual and _saved_wood(sm.SLOT_MANUAL) == 11, "elle alınan kaydın üzerine yazılmaz")
 	check(_saved_wood(&"") == 33, "yuva verilmezse en yeni kayıt")
+	# Gündüz kaydını yüklemek ("Devam") aynı günün sabah kaydına dokunmaz
+	DayNightManager.phase_time = 150.0
+	hq.health.set_health(hq.health.max_health * 0.1)
+	sm.save_game(sm.SLOT_AUTO)
+	var morning := FileAccess.get_file_as_string(sm.main_path(sm.SLOT_MORNING))
+	check(await sm.load_game(sm.SLOT_AUTO) and DayNightManager.phase_time >= 149.0, "gündüz kaydı yüklenir")
+	await _physics()
+	check(FileAccess.get_file_as_string(sm.main_path(sm.SLOT_MORNING)) == morning, "gündüz kaydı yüklenince sabah kaydı değişmez")
+	hq = _hq()
 	# Sığınak düştü: ekran, sabahtan sürdürme
 	var over := load("res://scenes/ui/game_over.tscn").instantiate() as GameOverScreen
 	add_child(over)

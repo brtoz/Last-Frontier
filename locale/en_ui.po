@@ -49,6 +49,10 @@ msgstr "Need %s"
 msgid "%s geliştiriliyor (%%%d)"
 msgstr "Upgrading %s (%d%%)"
 
+#: scripts/buildings/build_site.gd
+msgid "%s (%s gerekli)"
+msgstr "%s (needs %s)"
+
 #: scripts/ui/management_menu.gd:542 scripts/ui/management_menu.gd:547
 msgid "%s gerekli"
 msgstr "Needs %s"
@@ -522,8 +526,8 @@ msgid "Metal"
 msgstr "Metal"
 
 #: scripts/ui/menu/main_menu.gd:263
-msgid "Mevcut kayıt silinecek.\nYeni oyun başlatılsın mı?"
-msgstr "Your current save will be deleted.\nStart a new game?"
+msgid "Bütün kayıtlar silinecek, elle alınan da.\nYeni oyun başlatılsın mı?"
+msgstr "All saves will be deleted, including your manual save.\nStart a new game?"
 
 #: scripts/ui/ui_style.gd:46
 msgid "Mühendis"

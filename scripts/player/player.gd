@@ -11,6 +11,8 @@ extends CharacterBody2D
 ## Canı bitince düşer (`is_dead`): çantası boşalır, `LeaderConfig.down_sec` sonra Karargâh'ta ayağa kalkar
 ## (KARARLAR 82). Karargâh henüz kurulmadıysa gece hemen biter ve lider sabah iskelenin yanında kalkar.
 
+const ZOMBIES: Array[StringName] = [Const.GROUP_ZOMBIES]
+
 @export var speed := 110.0
 ## Koşu hız çarpanı.
 @export var run_multiplier := 1.6
@@ -163,19 +165,34 @@ func update_target(candidates: Array) -> void:
 	_set_target(pick_target(candidates))
 
 func pick_target(candidates: Array) -> Interactable:
+	var usable: Array[Interactable] = []
+	for c in candidates:
+		if is_instance_valid(c) and c is Interactable and (c as Interactable).can_interact(self) and not _hidden_now(c):
+			usable.append(c)
+	# Görevin istediği nokta, bitişiğindeki kişi ya da yığın yüzünden kaçırılmasın.
+	var wanted: Array[BuildSite] = []
+	if usable.size() > 1:
+		var qm := QuestManager.find(get_tree())
+		if qm != null:
+			wanted = qm.main_build_sites()
 	var best: Interactable = null
 	var best_dist := INF
-	for c in candidates:
-		if not is_instance_valid(c) or not c is Interactable:
-			continue
-		var it := c as Interactable
-		if not it.can_interact(self):
-			continue
-		var d := global_position.distance_squared_to(it.global_position)
+	for it in usable:
+		var d := global_position.distance_to(it.global_position)
+		if it is BuildSite and wanted.has(it):
+			d -= gun.config.quest_target_bonus
 		if d < best_dist:
 			best_dist = d
 			best = it
 	return best
+
+## Gece dövüşünde yükseltme istemi ekranı kapatmasın: yakında zombi varken ya da yükseltme kilitliyken gece çıkmaz.
+func _hidden_now(it: Interactable) -> bool:
+	var site := it as BuildSite
+	if site == null or site.state != BuildSite.State.BUILT or not DayNightManager.is_night():
+		return false
+	return site.pay_cost(self).is_empty() \
+		or TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, global_position, gun.config.fight_radius) != null
 
 func _set_target(t: Interactable) -> void:
 	if t == current_target:

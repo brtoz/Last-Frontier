@@ -22,6 +22,7 @@ amount = 2
 script = ExtResource("2_obj")
 type = "survive_nights"
 description = "İlk geceyi duvarın arkasında geçir"
+day_description = "Geceye hazırlan: kamptan birini işe al, birini silahlandır"
 target = "total"
 
 [sub_resource type="Resource" id="Obj_3"]

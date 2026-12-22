@@ -98,8 +98,21 @@ func _draw() -> void:
 			draw_arc(c, radius * run_ring, mid - RUN_ARC * fill, mid + RUN_ARC * fill, 16, Color(1, 0.85, 0.45, 0.95), 3.0)
 	draw_circle(c + Vector2(value * radius, 0), radius * 0.45, Color(1, 1, 1, 0.6 if _finger != -1 else 0.35))
 
-func _exit_tree() -> void:
+## Oyun duraklarken, uygulama arkaya geçince ya da kontroller gizlenince parmağın kalktığı duyulmaz: çubuk
+## bırakılır, yoksa lider sonra kendi kendine yürürdü.
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+			_release()
+		NOTIFICATION_VISIBILITY_CHANGED:
+			if not is_visible_in_tree():
+				_release()
+
+func _release() -> void:
 	_stop_run()
 	if _finger != -1:
 		_finger = -1
 		set_value(0.0)
+
+func _exit_tree() -> void:
+	_release()

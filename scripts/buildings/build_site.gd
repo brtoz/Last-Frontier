@@ -124,9 +124,19 @@ func pay_cost(_actor: Node) -> Dictionary:
 	return typed_cost(ld.cost) if ld != null and not is_upgrading() and _upgrade_researched(ld) else {}
 
 func get_title() -> String:
-	if state != State.BUILT:
-		return tr(building_data.display_name)
-	return tr("%s Sv.%d") % [tr(building_data.display_name), level() + 1]
+	var title := tr(building_data.display_name)
+	if state == State.BUILT:
+		title = tr("%s Sv.%d") % [title, level() + 1]
+	if missing_builder():
+		title = tr("%s (%s gerekli)") % [title, UiStyle.role_name(building_data.builder_role)]
+	return title
+
+## İnşaatı yapacak özel rol (mühendis) yerleşimde yok mu: ödenir ama kimse kurmaz, ödemeden önce söylenir.
+func missing_builder() -> bool:
+	if building_data == null or building_data.builder_role == &"" or not is_inside_tree():
+		return false
+	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	return um != null and um.get_units(building_data.builder_role).is_empty()
 
 func top_y() -> float:
 	return VisualKit.top_y(building) if state == State.BUILT and is_instance_valid(building) else super.top_y()

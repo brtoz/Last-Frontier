@@ -399,13 +399,13 @@ func _fit_soldiers() -> Array:
 func _free_soldiers() -> Array:
 	return _fit_soldiers().filter(func(u: Unit) -> bool: return not u.has_order())
 
-## Mevzisi sol (x) ve sağ (y) savunma hattını menzilinde tutan asker sayısı.
+## Mevzisi (gece duvarın içine çekilen yeri) sol (x) ve sağ (y) savunma hattını menzilinde tutan asker sayısı.
 func _held_sides() -> Vector2i:
 	var out := Vector2i.ZERO
 	for u: Unit in _fit_soldiers():
 		if u.is_holding():
-			out.x += int(absf(u.hold_x - wall_inner_x(-1.0)) <= unit_stats.attack_range)
-			out.y += int(absf(u.hold_x - wall_inner_x(1.0)) <= unit_stats.attack_range)
+			out.x += int(absf(u.hold_goal() - wall_inner_x(-1.0)) <= unit_stats.attack_range)
+			out.y += int(absf(u.hold_goal() - wall_inner_x(1.0)) <= unit_stats.attack_range)
 	return out
 
 # --- Yaralılar ve doktorlar ---

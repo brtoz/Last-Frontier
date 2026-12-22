@@ -261,7 +261,7 @@ func _test_extractor() -> void:
 	var back := FileAccess.get_file_as_string(tmp)
 	check(back.contains("msgid \"Satır \\\"bir\\\"\\nİki\""), ".pot kaçışları")
 	DirAccess.remove_absolute(tmp)
-	check(Extract.load_po(Extract.UI_PO).get("Mevcut kayıt silinecek.\nYeni oyun başlatılsın mı?", "") != "", ".po çok satırlı anahtar okunur")
+	check(Extract.load_po(Extract.UI_PO).get("Bütün kayıtlar silinecek, elle alınan da.\nYeni oyun başlatılsın mı?", "") != "", ".po çok satırlı anahtar okunur")
 
 # --- Menüler (İngilizce) ---
 func _test_menus_english() -> void:

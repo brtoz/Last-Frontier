@@ -452,6 +452,9 @@ msgstr "Build a watchtower"
 msgid "İlk geceyi duvarın arkasında geçir"
 msgstr "Spend night one behind the wall"
 
+msgid "Geceye hazırlan: kamptan birini işe al, birini silahlandır"
+msgstr "Prepare for night: hire someone from a camp, arm someone"
+
 msgid "Silah askısında bir köylüyü silahlandır"
 msgstr "Arm a villager at the weapon rack"
 

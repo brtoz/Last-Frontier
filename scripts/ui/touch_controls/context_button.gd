@@ -140,7 +140,7 @@ func block_rect() -> Rect2:
 	var r := Rect2(_prompt.position, _prompt.size)
 	return r.merge(Rect2(slots.position, slots.size)) if slots.visible else r
 
-## Üstüne binilmeyecek arayüz: HUD paneli, görev satırı, bildirimler, Karargâh alarmı, ipucu, menü ve emir düğmesi.
+## Üstüne binilmeyecek arayüz: HUD paneli, görev satırı, bildirimler, Karargâh alarmı, ipucu, telsiz altyazısı, menü ve emir düğmesi.
 func _busy_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var controls := get_parent()
@@ -159,4 +159,7 @@ func _busy_rects() -> Array[Rect2]:
 	var hints := ui.get_node_or_null("HintOverlay") as HintOverlay
 	if hints != null and hints.is_showing():
 		out.append(hints.panel_rect())
+	var rec := get_tree().get_first_node_in_group(RecordingPlayer.GROUP) as RecordingPlayer
+	if rec != null and rec.is_playing():
+		out.append(rec.panel_rect())
 	return out

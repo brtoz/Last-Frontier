@@ -302,6 +302,10 @@ func _test_free_soldiers() -> void:
 	um._update_solo_soldier()
 	check(is_equal_approx(b.defend_x, left) and um.solo_side == 0.0, "emirsiz asker boş yanı tutar: %s" % b.defend_x)
 	check(is_equal_approx(a.order_x(), right), "emirli askere dokunulmaz")
+	# Gündüz duvarın dışında verilen mevzi gece içeri çekilir, o yan yine tutulmuş sayılır.
+	a.hold_x = right + 250.0
+	um.assign_defense()
+	check(is_equal_approx(b.defend_x, left), "dışarıdaki mevzi de kendi yanını tutar: %s" % b.defend_x)
 	# İki yanı da tutmayan mevzi: tek emirsiz asker tehdit edilen yana gider.
 	a.hold_x = 0.0
 	um.assign_defense()

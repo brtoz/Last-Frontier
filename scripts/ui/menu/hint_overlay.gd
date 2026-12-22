@@ -121,27 +121,14 @@ func layout() -> void:
 	var vp := get_viewport_rect().size
 	var area := MenuLayout.content_rect(vp, UiStyle.safe_insets(vp), edge_margin)
 	var hud := get_parent().get_node_or_null("Hud") as Hud if get_parent() != null else null
-	var left := area.position.x
-	var top := area.position.y + 4.0
-	if hud != null and hud.is_visible_in_tree():
-		top = hud.panel_rect().end.y + 4.0
-		if hud.quest_rect().has_area():
-			left = hud.quest_rect().end.x + 8.0
+	var on_hud := hud != null and hud.is_visible_in_tree()
+	var band := hud.message_band(area) if on_hud else area
 	var frame := _panel.get_theme_stylebox("panel").get_minimum_size().x
-	_label.custom_minimum_size.x = clampf(area.end.x - left - frame, 120.0, TEXT_WIDTH)
+	_label.custom_minimum_size.x = clampf(band.size.x - frame, 120.0, TEXT_WIDTH)
 	_panel.reset_size()
 	var s := _panel.get_combined_minimum_size()
 	_panel.size = s
-	var pos := Vector2(minf(maxf(area.position.x + (area.size.x - s.x) * 0.5, left), area.end.x - s.x), top)
-	if hud != null and hud.is_visible_in_tree():
-		var busy: Array[Rect2] = [hud.quest_rect(), hud.notice_rect()]
-		if hud.hq_alarm.is_bar_visible():
-			busy.append(hud.hq_alarm.bar_rect().grow_side(SIDE_TOP, 16.0))
-		for i in busy.size():
-			for r in busy:
-				if r.has_area() and r.intersects(Rect2(pos, s)):
-					pos.y = r.end.y + 4.0
-	_panel.position = pos.round()
+	_panel.position = hud.message_spot(area, s) if on_hud else Vector2(area.position.x + (area.size.x - s.x) * 0.5, area.position.y + 4.0).round()
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.size)

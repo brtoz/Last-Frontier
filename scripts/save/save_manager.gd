@@ -289,7 +289,8 @@ func _autosave(force: bool) -> void:
 	save_game()
 
 func _on_day_started(day: int) -> void:
-	if day > 1:
+	# Gündüz kaydı yüklenirken de bu sinyal yayılır: o anki durum sabah kaydının yerine geçmesin.
+	if day > 1 and not _loading:
 		_save_morning.call_deferred()
 
 ## Sabah kaydı: öteki gün doğumu işleri (yiyecek, yenilenme) bitince, kare sonunda.

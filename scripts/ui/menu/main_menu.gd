@@ -267,7 +267,7 @@ func _on_continue_pressed() -> void:
 
 func _on_new_pressed() -> void:
 	if SaveManager.has_save():
-		_ask(Confirm.NEW_GAME, "Mevcut kayıt silinecek.\nYeni oyun başlatılsın mı?")  # i18n
+		_ask(Confirm.NEW_GAME, "Bütün kayıtlar silinecek, elle alınan da.\nYeni oyun başlatılsın mı?")  # i18n
 	else:
 		App.start_new_game()
 

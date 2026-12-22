@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_cfg")
+quest_target_bonus = 30.0
+fight_radius = 300.0
 run_hold_sec = 0.35
 damage = 8.0
 attack_range = 110.0

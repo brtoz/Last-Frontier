@@ -40,7 +40,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - Araştırma (N): `ResearchManager` (grup `research_manager`, kayıt kimliği `research`): `start/cancel/is_done/available/status/block_reason`; iş türü `Job.Type.RESEARCH`, masa grubu `research_desks`. Veri `data/research/` (`ResearchData.required_flags`, ön koşullar, maliyet, süre). Sinyaller `research_started/completed`.
 
 ## Araç ve hikâye işaretleri (Aşama 6, P)
-- `Vehicle` (grup `vehicle`, kayıt kimliği `vehicle`): `start_repair`, `destinations()`, `fuel_cost(id)`, `can_travel/travel_to(id)`, `can_return/return_home()`. Onarılınca `arac_onarildi` bayrağı; yolculukta `EventBus.vehicle_traveled(region_id)`. Yakıt: her 1500 px için 1 (`vehicle_fuel_cost` ile çarpılır).
+- `Vehicle` (grup `vehicle`, kayıt kimliği `vehicle`): `start_repair`, `destinations()`, `fuel_cost(id)`, `can_travel/travel_to(id)`, `can_return/return_home()`. Onarılınca `arac_onarildi` bayrağı; yolculukta `EventBus.vehicle_traveled(region_id)`. Yakıt: her 1500 px için 1 (`vehicle_fuel_cost` ile çarpılır). Lider düşüp kalkınca (`player_revived`) uzaktaki araç yakıtsız yerleşime döner.
 - Hikâye karakterleri bölge sahnelerinde `StoryMarkers` altında (`scenes/world/regions/story_survivor.gd`).
 - `RegionObstacle` ek alanları: `required_flag` (bayrak yoksa kilitli), `locked_hint` (kilitliyken gösterilen ipucu), `required_role` (işi yalnızca bu roldeki birlik yapar).
 
@@ -58,7 +58,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - **Yön oku:** `Hud.wave_arrows` (`WaveArrows`, `scripts/ui/wave_arrows.gd`): akşam `side_warning_sec` kala ve gece ekran dışında zombi varken kenarda kırmızı ok. Ekipman gerekmez; Telsiz Yükselticisi oku sabahtan gösterir ve zombi sayısını yazar. Duvar alarmı: `EventBus.building_attacked(bina)` ekran dışındaki bir duvardan gelirse o yandaki ok yanıp söner (`is_alarmed(yan)`, sinyal `wall_alarm(yan)`).
 - **Görev oku (Aşama 1b):** `Hud.quest_arrow` (`QuestArrow`, `scripts/ui/quest_arrow.gd`): görev satırındaki görevin hedefi ekran dışındaysa kenarda, dalga oklarının altında küçük lamba sarısı ok. Gece ve hedef ekrandayken söner (`side()`: -1, 0, 1).
 - **Asker dağılımı:** kule yalnız sınırın dışını vurabiliyorsa savunma noktasıdır (`UnitManager._tower_covers`); dış duvar kurulunca askerler dış duvara gider.
-- **Görev kancaları:** `QuestManager.wants_survivor(id)` (görevin istediği kişi nüfus sınırını aşar), `main_build_sites()` (inşa noktasındaki hedef işareti, `BuildSiteVisual`), `target_x(görev, x)` (etkin hedefin `x`'e en yakın yeri, yeri yoksa NAN). Yer hesabı `QuestTarget`'tadır (`scripts/quests/quest_target.gd`): yapımı ödenmiş nokta hedef sayılmaz; hedef bina zincirde gizliyse onu açacak nokta döner. Yeni hedef türü ya da yeri olan yeni bir bayrak oraya eklenir. Hedef türü `role` (birlik rolü sayısı); `survive_nights` hedefinde `target = "total"` oyun başından beri geçen geceleri sayar.
+- **Görev kancaları:** `QuestManager.wants_survivor(id)` (görevin istediği kişi nüfus sınırını aşar), `main_build_sites()` (inşa noktasındaki hedef işareti, `BuildSiteVisual`), `target_x(görev, x)` (etkin hedefin `x`'e en yakın yeri, yeri yoksa NAN). Yer hesabı `QuestTarget`'tadır (`scripts/quests/quest_target.gd`): yapımı ödenmiş nokta hedef sayılmaz; hedef bina zincirde gizliyse onu açacak nokta döner. Yeni hedef türü ya da yeri olan yeni bir bayrak oraya eklenir. Hedef türü `role` (birlik rolü sayısı); `survive_nights` hedefinde `target = "total"` oyun başından beri geçen geceleri sayar. `QuestObjective.day_description` doluysa gündüz `description` yerine o gösterilir (`current_description()`).
 - **Gece sığınma (Aşama 1a):** gece işçi ve mühendis kurulu Karargâh'a girer (`Unit.State.SHELTERED`, `is_sheltered()`); güvenli Hastane yoksa yaralılar ve boştaki doktor da. İçerideki birlik görünmez ve `HealthComponent.untargetable` ile hedef alınmaz (`Targeting.is_alive` false döner); nüfusta ve kayıtta sayılır. Sabah, tezgâha çağrılınca ya da Karargâh yıkılınca çıkar.
 - **Rol kuralları (Aşama 1a):** `UnitManager.role_change_block(from, to)` engelin nedenini verir (`&""` yok, `last_worker`, `barracks`, `building`, `no_unit`, `invalid`); `can_change_role` bunu sorar. Son işçi rol değiştirmez. Yerleşimde asker yokken silah için kurulu Karargâh yeter (`WeaponStand`), sonrakiler Kışla ister. İşçisiz inşaat: `BuildSite.needs_worker()`, simgesi `BuildSiteVisual`.
 
@@ -73,7 +73,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 | `DayNightManager` | `day`, `is_night()`, `phase_progress()`, `clock_hours()`, `skip_phase()`, `time_scale`. |
 | `JobBoard` | İş panosu: `post(job)`, `claim_nearest(worker, pos, types)`, `release(job, worker)` (işçi verilmezse herkes bırakır), `open_jobs()` (işçi yeri olan işler). |
 | `RegionManager` | Bölgeler (yukarıda). |
-| `SaveManager` | Kayıt/yükleme (F). Yuvalar: `SLOT_AUTO` (`save.json`), `SLOT_MANUAL` (`save_manual.json`, yalnız "Kaydet" düğmesi), `SLOT_MORNING` (`save_morning.json`, her gün doğumu). `save_game(yuva)`, `load_game(yuva)`, `has_save(yuva)`; yuva verilmezse en yeni kayıt okunur. |
+| `SaveManager` | Kayıt/yükleme (F). Yuvalar: `SLOT_AUTO` (`save.json`), `SLOT_MANUAL` (`save_manual.json`, yalnız "Kaydet" düğmesi), `SLOT_MORNING` (`save_morning.json`, her gün doğumu). `save_game(yuva)`, `load_game(yuva)`, `has_save(yuva)`; yuva verilmezse en yeni kayıt okunur. Yükleme sırasında yayılan `day_started` sabah kaydı yazmaz (`is_loading()`). |
 | `StoryState` | Hikâye bayrakları, bölüm, kararlar (Aşama 6). |
 | `TechManager` | Teknoloji etki çarpanları (Aşama 6). |
 | `Settings` | Oyuncu ayarları (Aşama 7): ses düzeyleri, grafik kalitesi, FPS sınırı; `user://settings.cfg`. |
@@ -148,13 +148,15 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 ## Asker emri (Aşama 1b, KARARLAR 89)
 - `UnitManager.toggle_order(x)` (`x`: liderin yeri; `&"rally"`, `&"hold"`, yakında asker yoksa `&""`), `rally(x)`, `hold_here(x)`, `escorts()`. Sayılar `UnitSetup.rally_radius`, `hold_snap`, `hold_hq_margin`, `max_escorts`; `UnitStats.escort_*`, `follow_speed_mult`.
 - `Unit.escort` (peşinde), `Unit.hold_x` (mevzi, yoksa NAN), `has_order()`, `is_holding()`, `clear_orders()`. Değişince `EventBus.unit_orders_changed`. Gece hedef `clamp_inside` ile sınırın içinde kalır.
-- `assign_defense`, `solo_side` / `threatened_side` yalnız emirsiz askerlere uygulanır. Hattı menzilinde tutan mevzi o yanın askeri sayılır.
+- `assign_defense`, `solo_side` / `threatened_side` yalnız emirsiz askerlere uygulanır. Hattı menzilinde tutan mevzi o yanın askeri sayılır. Mevzinin yanı `Unit.hold_goal()` ile (gece duvarın içine çekilen yer) bulunur.
 - Düğme `TouchControls.order_button` (`OrderButton`). Kayıt: birliğin `escort`, `hold`, `hold_x` alanları (yoksa emirsiz).
 
 ## Bedel ve basılı tutma (Aşama 1b, KARARLAR 88)
 - Bedelli `Interactable` alt sınıfı `pay_cost(actor)` ({StringName: int}; kilitliyse boş, kaynak yetmese de dolu) ve `get_title()` (bedelsiz kısa ad) verir. Boş bedel = kısa dokunuş. Sahnedeki String anahtarlı bedel `Interactable.typed_cost()` ile çevrilir. `top_y()` çizimin tepesidir.
 - `Player.payment` (`HoldPayment`) `interact` basılıyken ve lider dururken ilerler, sonunda `interact()`'i bir kez çağırır; stoktan yine nesne düşer. Yarım ödeme kayda girmez. Süreler `LeaderConfig.pay_*`.
-- `TouchControls` parmağı izler (joystick, düğmeler, uzun sürükleme ve ikinci parmak ödeme sayılmaz). `ContextButton` adı ve `CostSlots`'u nesnenin üstüne, ekranın içine ve HUD'un dışına yerleştirir (`block_rect()`).
+- `TouchControls` parmağı izler (joystick, düğmeler, uzun sürükleme ve ikinci parmak ödeme sayılmaz). `ContextButton` adı ve `CostSlots`'u nesnenin üstüne, ekranın içine ve HUD'un dışına yerleştirir (`block_rect()`). Duraklayınca, uygulama arkaya geçince ve kontroller gizlenince ödeme, emir düğmesi ve `VirtualJoystick` parmağı bırakır.
+- Üst şerit: ipucu (`HintOverlay`) ve telsiz altyazısı (`RecordingPlayer`) `Hud.message_band(alan)` / `message_spot(alan, boy)` ile görev satırının sağına yerleşir; `Hud` `hud` grubundadır. Altyazı oyun sürerken dokunuşu almaz ve `ContextButton` onun yerinden kaçınır (`RecordingPlayer.panel_rect()`).
+- Nesne seçimi `Player.pick_target`: en yakın nesne; ana görevin istediği noktaya `LeaderConfig.quest_target_bonus` px öncelik. Gece `fight_radius` içinde zombi varken ya da yükseltme kilitliyken kurulu bina seçilmez. `BuildSite.missing_builder()`: binanın istediği özel rol yerleşimde yok (ad bunu yazar, ödeme sürer).
 - Botlar ve testler `Player.try_interact()` ya da `interact()` ile basılı tutmadan öder.
 
 ## İnşa ve işçi akışı

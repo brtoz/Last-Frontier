@@ -184,6 +184,12 @@ func _test_first_chapter() -> void:
 	await _build("WallNearLeft")
 	# Gece geçirme hedefinin yeri yok.
 	check(is_nan(qm.target_x(Q1, 0.0)) and await _side_at(700.0) == 0, "ilk gece hedefinde ok yok")
+	var night_goal := qm.current_objective(Q1)
+	check(night_goal.day_description != "" and hud.quest_text().contains(tr(night_goal.day_description)), "gündüz görev satırı hazırlığı söyler: %s" % hud.quest_text())
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	hud.refresh_quest()
+	check(hud.quest_text().contains(tr(night_goal.description)), "gece görev satırı savunmayı söyler")
+	DayNightManager.phase = DayNightManager.Phase.DAY
 	EventBus.day_started.emit(2)
 	await _frames()
 	var stand := hq.building.global_position.x

@@ -3,6 +3,12 @@ extends Resource
 ## Liderin silahı ve Karargâh yanında toparlanması (Aşama 1a, KARARLAR 80). Dosya: data/player/leader.tres.
 ## Değerler tahmindir.
 
+@export_group("Nesne seçimi")
+## Etkin ana görevin istediği nokta, yanındaki başka nesneden en çok bu kadar (px) uzaktayken de seçilir.
+@export var quest_target_bonus := 30.0
+## Bu kadar yakında (px) zombi varken kurulu binanın yükseltme istemi çıkmaz.
+@export var fight_radius := 300.0
+
 @export_group("Koşu")
 ## Koşmak için parmağın çubuğun dış halkasında (`VirtualJoystick.run_ring`) kesintisiz durması gereken süre (sn).
 @export var run_hold_sec := 0.35

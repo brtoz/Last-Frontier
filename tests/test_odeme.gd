@@ -116,6 +116,9 @@ func run() -> int:
 	await _test_free_tap()
 	await _test_recruit_and_stand()
 	await _test_upgrade()
+	await _test_joystick_pause()
+	await _test_choice_and_role()
+	await _test_recording_over_slots()
 	EventBus.interaction_denied.disconnect(on_denied)
 	get_tree().paused = false
 	map.queue_free()
@@ -358,6 +361,90 @@ func _test_upgrade() -> void:
 	check(player.current_target == tower and not slots.visible, "kilitli noktada yuva yok")
 	await _hold(0.1)
 	check(denied == 1, "kilitli noktada kısa dokunuş nedeni söyler")
+
+# --- Çubuk duraklamada bırakılır ---
+func _test_joystick_pause() -> void:
+	var c := touch.joystick.get_global_rect().get_center()
+	_touch(true, c, 4)
+	_drag(c + Vector2(30, 0), 4)
+	await _physics()
+	check(touch.joystick.value > 0.5, "çubuk itildi")
+	get_tree().paused = true
+	_touch(false, c, 4)
+	await get_tree().create_timer(0.1).timeout
+	get_tree().paused = false
+	await _physics(4)
+	var x := player.global_position.x
+	await _physics(20)
+	check(touch.joystick.value == 0.0 and absf(player.global_position.x - x) < 1.0, "duraklarken kalkan parmaktan sonra lider yürümez")
+
+# --- Telsiz altyazısı ödemeyi kesmez ---
+func _test_recording_over_slots() -> void:
+	var site := _site("WallNearRight")
+	_set_stock({Const.RES_WOOD: 20})
+	await _stand_at(site)
+	var rec := CutsceneLibrary.get_default().get_recording(&"son_sinir_yayini")
+	var rp := RecordingPlayer.ensure(get_tree(), map)
+	check(rec != null and rp.play(rec), "telsiz kaydı çalar")
+	var hud := map.get_node("UI/Hud") as Hud
+	for size: Vector2i in [Vector2i(640, 360), Vector2i(780, 360), Vector2i(480, 360)]:
+		get_tree().root.content_scale_size = size
+		for i in rec.lines.size():
+			rp._show_line(i)
+			await _physics(4)
+			var r := rp.panel_rect()
+			check(get_viewport().get_visible_rect().encloses(r), "altyazı ekranda (%s, %d): %s" % [size, i, r])
+			for o: Rect2 in [hud.panel_rect(), hud.quest_rect(), hud.notice_rect(), touch.menu_button.get_global_rect(), ctx.block_rect()]:
+				check(not o.has_area() or not r.intersects(o), "altyazı arayüze binmez (%s, %d): %s / %s" % [size, i, r, o])
+	get_tree().root.content_scale_size = Vector2i(640, 360)
+	await _physics(4)
+	_touch(true, rp.panel_rect().get_center())
+	await _sec(1.2)
+	_touch(false, rp.panel_rect().get_center())
+	await _physics()
+	check(site.state == BuildSite.State.BUILDING and _wood() == 14, "altyazının üstüne basılı tutmak da öder: durum %d, odun %d" % [site.state, _wood()])
+	check(rp.is_playing(), "dokunuş kaydı kapatmaz")
+	rp.stop()
+
+# --- Seçim ve eksik rol ---
+func _test_choice_and_role() -> void:
+	# Etkin görev iki duvar ister: 30 px'e kadar daha yakın bir yığın onu örtmez.
+	var wall := _site("WallNearRight")
+	var pile := WOOD_PICKUP.instantiate() as ResourcePickup
+	pile.position = Vector2(wall.global_position.x + 24.0, 0)
+	map.add_child(pile)
+	if wall.state == BuildSite.State.EMPTY and QuestManager.find(get_tree()).main_build_sites().has(wall):
+		player.global_position.x = pile.global_position.x
+		await _physics(4)
+		check(player.current_target == wall, "görevin istediği nokta yakındaki yığından önce seçilir")
+	else:
+		check(false, "görev boş duvarı istemeli")
+	pile.free()
+	# Mühendis yokken mühendislik binasının adı bunu söyler.
+	var hospital := _site("Hospital")
+	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	var label := tr(hospital.building_data.display_name)
+	check(hospital.get_title() == tr("%s (%s gerekli)") % [label, UiStyle.role_name(Const.ROLE_ENGINEER)], "eksik mühendis başlıkta: %s" % hospital.get_title())
+	var eng := um.spawn_unit(Const.ROLE_ENGINEER, Vector2(0, 0), -1.0, false)
+	check(hospital.get_title() == label, "mühendis varken yalnız ad")
+	eng.free()
+	# Gece dövüşünde kurulu binanın yükseltme istemi çıkmaz, zombi yokken çıkar.
+	var hq := _site("Headquarters")
+	if hq.is_upgrading():
+		hq.job.add_work(hq.job.work_required)
+	hq.building.level = 1
+	_set_stock({Const.RES_WOOD: 90, Const.RES_METAL: 50})
+	await _stand_at(hq)
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	check(player.pick_target([hq]) == hq, "zombisiz gece yükseltilebilir")
+	var z := (load("res://scenes/enemies/zombie.tscn") as PackedScene).instantiate() as Node2D
+	z.process_mode = Node.PROCESS_MODE_DISABLED
+	map.add_child(z)
+	z.global_position = Vector2(player.global_position.x + 200.0, 0)
+	await _physics(20)
+	check(player.pick_target([hq]) == null, "yakında zombi varken yükseltme istemi yok")
+	z.free()
+	DayNightManager.phase = DayNightManager.Phase.DAY
 
 # --- Süre ve yer hesabı ---
 func _test_durations() -> void:

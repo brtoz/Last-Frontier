@@ -35,6 +35,8 @@ var _line := 0
 var _choosing := false
 var _paused_by_me := false
 var _hidden_controls: Control = null
+## Yeni açılan kutu bu kadar kare görünmez: metin genişliği oturmadan boyu ekrandan uzun ölçülür.
+var _settle_frames := 0
 ## Durdurmayan satırın kalan süresi (sn).
 var _auto_left := 0.0
 
@@ -184,6 +186,8 @@ func _show_next() -> void:
 	started.emit(_current.id)
 	visible = true
 	_panel.visible = true
+	_settle_frames = 2
+	_panel.modulate.a = 0.0
 	mouse_filter = Control.MOUSE_FILTER_STOP if is_blocking() else Control.MOUSE_FILTER_IGNORE
 	_set_controls_hidden(is_blocking())
 	_update_pause()
@@ -228,6 +232,10 @@ func _notification(what: int) -> void:
 
 ## Oyunu durdurmayan satır okuma süresi dolunca geçer. Oyun duraklıyken (menü, ara sahne) kutu gizlenir, bekler.
 func _process(delta: float) -> void:
+	if _settle_frames > 0:
+		_settle_frames -= 1
+		if _settle_frames == 0:
+			_panel.modulate.a = 1.0
 	if _current == null or is_blocking():
 		return
 	_panel.visible = not get_tree().paused

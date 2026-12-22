@@ -197,7 +197,7 @@ func progress(quest_id: StringName) -> Dictionary:
 		"objective_count": q.objectives.size(),
 		"progress": int(e.progress),
 		"goal": obj.goal() if obj else 1,
-		"description": obj.description if obj else "",
+		"description": obj.current_description() if obj else "",
 	}
 
 ## Etkin hedef (yoksa null).

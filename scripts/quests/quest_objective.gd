@@ -41,6 +41,8 @@ const ALL_TYPES: Array[StringName] = [COLLECT, RESCUE, BUILD, REACH_REGION, UNLO
 	"survive_nights", "flag", "kill", "research", "upgrade", "dialogue_choice", "role") var type: String = "flag"
 ## Görev ekranında gösterilen kısa metin (ör. "Duvar kur").
 @export var description := ""
+## Doluysa gündüz `description` yerine bu gösterilir (gece hedefinde: gündüz yapılacak hazırlık).
+@export var day_description := ""
 @export var target := ""
 @export var amount := 1
 ## upgrade: istenen bina seviyesi.
@@ -62,6 +64,10 @@ static func make(p_type: StringName, p_target: String = "", p_amount: int = 1, p
 	o.amount = p_amount
 	o.description = p_description
 	return o
+
+## Şu an gösterilecek metin (çevrilmemiş).
+func current_description() -> String:
+	return day_description if day_description != "" and not DayNightManager.is_night() else description
 
 ## Hedefin ulaşılması gereken değeri (ilerleme çubuğu için).
 func goal() -> int:

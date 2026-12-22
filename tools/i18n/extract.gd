@@ -30,7 +30,7 @@ const UI_NODE_PROPS: Array[String] = ["prompt", "verb", "action_verb", "locked_h
 ## `text` yalnızca bu düğüm türlerinde arayüz metnidir.
 const UI_TEXT_TYPES: Array[String] = ["Label", "Button", "RichTextLabel", "LineEdit", "CheckBox", "CheckButton"]
 ## Veri kaynaklarında ve sahne düğümlerinde görünen metin taşıyan özellikler.
-const CONTENT_PROPS: Array[String] = ["display_name", "title", "description", "text", "unlock_hint", "speaker",
+const CONTENT_PROPS: Array[String] = ["display_name", "title", "description", "day_description", "text", "unlock_hint", "speaker",
 		"hint", "subtitle"]
 ## Tamamı görünen metin olan kaynak betikleri (her String özelliği alınır).
 const CONTENT_ALL_SCRIPTS: Array[String] = ["epilogue_data.gd"]
