@@ -46,6 +46,39 @@ static func frame_size(f: SpriteFrames) -> Vector2:
 				return tex.get_size()
 	return Vector2.ZERO
 
+## Çizimi bulunamayan nesnenin varsayılan tepesi (px).
+const DEFAULT_TOP := -44.0
+static var _top_cache := {}
+
+## Düğümün çizim tepesi (yerel y): kendi VisualComponent'i ya da Sprite2D'si, yoksa bir alttaki çocuğunki.
+## Karenin üstündeki saydam boşluk sayılmaz; animasyonun ilk karesine bakılır (oynarken zıplamaz).
+static func top_y(node: Node2D) -> float:
+	for root: Node in [node] + node.get_children():
+		var tex: Texture2D = null
+		var base := 0.0
+		var v := VisualComponent.of(root)
+		if v != null and v.has_frames() and v.frames.get_frame_count(v.sprite.animation) > 0:
+			tex = v.frames.get_frame_texture(v.sprite.animation, 0)
+			base = v.sprite.offset.y
+		else:
+			for c in root.get_children():
+				if c is Sprite2D and (c as Sprite2D).texture != null and (c as Sprite2D).visible:
+					tex = (c as Sprite2D).texture
+					base = (c as Sprite2D).position.y + (c as Sprite2D).offset.y
+					if not (c as Sprite2D).centered:
+						base += tex.get_height() * 0.5
+					break
+		if tex != null:
+			return base - tex.get_height() * 0.5 + _blank_top(tex)
+	return DEFAULT_TOP
+
+static func _blank_top(tex: Texture2D) -> float:
+	var id := tex.get_instance_id()  # dokunun kendisi tutulmaz: önbellek onu bellekte alıkoymasın
+	if not _top_cache.has(id):
+		var img := tex.get_image()
+		_top_cache[id] = float(img.get_used_rect().position.y) if img != null and not img.is_compressed() else 0.0
+	return _top_cache[id]
+
 ## Adaylardan kare dosyasında bulunan ilki; hiçbiri yoksa &"".
 static func pick(f: SpriteFrames, names: Array) -> StringName:
 	if f == null:

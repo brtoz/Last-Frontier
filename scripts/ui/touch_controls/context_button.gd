@@ -1,21 +1,29 @@
 class_name ContextButton
 extends TouchButton
-## Bağlama duyarlı etkileşim düğmesi. Yakındaki nesnenin get_prompt() metni düğmenin üstünde,
-## koyu bir şerit içinde gösterilir (uzun metinler daireye sığmadığı için); dairede kısa "Kullan" yazar.
-## Nesne yoksa düğme soluk ve etkisizdir.
+## Bağlama duyarlı etkileşim. Yakındaki nesnenin adı (bedelsizse `get_prompt()`, bedelliyse `get_title()`)
+## nesnenin üstünde koyu bir şeritte yazar; bedelliyse şeridin altında bedel yuvaları (`CostSlots`) durur.
+## Bedelsiz nesne kısa dokunuşla kullanılır, bedelli nesne basılı tutarak ödenir (KARARLAR 88).
+## Şerit ve yuvalar ekrandan taşmaz, HUD'un, ipucunun ve menü düğmesinin altına iner.
+## `tap_anywhere` false ise eski görünür düğme de çizilir (dairede kısa "Kullan" yazar).
 
 const BUTTON_TEXT := "Kullan"  # i18n
 ## Y1: `Interactable.prompt` varsayılanı (çekirdek dosya, çıkarma betiği oradan okumaz). Temel sınıfın istemi
 ## (sahnede verilen "Topla", "Kurtar"…) burada, ekrana basılırken çevrilir; alt sınıfların hazır çevrilmiş
 ## istemlerinde ikinci `tr()` etkisizdir.
 const DEFAULT_PROMPT := "Etkileşim"  # i18n
-const PROMPT_WIDTH := 240.0
+## Şerit ile yuvalar ve ikisi ile nesne arasındaki boşluk; ekran kenarı payı (kenarda dalga okları durur).
+const BLOCK_GAP := 2.0
+const OBJECT_GAP := 5.0
+const EDGE := 28.0
+## Alçak nesnede (yığın, duvar iskelesi) şerit en az bu yükseklikte durur: yanındaki liderin yüzünü kapatmaz.
+const MIN_TOP := -52.0
 
 ## Ekrana dokununca etkileşim (TouchControls dokunuşu yakalar): daire çizilmez ve düğmenin kendisi
-## dokunuş almaz; yalnızca istem şeridi görünür. false: eski görünür düğme.
+## dokunuş almaz. false: eski görünür düğme.
 @export var tap_anywhere := true
 
 var target: Node = null
+var slots: CostSlots
 var _prompt: Label
 
 func _ready() -> void:
@@ -23,29 +31,22 @@ func _ready() -> void:
 	super._ready()
 	_prompt = Label.new()
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 10)
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.05, 0.04, 0.08, 0.75)
 	bg.set_content_margin_all(3)
 	_prompt.add_theme_stylebox_override("normal", bg)
-	# Düğmenin sağ kenarına hizalı, üstünde.
-	_prompt.anchor_left = 1.0
-	_prompt.anchor_right = 1.0
-	_prompt.offset_left = -PROMPT_WIDTH
-	_prompt.offset_right = 0.0
-	_prompt.offset_top = -24.0
-	_prompt.offset_bottom = -6.0
-	_prompt.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	# Düğmenin değil ekranın koordinatlarında durur (nesneyi izler, düğmenin soluklaşmasından etkilenmez).
+	_prompt.top_level = true
 	add_child(_prompt)
-	if tap_anywhere:
-		# Daire yok: istem şeridi düğmenin alt kenarına iner.
-		_prompt.offset_top = -18.0
-		_prompt.offset_bottom = 0.0
-		_prompt.anchor_top = 1.0
-		_prompt.anchor_bottom = 1.0
-		if _label != null:
-			_label.visible = false
+	slots = CostSlots.new()
+	slots.name = "CostSlots"
+	slots.top_level = true
+	slots.visible = false
+	add_child(slots)
+	if tap_anywhere and _label != null:
+		_label.visible = false
 	EventBus.interaction_target_changed.connect(set_target)
 	set_target(null)
 
@@ -58,15 +59,31 @@ func _draw() -> void:
 
 ## Ekrana dokunuşla etkileşim: hedef varsa `interact` eylemini bir kez yollar. true: yollandı.
 func tap() -> bool:
+	if not press():
+		return false
+	release()
+	return true
+
+## Basılı tutmanın başı: `interact` eylemi basılı kalır (bedelli hedefte oyuncu ödemeye başlar).
+func press() -> bool:
 	if not enabled or not is_visible_in_tree():
 		return false
-	for pressed in [true, false]:
-		var ev := InputEventAction.new()
-		ev.action = action
-		ev.pressed = pressed
-		ev.strength = 1.0 if pressed else 0.0
-		Input.parse_input_event(ev)
+	_send(true)
 	return true
+
+func release() -> void:
+	_send(false)
+
+func _send(pressed: bool) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = pressed
+	ev.strength = 1.0 if pressed else 0.0
+	Input.parse_input_event(ev)
+
+## Hedefin basılı tutarak ödenecek bedeli (yoksa boş).
+func target_cost() -> Dictionary:
+	return (target as Interactable).pay_cost(_player()) if is_instance_valid(target) and target is Interactable else {}
 
 func set_target(t: Node) -> void:
 	target = t
@@ -85,6 +102,59 @@ func _refresh() -> void:
 	var has_target := target != null and target.has_method("get_prompt")
 	enabled = has_target
 	set_label_text(tr(BUTTON_TEXT) if has_target else "")
-	if _prompt != null:
-		_prompt.text = tr(target.get_prompt()) if has_target else ""
-		_prompt.visible = has_target
+	if _prompt == null:
+		return
+	var cost := target_cost()
+	_prompt.visible = has_target
+	_prompt.text = "" if not has_target else tr((target as Interactable).get_title() if not cost.is_empty() else target.get_prompt())
+	var p := _player()
+	slots.show_cost(target as Interactable, cost, p.payment if p != null else null)
+	if has_target:
+		_place()
+
+func _player() -> Player:
+	return get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player if is_inside_tree() else null
+
+## Şeridi ve yuvaları nesnenin üstüne dizer.
+func _place() -> void:
+	_prompt.size = _prompt.get_minimum_size()
+	var slot_size := slots.slots_size()
+	var block := _prompt.size
+	if slots.visible:
+		block = Vector2(maxf(block.x, slot_size.x), block.y + BLOCK_GAP + slot_size.y)
+	var at := Vector2.ZERO
+	if target is Node2D:
+		var top := (target as Interactable).top_y() if target is Interactable else VisualKit.DEFAULT_TOP
+		at = get_viewport().get_canvas_transform() * ((target as Node2D).global_position + Vector2(0.0, minf(top, MIN_TOP)))
+	var vp := get_viewport_rect().size
+	var ins := UiStyle.safe_insets(vp)
+	var area := Rect2(ins.x + EDGE, ins.y + 4.0, vp.x - ins.x - ins.z - EDGE * 2.0, vp.y - ins.y - ins.w - 8.0)
+	var pos := CostSlots.place(block, at - Vector2(0.0, OBJECT_GAP), area, _busy_rects())
+	_prompt.position = Vector2(pos.x + roundf((block.x - _prompt.size.x) * 0.5), pos.y)
+	slots.position = Vector2(pos.x + roundf((block.x - slot_size.x) * 0.5), pos.y + _prompt.size.y + BLOCK_GAP)
+
+## Şerit ve yuvaların kapladığı yer (hedef yoksa alansız).
+func block_rect() -> Rect2:
+	if _prompt == null or not _prompt.visible:
+		return Rect2()
+	var r := Rect2(_prompt.position, _prompt.size)
+	return r.merge(Rect2(slots.position, slots.size)) if slots.visible else r
+
+## Üstüne binilmeyecek arayüz: HUD paneli, görev satırı, bildirimler, Karargâh alarmı, ipucu, menü düğmesi.
+func _busy_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var controls := get_parent()
+	if controls is TouchControls:
+		out.append((controls as TouchControls).menu_button.get_global_rect())
+	var ui := controls.get_parent() if controls != null else null
+	if ui == null:
+		return out
+	var hud := ui.get_node_or_null("Hud") as Hud
+	if hud != null and hud.is_visible_in_tree():
+		out.append_array([hud.panel_rect(), hud.quest_rect(), hud.notice_rect()])
+		if hud.hq_alarm.is_bar_visible():
+			out.append(hud.hq_alarm.bar_rect().grow_side(SIDE_TOP, 16.0))
+	var hints := ui.get_node_or_null("HintOverlay") as HintOverlay
+	if hints != null and hints.is_showing():
+		out.append(hints.panel_rect())
+	return out

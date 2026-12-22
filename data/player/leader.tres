@@ -16,3 +16,7 @@ heal_per_sec = 10.0
 calm_delay = 3.0
 down_sec = 6.0
 revive_health_ratio = 0.5
+pay_unit_sec = 0.12
+pay_min_sec = 0.5
+pay_max_sec = 2.0
+pay_return_sec = 0.4

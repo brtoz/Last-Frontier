@@ -60,11 +60,15 @@ func missing_cost() -> Dictionary:
 			out[type] = lack
 	return out
 
-func _cost_typed() -> Dictionary:
-	var out := {}
-	for type in recruit_cost:
-		out[StringName(type)] = int(recruit_cost[type])
-	return out
+func pay_cost(_actor: Node) -> Dictionary:
+	return typed_cost(recruit_cost) if has_room() else {}
+
+func get_title() -> String:
+	return tr("İşe al")
+
+## Başının üstündeki sarı işaretin de üstü.
+func top_y() -> float:
+	return minf(super.top_y(), -46.0)
 
 func _on_interact(_actor: Node) -> void:
 	if not has_room():
@@ -73,7 +77,7 @@ func _on_interact(_actor: Node) -> void:
 	var m := _manager()
 	if m == null:
 		return
-	if not recruit_cost.is_empty() and not ResourceManager.spend(_cost_typed()):
+	if not recruit_cost.is_empty() and not ResourceManager.spend(typed_cost(recruit_cost)):
 		deny()
 		return
 	m.rescue(self)

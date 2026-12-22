@@ -578,8 +578,8 @@ msgid "Savunma"
 msgstr "Defense"
 
 #: scripts/ui/menu/hint_overlay.gd:9
-msgid "Bir nesnenin yanında ekrana dokun: onunla etkileşirsin."
-msgstr "Tap the screen next to something to interact with it."
+msgid "Bir nesnenin yanında ekrana dokun; üstünde yuvalar varsa basılı tut."
+msgstr "Tap the screen next to an object; if it shows slots, press and hold."
 
 #: scripts/ui/menu/hint_overlay.gd:11
 msgid "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."
@@ -874,8 +874,8 @@ msgid "İnşa et: %s (%s)"
 msgstr "Build: %s (%s)"
 
 #: scripts/ui/menu/hint_overlay.gd:10
-msgid "Kaba inşaatın yanında ekrana dokun: bedeli ödenir, köylüler kurar."
-msgstr "Tap next to a build site: you pay the cost, villagers build it."
+msgid "Kaba inşaatın yanında ekrana basılı tut: yuvalar dolunca köylüler kurar."
+msgstr "Hold next to a build site: when the slots are full, villagers build it."
 
 #: scripts/ui/management_menu.gd:513
 msgid "İnşa noktası"
@@ -1225,3 +1225,23 @@ msgstr "You're down! You'll get up at the Headquarters shortly"
 #: scripts/ui/hud.gd
 msgid "Çantandakiler kayboldu"
 msgstr "You lost what was in your bag"
+
+#: scripts/buildings/build_site.gd
+msgid "%s Sv.%d"
+msgstr "%s Lv.%d"
+
+#: scripts/ai/units/survivor.gd
+msgid "İşe al"
+msgstr "Recruit"
+
+#: scripts/world/vehicle/vehicle.gd
+msgid "Onar: Hurda araç"
+msgstr "Repair: Wrecked vehicle"
+
+#: scripts/world/vehicle/vehicle.gd
+msgid "Sür: %s"
+msgstr "Drive: %s"
+
+#: scripts/world/vehicle/vehicle.gd
+msgid "Dön: Yerleşim"
+msgstr "Return: Settlement"

@@ -38,23 +38,29 @@ func is_available() -> bool:
 	return StoryState.has_all(Array(required_flags))
 
 func get_prompt() -> String:
-	var text := tr(verb) if title == "" else "%s: %s" % [tr(verb), tr(title)]
+	var text := get_title()
 	if cost.is_empty():
 		return text
-	text += " (%s)" % BuildingData.format_cost(_cost())
+	text += " (%s)" % BuildingData.format_cost(typed_cost(cost))
 	if not can_afford():
 		text += " - " + tr("yetersiz")
 	return text
+
+func pay_cost(_actor: Node) -> Dictionary:
+	return typed_cost(cost) if is_available() and not is_done() else {}
+
+func get_title() -> String:
+	return tr(verb) if title == "" else "%s: %s" % [tr(verb), tr(title)]
 
 ## Bedel yetmese de hedeflenebilir (istem "yetersiz" gösterir); etkileşim bedel ödenemezse bir şey yapmaz.
 func can_interact(_actor: Node) -> bool:
 	return is_available() and not is_done()
 
 func can_afford() -> bool:
-	return ResourceManager.can_afford(_cost())
+	return ResourceManager.can_afford(typed_cost(cost))
 
 func _on_interact(_actor: Node) -> void:
-	if not _cost().is_empty() and not ResourceManager.spend(_cost()):
+	if not typed_cost(cost).is_empty() and not ResourceManager.spend(typed_cost(cost)):
 		return
 	if document:
 		var qm := QuestManager.find(get_tree())
@@ -65,12 +71,6 @@ func _on_interact(_actor: Node) -> void:
 	if set_flag != "":
 		StoryState.set_flag(StringName(set_flag))
 	_sync()
-
-func _cost() -> Dictionary:
-	var out := {}
-	for type in cost:
-		out[StringName(type)] = int(cost[type])
-	return out
 
 func _sync() -> void:
 	if not is_inside_tree():

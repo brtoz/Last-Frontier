@@ -73,6 +73,7 @@ var _idle_time := 0.0
 var _goal: GoalMark
 var _goal_tex: Texture2D
 var _goal_poll := 0.0
+var _targeted := false
 var site: Node2D
 var visual: VisualComponent
 var _foundation: Foundation
@@ -87,6 +88,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	visual.visible = false
+	EventBus.interaction_target_changed.connect(_on_target_changed)
 	refresh()
 
 func _process(delta: float) -> void:
@@ -97,10 +99,17 @@ func _process(delta: float) -> void:
 		_goal_poll = GOAL_POLL_SEC
 		refresh_goal()
 
+## Oyuncu yanına gelince görev oku yerini bedel yuvalarına bırakır.
+func _on_target_changed(t: Node) -> void:
+	var on := t == site
+	if on != _targeted:
+		_targeted = on
+		refresh_goal()
+
 func refresh_goal() -> void:
 	var s := site as BuildSite
 	var qm := QuestManager.find(get_tree())
-	var on: bool = s != null and qm != null and s.building_data != null and s.state == BuildSite.State.EMPTY \
+	var on: bool = s != null and not _targeted and qm != null and s.building_data != null and s.state == BuildSite.State.EMPTY \
 			and s.revealed and not s.is_locked() and s.building_data.id == qm.main_build_target()
 	if on and _goal == null:
 		_goal = GoalMark.new()

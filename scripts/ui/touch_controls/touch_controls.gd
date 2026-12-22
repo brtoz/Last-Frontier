@@ -13,10 +13,14 @@ extends Control
 ## Dokunuş sayılması için parmağın en çok kayabileceği mesafe (px) ve en uzun basma süresi (sn).
 @export var tap_max_move := 14.0
 @export var tap_max_sec := 0.4
+## Bedelli nesnede basılı tutarken parmağın kayabileceği mesafe (px): titreyen parmak ödemeyi kesmesin.
+@export var hold_max_move := 32.0
 
 var _tap_finger := -1
 var _tap_start := Vector2.ZERO
 var _tap_time := 0.0
+## Dokunan parmak bedelli bir nesneyi ödemek için basılı tutuluyor.
+var _holding := false
 
 @onready var joystick: VirtualJoystick = $Joystick
 @onready var interact_button: ContextButton = $InteractButton
@@ -30,30 +34,62 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(layout)
 	layout()
 
-## Y1: dil değişince düğme yazısı yeniden çevrilir.
+## Y1: dil değişince düğme yazısı yeniden çevrilir. Kontroller gizlenince (diyalog), oyun duraklayınca ya da
+## uygulama arkaya geçince parmağın kalktığı duyulmayabilir: dokunuş orada biter.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		menu_button.set_label_text(tr("Menü"))
+	if not is_node_ready():
+		return
+	match what:
+		NOTIFICATION_TRANSLATION_CHANGED:
+			menu_button.set_label_text(tr("Menü"))
+		NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_EXIT_TREE:
+			_end_touch()
+		NOTIFICATION_VISIBILITY_CHANGED:
+			if not is_visible_in_tree():
+				_end_touch()
 
-## Ekrana kısa dokunuş etkileşimdir (sağdaki düğmenin yerine). Menü, diyalog gibi arayüzler dokunuşu
-## kendileri tüketir; joystick ve menü düğmesinin üstündeki dokunuşlar sayılmaz.
+## Basılı tutan parmak arayüzün üstünde kalksa da ödeme durur.
+func _input(event: InputEvent) -> void:
+	if _holding and event is InputEventScreenTouch and not event.pressed and event.index == _tap_finger:
+		_end_touch()
+
+## Ekrana dokunuş etkileşimdir (sağdaki düğmenin yerine): bedelsiz nesnede kısa dokunuş, bedelli nesnede
+## basılı tutma. Yalnız ilk parmak sayılır; joystick'i tutan parmak ve joystick, gösterge, menü düğmesinin
+## üstündeki dokunuşlar sayılmaz. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
 func _unhandled_input(event: InputEvent) -> void:
 	if not interact_button.tap_anywhere:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if event.index == _tap_finger:
+				_end_touch()  # kalktığı duyulmamış parmak yeniden bastı
 			if _tap_finger == -1 and not _on_control(event.position):
 				_tap_finger = event.index
 				_tap_start = event.position
 				_tap_time = Time.get_ticks_msec() / 1000.0
+				_holding = not interact_button.target_cost().is_empty() and interact_button.press()
 		elif event.index == _tap_finger:
+			if _holding:
+				_end_touch()
+				return
 			_tap_finger = -1
 			var held := Time.get_ticks_msec() / 1000.0 - _tap_time
 			if held <= tap_max_sec and event.position.distance_to(_tap_start) <= tap_max_move:
 				interact_button.tap()
 	elif event is InputEventScreenDrag and event.index == _tap_finger:
-		if event.position.distance_to(_tap_start) > tap_max_move:
-			_tap_finger = -1
+		if event.position.distance_to(_tap_start) > (hold_max_move if _holding else tap_max_move) \
+				or (_holding and _on_control(event.position)):
+			_end_touch()
+
+## Dokunuşu bitirir; basılı tutuluyorsa ödemeyi bırakır.
+func _end_touch() -> void:
+	_tap_finger = -1
+	if _holding:
+		_holding = false
+		interact_button.release()
+
+func is_holding() -> bool:
+	return _holding
 
 func _on_control(pos: Vector2) -> bool:
 	for c in [joystick, menu_button, gauges]:

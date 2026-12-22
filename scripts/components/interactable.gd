@@ -21,6 +21,20 @@ func can_interact(_actor: Node) -> bool:
 func get_prompt() -> String:
 	return prompt
 
+## Etkileşimin bedeli ({StringName: int}). Boş değilse oyuncu basılı tutarak öder (`HoldPayment`) ve nesnenin
+## üstünde bedel yuvaları görünür. Bedelsizken ya da başka bir engel varken (kilit, yer yok) boş döner:
+## o zaman kısa dokunuş yeter ve engeli `get_prompt()` söyler. Kaynak yetmese de bedel döner.
+func pay_cost(_actor: Node) -> Dictionary:
+	return {}
+
+## Bedel yuvalarının üstünde yazan kısa ad (bedel yazılmaz; yuvalar gösterir).
+func get_title() -> String:
+	return get_prompt()
+
+## Nesne çiziminin tepesi (yerel y, yukarısı negatif); ad ve bedel yuvaları bunun üstünde durur.
+func top_y() -> float:
+	return VisualKit.top_y(self)
+
 ## Oyuncu çağırır. Alt sınıflar bunu değil _on_interact'i değiştirir.
 func interact(actor: Node) -> void:
 	if not can_interact(actor):
@@ -31,6 +45,13 @@ func interact(actor: Node) -> void:
 ## Etkileşim reddedildi (ör. kaynak yetmiyor): ret sesi çalar ve nedeni (istem metni) kısa bildirim olarak çıkar.
 func deny() -> void:
 	EventBus.interaction_denied.emit(self, get_prompt())
+
+## Sahnede String anahtarla yazılabilen bedeli StringName anahtarlı kopyaya çevirir.
+static func typed_cost(c: Dictionary) -> Dictionary:
+	var out := {}
+	for type in c:
+		out[StringName(type)] = int(c[type])
+	return out
 
 func _on_interact(_actor: Node) -> void:
 	pass

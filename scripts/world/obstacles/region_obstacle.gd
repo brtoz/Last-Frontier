@@ -98,8 +98,8 @@ func get_prompt() -> String:
 	if not missing.is_empty():
 		return tr("%s: %s eksik") % [tr(display_name), BuildingData.format_cost(missing)]
 	if cost.is_empty():
-		return "%s: %s" % [tr(action_verb), tr(display_name)]
-	return "%s: %s (%s)" % [tr(action_verb), tr(display_name), BuildingData.format_cost(cost)]
+		return get_title()
+	return "%s (%s)" % [get_title(), BuildingData.format_cost(cost)]
 
 func missing_resources() -> Dictionary:
 	var out := {}
@@ -112,7 +112,7 @@ func missing_resources() -> Dictionary:
 func _on_interact(_actor: Node) -> void:
 	if state != State.INTACT:
 		return
-	if is_locked() or not ResourceManager.spend(_cost_typed()):
+	if is_locked() or not ResourceManager.spend(typed_cost(cost)):
 		deny()
 		return
 	if work_required <= 0.0:
@@ -120,11 +120,11 @@ func _on_interact(_actor: Node) -> void:
 		return
 	_start_job(0.0)
 
-func _cost_typed() -> Dictionary:
-	var out := {}
-	for type in cost:
-		out[StringName(type)] = int(cost[type])
-	return out
+func pay_cost(_actor: Node) -> Dictionary:
+	return typed_cost(cost) if state == State.INTACT and not is_locked() else {}
+
+func get_title() -> String:
+	return "%s: %s" % [tr(action_verb), tr(display_name)]
 
 # --- İş ---
 func _start_job(work_done: float) -> void:

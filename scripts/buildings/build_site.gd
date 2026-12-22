@@ -114,6 +114,29 @@ func get_prompt() -> String:
 		return tr("%s: %s eksik") % [tr(building_data.display_name), BuildingData.format_cost(missing)]
 	return tr("İnşa et: %s (%s)") % [tr(building_data.display_name), BuildingData.format_cost(building_data.cost)]
 
+## Kuruluş ya da sonraki seviyenin bedeli; kilitliyken (Karargâh, hikâye, ön şart, araştırma) boş.
+func pay_cost(_actor: Node) -> Dictionary:
+	if building_data == null or not revealed:
+		return {}
+	if state == State.EMPTY:
+		return {} if _is_blocked() else typed_cost(building_data.cost)
+	var ld := next_level_data()
+	return typed_cost(ld.cost) if ld != null and not is_upgrading() and _upgrade_researched(ld) else {}
+
+func get_title() -> String:
+	if state != State.BUILT:
+		return tr(building_data.display_name)
+	return tr("%s Sv.%d") % [tr(building_data.display_name), level() + 1]
+
+func top_y() -> float:
+	return VisualKit.top_y(building) if state == State.BUILT and is_instance_valid(building) else super.top_y()
+
+func _is_blocked() -> bool:
+	return is_locked() or not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree())
+
+func _upgrade_researched(ld: BuildingLevel) -> bool:
+	return ld.required_research == &"" or ResearchManager.is_research_done(get_tree(), ld.required_research)
+
 func _on_interact(_actor: Node) -> void:
 	if building_data == null:
 		return
@@ -123,8 +146,7 @@ func _on_interact(_actor: Node) -> void:
 		return
 	if state != State.EMPTY:
 		return
-	if is_locked() or not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree()) \
-			or not ResourceManager.spend(building_data.cost):
+	if _is_blocked() or not ResourceManager.spend(building_data.cost):
 		deny()
 		return
 	_start_job(0.0)
@@ -165,7 +187,7 @@ func can_upgrade() -> bool:
 	var ld := next_level_data()
 	if ld == null or is_upgrading():
 		return false
-	if ld.required_research != &"" and not ResearchManager.is_research_done(get_tree(), ld.required_research):
+	if not _upgrade_researched(ld):
 		return false
 	return ResourceManager.can_afford(ld.cost)
 
@@ -187,7 +209,7 @@ func _upgrade_prompt() -> String:
 	if ld == null:
 		return tr(building_data.display_name)
 	var target := building.level + 1
-	if ld.required_research != &"" and not ResearchManager.is_research_done(get_tree(), ld.required_research):
+	if not _upgrade_researched(ld):
 		return tr("%s Sv.%d: %s araştırması gerekli") % [tr(building_data.display_name), target, ResearchManager.title_of(get_tree(), ld.required_research)]
 	var missing := building_data.missing_resources(ld.cost)
 	if not missing.is_empty():

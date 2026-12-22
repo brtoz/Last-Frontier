@@ -288,6 +288,31 @@ func point_prompt(kind: VehiclePoint.Kind) -> String:
 			return tr("Dön: Yerleşim (%d yakıt)") % cost
 	return ""
 
+## Noktanın basılı tutarak ödenen bedeli (engel varsa ya da yolculuk ekranı açılacaksa boş).
+func point_cost(kind: VehiclePoint.Kind) -> Dictionary:
+	match kind:
+		VehiclePoint.Kind.WRECK:
+			return _typed(repair_cost) if state == State.BROKEN else {}
+		VehiclePoint.Kind.DRIVE:
+			if menu_available() or DayNightManager.is_night() or selected_destination() == &"":
+				return {}
+			return {Const.RES_FUEL: fuel_cost(selected_destination())}
+		VehiclePoint.Kind.RETURN:
+			if at_home() or (return_needs_day and DayNightManager.is_night()):
+				return {}
+			return {Const.RES_FUEL: fuel_cost(location)}
+	return {}
+
+func point_title(kind: VehiclePoint.Kind) -> String:
+	match kind:
+		VehiclePoint.Kind.WRECK:
+			return tr("Onar: Hurda araç")
+		VehiclePoint.Kind.DRIVE:
+			return tr("Sür: %s") % _region_name(selected_destination())
+		VehiclePoint.Kind.RETURN:
+			return tr("Dön: Yerleşim")
+	return point_prompt(kind)
+
 ## Noktanın eylemini yapar. Kaynak yetmediği için yapılamadıysa false (nokta reddeder).
 func point_interact(kind: VehiclePoint.Kind) -> bool:
 	match kind:

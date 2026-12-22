@@ -6,6 +6,8 @@ extends CharacterBody2D
 ## Koşu (A3, GDD 5.3): joystick `run_threshold`'dan fazla itilince hız ×`run_multiplier`; dayanıklılık
 ## `Stamina` çocuğunda (PlayerStamina). Masaüstünde Shift yalnızca test içindir (klavye A/D tam eksen
 ## verdiği için koşu joystick değerinden okunur). Çanta `Bag` çocuğunda (PlayerBag).
+## Bedelli nesnede `interact` basılı tutulur, yuvalar dolunca ödenir (`payment`, HoldPayment); bedelsizde kısa
+## dokunuş yeter. Ödeme yalnız dururken ilerler.
 ## Canı bitince düşer (`is_dead`): çantası boşalır, `LeaderConfig.down_sec` sonra Karargâh'ta ayağa kalkar
 ## (KARARLAR 82). Karargâh henüz kurulmadıysa gece hemen biter ve lider sabah iskelenin yanında kalkar.
 
@@ -29,6 +31,8 @@ extends CharacterBody2D
 
 var _tap_lock := 0.0
 var current_target: Interactable = null
+## Basılı tutarak ödeme.
+var payment: HoldPayment
 ## Düştü, henüz ayağa kalkmadı.
 var is_dead := false
 var _down_left := 0.0
@@ -50,6 +54,7 @@ var run_input_override := -1
 @onready var gun: PlayerGun = $Gun
 
 func _ready() -> void:
+	payment = HoldPayment.new(gun.config)
 	add_to_group(Const.GROUP_PLAYER)
 	add_to_group(Const.GROUP_SAVEABLE)
 	_find_world_nodes()
@@ -90,6 +95,13 @@ func _physics_process(delta: float) -> void:
 	bag.tick(delta, global_position.x)
 	target = gun.tick(delta, not is_dead and not GameState.is_game_over, velocity.x)
 	_refresh_target()
+	if payment.tick(delta, self, current_target, absf(velocity.x) < gun.config.stand_speed):
+		_tap_lock = tap_lock_sec
+
+## Oyun duraklarken parmağın kalktığı duyulmaz: yarım ödeme geri alınır.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and payment != null:
+		payment.cancel()
 
 ## Yatay hızı ve dayanıklılığı bir adım ilerletir (koşu yalnız hareket ederken).
 func step_movement(axis: float, run_request: bool, delta: float) -> void:
@@ -114,14 +126,21 @@ func apply_bounds() -> void:
 		velocity.x = 0.0
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact") or _tap_lock > 0.0:
+	if event.is_action_released("interact"):
+		payment.release()
+		return
+	if not event.is_action_pressed("interact"):
+		return
+	if not is_dead and payment.begin(current_target, self):
+		return
+	if _tap_lock > 0.0:
 		return
 	var t := current_target
 	# İnşaat başlayınca ya da yığın bitince seçim komşu nesneye atlar: art arda dokunuş onu etkilemesin.
 	if try_interact() and (not is_instance_valid(t) or not t.can_interact(self)):
 		_tap_lock = tap_lock_sec
 
-## Seçili nesneyle etkileşir. Etkileşim olduysa true.
+## Seçili nesneyle hemen etkileşir (bedelliyse basılı tutmadan öder: botlar ve testler). Etkileşim olduysa true.
 func try_interact() -> bool:
 	if is_dead or current_target == null or not is_instance_valid(current_target):
 		return false
@@ -132,6 +151,10 @@ func _refresh_target() -> void:
 	var candidates: Array = []
 	if not is_dead:
 		candidates.assign(interact_area.get_overlapping_areas())
+		# Ödeme sürerken yakında yeni bir nesne belirse de (dolan yığın) hedef değişmez.
+		if payment.is_pressed() and is_instance_valid(payment.target) and candidates.has(payment.target) and payment.target.can_interact(self):
+			_set_target(payment.target)
+			return
 	update_target(candidates)
 
 ## Adaylar arasından en yakın ve etkileşilebilir olanı seçer; değiştiyse sinyal yayar.

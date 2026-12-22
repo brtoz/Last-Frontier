@@ -671,6 +671,12 @@ func health_ratio() -> float:
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.get_combined_minimum_size())
 
+## Görev satırının yeri (gizliyken alansız).
+func quest_rect() -> Rect2:
+	if not _quest_label.visible or not compact:
+		return Rect2()
+	return Rect2(_quest_label.position, _quest_label.get_combined_minimum_size())
+
 func region_text() -> String:
 	return _region_full if _region_label.visible else ""
 

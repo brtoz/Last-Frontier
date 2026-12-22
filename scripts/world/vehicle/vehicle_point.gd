@@ -19,6 +19,14 @@ func get_prompt() -> String:
 	var v := _vehicle()
 	return v.point_prompt(kind) if v else tr(prompt)
 
+func pay_cost(_actor: Node) -> Dictionary:
+	var v := _vehicle()
+	return v.point_cost(kind) if v else {}
+
+func get_title() -> String:
+	var v := _vehicle()
+	return v.point_title(kind) if v else tr(prompt)
+
 func _on_interact(_actor: Node) -> void:
 	var v := _vehicle()
 	if v and not v.point_interact(kind):

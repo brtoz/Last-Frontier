@@ -1,6 +1,6 @@
 class_name RoleStand
 extends Interactable
-## Rol tezgâhı (Kingdom tarzı alet/silah askısı): oyuncu dokunup bedelini ödeyince `from_role` rolündeki
+## Rol tezgâhı (Kingdom tarzı alet/silah askısı): oyuncu basılı tutup bedelini ödeyince (bedelsizse dokununca) `from_role` rolündeki
 ## bir birlik tezgâha yürür ve varınca `to_role` rolüne geçer (silahı ya da aleti alır). Binanın sahnesinde alt düğümdür;
 ## bina yıkılınca onunla birlikte gider. Roller artık yönetim menüsünden değil buradan verilir.
 ## Kurallar UnitManager'dadır (`role_change_block`): ilk asker Karargâh'taki silah askısından çıkar, sonrakiler
@@ -73,18 +73,21 @@ func get_prompt() -> String:
 	var missing := missing_resources()
 	if not missing.is_empty():
 		return tr("%s: %s eksik") % [n, BuildingData.format_cost(missing)]
-	var change := "%s → %s" % [UiStyle.role_name(from_role), UiStyle.role_name(to_role)]
 	if cost.is_empty():
-		return "%s: %s" % [tr(action_verb), change]
-	return "%s: %s (%s)" % [tr(action_verb), change, BuildingData.format_cost(cost)]
+		return get_title()
+	return "%s (%s)" % [get_title(), BuildingData.format_cost(cost)]
+
+func pay_cost(_actor: Node) -> Dictionary:
+	return typed_cost(cost) if block_reason() == &"" else {}
+
+func get_title() -> String:
+	return "%s: %s → %s" % [tr(action_verb), UiStyle.role_name(from_role), UiStyle.role_name(to_role)]
 
 func _on_interact(_actor: Node) -> void:
 	if not has_candidate():
 		deny()
 		return
-	var typed := {}
-	for type in cost:
-		typed[StringName(type)] = int(cost[type])
+	var typed := typed_cost(cost)
 	if not typed.is_empty() and not ResourceManager.spend(typed):
 		deny()
 		return

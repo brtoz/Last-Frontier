@@ -143,8 +143,14 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - **Karargâh ve lider (Aşama 1b, KARARLAR 82, 87):** Karargâh'ın çarpışması katman 5'tedir; dalga zombisinin `settlement_x`'i Karargâh'tır, dibine gelince vurur. `HealthBar` (`BuildingHealthBar`) hasarlıyken görünür, HUD'daki `HqAlarm` saldırıyı duyurur. Lider düşünce `player_died`, `LeaderConfig.down_sec` sonra Karargâh'ta kalkınca `player_revived(bag_lost)`; Karargâh yoksa `DayNightManager.end_night_early`. Çekilen zombi binalarla çarpışmaz.
 - **Tek asker ve içeri giren zombi:** `UnitManager.threatened_side()` uzaklığı o yanın duvarına ölçer ve seçilen yanın dışında zombi kaldıkça değiştirmez. Duvarı aşan her zombiye dövüşmeyen en yakın asker atanır (`Unit.intercept`).
 
+## Bedel ve basılı tutma (Aşama 1b, KARARLAR 88)
+- Bedelli `Interactable` alt sınıfı `pay_cost(actor)` ({StringName: int}; kilitliyse boş, kaynak yetmese de dolu) ve `get_title()` (bedelsiz kısa ad) verir. Boş bedel = kısa dokunuş. Sahnedeki String anahtarlı bedel `Interactable.typed_cost()` ile çevrilir. `top_y()` çizimin tepesidir.
+- `Player.payment` (`HoldPayment`) `interact` basılıyken ve lider dururken ilerler, sonunda `interact()`'i bir kez çağırır; stoktan yine nesne düşer. Yarım ödeme kayda girmez. Süreler `LeaderConfig.pay_*`.
+- `TouchControls` parmağı izler (joystick, düğmeler, uzun sürükleme ve ikinci parmak ödeme sayılmaz). `ContextButton` adı ve `CostSlots`'u nesnenin üstüne, ekranın içine ve HUD'un dışına yerleştirir (`block_rect()`).
+- Botlar ve testler `Player.try_interact()` ya da `interact()` ile basılı tutmadan öder.
+
 ## İnşa ve işçi akışı
-1. Oyuncu bir inşa noktasında etkileşir (B, `Interactable`).
+1. Oyuncu bir inşa noktasında basılı tutup bedeli öder (B, `Interactable`; aşağıda "Bedel ve basılı tutma").
 2. B kaynağı `ResourceManager.spend()` ile harcar, `Job.new(Job.Type.BUILD, site, iş_miktarı)` oluşturup `JobBoard.post()` eder, `construction_started` yayar.
 3. D'nin işçileri `JobBoard.claim_nearest()` ile işi alır, hedefe yürür, her kare `job.add_work(delta * hız)` çağırır.
 4. `job.completed` → B binayı oluşturur, `building_completed` yayar.

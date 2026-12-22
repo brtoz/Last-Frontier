@@ -38,3 +38,12 @@ extends Resource
 @export var down_sec := 6.0
 ## Ayağa kalkınca canı, azami canın bu oranıdır.
 @export_range(0.05, 1.0) var revive_health_ratio := 0.5
+
+@export_group("Ödeme (basılı tutma)")
+## Bir birimlik bedelin dolma süresi (sn). Toplam süre `pay_min_sec` ile `pay_max_sec` arasında tutulur:
+## kısa dokunuş hiçbir bedeli ödemez, pahalı bedel de uzun sürmez.
+@export var pay_unit_sec := 0.12
+@export var pay_min_sec := 0.5
+@export var pay_max_sec := 2.0
+## Erken bırakınca dolu yuvaların geri boşalma süresi (sn; bütün yuvalar doluyken).
+@export var pay_return_sec := 0.4

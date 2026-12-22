@@ -9,8 +9,8 @@ extends Control
 
 const HINTS: Array = [
 	[&"move", "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
-	[&"interact", "Bir nesnenin yanında ekrana dokun: onunla etkileşirsin."],  # i18n
-	[&"build", "Kaba inşaatın yanında ekrana dokun: bedeli ödenir, köylüler kurar."],  # i18n
+	[&"interact", "Bir nesnenin yanında ekrana dokun; üstünde yuvalar varsa basılı tut."],  # i18n
+	[&"build", "Kaba inşaatın yanında ekrana basılı tut: yuvalar dolunca köylüler kurar."],  # i18n
 	[&"menu", "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."],  # i18n
 ]
 ## B1: olaya bağlı ipuçları (kimlik, metin). Kimlikler Settings'te ilk oyun ipuçlarıyla aynı yerde tutulur.
