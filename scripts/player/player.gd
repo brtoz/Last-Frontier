@@ -3,17 +3,15 @@ extends CharacterBody2D
 ## Oyuncu karakteri, lider (GDD 5). Yalnızca sağa/sola yürür; dururken `Gun` çocuğu (PlayerGun) yakındaki
 ## zombiye kendiliğinden ateş eder, yürürken edemez (KARARLAR 80).
 ## Girdi eylemleri: move_left, move_right, interact (dokunmatik kontroller de bu eylemleri tetikler).
-## Koşu (A3, GDD 5.3): joystick `run_threshold`'dan fazla itilince hız ×`run_multiplier`; dayanıklılık
-## `Stamina` çocuğunda (PlayerStamina). Masaüstünde Shift yalnızca test içindir (klavye A/D tam eksen
-## verdiği için koşu joystick değerinden okunur). Çanta `Bag` çocuğunda (PlayerBag).
+## Koşu (A3, GDD 5.3): çubuğu sonuna itmek yürütür; parmak çubuğun dış halkasında `LeaderConfig.run_hold_sec`
+## durunca (VirtualJoystick) hız ×`run_multiplier`. Dayanıklılık `Stamina` çocuğunda (PlayerStamina). Masaüstünde
+## Shift yalnızca test içindir. Çanta `Bag` çocuğunda (PlayerBag).
 ## Bedelli nesnede `interact` basılı tutulur, yuvalar dolunca ödenir (`payment`, HoldPayment); bedelsizde kısa
 ## dokunuş yeter. Ödeme yalnız dururken ilerler.
 ## Canı bitince düşer (`is_dead`): çantası boşalır, `LeaderConfig.down_sec` sonra Karargâh'ta ayağa kalkar
 ## (KARARLAR 82). Karargâh henüz kurulmadıysa gece hemen biter ve lider sabah iskelenin yanında kalkar.
 
 @export var speed := 110.0
-## Joystick bu oranın üstünde itilince koşar.
-@export var run_threshold := 0.85
 ## Koşu hız çarpanı.
 @export var run_multiplier := 1.6
 @export var gravity := 900.0
@@ -109,11 +107,11 @@ func step_movement(axis: float, run_request: bool, delta: float) -> void:
 	is_running = stamina.tick(delta, run_request and moving and not is_dead)
 	velocity.x = axis * speed * (run_multiplier if is_running else 1.0)
 
-## Koşma isteği: joystick eşiğin üstünde ya da (masaüstü testi) Shift basılı.
+## Koşma isteği: joystick'in dış halkası yeterince tutuldu ya da (masaüstü testi) Shift basılı.
 func wants_run() -> bool:
 	if run_input_override >= 0:
 		return run_input_override > 0
-	if absf(VirtualJoystick.current_value) > run_threshold:
+	if VirtualJoystick.run_requested:
 		return true
 	return Input.is_key_pressed(KEY_SHIFT)
 
@@ -148,6 +146,9 @@ func try_interact() -> bool:
 	return true
 
 func _refresh_target() -> void:
+	# Silinmiş nesne null'a eşit sayılır, `_set_target(null)` onu temizlemez.
+	if not is_instance_valid(current_target):
+		current_target = null
 	var candidates: Array = []
 	if not is_dead:
 		candidates.assign(interact_area.get_overlapping_areas())

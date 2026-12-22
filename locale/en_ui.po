@@ -61,6 +61,10 @@ msgstr "Building %s (%d%%)"
 msgid "%s kilitli: %s"
 msgstr "%s locked: %s"
 
+#: scripts/ui/hud.gd
+msgid "Depo doldu: %s"
+msgstr "Storage full: %s"
+
 #: scripts/ui/hud.gd:312
 msgid "%s yaralandı"
 msgstr "%s injured"
@@ -252,10 +256,6 @@ msgstr "Region: %s"
 #: scripts/ui/management_menu.gd:23
 msgid "Bölgeler"
 msgstr "Regions"
-
-#: scenes/world/test_map.tscn
-msgid "Bölüm 2'yi bitir"
-msgstr "Finish Chapter 2"
 
 #: scenes/world/test_map.tscn
 msgid "Bölüm 3'ü bitir"
@@ -1049,9 +1049,6 @@ msgstr "Population: %d/%d · HQ Lv.%d"
 
 msgid "Nüfus: %d/%d · Karargâh yok"
 msgstr "Population: %d/%d · No HQ"
-
-msgid "Sabah depoya: +%d %s"
-msgstr "To storage at dawn: +%d %s"
 
 msgid "Sisli"
 msgstr "Foggy"

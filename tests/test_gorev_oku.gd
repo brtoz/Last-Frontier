@@ -1,0 +1,249 @@
+extends Node
+## Aşama 1b: koşu çubuğun dış halkasında tutarak başlar (gerçek dokunuşla); görev oku etkin hedefin yönünü
+## gösterir, inşa noktasındaki işaret ve dalga oklarıyla çakışmaz; depo dolunca bir kez bildirim çıkar.
+
+const MAP := "res://scenes/world/test_map.tscn"
+const Q1 := &"bolum1_ilk_siginak"
+
+var failures := 0
+var map: Node
+var player: Player
+var hud: Hud
+var qm: QuestManager
+
+func check(cond: bool, msg: String) -> void:
+	if not cond:
+		failures += 1
+		printerr("BAŞARISIZ (görev oku): ", msg)
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _reset() -> void:
+	get_tree().paused = false
+	JobBoard.reset()
+	ResourceManager.reset()
+	GameState.reset()
+	StoryState.reset()
+	Settlement.reset()
+	RegionManager.reset()
+	Equipment.reset()
+	DayNightManager.reset()
+
+func _site(nm: String) -> BuildSite:
+	return map.get_node("BuildSites/" + nm) as BuildSite
+
+func _build(nm: String) -> void:
+	ResourceManager.add(Const.RES_WOOD, 30)
+	ResourceManager.add(Const.RES_METAL, 10)
+	var s := _site(nm)
+	if s.state == BuildSite.State.EMPTY:
+		s.interact(player)
+	s.job.add_work(s.job.work_required)
+	map.refresh_reveals()
+	await _frames()
+
+func _mark(nm: String) -> bool:
+	var v := _site(nm).get_node("SiteVisual") as BuildSiteVisual
+	v.refresh_goal()
+	return v.is_goal_mark_visible()
+
+## Oyuncuyu x'e koyar, okun yanını döner.
+func _side_at(x: float) -> int:
+	player.global_position.x = x
+	player.camera.reset_smoothing()
+	await _frames(3)
+	hud.quest_arrow.refresh()
+	return hud.quest_arrow.side()
+
+func _touch(p: Vector2, pressed: bool) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.index = 3
+	ev.position = get_tree().root.get_final_transform() * p
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+func _drag(p: Vector2) -> void:
+	var ev := InputEventScreenDrag.new()
+	ev.index = 3
+	ev.position = get_tree().root.get_final_transform() * p
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+func run() -> int:
+	var sm := SaveManager
+	var old := [sm.require_main_scene, sm.min_autosave_interval_sec]
+	sm.require_main_scene = true
+	sm.min_autosave_interval_sec = 1000000.0
+	_reset()
+	map = load(MAP).instantiate()
+	add_child(map)
+	await _frames(4)
+	player = get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	hud = map.get_node("UI/Hud") as Hud
+	qm = QuestManager.find(get_tree())
+	for i in 30:
+		if qm.has_begun():
+			break
+		await _frames(1)
+	var box := map.get_node("UI/DialogueBox") as DialogueBox
+	for i in 100:
+		if not box.is_showing():
+			break
+		box.advance()
+		await _frames(1)
+	await _test_run_hold()
+	await _test_first_chapter()
+	await _test_later_targets()
+	_test_freed_target()
+	_test_store_notice()
+	map.free()
+	_reset()
+	await _frames()
+	sm.require_main_scene = old[0]
+	sm.min_autosave_interval_sec = old[1]
+	return failures
+
+## Seçili nesne silinirse (işe alınan kişi, toplanan ödül) seçim boşalır.
+func _test_freed_target() -> void:
+	var it := Interactable.new()
+	map.add_child(it)
+	player.current_target = it
+	it.free()
+	player._refresh_target()
+	check(typeof(player.current_target) == TYPE_NIL or is_instance_valid(player.current_target), "silinen hedef seçili kalmaz")
+
+func _test_run_hold() -> void:
+	var joy := (map.get_node("UI/TouchControls") as TouchControls).joystick
+	joy.set_process(false)  # süreyi test ilerletir
+	var hold: float = VirtualJoystick.CONFIG.run_hold_sec
+	var c := joy.get_global_rect().get_center()
+	var at := func(ratio: float) -> void: _drag(c + Vector2(ratio * joy.radius, 0))
+	_touch(c, true)
+	at.call(1.0)
+	joy.tick_run(3.0)
+	check(is_equal_approx(joy.value, 1.0) and not player.wants_run(), "çubuğu sonuna itmek yürütür")
+	at.call(joy.run_ring + 0.05)
+	joy.tick_run(hold * 0.6)
+	check(is_equal_approx(joy.value, 1.0) and not player.wants_run(), "halkaya kısa değmek koşturmaz")
+	at.call(1.0)
+	joy.tick_run(0.01)
+	at.call(joy.run_ring + 0.05)
+	joy.tick_run(hold * 0.6)
+	check(not player.wants_run(), "halkadan çıkınca süre baştan başlar")
+	joy.tick_run(hold * 0.5)
+	check(player.wants_run(), "halkada tutunca koşar")
+	player.step_movement(joy.value, player.wants_run(), 0.1)
+	check(is_equal_approx(player.velocity.x, player.speed * player.run_multiplier), "koşu hızı")
+	at.call(1.05)
+	joy.tick_run(0.1)
+	check(player.wants_run(), "koşarken parmak halkanın içine biraz kayabilir")
+	at.call(-joy.run_ring - 0.05)
+	check(not player.wants_run() and is_equal_approx(joy.value, -1.0), "yön değişince koşu yeniden tutma ister")
+	joy.tick_run(hold)
+	check(player.wants_run(), "sola da koşulur")
+	at.call(-0.9)
+	joy.tick_run(0.01)
+	check(not player.wants_run(), "çubuk geri çekilince yürür")
+	at.call(-joy.run_ring - 0.05)
+	joy.tick_run(hold)
+	_touch(c, false)
+	check(not player.wants_run() and joy.value == 0.0, "parmak kalkınca koşu biter")
+	joy.set_process(true)
+	player.velocity = Vector2.ZERO
+	await _frames()
+
+func _test_first_chapter() -> void:
+	var arrows := hud.wave_arrows
+	var hq_x := _site("Headquarters").global_position.x
+	check(is_equal_approx(qm.target_x(Q1, 0.0), hq_x), "ilk hedef Karargâh")
+	check(await _side_at(0.0) == 0 and _mark("Headquarters"), "hedef ekrandayken ok yok, işaret var")
+	check(await _side_at(-700.0) == 1, "soldayken ok sağı gösterir")
+	check(await _side_at(900.0) == -1, "sağdayken ok solu gösterir")
+	for s in [-1, 1]:
+		var r := hud.quest_arrow.arrow_rect(s)
+		check(not r.grow(2.0).intersects(arrows.arrow_rect(0 if s < 0 else 1).grow(10.0)), "görev oku dalga okuna binmez")
+		var touch := map.get_node("UI/TouchControls") as TouchControls
+		check(not r.grow(2.0).intersects(touch.joystick.get_global_rect()) and not r.grow(2.0).intersects(touch.order_button.get_global_rect()),
+				"görev oku kontrollere binmez")
+		check(Rect2(Vector2.ZERO, hud.quest_arrow.size).encloses(r.grow(2.0)), "görev oku ekranda")
+	# Yapımı süren hedefe ok gitmez.
+	var hq := _site("Headquarters")
+	player.global_position.x = 900.0
+	hq.interact(player)
+	check(hq.state == BuildSite.State.BUILDING and await _side_at(900.0) == 0, "ödenmiş inşaat için ok yok")
+	await _build("Headquarters")
+	# İki duvar: en yakını; biri ödenince ötekine.
+	check(await _side_at(-100.0) == -1 and await _side_at(150.0) == 1, "iki duvardan yakın olanı gösterir")
+	ResourceManager.add(Const.RES_WOOD, 50)
+	_site("WallNearRight").interact(player)
+	check(await _side_at(150.0) == -1, "sağ duvar ödenince ok sola döner")
+	await _build("WallNearRight")
+	await _build("WallNearLeft")
+	# Gece geçirme hedefinin yeri yok.
+	check(is_nan(qm.target_x(Q1, 0.0)) and await _side_at(700.0) == 0, "ilk gece hedefinde ok yok")
+	EventBus.day_started.emit(2)
+	await _frames()
+	var stand := hq.building.global_position.x
+	check(absf(qm.target_x(Q1, 0.0) - stand) < 150.0, "ilk asker: silah askısı")
+	check(await _side_at(-700.0) == 1, "askıya ok")
+	# Gece ok söner; akşam dalga okuyla birlikte durur.
+	DayNightManager.phase_time = DayNightManager.day_length - 5.0
+	arrows.refresh()
+	check(await _side_at(-700.0) == 1 and not arrows.sides().is_empty(), "akşam görev oku kırmızı okla birlikte durur")
+	var was_running: bool = DayNightManager.running
+	DayNightManager.running = false
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	check(await _side_at(-700.0) == 0, "gece görev oku söner")
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	DayNightManager.phase_time = 10.0
+	DayNightManager.running = was_running
+
+## Sonraki bölümlerin hedefleri: bölge, kişi, zincirde gizli bina, engel, belge, hikâye noktası; yan görev.
+func _test_later_targets() -> void:
+	var at := func(type: StringName, target: String, from := 0.0, amount := 1) -> float:
+		return QuestTarget.x_for(get_tree(), QuestObjective.make(type, target, amount), from)
+	check(at.call(QuestObjective.REACH_REGION, "kasaba") > 1000.0 and is_nan(at.call(QuestObjective.REACH_REGION, "kasaba", 1500.0)), "bölgeye git: içindeyken ok yok")
+	var r2: float = at.call(QuestObjective.RESCUE, "SurvivorR2")
+	check(r2 > 1000.0 and r2 < 2000.0, "kurtarılacak kişinin yeri (%.0f)" % r2)
+	# Depo: Odun Atölyesi, sonra Çiftlik kurulmadan açılmaz; ok zincirdeki sıradaki noktayı gösterir.
+	check(is_equal_approx(at.call(QuestObjective.BUILD, "storage"), _site("WoodWorkshop").global_position.x), "gizli Depo: önce Odun Atölyesi")
+	await _build("WoodWorkshop")
+	check(is_equal_approx(at.call(QuestObjective.BUILD, "storage"), _site("Farm").global_position.x), "sonra Çiftlik")
+	await _build("Farm")
+	check(is_equal_approx(at.call(QuestObjective.BUILD, "storage"), _site("Storage").global_position.x), "Çiftlik kurulunca Depo'nun kendisi")
+	check(at.call(QuestObjective.UPGRADE, "wall") < 0.0 and at.call(QuestObjective.UPGRADE, "wall", 300.0) > 0.0, "geliştirilecek yakın duvar")
+	for t in [[QuestObjective.UNLOCK_REGION, "orman", -1.0], [QuestObjective.UNLOCK_REGION, "askeri", 1.0],
+			[QuestObjective.FIND_DOCUMENT, "atlas_logosu", 1.0], [QuestObjective.FIND_DOCUMENT, "laboratuvar_kayitlari", -1.0],
+			[QuestObjective.FLAG, "selim_tanisildi", 1.0], [QuestObjective.FLAG, "jenerator_calisti", -1.0], [QuestObjective.RESCUE, "kemal", 1.0]]:
+		var x: float = at.call(t[0], t[1])
+		check(not is_nan(x) and signf(x) == t[2], "%s %s yönü doğru (%.0f)" % [t[0], t[1], x])
+	check(is_nan(at.call(QuestObjective.KILL, "")) and is_nan(at.call(QuestObjective.COLLECT, "food")), "yeri olmayan hedefte ok yok")
+
+func _test_store_notice() -> void:
+	var said := func() -> int:
+		var n := 0
+		for i in hud.notice_count():
+			if hud.notice_text(i).begins_with("Depo doldu"):
+				n += 1
+		return n
+	hud.tick_notices(100.0)
+	var wood := Const.RES_WOOD
+	var cap := ResourceManager.get_capacity(wood)
+	check(cap == 100, "Depo yokken odun tavanı 100 (%d)" % cap)
+	ResourceManager.spend({wood: ResourceManager.get_amount(wood)})
+	ResourceManager.add(wood, cap - 10)
+	check(said.call() == 0, "dolmadan bildirim yok")
+	ResourceManager.add(wood, 8)
+	check(said.call() == 1 and hud.notice_text(0).contains("Odun"), "bir yük daha sığmayınca bildirim (%s)" % hud.notice_text(0))
+	hud.tick_notices(100.0)
+	ResourceManager.spend({wood: 6})
+	ResourceManager.add(wood, 6)
+	check(said.call() == 0, "az harcayıp dolunca yinelenmez")
+	ResourceManager.spend({wood: 40})
+	ResourceManager.add(wood, 40)
+	check(said.call() == 1, "boşalıp yeniden dolunca bildirir")
+	ResourceManager.add(Const.RES_AMMO, 1000)
+	check(said.call() == 1, "toplanmayan kaynakta bildirim yok")

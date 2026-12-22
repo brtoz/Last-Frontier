@@ -9,6 +9,10 @@ extends Node
 ## B3 ekleri (Aşama 9 sistemleri): her gün doğumunda "GUN_OZET" (moral, hava, nüfus/sınır, bölüm, stok, aç),
 ## sonuçta toplamlar: enfeksiyon (bulaşma/iyileşme/enfeksiyondan ölüm), moral kademelerinde geçen süre (oyun sn),
 ## hava günleri, aç kalınan günler, kaynakların sıfırda geçirdiği süre, gündüz/gece ölümleri.
+## Aşama 1b: GUN_OZET'te biten günün geliri: `bos_isci` (gündüz işsiz duran köylülerin oranı), `dolu` (kaynağın
+## deposu doluyken geçen gündüz oranı), `gelir` (stoğa giren miktar).
+
+const GATHER: GatherConfig = preload("res://data/economy/gather.tres")
 
 var _night := false
 var _day := 0
@@ -48,6 +52,12 @@ var _last_day_logged := 0
 ## Bu gecenin süresi (oyun saniyesi).
 var _night_sec := 0.0
 var _wall_x := Vector2(-360.0, 360.0)
+var _worker_time := 0.0
+var _idle_time := 0.0
+var _day_time := 0.0
+var _full_time := {}
+var _income := {}
+var _last_stock := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -71,6 +81,7 @@ func _ready() -> void:
 			_hungry_days += 1
 			_hungry_total += h)
 	EventBus.day_started.connect(_on_day_log)
+	EventBus.resource_changed.connect(_on_stock)
 	EventBus.story_ending_reached.connect(func(id: StringName, _t: String, _e: String) -> void: _finish(String(id)))
 	EventBus.game_over.connect(func(_a: Variant = null) -> void: _finish("game_over"))
 
@@ -171,6 +182,43 @@ func _track(delta: float) -> void:
 		if ResourceManager.get_amount(k) <= 0:
 			_zero_time[String(k)] = float(_zero_time.get(String(k), 0.0)) + delta
 
+	if not DayNightManager.is_night():
+		_track_income(delta)
+
+## Gündüz: boş duran köylüler ve dolu depolar.
+func _track_income(delta: float) -> void:
+	_day_time += delta
+	for t in GATHER.types:
+		var free := ResourceManager.free_space(t)
+		if free >= 0 and free < GATHER.carry_amount:
+			_full_time[String(t)] = float(_full_time.get(String(t), 0.0)) + delta
+	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
+		var unit := u as Unit
+		if unit == null or unit.role != Const.ROLE_WORKER or not unit.is_alive() or unit.needs_care() or unit.rest_left > 0.0:
+			continue
+		_worker_time += delta
+		if unit.job == null and unit.cargo_amount <= 0 and not unit.has_pending_role():
+			_idle_time += delta
+
+func _on_stock(type: StringName, amount: int) -> void:
+	var gain := amount - int(_last_stock.get(type, amount))
+	_last_stock[type] = amount
+	if gain > 0:
+		_income[String(type)] = int(_income.get(String(type), 0)) + gain
+
+## Biten günün gelir ölçümü; sayaçları sıfırlar.
+func _take_income() -> Dictionary:
+	var full := {}
+	for k in _full_time:
+		full[k] = snappedf(float(_full_time[k]) / maxf(_day_time, 0.01), 0.01)
+	var out := {"bos_isci": snappedf(_idle_time / maxf(_worker_time, 0.01), 0.01), "dolu": full, "gelir": _income.duplicate()}
+	_worker_time = 0.0
+	_idle_time = 0.0
+	_day_time = 0.0
+	_full_time.clear()
+	_income.clear()
+	return out
+
 ## Yerleşimin o anki sınırı (oyunla aynı tanım: `SettlementBounds`).
 func _update_wall_x() -> void:
 	_wall_x = SettlementBounds.edges(get_tree())
@@ -203,6 +251,7 @@ func _on_day_log(d: int) -> void:
 		"stok": stock,
 		"enfekte_simdi": _count_infected(),
 	}
+	row.merge(_take_income())
 	_days.append(row)
 	print("GUN_OZET ", JSON.stringify(row))
 

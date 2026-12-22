@@ -242,8 +242,8 @@ func _test_ground() -> void:
 			if st.get_node_property_name(i, p) == &"required_flag":
 				locks[path.get_file()] = st.get_node_property_value(i, p)
 	check(found, "test_map: Ground/Tiles var")
-	check(locks.get("Farm") == &"bolum2_tamam" and locks.get("ResearchDesk") == &"bolum3_tamam",
-			"test_map: Çiftlik ve Araştırma Masası kilitli (%s)" % str(locks))
+	check(not locks.has("Farm") and locks.get("ResearchDesk") == &"bolum3_tamam",
+			"test_map: yalnız Araştırma Masası hikâye kilidinde (%s)" % str(locks))
 
 # --- 5. Leyla'nın Notları ---
 func _test_leyla_notes() -> void:

@@ -33,7 +33,7 @@ enum State { EMPTY, BUILDING, BUILT }
 
 @export_group("Hikâye kilidi (X2)")
 ## Boş değilse bu hikâye bayrağı (StoryState) konana kadar nokta kilitli: inşa edilemez, istemde
-## "kilitli: <neden>" görünür (HIKAYE: Çiftlik `bolum2_tamam`, Araştırma Masası `bolum3_tamam`).
+## "kilitli: <neden>" görünür (HIKAYE: Araştırma Masası `bolum3_tamam`).
 ## Bayrak kayda girdiği için yüklemede durum kendiliğinden doğru. Kurulmuş binaya etkisi yok.
 @export var required_flag: StringName = &""
 ## Kilit nedeni (istem metni).

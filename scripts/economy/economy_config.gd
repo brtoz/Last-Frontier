@@ -4,9 +4,9 @@ extends Resource
 
 ## Depo yokken kaynak başına kapasite. Listede olmayan kaynak sınırsızdır.
 @export var base_capacity: Dictionary = {
-	Const.RES_WOOD: 50,
-	Const.RES_METAL: 30,
-	Const.RES_FOOD: 30,
+	Const.RES_WOOD: 100,
+	Const.RES_METAL: 50,
+	Const.RES_FOOD: 50,
 	Const.RES_AMMO: 60,
 	Const.RES_MEDICINE: 15,
 	Const.RES_FUEL: 15,

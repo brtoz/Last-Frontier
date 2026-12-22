@@ -73,16 +73,12 @@ func _post_jobs() -> void:
 		j.progressed.connect(_on_job_progressed)
 		JobBoard.post(j)
 
-## Bu binada çalışmanın aciliyeti: ürünün stoğu (bekleyen dahil) ne kadar düşükse o kadar yüksek (0..1).
+## Bu binada çalışmanın aciliyeti: ürünün stoğu ne kadar düşükse o kadar yüksek (0..1).
 ## Üretemiyorsa (depo dolu, girdi yok) -1: işçi burada boşa beklemez, başka işe gider.
 func need_score() -> float:
 	if data == null or not can_produce():
 		return -1.0
-	return ResourceManager.need_ratio(data.produce_type, pending_amount())
-
-## Stoğa henüz geçmemiş ürün (atölyelerde gün doğumunu bekleyen miktar).
-func pending_amount() -> int:
-	return 0
+	return ResourceManager.need_ratio(data.produce_type)
 
 func _on_job_progressed(j: Job, _ratio: float) -> void:
 	var delta: float = j.work_done - float(_last_work.get(j, 0.0))
@@ -99,13 +95,9 @@ func add_production_work(amount: float) -> void:
 	if stored_work >= data.work_per_batch and can_produce():
 		ResourceManager.spend(data.batch_input)
 		stored_work = 0.0
-		_on_batch_done(data.produce_amount)
-
-## Parti bitti: ürün stoğa girer. Alt sınıf değiştirebilir (A2 atölyeleri gün doğumunda teslim eder).
-func _on_batch_done(amount: int) -> void:
-	ResourceManager.add(data.produce_type, amount)
-	produced_total += amount
-	produced.emit(self, data.produce_type, amount)
+		ResourceManager.add(data.produce_type, data.produce_amount)
+		produced_total += data.produce_amount
+		produced.emit(self, data.produce_type, data.produce_amount)
 
 func can_produce() -> bool:
 	return ResourceManager.free_space(data.produce_type) != 0 and ResourceManager.can_afford(data.batch_input)

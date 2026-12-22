@@ -50,6 +50,8 @@ var _pop_icon: TextureRect
 var _pop_label: Label
 ## Gece dalgasının yönünü gösteren kenar okları.
 var wave_arrows: WaveArrows
+## Görev hedefinin yönünü gösteren kenar oku.
+var quest_arrow: QuestArrow
 ## Karargâh dövülürken ekran dışındaysa can çubuğu.
 var hq_alarm: HqAlarm
 var _pop_full := false
@@ -76,6 +78,9 @@ var _last_clock := ""
 
 ## Sade görünümde etikette kısa metin yazar; erişimciler tam metni buradan verir.
 var _res_full := {}
+## Deposu dolu diye bildirilmiş kaynaklar.
+var _full_stores := {}
+const STORE_REARM := 0.8
 var _region_full := ""
 
 func _ready() -> void:
@@ -121,6 +126,7 @@ func _ready() -> void:
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
 		_refresh_resource(type)
+		_check_store_full(type)
 	# Önceki sahneden kalmış (silinmiş) bölge başvurusu yok sayılır.
 	var cur = RegionManager.current_region
 	_show_region(cur if is_instance_valid(cur) else null)
@@ -266,6 +272,9 @@ func _build() -> void:
 	wave_arrows.warned.connect(_on_wave_warned)
 	wave_arrows.wall_alarm.connect(_on_wall_alarm)
 	add_child(wave_arrows)
+	quest_arrow = QuestArrow.new()
+	quest_arrow.name = "QuestArrow"
+	add_child(quest_arrow)
 	hq_alarm = HqAlarm.new()
 	hq_alarm.name = "HqAlarm"
 	hq_alarm.raised.connect(_on_hq_alarm)
@@ -342,6 +351,24 @@ func refresh_time() -> void:
 
 func _on_resource_changed(type: StringName, _amount: int) -> void:
 	_refresh_resource(type)
+	_check_store_full(type)
+
+## Köylülerin topladığı bir kaynağın deposu dolunca (bir yük daha sığmıyorsa) bir kez bildirir. Stok kapasitenin
+## `STORE_REARM` oranının altına inmeden aynı kaynak yeniden bildirilmez.
+func _check_store_full(type: StringName) -> void:
+	if not ResourcePickup.CONFIG.types.has(type):
+		return
+	var cap := ResourceManager.get_capacity(type)
+	var full := cap >= 0 and ResourceManager.free_space(type) < ResourcePickup.CONFIG.carry_amount
+	if not full:
+		if cap < 0 or ResourceManager.get_amount(type) < cap * STORE_REARM:
+			_full_stores.erase(type)
+		return
+	if _full_stores.has(type):
+		return
+	_full_stores[type] = true
+	if _status_ready and not SaveManager.is_loading():
+		notify(tr("Depo doldu: %s") % UiStyle.resource_name(type), UiStyle.WARN)
 
 ## Kaynak etiketini miktar, kapasite ve duruma göre günceller: kapasite varsa "Odun 12/50"
 ## (dolu: LAMP renk), mühimmat eşiğin altındaysa uyarı rengi (BAD).
@@ -537,6 +564,8 @@ func _tracked_quest(qm: QuestManager) -> StringName:
 func refresh_quest() -> void:
 	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
 	var id: StringName = _tracked_quest(qm) if qm != null else &""
+	quest_arrow.quest_id = id
+	quest_arrow.refresh()
 	if id == &"":
 		_quest_label.visible = false
 		_quest_label.text = ""

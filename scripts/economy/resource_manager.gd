@@ -58,12 +58,12 @@ func set_capacity(type: StringName, capacity: int) -> void:
 ## Sınırsız depolu kaynakta "dolu" sayılan stok (ihtiyaç hesabı için).
 const NEED_REFERENCE := 100.0
 
-## Kaynağın ihtiyacı: stok (yoldaki `pending` dahil) kapasiteye göre ne kadar düşükse o kadar yüksek (0..1).
+## Kaynağın ihtiyacı: stok kapasiteye göre ne kadar düşükse o kadar yüksek (0..1).
 ## Üretim ve toplama işlerinin ortak aciliyet ölçeği (`Job.urgency`).
-func need_ratio(type: StringName, pending := 0) -> float:
+func need_ratio(type: StringName) -> float:
 	var cap := get_capacity(type)
 	var ref := float(cap) if cap > 0 else NEED_REFERENCE
-	return 1.0 - clampf(float(get_amount(type) + pending) / ref, 0.0, 1.0)
+	return 1.0 - clampf(float(get_amount(type)) / ref, 0.0, 1.0)
 
 func can_afford(cost: Dictionary) -> bool:
 	for type in cost:

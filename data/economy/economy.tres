@@ -6,11 +6,11 @@
 script = ExtResource("1_cfg")
 base_capacity = {
 &"ammo": 100,
-&"food": 30,
+&"food": 50,
 &"fuel": 15,
 &"medicine": 15,
-&"metal": 30,
-&"wood": 50
+&"metal": 50,
+&"wood": 100
 }
 capacity_per_storage = {
 &"ammo": 50,

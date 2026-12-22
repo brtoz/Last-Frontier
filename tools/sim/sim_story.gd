@@ -179,7 +179,7 @@ func _act() -> void:
 	# bayraklı engeller, belgeler, hikâye noktaları, kurtarılacaklar: açık bölgelerde ışınlan + etkileş
 	for o in get_tree().get_nodes_in_group(Const.GROUP_OBSTACLES):
 		if o is RegionObstacle and not o.is_cleared() and o.job == null and not o.is_locked() and o.can_interact(pl):
-			if economy and not ResourceManager.can_afford(o._cost_typed()):
+			if economy and not ResourceManager.can_afford(Interactable.typed_cost(o.cost)):
 				continue
 			_go(pl, o.global_position.x)
 			o.interact(pl)

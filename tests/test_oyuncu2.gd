@@ -37,7 +37,7 @@ func run() -> int:
 	_remove_test_equipment()
 	Equipment.reset()
 	ResourceManager.reset()
-	VirtualJoystick.current_value = 0.0
+	VirtualJoystick.run_requested = false
 	return failures
 
 # --- Koşu ve dayanıklılık ---
@@ -76,16 +76,12 @@ func _test_run_and_stamina() -> void:
 	player.step_movement(1.0, true, 0.1)
 	check(player.is_running, "bekleme bitince yeniden koşar")
 	EventBus.player_stamina_changed.disconnect(on_st)
-	# Joystick eşiği: %85 üstü koşar; klavye (joystick 0) koşturmaz.
+	# Koşu isteği joystick'ten okunur (halka ve süre: test_gorev_oku.gd); klavye koşturmaz.
 	player.run_input_override = -1
-	VirtualJoystick.current_value = 0.9
-	check(player.wants_run(), "joystick %90: koşu isteği")
-	VirtualJoystick.current_value = -0.86
-	check(player.wants_run(), "sola %86: koşu isteği")
-	VirtualJoystick.current_value = 0.8
-	check(not player.wants_run(), "joystick %80: yürüyüş")
-	VirtualJoystick.current_value = 0.0
-	check(not player.wants_run(), "joystick bırakılınca koşu yok")
+	VirtualJoystick.run_requested = true
+	check(player.wants_run(), "joystick koşu istiyor")
+	VirtualJoystick.run_requested = false
+	check(not player.wants_run(), "joystick istemiyorsa yürüyüş")
 	st.refill()
 
 # --- Ekipman bonusları ---

@@ -763,12 +763,7 @@ static func site_row_text(site: Node) -> Array:
 				return [UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, UiStyle.tx("yakıt yok, durdu")], UiStyle.BAD]
 			if b is ProductionBuilding and is_instance_valid(b):
 				var st := production_status_text(b)
-				var line := UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, st[0]]
-				# A2: atölye ürünü gün doğumunda depoya geçer.
-				if b is Workshop and (b as Workshop).data != null:
-					var w := b as Workshop
-					line += "\n  " + UiStyle.tx("Sabah depoya: +%d %s") % [w.pending, UiStyle.resource_name(w.data.produce_type)]
-				return [line, st[1]]
+				return [UiStyle.tx("%s (%s): tamam, %s") % [name_text, side, st[0]], st[1]]
 			return [UiStyle.tx("%s (%s): tamam") % [name_text, side], UiStyle.GOOD]
 	var reason := build_block_reason(site)
 	if reason != "":

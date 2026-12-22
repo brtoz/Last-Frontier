@@ -247,9 +247,13 @@ func run() -> int:
 	barracks._spawn_building(-1.0, {}, 1)
 	map.refresh_reveals()
 	var open2 := _open(map)
-	check(open2.has("Farm") and open2.has("Storage") and open2.has("EngineeringWorkshop"),
-			"kurulan nokta sonrakini açar; hikâye kilidindeki Çiftlik zinciri bekletmez: %s" % str(open2))
-	check((map.get_node("BuildSites/Farm") as BuildSite).is_locked(), "Çiftlik görünür ama kilitli")
+	var farm := map.get_node("BuildSites/Farm") as BuildSite
+	check(open2.has("Farm") and open2.has("EngineeringWorkshop"), "kurulan nokta sonrakini açar: %s" % str(open2))
+	check(not farm.is_locked() and not farm.pay_cost(null).is_empty(), "Çiftlik hikâyeyi beklemeden kurulabilir")
+	check(not open2.has("Storage"), "Depo, Çiftlik kurulmadan açılmaz")
+	farm._spawn_building(-1.0, {}, 1)
+	map.refresh_reveals()
+	check(_open(map).has("Storage"), "Çiftlik kurulunca Depo açılır")
 	check(not open2.has("WallLeft") and not open2.has("WallRight"), "yakın halka kapanmadan dış duvarlar kapalı")
 	_test_rings(map)
 

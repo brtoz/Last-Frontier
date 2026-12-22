@@ -171,8 +171,6 @@ requires_hq = true
 position = Vector2(-206, 0)
 building_data = ExtResource("i_farm")
 requires_hq = true
-required_flag = &"bolum2_tamam"
-locked_reason = "Bölüm 2'yi bitir"
 
 [node name="EngineeringWorkshop" parent="BuildSites" instance=ExtResource("b_site")]
 position = Vector2(346, 0)

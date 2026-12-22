@@ -53,7 +53,7 @@ class NoWorkerSign extends Node2D:
 	func _process(_delta: float) -> void:
 		modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.006)
 
-## Görev hedefi işareti: ana görevin istediği boş inşa noktasının üstünde inip kalkan lamba sarısı ok.
+## Görev hedefi işareti: ana görevin istediği (gizliyse onu açacak) boş inşa noktasının üstünde inip kalkan lamba sarısı ok.
 class GoalMark extends Node2D:
 	var base_y := -60.0
 	func _draw() -> void:
@@ -109,8 +109,8 @@ func _on_target_changed(t: Node) -> void:
 func refresh_goal() -> void:
 	var s := site as BuildSite
 	var qm := QuestManager.find(get_tree())
-	var on: bool = s != null and not _targeted and qm != null and s.building_data != null and s.state == BuildSite.State.EMPTY \
-			and s.revealed and not s.is_locked() and s.building_data.id == qm.main_build_target()
+	var on: bool = s != null and not _targeted and qm != null and s.state == BuildSite.State.EMPTY \
+			and qm.main_build_sites().has(s)
 	if on and _goal == null:
 		_goal = GoalMark.new()
 		_goal.name = "GoalMark"

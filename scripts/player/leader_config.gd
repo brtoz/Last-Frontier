@@ -3,6 +3,10 @@ extends Resource
 ## Liderin silahı ve Karargâh yanında toparlanması (Aşama 1a, KARARLAR 80). Dosya: data/player/leader.tres.
 ## Değerler tahmindir.
 
+@export_group("Koşu")
+## Koşmak için parmağın çubuğun dış halkasında (`VirtualJoystick.run_ring`) kesintisiz durması gereken süre (sn).
+@export var run_hold_sec := 0.35
+
 @export_group("Silah")
 ## Atış başına hasar (askerinki 12).
 @export var damage := 8.0

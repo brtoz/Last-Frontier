@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_cfg")
+run_hold_sec = 0.35
 damage = 8.0
 attack_range = 110.0
 cooldown = 0.8

@@ -188,18 +188,28 @@ func _test_workshop() -> void:
 	var wood0 := _amt(Const.RES_WOOD)
 	var per := ws.data.work_per_batch
 	ws.add_production_work(per)
-	check(ws.pending == 2 and _amt(Const.RES_WOOD) == wood0, "parti biter, ürün gün doğumunu bekler")
+	check(_amt(Const.RES_WOOD) == wood0 + 2, "parti bitince odun hemen stoğa girer")
 	ws.add_production_work(per * 0.5)
-	check(ws.pending == 2 and is_equal_approx(ws.stored_work, per * 0.5), "yarım parti birikir")
+	check(_amt(Const.RES_WOOD) == wood0 + 2 and is_equal_approx(ws.stored_work, per * 0.5), "yarım parti birikir")
 	_sunrise(6)
-	check(_amt(Const.RES_WOOD) == wood0 + 2 and ws.pending == 0, "gün doğumunda odun stoğa geçer")
-	_sunrise(6)
-	check(_amt(Const.RES_WOOD) == wood0 + 2, "aynı gün iki kez teslim yok")
+	check(_amt(Const.RES_WOOD) == wood0 + 2, "gün doğumunda ayrıca teslim yok")
+	ws.stored_work = 0.0
+	ResourceManager.spend({Const.RES_WOOD: _amt(Const.RES_WOOD)})
+	for i in 20:
+		ws.add_production_work(per)
+	check(_amt(Const.RES_WOOD) == 40, "bir günde 12 partiden fazlası da girer")
+	# depo dolunca durur
+	var cap0 := ResourceManager.get_capacity(Const.RES_WOOD)
+	ResourceManager.set_capacity(Const.RES_WOOD, 40)
+	ws.add_production_work(per)
+	check(ws.get_status() == ProductionBuilding.Status.FULL and ws.need_score() < 0.0 and is_zero_approx(ws.stored_work), "depo doluyken üretim durur")
+	ResourceManager.set_capacity(Const.RES_WOOD, cap0)
 	# production_speed okunur
 	ws.stored_work = 0.0
 	TechManager.set_modifier(&"production_speed", 2.0)
+	wood0 = _amt(Const.RES_WOOD)
 	ws.add_production_work(per * 0.5)
-	check(ws.pending == 2, "production_speed ×2 ile yarım iş bir parti")
+	check(_amt(Const.RES_WOOD) == wood0 + 2, "production_speed ×2 ile yarım iş bir parti")
 	TechManager.clear()
 	# seviye üretimi artırır
 	check(_upgrade(s) and is_equal_approx(ws.production_multiplier(), 1.4), "seviye 2 üretim ×1.4")
@@ -209,15 +219,25 @@ func _test_workshop() -> void:
 	var mw := _build(ms) as Workshop
 	var metal0 := _amt(Const.RES_METAL)
 	mw.add_production_work(mw.data.work_per_batch)
-	_sunrise(7)
-	check(_amt(Const.RES_METAL) == metal0 + 1, "Metal Atölyesi gün doğumunda metal üretir")
+	check(_amt(Const.RES_METAL) == metal0 + 1, "Metal Atölyesi metal üretir")
 	# kayıt
-	mw.add_production_work(mw.data.work_per_batch * 1.5)
+	mw.add_production_work(mw.data.work_per_batch * 0.5)
 	var st := mw.get_state_data()
 	var mw2_site := _site(_data("metal_workshop"), "A2_MS2", 300)
 	mw2_site.load_save_data({"state": BuildSite.State.BUILT, "building": st})
 	var mw2 := mw2_site.building as Workshop
-	check(mw2.pending == 1 and is_equal_approx(mw2.stored_work, mw.stored_work) and mw2.last_delivery_day == 7, "atölye kaydı geri gelir")
+	check(is_equal_approx(mw2.stored_work, mw.stored_work) and mw2.stored_work > 0.0, "atölye kaydı geri gelir")
+	# Aşama 1b öncesi kayıt: gün doğumunu bekleyen ürün stoğa geçer, sığmayanı bekler.
+	metal0 = _amt(Const.RES_METAL)
+	var cap1 := ResourceManager.get_capacity(Const.RES_METAL)
+	ResourceManager.set_capacity(Const.RES_METAL, metal0 + 3)
+	mw2.apply_state_data({"stored_work": 0.0, "pending": 5, "last_delivery_day": 6})
+	await _frames()
+	check(_amt(Const.RES_METAL) == metal0 + 3 and mw2.pending == 2 and int(mw2.get_state_data().get("pending", 0)) == 2, "eski kaydın bekleyen ürünü depoya sığdığı kadar geçer")
+	ResourceManager.set_capacity(Const.RES_METAL, metal0 + 10)
+	await _frames()
+	check(_amt(Const.RES_METAL) == metal0 + 5 and mw2.pending == 0, "yer açılınca kalanı da geçer")
+	ResourceManager.set_capacity(Const.RES_METAL, cap1)
 	_clear_children()
 	await _frames()
 
@@ -453,6 +473,7 @@ func _test_map_hq_and_save() -> void:
 	bar.load_save_data({"state": BuildSite.State.BUILT, "level": 2})
 	var ws := a.get_node("BuildSites/WoodWorkshop") as BuildSite
 	ws.load_save_data({"state": BuildSite.State.BUILT, "building": {"pending": 4, "stored_work": 5.0, "last_delivery_day": 1}})
+	var wood_saved := _amt(Const.RES_WOOD)
 	var saved := JSON.parse_string(JSON.stringify(SaveManager.collect())) as Dictionary
 	check(saved.has("build_site:Headquarters") and saved.has("build_site:Barracks"), "yeni noktalar kayda girer")
 	a.free()
@@ -473,7 +494,8 @@ func _test_map_hq_and_save() -> void:
 	check(Building.count_of(get_tree(), "headquarters") == 1, "tek Karargâh")
 	check((b.get_node("BuildSites/Barracks") as BuildSite).level() == 2 and is_equal_approx(TechManager.modifier(&"soldier_damage"), 1.2), "Kışla seviye 2 ve bonusu geri gelir")
 	var w2 := (b.get_node("BuildSites/WoodWorkshop") as BuildSite).building as Workshop
-	check(w2 != null and w2.pending == 4 and is_equal_approx(w2.stored_work, 5.0), "atölye bekleyen ürünü geri gelir")
+	check(w2 != null and w2.pending == 0 and is_equal_approx(w2.stored_work, 5.0)
+			and _amt(Const.RES_WOOD) == wood_saved + 4, "eski kayıtta bekleyen ürün yüklemeden sonra stoğa geçer (%d → %d)" % [wood_saved, _amt(Const.RES_WOOD)])
 	b.free()
 	await _frames()
 

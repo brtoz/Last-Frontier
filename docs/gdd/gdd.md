@@ -199,7 +199,7 @@ Android dokunmatik kontrolleri:
 
 | Kontrol | İşlev |
 |---|---|
-| Sanal joystick | Sağa ve sola hareket |
+| Sanal joystick | Sağa ve sola hareket; sonuna itince yürür, dış halkada kısa süre tutunca koşar |
 | Etkileşim butonu | Nesnelerle etkileşim |
 | Bağlama duyarlı buton | Kurtarma, inceleme, toplama vb. |
 | Menü butonu | Yönetim ve ayarlar |

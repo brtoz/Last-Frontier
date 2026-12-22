@@ -311,7 +311,7 @@ func _test_mixed() -> void:
 			worked += get_physics_process_delta_time()
 	Engine.time_scale = old_scale
 	var got := [ResourceManager.get_amount(Const.RES_WOOD) - 12, ResourceManager.get_amount(Const.RES_METAL) - 6, ResourceManager.get_amount(Const.RES_FOOD) - 10]
-	print("  karışık gün: atölye %.0f sn, toplanan odun/metal/yiyecek %s, atölyede bekleyen %d" % [worked, got, shop.pending_amount()])
+	print("  karışık gün: atölye %.0f sn, toplanan odun/metal/yiyecek %s" % [worked, got])
 	check(worked >= 20.0, "atölye işçisiz kalmaz (%.0f sn)" % worked)
 	check(got[0] > 0 and got[1] > 0 and got[2] > 0, "üç kaynak da toplanır %s" % [got])
 	map.free()

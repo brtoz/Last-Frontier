@@ -1,0 +1,105 @@
+class_name QuestTarget
+## Görev hedefinin dünyadaki yeri (Aşama 1b): ekran kenarındaki görev oku (`QuestArrow`) ve inşa noktasındaki
+## hedef işareti (`BuildSiteVisual`) buna bakar. Yeri olmayan hedefte (gece geçir, zombi öldür, topla, karar) NAN.
+
+## Yapımı duvar halkasına ait, bina zincirinde yer tutmayan binalar.
+const RING_IDS: Array[String] = ["wall", "watchtower"]
+
+## Hedefin `from_x`'e en yakın yerinin x'i; yoksa NAN. `built`: bina hedefinde şimdiye dek kurulan sayı.
+static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:
+	match StringName(o.type):
+		QuestObjective.BUILD:
+			return _nearest(build_sites(tree, o.target, o.goal() - built), from_x)
+		QuestObjective.UPGRADE:
+			return _nearest(_upgrade_sites(tree, o.target), from_x)
+		QuestObjective.RESCUE:
+			return _nearest(tree.get_nodes_in_group(Survivor.GROUP).filter(func(n: Node) -> bool:
+				var s := n as Survivor
+				return s != null and not s.rescued and (o.target == "" or s.get_survivor_id() == o.target)), from_x)
+		QuestObjective.UNLOCK_REGION:
+			return _nearest(tree.get_nodes_in_group(Const.GROUP_OBSTACLES).filter(func(n: Node) -> bool:
+				var b := n as RegionObstacle
+				return b != null and b.state == RegionObstacle.State.INTACT and String(b.region_id) == o.target), from_x)
+		QuestObjective.REACH_REGION:
+			var r := RegionManager.get_region(StringName(o.target))
+			return r.center_x() if r != null and not r.contains_x(from_x) else NAN
+		QuestObjective.ROLE:
+			return _nearest(_interactables(tree, func(n: Node) -> bool:
+				return n is RoleStand and String((n as RoleStand).to_role) == o.target), from_x)
+		QuestObjective.FIND_DOCUMENT:
+			return _nearest(_interactables(tree, func(n: Node) -> bool:
+				var d := n as DocumentPickup
+				if d != null:
+					return not d.found and d.document != null and String(d.document.id) == o.target
+				var p := n as StoryPoint
+				return p != null and p.document != null and String(p.document.id) == o.target and not p.is_done()), from_x)
+		QuestObjective.FLAG:
+			return _nearest(_interactables(tree, func(n: Node) -> bool:
+				var p := n as StoryPoint
+				return p != null and p.set_flag == o.target and not p.is_done()), from_x)
+	return NAN
+
+## Bina hedefi için oyuncunun gideceği boş noktalar. İnşaatı süren noktalar `needed`'dan düşülür (yeten kadarı
+## ödenmişse boş). Bina zincirde henüz açılmadıysa onu açacak nokta döner.
+static func build_sites(tree: SceneTree, id: String, needed := 1) -> Array[BuildSite]:
+	var open: Array[BuildSite] = []
+	var hidden: BuildSite = null
+	var left := needed
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s == null or s.building_data == null or s.building_data.id != id:
+			continue
+		if s.state == BuildSite.State.BUILDING:
+			left -= 1
+		elif s.state == BuildSite.State.EMPTY:
+			if not s.is_locked():
+				open.append(s)
+			elif not s.revealed:
+				hidden = s
+	if left <= 0:
+		return []
+	if open.is_empty() and hidden != null:
+		var opener := _opener(tree, hidden)
+		if opener != null:
+			open.append(opener)
+	return open
+
+## Gizli noktayı açacak nokta: aynı yanda, Karargâh'a ondan yakın, sırası gelmiş boş nokta (en dıştaki).
+static func _opener(tree: SceneTree, hidden: BuildSite) -> BuildSite:
+	var hq_x := SettlementBounds.hq_x(tree)
+	var reach := hidden.global_position.x - hq_x
+	var best: BuildSite = null
+	var best_d := -1.0
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s == null or s.building_data == null or s.state != BuildSite.State.EMPTY or s.is_locked() \
+				or RING_IDS.has(s.building_data.id):
+			continue
+		var d := (s.global_position.x - hq_x) * signf(reach)
+		if d >= 0.0 and d < absf(reach) and d > best_d:
+			best_d = d
+			best = s
+	return best
+
+static func _upgrade_sites(tree: SceneTree, id: String) -> Array[BuildSite]:
+	var out: Array[BuildSite] = []
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s == null or s.building_data == null or s.building_data.id != id:
+			continue
+		if s.is_upgrading():
+			return []  # ödendi, köylüler çalışıyor
+		if s.next_level_data() != null:
+			out.append(s)
+	return out
+
+static func _interactables(tree: SceneTree, cond: Callable) -> Array:
+	return tree.get_nodes_in_group(Const.GROUP_INTERACTABLES).filter(cond)
+
+static func _nearest(nodes: Array, from_x: float) -> float:
+	var best := NAN
+	for n: Node2D in nodes:
+		var x := n.global_position.x
+		if is_nan(best) or absf(x - from_x) < absf(best - from_x):
+			best = x
+	return best

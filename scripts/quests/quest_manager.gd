@@ -214,16 +214,34 @@ func wants_survivor(survivor_id: String) -> bool:
 				return true
 	return false
 
-## Ana görevin etkin hedefi bina kurmaksa o binanın kimliği (BuildingData.id), yoksa boş. İnşa noktasındaki
-## hedef işareti buna bakar.
+## Ana görevin etkin hedefi bina kurmaksa o binanın kimliği (BuildingData.id), yoksa boş.
 func main_build_target() -> String:
+	var o := _objective(_main_active())
+	return o.target if o != null and StringName(o.type) == QuestObjective.BUILD else ""
+
+## Ana görevin bina hedefi için oyuncunun gideceği noktalar (`QuestTarget.build_sites`). İnşa noktasındaki hedef
+## işareti buna bakar.
+func main_build_sites() -> Array[BuildSite]:
+	var id := _main_active()
+	var o := _objective(id)
+	if o == null or StringName(o.type) != QuestObjective.BUILD or not is_inside_tree():
+		return []
+	return QuestTarget.build_sites(get_tree(), o.target, o.goal() - int(progress(id).progress))
+
+## İlk etkin ana görev (yoksa boş).
+func _main_active() -> StringName:
 	for e in _active:
 		var q := get_quest(e.id)
-		if q == null or not q.is_main:
-			continue
-		var o := _objective(e.id)
-		return o.target if o != null and StringName(o.type) == QuestObjective.BUILD else ""
-	return ""
+		if q != null and q.is_main:
+			return e.id
+	return &""
+
+## Etkin hedefin `from_x`'e en yakın yerinin x'i; hedefin yeri yoksa NAN (`QuestTarget`).
+func target_x(quest_id: StringName, from_x: float) -> float:
+	var o := _objective(quest_id)
+	if o == null or not is_inside_tree():
+		return NAN
+	return QuestTarget.x_for(get_tree(), o, from_x, int(progress(quest_id).progress))
 
 ## Etkin görevi başarısız sayar (quest_failed).
 func fail(quest_id: StringName) -> void:

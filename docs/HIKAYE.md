@@ -23,7 +23,7 @@ Ordu tesisi kapatmak için şehrin çevresine bir karantina hattı çeker. Hatt�
 | # | Bölüm | Bölge | Görevler (özet) | Açtığı şey |
 |---|---|---|---|---|
 | 1 | İlk sığınak | Başlangıç | Duvarları ve kuleyi kur; ilk geceden sağ çık. Ece'nin telsiz yayını | Eğitim tamam; Kasaba hedefi |
-| 2 | Hayatta kalanlar | Kasaba | Kasaba'da 3 kişiyi kurtar; Depo kur | Gıda Üretim Alanı, ilk yan görevler |
+| 2 | Hayatta kalanlar | Kasaba | Kasaba'da 3 kişiyi kurtar; Depo kur | İlk yan görevler |
 | 3 | İlk büyük saldırı | Başlangıç | 5. gece "büyük sürü" (ilk Brute). Hazırlık görevi: duvarları güçlendir, 4 asker | Araştırma Masası |
 | 4 | Kasabanın sırları | Kasaba / Orman | Enkazı temizle; terk edilmiş evlerde 3 belge bul (Atlas logosu, karantina emri) | Orman; Atlas izi |
 | 5 | Askerî bölge | Askerî | Köprüyü onar; Usta Kemal'i kurtar; komutanlık kayıtları ("Son Sınır" hattı) | Mühendislik, araç görevi |
