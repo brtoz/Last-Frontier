@@ -11,7 +11,8 @@ extends Resource
 ## | reach_region | bölge id'si | | |
 ## | unlock_region | bölge id'si | | |
 ## | find_document | DocumentData.id | | |
-## | survive_nights | | gece sayısı | |
+## | survive_nights | boş: hedef etkinleştikten sonraki, "total": oyun başından beri geçen geceler | gece sayısı | |
+## | role | birlik rolü (Const.ROLE_*) | o roldeki birlik sayısı | |
 ## | flag | StoryState bayrağı | | |
 ## | kill | ZombieStats.id (boşsa her tür) | adet | |
 ## | research | araştırma id'si | | |
@@ -30,11 +31,14 @@ const KILL := &"kill"
 const RESEARCH := &"research"
 const UPGRADE := &"upgrade"
 const DIALOGUE_CHOICE := &"dialogue_choice"
+const ROLE := &"role"
+## survive_nights: hedef etkin olmadan geçen geceler de sayılır.
+const TOTAL := "total"
 const ALL_TYPES: Array[StringName] = [COLLECT, RESCUE, BUILD, REACH_REGION, UNLOCK_REGION, FIND_DOCUMENT,
-	SURVIVE_NIGHTS, FLAG, KILL, RESEARCH, UPGRADE, DIALOGUE_CHOICE]
+	SURVIVE_NIGHTS, FLAG, KILL, RESEARCH, UPGRADE, DIALOGUE_CHOICE, ROLE]
 
 @export_enum("collect", "rescue", "build", "reach_region", "unlock_region", "find_document",
-	"survive_nights", "flag", "kill", "research", "upgrade", "dialogue_choice") var type: String = "flag"
+	"survive_nights", "flag", "kill", "research", "upgrade", "dialogue_choice", "role") var type: String = "flag"
 ## Görev ekranında gösterilen kısa metin (ör. "Duvar kur").
 @export var description := ""
 @export var target := ""
@@ -62,7 +66,7 @@ static func make(p_type: StringName, p_target: String = "", p_amount: int = 1, p
 ## Hedefin ulaşılması gereken değeri (ilerleme çubuğu için).
 func goal() -> int:
 	match StringName(type):
-		COLLECT, BUILD, SURVIVE_NIGHTS, KILL:
+		COLLECT, BUILD, SURVIVE_NIGHTS, KILL, ROLE:
 			return maxi(amount, 1)
 		RESCUE:
 			return 1 if target != "" else maxi(amount, 1)

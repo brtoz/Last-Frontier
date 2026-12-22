@@ -115,7 +115,7 @@ var pending_x := 0.0
 var _pending_left := 0.0
 ## Tezgâha varılamazsa (yol kapalı vb.) bu süre sonunda rol yine de verilir; bedel boşa gitmez.
 const PENDING_TIMEOUT := 30.0
-## İşçi, başka bir gelir işi bu kadar daha acilse elindekini bırakıp ona geçer.
+## İşçi, başka bir gelir işinin seçim puanı (`JobBoard.value_of`) bu kadar yüksekse elindekini bırakıp ona geçer.
 const INCOME_SWITCH_MARGIN := 0.3
 ## Bitmeyen gelir işleri: üretim ve toplama. Aynı öncelikte sayılır.
 const INCOME_JOBS: Array[int] = [Job.Type.PRODUCE, Job.Type.GATHER]
@@ -327,7 +327,7 @@ func _think_worker(delta: float) -> void:
 				_drop_job()
 			else:
 				var other := JobBoard.peek_best(self, global_position, INCOME_JOBS)
-				if other != null and other.score() > job.score() + INCOME_SWITCH_MARGIN:
+				if other != null and JobBoard.value_of(other, self, global_position) > JobBoard.value_of(job, self, global_position) + INCOME_SWITCH_MARGIN:
 					_drop_job()
 		var better := _claim_job(_job_rank(job) if job != null else INF)
 		if better != null:

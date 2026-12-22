@@ -22,6 +22,10 @@ extends CharacterBody2D
 @export var camera_offset_y := -90.0
 @export var camera_smoothing := 6.0
 
+## Biten bir etkileşimden sonra dokunuşların yok sayıldığı süre (sn).
+@export var tap_lock_sec := 0.5
+
+var _tap_lock := 0.0
 var current_target: Interactable = null
 var is_dead := false
 ## Silahın şu anki hedefi (yoksa null); Animator lideri ona döndürür.
@@ -76,6 +80,7 @@ func _physics_process(delta: float) -> void:
 	step_movement(axis, wants_run(), delta)
 	move_and_slide()
 	apply_bounds()
+	_tap_lock = maxf(_tap_lock - delta, 0.0)
 	bag.tick(delta, global_position.x)
 	target = gun.tick(delta, not is_dead and not GameState.is_game_over, velocity.x)
 	_refresh_target()
@@ -103,8 +108,12 @@ func apply_bounds() -> void:
 		velocity.x = 0.0
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact"):
-		try_interact()
+	if not event.is_action_pressed("interact") or _tap_lock > 0.0:
+		return
+	var t := current_target
+	# İnşaat başlayınca ya da yığın bitince seçim komşu nesneye atlar: art arda dokunuş onu etkilemesin.
+	if try_interact() and (not is_instance_valid(t) or not t.can_interact(self)):
+		_tap_lock = tap_lock_sec
 
 ## Seçili nesneyle etkileşir. Etkileşim olduysa true.
 func try_interact() -> bool:

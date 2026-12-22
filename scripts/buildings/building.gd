@@ -27,6 +27,7 @@ func _ready() -> void:
 	add_to_group(Const.GROUP_BUILDINGS)
 	health.died.connect(_on_died)
 	health.damaged.connect(_on_damaged_thorns)
+	health.damaged.connect(_on_attacked)
 	EventBus.tech_modifier_changed.connect(_on_tech_modifier_changed)
 
 ## Ağaca eklenmeden ÖNCE çağrılır; HealthComponent _ready'de canı doldurur.
@@ -100,6 +101,10 @@ static func count_of(tree: SceneTree, id: String) -> int:
 	return n
 
 ## Dikenli tel: araştırma `wall_thorns` çarpanını 1'in üstüne çıkarınca saldırana hasar döner.
+func _on_attacked(_amount: float, source: Node) -> void:
+	if source is Zombie:
+		EventBus.building_attacked.emit(self)
+
 func _on_damaged_thorns(_amount: float, source: Node) -> void:
 	if thorn_damage <= 0.0 or source == null or not is_instance_valid(source):
 		return

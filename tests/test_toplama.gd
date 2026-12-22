@@ -74,6 +74,69 @@ func _test_pile() -> void:
 	check(not JobBoard.open_jobs().has(job), "yığın silinince işi panodan kalkar")
 	fuel.free()
 
+## Yığın gün içinde de azar azar dolar, nüfusla hızlanır; menzil dışındaki dolmaz.
+func _test_regrow() -> void:
+	_reset()
+	var cfg := ResourcePickup.CONFIG
+	check(is_equal_approx(cfg.refill_factor(2), 1.0) and cfg.refill_factor(6) > 1.0 and cfg.refill_factor(500) == cfg.refill_max_factor, "yenilenme nüfusla büyür, sınırlıdır")
+	var p := _pile(WOOD_SCENE, 0.0)
+	var far := _pile(WOOD_SCENE, 5000.0)
+	p.take(6)
+	far.take(6)
+	DayNightManager.phase_time = cfg.regrow_sec - 1.0
+	p._process(0.0)
+	check(p.units_left() == 0, "süre dolmadan dolmaz")
+	DayNightManager.phase_time = cfg.regrow_sec + 1.0
+	p._process(0.0)
+	far._process(0.0)
+	var got := p.units_left()
+	check(got > 0 and got < 6 and far.units_left() == 0, "gün içinde bir pay dolar (%d)" % got)
+	p._process(0.0)
+	check(p.units_left() == got, "aynı pay iki kez verilmez")
+	p.load_save_data(p.get_save_data())
+	p._process(0.0)
+	check(p.units_left() == got, "yükleme payı yinelemez")
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	DayNightManager.phase_time = 60.0
+	p._process(0.0)
+	check(p.units_left() == got, "gece dolmaz")
+	p.free()
+	far.free()
+	_reset()
+
+## İşçi elindeki işi, seçim puanıyla aynı ölçüde kıyaslar: kalabalık bir kaynağa geçmek için toplamayı
+## 0,3 saniyede bir bırakıp yeniden almaz (yük hiç hazır olmuyordu).
+func _test_no_switch_loop() -> void:
+	_reset()
+	Settlement.hq_level = 1
+	for t in [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD]:
+		ResourceManager.set_capacity(t, 30 if t == Const.RES_METAL else 50)
+	_set_stock(0, 11, 50)
+	var metal := _pile(preload("res://scenes/world/pickups/metal_pickup.tscn"), 0.0)
+	var woods: Array[ResourcePickup] = []
+	var others: Array[Node] = []
+	for i in 3:
+		woods.append(_pile(WOOD_SCENE, 150.0 + i * 40.0))
+	for i in 4:
+		others.append(Node.new())
+		woods[i / 2].job.add_worker(others[i])
+	var um := (load("res://scenes/systems/unit_manager.tscn") as PackedScene).instantiate() as UnitManager
+	um.spawn_start_units = false
+	add_child(um)
+	var u := um.spawn_unit(Const.ROLE_WORKER, Vector2.ZERO)
+	metal.job.add_worker(u)
+	u._take_job(metal.job)
+	check(woods[2].job.score() > metal.job.score() + Unit.INCOME_SWITCH_MARGIN, "ham aciliyet geçişi isterdi (düzen geçerli)")
+	check(await _wait(func() -> bool: return u.cargo_amount > 0, 6.0) and u.cargo_type == Const.RES_METAL, "kalabalık kaynağa karşın yük hazır olur")
+	u.free()
+	um.free()
+	for n: Node in others:
+		n.free()
+	metal.free()
+	for p in woods:
+		p.free()
+	_reset()
+
 # --- İş seçimi: ihtiyaç, menzil, tehlike ---
 func _test_choice() -> void:
 	_reset()
@@ -286,7 +349,9 @@ func run() -> int:
 	sm.require_main_scene = true
 	sm.min_autosave_interval_sec = 1000000.0
 	_test_pile()
+	_test_regrow()
 	_test_choice()
+	await _test_no_switch_loop()
 	await _test_first_day()
 	await _test_carry()
 	await _test_mixed()

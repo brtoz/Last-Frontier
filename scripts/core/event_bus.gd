@@ -37,6 +37,8 @@ signal interaction_denied(target: Node, reason: String)
 signal construction_started(site: Node)
 signal building_completed(building: Node)
 signal building_destroyed(building: Node)
+## Bina zombiden hasar aldı (her darbede).
+signal building_attacked(building: Node)
 
 # --- C. Zombiler ---
 signal wave_started(day: int, zombie_count: int)

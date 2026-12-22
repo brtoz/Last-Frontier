@@ -44,6 +44,7 @@ func _ready() -> void:
 		register(q)
 	EventBus.resource_changed.connect(_on_resource_changed)
 	EventBus.survivor_rescued.connect(_on_survivor_rescued)
+	EventBus.population_changed.connect(_on_population_changed)
 	EventBus.building_completed.connect(_on_building_changed)
 	EventBus.building_destroyed.connect(_on_building_changed)
 	EventBus.region_entered.connect(_on_region_entered)
@@ -202,6 +203,27 @@ func progress(quest_id: StringName) -> Dictionary:
 ## Etkin hedef (yoksa null).
 func current_objective(quest_id: StringName) -> QuestObjective:
 	return _objective(quest_id)
+
+## Etkin bir görevin şu anki ya da sıradaki hedefi bu kişiyi kurtarmak mı. Bu kişiler nüfus sınırını aşar.
+func wants_survivor(survivor_id: String) -> bool:
+	for e in _active:
+		var q := get_quest(e.id)
+		for i in range(int(e.objective), q.objectives.size() if q != null else 0):
+			var o := q.objectives[i]
+			if StringName(o.type) == QuestObjective.RESCUE and o.target == survivor_id:
+				return true
+	return false
+
+## Ana görevin etkin hedefi bina kurmaksa o binanın kimliği (BuildingData.id), yoksa boş. İnşa noktasındaki
+## hedef işareti buna bakar.
+func main_build_target() -> String:
+	for e in _active:
+		var q := get_quest(e.id)
+		if q == null or not q.is_main:
+			continue
+		var o := _objective(e.id)
+		return o.target if o != null and StringName(o.type) == QuestObjective.BUILD else ""
+	return ""
 
 ## Etkin görevi başarısız sayar (quest_failed).
 func fail(quest_id: StringName) -> void:
@@ -381,7 +403,20 @@ func _state_value(obj: QuestObjective) -> int:
 			return 1 if _is_survivor_rescued(obj.target) else 0
 		QuestObjective.RESEARCH:
 			return 1 if _is_research_done(obj.target) else 0
+		QuestObjective.ROLE:
+			return _role_count(obj.target)
+		QuestObjective.SURVIVE_NIGHTS:
+			return maxi(DayNightManager.day - 1, 0) if obj.target == QuestObjective.TOTAL else -1
 	return -1
+
+func _role_count(role: String) -> int:
+	if not is_inside_tree():
+		return 0
+	var n := 0
+	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
+		if u is Unit and u.is_alive() and u.role == StringName(role):
+			n += 1
+	return n
 
 func _is_survivor_rescued(survivor_id: String) -> bool:
 	if not is_inside_tree():
@@ -459,9 +494,16 @@ func _on_document_found(_document_id: StringName) -> void:
 	for qid in _active_with(QuestObjective.FIND_DOCUMENT):
 		_refresh(qid)
 
-func _on_day_started(_day: int) -> void:
+func _on_day_started(day: int) -> void:
 	for qid in _active_with(QuestObjective.SURVIVE_NIGHTS):
-		_add_progress(qid, 1)
+		if _objective(qid).target == QuestObjective.TOTAL:
+			_add_progress(qid, day - 1 - int(progress(qid).progress))
+		else:
+			_add_progress(qid, 1)
+
+func _on_population_changed(_counts: Dictionary) -> void:
+	for qid in _active_with(QuestObjective.ROLE):
+		_refresh(qid)
 
 func _on_flag_set(flag: StringName) -> void:
 	for e in _active.duplicate():

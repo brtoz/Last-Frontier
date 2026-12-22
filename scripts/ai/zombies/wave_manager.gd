@@ -264,6 +264,8 @@ func _spawn_one(stats: ZombieStats, side := 0) -> Zombie:
 	var p := spawn_position(side)
 	z.position = p
 	z.spawn_x = p.x
+	if current_day == 1 and config.first_night_climb_sec > 0.0:
+		z.climb_delay_override = config.first_night_climb_sec
 	z.tree_exiting.connect(_on_zombie_gone.bind(z))
 	enemy_container.add_child(z)
 	# GDD 4.3: gün ilerledikçe hafif dayanıklılık artışı (Denek 0 hariç; onun canı veriden).

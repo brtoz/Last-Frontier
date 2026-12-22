@@ -461,12 +461,40 @@ func _test_sample_quests() -> void:
 	var walls := [_make_building("wall"), _make_building("wall")]
 	for w in walls:
 		EventBus.building_completed.emit(w)
-	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 2, "iki duvar sonrası kule hedefi")
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 2, "iki duvar sonrası gece hedefi")
+	EventBus.day_started.emit(1)
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 2, "ilk günün kendisi gece sayılmaz")
+	EventBus.day_started.emit(2)
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 3, "ilk gece sonrası asker hedefi")
+	var um := (load("res://scenes/systems/unit_manager.tscn") as PackedScene).instantiate() as UnitManager
+	um.spawn_start_units = false
+	add_child(um)
+	var w := um.spawn_unit(Const.ROLE_WORKER, Vector2.ZERO)
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 3, "işçi asker hedefini tamamlamaz")
+	w.set_role(Const.ROLE_SOLDIER)
+	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 4 and qm.main_build_target() == "watchtower", "ilk asker sonrası kule hedefi")
+	w.free()
+	um.free()
 	var tower := _make_building("watchtower")
 	EventBus.building_completed.emit(tower)
-	check(int(qm.progress(&"bolum1_ilk_siginak").objective) == 3, "kule sonrası gece hedefi")
-	EventBus.day_started.emit(2)
-	check(qm.is_completed(&"bolum1_ilk_siginak"), "ilk gece geçince Bölüm 1 biter")
+	check(qm.is_completed(&"bolum1_ilk_siginak"), "kule kurulunca Bölüm 1 biter")
+	# Görevin istediği kişi nüfus sınırını aşar (yoksa dolu yerleşimde Bölüm 2 kilitlenir).
+	check(qm.wants_survivor("kasaba_isci_2") and not qm.wants_survivor("KampBati_1"), "Bölüm 2 sıradaki kişileri ister")
+	var cap := Settlement.population_cap()
+	var crowd := (load("res://scenes/systems/unit_manager.tscn") as PackedScene).instantiate() as UnitManager
+	crowd.spawn_start_units = false
+	add_child(crowd)
+	for i in cap:
+		crowd.spawn_unit(Const.ROLE_WORKER, Vector2(i, 0))
+	for id: String in ["kasaba_isci_2", "siradan"]:
+		var sv := Survivor.new()
+		sv.survivor_id = id
+		add_child(sv)
+		check(sv.has_room() == (id == "kasaba_isci_2"), "nüfus doluyken %s" % id)
+		sv.free()
+	for u: Unit in crowd.get_units():
+		u.free()
+	crowd.free()
 	check(StoryState.chapter == 2, "Bölüm 1 ödülü: bölüm 2")
 	check(StoryState.has_flag(&"bolum1_tamam"), "bolum1_tamam bayrağı")
 	check(_dialogues.has(&"bolum1_bitis"), "Bölüm 1 bitiş diyaloğu")

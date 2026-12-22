@@ -5,12 +5,21 @@ extends Control
 ## - Akşam (`WaveConfig.side_warning_sec` kala) dalganın geleceği yanlar belirir ve `warned` yayılır.
 ## - Gece bir yanda doğmamış ya da ekran dışında yaşayan dalga zombisi oldukça ok yanar; zombi görününce
 ##   ve dalga temizlenince söner.
+## - Duvar alarmı: ekranda olmayan bir duvar dövülürken o yandaki ok büyür ve hızla yanıp söner; alarm
+##   başlayınca `wall_alarm` yayılır.
 ## - Telsiz Yükselticisi: oklar sabahtan görünür ve o yandan gelecek (gece: kalan) zombi sayısını yazar.
 ## Yan, yerleşime göredir: oyuncu uzaktayken de "sağ" yerleşimin sağ duvarı demektir.
 
 ## Oklar bu akşam ilk kez belirdi (yanlar: 0 sol, 1 sağ; kalabalık olan önce).
 signal warned(sides: Array[int])
 
+## Ekran dışındaki bir duvar dövülmeye başladı (0 sol, 1 sağ). Aynı yan için en çok `ALARM_REPEAT_SEC`'te bir.
+signal wall_alarm(side: int)
+
+## Son darbeden sonra alarmın sürdüğü ve yeniden duyurulmadan geçmesi gereken süre (sn).
+const ALARM_SEC := 3.0
+const ALARM_REPEAT_SEC := 15.0
+const ALARM_INSET := 8.0
 const RADIO := &"telsiz_yukseltici"
 const ARROW := Vector2(14, 22)
 const EDGE := 6.0
@@ -19,6 +28,8 @@ const HEIGHT_RATIO := 0.46
 const REFRESH_SEC := 0.2
 
 var _counts: Array[int] = [0, 0]
+var _alarm_left: Array[float] = [0.0, 0.0]
+var _alarm_wait: Array[float] = [0.0, 0.0]
 var _warned_day := 0
 var _timer := 0.0
 var _time := 0.0
@@ -26,14 +37,35 @@ var _time := 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	EventBus.building_attacked.connect(_on_building_attacked)
 
 func _process(delta: float) -> void:
 	_time += delta
 	_timer -= delta
+	for s in 2:
+		_alarm_left[s] = maxf(_alarm_left[s] - delta, 0.0)
+		_alarm_wait[s] = maxf(_alarm_wait[s] - delta, 0.0)
 	if _timer <= 0.0:
 		refresh()
 	if not sides().is_empty():
 		queue_redraw()
+
+func _on_building_attacked(building: Node) -> void:
+	var b := building as Building
+	if b == null or b.data == null or b.data.id != SettlementBounds.WALL_ID:
+		return
+	var sx := (get_viewport().get_canvas_transform() * b.global_position).x
+	if sx >= 0.0 and sx <= size.x:
+		return
+	var side := 0 if b.global_position.x < SettlementBounds.hq_x(get_tree()) else 1
+	_alarm_left[side] = ALARM_SEC
+	if _alarm_wait[side] <= 0.0:
+		_alarm_wait[side] = ALARM_REPEAT_SEC
+		wall_alarm.emit(side)
+
+## O yanda ekran dışındaki bir duvar şu an dövülüyor mu.
+func is_alarmed(side: int) -> bool:
+	return _alarm_left[side] > 0.0
 
 ## Okları hemen yeniden hesaplar.
 func refresh() -> void:
@@ -102,8 +134,14 @@ func _draw() -> void:
 	var alpha := 0.82 + 0.18 * sin(_time * TAU * 0.9) if urgent else 0.55
 	for side in sides():
 		var r := arrow_rect(side)
-		_draw_arrow(r, side, Color(UiStyle.INK, alpha), 2.0)
-		_draw_arrow(r, side, Color(UiStyle.BAD, alpha), 0.0)
+		if is_alarmed(side):
+			var on := fmod(_time, 0.4) < 0.2
+			r.position.x += ALARM_INSET if side == 0 else -ALARM_INSET  # büyüyen ok kenardan taşmasın
+			_draw_arrow(r, side, Color(UiStyle.INK, 1.0), 6.0)
+			_draw_arrow(r, side, UiStyle.LAMP if on else UiStyle.BAD, 4.0)
+		else:
+			_draw_arrow(r, side, Color(UiStyle.INK, alpha), 2.0)
+			_draw_arrow(r, side, Color(UiStyle.BAD, alpha), 0.0)
 		var text := count_text(side)
 		if text != "":
 			var font := get_theme_default_font()

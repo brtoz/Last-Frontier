@@ -34,10 +34,7 @@ const PRODUCT_CROWD := 0.1
 func peek_best(worker: Node, from: Vector2, types: Array = []) -> Job:
 	var best: Job = null
 	var best_value := -INF
-	var busy := {}  # kaynak -> getiren işçi sayısı
-	for job in _jobs:
-		if job.product != &"":
-			busy[job.product] = int(busy.get(job.product, 0)) + job.worker_count() - int(job.has_worker(worker))
+	var busy := _busy_products(worker)
 	for job in _jobs:
 		if job.is_done or not job.has_room() or job.has_worker(worker) or not is_instance_valid(job.target):
 			continue
@@ -45,14 +42,33 @@ func peek_best(worker: Node, from: Vector2, types: Array = []) -> Job:
 			continue
 		if not job.accepts(worker):
 			continue
-		var sc := job.score()
-		if sc < 0.0:
+		var value := _value(job, worker, from, busy)
+		if is_inf(value):
 			continue
-		var value := sc - int(busy.get(job.product, 0)) * PRODUCT_CROWD - (from.distance_to(job.target.global_position) + job.worker_count() * CROWD_DISTANCE) * DISTANCE_WEIGHT
 		if value > best_value:
 			best = job
 			best_value = value
 	return best
+
+## İşin bu işçi için seçim puanı (`peek_best` ile aynı ölçü; işçinin kendisi kalabalık sayılmaz). Boşa çalışmaysa -INF.
+## Elindeki işi başkasıyla kıyaslayan işçi bunu kullanmalıdır; ham `Job.score()` kalabalığı ve uzaklığı bilmez.
+func value_of(job: Job, worker: Node, from: Vector2) -> float:
+	return _value(job, worker, from, _busy_products(worker))
+
+## Kaynak -> onu getiren (bu işçi dışındaki) işçi sayısı.
+func _busy_products(worker: Node) -> Dictionary:
+	var busy := {}
+	for job in _jobs:
+		if job.product != &"":
+			busy[job.product] = int(busy.get(job.product, 0)) + job.worker_count() - int(job.has_worker(worker))
+	return busy
+
+func _value(job: Job, worker: Node, from: Vector2, busy: Dictionary) -> float:
+	var sc := job.score()
+	if sc < 0.0:
+		return -INF
+	var others := job.worker_count() - int(job.has_worker(worker))
+	return sc - int(busy.get(job.product, 0)) * PRODUCT_CROWD - (from.distance_to(job.target.global_position) + others * CROWD_DISTANCE) * DISTANCE_WEIGHT
 
 ## İşçi ölürse veya işi bırakırsa çağrılır; yeri yeniden alınabilir olur. `worker` verilmezse bütün işçiler bırakır.
 func release(job: Job, worker: Node = null) -> void:

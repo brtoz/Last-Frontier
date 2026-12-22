@@ -248,8 +248,9 @@ func _pick_for_change(from_role: StringName) -> Unit:
 	return best
 
 # --- Savunma dağılımı ---
-## Askerleri iki yana dengeli dağıtır (sol: ceil(n/2), sağ: floor(n/2)). Her yanda önce o yandaki
-## kulelerin DefendPoint'i (kule başına `tower_capacity`), sonra duvarın iç tarafı kullanılır.
+## Askerleri iki yana dengeli dağıtır (sol: ceil(n/2), sağ: floor(n/2)). Her yanda önce sınırı vurabilen
+## kulelerin DefendPoint'i (kule başına `tower_capacity`), sonra duvarın iç tarafı kullanılır. Dış duvar
+## kurulunca yakın halkada kalan kule savunma noktası sayılmaz: askerler dış duvara gider.
 func assign_defense() -> void:
 	var soldiers := _fit_soldiers()
 	if soldiers.is_empty():
@@ -302,6 +303,8 @@ func _assign_side(soldiers: Array, side: float) -> void:
 	var front := wall_inner_x(side)
 	var points: Array[Vector2] = []  # x: konum, y: kapasite
 	for t in _towers_on_side(side):
+		if not _tower_covers(t, front):
+			continue
 		points.append(Vector2(t.get_defend_position().x, setup.tower_capacity))
 	points.append(Vector2(front, INF))
 	var idx := 0
@@ -313,6 +316,10 @@ func _assign_side(soldiers: Array, side: float) -> void:
 		u.defend_x = points[idx].x - side * used * setup.defend_spacing
 		u.front_x = front
 		used += 1
+
+## Kuledeki asker sınırın hemen dışındaki zombiyi vurabilir mi.
+func _tower_covers(t: Watchtower, front: float) -> bool:
+	return absf(front - t.get_defend_position().x) + setup.wall_inset <= unit_stats.attack_range * t.range_multiplier()
 
 ## Bir yandaki (side: -1 sol, +1 sağ) savunma hattı: ortak yerleşim sınırının (`SettlementBounds`) iç tarafı.
 func wall_inner_x(side: float) -> float:
@@ -374,10 +381,15 @@ func care_x(unit: Unit) -> float:
 func has_safe_hospital(unit: Unit) -> bool:
 	return not is_nan(_safe_hospital_x(unit))
 
-## Hastanedeki bakım noktası; Hastane yoksa ya da yakınında zombi varsa NAN.
+## Hastanedeki bakım noktası; Hastane yoksa, yakınında zombi varsa ya da gece sınırın dışında kaldıysa (dış
+## duvar yıkıldı) NAN.
 func _safe_hospital_x(unit: Unit) -> float:
 	var h := hospital_x(unit != null and unit.needs_care())
-	return NAN if is_nan(h) or _care_point_threatened(h) else h
+	if is_nan(h) or _care_point_threatened(h):
+		return NAN
+	if DayNightManager.is_night() and not SettlementBounds.contains(get_tree(), h, unit_stats.outside_margin):
+		return NAN
+	return h
 
 ## Bakım noktasının `care_danger_radius` içinde canlı zombi var mı (yarım saniyede bir hesaplanır).
 var _care_threat_x := NAN

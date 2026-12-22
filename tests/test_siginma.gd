@@ -205,6 +205,8 @@ func _test_injured() -> void:
 	check(await _wait(func() -> bool: return not hurt.injured, 60.0) and await _wait(func() -> bool: return hurt.is_sheltered() and doctor.is_sheltered(), 5.0), "iyileşen içeride kalır")
 	hurt.health.set_health(10.0)
 	_build(map, ["Hospital"])
+	check(await _wait(func() -> bool: return hurt.is_sheltered(), 5.0) and not um.has_safe_hospital(hurt), "dış duvarı olmayan Hastane'ye gece gidilmez")
+	_build(map, ["WallRight"])
 	check(await _wait(func() -> bool: return absf(hurt.global_position.x - um.care_x(hurt)) < 6.0 and hurt.visible, 40.0), "Hastane varsa yaralı oraya gider")
 	Engine.time_scale = old_scale
 	map.free()

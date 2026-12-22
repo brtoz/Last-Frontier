@@ -234,6 +234,15 @@ func _test_arrows() -> void:
 	check(await _wait(func() -> bool: return wm.living_zombies().size() == 2, 20.0), "iki zombi doğdu")
 	hud.refresh_wave()
 	check(hud.wave_sides_shown() == [1], "ekran dışındaki zombi için ok yanar")
+	# Duvar alarmı: yalnız ekran dışındaki duvar için, bir kez yazıyla.
+	var near_wall := (map.get_node("BuildSites/WallNearRight") as BuildSite).building
+	near_wall.health.take_damage(1.0, wm.living_zombies()[0])
+	check(not arrows.is_alarmed(1), "ekrandaki duvar için alarm yok")
+	var far_wall := (map.get_node("BuildSites/WallNearLeft") as BuildSite).building
+	far_wall.health.take_damage(1.0)
+	check(not arrows.is_alarmed(0), "zombiden gelmeyen hasar alarm vermez")
+	far_wall.health.take_damage(1.0, wm.living_zombies()[0])
+	check(arrows.is_alarmed(0) and _noticed(hud, "Sol duvar saldırıda!"), "ekran dışındaki duvar dövülünce alarm")
 	for z in wm.living_zombies():
 		z.global_position.x = _player().global_position.x + 150.0
 	await _physics(2)
@@ -279,9 +288,11 @@ func _test_real_first_night() -> void:
 		var wall := (map.get_node("BuildSites/WallNearRight") as BuildSite).building
 		print("  ilk gece, lider %s: %.0f sn, can %.0f, mermi %d, duvar %s" % ["duvarda" if at_wall else "Karargâh'ta", t, p.health.health,
 				p.gun.total(), "%.0f" % wall.health.health if is_instance_valid(wall) else "yıkık"])
+		check(is_instance_valid(wall), "ilk gece duvar yıkılmaz")
+		check(t < 60.0, "ilk gece 60 saniyeden kısa (%.0f)" % t)
+		check(p.health.health >= 40.0, "pasif liderin de payı var (can %.0f)" % p.health.health)
 		check(not p.is_dead and DayNightManager.day == 2, "lider ilk geceyi sağ geçirir (%s)" % ["duvarda" if at_wall else "Karargâh'ta"])
 		if at_wall:
-			check(t < 60.0, "ilk gece 60 saniyeden kısa (%.0f)" % t)
 			check(p.health.health == p.health.max_health, "duvarın arkasındaki lider can kaybetmez")
 		map.free()
 		await _physics()

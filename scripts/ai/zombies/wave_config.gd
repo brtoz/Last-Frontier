@@ -93,6 +93,9 @@ func scaled_count(count: int, population: int) -> int:
 
 ## İlk gece dalgası (oyun iki köylüyle, askersiz başlar). 0: formül geçerli.
 @export var first_night_count := 2
+## İlk gece zombisi duvara bu kadar (sn) dayanınca üstünden aşar: duvarı savunan yoksa gece uzamaz, duvar
+## yıkılmaz ve zombiler tek tek gelir. Duvarın arkasındaki lider daha önce öldürür. 0: kapalı.
+@export var first_night_climb_sec := 10.0
 
 func wave_size(day: int, chapter := 0) -> int:
 	var d := maxi(day, 1)

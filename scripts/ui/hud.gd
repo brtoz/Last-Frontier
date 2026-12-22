@@ -260,6 +260,7 @@ func _build() -> void:
 	wave_arrows = WaveArrows.new()
 	wave_arrows.name = "WaveArrows"
 	wave_arrows.warned.connect(_on_wave_warned)
+	wave_arrows.wall_alarm.connect(_on_wall_alarm)
 	add_child(wave_arrows)
 
 ## B1: durum satırı: [moral simgesi] değer · [bugün] → [yarın] · [nüfus] n/sınır
@@ -354,13 +355,15 @@ func _refresh_resource(type: StringName) -> void:
 	l.text = ("%d" % amount) if compact else text
 	l.add_theme_color_override("font_color", color)
 
-## Liderin mermisi: son şarjörde uyarı rengi, bitince kırmızı ve bir kez bildirim.
+## Liderin mermisi: son şarjörde uyarı rengi, bitince kırmızı; ikisinde de bir kez bildirim.
 func _on_ammo_changed(total: int, _capacity: int) -> void:
 	_ammo_label.text = str(total)
 	var c := UiStyle.BAD if total <= 0 else (UiStyle.WARN if total <= PlayerGun.CONFIG.magazine_size else UiStyle.PAPER)
 	_ammo_label.add_theme_color_override("font_color", c)
 	if total <= 0 and _ammo_total > 0:
 		notify(tr("Mermin bitti: Karargâh'ın yanında dolar"), UiStyle.WARN)
+	elif total > 0 and total <= PlayerGun.CONFIG.magazine_size and _ammo_total > PlayerGun.CONFIG.magazine_size:
+		notify(tr("Mermin azalıyor: Karargâh'ın yanında dolar"), UiStyle.WARN)
 	_ammo_total = total
 
 func ammo_text() -> String:
@@ -467,6 +470,9 @@ func _on_wave_warned(sides: Array[int]) -> void:
 	if sides.size() == 1:
 		text = tr("Gece sürüsü soldan gelecek") if sides[0] == 0 else tr("Gece sürüsü sağdan gelecek")
 	notify(text, UiStyle.WARN)
+
+func _on_wall_alarm(side: int) -> void:
+	notify(tr("Sol duvar saldırıda!") if side == 0 else tr("Sağ duvar saldırıda!"), UiStyle.BAD)
 
 # --- B1: bildirimler ---
 func _on_unit_infected(unit: Node) -> void:

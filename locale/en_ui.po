@@ -578,8 +578,8 @@ msgid "Savunma"
 msgstr "Defense"
 
 #: scripts/ui/menu/hint_overlay.gd:9
-msgid "Sağ alttaki Kullan düğmesiyle nesnelerle etkileşime gir."
-msgstr "Use the Use button at bottom right to interact with things."
+msgid "Bir nesnenin yanında ekrana dokun: onunla etkileşirsin."
+msgstr "Tap the screen next to something to interact with it."
 
 #: scripts/ui/menu/hint_overlay.gd:11
 msgid "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."
@@ -874,8 +874,8 @@ msgid "İnşa et: %s (%s)"
 msgstr "Build: %s (%s)"
 
 #: scripts/ui/menu/hint_overlay.gd:10
-msgid "İnşa noktalarında Kullan'a basarak bina kur."
-msgstr "Press Use at build spots to construct buildings."
+msgid "Kaba inşaatın yanında ekrana dokun: bedeli ödenir, köylüler kurar."
+msgstr "Tap next to a build site: you pay the cost, villagers build it."
 
 #: scripts/ui/management_menu.gd:513
 msgid "İnşa noktası"
@@ -1197,3 +1197,15 @@ msgstr "Horde cleared, dawn is breaking"
 #: scripts/ui/hud.gd
 msgid "Sürü temizlendi"
 msgstr "Horde cleared"
+
+#: scripts/ui/hud.gd
+msgid "Sol duvar saldırıda!"
+msgstr "Left wall under attack!"
+
+#: scripts/ui/hud.gd
+msgid "Sağ duvar saldırıda!"
+msgstr "Right wall under attack!"
+
+#: scripts/ui/hud.gd
+msgid "Mermin azalıyor: Karargâh'ın yanında dolar"
+msgstr "Low on ammo: refills near the Headquarters"

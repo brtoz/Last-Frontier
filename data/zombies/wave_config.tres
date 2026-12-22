@@ -36,6 +36,7 @@ side_ratio_per_day = 0.03
 side_ratio_per_chapter = 0.02
 side_ratio_max = 0.5
 two_sided_from_day = 2
+first_night_climb_sec = 10.0
 group_every_days = 4
 max_groups = 4
 spawn_window_fraction = 0.3

@@ -53,11 +53,26 @@ class NoWorkerSign extends Node2D:
 	func _process(_delta: float) -> void:
 		modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.006)
 
+## Görev hedefi işareti: ana görevin istediği boş inşa noktasının üstünde inip kalkan lamba sarısı ok.
+class GoalMark extends Node2D:
+	var base_y := -60.0
+	func _draw() -> void:
+		draw_colored_polygon(PackedVector2Array([Vector2(-10, -13), Vector2(10, -13), Vector2(0, 3)]), Color("2b2438"))
+		draw_colored_polygon(PackedVector2Array([Vector2(-7, -11), Vector2(7, -11), Vector2(0, 0)]), Color("f5c542"))
+	func _process(_delta: float) -> void:
+		position.y = base_y + roundf(3.0 * sin(Time.get_ticks_msec() * 0.005))
+
+const GOAL_POLL_SEC := 0.3
+const GOAL_GAP := 12.0
+
 ## İşçisiz kalan iş bu kadar sürünce simge çıkar (işçiler iş değiştirirken yanıp sönmesin).
 @export var no_worker_delay := 1.0
 
 var _sign: NoWorkerSign
 var _idle_time := 0.0
+var _goal: GoalMark
+var _goal_tex: Texture2D
+var _goal_poll := 0.0
 var site: Node2D
 var visual: VisualComponent
 var _foundation: Foundation
@@ -77,6 +92,34 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	refresh()
 	_refresh_sign(delta)
+	_goal_poll -= delta
+	if _goal_poll <= 0.0:
+		_goal_poll = GOAL_POLL_SEC
+		refresh_goal()
+
+func refresh_goal() -> void:
+	var s := site as BuildSite
+	var qm := QuestManager.find(get_tree())
+	var on: bool = s != null and qm != null and s.building_data != null and s.state == BuildSite.State.EMPTY \
+			and s.revealed and not s.is_locked() and s.building_data.id == qm.main_build_target()
+	if on and _goal == null:
+		_goal = GoalMark.new()
+		_goal.name = "GoalMark"
+		_goal.z_index = 5
+		site.add_child(_goal)
+	if _goal != null:
+		_goal.visible = on
+		if on and visual.has_frames() and visual.frames.has_animation(&"construction"):
+			var tex := visual.frames.get_frame_texture(&"construction", 0)
+			if tex != null and tex != _goal_tex:
+				# Karenin üstündeki boşluk sayılmaz: ok iskelenin hemen üstünde durur.
+				_goal_tex = tex
+				var img := tex.get_image()
+				var top := img.get_used_rect().position.y if img != null and not img.is_compressed() else 0
+				_goal.base_y = -float(tex.get_height() - top) - GOAL_GAP
+
+func is_goal_mark_visible() -> bool:
+	return _goal != null and _goal.visible
 
 func _refresh_sign(delta: float) -> void:
 	var s := site as BuildSite

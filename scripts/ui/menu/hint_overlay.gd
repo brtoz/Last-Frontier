@@ -1,7 +1,7 @@
 class_name HintOverlay
 extends Control
 ## İlk oyun ipuçları (GDD 15.1): Bölüm 1 sırasında sırayla kısa dokunmatik ipuçları gösterir
-## (hareket, Kullan düğmesi, inşa, yönetim menüsü). Her ipucu bir kez gösterilir (`HintStore`);
+## (hareket, dokunarak etkileşim, inşa, yönetim menüsü). Her ipucu bir kez gösterilir (`HintStore`);
 ## Ayarlar'dan sıfırlanabilir. Dokunuşları engellemez; oyun duraklıyken (menü, diyalog) ilerlemez.
 ## B1 (Aşama 9): bağlamsal tek seferlik ipuçları (`CONTEXT_HINTS`): moral, enfeksiyon, hava, gizli oda, ekipman,
 ## nüfus. İlgili olay ilk kez olunca sıraya girer (`request_hint`), bölüm sınırı olmadan, sıradaki ilk oyun
@@ -9,8 +9,8 @@ extends Control
 
 const HINTS: Array = [
 	[&"move", "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
-	[&"interact", "Sağ alttaki Kullan düğmesiyle nesnelerle etkileşime gir."],  # i18n
-	[&"build", "İnşa noktalarında Kullan'a basarak bina kur."],  # i18n
+	[&"interact", "Bir nesnenin yanında ekrana dokun: onunla etkileşirsin."],  # i18n
+	[&"build", "Kaba inşaatın yanında ekrana dokun: bedeli ödenir, köylüler kurar."],  # i18n
 	[&"menu", "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."],  # i18n
 ]
 ## B1: olaya bağlı ipuçları (kimlik, metin). Kimlikler Settings'te ilk oyun ipuçlarıyla aynı yerde tutulur.
@@ -34,7 +34,12 @@ const RIGHT_RESERVE := 56.0
 @export var max_chapter := 1
 @export var edge_margin := MenuLayout.DEFAULT_MARGIN
 
+## Altyazı yüzünden gizlenen ipucu geri gelince en az bu kadar kalır (sn).
+@export var min_after_hold := 4.0
+
 var _panel: PanelContainer
+## Altyazı bitene kadar gizlenmiş ipucu var mı.
+var _held := false
 var _label: Label
 var _wait := 0.0
 var _left := 0.0
@@ -102,7 +107,22 @@ func next_hint() -> StringName:
 			return h[0]
 	return &""
 
+## Telsiz ya da ses kaydı altyazısı aynı yere çizilir: o sürerken ipucu gizlenir, süresi işlemez.
+func _is_subtitle_on() -> bool:
+	var rp := get_tree().get_first_node_in_group(RecordingPlayer.GROUP) as RecordingPlayer if is_inside_tree() else null
+	return rp != null and rp.is_playing()
+
 func _process(delta: float) -> void:
+	if _is_subtitle_on():
+		if _panel.visible:
+			_panel.visible = false
+			_held = true
+		return
+	if _held:
+		_held = false
+		_left = maxf(_left, min_after_hold)
+		_panel.visible = true
+		layout.call_deferred()
 	# Oyun duraklıyken ya da bir pencere açıkken _process zaten çalışmaz (duraklatılabilir düğüm).
 	if _panel.visible:
 		_left -= delta

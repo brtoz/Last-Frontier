@@ -69,6 +69,8 @@ var _search_cache: Array = [null, null, null]
 
 ## Duvar aşma (GDD 4.2): sıçrama hızı ve iç durum.
 const CLIMB_HOP := 150.0
+## >= 0 ise `stats.climb_delay` yerine geçer (WaveManager: ilk gece).
+var climb_delay_override := -1.0
 var _climb_wait := 0.0
 var _climbing := false
 var _climb_dir := 1.0
@@ -322,7 +324,8 @@ func _do_retreat() -> void:
 ## Son move_and_slide'da çarpılan canlı bina; yoksa null.
 ## Duvara dayanma süresini sayar; `stats.climb_delay` dolunca duvarın üstünden aşmaya başlar.
 func _update_climb_wait(delta: float) -> void:
-	if stats.climb_delay <= 0.0 or _climbing or state == State.RETREAT or state == State.DEAD:
+	var climb_delay := climb_delay_override if climb_delay_override >= 0.0 else stats.climb_delay
+	if climb_delay <= 0.0 or _climbing or state == State.RETREAT or state == State.DEAD:
 		return
 	var b := _blocking_building
 	var d: Variant = b.get("data") if b != null else null
@@ -330,7 +333,7 @@ func _update_climb_wait(delta: float) -> void:
 		_climb_wait = maxf(_climb_wait - delta, 0.0)
 		return
 	_climb_wait += delta
-	if _climb_wait < stats.climb_delay:
+	if _climb_wait < climb_delay:
 		return
 	_climb_wait = 0.0
 	_climbing = true

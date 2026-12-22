@@ -461,8 +461,11 @@ msgstr "Build two defense walls"
 msgid "Gözetleme kulesi kur"
 msgstr "Build a watchtower"
 
-msgid "İlk geceyi geç"
-msgstr "Survive night one"
+msgid "İlk geceyi duvarın arkasında geçir"
+msgstr "Spend night one behind the wall"
+
+msgid "Silah askısından ilk askeri çıkar"
+msgstr "Arm your first soldier at the weapon rack"
 
 msgid "Hayatta Kalanlar"
 msgstr "Survivors"
@@ -1456,5 +1459,5 @@ msgstr "I start the broadcast myself every night. If someone hears it... maybe w
 msgid "Karargâh'ı kur"
 msgstr "Build the Headquarters"
 
-msgid "Önce Karargâh'ı kur. Sonra çevresini duvarlarla kapat, bir gözetleme kulesi kur ve ilk geceden sağ çık."
-msgstr "Build the Headquarters first. Then wall it in, build a watchtower and survive the first night."
+msgid "Önce Karargâh'ı kur. Sonra çevresini duvarlarla kapat ve ilk geceyi duvarın arkasında geçir. Sabah ilk askerini çıkar, bir gözetleme kulesi kur."
+msgstr "Build the Headquarters first. Then wall it in and spend the first night behind the wall. In the morning, arm your first soldier and build a watchtower."

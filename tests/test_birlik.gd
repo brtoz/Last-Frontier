@@ -339,7 +339,7 @@ func _test_defense() -> void:
 	check(left == 2 and right == 1, "askerler iki yana dengeli (2/1)")
 	# Sol kule + sağ duvar.
 	var tower := TOWER_SCENE.instantiate() as Watchtower
-	tower.position = Vector2(-120, 0)
+	tower.position = Vector2(-280, 0)
 	add_child(tower)
 	var wall := WALL_SCENE.instantiate() as Building
 	wall.setup(WALL_DATA, null)
@@ -356,6 +356,18 @@ func _test_defense() -> void:
 			at_wall += 1
 	check(at_tower == 2 and at_wall == 1, "sol: kule (2), sağ: duvarın içi (1); kule %d duvar %d" % [at_tower, at_wall])
 	check(is_equal_approx(um.wall_inner_x(1.0), 350.0 - um.setup.wall_inset), "sağ hat duvarın iç tarafı")
+	# Kule sınırdan uzakta kalınca (dış duvar kuruldu) askerler dış duvara gider.
+	var outer := WALL_SCENE.instantiate() as Building
+	outer.setup(WALL_DATA, null)
+	outer.position = Vector2(-900, 0)
+	add_child(outer)
+	EventBus.building_completed.emit(outer)
+	await _frames(2)
+	var at_outer := um.get_units(S).filter(func(u: Unit) -> bool: return u.defend_x < -850.0).size()
+	check(at_outer == 2, "dış duvarı kuledeki askerler savunur (%d)" % at_outer)
+	outer.free()
+	EventBus.building_destroyed.emit(null)
+	await _frames(2)
 	# Gece askerler savunma noktasına gider.
 	_set_night(true)
 	EventBus.night_started.emit(DayNightManager.day)

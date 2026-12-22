@@ -7,7 +7,8 @@ extends Interactable
 ## Aşama 1a (`GatherConfig.types` türleri, `renews` açıkken):
 ## - Köylüler için bitmeyen bir Job.Type.GATHER işi ilan eder. Aciliyeti (`need_score`) üretim binalarıyla aynı
 ##   ölçektedir; toplanamıyorsa (boş, uzak, tehlikeli, depo dolu, akşam) negatiftir. Yükü köylü (Unit) taşır.
-## - Gün doğumunda tam miktarın `refill_ratio` kadarı geri gelir.
+## - Gün doğumunda tam miktarın `refill_ratio` kadarı geri gelir; köylülerin menzilindeki yığın gün içinde de
+##   her `regrow_sec` saniyede `regrow_ratio` kadar dolar. İkisi de nüfusla büyür.
 
 const CONFIG: GatherConfig = preload("res://data/economy/gather.tres")
 
@@ -28,6 +29,8 @@ var taken := 0
 var job: Job = null
 ## Yenilenmenin en son işlendiği gün.
 var _last_day := 1
+## Gün içi dolumun bugün işlenmiş adım sayısı.
+var _regrow_step := 0
 
 func _ready() -> void:
 	super._ready()
@@ -40,6 +43,8 @@ func _ready() -> void:
 		job.urgency = need_score
 		JobBoard.post(job)
 		EventBus.day_started.connect(_on_day_started)
+	_regrow_step = _current_regrow_step()
+	set_process(job != null and CONFIG.regrow_sec > 0.0)
 	_refresh()
 
 func _exit_tree() -> void:
@@ -103,16 +108,13 @@ func play_gather_sound() -> void:
 ## Köylü şu an toplayamıyorsa -1.
 func need_score() -> float:
 	var x := global_position.x
-	if units_left() <= 0 or not SettlementBounds.contains(get_tree(), x, CONFIG.max_outside):
+	if units_left() <= 0 or not is_in_reach():
 		return -1.0
 	# İlk gün önce Karargâh kurulur. Sonradan yıkılırsa köylüler yine çalışır (odunsuz kalınmasın).
 	if Settlement.hq_level <= 0 and DayNightManager.day <= 1:
 		return -1.0
 	var free := ResourceManager.free_space(StringName(resource_type))
 	if free >= 0 and free < CONFIG.carry_amount:
-		return -1.0
-	# Komşu bölgeler (engelli Orman, Kasaba) oyuncuya kalır.
-	if RegionManager.region_at(x) != RegionManager.region_at(SettlementBounds.CENTER_X):
 		return -1.0
 	if not SettlementBounds.contains(get_tree(), x) and _dusk_is_near():
 		return -1.0
@@ -131,10 +133,32 @@ func _on_day_started(day: int) -> void:
 	# Yüklemede gün sinyali yeniden yayılır; o zaman miktarı kayıt belirler.
 	if day > _last_day and not SaveManager.is_loading():
 		refill()
+		_regrow_step = 0
 	_last_day = day
 
-func refill() -> void:
-	put_back(ceili(units_max() * CONFIG.refill_ratio))
+## `ratio`: tam miktarın geri gelen payı (< 0: sabah payı); nüfus katsayısı eklenir.
+func refill(ratio := -1.0) -> void:
+	var r := CONFIG.refill_ratio if ratio < 0.0 else ratio
+	put_back(ceili(units_max() * r * CONFIG.refill_factor(Settlement.population())))
+
+func _process(_delta: float) -> void:
+	var step := _current_regrow_step()
+	if step == _regrow_step:
+		return
+	# Uyuyan bölgede kaçan adımlar birlikte işlenir. Köylülerin gitmediği yığın gün içinde dolmaz.
+	var n := step - _regrow_step
+	_regrow_step = step
+	if n > 0 and is_in_reach():
+		refill(CONFIG.regrow_ratio * n)
+
+func _current_regrow_step() -> int:
+	return int(DayNightManager.phase_time / CONFIG.regrow_sec) if CONFIG.regrow_sec > 0.0 and not DayNightManager.is_night() else _regrow_step
+
+## Köylülerin çalışma alanında mı: sınırın `max_outside` yakını ve yerleşimin bölgesi (komşu bölgeler oyuncuya kalır).
+func is_in_reach() -> bool:
+	var x := global_position.x
+	return SettlementBounds.contains(get_tree(), x, CONFIG.max_outside) \
+			and RegionManager.region_at(x) == RegionManager.region_at(SettlementBounds.CENTER_X)
 
 ## İstem için oyuncunun çantası (yoksa null): bu nesneyi seçmiş oyuncu, yoksa en yakın oyuncu.
 func _player_bag() -> PlayerBag:
@@ -167,7 +191,7 @@ func get_save_id() -> String:
 	return "pickup:" + (pickup_id if pickup_id != "" else String(name))
 
 func get_save_data() -> Dictionary:
-	return {"remaining": remaining, "taken": taken, "day": _last_day}
+	return {"remaining": remaining, "taken": taken, "day": _last_day, "regrow": _regrow_step}
 
 func load_save_data(data: Dictionary) -> void:
 	remaining = clampi(int(data.get("remaining", uses)), 0, uses)
@@ -177,4 +201,6 @@ func load_save_data(data: Dictionary) -> void:
 	_last_day = DayNightManager.day
 	if is_gatherable() and saved_day < _last_day:
 		refill()
+	# Eski kayıtta alan yok: bugünün geçmiş adımları verilmez.
+	_regrow_step = int(data.get("regrow", _current_regrow_step())) if saved_day == _last_day else 0
 	_refresh()

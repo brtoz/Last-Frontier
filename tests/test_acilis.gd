@@ -163,8 +163,18 @@ func _test_opening_economy() -> void:
 	Engine.time_scale = 4.0
 	var elapsed := 0.0
 	var most := 0
+	var mark := func(s: BuildSite) -> bool:
+		var v := s.get_node("SiteVisual") as BuildSiteVisual
+		v.refresh_goal()
+		return v.is_goal_mark_visible()
+	var qm := QuestManager.find(get_tree())
+	for i in 30:
+		if qm.has_begun():
+			break
+		await get_tree().process_frame
+	check(mark.call(hq) and not mark.call(walls[0]), "görev işareti yalnız Karargâh'ta")
 	hq.interact(null)
-	check(hq.state == BuildSite.State.BUILDING, "Karargâh başlangıç odunuyla başlar")
+	check(hq.state == BuildSite.State.BUILDING and not mark.call(hq), "Karargâh başlangıç odunuyla başlar, işareti söner")
 	while elapsed < 90.0 and not (walls[0].state == BuildSite.State.BUILT and walls[1].state == BuildSite.State.BUILT):
 		await get_tree().physics_frame
 		elapsed += get_physics_process_delta_time()

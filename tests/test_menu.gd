@@ -274,12 +274,24 @@ func _test_hints() -> void:
 	h._process(2.5)
 	check(not h.is_showing(), "ipucu süresi dolunca kapanır")
 	h._process(1.5)
-	check(h.is_showing() and HintStore.is_seen(&"interact"), "ikinci ipucu (Kullan)")
+	check(h.is_showing() and HintStore.is_seen(&"interact"), "ikinci ipucu (dokunarak etkileşim)")
 	h.free()
 	# Aynı ipuçları ikinci kez gösterilmez
 	var h2 := _spawn_hints(0.0)
 	await get_tree().process_frame
 	h2._process(0.1)
+	# Telsiz altyazısı sürerken ipucu gizlenir, bitince okunacak kadar geri gelir.
+	var rp := (load("res://scenes/story/recording_player.tscn") as PackedScene).instantiate() as RecordingPlayer
+	add_child(rp)
+	var rec := RecordingData.new()
+	rec.lines.append({"speaker": "Telsiz", "text": "Deneme"})
+	rp.play(rec)
+	h2._process(5.0)
+	check(rp.is_playing() and not h2.is_showing(), "altyazı varken ipucu gizli")
+	rp.stop()
+	h2._process(0.1)
+	check(h2.is_showing(), "altyazı bitince ipucu geri gelir")
+	rp.free()
 	check(h2.is_showing() and HintStore.is_seen(&"build") and not HintStore.is_seen(&"menu"), "görülenler atlanır, sıradaki gösterilir")
 	h2.free()
 	# Tümü görülünce hiçbiri gösterilmez

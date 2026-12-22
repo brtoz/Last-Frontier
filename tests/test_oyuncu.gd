@@ -7,6 +7,14 @@ class BlockedInteractable extends Interactable:
 	func can_interact(_actor: Node) -> bool:
 		return false
 
+## Bir kez kullanılan nesne (başlayan inşaat, biten yığın gibi).
+class OnceInteractable extends Interactable:
+	var used := false
+	func can_interact(_actor: Node) -> bool:
+		return not used
+	func _on_interact(_actor: Node) -> void:
+		used = true
+
 class CountingInteractable extends Interactable:
 	var count := 0
 	func _on_interact(_actor: Node) -> void:
@@ -57,6 +65,17 @@ func run() -> int:
 	ev.pressed = true
 	player._unhandled_input(ev)
 	check(near.count == 2, "interact eylemi etkileşimi tetikler")
+	# Tek kullanımlık nesneden hemen sonraki dokunuş komşu nesneyi etkilemez; kısa süre sonra etkiler.
+	var once := _make(OnceInteractable, 1.0) as OnceInteractable
+	player.update_target([once, near])
+	player._unhandled_input(ev)
+	player.update_target([once, near])
+	player._unhandled_input(ev)
+	check(once.used and player.current_target == near and near.count == 2, "art arda dokunuş komşu nesneye geçmez")
+	player._tap_lock = 0.0
+	player._unhandled_input(ev)
+	check(near.count == 3, "bekleme bitince komşu nesne kullanılır")
+	once.free()
 	near.free()
 	player.update_target([])
 	EventBus.interaction_target_changed.disconnect(on_change)

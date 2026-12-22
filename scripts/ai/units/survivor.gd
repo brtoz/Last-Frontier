@@ -32,9 +32,14 @@ func can_interact(_actor: Node) -> bool:
 func is_story_character() -> bool:
 	return false
 
-## A2: nüfus sınırı doluysa normal hayatta kalan kurtarılamaz.
+## A2: nüfus sınırı doluysa normal hayatta kalan kurtarılamaz. Etkin görevin istediği kişi sınırı aşar
+## (yoksa dolu yerleşimde görev kilitlenir).
 func has_room() -> bool:
-	return Settlement.can_accept_survivor(is_story_character())
+	return Settlement.can_accept_survivor(is_story_character() or _is_quest_target())
+
+func _is_quest_target() -> bool:
+	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
+	return qm != null and qm.wants_survivor(get_survivor_id())
 
 func get_prompt() -> String:
 	if not rescued and not has_room():

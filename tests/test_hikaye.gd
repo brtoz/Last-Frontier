@@ -186,6 +186,15 @@ func _finish(quest_id: StringName, choice := 0) -> void:
 			QuestObjective.SURVIVE_NIGHTS:
 				for i in obj.amount:
 					EventBus.day_started.emit(DayNightManager.day + 1 + i)
+			QuestObjective.ROLE:
+				var um := UnitManager.new()
+				um.spawn_start_units = false
+				add_child(um)
+				for i in obj.amount:
+					um.spawn_unit(StringName(obj.target), Vector2.ZERO)
+				for u: Unit in um.get_units():
+					u.free()
+				um.free()
 			QuestObjective.REACH_REGION:
 				EventBus.region_entered.emit(_region_node(obj.target))
 			QuestObjective.UNLOCK_REGION:
