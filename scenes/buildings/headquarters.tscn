@@ -1,15 +1,23 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/headquarters.gd" id="1_bld"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
 [ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
 [ext_resource type="Script" path="res://scripts/visual/building_visual.gd" id="s_2_vis"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/stands/role_stand.tscn" id="role_stand"]
+[ext_resource type="Script" path="res://scripts/visual/building_health_bar.gd" id="hp_bar"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hq"]
+size = Vector2(66, 54)
 
 [node name="Headquarters" type="StaticBody2D"]
-collision_layer = 0
+collision_layer = 16
 collision_mask = 0
 script = ExtResource("1_bld")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -27)
+shape = SubResource("RectangleShape2D_hq")
 
 [node name="Walls" type="ColorRect" parent="."]
 offset_left = -33.0
@@ -38,6 +46,10 @@ frames_path = "res://assets/buildings/headquarters/headquarters_frames.tres"
 script = ExtResource("s_2_vis")
 footprint = 88.0
 lights = PackedVector2Array(-28, -36, 28, -36)
+
+[node name="HealthBar" type="Node2D" parent="."]
+z_index = 5
+script = ExtResource("hp_bar")
 
 [node name="RoleStand" parent="." instance=ExtResource("role_stand")]
 position = Vector2(62, 0)

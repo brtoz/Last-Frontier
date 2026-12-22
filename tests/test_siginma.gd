@@ -144,7 +144,7 @@ func _test_shelter() -> void:
 	check(soldier.visible and not soldier.is_sheltered(), "asker dışarıda kalır")
 	check(um.get_units().size() == 4 and um.get_counts()[W] == 2, "sığınanlar nüfusta sayılır")
 
-	# Kapıdaki zombi içeridekileri görmez.
+	# Kapıdaki zombi içeridekileri görmez, Karargâh'ı döver.
 	um.get_units(S)[0].remove_silently()
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
 	player.global_position.x = 2000.0
@@ -154,7 +154,8 @@ func _test_shelter() -> void:
 	z.global_position = Vector2(hq.global_position.x + 10.0, 0)
 	z.settlement_x = hq.global_position.x
 	await _physics(120)
-	check(z.target == null and villagers.all(func(u: Unit) -> bool: return u.health.health == u.health.max_health), "kapıdaki zombi sığınana vuramaz")
+	check(villagers.all(func(u: Unit) -> bool: return u.health.health == u.health.max_health), "kapıdaki zombi sığınana vuramaz")
+	check(z.target == hq and hq.health.health < hq.health.max_health, "kapıdaki zombi Karargâh'a vurur")
 
 	# Tezgâha çağrılan çıkar.
 	var called := um.send_to_stand(W, S, (hq.get_node("WeaponStand") as Node2D).global_position.x)
@@ -181,6 +182,9 @@ func _test_shelter() -> void:
 	_night()
 	await _wait(func() -> bool: return villagers.all(func(u: Unit) -> bool: return u.is_sheltered()), 15.0)
 	hq.health.take_damage(100000.0)
+	check(GameState.is_game_over and get_tree().paused, "Karargâh yıkılınca oyun biter")
+	GameState.reset()
+	get_tree().paused = false
 	await _physics(3)
 	check(villagers.all(func(u: Unit) -> bool: return is_instance_valid(u) and u.visible and not u.health.untargetable), "Karargâh yıkılınca sığınanlar dışarıda kalır")
 	Engine.time_scale = old_scale

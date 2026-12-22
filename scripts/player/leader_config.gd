@@ -32,3 +32,9 @@ extends Resource
 @export var heal_per_sec := 10.0
 ## Son atıştan ya da yaradan sonra dolumun (ve yarım şarjörü tamamlamanın) beklediği süre (sn).
 @export var calm_delay := 3.0
+
+@export_group("Düşme (KARARLAR 82)")
+## Canı biten lider bu kadar sn yerde kalır, sonra Karargâh'ta ayağa kalkar.
+@export var down_sec := 6.0
+## Ayağa kalkınca canı, azami canın bu oranıdır.
+@export_range(0.05, 1.0) var revive_health_ratio := 0.5

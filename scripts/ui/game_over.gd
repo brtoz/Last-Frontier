@@ -1,6 +1,7 @@
 class_name GameOverScreen
 extends Control
-## Game Over ekranı (GDD 5.4). `EventBus.game_over(stats)` ile açılır, oyunu duraklatır.
+## "Sığınak düştü" ekranı (GDD 5.4, KARARLAR 82). Karargâh yıkılınca `EventBus.game_over(stats)` ile açılır,
+## oyunu duraklatır. "Sabah kaydından sürdür" o günün sabahını yükler (ilk gün sabah kaydı yoktur, düğme gizlenir).
 ## "Yeniden Başla" `EventBus.game_restart_requested` yayar (GameState sahneyi yeniden yükler).
 ## B1: "Tamamlanan görevler: N" satırı (GDD 5.4); sayı görev yöneticisinden okunur (`completed_quest_count`).
 
@@ -11,6 +12,7 @@ var _dim: ColorRect
 var _panel: PanelContainer
 var _rows: VBoxContainer
 var _restart_button: Button
+var _morning_button: Button
 var _row_labels: Dictionary = {}
 var _last_stats: Dictionary = {}
 var _shown := false
@@ -37,7 +39,7 @@ func _build() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
 	_panel.add_child(root)
-	var title := UiStyle.label_t("Oyun Bitti", UiStyle.BAD, UiStyle.TITLE_FONT_SIZE + 4)
+	var title := UiStyle.label_t("Sığınak düştü", UiStyle.BAD, UiStyle.TITLE_FONT_SIZE + 4)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
 	_rows = VBoxContainer.new()
@@ -47,6 +49,10 @@ func _build() -> void:
 		var l := UiStyle.make_label("")
 		_rows.add_child(l)
 		_row_labels[key] = l
+	_morning_button = UiStyle.button_t("Sabah kaydından sürdür", 200)
+	_morning_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_morning_button.pressed.connect(_on_morning_pressed)
+	root.add_child(_morning_button)
 	_restart_button = UiStyle.button_t("Yeniden Başla", 160)
 	_restart_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_restart_button.pressed.connect(_on_restart_pressed)
@@ -79,6 +85,8 @@ func show_stats(stats: Dictionary) -> void:
 	_shown = true
 	_fill_rows(stats)
 	_restart_button.disabled = false
+	_morning_button.disabled = false
+	_morning_button.visible = SaveManager.has_save(SaveManager.SLOT_MORNING)
 	visible = true
 	layout.call_deferred()
 	get_tree().paused = true
@@ -107,12 +115,25 @@ func _format_resources(res: Dictionary) -> String:
 		parts.append("%s %d" % [UiStyle.resource_name(type), int(res.get(type, res.get(String(type), 0)))])
 	return ", ".join(parts)
 
+func _on_morning_pressed() -> void:
+	# Okunamayan kayıt: yalnız yeniden başlamak kalır.
+	if SaveManager.read_save(SaveManager.SLOT_MORNING).is_empty():
+		_morning_button.visible = false
+		return
+	_morning_button.disabled = true
+	_restart_button.disabled = true
+	SaveManager.load_game(SaveManager.SLOT_MORNING)
+
 func _on_restart_pressed() -> void:
 	_restart_button.disabled = true
+	_morning_button.disabled = true
 	EventBus.game_restart_requested.emit()
 
 func row_text(key: String) -> String:
 	return (_row_labels[key] as Label).text
+
+func morning_button() -> Button:
+	return _morning_button
 
 func restart_button() -> Button:
 	return _restart_button

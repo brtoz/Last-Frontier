@@ -217,6 +217,9 @@ func _test_refill() -> void:
 	# Yıkılan Karargâh doldurmaz.
 	p.gun.set_ammo(0, 0)
 	site.building.health.take_damage(1.0e6)
+	check(GameState.is_game_over and get_tree().paused, "Karargâh yıkılınca oyun biter")
+	GameState.reset()
+	get_tree().paused = false
 	await _frames(60)
 	check(p.gun.total() == 0, "yıkık Karargâh doldurmaz")
 	map.free()

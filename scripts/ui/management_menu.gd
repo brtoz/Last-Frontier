@@ -885,18 +885,20 @@ static func region_row_text(r: Region) -> Array:
 
 # --- Kayıt ---
 func _on_save_pressed() -> void:
-	UiStyle.set_key(_save_label, "Kaydedildi" if SaveManager.save_game() else "Kaydedilemedi")  # i18n
+	UiStyle.set_key(_save_label, "Kaydedildi" if SaveManager.save_game(SaveManager.SLOT_MANUAL) else "Kaydedilemedi")  # i18n
 
 func _on_load_pressed() -> void:
-	if not SaveManager.has_save():
+	# Elle alınan kayıt; yoksa en yeni otomatik kayıt.
+	var slot: StringName = SaveManager.SLOT_MANUAL if SaveManager.has_save(SaveManager.SLOT_MANUAL) else &""
+	if not SaveManager.has_save(slot):
 		UiStyle.set_key(_save_label, "Kayıt bulunamadı")
 		return
 	# Başarılıysa sahne yeniden yüklenir ve bu menü silinir; yalnızca hata yazısı gösterilebilir.
-	if SaveManager.read_save().is_empty():
+	if SaveManager.read_save(slot).is_empty():
 		UiStyle.set_key(_save_label, "Kayıt okunamadı")
 		return
 	close()
-	SaveManager.load_game()
+	SaveManager.load_game(slot)
 
 func save_label_text() -> String:
 	return _save_label.text

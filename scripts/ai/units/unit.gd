@@ -58,6 +58,8 @@ const INFECTION_PATH := "res://data/units/infection.tres"
 @export var retarget_interval := 0.1
 ## Yerleşim merkezi; işçiler burada bekler, askerler çevresinde devriye gezer.
 var settlement_x := 0.0
+## Askerin üstüne yürüyeceği, duvarı aşmış zombi (UnitManager verir). Tipsiz: silinmiş olabilir.
+var intercept: Variant = null
 ## Merkezde bekleme konumunun kişisel kayması (birlikler üst üste durmasın).
 var home_offset := 0.0
 ## Gece savunma noktası (UnitManager atar). NAN: merkezdeki bekleme konumu.
@@ -819,6 +821,10 @@ func _think_soldier(delta: float) -> void:
 				fought_tonight = true
 			_fire(target)
 			return
+	if night and Targeting.is_alive(intercept):
+		_move_to((intercept as Node2D).global_position.x, State.DEFENDING)
+		return
+	if target != null:
 		# Gece: menzile girmek için savunma hattı içinde ilerle.
 		var lim := _defense_limits()
 		_set_state(State.FIGHTING)

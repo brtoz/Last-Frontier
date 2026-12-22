@@ -264,6 +264,7 @@ func _spawn_one(stats: ZombieStats, side := 0) -> Zombie:
 	var p := spawn_position(side)
 	z.position = p
 	z.spawn_x = p.x
+	z.settlement_x = SettlementBounds.hq_x(get_tree())
 	if current_day == 1 and config.first_night_climb_sec > 0.0:
 		z.climb_delay_override = config.first_night_climb_sec
 	z.tree_exiting.connect(_on_zombie_gone.bind(z))

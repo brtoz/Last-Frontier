@@ -566,8 +566,8 @@ msgid "Ortam"
 msgstr "Ambience"
 
 #: scripts/ui/game_over.gd:40
-msgid "Oyun Bitti"
-msgstr "Game Over"
+msgid "Sığınak düştü"
+msgstr "The Shelter Has Fallen"
 
 #: scripts/ui/menu/main_menu.gd:271
 msgid "Oyundan çıkılsın mı?"
@@ -1209,3 +1209,19 @@ msgstr "Right wall under attack!"
 #: scripts/ui/hud.gd
 msgid "Mermin azalıyor: Karargâh'ın yanında dolar"
 msgstr "Low on ammo: refills near the Headquarters"
+
+#: scripts/ui/game_over.gd
+msgid "Sabah kaydından sürdür"
+msgstr "Continue from this morning"
+
+#: scripts/ui/hud.gd
+msgid "Karargâh saldırıda!"
+msgstr "Headquarters under attack!"
+
+#: scripts/ui/hud.gd
+msgid "Düştün! Birazdan Karargâh'ta ayağa kalkacaksın"
+msgstr "You're down! You'll get up at the Headquarters shortly"
+
+#: scripts/ui/hud.gd
+msgid "Çantandakiler kayboldu"
+msgstr "You lost what was in your bag"

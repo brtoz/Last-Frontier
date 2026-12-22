@@ -6,6 +6,8 @@ extends Building
 ## Kurulunca, seviye değişince, yüklemede ve yıkılınca (0: Karargâh yok) bildirir.
 ## Tezgâhlar (sahnede): sağda iş önlüğü (`RoleStand`), solda ilk askerin silah askısı (`WeaponStand`).
 ## Gece köylüler içine sığınır (`Unit.State.SHELTERED`).
+## Üssün kalbidir (KARARLAR 82): duvarı aşan zombi buraya yürüyüp vurur (çarpışma katmanı 5), can çubuğu
+## (`HealthBar`) hasar alınca görünür, yıkılınca oyun biter (GameState).
 
 const GROUP := &"headquarters"
 

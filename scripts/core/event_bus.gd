@@ -5,6 +5,7 @@ extends Node
 # --- Çekirdek (koordinatör) ---
 signal day_started(day: int)
 signal night_started(day: int)
+## Karargâh yıkıldı (GameState yayar).
 signal game_over(stats: Dictionary)
 signal game_restart_requested
 signal resource_changed(type: StringName, amount: int)
@@ -25,7 +26,10 @@ signal settings_changed
 
 # --- A. Oyuncu ---
 signal player_health_changed(current: float, maximum: float)
+## Liderin canı bitti: düştü, çantası boşaldı. Oyun bitmez (KARARLAR 82).
 signal player_died
+## Düşen lider Karargâh'ta ayağa kalktı. bag_lost: düşerken çantası boş değildi.
+signal player_revived(bag_lost: bool)
 ## Liderin üstündeki toplam mermi değişti (Aşama 1a; stoktaki mermi değil).
 signal player_ammo_changed(total: int, capacity: int)
 ## Etkileşim alanındaki en yakın nesne değişti. null: yakında nesne yok.

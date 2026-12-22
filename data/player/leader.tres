@@ -14,3 +14,5 @@ refill_radius = 80.0
 ammo_per_sec = 4.0
 heal_per_sec = 10.0
 calm_delay = 3.0
+down_sec = 6.0
+revive_health_ratio = 0.5

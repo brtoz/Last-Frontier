@@ -6,6 +6,8 @@ extends CharacterBody2D
 ## Koşu (A3, GDD 5.3): joystick `run_threshold`'dan fazla itilince hız ×`run_multiplier`; dayanıklılık
 ## `Stamina` çocuğunda (PlayerStamina). Masaüstünde Shift yalnızca test içindir (klavye A/D tam eksen
 ## verdiği için koşu joystick değerinden okunur). Çanta `Bag` çocuğunda (PlayerBag).
+## Canı bitince düşer (`is_dead`): çantası boşalır, `LeaderConfig.down_sec` sonra Karargâh'ta ayağa kalkar
+## (KARARLAR 82). Karargâh henüz kurulmadıysa gece hemen biter ve lider sabah iskelenin yanında kalkar.
 
 @export var speed := 110.0
 ## Joystick bu oranın üstünde itilince koşar.
@@ -27,7 +29,10 @@ extends CharacterBody2D
 
 var _tap_lock := 0.0
 var current_target: Interactable = null
+## Düştü, henüz ayağa kalkmadı.
 var is_dead := false
+var _down_left := 0.0
+var _bag_lost := false
 ## Silahın şu anki hedefi (yoksa null); Animator lideri ona döndürür.
 var target: Node2D = null
 var bounds_left := -2000.0
@@ -81,6 +86,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	apply_bounds()
 	_tap_lock = maxf(_tap_lock - delta, 0.0)
+	_tick_down(delta)
 	bag.tick(delta, global_position.x)
 	target = gun.tick(delta, not is_dead and not GameState.is_game_over, velocity.x)
 	_refresh_target()
@@ -162,7 +168,32 @@ func _on_died() -> void:
 	is_dead = true
 	velocity.x = 0.0
 	_set_target(null)
+	_bag_lost = not bag.is_empty()
+	bag.clear()
+	_down_left = gun.config.down_sec
+	# Karargâhsız gecenin savunulacak yeri yok: lider de düşünce gün doğar, zombiler çekilir.
+	if SettlementBounds.headquarters(get_tree()) == null:
+		DayNightManager.end_night_early(_down_left)
 	EventBus.player_died.emit()
+
+func _tick_down(delta: float) -> void:
+	if not is_dead or GameState.is_game_over:
+		return
+	_down_left -= delta
+	if _down_left > 0.0 or (DayNightManager.is_early_dawn() and SettlementBounds.headquarters(get_tree()) == null):
+		return
+	stand_up()
+
+## Düşen lideri Karargâh'ta (kurulmadıysa iskelesinin yanında) ayağa kaldırır.
+func stand_up() -> void:
+	is_dead = false
+	_down_left = 0.0
+	global_position.x = SettlementBounds.hq_x(get_tree())
+	velocity = Vector2.ZERO
+	health.set_health(health.max_health * gun.config.revive_health_ratio)
+	camera.reset_smoothing()
+	EventBus.player_revived.emit(_bag_lost)
+	_bag_lost = false
 
 # --- Kayıt sözleşmesi (F) ---
 func get_save_id() -> String:
@@ -175,10 +206,14 @@ func load_save_data(data: Dictionary) -> void:
 	global_position = Vector2(float(data.get("x", global_position.x)), float(data.get("y", global_position.y)))
 	velocity = Vector2.ZERO
 	var hp := float(data.get("health", health.max_health))
+	is_dead = false
 	if hp > 0.0:
 		health.set_health(hp)
 	# A3: 1.1.0 öncesi kayıtta "bag" yok: çanta boş başlar.
 	bag.from_save(data.get("bag", {}))
 	# Aşama 1a öncesi kayıtta "gun" yok: mermi dolu başlar.
 	gun.from_save(data.get("gun"))
+	# Yerdeyken alınmış kayıt: Karargâh'ta ayakta başlar.
+	if hp <= 0.0:
+		stand_up()
 	camera.reset_smoothing()

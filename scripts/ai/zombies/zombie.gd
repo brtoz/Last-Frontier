@@ -6,7 +6,8 @@ extends CharacterBody2D
 ## Hedef önceliği (her fizik karesinde yeniden seçilir):
 ##   1. Önündeki bina: hareket ederken çarptığı `buildings` grubundaki gövde (katman 5).
 ##   2. Algı menzilindeki (`detect_range`) en yakın canlı birlik/oyuncu: ona yürür, menzildeyse vurur.
-##   3. Yerleşim merkezi (`settlement_x`, varsayılan x = 0): oraya yürür, varınca IDLE.
+##   3. Yerleşimin kalbi (`settlement_x`; dalgada Karargâh'ın x'i): oraya yürür. Kurulu Karargâh yolunu
+##      keser (katman 5) ve 1. sıradan vurulur; kurulmamışsa varınca IDLE.
 ## Gün doğunca (`day_started`) RETREAT: doğduğu kenara (`spawn_x`) yürür ve sessizce silinir
 ## (zombie_died yaymaz). Ölünce zombie_died yayar ve `death_linger_sec` sonra kendini siler.
 
@@ -22,6 +23,8 @@ const ROAM_TARGET_GROUPS: Array[StringName] = [Const.GROUP_PLAYER]
 const BUILDING_GROUPS: Array[StringName] = [Const.GROUP_BUILDINGS]
 ## Hedef x'e bu kadar yaklaşınca varılmış sayılır.
 const ARRIVE_TOLERANCE := 4.0
+## Karargâh'ın yarı genişliği (px): bu kadar yakındaki zombi binanın içindedir.
+const HQ_REACH := 33.0
 
 @export var stats: ZombieStats
 ## Yürünecek yerleşim merkezi.
@@ -163,7 +166,12 @@ func _think() -> void:
 		_set_state(State.ATTACK if attack.is_in_range(near) else State.WALK)
 		return
 	target = null
-	if absf(settlement_x - global_position.x) > ARRIVE_TOLERANCE:
+	# Karargâh zombinin üstüne kurulduysa temas algılanmayabilir: içindeyken de ona vurur.
+	var hq := SettlementBounds.headquarters(get_tree())
+	if hq != null and absf(hq.global_position.x - global_position.x) <= HQ_REACH:
+		target = hq
+		_set_state(State.ATTACK)
+	elif absf(settlement_x - global_position.x) > ARRIVE_TOLERANCE:
 		_set_state(State.WALK)
 	else:
 		_set_state(State.IDLE)
@@ -380,6 +388,9 @@ func retreat() -> void:
 	if state == State.DEAD:
 		return
 	_set_state(State.RETREAT)
+	# Duvarın içinde kalan zombi dışarı çıkabilsin (yoksa gündüz içeride takılı kalır).
+	_climbing = false
+	collision_mask = Const.layer_bit(Const.LAYER_WORLD)
 	attack.enabled = false
 
 func _on_day_started(_day: int) -> void:

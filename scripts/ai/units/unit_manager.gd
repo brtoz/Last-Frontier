@@ -102,6 +102,7 @@ func _process(delta: float) -> void:
 	if _solo_timer <= 0.0:
 		_solo_timer = SOLO_REEVALUATE_SEC
 		_update_solo_soldier()
+		_update_intercepts()
 
 # --- Sözleşme API'si ---
 ## Rol başına canlı birlik sayısı, ör. {&"worker": 2, &"soldier": 1, &"doctor": 0, &"engineer": 0}.
@@ -278,18 +279,54 @@ func _update_solo_soldier() -> void:
 		solo_side = side
 		_apply_solo(soldiers[0], side)
 
-## Merkeze en yakın canlı zombinin yanı (-1 sol, +1 sağ); zombi yoksa 0.
+## Tek askerin savunacağı yan (-1 sol, +1 sağ): duvarına en yakın zombi olan yan. Seçilen yanın dışında zombi
+## kaldıkça değişmez (iki duvar arasında gidip gelmesin). İki yanın dışı da boşsa 0. Gündüz dolaşanlar ve
+## sınırın içine girmiş zombiler (`_update_intercepts`) sayılmaz.
 func threatened_side() -> float:
 	var best := INF
 	var side := 0.0
 	for z in get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES):
-		if not Targeting.is_alive(z):
+		if not _is_attacker(z):
 			continue
-		var dx: float = (z as Node2D).global_position.x - setup.settlement_x
-		if absf(dx) < best:
-			best = absf(dx)
-			side = signf(dx)
+		var x := (z as Node2D).global_position.x
+		var s := signf(x - setup.settlement_x)
+		var dist := (x - SettlementBounds.edge_x(get_tree(), s)) * s
+		if s == 0.0 or dist < 0.0:
+			continue
+		if s == solo_side:
+			return s
+		if dist < best:
+			best = dist
+			side = s
 	return side
+
+## Yerleşime saldıran canlı zombi mi (gündüz dolaşma noktalarındakiler değil).
+func _is_attacker(z: Node) -> bool:
+	return Targeting.is_alive(z) and not (z is Zombie and (z as Zombie).roam_enabled)
+
+## Duvarı aşan her zombiye, o an dövüşmeyen en yakın asker gönderilir (Karargâh'ı dövmesin).
+func _update_intercepts() -> void:
+	var soldiers := _fit_soldiers() if DayNightManager.is_night() else []
+	for u: Unit in get_units(Const.ROLE_SOLDIER):
+		if not soldiers.has(u) or not Targeting.is_alive(u.intercept):
+			u.intercept = null
+	if soldiers.is_empty():
+		return
+	var chased := soldiers.map(func(u: Unit) -> Variant: return u.intercept)
+	for z in get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES):
+		if not _is_attacker(z) or chased.has(z):
+			continue
+		var x := (z as Node2D).global_position.x
+		if not SettlementBounds.contains(get_tree(), x):
+			continue
+		var best: Unit = null
+		for u: Unit in soldiers:
+			if u.intercept == null and u.state != Unit.State.FIGHTING \
+					and (best == null or absf(u.global_position.x - x) < absf(best.global_position.x - x)):
+				best = u
+		if best == null:
+			return
+		best.intercept = z
 
 func _apply_solo(u: Unit, side: float) -> void:
 	if side == 0.0:

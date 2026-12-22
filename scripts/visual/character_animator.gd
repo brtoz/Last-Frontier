@@ -11,7 +11,7 @@ extends Node
 ##          kolunu uzattığı `interact` oynar (yanında namlu ışığı)
 ##   hasar (HealthComponent.damaged) → zombi `hit`, oyuncu `injured` (kısa); hepsinde kısa kırmızı parlama
 ##   ölüm → zombi/birlik: düğüm silinse de oynayan bağımsız ceset (Fx.remains), sonra solar;
-##          oyuncu silinmez, death son karede kalır.
+##          oyuncu silinmez, death son karede kalır; ayağa kalkınca (`player_revived`) normale döner.
 ## Yön: hareket yönü, hedef varsa hedefe doğru (`face()`).
 ## Kare dosyası: birlik rolüne (units/<rol>), zombi türüne (zombies/<stats.id>) göre çalışma anında
 ## seçilir; rol değişince yeni dosyaya geçer. Dosya yoksa yer tutucu görünür kalır.
@@ -73,6 +73,7 @@ func _ready() -> void:
 		body.roared.connect(_on_roared)
 	if kind == Kind.PLAYER:
 		EventBus.interaction_target_changed.connect(_on_target_changed)
+		EventBus.player_revived.connect(_on_player_revived)
 	var notifier := VisibleOnScreenNotifier2D.new()
 	notifier.rect = Rect2(-32, -64, 64, 64)
 	visual.add_child(notifier)
@@ -282,6 +283,11 @@ func _on_died() -> void:
 	var corpse := Fx.remains(body, visual.frames, &"death", visual.sprite.flip_h, off, corpse_hold)
 	if corpse:
 		visual.visible = false
+
+## Düşen lider ayağa kalktı.
+func _on_player_revived(_bag_lost: bool) -> void:
+	_dead = false
+	update_animation()
 
 func is_dead() -> bool:
 	return _dead

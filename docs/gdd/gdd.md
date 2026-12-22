@@ -32,7 +32,7 @@ Oyuncunun temel amacı yalnızca hayatta kalmak değil, salgının ardındaki ge
 - Her gece daha büyük bir tehditle karşılaşılabilir.
 - Keşif, hikâyenin ve ilerlemenin temel parçalarındandır.
 - Savunma hazırlığı, gündüz yapılan seçimlerin sonucudur.
-- Oyuncunun ölümü oyunun sona ermesine neden olur.
+- Oyun yalnız Karargâh yıkılınca biter; lider düşerse Karargâh'ta ayağa kalkar ve çantasındakileri kaybeder (KARARLAR 82).
 
 ## 1.3. Oyundan Beklenen Deneyim
 
@@ -220,9 +220,11 @@ Bu özelliklerin geliştirilmesi ilerleyen aşamalarda değerlendirilebilir.
 
 ## 5.4. Karakter Ölümü
 
-Oyuncu karakterinin sağlığı sıfıra düştüğünde oyun sona erer.
+Oyuncu karakterinin sağlığı sıfıra düştüğünde lider düşer, çantasındakileri kaybeder ve birkaç saniye sonra Karargâh'ta yarı canla ayağa kalkar. Karargâh henüz kurulmadıysa gece hemen biter ve lider sabah Karargâh iskelesinin yanında kalkar.
 
-Game Over ekranında:
+Oyun yalnız Karargâh yıkılınca sona erer. Duvarı aşan zombiler Karargâh'a yürüyüp ona vurur; hasar alan Karargâh'ın can çubuğu görünür, saldırı başlayınca alarm verilir.
+
+"Sığınak düştü" ekranından o günün sabah kaydına dönülebilir (ilk gün hariç). Ekranda:
 - Gün bilgisi.
 - Kurtarılan insan sayısı.
 - Toplam kaynaklar.
@@ -551,7 +553,7 @@ Kesin final senaryosu henüz belirlenmemiştir.
 
 # 12. ÖLÜM VE SONUÇ SİSTEMİ (DEATH & CONSEQUENCES)
 
-Oyuncunun ölümü doğrudan Game Over oluşturur.
+Oyunu yalnız Karargâh'ın yıkılması bitirir (bölüm 5.4).
 
 Bunun dışında:
 - Birlikler kaybedilebilir.
@@ -756,8 +758,8 @@ Kaydedilecek veriler:
 - Hikâye bayrakları.
 
 Kayıt sistemi:
-- Manuel kayıt.
-- Otomatik kayıt.
+- Manuel kayıt (otomatik kayıtlar üzerine yazmaz).
+- Her sabah otomatik kayıt.
 - Önemli olaylarda güvenli kayıt.
 - Uygulama kapandığında veri kaybını önleme.
 
@@ -948,7 +950,7 @@ MVP tamamlandığında:
 - Askerler zombilere otomatik saldırabilmelidir.
 - Gündüz/gece döngüsü çalışmalıdır.
 - Gece saldırıları gerçekleşmelidir.
-- Oyuncu öldüğünde Game Over açılmalıdır.
+- Karargâh yıkıldığında "Sığınak düştü" ekranı açılmalıdır.
 - Kayıt ve yükleme çalışmalıdır.
 - Oyun hedeflenen Android cihazlarda kararlı çalışmalıdır.
 

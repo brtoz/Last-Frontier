@@ -50,6 +50,8 @@ var _pop_icon: TextureRect
 var _pop_label: Label
 ## Gece dalgasının yönünü gösteren kenar okları.
 var wave_arrows: WaveArrows
+## Karargâh dövülürken ekran dışındaysa can çubuğu.
+var hq_alarm: HqAlarm
 var _pop_full := false
 ## İlk okuma bitti mi (ilk okumada "sınır doldu" bildirimi verilmez).
 var _status_ready := false
@@ -83,6 +85,8 @@ func _ready() -> void:
 	EventBus.resource_changed.connect(_on_resource_changed)
 	EventBus.player_health_changed.connect(_on_health_changed)
 	EventBus.player_ammo_changed.connect(_on_ammo_changed)
+	EventBus.player_died.connect(func() -> void: notify(tr("Düştün! Birazdan Karargâh'ta ayağa kalkacaksın"), UiStyle.BAD))
+	EventBus.player_revived.connect(_on_player_revived)
 	EventBus.resource_capacity_changed.connect(func(type: StringName, _c: int) -> void: _refresh_resource(type))
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.region_unlocked.connect(_on_region_unlocked)
@@ -262,6 +266,10 @@ func _build() -> void:
 	wave_arrows.warned.connect(_on_wave_warned)
 	wave_arrows.wall_alarm.connect(_on_wall_alarm)
 	add_child(wave_arrows)
+	hq_alarm = HqAlarm.new()
+	hq_alarm.name = "HqAlarm"
+	hq_alarm.raised.connect(_on_hq_alarm)
+	add_child(hq_alarm)
 
 ## B1: durum satırı: [moral simgesi] değer · [bugün] → [yarın] · [nüfus] n/sınır
 ## (simge + kısa sayı; ayrıntı yönetim ekranında).
@@ -473,6 +481,14 @@ func _on_wave_warned(sides: Array[int]) -> void:
 
 func _on_wall_alarm(side: int) -> void:
 	notify(tr("Sol duvar saldırıda!") if side == 0 else tr("Sağ duvar saldırıda!"), UiStyle.BAD)
+
+func _on_hq_alarm() -> void:
+	AudioManager.play_sfx(&"sfx_wave_warning")
+	notify(tr("Karargâh saldırıda!"), UiStyle.BAD)
+
+func _on_player_revived(bag_lost: bool) -> void:
+	if bag_lost:
+		notify(tr("Çantandakiler kayboldu"), UiStyle.WARN)
 
 # --- B1: bildirimler ---
 func _on_unit_infected(unit: Node) -> void:

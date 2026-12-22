@@ -207,7 +207,7 @@ func _test_autosave() -> void:
 	EventBus.day_started.emit(2)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	check(sm.has_save() and results == [true], "gün doğunca otomatik kayıt")
+	check(sm.has_save(sm.SLOT_MORNING) and not sm.has_save(sm.SLOT_AUTO) and results == [true], "gün doğunca sabah kaydı")
 	# Hemen ardından olay: aralık içinde, yazılmaz
 	EventBus.building_completed.emit(null)
 	await get_tree().process_frame
@@ -235,7 +235,7 @@ func _test_autosave() -> void:
 	check(results.size() == 4, "game over sonrası kayıt yok")
 	GameState.is_game_over = false
 	EventBus.game_over.emit({})
-	check(not sm.has_save(), "game over kaydı siler")
+	check(not sm.has_save(sm.SLOT_AUTO) and sm.has_save(sm.SLOT_MORNING), "game over gün içi kaydı siler, sabah kaydı durur")
 	EventBus.save_completed.disconnect(on_saved)
 	sm.min_autosave_interval_sec = 1000000.0
 
@@ -249,7 +249,7 @@ func _test_menu_buttons() -> void:
 	menu.load_button().pressed.emit()
 	check(menu.save_label_text() == "Kayıt bulunamadı", "kayıt yokken yükle mesajı")
 	menu.save_button().pressed.emit()
-	check(menu.save_label_text() == "Kaydedildi" and sm.has_save(), "kaydet mesajı")
+	check(menu.save_label_text() == "Kaydedildi" and sm.has_save(sm.SLOT_MANUAL) and not sm.has_save(sm.SLOT_AUTO), "kaydet mesajı, elle kayıt yuvası")
 	menu.close()
 	menu.free()
 	sm.delete_save()

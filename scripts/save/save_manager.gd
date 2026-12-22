@@ -3,6 +3,12 @@ extends Node
 ## Her `saveable` düğümün verisi tek bir JSON dosyasında tutulur (user://save/save.json).
 ## Bozulmaya karşı: önce geçici dosyaya yazılır, önceki kayıt `.bak` olarak saklanır,
 ## dosya bir sağlama toplamı taşır; yüklerken ana dosya bozuksa yedeğe dönülür.
+##
+## Üç yuva vardır, birbirinin üzerine yazmaz (KARARLAR 82):
+##   SLOT_AUTO (save.json): önemli olaylarda, arka plana alınınca ve "Kaydet ve Ana Menü"de. Oyun bitince silinir.
+##   SLOT_MANUAL: yalnız yönetim ekranındaki "Kaydet".
+##   SLOT_MORNING: 2. günden başlayarak her gün doğumunda; "Sığınak düştü" ekranı buradan sürdürür.
+## Yuva verilmeden okuma/yükleme (ana menüdeki Devam) en yeni kaydı seçer.
 
 const FORMAT_VERSION := 1
 const GAME_VERSION := "0.1.0"
@@ -13,6 +19,11 @@ const LOAD_ORDER: Array[String] = ["resources", "game_state", "day_night", "stor
 @export var min_autosave_interval_sec := 5.0
 ## Açılışta kayıt varsa otomatik yükle.
 @export var load_on_start := true
+
+const SLOT_AUTO := &"auto"
+const SLOT_MANUAL := &"manual"
+const SLOT_MORNING := &"morning"
+const SLOTS: Array[StringName] = [SLOT_AUTO, SLOT_MANUAL, SLOT_MORNING]
 
 var save_dir := "user://save"
 var save_name := "save.json"
@@ -31,7 +42,8 @@ func _ready() -> void:
 	EventBus.building_completed.connect(func(_b: Node) -> void: request_autosave())
 	EventBus.survivor_rescued.connect(func(_u: Node) -> void: request_autosave())
 	EventBus.quest_completed.connect(func(_q: StringName) -> void: request_autosave())
-	EventBus.game_over.connect(func(_s: Dictionary) -> void: delete_save())
+	EventBus.game_over.connect(func(_s: Dictionary) -> void: delete_save(SLOT_AUTO))
+	EventBus.game_restart_requested.connect(_on_restart_requested)
 	if load_on_start:
 		_load_on_start.call_deferred()
 
@@ -41,25 +53,38 @@ func _load_on_start() -> void:
 	if has_save() and _is_game_scene():
 		load_game()
 
-func main_path() -> String:
-	return save_dir.path_join(save_name)
+func main_path(slot := SLOT_AUTO) -> String:
+	return save_dir.path_join(save_name if slot == SLOT_AUTO else "%s_%s.%s" % [save_name.get_basename(), slot, save_name.get_extension()])
 
-func backup_path() -> String:
-	return main_path() + ".bak"
+func backup_path(slot := SLOT_AUTO) -> String:
+	return main_path(slot) + ".bak"
 
-func _tmp_path() -> String:
-	return main_path() + ".tmp"
+func _tmp_path(slot := SLOT_AUTO) -> String:
+	return main_path(slot) + ".tmp"
 
 func log_path() -> String:
 	return save_dir.path_join("save_log.txt")
 
-func has_save() -> bool:
-	return FileAccess.file_exists(main_path()) or FileAccess.file_exists(backup_path())
+func _slots(slot: StringName) -> Array[StringName]:
+	var one: Array[StringName] = [slot]
+	return SLOTS if slot == &"" else one
 
-func delete_save() -> void:
-	for p in [main_path(), backup_path(), _tmp_path()]:
-		if FileAccess.file_exists(p):
-			DirAccess.remove_absolute(p)
+## Bu yuvada (boşsa: herhangi birinde) kayıt var mı.
+func has_save(slot: StringName = &"") -> bool:
+	return _slots(slot).any(func(s: StringName) -> bool:
+		return FileAccess.file_exists(main_path(s)) or FileAccess.file_exists(backup_path(s)))
+
+## Yuvayı (boşsa: hepsini) siler.
+func delete_save(slot: StringName = &"") -> void:
+	for s in _slots(slot):
+		for p in [main_path(s), backup_path(s), _tmp_path(s)]:
+			if FileAccess.file_exists(p):
+				DirAccess.remove_absolute(p)
+
+## Yeniden başlanan oyunda öncekinin sabahına dönülmesin; elle alınan kayıt durur.
+func _on_restart_requested() -> void:
+	delete_save(SLOT_AUTO)
+	delete_save(SLOT_MORNING)
 
 # --- Kaydetme ---
 ## Tüm `saveable` düğümlerin verisini toplar. {save_id: data}
@@ -75,42 +100,46 @@ func collect() -> Dictionary:
 		out[id] = n.get_save_data()
 	return out
 
-func save_game() -> bool:
-	var ok := _write(collect())
+func save_game(slot := SLOT_AUTO) -> bool:
+	var ok := _write(collect(), slot)
 	EventBus.save_completed.emit(ok)
 	return ok
 
-func _write(saveables: Dictionary) -> bool:
+func _write(saveables: Dictionary, slot := SLOT_AUTO) -> bool:
+	var main := main_path(slot)
+	var backup := backup_path(slot)
+	var tmp := _tmp_path(slot)
 	var payload := JSON.stringify({"saveables": saveables})
 	var envelope := JSON.stringify({
 		"version": FORMAT_VERSION,
 		"game_version": GAME_VERSION,
 		"saved_at": Time.get_datetime_string_from_system(true),
+		"saved_unix": Time.get_unix_time_from_system(),
 		"checksum": payload.sha256_text(),
 		"payload": payload,
 	})
 	if DirAccess.make_dir_recursive_absolute(save_dir) != OK:
 		_log("Kayıt klasörü oluşturulamadı: %s" % save_dir)
 		return false
-	var f := FileAccess.open(_tmp_path(), FileAccess.WRITE)
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		_log("Geçici dosya yazılamadı: %s" % error_string(FileAccess.get_open_error()))
 		return false
 	f.store_string(envelope)
 	f.close()
 	# Yazılan dosyayı doğrula; bozuksa önceki kaydı koru.
-	if _parse_file(_tmp_path()).is_empty():
+	if _parse_file(tmp).is_empty():
 		_log("Geçici kayıt doğrulanamadı; önceki kayıt korundu.")
-		DirAccess.remove_absolute(_tmp_path())
+		DirAccess.remove_absolute(tmp)
 		return false
-	if FileAccess.file_exists(main_path()):
-		if FileAccess.file_exists(backup_path()):
-			DirAccess.remove_absolute(backup_path())
-		DirAccess.rename_absolute(main_path(), backup_path())
-	if DirAccess.rename_absolute(_tmp_path(), main_path()) != OK:
+	if FileAccess.file_exists(main):
+		if FileAccess.file_exists(backup):
+			DirAccess.remove_absolute(backup)
+		DirAccess.rename_absolute(main, backup)
+	if DirAccess.rename_absolute(tmp, main) != OK:
 		_log("Kayıt dosyası yerine taşınamadı.")
-		if FileAccess.file_exists(backup_path()):
-			DirAccess.rename_absolute(backup_path(), main_path())
+		if FileAccess.file_exists(backup):
+			DirAccess.rename_absolute(backup, main)
 		return false
 	_last_save_msec = Time.get_ticks_msec()
 	return true
@@ -141,27 +170,37 @@ func _parse_file(path: String) -> Dictionary:
 		"version": int(env.version),
 		"game_version": String(env.get("game_version", "")),
 		"saved_at": String(env.get("saved_at", "")),
+		# Eski kayıtta alan yok: tarih yazısından.
+		"saved_unix": float(env.get("saved_unix", Time.get_unix_time_from_datetime_string(String(env.get("saved_at", "1970-01-01T00:00:00"))))),
 	}
 
-## Ana dosya, olmazsa yedek. İkisi de bozuksa {} (ve günlüğe yazar).
-func read_save() -> Dictionary:
-	if not has_save():
+## Yuvadaki kayıt; yuva verilmezse en yeni olan. Hiçbiri okunamıyorsa {} (ve günlüğe yazar).
+func read_save(slot: StringName = &"") -> Dictionary:
+	if not has_save(slot):
 		return {}
-	var d := _parse_file(main_path())
-	if not d.is_empty():
-		return d
-	if FileAccess.file_exists(main_path()):
-		_log("Ana kayıt bozuk; yedeğe dönülüyor.")
-	d = _parse_file(backup_path())
-	if not d.is_empty():
-		return d
+	var best := {}
+	for s in _slots(slot):
+		var d := _read_slot(s)
+		if not d.is_empty() and (best.is_empty() or float(d.saved_unix) > float(best.saved_unix)):
+			best = d
+	if not best.is_empty():
+		return best
 	_log("Kayıt okunamadı (ana ve yedek bozuk); yeni oyun başlatılıyor.")
 	return {}
 
+## Yuvanın ana dosyası, olmazsa yedeği.
+func _read_slot(slot: StringName) -> Dictionary:
+	var d := _parse_file(main_path(slot))
+	if not d.is_empty():
+		return d
+	if FileAccess.file_exists(main_path(slot)):
+		_log("Ana kayıt bozuk; yedeğe dönülüyor.")
+	return _parse_file(backup_path(slot))
+
 # --- Yükleme ---
-## Kaydı yükler. Sahneyi yeniden yüklediği için `await` ile çağrılmalı. Kayıt yoksa/bozuksa false (oyun olduğu gibi kalır).
-func load_game() -> bool:
-	var d := read_save()
+## Kaydı yükler (yuva verilmezse en yenisini). Sahneyi yeniden yüklediği için `await` ile çağrılmalı. Kayıt yoksa/bozuksa false (oyun olduğu gibi kalır).
+func load_game(slot: StringName = &"") -> bool:
+	var d := read_save(slot)
 	if d.is_empty():
 		EventBus.load_completed.emit(false)
 		return false
@@ -180,8 +219,19 @@ func load_game() -> bool:
 		await get_tree().process_frame
 	apply(d.saveables)
 	_loading = false
+	_keep_morning_of(d.saveables)
 	EventBus.load_completed.emit(true)
 	return true
+
+## Başka bir günün kaydı yüklendiyse sabah yuvasındaki o güne ait değildir: yerine yüklenen kayıt geçer.
+func _keep_morning_of(saveables: Dictionary) -> void:
+	var day := _day_of(saveables)
+	if _is_game_scene() and (not has_save(SLOT_MORNING) or _day_of(read_save(SLOT_MORNING).get("saveables", {})) != day):
+		_write(saveables, SLOT_MORNING)
+
+func _day_of(saveables: Dictionary) -> int:
+	var d: Variant = saveables.get("day_night")
+	return int((d as Dictionary).get("day", 0)) if d is Dictionary else 0
 
 ## Verileri sıralı olarak düğümlere uygular. Sahnede olmayan kimlikler uyarıyla atlanır.
 func apply(saveables: Dictionary) -> void:
@@ -240,7 +290,12 @@ func _autosave(force: bool) -> void:
 
 func _on_day_started(day: int) -> void:
 	if day > 1:
-		request_autosave()
+		_save_morning.call_deferred()
+
+## Sabah kaydı: öteki gün doğumu işleri (yiyecek, yenilenme) bitince, kare sonunda.
+func _save_morning() -> void:
+	if _can_autosave():
+		save_game(SLOT_MORNING)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
