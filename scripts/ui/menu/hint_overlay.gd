@@ -34,7 +34,7 @@ const OBJECT_HINTS: Array[StringName] = [PAY, GATHER, CAMP, STAND]
 const CONTEXT_HINTS: Array = [
 	[&"morale", "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"infection", "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."],  # i18n
-	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Yarının havası sol üstte."],  # i18n
+	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n
 	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
 	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n

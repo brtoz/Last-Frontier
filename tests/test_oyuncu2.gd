@@ -326,7 +326,9 @@ func _test_gauges() -> void:
 	player.bag.add(Const.RES_WOOD, 20)
 	check(g.is_bag_full() and g.notice_text() == "Çanta dolu", "dolu çanta bildirimi")
 	player.bag.deposit()
-	check(g.notice_text() == "Depoya aktarıldı", "depoya aktarım bildirimi")
+	check(g.is_shown(), "dayanıklılık eksikken gösterge durur")
+	EventBus.player_stamina_changed.emit(100.0, 100.0)
+	check(not g.is_shown() and not g._bag_label.visible, "çanta boş ve dayanıklılık tamken gösterge gizli")
 	tc.queue_free()
 	if not had_hint:
 		Settings.hints_seen.erase(String(PlayerGauges.BAG_HINT_ID))

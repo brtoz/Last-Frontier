@@ -143,13 +143,14 @@ func _test_hud_icons() -> void:
 	check(hud.health_icon().texture == UiIcons.icon(&"health"), "can ikonu")
 	check(hud.icon_count() >= hud.shown_resources.size() + 2, "HUD'da ikonlar: %d" % hud.icon_count())
 	DayNightManager.reset()
+	check(hud.phase_icon().is_visible_in_tree(), "gündüz ikonu sabah gün numarasıyla durur")
 	DayNightManager.skip_phase()
 	DayNightManager._process(0.0)
-	hud.refresh_time()
-	check(hud.phase_icon().texture == UiIcons.icon(&"night") and hud.phase_text() == "Gece", "gece ikonu")
+	hud._process(0.1)
+	check(not hud.phase_icon().is_visible_in_tree(), "gece gündüz ikonu durmaz")
 	DayNightManager.reset()
-	hud.refresh_time()
-	check(hud.phase_icon().texture == UiIcons.icon(&"day"), "sabah gündüz ikonuna döner")
+	EventBus.day_started.emit(1)
+	check(hud.phase_icon().is_visible_in_tree(), "sabah gündüz ikonu yeniden belirir")
 	hud.queue_free()
 
 func _test_hud_aspects() -> void:

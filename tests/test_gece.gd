@@ -254,7 +254,7 @@ func _test_arrows() -> void:
 	check(hud.wave_sides_shown() == [0], "içeri giren zombi olduğu yanda gösterilir")
 	_kill(wm)
 	check(await _wait(func() -> bool: return DayNightManager.is_early_dawn(), 4.0), "dalga bitti")
-	check(hud.wave_sides_shown().is_empty() and _noticed(hud, "Sürü temizlendi, şafak söküyor"), "ok söner, bildirim çıkar")
+	check(hud.wave_sides_shown().is_empty() and DayNightManager.is_early_dawn(), "ok söner, şafak söker")
 	# İki yandan gelecek dalga (2. gün) iki ok ve bildirim.
 	check(await _wait(func() -> bool: return DayNightManager.day == 2, 8.0), "gün doğdu")
 	DayNightManager.phase_time = day_len - 10.0

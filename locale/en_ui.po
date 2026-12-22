@@ -253,10 +253,6 @@ msgstr "Units"
 msgid "Bölge açıldı: %s"
 msgstr "Region unlocked: %s"
 
-#: scripts/ui/hud.gd:289
-msgid "Bölge: %s"
-msgstr "Region: %s"
-
 #: scripts/ui/management_menu.gd:23
 msgid "Bölgeler"
 msgstr "Regions"
@@ -264,10 +260,6 @@ msgstr "Regions"
 #: scenes/world/test_map.tscn
 msgid "Bölüm 3'ü bitir"
 msgstr "Finish Chapter 3"
-
-#: scripts/ui/hud.gd:305
-msgid "Depo açıldı: %s"
-msgstr "Cache opened: %s"
 
 #: scripts/ui/menu/main_menu.gd:82 scripts/ui/menu/pause_menu.gd:50
 msgid "Devam"
@@ -316,14 +308,6 @@ msgstr "Effects"
 #: scripts/world/obstacles/region_obstacle.gd:18
 msgid "Engel"
 msgstr "Obstacle"
-
-#: scripts/ui/hud.gd:309
-msgid "Engel temizlendi"
-msgstr "Obstacle cleared"
-
-#: scripts/ui/hud.gd:309
-msgid "Engel temizlendi: %s"
-msgstr "Obstacle cleared: %s"
 
 #: scripts/components/interactable.gd:9
 msgid "Etkileşim"
@@ -709,10 +693,6 @@ msgstr "Restart"
 msgid "Yiyecek"
 msgstr "Food"
 
-#: scripts/ui/hud.gd:299
-msgid "Yiyecek dağıtıldı: %d kişi doydu"
-msgstr "Food handed out: %d fed"
-
 #: scripts/ui/hud.gd:297
 msgid "Yiyecek yetmedi: %d kişi aç kaldı"
 msgstr "Not enough food: %d went hungry"
@@ -728,10 +708,6 @@ msgstr "High"
 #: scripts/ui/research_page.gd:17
 msgid "bitti"
 msgstr "done"
-
-#: scripts/ui/hud.gd:305
-msgid "boş"
-msgstr "empty"
 
 #: scripts/ui/management_menu.gd:488
 msgid "can"
@@ -905,10 +881,6 @@ msgstr "City barricade: Underground records first"
 msgid "Çanta dolu"
 msgstr "Bag full"
 
-#: scripts/ui/touch_controls/player_gauges.gd:9
-msgid "Depoya aktarıldı"
-msgstr "Moved to storage"
-
 #: scripts/ui/touch_controls/player_gauges.gd:8
 msgid "Topladıkların çantaya girer; yerleşime dönünce depoya geçer."
 msgstr "What you gather goes into your bag; it moves to storage when you return to the settlement."
@@ -932,9 +904,6 @@ msgstr "%s will die in %d days: needs medicine"
 
 msgid "%s enfekte oldu: doktor ve ilaç gerekli"
 msgstr "%s is infected: needs a doctor and medicine"
-
-msgid "%s iyileşti"
-msgstr "%s recovered"
 
 msgid "%s yarın ölecek, ilaç gerekli"
 msgstr "%s will die tomorrow: needs medicine"
@@ -972,14 +941,8 @@ msgstr "Equipment you find is permanent. See it all in Menu > Gear."
 msgid "Bulunan ekipman: %d/%d"
 msgstr "Equipment found: %d/%d"
 
-msgid "Depoya: %s"
-msgstr "To storage: %s"
-
 msgid "Ekipman"
 msgstr "Gear"
-
-msgid "Ekipman bulundu: %s"
-msgstr "Equipment found: %s"
 
 msgid "Enfekte birlik yok"
 msgstr "No infected units"
@@ -1005,9 +968,6 @@ msgstr "Tonight's horde comes from the left"
 msgid "Gizli bir odada bulunabilir."
 msgstr "Can be found in a secret room."
 
-msgid "Gizli oda bulundu"
-msgstr "Secret room found"
-
 msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Süre %s"
 msgstr "Day %d · Rescued %d · Zombies killed %d · Time %s"
 
@@ -1022,12 +982,6 @@ msgstr "Morale dropped: work and combat slowed"
 
 msgid "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."
 msgstr "Morale affects work speed and combat. Details: Menu > Units."
-
-msgid "Moral normale döndü"
-msgstr "Morale is back to normal"
-
-msgid "Moral yükseldi: iş ve savaş hızlandı"
-msgstr "Morale rose: work and combat sped up"
 
 msgid "Moral: %d (%s)"
 msgstr "Morale: %d (%s)"
@@ -1059,17 +1013,11 @@ msgstr "Recent events"
 msgid "Tamamlanan görevler: %d"
 msgstr "Quests completed: %d"
 
-msgid "Yarın sis bekleniyor: gece askerlerin menzili kısalır"
-msgstr "Fog expected tomorrow: soldiers' range drops at night"
-
-msgid "Yarın yağmur bekleniyor: iş yavaşlar"
-msgstr "Rain expected tomorrow: work slows down"
-
 msgid "Yarın: %s"
 msgstr "Tomorrow: %s"
 
-msgid "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Yarının havası sol üstte."
-msgstr "Rain slows work; on foggy nights soldiers' range drops. Tomorrow's weather is at the top left."
+msgid "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."
+msgstr "Rain slows work; on foggy nights soldiers' range drops. Details: Menu > Units."
 
 msgid "Yağmurlu"
 msgstr "Rainy"
@@ -1173,14 +1121,6 @@ msgid "Gece sürüsü iki yandan gelecek"
 msgstr "Tonight's horde comes from both sides"
 
 #: scripts/ui/hud.gd
-msgid "Sürü temizlendi, şafak söküyor"
-msgstr "Horde cleared, dawn is breaking"
-
-#: scripts/ui/hud.gd
-msgid "Sürü temizlendi"
-msgstr "Horde cleared"
-
-#: scripts/ui/hud.gd
 msgid "Sol duvar saldırıda!"
 msgstr "Left wall under attack!"
 
@@ -1270,3 +1210,12 @@ msgstr "Prepare for night: arming needs %s"
 #: scripts/quests/night_prep.gd:11
 msgid "Geceyi duvarın arkasında bekle"
 msgstr "Wait out the night behind the wall"
+
+msgid "Gün %d · %s · %s"
+msgstr "Day %d · %s · %s"
+
+msgid "Gün %d · %s · %s · Bölge: %s"
+msgstr "Day %d · %s · %s · Region: %s"
+
+msgid "Bugün: %s · Yarın: %s"
+msgstr "Today: %s · Tomorrow: %s"

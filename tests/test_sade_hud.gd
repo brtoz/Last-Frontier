@@ -1,0 +1,270 @@
+extends Node
+## Sade HUD (Aşama 2, KARARLAR 94): ilk üç gün en çok 7 kalıcı gösterge; mermi stoğu, ilaç, yakıt, moral ve hava
+## ilk kez anlam kazanınca açılır ve kayıtla kaybolmaz; gün numarası sabah birkaç saniye; bildirim yalnız kayıp,
+## görev ve yapılabilecek bir iş için; gizlenen bilgi yönetim ekranında; görev satırı tek satır.
+
+const MAP := "res://scenes/world/test_map.tscn"
+const BASE: Array[StringName] = [&"health", &"leader_ammo", &"population", &"quest", Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD]
+
+var failures := 0
+var _views: Array[SubViewport] = []
+
+func check(cond: bool, msg: String) -> void:
+	if not cond:
+		failures += 1
+		printerr("BAŞARISIZ (sade HUD): ", msg)
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _reset() -> void:
+	get_tree().paused = false
+	JobBoard.reset()
+	ResourceManager.reset()
+	GameState.reset()
+	StoryState.reset()
+	Settlement.reset()
+	Weather.reset()
+	RegionManager.reset()
+	Equipment.reset()
+	DayNightManager.reset()
+	DayNightManager.running = false
+
+func _new_map() -> Node:
+	var sv := SubViewport.new()
+	sv.size = Vector2i(640, 360)
+	add_child(sv)
+	_views.append(sv)
+	var map: Node = load(MAP).instantiate()
+	sv.add_child(map)
+	await _frames(12)  # görev yöneticisi birkaç kare sonra başlar
+	return map
+
+func _hud(map: Node) -> Hud:
+	return map.get_node("UI/Hud") as Hud
+
+func _free_maps() -> void:
+	for sv in _views:
+		sv.free()
+	_views.clear()
+	await _frames()
+
+func _day(day: int) -> void:
+	DayNightManager.day = day
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	DayNightManager.phase_time = 0.0
+	EventBus.day_started.emit(day)
+
+func _build(map: Node, id: StringName) -> void:
+	for s in map.get_node("BuildSites").get_children():
+		if (s as BuildSite).building_data.id == id:
+			(s as BuildSite)._spawn_building(-1.0, {}, 1)
+			EventBus.building_completed.emit((s as BuildSite).building)
+			return
+	check(false, "inşa noktası yok: %s" % id)
+
+func _same(a: Array[StringName], b: Array[StringName]) -> bool:
+	return a.size() == b.size() and a.all(func(k: StringName) -> bool: return b.has(k))
+
+# --- Göstergeler ---
+func _test_first_days() -> void:
+	_reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	check(_same(hud.indicators(), BASE), "yeni oyunda yalnız 7 gösterge: %s" % [hud.indicators()])
+	check(not (map.get_node("UI/TouchControls") as TouchControls).gauges.is_shown(), "boş çanta göstergesi durmaz")
+	# Hiçbiri anlam kazanmadan 4. gün: yine 7.
+	Weather.config = Weather.config.duplicate()
+	Weather.config.start_day = 100
+	_day(4)
+	check(_same(hud.indicators(), BASE), "anlam kazanmayan gösterge 4. günde de çıkmaz: %s" % [hud.indicators()])
+	# Hepsi ilk üç günde anlam kazanır: gösterge sayısı 7'yi geçmez.
+	_day(1)
+	var um := map.get_node("Systems/UnitManager") as UnitManager
+	um.spawn_unit(Const.ROLE_SOLDIER, Vector2(100, 0), 1.0)
+	check(hud.unlocks.is_open(Const.RES_AMMO), "ilk askerle mermi stoğu anlam kazanır")
+	check(not hud.unlocks.is_open(Const.RES_MEDICINE) and not hud.unlocks.is_open(Const.RES_FUEL), "ilaç ve yakıt henüz kapalı")
+	_build(map, &"hospital")
+	check(hud.unlocks.is_open(Const.RES_MEDICINE), "Hastane ilacı açar")
+	_build(map, &"generator")
+	check(hud.unlocks.is_open(Const.RES_FUEL), "Jeneratör yakıtı açar")
+	Settlement.set_morale(Settlement.config.low_threshold - 1.0)
+	Weather.set_forecast(Weather.RAIN)
+	for d in [1, 2, 3]:
+		_day(d)
+		Weather.set_forecast(Weather.RAIN)
+		check(hud.indicators().size() <= 7, "%d. gün en çok 7 gösterge: %s" % [d, hud.indicators()])
+	_day(4)
+	for key in HudUnlocks.KEYS:
+		check(hud.indicators().has(key), "4. günden sonra görünür: %s" % key)
+	# Durum normale dönse de kalır.
+	Settlement.reset()
+	Settlement.set_morale(60.0)
+	Weather.set_current(Weather.CLEAR)
+	Weather.set_forecast(Weather.CLEAR)
+	check(hud.indicators().has(HudUnlocks.MORALE) and hud.indicators().has(HudUnlocks.WEATHER), "açılan gösterge kapanmaz")
+	check(Rect2(0, 0, 400, 60).encloses(Rect2(Vector2.ZERO, hud.panel_rect().size)), "bütün göstergelerle panel dar kalır: %s" % hud.panel_rect())
+	await _free_maps()
+
+func _test_other_triggers() -> void:
+	_reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	EventBus.unit_infected.emit((map.get_node("Systems/UnitManager") as UnitManager).get_units()[0])
+	check(hud.unlocks.is_open(Const.RES_MEDICINE), "ilk enfeksiyon ilacı açar")
+	StoryState.set_flag(HudUnlocks.VEHICLE_FLAG)
+	check(hud.unlocks.is_open(Const.RES_FUEL), "onarılan araç yakıtı açar")
+	check(not hud.unlocks.is_open(HudUnlocks.MORALE) and not hud.unlocks.is_open(Const.RES_AMMO), "ötekiler kapalı kalır")
+	await _free_maps()
+
+# --- Kayıt ---
+func _test_save() -> void:
+	_reset()
+	var map := await _new_map()
+	_day(5)
+	Settlement.set_morale(Settlement.config.low_threshold - 1.0)
+	Settlement.set_morale(60.0)
+	check(_hud(map).indicators().has(HudUnlocks.MORALE), "moral açıldı")
+	var data: Dictionary = JSON.parse_string(JSON.stringify(SaveManager.collect()))
+	check(data.has("hud"), "HUD kayda girer")
+	await _free_maps()
+	_reset()
+	map = await _new_map()
+	check(not _hud(map).indicators().has(HudUnlocks.MORALE), "yeni oyunda moral yok")
+	SaveManager.apply(data)
+	var ind := _hud(map).indicators()
+	check(ind.has(HudUnlocks.MORALE) and not ind.has(Const.RES_FUEL), "yüklenince açılan gösterge durur, açılmayan çıkmaz: %s" % [ind])
+	# 1.2.0 kaydı: alan yok, o oyunda hepsi görünüyordu.
+	data.erase("hud")
+	await _free_maps()
+	_reset()
+	map = await _new_map()
+	SaveManager.apply(data)
+	check(HudUnlocks.KEYS.all(func(k: StringName) -> bool: return _hud(map).indicators().has(k)), "eski kayıtta hepsi açık")
+	await _free_maps()
+
+# --- Gün numarası ---
+func _test_day_label() -> void:
+	_reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	hud.set_process(false)
+	_day(2)
+	check(hud.is_day_shown() and hud.day_text() == "Gün 2", "sabah gün numarası belirir")
+	hud._process(hud.day_show_sec * 0.5)
+	check(hud.is_day_shown(), "birkaç saniye durur")
+	var wide := hud.panel_rect().size.x
+	hud._process(hud.day_show_sec)
+	check(not hud.is_day_shown(), "sonra kaybolur")
+	check(hud._panel.size.x < wide and hud._panel.size == hud.panel_rect().size, "panel daralır: %s" % hud._panel.size)
+	_day(3)
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	hud._process(0.1)
+	check(not hud.is_day_shown(), "gece gün numarası yok")
+	await _free_maps()
+
+# --- Bildirimler ---
+func _test_notices() -> void:
+	_reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	hud.max_notices = 30
+	hud.tick_notices(1000.0)
+	var u: Node = (map.get_node("Systems/UnitManager") as UnitManager).get_units()[0]
+	EventBus.food_distributed.emit(3, 0)
+	EventBus.cache_opened.emit(null, {Const.RES_WOOD: 5})
+	EventBus.obstacle_cleared.emit(null)
+	EventBus.unit_cured.emit(u)
+	EventBus.equipment_found.emit(&"fener")
+	EventBus.secret_found.emit(&"orman", &"x")
+	EventBus.bag_deposited.emit({Const.RES_WOOD: 6})
+	EventBus.wave_cleared.emit(1)
+	Weather.set_forecast(Weather.RAIN)
+	Weather.set_forecast(Weather.FOG)
+	Settlement.set_morale(95.0)
+	Settlement.set_morale(60.0)
+	check(hud.notice_count() == 0, "bilgi veren olaylar yazı çıkarmaz: %s" % [_notices(hud)])
+	# Kayıp, görev, yapılabilecek iş
+	for e: Array in [
+			["Yiyecek yetmedi: 2 kişi aç kaldı", func() -> void: EventBus.food_distributed.emit(1, 2)],
+			["%s öldü" % UiStyle.role_name(u.get("role")), func() -> void: EventBus.unit_died.emit(u)],
+			["Moral düştü: iş ve savaş yavaşladı", func() -> void: Settlement.set_morale(10.0)],
+			["Çantandakiler kayboldu", func() -> void: EventBus.player_revived.emit(true)],
+			["2 metal eksik", func() -> void: EventBus.interaction_denied.emit(null, "2 metal eksik")],
+			["Depo doldu: Odun", func() -> void: ResourceManager.set_capacity(Const.RES_WOOD, 10); ResourceManager.add(Const.RES_WOOD, 10)]]:
+		hud.tick_notices(1000.0)
+		(e[1] as Callable).call()
+		check(_notices(hud).has(e[0]), "bildirim çıkar: %s (%s)" % [e[0], _notices(hud)])
+	await _free_maps()
+
+func _notices(hud: Hud) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for i in hud.notice_count():
+		out.append(hud.notice_text(i))
+	return out
+
+# --- Gizlenen bilgi yönetim ekranında ---
+func _test_management() -> void:
+	_reset()
+	var map := await _new_map()
+	var menu := map.get_node("UI/ManagementMenu") as ManagementMenu
+	DayNightManager.day = 2
+	DayNightManager.phase_time = DayNightManager.day_length * 0.5
+	Weather.current = Weather.RAIN
+	Weather.forecast = Weather.FOG
+	ResourceManager.add(Const.RES_MEDICINE, 3)
+	menu.open()
+	check(menu.time_line().begins_with("Gün 2 · 13:00 · Gündüz · Bölge: "), "gün, saat ve bölge: %s" % menu.time_line())
+	check(menu.weather_line() == "Bugün: Yağmurlu · Yarın: Sisli", "hava: %s" % menu.weather_line())
+	check(menu.morale_line().begins_with("Moral: "), "moral")
+	for type: StringName in [Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]:
+		check(menu.resource_line(type).begins_with("%s: %d" % [UiStyle.resource_name(type), ResourceManager.get_amount(type)]), "stok: %s" % menu.resource_line(type))
+	menu.close()
+	await _free_maps()
+
+# --- Görev satırı ---
+func _test_quest_one_line() -> void:
+	_reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	var label: Label = hud._quest_label
+	var qm := QuestManager.find(get_tree())
+	var n := 0
+	for lang in ["tr", "en"]:
+		Settings.language = lang
+		TranslationServer.set_locale(lang)
+		var one := label.get_line_height() * 1.5
+		for q: QuestData in qm.all_quests():
+			for o: QuestObjective in q.objectives:
+				for text: String in [o.description, o.day_description]:
+					if text == "":
+						continue
+					n += 1
+					label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), 0, 10)
+					label.visible = true
+					hud.layout()
+					check(hud.quest_rect().size.y <= one and hud.quest_rect().end.x <= 640.0, "%s görev tek satır: '%s' %s" % [lang, label.text, hud.quest_rect()])
+	Settings.language = "tr"
+	TranslationServer.set_locale("tr")
+	# Sığmayan metin ekran dışına taşmaz, alta sarar.
+	label.text = "çok uzun görev metni ".repeat(12)
+	hud.layout()
+	await _frames()
+	check(hud.quest_rect().end.x <= 640.0 and hud.quest_rect().size.y > label.get_line_height() * 1.5 and hud.quest_rect().size.y < 60.0, "uzun görev alta sarar: %s" % hud.quest_rect())
+	check(n > 60, "bütün hedefler denendi: %d" % n)
+	await _free_maps()
+
+func run() -> int:
+	var old_weather := Weather.config
+	await _test_first_days()
+	Weather.config = old_weather
+	await _test_other_triggers()
+	await _test_save()
+	await _test_day_label()
+	await _test_notices()
+	await _test_management()
+	await _test_quest_one_line()
+	_reset()
+	DayNightManager.running = true
+	return failures

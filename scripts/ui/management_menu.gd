@@ -79,6 +79,9 @@ var _save_label: Label
 var _open := false
 # B1: yerleşim bölümü ve ekipman
 var _barracks_label: Label
+var _time_label: Label
+var _weather_icon: TextureRect
+var _weather_label: Label
 var _morale_icon: TextureRect
 var _morale_label: Label
 var _morale_effect_label: Label
@@ -272,6 +275,17 @@ func _build_units_page(page: VBoxContainer) -> void:
 ## B1: yerleşim bölümü (Birlikler sekmesinin altında).
 func _build_settlement_section(page: VBoxContainer) -> void:
 	page.add_child(_section("Yerleşim"))  # i18n
+	# HUD'da durmayan bilgiler (KARARLAR 94): gün ve saat, bulunulan bölge, bugünün ve yarının havası.
+	_time_label = UiStyle.make_label("")
+	page.add_child(_time_label)
+	var wrow := HBoxContainer.new()
+	wrow.add_theme_constant_override("separation", 4)
+	page.add_child(wrow)
+	_weather_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
+	wrow.add_child(_weather_icon)
+	_weather_label = UiStyle.make_label("")
+	_weather_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	wrow.add_child(_weather_label)
 	var mrow := HBoxContainer.new()
 	mrow.add_theme_constant_override("separation", 4)
 	page.add_child(mrow)
@@ -494,6 +508,15 @@ func _on_swap_pressed(from_role: StringName, to_role: StringName) -> void:
 func _refresh_settlement(force := false) -> void:
 	if not _open and not force:
 		return
+	var clock := UiStyle.format_clock(DayNightManager.clock_hours())
+	var phase := tr("Gece") if DayNightManager.is_night() else tr("Gündüz")
+	var region: Variant = RegionManager.current_region
+	if is_instance_valid(region):  # önceki sahneden kalmış başvuru yok sayılır
+		_time_label.text = tr("Gün %d · %s · %s · Bölge: %s") % [DayNightManager.day, clock, phase, tr((region as Region).display_name)]
+	else:
+		_time_label.text = tr("Gün %d · %s · %s") % [DayNightManager.day, clock, phase]
+	_weather_icon.texture = UiIcons.icon(Hud.WEATHER_ICONS.get(Weather.current, &"weather_clear"))
+	_weather_label.text = tr("Bugün: %s · Yarın: %s") % [Hud.weather_name(Weather.current), Hud.weather_name(Weather.forecast)]
 	var tier := Settlement.morale_tier()
 	_morale_icon.texture = UiIcons.icon(Hud.MORALE_ICONS.get(tier, &"morale_normal"))
 	_morale_label.text = tr("Moral: %d (%s)") % [roundi(Settlement.morale), Hud.morale_tier_name(tier)]
@@ -914,6 +937,12 @@ func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.size)
 
 # --- B1: testler için ---
+func time_line() -> String:
+	return _time_label.text
+
+func weather_line() -> String:
+	return _weather_label.text
+
 func morale_line() -> String:
 	return _morale_label.text
 

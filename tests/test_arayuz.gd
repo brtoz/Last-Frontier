@@ -67,7 +67,6 @@ func _test_hud() -> void:
 	add_child(hud)
 	check(hud.resource_text(Const.RES_WOOD) == "Odun %d" % Balance.STARTING_RESOURCES[Const.RES_WOOD], "HUD başlangıç odunu")
 	check(hud.resource_text(Const.RES_METAL) == "Metal %d" % Balance.STARTING_RESOURCES[Const.RES_METAL], "HUD başlangıç metali")
-	# K ile 6 kaynağın hepsi görünür (eski beklenti: yiyecek gizli).
 	check(hud.resource_text(Const.RES_FOOD) == "Yiyecek %d" % ResourceManager.get_amount(Const.RES_FOOD), "yiyecek HUD'da görünür")
 	ResourceManager.add(Const.RES_WOOD, 5)
 	check(hud.resource_text(Const.RES_WOOD) == "Odun %d" % (Balance.STARTING_RESOURCES[Const.RES_WOOD] + 5), "odun artınca HUD güncellenir")
@@ -83,15 +82,16 @@ func _test_hud() -> void:
 	EventBus.player_health_changed.emit(0.0, 100.0)
 	check(hud.health_text() == "0/100" and is_equal_approx(hud.health_ratio(), 0.0), "sıfır can")
 
-	check(hud.day_text() == "Gün 1" and hud.clock_text() == "06:00" and hud.phase_text() == "Gündüz", "gün başlangıcı")
+	check(hud.day_text() == "Gün 1" and hud.is_day_shown(), "gün başlangıcı")
 	DayNightManager.skip_phase()
 	DayNightManager._process(0.0)
 	hud.refresh_time()
-	check(hud.phase_text() == "Gece" and hud.clock_text() == "20:00", "gece göstergesi ve saat")
+	hud._process(0.1)
+	check(not hud.is_day_shown(), "gece gün numarası durmaz")
 	DayNightManager.skip_phase()
 	DayNightManager._process(0.0)
 	hud.refresh_time()
-	check(hud.day_text() == "Gün 2" and hud.phase_text() == "Gündüz", "ertesi gün")
+	check(hud.day_text() == "Gün 2" and hud.is_day_shown(), "ertesi sabah gün numarası")
 	DayNightManager.reset()
 
 	# Başka kaynak göstermek yalnızca listeye eklemektir.

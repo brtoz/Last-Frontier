@@ -1,13 +1,13 @@
 class_name Hud
 extends Control
-## Ana oyun ekranı bilgileri (GDD 15.1): gün, saat, gündüz/gece, 6 kaynak (kapasiteyle), oyuncu canı,
-## bulunulan bölge, aktif ana görev satırı ve kısa bildirim satırı. B1 (Aşama 9): durum satırı (moral simgesi
-## ve değeri, bugünün havası → yarının tahmini, nüfus/sınır), ekran kenarında gece dalgasının yön okları ve
-## enfeksiyon, ekipman, gizli oda, nüfus sınırı, hava uyarısı, çanta teslimi bildirimleri. Sol üst köşede durur; sağ üstte
-## A'nın menü butonu, alt köşelerde kontroller var. Görev satırı: etkin hedef ve ilerlemesi
-## ("Kasaba'da 3 kişiyi kurtar 1/3"); görev başlayınca/bitince kısa bildirim.
+## Ana oyun ekranı bilgileri (GDD 15.1, KARARLAR 94). Sol üstte ince iki satır ve altında görev satırı durur.
+## Sürekli görünenler: liderin canı ve mermisi, nüfus, odun, metal, yiyecek, tek satır görev. Mermi stoğu, ilaç,
+## yakıt, moral ve hava ilk kez anlam kazanınca eklenir (`HudUnlocks`). Gün numarası yalnız sabah birkaç saniye
+## belirir. Saat, bölge adı ve gizlenen her şey yönetim ekranındadır.
+## Yazılı bildirim (`notify`) yalnız kayıp, görev ve oyuncunun yapabileceği bir şey olduğunda çıkar.
+## Ekran kenarında gece dalgasının ve görev hedefinin okları (`WaveArrows`, `QuestArrow`), Karargâh alarmı (`HqAlarm`).
 
-## Gösterilecek kaynaklar (iki satır, satırda RES_PER_ROW kaynak). Listeden çıkarılan gizlenir.
+## Gösterilecek kaynaklar, sırasıyla. `HudUnlocks.KEYS` içindekiler ancak açılınca görünür.
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
 		Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]
 ## Mühimmat bu değerin altına inince uyarı renginde görünür.
@@ -17,38 +17,34 @@ extends Control
 @export var max_notices := 3
 ## Güvenli alandan sonra kenar boşluğu (A'nın kontrolleriyle aynı).
 @export var edge_margin := 12.0
-## X1: evre adı ("Gündüz"/"Gece") ikonun yanında yazı olarak da gösterilsin mi (varsayılan: yalnız ikon).
-@export var show_phase_name := false
-## Sade görünüm: ince, yarı saydam iki satır (üstte zaman, can, moral, nüfus; altta kaynaklar ve bölge),
-## görev satırı panelin dışında. Kaynaklarda yalnız miktar yazar (dolu depo lamba renginde); "miktar/kapasite"
-## ve can sayısı yönetim ekranındadır. false: eski kutulu, beş satırlı görünüm.
-@export var compact := true
+## Gün numarasının sabah ekranda kaldığı süre (sn).
+@export var day_show_sec := 5.0
 
 var _panel: PanelContainer
 var _day_label: Label
-var _clock_label: Label
 var _phase_icon: TextureRect
-var _phase_label: Label
+var _day_box: HBoxContainer
+var _day_left := 0.0
 var _hp_icon: TextureRect
 var _res_icons: Dictionary = {}
-var _night := false
 var _res_labels: Dictionary = {}
+var _res_boxes: Dictionary = {}
 var _hp_fill: ColorRect
-var _hp_label: Label
 var _ammo_label: Label
 var _hp_back: ColorRect
-var _region_label: Label
 var _quest_label: Label
 var _quest_dirty := false
 var _notice_box: VBoxContainer
-# B1: durum satırı
-var _status_row: HBoxContainer
+var _morale_box: HBoxContainer
+var _weather_box: HBoxContainer
 var _morale_icon: TextureRect
 var _morale_label: Label
 var _weather_icon: TextureRect
 var _forecast_icon: TextureRect
 var _pop_icon: TextureRect
 var _pop_label: Label
+## Sonradan açılan göstergeler.
+var unlocks: HudUnlocks
 ## Gece dalgasının yönünü gösteren kenar okları.
 var wave_arrows: WaveArrows
 ## Görev hedefinin yönünü gösteren kenar oku.
@@ -62,11 +58,9 @@ var _status_ready := false
 var _notices: Array[Dictionary] = []
 const GROUP := &"hud"
 const HP_BAR_SIZE := Vector2(48, 8)
-## Kaynak sayısının sabit genişliği ("999/999" sığar; sütunlar kaymaz).
-const RES_LABEL_WIDTH := 36.0
-const RES_PER_ROW := 3
-const COMPACT_RES_WIDTH := 20.0
-const QUEST_LINE_WIDTH := 240.0
+## Kaynak ve nüfus sayılarının sabit genişliği (sütunlar kaymaz).
+const RES_LABEL_WIDTH := 20.0
+const POP_LABEL_WIDTH := 36.0
 ## B1: moral sayısının sabit genişliği ("100").
 const STATUS_NUM_WIDTH := 18.0
 ## Moral kademesi → ikon adı ve renk; hava türü → ikon adı.
@@ -76,14 +70,12 @@ const WEATHER_ICONS := {&"clear": &"weather_clear", &"rain": &"weather_rain", &"
 var _health := 0.0
 var _max_health := 1.0
 var _ammo_total := 0
-var _last_clock := ""
 
-## Sade görünümde etikette kısa metin yazar; erişimciler tam metni buradan verir.
+## Etikette yalnız miktar yazar; erişimciler "miktar/kapasite" metnini buradan verir.
 var _res_full := {}
 ## Deposu dolu diye bildirilmiş kaynaklar.
 var _full_stores := {}
 const STORE_REARM := 0.8
-var _region_full := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -96,11 +88,8 @@ func _ready() -> void:
 	EventBus.player_died.connect(func() -> void: notify(tr("Düştün! Birazdan Karargâh'ta ayağa kalkacaksın"), UiStyle.BAD))
 	EventBus.player_revived.connect(_on_player_revived)
 	EventBus.resource_capacity_changed.connect(func(type: StringName, _c: int) -> void: _refresh_resource(type))
-	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.region_unlocked.connect(_on_region_unlocked)
 	EventBus.food_distributed.connect(_on_food_distributed)
-	EventBus.cache_opened.connect(_on_cache_opened)
-	EventBus.obstacle_cleared.connect(_on_obstacle_cleared)
 	EventBus.unit_injured.connect(_on_unit_injured)
 	EventBus.unit_died.connect(_on_unit_died)
 	EventBus.interaction_denied.connect(func(_t: Node, reason: String) -> void: notify(reason, UiStyle.WARN))
@@ -114,35 +103,29 @@ func _ready() -> void:
 	EventBus.survivor_rescued.connect(func(_u: Node) -> void: _queue_quest_refresh())
 	# Yüklenen görevler için olay yayılmaz.
 	EventBus.load_completed.connect(func(_ok: bool) -> void: refresh_quest())
-	# B1: Aşama 9 durum satırı ve bildirimleri
 	EventBus.morale_changed.connect(_on_morale_changed)
 	EventBus.weather_changed.connect(func(_k: StringName) -> void: refresh_weather())
-	EventBus.weather_forecast_changed.connect(_on_forecast_changed)
+	EventBus.weather_forecast_changed.connect(func(_k: StringName) -> void: refresh_weather())
 	EventBus.population_cap_changed.connect(func(_c: int) -> void: refresh_population())
 	EventBus.population_changed.connect(func(_c: Dictionary) -> void: refresh_population())
 	EventBus.unit_spawned.connect(func(_u: Node) -> void: refresh_population.call_deferred())
 	EventBus.survivor_rescued.connect(func(_u: Node) -> void: refresh_population.call_deferred())
 	EventBus.unit_infected.connect(_on_unit_infected)
-	EventBus.unit_cured.connect(_on_unit_cured)
 	EventBus.unit_infection_warning.connect(_on_infection_warning)
-	EventBus.equipment_found.connect(_on_equipment_found)
-	EventBus.secret_found.connect(_on_secret_found)
-	EventBus.bag_deposited.connect(_on_bag_deposited)
 	EventBus.day_started.connect(func(_d: int) -> void:
+		show_day()
 		refresh_wave()
 		refresh_quest())
 	EventBus.night_started.connect(func(_d: int) -> void:
 		refresh_wave()
 		refresh_quest())
 	EventBus.story_chapter_changed.connect(func(_c: int) -> void: refresh_wave())
-	EventBus.wave_cleared.connect(_on_wave_cleared)
+	EventBus.wave_cleared.connect(func(_d: int) -> void: refresh_wave())
+	EventBus.equipment_found.connect(func(_e: StringName) -> void: refresh_wave())
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
 		_refresh_resource(type)
 		_check_store_full(type)
-	# Önceki sahneden kalmış (silinmiş) bölge başvurusu yok sayılır.
-	var cur = RegionManager.current_region
-	_show_region(cur if is_instance_valid(cur) else null)
 	refresh_quest()
 	refresh_status()
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)
@@ -157,120 +140,100 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(layout)
 	layout()
 	refresh_time()
+	if not DayNightManager.is_night():
+		show_day()
 
 func _process(delta: float) -> void:
 	refresh_time()
+	if _day_left > 0.0:
+		_day_left -= delta
+		_day_box.visible = _day_left > 0.0 and not DayNightManager.is_night()
 	tick_notices(delta)
 	_place_below()
 
 func _build() -> void:
+	unlocks = HudUnlocks.new()
+	unlocks.name = "Unlocks"
+	unlocks.changed.connect(refresh_unlocks)
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if compact:
-		_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.INK, 0.5), Color(UiStyle.INK, 0.0), 0, 4))
+	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.INK, 0.5), Color(UiStyle.INK, 0.0), 0, 4))
 	add_child(_panel)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 2 if compact else 3)
+	col.add_theme_constant_override("separation", 2)
 	_panel.add_child(col)
+	var top := _row(6)
+	col.add_child(top)
 
-	# Gün, saat, gündüz/gece (X1: güneş/ay ikonu; evre adı ikonun ipucunda)
-	var time_row := HBoxContainer.new()
-	time_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	time_row.add_theme_constant_override("separation", 4)
-	col.add_child(time_row)
-	_phase_icon = UiIcons.make_icon(UiIcons.icon(&"day"))
-	time_row.add_child(_phase_icon)
-	_day_label = UiStyle.make_label(tr("Gün %d") % 1, UiStyle.PAPER)
-	time_row.add_child(_day_label)
-	_clock_label = UiStyle.make_label("06:00", UiStyle.BONE)
-	time_row.add_child(_clock_label)
-	_phase_label = UiStyle.make_label(tr("Gündüz"), UiStyle.LAMP)
-	_phase_label.visible = show_phase_name
-	time_row.add_child(_phase_label)
-	# Can: kalp ikonu + çubuk + sayı (aynı satırda, saatin sağında)
-	var hp_gap := Control.new()
-	hp_gap.custom_minimum_size = Vector2(6, 0)
-	hp_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	time_row.add_child(hp_gap)
+	# Liderin canı: kalp ve çubuk
+	var hp := _row(4)
+	top.add_child(hp)
 	_hp_icon = UiIcons.make_icon(UiIcons.icon(&"health"))
-	time_row.add_child(_hp_icon)
+	hp.add_child(_hp_icon)
 	_hp_back = ColorRect.new()
 	_hp_back.custom_minimum_size = HP_BAR_SIZE
 	_hp_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_hp_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hp_back.color = UiStyle.INK
-	time_row.add_child(_hp_back)
+	hp.add_child(_hp_back)
 	_hp_fill = ColorRect.new()
 	_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hp_fill.position = Vector2(1, 1)
 	_hp_fill.size = HP_BAR_SIZE - Vector2(2, 2)
 	_hp_back.add_child(_hp_fill)
-	_hp_label = UiStyle.make_label("")
-	_hp_label.visible = not compact
-	time_row.add_child(_hp_label)
 	# Liderin üstündeki mermi (şarjör + yedek); stoktaki mermi alt satırdadır.
-	time_row.add_child(UiIcons.make_icon(UiIcons.resource_icon(Const.RES_AMMO)))
-	_ammo_label = UiStyle.make_label("0")
-	_ammo_label.custom_minimum_size = Vector2(STATUS_NUM_WIDTH, 0)
-	time_row.add_child(_ammo_label)
+	var ammo := _row(2)
+	top.add_child(ammo)
+	ammo.add_child(UiIcons.make_icon(UiIcons.resource_icon(Const.RES_AMMO)))
+	_ammo_label = _number(ammo, STATUS_NUM_WIDTH)
+	var pop := _row(2)
+	top.add_child(pop)
+	_pop_icon = UiIcons.make_icon(UiIcons.icon(&"population"))
+	pop.add_child(_pop_icon)
+	_pop_label = _number(pop, POP_LABEL_WIDTH)
+	_morale_box = _row(2)
+	top.add_child(_morale_box)
+	_morale_icon = UiIcons.make_icon(UiIcons.icon(&"morale_normal"))
+	_morale_box.add_child(_morale_icon)
+	_morale_label = _number(_morale_box, STATUS_NUM_WIDTH)
+	# Hava: bugün → yarın
+	_weather_box = _row(2)
+	top.add_child(_weather_box)
+	_weather_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
+	_weather_box.add_child(_weather_icon)
+	_weather_box.add_child(UiStyle.make_label("→", UiStyle.STONE_LIGHT))
+	_forecast_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
+	_forecast_icon.modulate = Color(1, 1, 1, 0.8)
+	_weather_box.add_child(_forecast_icon)
+	# Gün numarası (sabah birkaç saniye); sonda durur ki belirip kaybolunca öbürleri kaymasın.
+	_day_box = _row(4)
+	_day_box.visible = false
+	top.add_child(_day_box)
+	_phase_icon = UiIcons.make_icon(UiIcons.icon(&"day"))
+	_day_box.add_child(_phase_icon)
+	_day_label = UiStyle.make_label("", UiStyle.LAMP)
+	_day_box.add_child(_day_label)
 
-	# Kaynaklar: iki satır, 16 px ikon + "miktar/kapasite" (ad ikonun ipucunda; resource_text() adı da verir)
-	var res_grid := GridContainer.new()
-	res_grid.columns = maxi(shown_resources.size(), 1) if compact else RES_PER_ROW
-	res_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	res_grid.add_theme_constant_override("h_separation", 6 if compact else 8)
-	res_grid.add_theme_constant_override("v_separation", 0)
-	var res_row := HBoxContainer.new()
-	res_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	res_row.add_theme_constant_override("separation", 8)
+	# Kaynaklar: ikon + miktar (ad ikonun ipucunda; resource_text() adı ve kapasiteyi de verir)
+	var res_row := _row(6)
 	col.add_child(res_row)
-	res_row.add_child(res_grid)
 	for type in shown_resources:
-		var box := HBoxContainer.new()
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_theme_constant_override("separation", 2)
-		var tex := UiIcons.resource_icon(type)
-		if tex != null:
-			var ic := UiIcons.make_icon(tex)
-			ic.tooltip_text = UiStyle.resource_name(type)
-			ic.set_meta(&"tr_tip", UiStyle.RESOURCE_NAMES.get(type, String(type)))
-			box.add_child(ic)
-			_res_icons[type] = ic
-		else:
-			var sw := ColorRect.new()
-			sw.custom_minimum_size = Vector2(8, 8)
-			sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			sw.color = UiStyle.resource_color(type)
-			box.add_child(sw)
-		var l := UiStyle.make_label("0")
-		l.custom_minimum_size = Vector2(COMPACT_RES_WIDTH if compact else RES_LABEL_WIDTH, 0)
-		box.add_child(l)
-		res_grid.add_child(box)
-		_res_labels[type] = l
+		var box := _row(2)
+		var ic := UiIcons.make_icon(UiIcons.resource_icon(type))
+		ic.tooltip_text = UiStyle.resource_name(type)
+		ic.set_meta(&"tr_tip", UiStyle.RESOURCE_NAMES.get(type, String(type)))
+		box.add_child(ic)
+		_res_icons[type] = ic
+		_res_labels[type] = _number(box, RES_LABEL_WIDTH)
+		res_row.add_child(box)
+		_res_boxes[type] = box
 
-	_build_status_row(time_row if compact else col)
-
-	# Bölge adı (sade görünümde kaynak satırının sonunda, soluk)
-	_region_label = UiStyle.make_label("", UiStyle.STONE_LIGHT if compact else UiStyle.BONE)
-	if compact:
-		_region_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		res_row.add_child(_region_label)
-	else:
-		col.add_child(_region_label)
-
-	# Görev satırı (etkin ana görevin hedefi)
+	# Görev satırı: panelin dışında, kutusuz, koyu gölgeli. Ekrana sığdıkça tek satırdır (`layout`).
 	_quest_label = UiStyle.make_label("", UiStyle.LAMP)
-	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_quest_label.custom_minimum_size = Vector2(QUEST_LINE_WIDTH, 0)
 	_quest_label.visible = false
-	if compact:
-		# Panelin dışında, kutusuz: koyu gölgeli tek satır.
-		_add_shadow(_quest_label)
-		add_child(_quest_label)
-	else:
-		col.add_child(_quest_label)
+	_add_shadow(_quest_label)
+	add_child(_quest_label)
 
 	# Bildirim satırları (panelin altında, kendiliğinden kaybolur)
 	_notice_box = VBoxContainer.new()
@@ -290,48 +253,56 @@ func _build() -> void:
 	hq_alarm.name = "HqAlarm"
 	hq_alarm.raised.connect(_on_hq_alarm)
 	add_child(hq_alarm)
+	add_child(unlocks)
+	refresh_unlocks()
 
-## B1: durum satırı: [moral simgesi] değer · [bugün] → [yarın] · [nüfus] n/sınır
-## (simge + kısa sayı; ayrıntı yönetim ekranında).
-func _build_status_row(col: BoxContainer) -> void:
-	_status_row = HBoxContainer.new()
-	_status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_row.add_theme_constant_override("separation", 2)
-	col.add_child(_status_row)
-	_morale_icon = UiIcons.make_icon(UiIcons.icon(&"morale_normal"))
-	_status_row.add_child(_morale_icon)
-	_morale_label = UiStyle.make_label("60")
-	_morale_label.custom_minimum_size = Vector2(STATUS_NUM_WIDTH, 0)
-	_status_row.add_child(_morale_label)
-	_weather_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
-	_status_row.add_child(_weather_icon)
-	_status_row.add_child(UiStyle.make_label("→", UiStyle.STONE_LIGHT))
-	_forecast_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
-	_forecast_icon.modulate = Color(1, 1, 1, 0.8)
-	_status_row.add_child(_forecast_icon)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(6, 0)
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_row.add_child(gap)
-	_pop_icon = UiIcons.make_icon(UiIcons.icon(&"population"))
-	_status_row.add_child(_pop_icon)
-	_pop_label = UiStyle.make_label("0/0")
-	_pop_label.custom_minimum_size = Vector2(RES_LABEL_WIDTH, 0)
-	_status_row.add_child(_pop_label)
+static func _row(gap: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", gap)
+	return row
+
+static func _number(row: HBoxContainer, width: float) -> Label:
+	var l := UiStyle.make_label("0")
+	l.custom_minimum_size = Vector2(width, 0)
+	row.add_child(l)
+	return l
+
+## Sonradan açılan göstergeleri `unlocks`'a göre gösterir ya da gizler.
+func refresh_unlocks() -> void:
+	_morale_box.visible = unlocks.is_shown(HudUnlocks.MORALE)
+	_weather_box.visible = unlocks.is_shown(HudUnlocks.WEATHER)
+	for type: StringName in _res_boxes:
+		(_res_boxes[type] as Control).visible = not HudUnlocks.KEYS.has(type) or unlocks.is_shown(type)
+
+## Gün numarasını birkaç saniye gösterir.
+func show_day() -> void:
+	_day_left = day_show_sec
+	refresh_time()
+	_day_box.visible = true
 
 func layout() -> void:
 	var vp := get_viewport_rect().size
 	var ins := UiStyle.safe_insets(vp)
 	_panel.position = Vector2(ins.x + edge_margin, ins.y + edge_margin)
+	# Görev satırı: sığıyorsa tek satır, sığmıyorsa (dar ekran, uzun metin) alta sarar.
+	var room := vp.x - _panel.position.x - ins.z - edge_margin - 2.0
+	var text_width := _quest_label.get_theme_font("font").get_string_size(_quest_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _quest_label.get_theme_font_size("font_size")).x
+	var fits := text_width <= room
+	_quest_label.autowrap_mode = TextServer.AUTOWRAP_OFF if fits else TextServer.AUTOWRAP_WORD_SMART
+	_quest_label.custom_minimum_size.x = 0.0 if fits else room
+	_quest_label.size = Vector2(0.0 if fits else room, 0.0)
 	_place_below()
 
 ## Görev satırı ve bildirimler panelin altına dizilir (bildirimler görev satırının üstüne binmez).
 func _place_below() -> void:
+	# Gösterge ya da gün numarası gizlenince panel daralsın.
+	if _panel.size != _panel.get_combined_minimum_size():
+		_panel.reset_size()
 	var below := _panel.position + Vector2(0, _panel.get_combined_minimum_size().y + 3)
-	if compact:
-		_quest_label.position = below + Vector2(2, 0)
-		if _quest_label.visible and _quest_label.text != "":
-			below.y += _quest_label.get_combined_minimum_size().y + 2
+	_quest_label.position = below + Vector2(2, 0)
+	if _quest_label.visible and _quest_label.text != "":
+		below.y += _quest_label.get_combined_minimum_size().y + 2
 	_notice_box.position = below
 
 ## İpucu ve telsiz altyazısının şeridi: panelin altında, görev satırının sağında, `area`nın sağ kenarına kadar.
@@ -358,27 +329,13 @@ func message_spot(area: Rect2, s: Vector2) -> Vector2:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		UiStyle.retranslate(self)
-		_night = not DayNightManager.is_night()
 		refresh_time()
-		var r: Variant = RegionManager.current_region
-		_show_region(r if is_instance_valid(r) else null)
 		refresh_quest()
 		refresh_status()
 
 # --- Güncelleme ---
 func refresh_time() -> void:
-	var night := DayNightManager.is_night()
 	_day_label.text = tr("Gün %d") % DayNightManager.day
-	var clock := UiStyle.format_clock(DayNightManager.clock_hours())
-	if clock != _last_clock:
-		_last_clock = clock
-		_clock_label.text = clock
-	_phase_label.text = tr("Gece") if night else tr("Gündüz")
-	if night != _night or _phase_icon.texture == null:
-		_night = night
-		_phase_label.add_theme_color_override("font_color", UiStyle.MOON if night else UiStyle.LAMP)
-		_phase_icon.texture = UiIcons.icon(&"night" if night else &"day")
-		_phase_icon.tooltip_text = _phase_label.text
 
 func _on_resource_changed(type: StringName, _amount: int) -> void:
 	_refresh_resource(type)
@@ -418,7 +375,7 @@ func _refresh_resource(type: StringName) -> void:
 	if type == Const.RES_AMMO and amount < ammo_low_threshold:
 		color = UiStyle.BAD
 	_res_full[type] = text
-	l.text = ("%d" % amount) if compact else text
+	l.text = str(amount)
 	l.add_theme_color_override("font_color", color)
 
 ## Liderin mermisi: son şarjörde uyarı rengi, bitince kırmızı; ikisinde de bir kez bildirim.
@@ -441,9 +398,8 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	var ratio := clampf(_health / _max_health, 0.0, 1.0)
 	_hp_fill.size.x = (HP_BAR_SIZE.x - 2.0) * ratio
 	_hp_fill.color = UiStyle.GOOD if ratio > 0.6 else (UiStyle.WARN if ratio > 0.3 else UiStyle.BAD)
-	_hp_label.text = "%d/%d" % [ceili(_health), int(_max_health)]
 
-# --- B1: durum satırı ---
+# --- Moral, hava, nüfus ---
 ## Moral, hava, nüfus ve dalga yönünü autoload'lardan yeniden okur.
 func refresh_status() -> void:
 	_on_morale_changed(Settlement.morale, Settlement.morale_tier())
@@ -458,14 +414,9 @@ func _on_morale_changed(value: float, tier: StringName) -> void:
 	_morale_label.text = "%d" % roundi(value)
 	_morale_label.add_theme_color_override("font_color", morale_color(tier))
 	_morale_icon.tooltip_text = tr("Moral: %d (%s)") % [roundi(value), morale_tier_name(tier)]
-	# Kademe değişince kısa bildirim (ilk okuma hariç).
-	if old != &"" and old != tier:
-		if tier == Settlement.TIER_LOW:
-			notify(tr("Moral düştü: iş ve savaş yavaşladı"), UiStyle.BAD)
-		elif tier == Settlement.TIER_HIGH:
-			notify(tr("Moral yükseldi: iş ve savaş hızlandı"), UiStyle.GOOD)
-		else:
-			notify(tr("Moral normale döndü"), UiStyle.PAPER)
+	# Moralin düşmesi bir kayıptır (ilk okuma hariç); yükselmesi simgeden okunur.
+	if old != &"" and old != tier and tier == Settlement.TIER_LOW:
+		notify(tr("Moral düştü: iş ve savaş yavaşladı"), UiStyle.BAD)
 
 static func morale_color(tier: StringName) -> Color:
 	match tier:
@@ -499,14 +450,6 @@ func refresh_weather() -> void:
 	_forecast_icon.set_meta(&"kind", Weather.forecast)
 	_forecast_icon.tooltip_text = tr("Yarın: %s") % weather_name(Weather.forecast)
 
-## Hava tahmini değişti: tahmini yeniler; yarın yağmur/sis varsa bir gün önceden uyarır (KARARLAR 58).
-func _on_forecast_changed(kind: StringName) -> void:
-	refresh_weather()
-	if kind == Weather.RAIN:
-		notify(tr("Yarın yağmur bekleniyor: iş yavaşlar"), UiStyle.MOON)
-	elif kind == Weather.FOG:
-		notify(tr("Yarın sis bekleniyor: gece askerlerin menzili kısalır"), UiStyle.MOON)
-
 func refresh_population() -> void:
 	if not is_inside_tree():
 		return
@@ -526,10 +469,6 @@ func refresh_wave() -> void:
 	_status_ready = true
 	wave_arrows.refresh()
 
-func _on_wave_cleared(_day: int) -> void:
-	refresh_wave()
-	notify(tr("Sürü temizlendi, şafak söküyor") if DayNightManager.is_early_dawn() else tr("Sürü temizlendi"), UiStyle.GOOD)
-
 ## Ok akşam ilk belirdiğinde yönü bir kez yazıyla da söyler.
 func _on_wave_warned(sides: Array[int]) -> void:
 	var text := tr("Gece sürüsü iki yandan gelecek")
@@ -548,12 +487,8 @@ func _on_player_revived(bag_lost: bool) -> void:
 	if bag_lost:
 		notify(tr("Çantandakiler kayboldu"), UiStyle.WARN)
 
-# --- B1: bildirimler ---
 func _on_unit_infected(unit: Node) -> void:
 	notify(tr("%s enfekte oldu: doktor ve ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
-
-func _on_unit_cured(unit: Node) -> void:
-	notify(tr("%s iyileşti") % UiStyle.unit_label(unit), UiStyle.GOOD)
 
 ## A1: tedavisiz enfekte birliğin ölümüne `days_left` gün doğumu kaldı.
 func _on_infection_warning(unit: Node, days_left: int) -> void:
@@ -561,23 +496,6 @@ func _on_infection_warning(unit: Node, days_left: int) -> void:
 		notify(tr("%s yarın ölecek, ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
 	else:
 		notify(tr("%s %d gün sonra ölecek, ilaç gerekli") % [UiStyle.unit_label(unit), days_left], UiStyle.BAD)
-
-func _on_equipment_found(id: StringName) -> void:
-	var data := Equipment.get_data(id)
-	notify(tr("Ekipman bulundu: %s") % (tr(data.display_name) if data != null else String(id)), UiStyle.LAMP)
-	refresh_wave()
-
-func _on_secret_found(_region_id: StringName, _secret_id: StringName) -> void:
-	notify(tr("Gizli oda bulundu"), UiStyle.LAMP)
-
-## A3: çanta depoya boşaldı ("Depoya: +6 Odun, +2 Metal").
-func _on_bag_deposited(contents: Dictionary) -> void:
-	var parts: PackedStringArray = []
-	for type in contents:
-		if int(contents[type]) > 0:
-			parts.append("+%d %s" % [int(contents[type]), UiStyle.resource_name(StringName(type))])
-	if not parts.is_empty():
-		notify(tr("Depoya: %s") % ", ".join(parts), UiStyle.GOOD)
 
 # --- Görev ---
 ## Etkin ana görev (yoksa ilk etkin görev); QuestManager yoksa null.
@@ -617,8 +535,7 @@ func refresh_quest() -> void:
 		text = q.title if q != null else String(id)
 	_quest_label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))
 	_quest_label.visible = true
-	if compact and _panel != null:
-		layout()
+	layout()
 
 func _on_quest_started(id: StringName) -> void:
 	refresh_quest()
@@ -636,35 +553,14 @@ func _quest_title(id: StringName) -> String:
 func quest_text() -> String:
 	return _quest_label.text if _quest_label.visible else ""
 
-# --- Bölge ve bildirimler ---
-func _on_region_entered(region: Node) -> void:
-	_show_region(region as Region)
-
-func _show_region(region: Region) -> void:
-	_region_label.visible = region != null
-	_region_full = (tr("Bölge: %s") % tr(region.display_name)) if region != null else ""
-	if region != null:
-		_region_label.text = tr(region.display_name) if compact else _region_full
-
+# --- Bildirimler ---
 func _on_region_unlocked(region: Node) -> void:
 	var r := region as Region
 	notify(tr("Bölge açıldı: %s") % (tr(r.display_name) if r != null else "?"), UiStyle.LAMP)
 
-func _on_food_distributed(fed: int, hungry: int) -> void:
+func _on_food_distributed(_fed: int, hungry: int) -> void:
 	if hungry > 0:
 		notify(tr("Yiyecek yetmedi: %d kişi aç kaldı") % hungry, UiStyle.BAD)
-	elif fed > 0:
-		notify(tr("Yiyecek dağıtıldı: %d kişi doydu") % fed, UiStyle.GOOD)
-
-func _on_cache_opened(_cache: Node, loot: Dictionary) -> void:
-	var parts: PackedStringArray = []
-	for type in loot:
-		parts.append("+%d %s" % [int(loot[type]), UiStyle.resource_name(StringName(type))])
-	notify(tr("Depo açıldı: %s") % (", ".join(parts) if not parts.is_empty() else tr("boş")), UiStyle.WARN)
-
-func _on_obstacle_cleared(obstacle: Node) -> void:
-	var n = obstacle.get("display_name") if obstacle != null else null
-	notify(tr("Engel temizlendi: %s") % tr(n) if n is String and n != "" else tr("Engel temizlendi"), UiStyle.GOOD)
 
 func _on_unit_injured(unit: Node) -> void:
 	notify(tr("%s yaralandı") % _unit_name(unit), UiStyle.WARN)
@@ -732,14 +628,23 @@ func icon_count() -> int:
 func day_text() -> String:
 	return _day_label.text
 
-func clock_text() -> String:
-	return _clock_label.text
-
-func phase_text() -> String:
-	return _phase_label.text
+func is_day_shown() -> bool:
+	return _day_box.visible
 
 func health_text() -> String:
-	return _hp_label.text
+	return "%d/%d" % [ceili(_health), int(_max_health)]
+
+## Şu an ekranda duran kalıcı göstergeler (gün numarası geçicidir, sayılmaz).
+func indicators() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for e: Array in [[&"health", _hp_icon], [&"leader_ammo", _ammo_label], [&"population", _pop_label],
+			[HudUnlocks.MORALE, _morale_box], [HudUnlocks.WEATHER, _weather_box], [&"quest", _quest_label]]:
+		if (e[1] as Control).is_visible_in_tree():
+			out.append(e[0])
+	for type: StringName in _res_boxes:
+		if (_res_boxes[type] as Control).is_visible_in_tree():
+			out.append(type)
+	return out
 
 func health_ratio() -> float:
 	return clampf(_health / _max_health, 0.0, 1.0)
@@ -749,12 +654,9 @@ func panel_rect() -> Rect2:
 
 ## Görev satırının yeri (gizliyken alansız).
 func quest_rect() -> Rect2:
-	if not _quest_label.visible or not compact:
+	if not _quest_label.visible:
 		return Rect2()
 	return Rect2(_quest_label.position, _quest_label.get_combined_minimum_size())
-
-func region_text() -> String:
-	return _region_full if _region_label.visible else ""
 
 func notice_count() -> int:
 	return _notices.size()
@@ -766,7 +668,7 @@ func resource_color_now(type: StringName) -> Color:
 	var l: Label = _res_labels.get(type)
 	return l.get_theme_color("font_color") if l != null else Color.TRANSPARENT
 
-# --- B1: testler için ---
+# --- Testler için ---
 func morale_text() -> String:
 	return _morale_label.text
 
@@ -784,9 +686,6 @@ func population_text() -> String:
 
 func wave_sides_shown() -> Array[int]:
 	return wave_arrows.sides()
-
-func status_row() -> HBoxContainer:
-	return _status_row
 
 func notice_rect() -> Rect2:
 	return Rect2(_notice_box.position, _notice_box.get_combined_minimum_size())

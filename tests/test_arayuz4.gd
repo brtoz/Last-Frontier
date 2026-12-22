@@ -1,6 +1,6 @@
 extends Node
 ## B1. Arayüz 4 ve Çeviri testleri. Çalıştır: tools/test.sh
-## - HUD durum satırı sinyallerle güncellenir: moral simgesi/kademesi, bugünün havası ve yarının tahmini,
+## - HUD göstergeleri sinyallerle güncellenir: moral simgesi/kademesi, bugünün havası ve yarının tahmini,
 ##   nüfus/sınır, Telsiz Yükselticisi varken gece dalgasının yönü.
 ## - Bildirimler: enfeksiyon, enfeksiyon uyarısı ("yarın ölecek"), iyileşme, ekipman, gizli oda, nüfus sınırı,
 ##   hava uyarısı, çanta teslimi, moral kademesi.
@@ -99,7 +99,8 @@ func _test_hud_and_notices() -> void:
 	var m: Dictionary = await _map()
 	var hud: Hud = m.hud
 	var um: UnitManager = m.um
-	check(hud.status_row() != null and hud.status_row().is_visible_in_tree(), "HUD durum satırı görünür")
+	hud.notice_duration = 100.0
+	hud.max_notices = 12
 	check(hud.morale_text() == "%d" % roundi(Settlement.morale) and hud.morale_tier_shown() == &"normal", "moral başlangıçta: %s" % hud.morale_text())
 	# Moral kademesi
 	Settlement.add_morale(-50.0, "Yiyecek yetmedi")
@@ -107,15 +108,15 @@ func _test_hud_and_notices() -> void:
 	check(_has_notice(hud, "Moral düştü"), "moral düşünce bildirim")
 	Settlement.set_morale(90.0)
 	check(hud.morale_tier_shown() == &"high", "moral yüksek kademe")
-	check(_has_notice(hud, "Moral yükseldi"), "moral yükselince bildirim")
+	check(not _has_notice(hud, "Moral yükseldi"), "moral yükselince bildirim yok")
 	# Hava ve tahmin
 	Weather.set_current(Weather.RAIN)
 	check(hud.weather_shown() == &"rain", "bugünün havası yağmur")
 	Weather.set_forecast(Weather.FOG)
 	check(hud.forecast_shown() == &"fog", "yarının tahmini sis")
-	check(_has_notice(hud, "Yarın sis bekleniyor"), "sis için bir gün önceden uyarı")
+	check(hud.unlocks.is_open(HudUnlocks.WEATHER), "hava göstergesi açılır")
 	Weather.set_forecast(Weather.RAIN)
-	check(_has_notice(hud, "Yarın yağmur bekleniyor"), "yağmur için bir gün önceden uyarı")
+	check(hud.forecast_shown() == &"rain" and not _has_notice(hud, "bekleniyor"), "yarının yağmuru simgede; yazılı bildirim yok")
 	# Nüfus / sınır
 	var pop := Settlement.population()
 	check(pop > 0, "haritada birlik var: %d" % pop)
@@ -140,24 +141,21 @@ func _test_hud_and_notices() -> void:
 		var sides := wm.next_wave_sides()
 		check(not sides.is_empty() and hud.wave_sides_shown() == sides, "dalga yönü gösterilir: %s / %s" % [hud.wave_sides_shown(), sides])
 		check(hud.wave_arrows.count_text(sides[0]) == str(wm.next_wave_counts()[sides[0]]), "okta zombi sayısı yazar")
-	check(_has_notice(hud, "Ekipman bulundu"), "ekipman bildirimi")
+	check(not _has_notice(hud, "Ekipman"), "ekipman bildirim çıkarmaz (Menü > Ekipman)")
 	# Bildirimler
 	var units: Array = um.get_units()
 	var u: Unit = units[0]
-	hud.notice_duration = 100.0
-	hud.max_notices = 12
 	EventBus.unit_infected.emit(u)
 	check(_has_notice(hud, "enfekte oldu"), "enfeksiyon bildirimi")
 	EventBus.unit_infection_warning.emit(u, 1)
 	check(_has_notice(hud, "%s yarın ölecek, ilaç gerekli" % UiStyle.unit_label(u)), "enfeksiyon uyarısı: X yarın ölecek, ilaç gerekli")
 	EventBus.unit_infection_warning.emit(u, 2)
 	check(_has_notice(hud, "2 gün sonra ölecek"), "iki gün kala uyarı")
+	var before := hud.notice_count()
 	EventBus.unit_cured.emit(u)
-	check(_has_notice(hud, "iyileşti"), "iyileşme bildirimi")
 	EventBus.secret_found.emit(&"orman", &"orman_gizli")
-	check(_has_notice(hud, "Gizli oda bulundu"), "gizli oda bildirimi")
 	EventBus.bag_deposited.emit({Const.RES_WOOD: 6, Const.RES_METAL: 2})
-	check(_has_notice(hud, "Depoya: +6 Odun, +2 Metal"), "çanta teslimi bildirimi")
+	check(hud.notice_count() == before, "iyileşme, gizli oda ve çanta teslimi bildirim çıkarmaz")
 	check(UiStyle.unit_label(u).begins_with(UiStyle.role_name(u.role) + " "), "birlik adı rol + sıra: %s" % UiStyle.unit_label(u))
 	# Taşma: HUD paneli ekran içinde, menü düğmesiyle çakışmıyor
 	var vp: Vector2 = hud.get_viewport_rect().size

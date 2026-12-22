@@ -1,18 +1,18 @@
 class_name PlayerGauges
 extends Control
 ## Joystick yanındaki oyuncu göstergeleri (A3): dayanıklılık halkası ve çanta (dolu/kapasite).
-## EventBus `player_stamina_changed`, `bag_changed`, `bag_deposited` ile güncellenir. Yerleşimi
+## Çanta boş ve dayanıklılık tamken gizlidir (sade HUD, KARARLAR 94).
+## EventBus `player_stamina_changed`, `bag_changed` ile güncellenir. Yerleşimi
 ## TouchControls kurar (güvenli alana uyar). Çanta ilk kez dolmaya başlayınca bir kez kısa ipucu gösterir.
 
 const BAG_HINT_ID := &"bag"
 const BAG_HINT := "Topladıkların çantaya girer; yerleşime dönünce depoya geçer."  # i18n
-const DEPOSIT_TEXT := "Depoya aktarıldı"  # i18n
 const FULL_TEXT := "Çanta dolu"  # i18n
 
 ## Halka yarıçapı ve kalınlığı.
 @export var ring_radius := 11.0
 @export var ring_width := 3.0
-## Depo bildirimi ve ipucu süresi (sn).
+## Bildirim ve ipucu süresi (sn).
 @export var notice_time := 1.6
 @export var hint_time := 6.0
 
@@ -40,7 +40,6 @@ func _ready() -> void:
 	add_child(_notice)
 	EventBus.player_stamina_changed.connect(set_stamina)
 	EventBus.bag_changed.connect(_on_bag_changed)
-	EventBus.bag_deposited.connect(_on_bag_deposited)
 	_sync_from_player()
 	resized.connect(_layout)
 	_layout()
@@ -85,7 +84,11 @@ func set_stamina(value: float, max_value: float) -> void:
 	elif value >= stamina_max * 0.25:
 		exhausted = false
 	stamina = clampf(value, 0.0, stamina_max)
-	queue_redraw()
+	_refresh_bag()
+
+## Göstergenin söyleyecek bir şeyi var mı: çantada yük var ya da dayanıklılık eksik.
+func is_shown() -> bool:
+	return bag_total > 0 or stamina_ratio() < 0.999
 
 func stamina_ratio() -> float:
 	return stamina / stamina_max
@@ -118,9 +121,6 @@ func _is_dialogue_open() -> bool:
 	var box := get_tree().get_first_node_in_group(DialogueBox.GROUP) as DialogueBox if is_inside_tree() else null
 	return box != null and box.is_showing()
 
-func _on_bag_deposited(_contents: Dictionary) -> void:
-	show_notice(tr(DEPOSIT_TEXT))
-
 func show_notice(text: String, time := -1.0) -> void:
 	_notice.text = text
 	_notice.visible = true
@@ -130,6 +130,7 @@ func show_notice(text: String, time := -1.0) -> void:
 func _refresh_bag() -> void:
 	if _bag_label == null:
 		return
+	_bag_label.visible = is_shown()
 	_bag_label.text = bag_text()
 	var c := UiStyle.PAPER
 	if is_bag_full():
@@ -140,6 +141,8 @@ func _refresh_bag() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if not is_shown():
+		return
 	var c := Vector2(size.x * 0.5, ring_radius + ring_width)
 	# Dayanıklılık halkası: koyu taban + dolu yay (tepeden saat yönünde).
 	draw_circle(c, ring_radius + ring_width * 0.5, Color(UiStyle.INK, 0.45))
