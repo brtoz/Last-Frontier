@@ -247,7 +247,10 @@ func _test_arrows() -> void:
 		z.global_position.x = _player().global_position.x + 150.0
 	await _physics(2)
 	hud.refresh_wave()
-	check(hud.wave_sides_shown().is_empty(), "zombiler ekrandayken ok söner")
+	check(hud.wave_sides_shown() == [0], "o yanda ekran dışında zombi yokken de dövülen duvarın oku yanıp söner")
+	arrows._process(WaveArrows.ALARM_SEC)
+	hud.refresh_wave()
+	check(hud.wave_sides_shown().is_empty(), "alarm bitince, zombiler ekrandayken ok söner")
 	# Duvarı aşıp öbür yana geçen zombi, geldiği yanda değil olduğu yanda gösterilir.
 	wm.living_zombies()[0].global_position.x = _player().global_position.x - 500.0
 	hud.refresh_wave()

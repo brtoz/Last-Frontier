@@ -4,3 +4,8 @@
 
 [resource]
 script = ExtResource("1")
+fog_night_modifiers = {
+&"soldier_range": 0.75,
+&"tower_range": 0.75,
+&"zombie_range": 0.75
+}

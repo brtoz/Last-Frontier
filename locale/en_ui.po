@@ -1219,3 +1219,24 @@ msgstr "Day %d · %s · %s · Region: %s"
 
 msgid "Bugün: %s · Yarın: %s"
 msgstr "Today: %s · Tomorrow: %s"
+
+msgid "Büyük sürü iki yandan gelecek"
+msgstr "A great horde comes from both sides tonight"
+
+msgid "Büyük sürü soldan gelecek"
+msgstr "A great horde comes from the left tonight"
+
+msgid "Büyük sürü sağdan gelecek"
+msgstr "A great horde comes from the right tonight"
+
+msgid "Bu gece: %s · Yarın gece: %s"
+msgstr "Tonight: %s · Tomorrow night: %s"
+
+msgid "büyük sürü"
+msgstr "great horde"
+
+msgid "sıradan sürü"
+msgstr "normal horde"
+
+msgid "%s (%d zombi)"
+msgstr "%s (%d zombies)"

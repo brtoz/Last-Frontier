@@ -62,6 +62,13 @@ extends Resource
 @export var final_runner_ratio := 0.25
 @export var final_brute_ratio := 0.2
 @export var final_spitter_ratio := 0.2
+## Büyük dalga (KARARLAR 95): ilk günü ve kaç günde bir geldiği (0: kapalı). O gece sıradan dalga `big_wave_mult`
+## katıdır (en çok `big_wave_max_count`), ertesi gece `after_big_mult` katına iner: toplam zorluk aynı kalır.
+@export var big_wave_first_day := 5
+@export var big_wave_every := 5
+@export var big_wave_mult := 1.4
+@export var big_wave_max_count := 56
+@export var after_big_mult := 0.6
 @export var walker_stats: ZombieStats
 @export var runner_stats: ZombieStats
 @export var brute_stats: ZombieStats
@@ -90,6 +97,20 @@ func settlement_factor(population: int) -> float:
 ## Yerleşim nüfusuna göre ölçeklenmiş dalga boyu (en az 1; boş dalga boş kalır).
 func scaled_count(count: int, population: int) -> int:
 	return maxi(1, roundi(float(count) * settlement_factor(population))) if count > 0 else 0
+
+func is_big_day(day: int) -> bool:
+	return big_wave_every > 0 and day >= big_wave_first_day and (day - big_wave_first_day) % big_wave_every == 0
+
+## `count`: günün sıradan (yerleşime göre ölçeklenmiş) dalgası → o gece gerçekten gelecek sayı. Büyük güne
+## denk gelen Denek 0 gecesinde büyük dalganın yerini Denek 0 alır: dalga sıradan boyda kalır.
+func night_count(count: int, day: int, with_denek0 := false) -> int:
+	if count <= 0:
+		return count
+	if is_big_day(day):
+		return count if with_denek0 else maxi(mini(roundi(float(count) * big_wave_mult), big_wave_max_count), count)
+	if is_big_day(day - 1):
+		return maxi(roundi(float(count) * after_big_mult), 1)
+	return count
 
 ## İlk gece dalgası (oyun iki köylüyle, askersiz başlar). 0: formül geçerli.
 @export var first_night_count := 2

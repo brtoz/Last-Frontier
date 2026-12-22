@@ -181,12 +181,13 @@ func _think() -> void:
 ## Hedef yoksa yerleşime yürür.
 func _think_ranged() -> void:
 	var pos := global_position
-	var unit := _search(0, TARGET_GROUPS, stats.attack_range)
+	attack.attack_range = ranged_range()
+	var unit := _search(0, TARGET_GROUPS, attack.attack_range)
 	if unit:
 		target = unit
 		_set_state(State.ATTACK)
 		return
-	var building := _search(1, BUILDING_GROUPS, stats.attack_range)
+	var building := _search(1, BUILDING_GROUPS, attack.attack_range)
 	if building:
 		target = building
 		_set_state(State.ATTACK)
@@ -198,6 +199,13 @@ func _think_ranged() -> void:
 		_set_state(State.WALK)
 	else:
 		_set_state(State.IDLE)
+
+## Menzilli türün o anki menzili. Sis askerlerinki kadar bunu da kısaltır (KARARLAR 95).
+func ranged_range() -> float:
+	return stats.attack_range * _range_mult()
+
+func _range_mult() -> float:
+	return TechManager.modifier(&"zombie_range")
 
 func _act() -> void:
 	match state:
@@ -211,7 +219,7 @@ func _act() -> void:
 			if stats.ranged and not roam_enabled:
 				# Bina hedefken hold_distance'a kadar yaklaşır; birlik hedefken durur.
 				var close_enough := target == null or not target.is_in_group(Const.GROUP_BUILDINGS) \
-					or absf(target.global_position.x - global_position.x) <= stats.hold_distance
+					or absf(target.global_position.x - global_position.x) <= stats.hold_distance * _range_mult()
 				velocity.x = 0.0 if close_enough else _dir_to(target.global_position.x) * _speed()
 				attack.try_attack(target)
 			elif target and target.is_in_group(Const.GROUP_BUILDINGS):

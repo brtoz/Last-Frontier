@@ -78,7 +78,11 @@ func _test_first_days() -> void:
 	Weather.config = Weather.config.duplicate()
 	Weather.config.start_day = 100
 	_day(4)
-	check(_same(hud.indicators(), BASE), "anlam kazanmayan gösterge 4. günde de çıkmaz: %s" % [hud.indicators()])
+	var day4: Array[StringName] = BASE.duplicate()
+	day4.append(&"horde")
+	check(_same(hud.indicators(), day4), "4. gün yalnız büyük dalga duyurusu eklenir: %s" % [hud.indicators()])
+	_day(6)
+	check(_same(hud.indicators(), BASE), "anlam kazanmayan gösterge sonra da çıkmaz: %s" % [hud.indicators()])
 	# Hepsi ilk üç günde anlam kazanır: gösterge sayısı 7'yi geçmez.
 	_day(1)
 	var um := map.get_node("Systems/UnitManager") as UnitManager

@@ -7,7 +7,8 @@ extends Control
 ##   ve dalga temizlenince söner.
 ## - Duvar alarmı: ekranda olmayan bir duvar dövülürken o yandaki ok büyür ve hızla yanıp söner; alarm
 ##   başlayınca `wall_alarm` yayılır.
-## - Telsiz Yükselticisi: oklar sabahtan görünür ve o yandan gelecek (gece: kalan) zombi sayısını yazar.
+## - Telsiz Yükselticisi: oklar sabahtan görünür ve o yandan gelecek (gece: kalan) zombi sayısını yazar. Büyük
+##   dalganın sayısını da bir gün önceden verir (`Hud.refresh_horde`).
 ## Yan, yerleşime göredir: oyuncu uzaktayken de "sağ" yerleşimin sağ duvarı demektir.
 
 ## Oklar bu akşam ilk kez belirdi (yanlar: 0 sol, 1 sağ; kalabalık olan önce).
@@ -65,7 +66,11 @@ func _on_building_attacked(building: Node) -> void:
 
 ## O yanda ekran dışındaki bir duvar şu an dövülüyor mu.
 func is_alarmed(side: int) -> bool:
-	return _alarm_left[side] > 0.0
+	return _alarm_left[side] > 0.0 and _wave_running()
+
+func _wave_running() -> bool:
+	var wm := _wave_manager()
+	return DayNightManager.is_night() and wm != null and wm.wave_active
 
 ## Okları hemen yeniden hesaplar.
 func refresh() -> void:
@@ -82,7 +87,7 @@ func refresh() -> void:
 func sides() -> Array[int]:
 	var out: Array[int] = []
 	for s in [0, 1]:
-		if _counts[s] > 0:
+		if _counts[s] > 0 or is_alarmed(s):
 			out.append(s)
 	if out.size() == 2 and _counts[1] > _counts[0]:
 		out.reverse()

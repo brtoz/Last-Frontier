@@ -1187,8 +1187,8 @@ msgstr "A filtered mask. Halves the chance of infection from spitters."
 msgid "Telsiz Yükselticisi"
 msgstr "Radio Booster"
 
-msgid "Telsizin menzilini artıran anten. Gece sürüsünün yönü sabahtan bilinir; ok, o yandan kaç zombi geleceğini de yazar."
-msgstr "An antenna that extends the radio's range. You know the horde's direction from morning, and the arrow shows how many zombies come from that side."
+msgid "Telsizin menzilini artıran anten. Gece sürüsünün yönü ve her yandan kaç zombi geleceği sabahtan, büyük sürünün sayısı bir gün önceden bilinir."
+msgstr "An antenna that extends the radio's range. From morning you know the horde's direction and how many zombies come from each side; a great horde's size you know a day ahead."
 
 msgid "Yaprak örtülü kapak"
 msgstr "Leaf-covered hatch"

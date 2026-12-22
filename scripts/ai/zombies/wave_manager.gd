@@ -8,9 +8,11 @@ extends Node
 ##   yayılarak, birden çok GRUP hâlinde doğar. Sayı, tür karışımı (Walker/Runner/Brute/Spitter), iki
 ##   yönden geliş oranı ve grup sayısı güne ve hikâye bölümüne göre artar (WaveConfig).
 ## - `denek0_gecesi` bayrağı varsa ve `denek0_olduruldu` yoksa dalgaya Denek 0 katılır.
-## - `final_gecesi` bayrağı varsa (ve `final_gecesi_tamam` yoksa) o gece en büyük dalga gelir (iki yönden,
+## - `final_gecesi` bayrağı varsa (ve `final_gecesi_tamam` yoksa) o gece final dalgası gelir (iki yönden,
 ##   tüm türler); dalga temizlenince `final_gecesi_tamam` bayrağı konur. Final gecesi temizlenene kadar
 ##   sabah olmaz (`DayNightManager.night_hold`, güvenlik sınırı aşılırsa ertesi gece tekrar).
+## - Büyük dalga (`WaveConfig.is_big_day`): 5. gece ve sonra her 5 gecede bir; ertesi gece hafiftir. Final
+##   gecesinde yalnız final dalgası gelir; Denek 0 gecesinde büyük dalganın yerini Denek 0 alır.
 ## - Dalganın tüm zombileri doğup öldürülünce `wave_cleared(day)` yayılır ve gece erken biter
 ##   (`DayNightManager.end_night_early`). Final ve Denek 0 gecelerinde erken şafak yoktur.
 ## - İlk gece (`WaveConfig.two_sided_from_day` öncesi) dalga tek yandan gelir.
@@ -64,8 +66,9 @@ func _ready() -> void:
 	EventBus.night_started.connect(start_wave)
 	EventBus.day_started.connect(_on_day_started)
 
+## Günün dalgası (büyük ve hafif gece dahil; yerleşim ölçeği, final ve Denek 0 hariç).
 func wave_size_for_day(day: int) -> int:
-	return config.wave_size(day, StoryState.chapter)
+	return config.night_count(config.wave_size(day, StoryState.chapter), day)
 
 func runner_count_for_day(day: int) -> int:
 	return config.runner_count(day, StoryState.chapter)
@@ -99,6 +102,8 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 	_shuffle_kinds(kinds)
 	if not final and scale_with_settlement:
 		_scale_kinds(kinds, config.scaled_count(kinds.size(), Settlement.population()))
+	if not final:
+		_scale_kinds(kinds, config.night_count(kinds.size(), day, with_denek0))
 	var groups := config.final_groups if final else config.group_count(day)
 	groups = clampi(groups, 1, maxi(kinds.size(), 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
@@ -141,6 +146,22 @@ func next_wave_counts() -> Array[int]:
 			counts[side] += maxi(int(e["kinds"][k]), 0)
 	return counts
 
+## Bugünün gecesi büyük mü: takvim günü ya da final.
+func is_big_tonight() -> bool:
+	return config.is_big_day(DayNightManager.day) or final_due()
+
+func is_big_tomorrow() -> bool:
+	return config.is_big_day(DayNightManager.day + 1)
+
+## Yarın gece beklenen zombi sayısı (bugünkü nüfus ve bölümle; hikâye baskınları bilinmez).
+func tomorrow_count() -> int:
+	var c := wave_side_counts(DayNightManager.day + 1, StoryState.chapter, false, false)
+	return c[0] + c[1]
+
+## Bu geceden kalan zombi sayısı: doğmamışlar ve yaşayanlar. Dalga yokken 0.
+func remaining_count() -> int:
+	return plan.size() + living_zombies().size() if wave_active else 0
+
 ## Bu gecenin dalgasından henüz doğmamış zombi sayısı [sol, sağ].
 func unspawned_counts() -> Array[int]:
 	var counts: Array[int] = [0, 0]
@@ -160,6 +181,8 @@ func wave_side_counts(day: int, chapter: int, final: bool, with_denek0: bool) ->
 		total += int(comp.get(kind, 0))
 	if not final and scale_with_settlement:
 		total = config.scaled_count(total, Settlement.population())
+	if not final:
+		total = config.night_count(total, day, with_denek0)
 	var groups := clampi(config.final_groups if final else config.group_count(day), 1, maxi(total, 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
 	var per_group := int(ceil(float(total) / float(groups)))

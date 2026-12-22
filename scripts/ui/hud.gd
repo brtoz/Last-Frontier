@@ -3,7 +3,8 @@ extends Control
 ## Ana oyun ekranı bilgileri (GDD 15.1, KARARLAR 94). Sol üstte ince iki satır ve altında görev satırı durur.
 ## Sürekli görünenler: liderin canı ve mermisi, nüfus, odun, metal, yiyecek, tek satır görev. Mermi stoğu, ilaç,
 ## yakıt, moral ve hava ilk kez anlam kazanınca eklenir (`HudUnlocks`). Gün numarası yalnız sabah birkaç saniye
-## belirir. Saat, bölge adı ve gizlenen her şey yönetim ekranındadır.
+## belirir; gece aynı yerde kalan zombi sayısı durur. Büyük dalganın bir gün öncesinden o geceye kadar yanında
+## büyük sürü simgesi vardır ("→" ile: yarın gece). Saat, bölge adı ve gizlenen her şey yönetim ekranındadır.
 ## Yazılı bildirim (`notify`) yalnız kayıp, görev ve oyuncunun yapabileceği bir şey olduğunda çıkar.
 ## Ekran kenarında gece dalgasının ve görev hedefinin okları (`WaveArrows`, `QuestArrow`), Karargâh alarmı (`HqAlarm`).
 
@@ -25,6 +26,13 @@ var _day_label: Label
 var _phase_icon: TextureRect
 var _day_box: HBoxContainer
 var _day_left := 0.0
+var _left_box: HBoxContainer
+var _left_icon: TextureRect
+var _left_label: Label
+var _horde_box: HBoxContainer
+var _horde_arrow: Label
+var _horde_icon: TextureRect
+var _horde_label: Label
 var _hp_icon: TextureRect
 var _res_icons: Dictionary = {}
 var _res_labels: Dictionary = {}
@@ -120,7 +128,10 @@ func _ready() -> void:
 		refresh_wave()
 		refresh_quest())
 	EventBus.story_chapter_changed.connect(func(_c: int) -> void: refresh_wave())
+	EventBus.wave_started.connect(func(_d: int, _n: int) -> void: refresh_wave())
 	EventBus.wave_cleared.connect(func(_d: int) -> void: refresh_wave())
+	EventBus.zombie_died.connect(func(_z: Node) -> void: refresh_horde())
+	EventBus.story_flag_set.connect(func(_f: StringName) -> void: refresh_horde())
 	EventBus.equipment_found.connect(func(_e: StringName) -> void: refresh_wave())
 	# Sinyaller sahne kurulurken kaçmış olabilir: ilk değerleri doğrudan oku.
 	for type in shown_resources:
@@ -206,7 +217,7 @@ func _build() -> void:
 	_forecast_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
 	_forecast_icon.modulate = Color(1, 1, 1, 0.8)
 	_weather_box.add_child(_forecast_icon)
-	# Gün numarası (sabah birkaç saniye); sonda durur ki belirip kaybolunca öbürleri kaymasın.
+	# Geçici yer (sonda durur ki belirip kaybolunca öbürleri kaymasın): sabah gün numarası, gece kalan zombi.
 	_day_box = _row(4)
 	_day_box.visible = false
 	top.add_child(_day_box)
@@ -214,6 +225,21 @@ func _build() -> void:
 	_day_box.add_child(_phase_icon)
 	_day_label = UiStyle.make_label("", UiStyle.LAMP)
 	_day_box.add_child(_day_label)
+	_left_box = _row(2)
+	top.add_child(_left_box)
+	_left_icon = UiIcons.make_icon(UiIcons.icon(&"zombie"))
+	_left_box.add_child(_left_icon)
+	_left_label = UiStyle.make_label("", UiStyle.PAPER)
+	_left_box.add_child(_left_label)
+	# Büyük dalga duyurusu: gün numarasının yanında.
+	_horde_box = _row(2)
+	top.add_child(_horde_box)
+	_horde_arrow = UiStyle.make_label("→", UiStyle.STONE_LIGHT)
+	_horde_box.add_child(_horde_arrow)
+	_horde_icon = UiIcons.make_icon(UiIcons.icon(&"horde"))
+	_horde_box.add_child(_horde_icon)
+	_horde_label = UiStyle.make_label("", UiStyle.PAPER)
+	_horde_box.add_child(_horde_label)
 
 	# Kaynaklar: ikon + miktar (ad ikonun ipucunda; resource_text() adı ve kapasiteyi de verir)
 	var res_row := _row(6)
@@ -464,17 +490,47 @@ func refresh_population() -> void:
 		notify(tr("Nüfus sınırı doldu (%d/%d): Karargâhı geliştir") % [pop, cap], UiStyle.WARN)
 	_pop_full = full
 
-## Dalga yönü oklarını yeniler (`WaveArrows`).
+## Dalga yönü oklarını (`WaveArrows`), kalan zombi sayısını ve büyük dalga duyurusunu yeniler.
 func refresh_wave() -> void:
 	_status_ready = true
 	wave_arrows.refresh()
+	refresh_horde()
+
+func _wave_manager() -> WaveManager:
+	return get_tree().get_first_node_in_group(WaveManager.GROUP) as WaveManager if is_inside_tree() else null
+
+## Gece: kalan zombi sayısı (büyük gecede büyük sürü simgesiyle). Gündüz: bu gece ya da yarın gece büyük
+## dalga varsa simgesi; Telsiz Yükselticisi varsa yanında o gece gelecek sayı.
+func refresh_horde() -> void:
+	var wm := _wave_manager()
+	var night := DayNightManager.is_night()
+	var left := wm.remaining_count() if wm != null and night else 0
+	if left > 0:
+		_day_box.visible = false
+	_left_box.visible = left > 0
+	_left_label.text = str(left)
+	var tonight := wm != null and wm.is_big_tonight()
+	_left_icon.texture = UiIcons.icon(&"horde" if tonight else &"zombie")
+	var tomorrow := wm != null and not tonight and wm.is_big_tomorrow()
+	_horde_box.visible = not night and (tonight or tomorrow)
+	_horde_arrow.visible = tomorrow
+	var count := 0
+	if _horde_box.visible and Equipment.has(WaveArrows.RADIO):
+		var tonight_counts := wm.next_wave_counts()
+		count = tonight_counts[0] + tonight_counts[1] if tonight else wm.tomorrow_count()
+	_horde_label.visible = count > 0
+	_horde_label.text = str(count)
 
 ## Ok akşam ilk belirdiğinde yönü bir kez yazıyla da söyler.
 func _on_wave_warned(sides: Array[int]) -> void:
-	var text := tr("Gece sürüsü iki yandan gelecek")
-	if sides.size() == 1:
-		text = tr("Gece sürüsü soldan gelecek") if sides[0] == 0 else tr("Gece sürüsü sağdan gelecek")
-	notify(text, UiStyle.WARN)
+	var wm := _wave_manager()
+	var big := wm != null and wm.is_big_tonight()
+	var text := tr("Büyük sürü iki yandan gelecek") if big else tr("Gece sürüsü iki yandan gelecek")
+	if sides.size() == 1 and sides[0] == 0:
+		text = tr("Büyük sürü soldan gelecek") if big else tr("Gece sürüsü soldan gelecek")
+	elif sides.size() == 1:
+		text = tr("Büyük sürü sağdan gelecek") if big else tr("Gece sürüsü sağdan gelecek")
+	notify(text, UiStyle.BAD if big else UiStyle.WARN)
 
 func _on_wall_alarm(side: int) -> void:
 	notify(tr("Sol duvar saldırıda!") if side == 0 else tr("Sağ duvar saldırıda!"), UiStyle.BAD)
@@ -634,11 +690,25 @@ func is_day_shown() -> bool:
 func health_text() -> String:
 	return "%d/%d" % [ceili(_health), int(_max_health)]
 
-## Şu an ekranda duran kalıcı göstergeler (gün numarası geçicidir, sayılmaz).
+## Gece kalan zombi sayısı ("": gündüz ya da dalga bitti).
+func zombies_left_text() -> String:
+	return _left_label.text if _left_box.visible else ""
+
+## Büyük dalga duyurusu: &"tonight", &"tomorrow" ya da &"" (yok; gece sayacın simgesi büyür, duyuru kalkar).
+func horde_warning() -> StringName:
+	if not _horde_box.visible:
+		return &""
+	return &"tomorrow" if _horde_arrow.visible else &"tonight"
+
+## Duyurunun yanındaki sayı ("": Telsiz Yükselticisi yok).
+func horde_count_text() -> String:
+	return _horde_label.text if _horde_box.visible and _horde_label.visible else ""
+
+## Şu an ekranda duran kalıcı göstergeler (gün numarası ve onun yerindeki gece sayacı geçicidir, sayılmaz).
 func indicators() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for e: Array in [[&"health", _hp_icon], [&"leader_ammo", _ammo_label], [&"population", _pop_label],
-			[HudUnlocks.MORALE, _morale_box], [HudUnlocks.WEATHER, _weather_box], [&"quest", _quest_label]]:
+			[HudUnlocks.MORALE, _morale_box], [HudUnlocks.WEATHER, _weather_box], [&"horde", _horde_box], [&"quest", _quest_label]]:
 		if (e[1] as Control).is_visible_in_tree():
 			out.append(e[0])
 	for type: StringName in _res_boxes:

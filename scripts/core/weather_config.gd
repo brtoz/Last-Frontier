@@ -8,5 +8,6 @@ extends Resource
 @export var fog_chance := 0.12
 ## Yağmurda (gündüz ve gece) uygulanan çarpanlar.
 @export var rain_modifiers: Dictionary = {&"build_speed": 0.85, &"repair_speed": 0.85, &"production_speed": 0.85}
-## Sisli günün yalnızca gecesinde uygulanan çarpanlar.
-@export var fog_night_modifiers: Dictionary = {&"soldier_range": 0.75, &"tower_range": 0.75}
+## Sisli günün yalnızca gecesinde uygulanan çarpanlar. `zombie_range`: menzilli zombinin (Spitter) menzili;
+## askerinkinden az kısalırsa zombi askerlerin erişemeyeceği yerden tükürür ve gece bitmez.
+@export var fog_night_modifiers: Dictionary = {&"soldier_range": 0.75, &"tower_range": 0.75, &"zombie_range": 0.75}

@@ -82,6 +82,8 @@ var _barracks_label: Label
 var _time_label: Label
 var _weather_icon: TextureRect
 var _weather_label: Label
+var _horde_icon: TextureRect
+var _horde_label: Label
 var _morale_icon: TextureRect
 var _morale_label: Label
 var _morale_effect_label: Label
@@ -286,6 +288,14 @@ func _build_settlement_section(page: VBoxContainer) -> void:
 	_weather_label = UiStyle.make_label("")
 	_weather_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	wrow.add_child(_weather_label)
+	var hrow := HBoxContainer.new()
+	hrow.add_theme_constant_override("separation", 4)
+	page.add_child(hrow)
+	_horde_icon = UiIcons.make_icon(UiIcons.icon(&"zombie"))
+	hrow.add_child(_horde_icon)
+	_horde_label = UiStyle.make_label("")
+	_horde_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hrow.add_child(_horde_label)
 	var mrow := HBoxContainer.new()
 	mrow.add_theme_constant_override("separation", 4)
 	page.add_child(mrow)
@@ -505,6 +515,22 @@ func _on_swap_pressed(from_role: StringName, to_role: StringName) -> void:
 	_refresh_population()
 
 # --- B1: yerleşim bölümü ---
+## Bu gecenin ve yarın gecenin sürüsü; sayılar Telsiz Yükselticisi ister.
+func _refresh_horde() -> void:
+	var wm := get_tree().get_first_node_in_group(WaveManager.GROUP) as WaveManager
+	_horde_icon.get_parent().visible = wm != null
+	if wm == null:
+		return
+	var tonight := wm.is_big_tonight()
+	var tomorrow := not wm.final_due() and wm.is_big_tomorrow()
+	var counts := wm.next_wave_counts()
+	_horde_icon.texture = UiIcons.icon(&"horde" if tonight or tomorrow else &"zombie")
+	_horde_label.text = tr("Bu gece: %s · Yarın gece: %s") % [_horde_text(tonight, counts[0] + counts[1]), _horde_text(tomorrow, wm.tomorrow_count())]
+
+static func _horde_text(big: bool, count: int) -> String:
+	var kind := UiStyle.tx("büyük sürü") if big else UiStyle.tx("sıradan sürü")
+	return UiStyle.tx("%s (%d zombi)") % [kind, count] if Equipment.has(WaveArrows.RADIO) else kind
+
 func _refresh_settlement(force := false) -> void:
 	if not _open and not force:
 		return
@@ -517,6 +543,7 @@ func _refresh_settlement(force := false) -> void:
 		_time_label.text = tr("Gün %d · %s · %s") % [DayNightManager.day, clock, phase]
 	_weather_icon.texture = UiIcons.icon(Hud.WEATHER_ICONS.get(Weather.current, &"weather_clear"))
 	_weather_label.text = tr("Bugün: %s · Yarın: %s") % [Hud.weather_name(Weather.current), Hud.weather_name(Weather.forecast)]
+	_refresh_horde()
 	var tier := Settlement.morale_tier()
 	_morale_icon.texture = UiIcons.icon(Hud.MORALE_ICONS.get(tier, &"morale_normal"))
 	_morale_label.text = tr("Moral: %d (%s)") % [roundi(Settlement.morale), Hud.morale_tier_name(tier)]
@@ -942,6 +969,9 @@ func time_line() -> String:
 
 func weather_line() -> String:
 	return _weather_label.text
+
+func horde_line() -> String:
+	return _horde_label.text
 
 func morale_line() -> String:
 	return _morale_label.text
