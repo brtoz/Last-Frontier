@@ -13,6 +13,8 @@ extends Control
 		Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]
 ## Mühimmat bu değerin altına inince uyarı renginde görünür; asker varsa bir kez bildirilir.
 @export var ammo_low_threshold := 10
+## Liderin canı bu oranın altına inince çubuk kırmızıdır ve bir kez bildirilir.
+@export_range(0.0, 1.0) var health_low_ratio := 0.3
 ## Bildirim satırlarının ekranda kalma süresi (sn) ve en çok kaç satır görüneceği.
 @export var notice_duration := 4.0
 @export var max_notices := 3
@@ -91,6 +93,8 @@ const STORE_REARM := 0.8
 const AMMO_WORKSHOP := "ammo_workshop"
 ## Azalan asker mermisi bildirildi mi (stok eşiğin iki katına çıkınca yeniden kurulur).
 var _ammo_warned := false
+## Liderin azalan canı bildirildi mi (can dolunca yeniden kurulur).
+var _health_warned := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -461,7 +465,12 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	_max_health = maxf(maximum, 0.001)
 	var ratio := clampf(_health / _max_health, 0.0, 1.0)
 	_hp_fill.size.x = (HP_BAR_SIZE.x - 2.0) * ratio
-	_hp_fill.color = UiStyle.GOOD if ratio > 0.6 else (UiStyle.WARN if ratio > 0.3 else UiStyle.BAD)
+	_hp_fill.color = UiStyle.GOOD if ratio > 0.6 else (UiStyle.WARN if ratio >= health_low_ratio else UiStyle.BAD)
+	if ratio >= 1.0:
+		_health_warned = false
+	elif ratio > 0.0 and ratio < health_low_ratio and not _health_warned and _status_ready and not SaveManager.is_loading():
+		_health_warned = true
+		notify(tr("Canın azaldı: Karargâh'ın yanında dolar"), UiStyle.BAD)
 
 # --- Moral, hava, nüfus ---
 ## Moral, hava, nüfus ve dalga yönünü autoload'lardan yeniden okur.

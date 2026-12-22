@@ -31,8 +31,13 @@ const REWARD_OFFSET := 28.0
 @export var danger_override := -1
 ## Boş değilse ödül türü; boşsa bölgenin öne çıkan kaynaklarından sıra ile seçilir.
 @export var reward_type: StringName = &""
+## İlk kurtarma görevinin yolundaki nokta: ilk kez temizlenene kadar grup `EncounterConfig.gentle_first_size`
+## boyundadır (KARARLAR 101). Yenilenen grup bölgenin olağan boyundadır.
+@export var gentle_first := false
 
 var cleared_state := false
+## Nokta en az bir kez temizlendi mi (`gentle_first` artık geçmez).
+var ever_cleared := false
 var days_left := 0
 ## Ödül alındıktan sonra yenisinin çıkmasına kalan gün.
 var reward_cooldown := 0
@@ -74,7 +79,8 @@ func danger_level() -> int:
 	return data.danger_level if data else 0
 
 func group_size() -> int:
-	return config.size_for_danger(danger_level())
+	var size := config.size_for_danger(danger_level())
+	return mini(size, config.gentle_first_size) if gentle_first and not ever_cleared else size
 
 func runner_count() -> int:
 	return config.runner_count_for_danger(danger_level())
@@ -144,6 +150,7 @@ func _on_zombie_died(z: Node) -> void:
 
 func _on_cleared() -> void:
 	cleared_state = true
+	ever_cleared = true
 	days_left = config.respawn_days
 	_ensure_reward()
 	cleared.emit(self)
@@ -225,7 +232,8 @@ func get_save_id() -> String:
 	return "encounter:" + (encounter_id if encounter_id != "" else String(name))
 
 func get_save_data() -> Dictionary:
-	var d := {"cleared": cleared_state, "days_left": days_left, "reward_cooldown": reward_cooldown}
+	var d := {"cleared": cleared_state, "days_left": days_left, "reward_cooldown": reward_cooldown,
+			"ever_cleared": ever_cleared}
 	if reward_pending():
 		d["reward"] = {"type": String(_reward_type), "amount": _reward_amount}
 	return d
@@ -235,6 +243,8 @@ func load_save_data(data: Dictionary) -> void:
 	cleared_state = bool(data.get("cleared", false))
 	days_left = int(data.get("days_left", 0))
 	reward_cooldown = int(data.get("reward_cooldown", 0))
+	# Eski kayıtta alan yok: `gentle_first` noktası orada da ilk temizliğe kadar küçük kalır.
+	ever_cleared = bool(data.get("ever_cleared", false))
 	_free_reward()
 	_clear_zombies()
 	var r: Variant = data.get("reward")

@@ -180,10 +180,12 @@ cache_id = "kasaba_kiler"
 [node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(800, 0)
 encounter_id = "kasaba_1"
+gentle_first = true
 
 [node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1700, 0)
 encounter_id = "kasaba_2"
+gentle_first = true
 
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2500, 0)
@@ -195,10 +197,10 @@ encounter_id = "kasaba_3"
 position = Vector2(1300, 0)
 
 [node name="DocSpot2" type="Marker2D" parent="StoryMarkers"]
-position = Vector2(2400, 0)
+position = Vector2(2230, 0)
 
 [node name="DocSpot3" type="Marker2D" parent="StoryMarkers"]
-position = Vector2(3300, 0)
+position = Vector2(2075, 0)
 
 [node name="Doc_atlas_logosu" parent="StoryMarkers/DocSpot1" instance=ExtResource("q_doc_scene")]
 document = ExtResource("q_doc_atlas_logosu")

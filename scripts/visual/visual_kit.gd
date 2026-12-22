@@ -69,10 +69,11 @@ static func top_y(node: Node2D) -> float:
 						base += tex.get_height() * 0.5
 					break
 		if tex != null:
-			return base - tex.get_height() * 0.5 + _blank_top(tex)
+			return base - tex.get_height() * 0.5 + blank_top(tex)
 	return DEFAULT_TOP
 
-static func _blank_top(tex: Texture2D) -> float:
+## Karenin üstündeki saydam boşluk (px).
+static func blank_top(tex: Texture2D) -> float:
 	var id := tex.get_instance_id()  # dokunun kendisi tutulmaz: önbellek onu bellekte alıkoymasın
 	if not _top_cache.has(id):
 		var img := tex.get_image()

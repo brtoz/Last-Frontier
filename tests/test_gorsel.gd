@@ -23,6 +23,7 @@ func run() -> int:
 	await _test_zombie_mapping()
 	await _test_unit_mapping()
 	await _test_player_mapping()
+	await _test_crowd_spread()
 	await _test_survivor()
 	await _test_building_states()
 	await _test_construction()
@@ -304,6 +305,32 @@ func _test_unit_mapping() -> void:
 	VisualKit.frames_override.clear()
 
 # --- 5. Oyuncu ---
+## Sıkışık duran askerin yalnız çizimi açılır; gövdesi, tek duran asker ve köylü yerinde kalır.
+func _test_crowd_spread() -> void:
+	var list: Array[Unit] = []
+	for i in 6:
+		var u := UNIT_SCENE.instantiate() as Unit
+		u.role = Const.ROLE_WORKER if i == 5 else Const.ROLE_SOLDIER
+		u.position = Vector2(500.0 - i * 8.0 if i < 4 else (100.0 if i == 4 else 492.0), 0)
+		add_child(u)
+		u.process_mode = Node.PROCESS_MODE_DISABLED
+		list.append(u)
+	var out := CrowdSpread.compute(list, 0.0)
+	var xs: Array = list.slice(0, 4).map(func(u: Unit) -> float: return u.position.x + (out[u.get_instance_id()] as Vector2).x)
+	check(is_equal_approx(xs[0], 500.0), "en dıştaki asker yerinde: %s" % [xs])
+	for i in 3:
+		check(xs[i] - xs[i + 1] >= CrowdSpread.GAP - 1.0, "askerler arası en az %d px çizilir: %s" % [int(CrowdSpread.GAP), xs])
+		check((out[list[i].get_instance_id()] as Vector2).y != (out[list[i + 1].get_instance_id()] as Vector2).y, "komşu askerler ayrı derinlikte")
+	check(out[list[4].get_instance_id()] == Vector2.ZERO, "tek duran asker kaymaz")
+	check(not out.has(list[5].get_instance_id()), "köylü sayılmaz")
+	check(out == CrowdSpread.compute(list, 0.0), "dizilim kararlı")
+	list[1].velocity.x = 60.0
+	check(not CrowdSpread.compute(list, 0.0).has(list[1].get_instance_id()), "yürüyen asker dizilmez")
+	check(is_equal_approx(list[2].global_position.x, 484.0), "gerçek konum değişmez")
+	for u in list:
+		u.free()
+	await _wait(1)
+
 func _test_player_mapping() -> void:
 	var p := PLAYER_SCENE.instantiate() as Player
 	p.use_spawn_marker = false

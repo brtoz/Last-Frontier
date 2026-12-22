@@ -96,6 +96,15 @@ func _process(delta: float) -> void:
 		return
 	sync_frames()
 	update_animation()
+	if kind == Kind.UNIT:
+		_spread(delta)
+
+## Sıkışık duran askerin çizimini yana ve derinliğe açar (`CrowdSpread`); gövdesi yerinde kalır.
+func _spread(delta: float) -> void:
+	var goal := CrowdSpread.offset_of(body) if body.get("role") == Const.ROLE_SOLDIER else Vector2.ZERO
+	if visual.position != goal:
+		visual.position = visual.position.move_toward(goal, CrowdSpread.SPEED * delta)
+		visual.z_index = int(goal.y > 0.0)
 
 ## Rol/türe uygun kare dosyasını yükler (değiştiyse).
 func sync_frames() -> void:
@@ -250,7 +259,7 @@ func _on_attacked(target: Node, _damage: float) -> void:
 		return
 	play_transient(&"attack")
 	if kind == Kind.UNIT and String(body.get("role")) == String(Const.ROLE_SOLDIER) and not bool(body.get("melee")):
-		Fx.muzzle_flash(body, body.global_position + Vector2(10.0 * visual.facing(), -19.0), visual.facing())
+		Fx.muzzle_flash(body, visual.global_position + Vector2(10.0 * visual.facing(), -19.0), visual.facing())
 	elif kind == Kind.ZOMBIE and target is Node and (target as Node).is_in_group(Const.GROUP_BUILDINGS):
 		var t2 := target as Node2D
 		var x := (body.global_position.x + t2.global_position.x) * 0.5 if t2 else body.global_position.x
@@ -279,7 +288,7 @@ func _on_died() -> void:
 	Fx.effect(body, blood, body.global_position + Vector2(0, -12), -visual.facing())
 	if not visual.has_frames():
 		return
-	var off := visual.sprite.offset
+	var off := visual.sprite.offset + visual.position
 	var corpse := Fx.remains(body, visual.frames, &"death", visual.sprite.flip_h, off, corpse_hold)
 	if corpse:
 		visual.visible = false

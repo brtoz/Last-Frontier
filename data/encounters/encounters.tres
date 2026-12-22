@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_cfg")
+gentle_first_size = 1

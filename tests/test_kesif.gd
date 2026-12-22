@@ -24,6 +24,7 @@ func run() -> int:
 	await _test_clear_reward_respawn()
 	await _test_frozen_region()
 	await _test_save_load()
+	await _test_gentle_first()
 	_test_region_scenes()
 	_ground.free()
 	ResourceManager.reset()
@@ -289,6 +290,28 @@ func _test_save_load() -> void:
 	check(r.alive_count() == full and not r.cleared_state, "temizlenmemiş nokta yüklenince yeniden dolar")
 	_cleanup([s3[0]])
 
+## İlk kurtarma yolundaki nokta: ilk temizliğe kadar küçük grup, yenilenince ve kayıttan sonra olağan boy.
+func _test_gentle_first() -> void:
+	var cfg := _fast_config()
+	var s := _setup(&"kasaba", 0.0, cfg)
+	var p := s[1] as EncounterPoint
+	p.gentle_first = true
+	await _frames(2)
+	check(p.alive_count() == cfg.gentle_first_size and p.alive_count() > 0 and p.alive_count() < cfg.size_for_danger(1), "ilk grup küçük ama boş değil (%d)" % p.alive_count())
+	var before := p.get_save_data()
+	_kill_all(p)
+	p.respawn()
+	check(p.alive_count() == cfg.size_for_danger(1), "yenilenen grup olağan boyda (%d)" % p.alive_count())
+	var after: Dictionary = JSON.parse_string(JSON.stringify(p.get_save_data()))
+	p.load_save_data(before)
+	check(p.alive_count() == cfg.gentle_first_size, "temizlenmemiş nokta kayıttan da küçük gelir")
+	p.load_save_data(after)
+	check(p.alive_count() == cfg.size_for_danger(1), "temizlenmiş nokta kayıttan olağan boyda gelir")
+	p.load_save_data({"cleared": false, "days_left": 0})
+	check(p.alive_count() == cfg.gentle_first_size, "alanı olmayan eski kayıt yüklenir")
+	_cleanup([s[0]])
+	await _frames(2)
+
 # --- 8. Bölge sahnelerindeki noktalar ---
 func _test_region_scenes() -> void:
 	var ids: Dictionary = {}
@@ -304,4 +327,6 @@ func _test_region_scenes() -> void:
 			check(pt.position.x > 0.0 and pt.position.x < r.width, "%s: nokta bölge içinde" % id)
 			check(not ids.has(pt.encounter_id) and pt.encounter_id != "", "%s: kimlik benzersiz (%s)" % [id, pt.encounter_id])
 			ids[pt.encounter_id] = true
+		if id == &"kasaba":
+			check(pts.filter(func(pt: EncounterPoint) -> bool: return pt.gentle_first).size() == 2, "ilk kurtarma yolundaki iki nokta hafif başlar, üçüncüsü olağan")
 		r.free()

@@ -99,6 +99,7 @@ func run() -> int:
 	await _test_four_soldiers()
 	await _test_later_targets()
 	_test_prompt_over_progress()
+	_test_progress_place()
 	_test_freed_target()
 	_test_store_notice()
 	map.free()
@@ -392,6 +393,43 @@ func _test_four_soldiers() -> void:
 	await _stock(Const.RES_FOOD, 1)
 	hud._process(Hud.POLL_SEC)
 	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: birini silahlandır", "köylü çokken askı: %s" % hud.quest_text())
+	# Askıdan sonra: nüfus dolu ve bedel yetiyorsa Karargâh; duvarın yükseltmesi hâlâ önce gelir.
+	await _stock(Const.RES_METAL, 0)
+	var crowd: Array[Node] = []
+	while Settlement.population() < Settlement.population_cap():
+		crowd.append(_um().spawn_unit(Const.ROLE_ENGINEER, Vector2(50, 0), 1.0))
+		await _frames(1)
+	hud._process(Hud.POLL_SEC)
+	check(not qm.main_build_sites().has(_site("Headquarters")), "bedeli yetmeyen Karargâh gösterilmez: %s" % hud.quest_text())
+	var step_walls := {}
+	var unseen: Array[BuildSite] = []
+	for nm: String in ["WallLeft", "WallRight", "WallNearLeft", "WallNearRight"]:
+		if _site(nm).state == BuildSite.State.BUILT:
+			step_walls[nm] = _site(nm).building.level
+			_site(nm).building.level = _site(nm).building_data.max_level()
+	var roles := {}
+	for u: Unit in _um().get_units():
+		roles[u] = u.role
+		u.set_role(Const.ROLE_ENGINEER)
+	await _stock(Const.RES_WOOD, 60)
+	await _stock(Const.RES_METAL, 40)
+	for nm: String in ["WallLeft", "WallRight", "WallNearLeft", "WallNearRight"]:
+		if _site(nm).state == BuildSite.State.EMPTY and _site(nm).revealed:
+			_site(nm).revealed = false
+			unseen.append(_site(nm))
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: Karargâh'ı geliştir" and _mark("Headquarters"), "nüfus dolu, kaynak yeterli: Karargâh: %s" % hud.quest_text())
+	for nm: String in step_walls:
+		_site(nm).building.level = step_walls[nm]
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: duvarları güçlendir", "duvar yükseltmesi Karargâh'tan önce: %s" % hud.quest_text())
+	for s in unseen:
+		s.revealed = true
+	for u: Unit in roles:
+		u.set_role(roles[u])
+	for u in crowd:
+		u.free()
+	await _stock(Const.RES_WOOD, 0)
 	await _stock(Const.RES_METAL, 0)
 	hud._process(Hud.POLL_SEC)
 	check(hud.quest_text() == "Görev: Geceye hazırlan: duvarları güçlendir" and not qm.main_build_sites().is_empty(), "3. günün kazığı beşinci geceye kalmaz, satır da öyle demez: %s" % hud.quest_text())
@@ -446,10 +484,48 @@ func _test_prompt_over_progress() -> void:
 	var to_screen := button.get_viewport().get_canvas_transform()
 	var block := Vector2(80, 20)
 	var at := to_screen * r.get_center() + Vector2(20, 10)
-	var moved := button._above_progress(block, at)
+	var moved := button._above_marks(block, at)
 	check(not (to_screen * r).intersects(Rect2(moved - Vector2(40, 20), block)) and moved.y < at.y, "ad çubuğun üstüne çıkar")
-	check(button._above_progress(block, at + Vector2(200, 0)) == at + Vector2(200, 0), "uzaktaki ad yerinde kalır")
+	check(button._above_marks(block, at + Vector2(200, 0)) == at + Vector2(200, 0), "uzaktaki ad yerinde kalır")
 	bar.visible = false
+	# Komşunun görev işareti de örtülmez (kule, duvarın dibindedir).
+	var wall := _site("WallNearRight")
+	check(not wall.goal_mark_rect().has_area() or wall.get_node("GoalMark").visible, "işaret yokken yeri boş")
+	var mark := BuildSiteVisual.GoalMark.new()
+	var kept := wall.get_node_or_null("GoalMark")
+	if kept != null:
+		wall.remove_child(kept)
+	mark.name = "GoalMark"
+	wall.add_child(mark)
+	r = to_screen * wall.goal_mark_rect()
+	at = r.get_center() + Vector2(-20, 10)
+	moved = button._above_marks(block, at)
+	check(r.has_area() and not r.intersects(Rect2(moved - Vector2(40, 20), block)), "ad komşunun görev işaretinin üstüne çıkar")
+	mark.free()
+	if kept != null:
+		wall.add_child(kept)
+
+## İlerleme çubuğu çizimin hemen üstündedir: inşaatta iskelenin o anki karesi, yükseltmede kurulu bina.
+func _test_progress_place() -> void:
+	var tower := _site("TowerRight")
+	var v := tower.get_node("SiteVisual") as BuildSiteVisual
+	var bar := tower.get_node("Progress") as Node2D
+	var state := tower.state
+	if state == BuildSite.State.EMPTY:
+		var job := Job.new(Job.Type.BUILD, tower, 10.0)
+		tower.state = BuildSite.State.BUILDING
+		tower.job = job
+		for ratio: float in [0.0, 0.5, 0.95]:
+			job.work_done = 10.0 * ratio
+			v.refresh()
+			var tex := v.visual.frames.get_frame_texture(&"construction", v.visual.sprite.frame)
+			var top := float(tex.get_image().get_used_rect().position.y - tex.get_height())
+			check(is_equal_approx(bar.position.y, minf(top - v.progress_bar_gap, v.progress_bar_low)), "çubuk iskelenin tepesinde (%.2f): %.0f / %.0f" % [ratio, bar.position.y, top])
+		tower.job = null
+		tower.state = state
+		v.refresh()
+	else:
+		check(false, "kule noktası boş olmalıydı")
 
 func _test_store_notice() -> void:
 	var said := func() -> int:

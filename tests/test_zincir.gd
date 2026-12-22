@@ -113,6 +113,7 @@ func _test_chain() -> void:
 			"ön şartı ya da araştırması eksik nokta da kilitlidir: %s" % [_open(RIGHT, true)])
 	# Simgeler ve solukluk.
 	check(_badge("ResearchDesk") == &"lock" and _badge("Hospital") == &"lock", "kilitli noktada kilit simgesi")
+	check((_site("ResearchDesk").get_node("SiteBadge") as Node2D).z_index == 0 and map.get_node("BuildSites").get_index() < map.get_node("Units").get_index(), "simge önünden geçenin yüzünü örtmez")
 	var alpha := func(nm: String) -> float: return VisualComponent.of(_site(nm)).modulate.a
 	_badge("Farm")
 	check(alpha.call("ResearchDesk") < 0.6 and is_equal_approx(alpha.call("Farm"), 1.0), "kilitli nokta soluk")

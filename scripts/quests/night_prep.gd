@@ -5,7 +5,7 @@ class_name NightPrep
 ## (yükseltme ya da kazık), o da yoksa geceyi beklemeyi söyler.
 ## Hazırlığı olan hedef: `day_description` dolu `survive_nights`; o metin iki iş de yapılabilirken gösterilir.
 ## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz sırayla yıkılan ya da kurulmamış duvarı, yükseltmeyi,
-## kamptaki kişiyi, silah askısını ve kazığı gösterir (`_horde_step`); hiçbirine kaynak yoksa hedefin kendi metni kalır
+## kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini ve kazığı gösterir (`_horde_step`); hiçbirine kaynak yoksa hedefin kendi metni kalır
 ## ve ok sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
@@ -17,6 +17,7 @@ const TEXT_WAIT := "Geceyi duvarın arkasında bekle"  # i18n
 const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_HORDE_RECRUIT := "Beşinci geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_HORDE_ARM := "Beşinci geceye hazırlan: birini silahlandır"  # i18n
+const TEXT_HORDE_HQ := "Beşinci geceye hazırlan: Karargâh'ı geliştir"  # i18n
 const WAVES: WaveConfig = preload("res://data/zombies/wave_config.tres")
 const HORDE_FLAG := "besinci_gece"
 ## Kamptakilerin kimliği böyle başlar (`SurvivorCamp`).
@@ -83,6 +84,12 @@ static func _horde_step(tree: SceneTree) -> Array:
 		var stands := affordable(_open_stands(tree))
 		if not stands.is_empty():
 			return [TEXT_HORDE_ARM, stands]
+	# Yer kalmadı: biriken odun ve metal yeni kişilere yer açar.
+	if Settlement.population() >= Settlement.population_cap():
+		var hq: Array[Interactable] = []
+		hq.assign(QuestTarget.upgrade_sites(tree, SoldierPrep.HEADQUARTERS).filter(func(s: BuildSite) -> bool: return s.can_upgrade()))
+		if not hq.is_empty():
+			return [TEXT_HORDE_HQ, hq]
 	if walls.is_empty():
 		return []
 	return [TEXT_HORDE if DayNightManager.day >= WAVES.big_wave_first_day else TEXT_WALLS, walls]

@@ -1049,7 +1049,9 @@ func _on_attacked(t: Node, _damage: float) -> void:
 	var t2 := t as Node2D
 	if t2 == null or melee:
 		return
-	var from := Vector2(0, -stats.soldier_body_size.y * 0.6)
+	# İz, sıkışık dururken yana açılmış çizimden çıkar (`CrowdSpread`).
+	var drawn := VisualComponent.of(self)
+	var from := Vector2(0, -stats.soldier_body_size.y * 0.6) + (drawn.position if drawn != null else Vector2.ZERO)
 	_tracer.points = PackedVector2Array([from, to_local(t2.global_position + Vector2(0, -14))])
 	_tracer.default_color = stats.tracer_color
 	_tracer.visible = true

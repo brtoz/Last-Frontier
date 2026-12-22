@@ -81,6 +81,31 @@ func _check_ammo_notice(hud: Hud) -> void:
 	set_ammo.call(80)
 	hud.tick_notices(100.0)
 
+## Liderin canı azalınca bir kez bildirilir; can dolmadan yinelenmez, dolup yeniden azalınca yine.
+func _check_health_notice(hud: Hud) -> void:
+	var said := func() -> int:
+		var n := 0
+		for i in hud.notice_count():
+			n += int(hud.notice_text(i) == "Canın azaldı: Karargâh'ın yanında dolar")
+		return n
+	var health := HealthComponent.of(get_tree().get_first_node_in_group(Const.GROUP_PLAYER))
+	var low := health.max_health * hud.health_low_ratio
+	hud.tick_notices(100.0)
+	health.set_health(low)
+	check(said.call() == 0, "can eşikteyken bildirim yok")
+	health.set_health(low - 1.0)
+	check(said.call() == 1, "eşiğin altında canın azaldığı ve nerede dolduğu bildirilir")
+	hud.tick_notices(100.0)
+	health.set_health(low - 5.0)
+	health.set_health(health.max_health * 0.8)
+	health.set_health(low - 1.0)
+	check(said.call() == 0, "can dolmadan yinelenmez")
+	health.set_health(health.max_health)
+	health.set_health(low - 1.0)
+	check(said.call() == 1, "dolup yeniden azalınca yine bildirilir")
+	health.set_health(health.max_health)
+	hud.tick_notices(100.0)
+
 func _build(map: Node, id: StringName) -> void:
 	for s in map.get_node("BuildSites").get_children():
 		if (s as BuildSite).building_data.id == id:
@@ -114,6 +139,7 @@ func _test_first_days() -> void:
 	um.spawn_unit(Const.ROLE_SOLDIER, Vector2(100, 0), 1.0)
 	check(hud.unlocks.is_open(Const.RES_AMMO), "ilk askerle mermi stoğu anlam kazanır")
 	_check_ammo_notice(hud)
+	_check_health_notice(hud)
 	check(not hud.unlocks.is_open(Const.RES_MEDICINE) and not hud.unlocks.is_open(Const.RES_FUEL), "ilaç ve yakıt henüz kapalı")
 	_build(map, &"hospital")
 	check(hud.unlocks.is_open(Const.RES_MEDICINE), "Hastane ilacı açar")

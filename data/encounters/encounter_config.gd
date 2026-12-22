@@ -5,6 +5,8 @@ extends Resource
 
 ## Tehlike seviyesine göre grup boyutu. 0: karşılaşma yok.
 @export var group_size: Array[int] = [0, 2, 3, 4, 5, 6]
+## `EncounterPoint.gentle_first` işaretli noktada, nokta ilk kez temizlenene kadar grubun en çok boyu.
+@export var gentle_first_size := 1
 ## Tehlike seviyesine göre grubun Runner oranı (0-1).
 @export var runner_ratio: Array[float] = [0.0, 0.0, 0.25, 0.35, 0.45, 0.5]
 ## Tehlike seviyesine göre grubun Brute ve Spitter oranları (O: tehlike 3+ bölgeler). Runner'dan artan

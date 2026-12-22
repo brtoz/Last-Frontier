@@ -153,6 +153,13 @@ func progress_rect() -> Rect2:
 	var no_worker := bar.get_node_or_null("NoWorkerSign") as Node2D
 	return r.grow_side(SIDE_TOP, 26.0) if no_worker != null and no_worker.visible else r
 
+## Görünen görev işaretinin (inip kalkma payıyla) dünyadaki yeri; yoksa alansız.
+func goal_mark_rect() -> Rect2:
+	var mark := get_node_or_null("GoalMark") as Node2D
+	if mark == null or not mark.is_visible_in_tree():
+		return Rect2()
+	return Rect2(global_position + Vector2(-10.0, float(mark.get("base_y")) - 16.0), Vector2(20, 22))
+
 func top_y() -> float:
 	return VisualKit.top_y(building) if state == State.BUILT and is_instance_valid(building) else super.top_y()
 

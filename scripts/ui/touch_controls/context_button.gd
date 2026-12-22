@@ -129,21 +129,23 @@ func _place() -> void:
 	var vp := get_viewport_rect().size
 	var ins := UiStyle.safe_insets(vp)
 	var area := Rect2(ins.x + EDGE, ins.y + 4.0, vp.x - ins.x - ins.z - EDGE * 2.0, vp.y - ins.y - ins.w - 8.0)
-	var pos := CostSlots.place(block, _above_progress(block, at - Vector2(0.0, OBJECT_GAP)), area, _busy_rects())
+	var pos := CostSlots.place(block, _above_marks(block, at - Vector2(0.0, OBJECT_GAP)), area, _busy_rects())
 	_prompt.position = Vector2(pos.x + roundf((block.x - _prompt.size.x) * 0.5), pos.y)
 	slots.position = Vector2(pos.x + roundf((block.x - slot_size.x) * 0.5), pos.y + _prompt.size.y + BLOCK_GAP)
 
-## Komşu inşaatın ilerleme çubuğunu örtecekse şerit onun üstüne çıkar. `at`: bloğun alt orta noktası.
-func _above_progress(block: Vector2, at: Vector2) -> Vector2:
+## Komşu noktanın ilerleme çubuğunu ya da görev işaretini örtecekse şerit onun üstüne çıkar. `at`: bloğun alt orta noktası.
+func _above_marks(block: Vector2, at: Vector2) -> Vector2:
 	var to_screen := get_viewport().get_canvas_transform()
 	for n in get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES):
 		var s := n as BuildSite
-		var bar := s.progress_rect() if s != null else Rect2()
-		if not bar.has_area():
+		if s == null:
 			continue
-		bar = to_screen * bar
-		if bar.grow(2.0).intersects(Rect2(at - Vector2(block.x * 0.5, block.y), block)):
-			at.y = bar.position.y - 2.0
+		for mark: Rect2 in [s.progress_rect(), s.goal_mark_rect()]:
+			if not mark.has_area():
+				continue
+			mark = to_screen * mark
+			if mark.grow(2.0).intersects(Rect2(at - Vector2(block.x * 0.5, block.y), block)):
+				at.y = mark.position.y - 2.0
 	return at
 
 ## Şerit ve yuvaların kapladığı yer (hedef yoksa alansız).

@@ -57,7 +57,8 @@ class NoWorkerSign extends Node2D:
 	func _process(_delta: float) -> void:
 		modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.006)
 
-## Boş noktanın simgesi: kilitliyse asma kilit, yoksa işi yapacak özel rol (mühendis).
+## Boş noktanın simgesi: kilitliyse asma kilit, yoksa işi yapacak özel rol (mühendis). Karakterlerin arkasında kalır:
+## önünden geçenin yüzünü örtmez.
 class SiteBadge extends Node2D:
 	var role: StringName = &"":
 		set(value):
@@ -139,7 +140,6 @@ func refresh_badge() -> void:
 		_badge = SiteBadge.new()
 		_badge.name = "SiteBadge"
 		_badge.position.y = badge_y
-		_badge.z_index = 4
 		site.add_child(_badge)
 	if _badge != null:
 		_badge.visible = on
@@ -176,11 +176,12 @@ func refresh_goal() -> void:
 		elif on and visual.has_frames() and visual.frames.has_animation(&"construction"):
 			var tex := visual.frames.get_frame_texture(&"construction", 0)
 			if tex != null and tex != _goal_tex:
-				# Karenin üstündeki boşluk sayılmaz: ok iskelenin hemen üstünde durur.
 				_goal_tex = tex
-				var img := tex.get_image()
-				var top := img.get_used_rect().position.y if img != null and not img.is_compressed() else 0
-				_goal.base_y = -float(tex.get_height() - top) - GOAL_GAP
+				_goal.base_y = _frame_top(tex) - GOAL_GAP
+
+## Karenin çizili alanının tepesi (yerel y): üstündeki saydam boşluk sayılmaz, işaret çizimin hemen üstünde durur.
+static func _frame_top(tex: Texture2D) -> float:
+	return VisualKit.blank_top(tex) - float(tex.get_height())
 
 func is_goal_mark_visible() -> bool:
 	return _goal != null and _goal.visible
@@ -205,10 +206,12 @@ func _refresh_sign(delta: float) -> void:
 func is_no_worker_sign_visible() -> bool:
 	return _sign != null and _sign.visible
 
-## Bina verisinin kare dosyası (inşa noktasının building_data.id'sine göre).
 ## İlerleme çubuğu ile bina çiziminin tepesi arasındaki boşluk (px).
 @export var progress_bar_gap := 6.0
+## Alçak iskelede çubuk en az bu yükseklikte durur (yerel y): önünde çalışanların başı örtmez.
+@export var progress_bar_low := -50.0
 
+## Bina verisinin kare dosyası (inşa noktasının building_data.id'sine göre).
 func expected_frames_path() -> String:
 	var d: Variant = site.get("building_data")
 	if d == null or not d is Resource:
@@ -259,18 +262,22 @@ func _refresh_foundation(on: bool) -> void:
 		_foundation.queue_redraw()
 	_foundation.visible = true
 
-## İlerleme çubuğunu binanın çiziminin üstüne taşır (uzun binalarda çizimin içinde kalmasın).
-## Kare yoksa sahnedeki varsayılan konum kalır.
+## İlerleme çubuğunu (ve üstündeki "işçi yok" simgesini) görünen çizimin hemen üstüne koyar: inşaatta iskelenin o anki
+## karesi, yükseltmede kurulu bina. Kare yoksa sahnedeki varsayılan konum kalır.
 func _place_progress_bar() -> void:
 	var bar := site.get_node_or_null("Progress") as Node2D
 	if bar == null or not visual.has_frames():
 		return
-	var anim := &"idle" if visual.frames.has_animation(&"idle") else &"construction"
-	if not visual.frames.has_animation(anim) or visual.frames.get_frame_count(anim) == 0:
-		return
-	var tex := visual.frames.get_frame_texture(anim, 0)
-	if tex:
-		bar.position.y = -float(tex.get_height()) - progress_bar_gap
+	var top := NAN
+	var s := site as BuildSite
+	if s != null and s.state == BuildSite.State.BUILT:
+		if s.is_upgrading():
+			top = s.top_y()
+	elif visual.frames.has_animation(&"construction") and visual.frames.get_frame_count(&"construction") > 0:
+		var i := visual.sprite.frame if visual.sprite.animation == &"construction" else 0
+		top = _frame_top(visual.frames.get_frame_texture(&"construction", i))
+	if not is_nan(top):
+		bar.position.y = minf(top - progress_bar_gap, progress_bar_low)
 
 func current_ratio() -> float:
 	var job: Variant = site.get("job")

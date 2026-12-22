@@ -33,6 +33,7 @@ class FakeUnit extends Node:
 class FakeZombie extends Node:
 	var stats: Resource
 
+const ENCOUNTERS: EncounterConfig = preload("res://data/encounters/encounters.tres")
 var failures := 0
 var qm: QuestManager
 var director: StoryDirector
@@ -357,6 +358,12 @@ func _test_document_placement() -> void:
 				check(not placed.has(doc.id), "%s belgesi bir kez yerleşir" % doc.id)
 				placed[doc.id] = region
 				check(String(doc.region) == region, "%s belgesinin bölgesi %s" % [doc.id, region])
+				var x: float = (n.get_parent() as Node2D).position.x + (n as Node2D).position.x
+				check(x > 0.0 and x < (root as Region).width, "%s belgesi bölgenin içinde: %.0f" % [doc.id, x])
+				# Ana görev Kasaba'da buraya tek başına yollar: okurken karşılaşma zombileri sataşmasın.
+				if region == "kasaba":
+					for e: Node2D in root.get_node("Encounters").get_children():
+						check(absf(e.position.x - x) > ENCOUNTERS.aggro_range + ENCOUNTERS.wander_radius, "%s belgesi %s zombilerinin uzağında" % [doc.id, e.name])
 		root.free()
 	# Başlangıç belgesi test haritasındaki Story kapsayıcısında.
 	var map := (load("res://scenes/world/test_map.tscn") as PackedScene).instantiate()
