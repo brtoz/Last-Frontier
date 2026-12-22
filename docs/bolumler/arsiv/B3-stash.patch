@@ -1,0 +1,143 @@
+diff --git a/data/buildings/ammo_workshop.tres b/data/buildings/ammo_workshop.tres
+index 712a01f..ab838be 100644
+--- a/data/buildings/ammo_workshop.tres
++++ b/data/buildings/ammo_workshop.tres
+@@ -31,7 +31,7 @@ script = ExtResource("1_data")
+ id = "ammo_workshop"
+ display_name = "Mühimmat Atölyesi"
+ cost = {
+-&"metal": 6,
++&"metal": 4,
+ &"wood": 8
+ }
+ work_required = 14.0
+@@ -39,7 +39,7 @@ max_health = 180.0
+ scene = ExtResource("2_scene")
+ prerequisite = ExtResource("3_pre")
+ produce_type = &"ammo"
+-produce_amount = 5
++produce_amount = 8
+ work_per_batch = 8.0
+ batch_input = {
+ &"metal": 1
+diff --git a/data/buildings/engineering_workshop.tres b/data/buildings/engineering_workshop.tres
+index d8e66fb..d6dfaf7 100644
+--- a/data/buildings/engineering_workshop.tres
++++ b/data/buildings/engineering_workshop.tres
+@@ -8,7 +8,7 @@ script = ExtResource("1_data")
+ id = "engineering_workshop"
+ display_name = "Mühendislik Atölyesi"
+ cost = {
+-&"metal": 6,
++&"metal": 4,
+ &"wood": 12
+ }
+ work_required = 16.0
+diff --git a/data/settlement/settlement.tres b/data/settlement/settlement.tres
+index 25207f9..e423f10 100644
+--- a/data/settlement/settlement.tres
++++ b/data/settlement/settlement.tres
+@@ -4,3 +4,4 @@
+ 
+ [resource]
+ script = ExtResource("1")
++high_threshold = 85.0
+diff --git a/tests/test_denge2.gd b/tests/test_denge2.gd
+index 82f86fd..ab73e9f 100644
+--- a/tests/test_denge2.gd
++++ b/tests/test_denge2.gd
+@@ -114,4 +114,26 @@ func _test_manager() -> void:
+ 
+ ## Denge değerleri (B3 ayarları) beklenen aralıkta.
+ func _test_balance() -> void:
+-	pass
++	# Bölgesel yükleme payı: görüş yarı genişliği (320) + dolaşan zombinin tasması (leash) + pay.
++	var enc := load("res://data/encounters/encounters.tres") as EncounterConfig
++	check(RegionManager.chunk_margin >= 320.0 + enc.leash_range + enc.aggro_range, "parça payı ekran + tasma payından büyük (%.0f)" % RegionManager.chunk_margin)
++	check(RegionManager.chunk_margin < RegionManager.ACTIVE_MARGIN, "parça payı bölge payından küçük")
++	# Ekonomi (B3): ilk mermi yolu başlangıç çevresindeki metalle açılabilsin.
++	var eng := load("res://data/buildings/engineering_workshop.tres") as BuildingData
++	var ammo := load("res://data/buildings/ammo_workshop.tres") as BuildingData
++	var first_ammo_metal := int(eng.cost.get(&"metal", 0)) + int(ammo.cost.get(&"metal", 0))
++	check(first_ammo_metal <= 8, "ilk mermi için atölyeler en çok 8 metal (%d)" % first_ammo_metal)
++	check(ammo.produce_amount >= 6 and ammo.produce_amount <= 10, "metal başına mermi 6..10 (%d)" % ammo.produce_amount)
++	check(int(ammo.batch_input.get(&"metal", 0)) == 1, "parti girdisi 1 metal")
++	# Moral (KARARLAR 56): yüksek kademe ancak süregelen başarıyla; eşikler mantıklı sırada.
++	var sc := Settlement.config
++	check(sc.low_threshold < sc.start_morale and sc.start_morale < sc.high_threshold, "düşük < başlangıç < yüksek")
++	check(sc.high_threshold >= 80.0 and sc.high_threshold <= 90.0, "yüksek eşik 80..90 (%.0f)" % sc.high_threshold)
++	check(sc.work_mult_low >= 0.8 and sc.damage_mult_low >= 0.85, "düşük moral cezalandırıcı değil")
++	# Enfeksiyon ve hava: fark edilir ama cezalandırıcı değil.
++	var inf := load("res://data/units/infection.tres") as InfectionConfig
++	check(inf.melee_chance > 0.0 and inf.melee_chance <= 0.35, "yakın dövüş bulaşma 0..0,35")
++	check(inf.spitter_chance <= 0.5 and inf.death_days >= 3, "Spitter ≤ 0,5, ölüm ≥ 3 gün")
++	var wc := load("res://data/weather/weather.tres") as WeatherConfig
++	check(wc.rain_chance + wc.fog_chance <= 0.4, "kötü hava günlerin en çok %%40'ı")
++	check(wc.start_day >= 3, "hava 3. günden sonra (KARARLAR 58)")
+diff --git a/tools/sim/sim_denge.gd b/tools/sim/sim_denge.gd
+index a25a088..47d5fab 100644
+--- a/tools/sim/sim_denge.gd
++++ b/tools/sim/sim_denge.gd
+@@ -262,7 +262,17 @@ func _on_day(_d: int) -> void:
+ 	_summary.append(row)
+ 	print("GECE_OZET ", JSON.stringify(row))
+ 
++var _finished := false
++
++func _exit_tree() -> void:
++	# Süre dolunca (SimStory çıkar) da özet yazılsın.
++	if not _finished:
++		_finish("sure_doldu")
++
+ func _finish(result: String) -> void:
++	if _finished:
++		return
++	_finished = true
+ 	var per := []
+ 	for r in _summary:
+ 		per.append([r["gun"], r["dalga"], r["olum"]])
+diff --git a/tools/sim/sim_story.gd b/tools/sim/sim_story.gd
+index 092a63a..4a48585 100644
+--- a/tools/sim/sim_story.gd
++++ b/tools/sim/sim_story.gd
+@@ -197,10 +197,10 @@ func _act() -> void:
+ # --- Ekonomi kipi ---
+ ## Ekonomi kipinde kurma sırası: sıradaki bina karşılanamıyorsa kaynak biriktirilir (alttakiler kurulmaz).
+ ## "+" eki: o binayı bir seviye geliştir (araştırma şartı karşılanmamışsa atla).
+-const ECO_ORDER: Array[String] = ["WallLeft", "WallRight", "Storage", "Farm", "WallLeft+", "WallRight+",
+-	"EngineeringWorkshop", "AmmoWorkshop", "Barracks", "Tower", "Hospital", "MetalWorkshop", "WoodWorkshop",
+-	"Headquarters", "ResearchDesk", "MedicineDepot", "Generator", "RepairStation"]
+-const ECO_CORE := 8
++const ECO_ORDER: Array[String] = ["WallLeft", "WallRight", "Barracks", "Farm", "EngineeringWorkshop", "AmmoWorkshop",
++	"Storage", "WallLeft+", "WallRight+", "MetalWorkshop", "Tower", "Hospital", "Headquarters", "WoodWorkshop",
++	"ResearchDesk", "MedicineDepot", "Generator", "RepairStation"]
++const ECO_CORE := 10
+ const ECO_UPGRADES: Array[String] = ["WallLeft", "WallRight", "Storage", "Headquarters"]
+ ## Toplamada ihtiyaç hedefleri (stok bunun altındaysa o kaynak öncelikli).
+ const NEED_TARGET := {&"ammo": 60, &"food": 20, &"metal": 25, &"wood": 30, &"medicine": 8, &"fuel": 8}
+@@ -209,7 +209,25 @@ func _site_open(s: BuildSite) -> bool:
+ 	return s.state == BuildSite.State.EMPTY and s.building_data != null and not s.is_locked() \
+ 		and s.building_data.prerequisite_met(get_tree())
+ 
++## Ana görev bir binayı kurmayı/geliştirmeyi istiyorsa önce o (oyuncu da görevi izler). true: bu adım için iş var.
++func _objective_build(sites: Node, pl: Node2D) -> bool:
++	var mo := _main_obj()
++	if mo.is_empty() or mo[1] == null: return false
++	var obj = mo[1]
++	if not (obj.type in ["build", "upgrade"]): return false
++	for s in sites.get_children():
++		var bs := s as BuildSite
++		if bs == null or bs.building_data == null or String(bs.building_data.id) != String(obj.target): continue
++		if obj.type == "build" and _site_open(bs):
++			if ResourceManager.can_afford(bs.building_data.cost): bs.interact(pl)
++			return true
++		if obj.type == "upgrade" and bs.state == BuildSite.State.BUILT and not bs.is_upgrading() and bs.next_level_data() != null:
++			if bs.can_upgrade(): bs.start_upgrade()
++			return true
++	return false
++
+ func _economy_build(sites: Node, pl: Node2D) -> void:
++	if _objective_build(sites, pl): return
+ 	for nm in ECO_ORDER:
+ 		var up := nm.ends_with("+")
+ 		var s := sites.get_node_or_null(nm.trim_suffix("+")) as BuildSite

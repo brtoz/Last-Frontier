@@ -1,0 +1,908 @@
+diff --git a/data/buildings/metal_workshop.tres b/data/buildings/metal_workshop.tres
+index e754fef..1116ca3 100644
+--- a/data/buildings/metal_workshop.tres
++++ b/data/buildings/metal_workshop.tres
+@@ -38,7 +38,7 @@ max_health = 200.0
+ scene = ExtResource("2_scene")
+ produce_type = &"metal"
+ produce_amount = 1
+-work_per_batch = 30.0
++work_per_batch = 20.0
+ worker_slots = 1
+ generator_boost = true
+ levels = Array[ExtResource("lv_script")]([SubResource("lv2"), SubResource("lv3")])
+diff --git a/data/regions/kasaba.tres b/data/regions/kasaba.tres
+index dfb500f..8da29b6 100644
+--- a/data/regions/kasaba.tres
++++ b/data/regions/kasaba.tres
+@@ -7,6 +7,6 @@ script = ExtResource("1_data")
+ id = &"kasaba"
+ display_name = "Terk Edilmiş Kasaba"
+ danger_level = 1
+-resource_multiplier = 1.0
++resource_multiplier = 1.5
+ featured_resources = Array[StringName]([&"food", &"metal", &"medicine"])
+ unlock_hint = ""
+diff --git a/data/regions/orman.tres b/data/regions/orman.tres
+index 76e8ce5..85657ad 100644
+--- a/data/regions/orman.tres
++++ b/data/regions/orman.tres
+@@ -7,6 +7,6 @@ script = ExtResource("1_data")
+ id = &"orman"
+ display_name = "Orman"
+ danger_level = 2
+-resource_multiplier = 1.25
++resource_multiplier = 1.5
+ featured_resources = Array[StringName]([&"wood", &"food"])
+ unlock_hint = "Yoldaki enkazı temizle"
+diff --git a/docs/bolumler/B3-RAPOR.md b/docs/bolumler/B3-RAPOR.md
+new file mode 100644
+index 0000000..0cd1ab1
+--- /dev/null
++++ b/docs/bolumler/B3-RAPOR.md
+@@ -0,0 +1,148 @@
++# B3. Performans ve Denge: Rapor
++
++Dal: `bolum/denge2` · GDD 17.6, 4.3, 7.4 · **Cihazda denenmedi.** Ölçümler bulut kapsayıcısında alındı (4 çekirdek x86; çizimli koşu xvfb + yazılımsal OpenGL/llvmpipe). Sim koşuları ekransız, `time_scale` 8.
++
++## 1. Bölgesel yükleme
++
++### Bulgu (önce)
++`RegionManager` uzak bölgeleri zaten kapatıyordu: bölge düğümü `PROCESS_MODE_DISABLED` ve gizli, çarpışmalar fizikten çıkıyor, parçacıklar duruyor, ışıklar sönüyor. Ölçüm sahnesinde oyuncu yerleşimdeyken 9 bölgenin 6'sı uykuda ve bu bölgelerde işleyen düğüm yok.
++
++Kalan yük: sınır payı (1200 px) yüzünden etkin kalan komşu bölgelerin içeriği. Oyuncu x = 0'dayken Orman ve Kasaba etkin. Bu iki bölgedeki karşılaşma grupları (Orman 27, Kasaba 18 işleyen düğüm) ekranın çok dışında dolaşmaya devam ediyordu, toplanabilir `Area2D`'leri de fizikteydi.
++
++### Yapılan
++- `region.gd`: `update_content(focus_x, margin)` ve `set_content_asleep(n, asleep)` eklendi. Etkin bölgede `Encounters`, `Pickups`, `Caches` ve `Secrets` kapsayıcılarının oyuncudan `margin`'den uzak çocukları uyur.
++  - Yalnız `process_mode` değişir. Önceki kip `region_content_asleep` meta değerinde saklanır ve uyanınca geri yüklenir.
++  - Görünürlüğe dokunulmaz, çünkü toplanabilir, depo ve belge kendi görünürlüğünü yönetiyor.
++  - Engeller (yol keser), araç, hikâye noktaları (`StoryMarkers`) ve kurtarılacaklar (`Survivors`) bilerek uyutulmuyor.
++- `region_manager.gd`: `CONTENT_MARGIN = 900` px (ekran yarı genişliği ~400 + dolaşan grubun taşma payı ~280 üstü). `refresh()` her bölge için `update_content` çağırır. Araç yolculuğu ve bot ışınlanması `refresh()` çağırdığı için içerik aynı adımda uyanır.
++- Kayıt: düğümler ağaçta ve `saveable` grubunda kalır, `get_save_data()` değişmez (testli).
++- Gece savunması: birlik, zombi ve binalar bölgelerin içinde olmadığı için etkilenmez. Yerleşimi içeren bölge hep etkin.
++
++### Ölçüm (`tools/bench/run_bench.sh 15`, 2'şer koşu; bench artık işleyen düğüm ve fizik nesnesi sayısını da yazar)
++
++| Ölçüt | Önce (headless) | Sonra (headless) | Önce (xvfb, YÜKSEK) | Sonra (xvfb, YÜKSEK) |
++|---|---|---|---|---|
++| İşleyen düğüm | 373 – 380 | 327 – 336 | 382 – 387 | 327 – 340 |
++| Etkin fizik nesnesi | 101 | 86 | 101 | 86 |
++| Çarpışma çifti | 141 – 143 | 126 – 127 | 140 – 141 | 126 – 128 |
++| Fizik karesi ort. (ms) | 6,0 – 7,2 | 5,1 – 5,8 | 5,8 – 5,9 | 5,1 – 5,4 |
++| Fizik karesi p99 (ms) | 10,5 – 14,1 | 7,0 – 8,0 | 7,1 – 8,1 | 6,2 – 6,3 |
++| İşlem (_process) ort. (ms) | 3,0 – 3,5 | 2,0 – 2,2 | (çizim dahil) | (çizim dahil) |
++| Kare süresi ort. (ms) | (*) | (*) | 59,6 – 59,7 | 58,1 – 58,4 |
++| Kare süresi p99 (ms) | (*) | (*) | 71,6 – 74,7 | 67,8 – 74,6 |
++| Toplam düğüm | 4295 – 4308 | 4297 – 4298 | 4307 – 4308 | 4295 – 4298 |
++
++(*) Ekransız kipte Godot kare başına ~6,9 ms bekliyor; kare süresi orada anlamsız.
++
++**Not, çizim:** xvfb'de YÜKSEK kalitede kare ~60 ms (17 FPS), DÜŞÜK'te 8 ms (126 FPS). Aradaki fark 2D ışık ve gölgelerin yazılımsal OpenGL maliyeti (T raporundan bu yana gerçek sprite ve ışıklar geldi). Gerçek mobil GPU'da durum farklı olur, ama ORTA/YÜKSEK seviyelerinin cihazda mutlaka ölçülmesi gerekiyor (bkz. "Cihazda ölçülmesi gerekenler").
++
++## 2. Denge (bot)
++
++### Bot değişiklikleri (`tools/sim/`)
++- **`sim_denge.gd`:**
++  - Her gün doğumunda `GUN_OZET`: stok, moral ve kademesi, hava, nüfus/sınır, enfekte sayısı.
++  - `DENGE_SONUC`'a eklenenler: toplam, gündüz ve enfekte ölümler, enfeksiyon/iyileşme, moral kademesi süre oranları, hava günleri, çantadan teslim, en düşük stoklar.
++  - Süre dolunca da sonuç yazılır.
++- **`sim_story.gd` ekonomi kipi (`economy=1`):**
++  - Stok doldurulmaz.
++  - Gündüz kaynak azsa (odun/metal 60'tan, yiyecek kişi başı 2'den, mühimmat 30'dan, ilaç 3'ten az) 3 adımın 2'sinde toplama yolculuğu yapılır. Bot açık bölgelerdeki en yakın toplanabilirden çantayı doldurur ya da depoyu arar, sonra yerleşime dönüp teslim eder.
++  - Işınlanma yürüme süresi kadar bekletir (140 px/sn).
++  - İnşa sırası: duvarlar → Odun Atölyesi → Kışla → Metal Atölyesi → Çiftlik → Mühendislik → Mühimmat → duvar yükseltmeleri → diğerleri. Parası yetmeyen sıradaki binada biriktirir.
++  - Nüfus sınırı doluysa önce Karargâh yükseltilir.
++  - Mühimmat Atölyesi kurulduktan sonra duvar dışı harcamalarda 8 metal yedek tutulur.
++  - Araştırma Mühimmat Atölyesi'nden sonra başlar. Asker oranı %40.
++  - Parası yetmeyen engelde takılma hatası düzeltildi.
++- Ortak: oyuncu her karede iyileşir (ekonomi kipinde yolculuk beklemesi uzun).
++
++### Veri değişiklikleri (önce → sonra)
++
++| Dosya | Değer | Önce | Sonra | Gerekçe |
++|---|---|---|---|---|
++| `data/regions/kasaba.tres` | `resource_multiplier` | 1,0 | **1,5** | Erken oyunda metal yok denecek kadar az (Kasaba'da 6 metal noktası × 1 metal). 1,5 ile metal noktası 2 verir. |
++| `data/regions/orman.tres` | `resource_multiplier` | 1,25 | **1,5** | Kasaba'dan az kalmasın (tehlike 2, Hastane ile aynı). 1,25'te metal yuvarlanıp 1'de kalıyordu. |
++| `data/buildings/metal_workshop.tres` | `work_per_batch` | 30 | **20** | Metal Atölyesi günde ~6 → ~9 metal. Mühimmat partisi 1 metal istiyor. |
++| `data/regions/baslangic.tres` | `resource_multiplier` | 1,0 | 1,0 | 1,5 denendi. `test_dunya` "uzak bölge daha bol" kuralını bozduğu için geri alındı. |
++| `data/buildings/wall.tres` | `max_health` | 300 | 300 | 400 denendi. Ekonomi koşularında etkisi görülmedi, geri alındı. |
++
++**Ekonomi kipinde etkisi** (aynı son bot, 2 tohum):
++
++| Veri | Çöküş gecesi | Ulaşılan bölüm | Not |
++|---|---|---|---|
++| Eski (1,0 / 1,25 / 30) | 4. gece (iki tohum) | 1 | 4. gecede 10 ölüm |
++| Yeni | 10. ve 11. gece | 6 ve 7 | 9. geceye kadar toplam 3–7 ölüm |
++
++### Sonuçlar: standart yollar (stok bot tarafından doldurulur)
++1.0.0 referansı: varsayılan yol 9. gün, 15 ölüm. Aşama 9-A entegrasyonu: 4 / 0 / 0 ölüm.
++
++| Yol | Tohum | Önce (B3 verisinden önce) | Sonra |
++|---|---|---|---|
++| Varsayılan | 1 | Yeni Şafak, 9. gün, 0 ölüm | Yeni Şafak, 8. gün, 3 ölüm (3'ü enfekteydi) |
++| Varsayılan | 2 | Yeni Şafak, 10. gün, 2 ölüm | Yeni Şafak, 8. gün, 1 ölüm |
++| Zorla + teslim | 1 | Kapalı Kapılar, 8. gün, 0 | Kapalı Kapılar, 10. gün, 0 |
++| Zorla + teslim | 2 | Kapalı Kapılar, 9. gün, 0 | **Üs düştü** (Denek 0 gecesi, 7–10. gece 21 ölüm) |
++| Zorla + teslim | 3–7 | – | 4 koşuda 0 ölüm, 1 koşuda (tohum 4) 7. gecede 4 ölüm |
++| Yardım, `final_day=12` | 1 | Yeni Şafak, 12. gün, 1 | Yeni Şafak, 12. gün, 0 |
++| Yardım, `final_day=12` | 2 | Yeni Şafak, 12. gün, 0 | Yeni Şafak, 12. gün, 0 |
++
++- Standart yollarda stok dolu olduğu için veri değişikliklerimin etkisi yok. Fark rastlantı ve Denek 0 gecesi.
++- **Denek 0 gecesi (7. gece, zorla yolu)** varyansı yüksek. Sağ duvar (1287 can) çoğu koşuda yıkılıyor; bölgesel yükleme açık 11 koşunun 2'sinde askerler duvar dışında Denek 0'a ölüyor, bunlardan birinde üs düşüyor.
++  - Bölgesel yüklemeyle ilgisi olmadığını ayrı çalışma ağacında doğruladım. Yükleme kapalı 6 koşuda 0 ölüm, açık 11 koşuda 2 kötü sonuç. Aynı tohumlarla (5–7) iki tarafta da 0 ölüm.
++  - Denek 0 bölgede değil dalga yöneticisinin `Enemies` kapsayıcısında doğuyor.
++
++### Sonuçlar: ekonomi kipi (son veri ve son bot, 2 tohum)
++- **Kazanılamadı.** Tohum 1 10. gecede (30 zombi), tohum 2 11. gecede (33 zombi, 16 ölüm) çöktü. Hikâye 6. ve 7. bölümde kaldı.
++- İlk 9 gece iyi gidiyor (toplam 3–7 ölüm, moral çoğunlukla yüksek), sonra dalga büyümesi ekonomiyi geçiyor.
++- Neden zincirleri (iş günlüğü ve günlük özetlerden):
++  1. **Metal darboğazı:** duvar yeniden kurma (10 odun + 2 metal), yükseltme, Kışla (10 metal), Karargâh 2 (15 metal) ve mühimmat partisi (1 metal) aynı kaynaktan besleniyor. Metal çoğu gün 0–10 arasında.
++  2. **Duvarlar neredeyse her gece bir tarafta yıkılıyor:** seviye 1–2, 300–450 can; geniş duvarlarda (−640/700, KARARLAR 64) tek yandan yüklenme. Gündüz onarım ve yeniden kurma kaynağı yiyor.
++  3. **Asker sayısı sınırlı:** nüfus 10–16 iken 5–7 asker; geç gecede 23–33 zombi.
++  4. **Nüfus sınırı hikâyeyi yavaşlatıyor:** 2. bölümün ana hedefi "Kasaba'daki üçüncü kişiyi kurtar" Karargâh 1 sınırı (10) doluyken yapılamıyor. Bu kurtarılacaklar hikâye karakteri sayılmadığı için sınırı aşamıyor. Ekonomi kipinde bölüm 3–4 gün gecikti; Karargâh 2 (30 odun + 15 metal) toplanınca açıldı. Standart yollarda Karargâh hemen yükseltildiği için görülmüyor.
++- **Mühimmat:** ilk sürümde mühimmat 4. günde bitiyordu. Botun metal yedeği tutmasıyla 7–8. güne kadar 30–75 arasında kaldı.
++
++### Moral, enfeksiyon, hava, nüfus
++
++| Ölçüt | Standart yollar | Ekonomi kipi |
++|---|---|---|
++| Moral kademesi | Sürenin %99–100'ü yüksek (bot herkesi hemen kurtarıyor, kayıpsız geceler +4) | Çöküşe kadar çoğunlukla yüksek, ilk ölümlerden sonra hızla düşük |
++| Enfeksiyon | Zorla yolunda 0–4, varsayılan ve yardım yollarında 6–20; %80–100'ü iyileşiyor | Az (0–2), ilaç çoğu gün 3–19 |
++| Enfeksiyondan ölüm | 0–3 | 0 |
++| Kötü hava (8–12 günde) | Yağmur 0–5, sis 0–2 gün | Benzer |
++| Nüfus | Hep 21–24/24 | 10/10'da takılıyor, 16'ya çıkınca 11–15 |
++
++- Enfeksiyon fark ediliyor ama cezalandırıcı değil; ayar gerekmedi.
++- Moral standart yollarda hep yüksek, bu yüzden fark edilmiyor. Bunun nedeni botun gerçekçi olmayan hızı (bütün kurtarmalar 1. gün). Ekonomi kipinde moral kademeleri dalgalanıyor. Moral olaylarını değiştirmedim (cihaz testine bırakıldı).
++- Hava sıklığı hedefte (20 + 12 %), değişmedi.
++
++## 3. Bilinen sorun: çıkışta segfault
++45 bot koşusunun tamamlanan 32'si `EXIT=0` ile bitti. Diğerlerini ben durdurdum, tamamlanmadan önce takılan ya da çöken koşu olmadı. Çökme ve `SCRIPT ERROR` görülmedi. Koordinatörün Karargâh düzeltmesinden sonra sorun tekrarlamadı. Ekonomi kipinde çıkışta bazen "N resources still in use at exit" uyarısı çıkıyor; bu çökme değil.
++
++## 4. Testler
++- `tests/test_denge2.gd`:
++  - Birim: uzak içerik uyur, yakın uyanık kalır; önceki işlem kipi (ALWAYS) geri gelir; görünürlük değişmez; kayıt verisi ve kayıt grubu korunur; hikâye noktası ve engel uyutulmaz; kapalı bölgede güncelleme yapılmaz.
++  - Gerçek harita: Orman'daki uzak karşılaşma ve zombileri uyur; oyuncu yaklaşınca uyanır; uzak bölgeye ışınlanıp dönünce kaydedilecek düğüm sayısı aynı; oyuncu uzaktayken yerleşim bölgesi ile `Enemies`/`Units` etkin; hikâye noktaları uyanık.
++  - Denge aralıkları: enfeksiyon, moral olayları, moral eşikleri, nüfus sınırları, hava olasılıkları.
++- `tools/check.sh`: TEMİZ. `tools/test.sh`: TOPLAM TEMİZ (`override.cfg` yokken).
++
++## Cihazda ölçülmesi gerekenler
++1. Bench (`scenes/bench/bench.tscn` ana sahne olan debug APK, `adb logcat | grep BENCH`): üç kalite seviyesinde kare süresi. Yazılımsal çizimde YÜKSEK 60 ms çıktığı için ışık ve gölge maliyeti öncelikli.
++2. Ekonomiyle gerçek oyun: insan oyuncu 8–10. gecelerde dayanabiliyor mu, metal yetiyor mu, nüfus sınırı 2. bölümü bekletiyor mu?
++3. Bölgesel yükleme: Orman/Kasaba karşılaşmalarına yaklaşırken uyanma gecikmesi görünüyor mu (yenileme 0,25 sn'de bir, pay 900 px)?
++
++## Çekirdek değişiklik istekleri
++Yok. `region.gd` ve `region_manager.gd` bu görev için izinliydi; değişiklik 42 satır ekleme ve yukarıda anlatıldı.
++
++## Diğer bölümlerin bilmesi gerekenler
++- Etkin bölgede `Encounters`, `Pickups`, `Caches` ve `Secrets` çocukları oyuncudan 900 px uzakta işlemsiz kalır (`Region.META_ASLEEP` meta değeri). Bu kapsayıcılara konan ve uzaktayken de çalışması gereken bir şey varsa başka kapsayıcıya konmalı ya da listeden çıkarılmalı (`Region.SLEEP_CONTAINERS`).
++- `PerfBench` sonucuna `nodes_processing`, `physics_active_objects` ve `physics_collision_pairs` eklendi.
++- Bot: `economy=1` argümanı; günlükte `GUN_OZET`, `İNŞA`, `YÜKSELTME`, `ekonomi:` ve iş satırları.
++
++## Onay bekleyen kararlar
++1. Bölgesel yükleme payı 900 px ve uyutulan kapsayıcılar (`Encounters`, `Pickups`, `Caches`, `Secrets`).
++2. Veri: Kasaba 1,0 → 1,5, Orman 1,25 → 1,5 toplanabilir çarpanı; Metal Atölyesi parti işi 30 → 20.
++3. **Ekonomi kipinde oyun kazanılamıyor** (bot 10–11. gecede çöküyor). Önerilen seçenekler; hepsi başka bölümlerin testlerine ya da onaylı kararlara dokunduğu için uygulamadım:
++   - a) Dalga eğrisi: 9. günden sonraki büyüme (`count_per_day`) azaltılsın. `test_denge.gd` 1–12. gün dalga tablosunu sabitliyor (Z), birlikte güncellenmeli.
++   - b) Nüfus sınırı: Karargâh 1 sınırı 10 → 12, ya da ana görevin kurtarma hedefi olan kişiler sınırı aşabilsin (KARARLAR 63'ün genişletilmesi). `test_asama9_temel` ve `test_binalar2` 10/16/24 değerlerini sabitliyor.
++   - c) İşçi iş önceliği: üretim (PRODUCE) onarımdan sonra gelsin ama CLEAR ve araştırmadan önce (`unit_stats.tres` `job_priority`). Davranış kararı (J).
++   - d) Başlangıç metali (`Balance`, çekirdek) 0 → 10.
++4. Denek 0 gecesinde (zorla yolu, 7. gece) 11 koşunun 2'sinde ağır kayıp ve bir koşuda üsün düşmesi. Denek 0 dengesi ya da askerlerin duvar yıkılınca geri çekilmesi gözden geçirilmeli.
++5. Moral standart yollarda hep yüksek. Moral olay değerleri değiştirilmedi; cihaz testinden sonra bakılması önerilir.
+diff --git a/scripts/perf/bench.gd b/scripts/perf/bench.gd
+index 8c88712..9712cf5 100644
+--- a/scripts/perf/bench.gd
++++ b/scripts/perf/bench.gd
+@@ -228,6 +228,9 @@ func _finish() -> void:
+ 		"draw_calls_avg": _avg(_draw_calls),
+ 		"nodes_peak": _peak_nodes,
+ 		"objects_peak": _peak_objects,
++		"nodes_processing": _count_processing(get_tree().root),
++		"physics_active_objects": int(Performance.get_monitor(Performance.PHYSICS_2D_ACTIVE_OBJECTS)),
++		"physics_collision_pairs": int(Performance.get_monitor(Performance.PHYSICS_2D_COLLISION_PAIRS)),
+ 		"memory_static_mb": snappedf(_peak_mem, 0.1),
+ 		"zombies_alive": get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES).size(),
+ 		"units_alive": get_tree().get_nodes_in_group(Const.GROUP_UNITS).size(),
+@@ -266,6 +269,13 @@ func cleanup() -> void:
+ 	Settings.apply()
+ 	PerfQuality.apply_engine(get_tree())
+ 
++## İşleyen (can_process ve _process/_physics_process açık) düğüm sayısı.
++static func _count_processing(n: Node) -> int:
++	var c := 1 if n.can_process() and (n.is_processing() or n.is_physics_processing()) else 0
++	for ch in n.get_children():
++		c += _count_processing(ch)
++	return c
++
+ func _reset_globals() -> void:
+ 	ResourceManager.reset()
+ 	GameState.reset()
+diff --git a/scripts/world/region.gd b/scripts/world/region.gd
+index 4286e36..3297a6d 100644
+--- a/scripts/world/region.gd
++++ b/scripts/world/region.gd
+@@ -12,6 +12,14 @@ extends Node2D
+ ## Oyun başında açık mı? Kilitli bölgeler bir engel (Obstacles) temizlenince açılır.
+ @export var unlocked_by_default := true
+ 
++## Etkin bölgede bile oyuncudan uzakken uyutulan içerik kapsayıcıları (B3, GDD 17.6 bölgesel yükleme).
++## Yalnız işlem kapanır (görünürlüğe dokunulmaz: toplanabilirler kendi görünürlüğünü yönetir);
++## çarpışmalar da fizikten çıkar. Düğümler ağaçta kalır, kayıt etkilenmez. Engeller (yol keser), araç,
++## hikâye noktaları ve kurtarılacaklar bilerek listede yok.
++const SLEEP_CONTAINERS: Array[StringName] = [&"Encounters", &"Pickups", &"Caches", &"Secrets"]
++## Uyutulan düğümde önceki process_mode bu meta değerinde saklanır.
++const META_ASLEEP := &"region_content_asleep"
++
+ var is_unlocked := true
+ var is_active := true
+ 
+@@ -39,3 +47,33 @@ func set_active(value: bool) -> void:
+ 	is_active = value
+ 	process_mode = Node.PROCESS_MODE_INHERIT if value else Node.PROCESS_MODE_DISABLED
+ 	visible = value
++
++## Etkin bölgede `SLEEP_CONTAINERS` içindeki düğümlerden `focus_x`'e `margin`'den uzak olanları uyutur,
++## yakın olanları uyandırır. Döner: uyuyan düğüm sayısı. Bölge etkin değilse bir şey yapmaz (zaten uyur).
++func update_content(focus_x: float, margin: float) -> int:
++	if not is_active:
++		return 0
++	var asleep := 0
++	for cname in SLEEP_CONTAINERS:
++		var c := get_node_or_null(NodePath(cname))
++		if c == null:
++			continue
++		for ch in c.get_children():
++			var n := ch as Node2D
++			if n == null:
++				continue
++			var far := absf(n.global_position.x - focus_x) > margin
++			set_content_asleep(n, far)
++			if far:
++				asleep += 1
++	return asleep
++
++func set_content_asleep(n: Node, asleep: bool) -> void:
++	if asleep == n.has_meta(META_ASLEEP):
++		return
++	if asleep:
++		n.set_meta(META_ASLEEP, n.process_mode)
++		n.process_mode = Node.PROCESS_MODE_DISABLED
++	else:
++		n.process_mode = int(n.get_meta(META_ASLEEP)) as Node.ProcessMode
++		n.remove_meta(META_ASLEEP)
+diff --git a/scripts/world/region_manager.gd b/scripts/world/region_manager.gd
+index 2a1a7b0..6fcb87a 100644
+--- a/scripts/world/region_manager.gd
++++ b/scripts/world/region_manager.gd
+@@ -5,6 +5,9 @@ extends Node
+ ## Oyuncuya bu kadar yakın (veya yerleşimi içeren) bölgeler etkin kalır.
+ const ACTIVE_MARGIN := 1200.0
+ const UPDATE_INTERVAL := 0.25
++## Etkin bölgelerde karşılaşma/toplanabilir/depo/gizli oda içeriği oyuncudan bu kadar uzaksa uyur
++## (B3; ekran yarı genişliği ~400 + dolaşan grubun tasma payı ~280 üstünde).
++const CONTENT_MARGIN := 900.0
+ 
+ var current_region: Region = null
+ ## Kayıttan gelen ya da oyunda açılan bölge kimlikleri (varsayılanı kilitli olanlar dahil).
+@@ -35,6 +38,7 @@ func refresh() -> void:
+ 			r.is_unlocked = true
+ 		var near := r.x_max() > focus_x - ACTIVE_MARGIN and r.x_min() < focus_x + ACTIVE_MARGIN
+ 		r.set_active(near or r.contains_x(0.0))
++		r.update_content(focus_x, CONTENT_MARGIN)
+ 	var here := region_at(focus_x)
+ 	if here != current_region and here != null:
+ 		current_region = here
+diff --git a/tests/test_denge2.gd b/tests/test_denge2.gd
+new file mode 100644
+index 0000000..2a3f65e
+--- /dev/null
++++ b/tests/test_denge2.gd
+@@ -0,0 +1,183 @@
++extends Node
++## B3 (Performans ve Denge) testleri: bölgesel yükleme (uzak içerik uyur, yaklaşınca uyanır, kayıt ve
++## görünürlük korunur, gece ve hikâye noktaları etkilenmez) ve denge değerlerinin aralıkları.
++
++const WOOD_PICKUP := preload("res://scenes/world/pickups/wood_pickup.tscn")
++const MAP_SCENE := "res://scenes/world/test_map.tscn"
++
++var failures := 0
++
++func check(cond: bool, msg: String) -> void:
++	if not cond:
++		failures += 1
++		printerr("BAŞARISIZ (denge2): ", msg)
++
++func run() -> int:
++	await _test_region_content()
++	await _test_map_regional_loading()
++	_test_balance_values()
++	return failures
++
++func _container(r: Region, cname: String) -> Node2D:
++	var c := Node2D.new()
++	c.name = cname
++	r.add_child(c)
++	return c
++
++func _child(parent: Node, x: float) -> Node2D:
++	var n := Node2D.new()
++	n.position = Vector2(x, 0)
++	parent.add_child(n)
++	return n
++
++# --- Region.update_content (birim) ---
++func _test_region_content() -> void:
++	var r := Region.new()
++	r.id = &"test_b3"
++	r.width = 4000.0
++	r.position = Vector2(10000, 0)
++	var enc := _container(r, "Encounters")
++	var pickups := _container(r, "Pickups")
++	var story := _container(r, "StoryMarkers")
++	var obstacles := _container(r, "Obstacles")
++	add_child(r)
++	var far_enc := _child(enc, 3500.0)
++	var near_enc := _child(enc, 100.0)
++	var always := _child(enc, 3600.0)
++	always.process_mode = Node.PROCESS_MODE_ALWAYS
++	var hidden := _child(pickups, 3000.0)
++	hidden.visible = false
++	var pickup := WOOD_PICKUP.instantiate() as ResourcePickup
++	pickup.position = Vector2(3200, 0)
++	pickups.add_child(pickup)
++	var far_story := _child(story, 3500.0)
++	var far_obstacle := _child(obstacles, 3500.0)
++	await get_tree().process_frame
++	# RegionManager bu sahte bölgeyi (oyuncudan uzak) kapatmış olabilir: senaryo için etkinleştir.
++	r.set_active(true)
++	var save_before := pickup.get_save_data()
++	var focus := 10000.0
++	var asleep := r.update_content(focus, RegionManager.CONTENT_MARGIN)
++	check(asleep == 4, "uzak 4 içerik uyur (%d)" % asleep)
++	check(far_enc.process_mode == Node.PROCESS_MODE_DISABLED and not far_enc.can_process(), "uzak karşılaşma uyur")
++	check(near_enc.process_mode == Node.PROCESS_MODE_INHERIT and near_enc.can_process(), "yakın karşılaşma uyanık")
++	check(always.process_mode == Node.PROCESS_MODE_DISABLED, "ALWAYS kipli düğüm de uyur")
++	check(not pickup.can_process(), "uzak toplanabilir uyur")
++	check(far_story.can_process(), "hikâye noktası uyutulmaz")
++	check(far_obstacle.can_process(), "engel uyutulmaz (yol keser)")
++	check(not hidden.visible and far_enc.visible and pickup.visible, "görünürlüğe dokunulmaz")
++	check(pickup.is_inside_tree() and pickup.is_in_group(Const.GROUP_SAVEABLE), "uyuyan düğüm ağaçta ve kayıt grubunda")
++	check(pickup.get_save_data() == save_before, "kayıt verisi uykudan etkilenmez")
++	# Yaklaşınca uyanır, önceki kip geri gelir.
++	focus = 13400.0
++	r.update_content(focus, RegionManager.CONTENT_MARGIN)
++	check(far_enc.process_mode == Node.PROCESS_MODE_INHERIT and far_enc.can_process(), "yaklaşınca karşılaşma uyanır")
++	check(always.process_mode == Node.PROCESS_MODE_ALWAYS, "önceki işlem kipi geri gelir")
++	check(pickup.can_process() and not pickup.has_meta(Region.META_ASLEEP), "toplanabilir uyanır")
++	check(near_enc.process_mode == Node.PROCESS_MODE_DISABLED, "uzaklaşan karşılaşma uyur")
++	# Bölge kapalıyken bir şey yapılmaz.
++	r.set_active(false)
++	check(r.update_content(10000.0, RegionManager.CONTENT_MARGIN) == 0, "kapalı bölgede içerik güncellenmez")
++	r.set_active(true)
++	r.queue_free()
++	await get_tree().process_frame
++
++# --- Gerçek harita ile RegionManager ---
++func _test_map_regional_loading() -> void:
++	RegionManager.reset()
++	var map: Node = (load(MAP_SCENE) as PackedScene).instantiate()
++	add_child(map)
++	await get_tree().process_frame
++	await get_tree().process_frame
++	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
++	var orman := RegionManager.get_region(&"orman")
++	check(player != null and orman != null, "haritada oyuncu ve Orman var")
++	if player == null or orman == null:
++		await _free_map(map)
++		return
++	var saveable_before := get_tree().get_nodes_in_group(Const.GROUP_SAVEABLE).size()
++	player.global_position.x = 0.0
++	RegionManager.refresh()
++	var encs := orman.get_node("Encounters").get_children()
++	var far_enc: Node2D = null
++	for e in encs:
++		if e is EncounterPoint and absf((e as Node2D).global_position.x) > RegionManager.CONTENT_MARGIN:
++			far_enc = e
++			break
++	check(orman.is_active, "Orman yerleşimdeyken etkin (sınır payı)")
++	check(far_enc != null and not far_enc.can_process(), "Orman'daki uzak karşılaşma uyur")
++	# Karşılaşma zombileri de donar (fizikten çıkar), ama ağaçta ve grupta kalır.
++	if far_enc != null:
++		await get_tree().process_frame
++		var zs: Array = (far_enc as EncounterPoint).zombies
++		var frozen := true
++		for z in zs:
++			if is_instance_valid(z) and (z as Node).can_process():
++				frozen = false
++		check(frozen, "uyuyan karşılaşmanın zombileri donar")
++		# Yaklaşınca uyanır.
++		player.global_position.x = far_enc.global_position.x + 200.0
++		RegionManager.refresh()
++		check(far_enc.can_process(), "oyuncu yaklaşınca karşılaşma uyanır")
++		var awake := true
++		for z in zs:
++			if is_instance_valid(z) and not (z as Node).can_process():
++				awake = false
++		check(awake, "karşılaşma zombileri uyanır")
++	# Uzak bölgeye (araç yolculuğu gibi ışınlanma) gidip dönünce kaydedilecek düğüm sayısı aynı.
++	player.global_position.x = 11000.0
++	RegionManager.refresh()
++	player.global_position.x = 0.0
++	RegionManager.refresh()
++	await get_tree().process_frame
++	check(get_tree().get_nodes_in_group(Const.GROUP_SAVEABLE).size() == saveable_before, "kaydedilecek düğüm sayısı değişmez")
++	# Gece savunması: yerleşim bölgesi ve haritadaki birlik/zombi kapsayıcıları uyumaz.
++	var baslangic := RegionManager.get_region(&"baslangic")
++	player.global_position.x = 12000.0
++	RegionManager.refresh()
++	check(baslangic.is_active, "oyuncu uzaktayken de yerleşim bölgesi etkin")
++	var enemies := map.get_node_or_null("Enemies")
++	var units := map.get_node_or_null("Units")
++	check(enemies != null and enemies.can_process() and units != null and units.can_process(), "gece kapsayıcıları (Enemies, Units) etkilenmez")
++	# Hikâye noktaları: etkin bölgede oyuncudan uzak olsa da işlemi açık.
++	var kasaba := RegionManager.get_region(&"kasaba")
++	player.global_position.x = 0.0
++	RegionManager.refresh()
++	var markers := kasaba.get_node_or_null("StoryMarkers")
++	var marker_ok := true
++	if markers:
++		for m in markers.get_children():
++			if not m.can_process():
++				marker_ok = false
++	check(marker_ok, "hikâye noktaları uyutulmaz")
++	await _free_map(map)
++
++func _free_map(map: Node) -> void:
++	map.get_parent().remove_child(map)
++	map.queue_free()
++	RegionManager.reset()
++	await get_tree().process_frame
++
++# --- Denge değerleri ---
++func _test_balance_values() -> void:
++	var inf := load("res://data/units/infection.tres") as InfectionConfig
++	check(inf.death_days >= 3, "enfeksiyon en az 3 gün süre tanır (%d)" % inf.death_days)
++	check(inf.melee_chance > 0.0 and inf.melee_chance <= 0.3, "yakın dövüş enfeksiyon şansı 0-0,3 (%.2f)" % inf.melee_chance)
++	check(inf.spitter_chance > 0.0 and inf.spitter_chance <= 0.4, "Spitter enfeksiyon şansı 0-0,4 (%.2f)" % inf.spitter_chance)
++	check(inf.medicine_per_cure <= 2.0, "tedavi en çok 2 ilaç")
++	var ev := load("res://data/units/morale_events.tres")
++	check(float(ev.get("unit_died")) < 0.0 and float(ev.get("unit_died")) >= -10.0, "ölüm morali -10..0")
++	check(float(ev.get("lossless_night")) > 0.0, "kayıpsız gece morali artırır")
++	var sc := SettlementConfig.new()
++	var sres: Resource = load("res://data/settlement/settlement.tres")
++	if sres is SettlementConfig:
++		sc = sres
++	check(sc.low_threshold < sc.start_morale and sc.start_morale < sc.high_threshold, "başlangıç morali normal kademede")
++	check(sc.work_mult_low >= 0.8, "düşük moral iş cezası en çok %20")
++	check(sc.hq_caps.size() >= 3 and sc.hq_caps[0] >= 10, "Karargâh nüfus sınırları")
++	var wc := WeatherConfig.new()
++	var wres: Resource = load("res://data/weather/weather.tres")
++	if wres is WeatherConfig:
++		wc = wres
++	check(wc.rain_chance + wc.fog_chance <= 0.4, "kötü hava günlerin en çok %40'ı")
++	check(wc.start_day >= 3, "hava ilk günlerde açık")
+diff --git a/tests/test_denge2.gd.uid b/tests/test_denge2.gd.uid
+new file mode 100644
+index 0000000..f1613ac
+--- /dev/null
++++ b/tests/test_denge2.gd.uid
+@@ -0,0 +1 @@
++uid://dg86qrjsukpa7
+diff --git a/tools/sim/sim_denge.gd b/tools/sim/sim_denge.gd
+index d6440c4..adf273a 100644
+--- a/tools/sim/sim_denge.gd
++++ b/tools/sim/sim_denge.gd
+@@ -6,6 +6,9 @@ extends Node
+ ##   gün, dalga sayısı, gece başı birlik (rol dağılımı), ölümler (rol/öldüren tür/konum: içeride|duvarda|dışarıda),
+ ##   duvar canı (gece başı → gece sonu, en düşük), yaralanma/iyileşme sayısı, mühimmat/ilaç tükenmesi.
+ ## Bittiğinde "DENGE_SONUC" satırı (JSON).
++## B3: her gün doğumunda "GUN_OZET" (stok, moral ve kademesi, hava, nüfus/sınır, enfekte sayısı);
++## sonuçta toplam ölüm (gece/gündüz, enfeksiyon), enfeksiyon/iyileşme, moral kademesi süre oranları,
++## hava günleri, çantadan teslim edilen kaynak ve en düşük stoklar.
+ 
+ var _night := false
+ var _day := 0
+@@ -27,6 +30,17 @@ var _soldier_melee_samples := 0
+ ## trace=N: N. gecede 2 sn'de bir ayrıntılı durum yazar (duvarlar, duvar yakınındaki zombiler, askerler).
+ var _trace_night := -1
+ var _trace_left := 0.0
++# B3 toplamları
++var _deaths_total := 0
++var _deaths_day := 0
++var _deaths_infection := 0
++var _infections := 0
++var _cures := 0
++var _tier_time := {&"low": 0.0, &"normal": 0.0, &"high": 0.0}
++var _weather_days := {}
++var _deposited := {}
++var _stock_min := {}
++var _days: Array = []
+ 
+ func _ready() -> void:
+ 	process_mode = Node.PROCESS_MODE_ALWAYS
+@@ -43,6 +57,10 @@ func _ready() -> void:
+ 	EventBus.unit_died.connect(_on_unit_died)
+ 	EventBus.unit_injured.connect(func(_u: Node) -> void: if _night: _injured += 1)
+ 	EventBus.unit_healed.connect(func(_u: Node) -> void: if _night: _healed += 1)
++	EventBus.unit_infected.connect(func(_u: Node) -> void: _infections += 1)
++	EventBus.unit_cured.connect(func(_u: Node) -> void: _cures += 1)
++	EventBus.bag_deposited.connect(_on_deposit)
++	EventBus.day_started.connect(_on_day_summary)
+ 	EventBus.story_ending_reached.connect(func(id: StringName, _t: String, _e: String) -> void: _finish(String(id)))
+ 	EventBus.game_over.connect(func(_a: Variant = null) -> void: _finish("game_over"))
+ 
+@@ -96,7 +114,32 @@ func _on_night(d: int) -> void:
+ 	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
+ 		_hook_unit(u)
+ 
++func _on_deposit(contents: Dictionary) -> void:
++	for k in contents:
++		_deposited[String(k)] = int(_deposited.get(String(k), 0)) + int(contents[k])
++
++func _on_day_summary(d: int) -> void:
++	_weather_days[String(Weather.current)] = int(_weather_days.get(String(Weather.current), 0)) + 1
++	var res := {}
++	for k in ResourceManager.get_all():
++		res[String(k)] = ResourceManager.get_amount(k)
++	var infected := 0
++	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
++		if u is Unit and (u as Unit).infected:
++			infected += 1
++	var row := {"gun": d, "stok": res, "moral": snappedf(Settlement.morale, 0.1), "kademe": String(Settlement.morale_tier()),
++		"hava": String(Weather.current), "nufus": Settlement.population(), "sinir": Settlement.population_cap(),
++		"enfekte": infected}
++	_days.append(row)
++	print("GUN_OZET ", JSON.stringify(row))
++
+ func _process(delta: float) -> void:
++	if get_tree().current_scene != null and get_tree().current_scene.name != "TestRunner" and not get_tree().paused:
++		var tier: StringName = Settlement.morale_tier()
++		_tier_time[tier] = float(_tier_time.get(tier, 0.0)) + delta
++		for k in ResourceManager.get_all():
++			var a := ResourceManager.get_amount(k)
++			_stock_min[String(k)] = mini(int(_stock_min.get(String(k), a)), a)
+ 	if not _night:
+ 		return
+ 	if _day == _trace_night:
+@@ -141,7 +184,13 @@ func _on_unit_died(u: Node) -> void:
+ 		"durum": Unit.State.keys()[unit.state] if unit else "?",
+ 		"gece": _night,
+ 		"yarali": unit.injured if unit else false,
++		"enfekte": unit.infected if unit else false,
+ 	}
++	_deaths_total += 1
++	if unit and unit.infected:
++		_deaths_infection += 1
++	if not _night:
++		_deaths_day += 1
+ 	if _night:
+ 		_deaths.append(rec)
+ 	else:
+@@ -174,11 +223,26 @@ func _on_day(_d: int) -> void:
+ 	_summary.append(row)
+ 	print("GECE_OZET ", JSON.stringify(row))
+ 
++var _finished := false
++
+ func _finish(result: String) -> void:
++	if _finished:
++		return
++	_finished = true
+ 	var per := []
+ 	for r in _summary:
+ 		per.append([r["gun"], r["dalga"], r["olum"]])
+-	print("DENGE_SONUC ", JSON.stringify({"sonuc": result, "gun": DayNightManager.day, "geceler": per}))
++	var tt := 0.0
++	for k in _tier_time:
++		tt += float(_tier_time[k])
++	var tiers := {}
++	for k in _tier_time:
++		tiers[String(k)] = snappedf(float(_tier_time[k]) / maxf(tt, 0.001), 0.01)
++	print("DENGE_SONUC ", JSON.stringify({"sonuc": result, "gun": DayNightManager.day, "geceler": per,
++		"olum": _deaths_total, "olum_gunduz": _deaths_day, "olum_enfeksiyon": _deaths_infection,
++		"enfeksiyon": _infections, "iyilesen_enfeksiyon": _cures, "kademe_oran": tiers,
++		"hava_gun": _weather_days, "teslim": _deposited, "stok_min": _stock_min,
++		"nufus_son": Settlement.population(), "sinir_son": Settlement.population_cap()}))
+ 
+ func _trace() -> void:
+ 	var zs := []
+diff --git a/tools/sim/sim_story.gd b/tools/sim/sim_story.gd
+index 08df71b..2c61b40 100644
+--- a/tools/sim/sim_story.gd
++++ b/tools/sim/sim_story.gd
+@@ -6,6 +6,10 @@ extends Node
+ ##   godot --headless --path . res://scenes/world/test_map.tscn -- days=30 [force] [surrender] [final_day=12]
+ ##   rm override.cfg
+ ## Kaynakları her adımda doldurur (ekonomi sınanmaz), hedeflere ışınlanır, kararları seçer; savaş ve birlik yapay zekâsı gerçek.
++## B3 ekonomi kipi (`economy=1`): stok doldurulmaz. Bot gündüz kaynak azsa (odun/metal) açık bölgelerdeki
++## toplanabilirlerden çantayı doldurur ya da depoları arar, yerleşime dönüp teslim eder (çanta, A3);
++## hikâye adımlarıyla sırayla. Işınlanma yürüme süresi kadar bekletir (`TRAVEL_SPEED` px/sn), böylece
++## yolculuk gündüzden zaman yer. Atölye/jeneratör üretimi, ilaç ve enfeksiyon gerçek kaynaklarla işler.
+ var t := 0.0
+ var next_act := 0.0
+ var next_log := 0.0
+@@ -15,6 +19,14 @@ var done := false
+ var max_day := 40
+ var last_obj := ""
+ var final_day := 0
++var economy := false
++## Ekonomi kipinde ışınlanmanın yürüme karşılığı (yürüme 110, koşu 176 px/sn; dayanıklılıkla ortalama).
++const TRAVEL_SPEED := 140.0
++## Odun/metal bu miktarın altındaysa (ya da kapasitenin %60'ından azsa) toplamaya çıkılır.
++const GATHER_BELOW := 60
++var _gather_turn_i := 0
++var gather_trips := 0
++var cap_skips := 0
+ 
+ func _ready() -> void:
+ 	process_mode = Node.PROCESS_MODE_ALWAYS
+@@ -23,19 +35,20 @@ func _ready() -> void:
+ 		if a == "surrender": c2 = 1
+ 		if a.begins_with("days="): max_day = int(a.substr(5))
+ 		if a.begins_with("final_day="): final_day = int(a.substr(10))
++		if a == "economy=1" or a == "economy": economy = true
+ 	Engine.time_scale = 8.0
+ 	EventBus.quest_started.connect(func(q): _p("GÖREV BAŞLADI %s" % q))
+ 	EventBus.quest_completed.connect(func(q): _p("GÖREV TAMAM %s" % q))
+ 	EventBus.quest_failed.connect(func(q): _p("GÖREV BAŞARISIZ %s" % q))
+ 	EventBus.story_chapter_changed.connect(func(c): _p("##### BÖLÜM %d" % c))
+ 	EventBus.story_choice_made.connect(func(k, v): _p("KARAR %s=%s" % [k, v]))
+-	EventBus.story_ending_reached.connect(func(id, title, ep): _p("FİNAL %s «%s»\n%s" % [id, title, ep]); _end())
++	EventBus.story_ending_reached.connect(func(id, title, ep): _p("FİNAL %s «%s»\n%s" % [id, title, ep]); _end(String(id)))
+ 	EventBus.night_started.connect(func(d): _p("=== GECE %d" % d))
+ 	EventBus.wave_started.connect(func(d, n): _p("dalga gün=%d sayı=%d" % [d, n]))
+ 	EventBus.building_destroyed.connect(func(b): _p("BİNA YIKILDI %s" % b.name))
+ 	EventBus.region_unlocked.connect(func(id): _p("BÖLGE AÇILDI %s" % id.name))
+ 	EventBus.unit_died.connect(func(u): _p("ÖLDÜ %s %s" % [u.name, u.get("role")]))
+-	EventBus.game_over.connect(func(_a = null): _p("OYUN BİTTİ"); _end())
++	EventBus.game_over.connect(func(_a = null): _p("OYUN BİTTİ"); _end("game_over"))
+ 
+ func _p(s: String) -> void:
+ 	print("[%7.1f d%d] %s" % [t, DayNightManager.day, s])
+@@ -43,15 +56,23 @@ func _p(s: String) -> void:
+ func _scene() -> Node:
+ 	return get_tree().current_scene
+ 
+-func _end() -> void:
++func _end(result := "sure_doldu") -> void:
+ 	if done: return
+ 	done = true
++	var sd := get_node_or_null("/root/SimDenge")
++	if sd and sd.has_method(&"_finish"):
++		sd._finish(result)
+ 	print("SIM_END")
+ 	get_tree().quit()
+ 
+ func _process(delta: float) -> void:
+ 	if done or _scene() == null or _scene().name == "TestRunner": return
+ 	t += delta
++	# Oyuncu ölümsüz (ekonomi kipinde yolculuk beklemesi uzun: iyileştirme her karede).
++	var pl0 := get_tree().get_first_node_in_group(Const.GROUP_PLAYER)
++	var hc0 := HealthComponent.of(pl0)
++	if hc0 and hc0.health < hc0.max_health:
++		hc0.set_health(hc0.max_health)
+ 	_dialogue()
+ 	if t >= next_act:
+ 		next_act = t + 1.0
+@@ -86,6 +107,8 @@ func _main_obj() -> Array:
+ 	return []
+ 
+ func _go(pl: Node2D, x: float) -> void:
++	if economy:
++		next_act = maxf(next_act, t + absf(x - pl.global_position.x) / TRAVEL_SPEED)
+ 	pl.global_position.x = x
+ 	RegionManager.refresh()
+ 
+@@ -94,11 +117,14 @@ func _act() -> void:
+ 	if pl == null: return
+ 	var hc := HealthComponent.of(pl)
+ 	if hc: hc.set_health(hc.max_health)
+-	for k in ResourceManager.get_all():
+-		ResourceManager.add(k, ResourceManager.free_space(k))
++	if not economy:
++		for k in ResourceManager.get_all():
++			ResourceManager.add(k, ResourceManager.free_space(k))
+ 	# binalar ve geliştirmeler
+ 	var sites := _scene().get_node_or_null("BuildSites")
+-	if sites:
++	if sites and economy:
++		_economy_build(pl, sites)
++	elif sites:
+ 		for s in sites.get_children():
+ 			if s is BuildSite:
+ 				if s.state == BuildSite.State.EMPTY and s.can_interact(pl):
+@@ -111,12 +137,14 @@ func _act() -> void:
+ 		var c2d: Dictionary = um.get_counts()
+ 		var tot := 0
+ 		for k in c2d: tot += int(c2d[k])
+-		if int(c2d.get(Const.ROLE_SOLDIER, 0)) < int(ceil(tot * 0.5)) and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER):
++		if int(c2d.get(Const.ROLE_SOLDIER, 0)) < int(ceil(tot * (0.4 if economy else 0.5))) and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER):
+ 			um.change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER)
+ 	if um and int(um.get_counts().get(Const.ROLE_ENGINEER, 0)) == 0 and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER):
+ 		if um.change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER): _p("ROL işçi→mühendis")
+ 	var rm := get_tree().get_first_node_in_group(&"research_manager")
+-	if rm and rm.active() == &"":
++	var research_ok := not economy or (sites != null and sites.get_node_or_null(RESEARCH_AFTER) != null \
++			and (sites.get_node(RESEARCH_AFTER) as BuildSite).state == BuildSite.State.BUILT)
++	if rm and research_ok and rm.active() == &"":
+ 		for rd in rm.available():
+ 			if rm.can_start(rd.id):
+ 				rm.start(rd.id); break
+@@ -126,6 +154,8 @@ func _act() -> void:
+ 	if StoryState.chapter >= 10 and DayNightManager.day < final_day:
+ 		_go(pl, 0.0)
+ 		return
++	if economy and _economy_step(pl):
++		return
+ 	var mo := _main_obj()
+ 	if mo.is_empty() or mo[1] == null: return
+ 	var obj = mo[1]
+@@ -142,6 +172,9 @@ func _act() -> void:
+ 	# bayraklı engeller, belgeler, hikâye noktaları, kurtarılacaklar: açık bölgelerde ışınlan + etkileş
+ 	for o in get_tree().get_nodes_in_group(Const.GROUP_OBSTACLES):
+ 		if o is RegionObstacle and not o.is_cleared() and o.job == null and not o.is_locked() and o.can_interact(pl):
++			# Ekonomi kipi: parası yetmeyen engelde takılma (her adım ışınlanıp boşa denerdi), sıradakine geç.
++			if economy and not ResourceManager.can_afford(o._cost_typed()):
++				continue
+ 			_go(pl, o.global_position.x)
+ 			o.interact(pl)
+ 			if o.job != null or o.is_cleared(): _p("ENGEL %s başladı" % o.name)
+@@ -150,7 +183,9 @@ func _act() -> void:
+ 		if not is_instance_valid(n) or not (n is Node2D): continue
+ 		var want: bool = n is DocumentPickup or n is StoryPoint or n.is_in_group(&"survivors")
+ 		if not want: continue
+-		if n.has_method(&"has_room") and not n.has_room(): continue
++		if n.has_method(&"has_room") and not n.has_room():
++			cap_skips += 1
++			continue
+ 		var reg = RegionManager.region_at(n.global_position.x)
+ 		if reg and not RegionManager.is_unlocked(reg.id): continue
+ 		if n.can_interact(pl):
+@@ -159,6 +194,135 @@ func _act() -> void:
+ 			_p("ETKİLEŞİM %s (%s)" % [n.name, n.get_class() if n.get_script() == null else n.get_script().resource_path.get_file()])
+ 			return
+ 
++# --- Ekonomi kipi ---
++## Gündüz bir ekonomi adımı attıysa true (çanta teslimi ya da toplama yolculuğu).
++func _economy_step(pl: Node2D) -> bool:
++	var bag := PlayerBag.of(pl)
++	if bag == null:
++		return false
++	if not bag.is_empty():
++		if not bag.is_in_settlement(pl.global_position.x):
++			_go(pl, 0.0)
++		bag.deposit()
++		return true
++	# Kaynak azken 3 adımın 2'si toplama, 1'i hikâye.
++	_gather_turn_i = (_gather_turn_i + 1) % 3
++	if _gather_turn_i == 0 or _lacking().is_empty():
++		return false
++	var target = _gather_target(pl)
++	if target == null:
++		return false
++	_go(pl, target.global_position.x)
++	gather_trips += 1
++	var n := 0
++	while is_instance_valid(target) and target.can_interact(pl) and not bag.is_full() and n < 30:
++		target.interact(pl)
++		n += 1
++		if target is SupplyCache:
++			break
++	return true
++
++## Ekonomi kipinde inşa önceliği: sıradaki kurulmamış noktaya para yetmiyorsa beklenir (daha ucuz ama
++## önemsiz binalar kaynağı yemesin). Kurulu duvar ve Karargâh yükseltmeleri en sonda.
++const BUILD_ORDER: Array[String] = ["WallLeft", "WallRight", "WoodWorkshop", "Barracks", "MetalWorkshop", "Farm",
++	"EngineeringWorkshop", "AmmoWorkshop", "+WallLeft", "+WallRight", "Tower", "Storage", "Hospital",
++	"MedicineDepot", "ResearchDesk", "Generator", "RepairStation", "+Headquarters", "+Storage"]
++## Mühimmat Atölyesi kurulduktan sonra duvar dışı harcamalarda tutulan metal yedeği (mühimmat partisi
++## 1 metal ister; metal sıfırlanınca askerler mühimmatsız kalır).
++const METAL_RESERVE := 8
++## Araştırma bu bina kurulana kadar beklenir (temel üretim zinciri önce).
++const RESEARCH_AFTER := "AmmoWorkshop"
++
++func _economy_build(pl: Node2D, sites: Node) -> void:
++	# Nüfus sınırı doluysa önce Karargâh (kurtarmalar ve hikâye beklemesin); para yetmezse biriktir.
++	if Settlement.population() >= Settlement.population_cap():
++		var hq := sites.get_node_or_null("Headquarters") as BuildSite
++		if hq and hq.state == BuildSite.State.BUILT and hq.can_upgrade_now_or_later():
++			if hq.can_upgrade():
++				hq.start_upgrade()
++				_p("YÜKSELTME Headquarters")
++			return
++	var ammo_site := sites.get_node_or_null("AmmoWorkshop") as BuildSite
++	var keep_metal := ammo_site != null and ammo_site.state == BuildSite.State.BUILT
++	for entry in BUILD_ORDER:
++		var up := entry.begins_with("+")
++		var nm := entry.trim_prefix("+")
++		var reserve := METAL_RESERVE if keep_metal and not nm.begins_with("Wall") else 0
++		var site := sites.get_node_or_null(nm) as BuildSite
++		if site == null:
++			continue
++		if up:
++			# Yükseltme: seviye kalmadıysa ya da kilitliyse geç; para yetmiyorsa biriktir.
++			if site.state != BuildSite.State.BUILT or site.is_upgrading() or not site.can_upgrade_now_or_later():
++				continue
++			var nld: BuildingLevel = site.next_level_data()
++			if site.can_upgrade() and nld != null and not _keeps_reserve(nld.cost, reserve):
++				return
++			if not site.can_upgrade():
++				var ld: BuildingLevel = site.next_level_data()
++				if ld == null or (ld.required_research != &"" and not ResearchManager.is_research_done(get_tree(), ld.required_research)):
++					continue
++				return
++			site.start_upgrade()
++			_p("YÜKSELTME %s" % nm)
++			return
++		if site.state != BuildSite.State.EMPTY:
++			continue
++		if not site.can_interact(pl) or site.is_locked() or not site.building_data.prerequisite_met(get_tree()) \
++				or not site.building_data.research_met(get_tree()):
++			continue
++		var cost: Dictionary = site.building_data.cost if site.building_data else {}
++		if not ResourceManager.can_afford(cost) or not _keeps_reserve(cost, reserve):
++			return
++		site.interact(pl)
++		if site.state != BuildSite.State.EMPTY:
++			_p("İNŞA %s" % nm)
++		return
++
++## Harcamadan sonra en az `reserve` metal kalıyor mu.
++func _keeps_reserve(cost: Dictionary, reserve: int) -> bool:
++	var m := int(cost.get(Const.RES_METAL, cost.get("metal", 0)))
++	return reserve <= 0 or m == 0 or ResourceManager.get_amount(Const.RES_METAL) - m >= reserve
++
++## Az olan kaynaklar: odun/metal `GATHER_BELOW` (ya da kapasitenin %60'ı) altında; yiyecek kişi başı 2'den,
++## mühimmat 30'dan, ilaç 3'ten az.
++func _lacking() -> Array[StringName]:
++	var out: Array[StringName] = []
++	for k: StringName in [Const.RES_WOOD, Const.RES_METAL]:
++		var cap := ResourceManager.get_capacity(k)
++		var limit := GATHER_BELOW if cap < 0 else mini(GATHER_BELOW, int(cap * 0.6))
++		if ResourceManager.get_amount(k) < limit:
++			out.append(k)
++	var pop := get_tree().get_nodes_in_group(Const.GROUP_UNITS).size()
++	if ResourceManager.get_amount(Const.RES_FOOD) < pop * 2:
++		out.append(Const.RES_FOOD)
++	if ResourceManager.get_amount(Const.RES_AMMO) < 30:
++		out.append(Const.RES_AMMO)
++	if ResourceManager.get_amount(Const.RES_MEDICINE) < 3:
++		out.append(Const.RES_MEDICINE)
++	return out
++
++## Açık bölgelerde, yerleşime en yakın (eksik türe öncelik) toplanabilir ya da aranmamış depo.
++func _gather_target(_pl: Node2D) -> Node2D:
++	var lack := _lacking()
++	var best: Node2D = null
++	var best_score := INF
++	for n in get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES):
++		if not is_instance_valid(n) or not (n is ResourcePickup or n is SupplyCache):
++			continue
++		if not n.can_interact(null):
++			continue
++		var reg = RegionManager.region_at(n.global_position.x)
++		if reg == null or not RegionManager.is_unlocked(reg.id):
++			continue
++		var score := absf(n.global_position.x)
++		if n is ResourcePickup and not lack.has(StringName(n.resource_type)):
++			score *= 3.0
++		if score < best_score:
++			best = n
++			best_score = score
++	return best
++
+ func _log() -> void:
+ 	var jobs := []
+ 	for j in JobBoard.get("_jobs") if JobBoard.get("_jobs") != null else []:
+@@ -170,6 +334,10 @@ func _log() -> void:
+ 		for u in um.get_units():
+ 			var k: String = "%s-%s" % [u.role, Unit.State.keys()[u.state]]
+ 			roles[k] = int(roles.get(k, 0)) + 1
+-	if StoryState.chapter >= 9: _p("    iş %s | birlik %s" % [str(jobs), str(roles)])
++	if StoryState.chapter >= 9 or economy: _p("    iş %s | birlik %s" % [str(jobs), str(roles)])
+ 	var qm := _qm()
+ 	_p("    bölüm=%d görevler=%s birlik=%d" % [StoryState.chapter, str(qm.active_quests()) if qm else "-", get_tree().get_nodes_in_group(Const.GROUP_UNITS).size()])
++	if economy:
++		_p("    ekonomi: yolculuk=%d stok=%s" % [gather_trips, str(ResourceManager.get_all())])
++	if cap_skips > 0:
++		_p("    nüfus sınırı yüzünden atlanan kurtarma denemesi=%d" % cap_skips)
