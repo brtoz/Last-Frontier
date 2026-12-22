@@ -59,17 +59,11 @@ msgstr "Leyla"
 msgid "Prototiple verileri birleştirirsem tedavi tamamlanır. Sonra ne yapacağımıza karar vermemiz gerekecek."
 msgstr "If I combine the prototype with the data, the cure is complete. Then we'll have to decide what to do."
 
-msgid "Salgından üç ay sonra. Eski benzin istasyonu artık ev."
-msgstr "Three months after the outbreak. The gas station is home now."
+msgid "Önce Karargâh'ı ayağa kaldıralım."
+msgstr "Let's get the Headquarters standing first."
 
-msgid "Lider, gece çökmeden çevreyi kapatmamız lazım. Önce iki duvar, sonra bir gözetleme kulesi."
-msgstr "Leader, we need to close the perimeter before dark. Two walls first, then a watchtower."
-
-msgid "Sonra bu geceyi atlatalım. Gerisini sabah düşünürüz."
-msgstr "Then we survive tonight. The rest can wait till morning."
-
-msgid "Sabah oldu ve hâlâ buradayız. Duvarlar dayandı."
-msgstr "It's morning and we're still here. The walls held."
+msgid "İlk askerini silahlandırdın, kule de ayakta. Artık yalnız saklanmıyoruz."
+msgstr "You armed your first soldier and the tower is up. We're not just hiding anymore."
 
 msgid "Dün gece Kasaba'da ışık gördüm. Orada başkaları da olabilir."
 msgstr "I saw a light in the Town last night. There could be others out there."
@@ -332,12 +326,6 @@ msgstr "I know about the card. The security chief died here, and I kept it."
 msgid "Burada iki yüz kişi var ve kışa yiyeceğimiz yetmiyor. Neden sana vereyim?"
 msgstr "Two hundred people here, and not enough food for winter. Why give it to you?"
 
-msgid "...hışırtı... Son Sınır açık. Hayatta kalanlar doğuya, sığınağa... hışırtı..."
-msgstr "...static... Son Sınır is open. Survivors, head east, to the refuge... static..."
-
-msgid "Yine kesildi. Her seferinde aynı kelimede."
-msgstr "Cut off again. Always at the same word."
-
 msgid "...Son Sınır açık. Hayatta kalanlar doğuya, sığınağa. Kapı açık. Bekliyoruz."
 msgstr "...Son Sınır is open. Survivors, head east, to the refuge. The door is open. We're waiting."
 
@@ -464,8 +452,8 @@ msgstr "Build a watchtower"
 msgid "İlk geceyi duvarın arkasında geçir"
 msgstr "Spend night one behind the wall"
 
-msgid "Silah askısından ilk askeri çıkar"
-msgstr "Arm your first soldier at the weapon rack"
+msgid "Silah askısında bir köylüyü silahlandır"
+msgstr "Arm a villager at the weapon rack"
 
 msgid "Hayatta Kalanlar"
 msgstr "Survivors"
@@ -1258,17 +1246,8 @@ msgstr "No cutscenes watched yet. They unlock here as the story unfolds."
 msgid "Açılış"
 msgstr "Opening"
 
-msgid "Salgından üç ay sonra. Şehir hâlâ yanıyor; söndürmeye gelen olmadı."
-msgstr "Three months after the outbreak. The city is still burning; no one came to put it out."
-
-msgid "Bir avuç insan kaçmayı başardı. Başlarında sen vardın, Lider. Yanında, telsizini hiç bırakmayan Ece."
-msgstr "A handful of people made it out. You led them, Leader. At your side was Ece, never without a radio."
-
-msgid "Yol kenarında terk edilmiş bir benzin istasyonu. Duvarları sağlam, çatısı yerinde. Şimdilik yeter."
-msgstr "An abandoned gas station by the road. Solid walls, roof intact. It will do for now."
-
-msgid "Gece telsiz cızırdadı: \"...Son Sınır açık. Hayatta kalanlar doğuya...\" Sonra yine sessizlik."
-msgstr "That night the radio crackled: \"...Son Sınır is open. Survivors, head east...\" Then silence again."
+msgid "Salgından üç ay sonra. Yol kenarındaki terk edilmiş benzin istasyonu artık senin ve bir avuç insanın evi."
+msgstr "Three months after the outbreak. The abandoned gas station by the road is now home to you and a handful of people."
 
 msgid "Beşinci gece geldiler. Tek tek değil; tepeden aşağı bir sel gibi."
 msgstr "They came on the fifth night. Not one by one, but like a flood pouring down the hill."
@@ -1459,5 +1438,5 @@ msgstr "I start the broadcast myself every night. If someone hears it... maybe w
 msgid "Karargâh'ı kur"
 msgstr "Build the Headquarters"
 
-msgid "Önce Karargâh'ı kur. Sonra çevresini duvarlarla kapat ve ilk geceyi duvarın arkasında geçir. Sabah ilk askerini çıkar, bir gözetleme kulesi kur."
-msgstr "Build the Headquarters first. Then wall it in and spend the first night behind the wall. In the morning, arm your first soldier and build a watchtower."
+msgid "Önce Karargâh'ı kur, sonra iki yanını duvarla kapat. İlk geceyi duvarın arkasında geçir: dururken ateş edersin. Sabah bir köylüyü silahlandır, bir gözetleme kulesi kur."
+msgstr "Build the Headquarters first, then wall off both sides. Spend the first night behind a wall: you shoot while standing still. In the morning, arm a villager and build a watchtower."

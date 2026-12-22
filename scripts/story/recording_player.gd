@@ -192,8 +192,8 @@ func _layout() -> void:
 	_panel.position = Vector2(round((vp.x - w) * 0.5), ins.y + 128.0)
 
 func _on_gui_input(event: InputEvent) -> void:
-	var tap: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
-			or (event is InputEventScreenTouch and event.pressed)
+	# Dokunuşla birlikte gelen fare basışı sayılmaz (yoksa bir dokunuş iki kez işler).
+	var tap: bool = event is InputEventScreenTouch and event.pressed
 	if tap:
 		stop()
 		_panel.accept_event()

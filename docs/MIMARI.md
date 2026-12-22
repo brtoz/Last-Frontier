@@ -30,7 +30,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
   - Hikâye (Q, StoryDirector): `bolumN_tamam`, `bolum7_karar`, `bolum10_karar`, `karar1_yardim`/`karar1_zorla`, `selim_muttefik`, `sanayi_saldirisi`, `karar2_yayin`/`karar2_teslim`, `final_ulasildi`, `kemal_oldu`/`leyla_oldu`; StoryPoint bayrakları Q raporunda.
   - Kararlar: `choice_1` = `help` | `force`, `choice_2` = `broadcast` | `surrender`.
 - Final: Q `EventBus.story_ending_reached(ending_id, title, epilogue)` yayar (`yeni_safak` | `kapali_kapilar`); R final ekranını gösterir.
-- Diyalog: `DialogueData` (`id`, `lines: [{speaker, text}]`, `choices`, `pauses_game`). Gösterme isteği `EventBus.dialogue_requested.emit(d)`, bitiş `EventBus.dialogue_finished(id, choice)` (seçenek yoksa -1). Kutuyu R yazar; arayüz yokken diyalog oyunu durdurmaz.
+- Diyalog: `DialogueData` (`id`, `lines: [{speaker, text}]`, `choices`, `pauses_game`). Gösterme isteği `EventBus.dialogue_requested.emit(d)`, bitiş `EventBus.dialogue_finished(id, choice)` (seçenek yoksa -1). Kutuyu R yazar; arayüz yokken diyalog oyunu durdurmaz. Yalnız `pauses_game` diyaloğu (`DialogueBox.is_blocking()`) kontrolleri gizler ve bütün dokunuşları alır; diğerleri küçük kutuda durur, kutuya dokununca ya da süresi dolunca ilerler.
 - Görevler (M): `QuestManager` (grup `quest_manager`): `start(id)`, `is_active(id)`, `is_completed(id)`, `active_quests()`, `progress(id)`. Sinyaller `quest_started/progressed/completed/failed`, belge için `document_found`. Görev verisi `data/quests/`, diyalog verisi `data/dialogues/`.
 
 ## Teknoloji ve gelişim sözleşmesi (Aşama 6)
@@ -98,7 +98,7 @@ Açılma şartları (P, `RegionObstacle`'a bayrak şartı ekler): Hastane: yol k
 - `Settings.set_volume(bus, 0..1)`, `set_quality(Settings.Quality.LOW|MEDIUM|HIGH)`, `set_fps_limit(30|60)`; değişince `EventBus.settings_changed`. Kaliteye bağlı değerlerin tek tablosu `PerfQuality` (`scripts/perf/quality.gd`, T): ışık, gölge, parçacık çarpanı, efekt sınırı, parallax katmanı, düşük çözünürlük çizimi, fizik adımı. `VisualKit` (S) bu tablodan okur. Kodsuz bağlama için `perf_light`, `perf_particles`, `perf_parallax` grupları.
 
 ## Yerelleştirme sözleşmesi (Aşama 8)
-- Diller: `tr` (kaynak) ve `en`. `Settings.language` (`[general] language`); ilk açılışta cihaz dili `tr` ise Türkçe, değilse İngilizce (`Settings.default_language()`), `Settings.set_language(lang)` anında uygular ve `settings_changed` yayar. `project.godot` → `internationalization/locale/fallback="tr"` (İngilizceye düşmesin).
+- Diller: `tr` (kaynak) ve `en`. `Settings.language` (`[general] language`); ilk açılışta Türkçe (`Settings.default_language()`), `Settings.set_language(lang)` anında uygular ve `settings_changed` yayar. `project.godot` → `internationalization/locale/fallback="tr"` (İngilizceye düşmesin).
 - Çeviri dosyaları gettext `.po`, anahtar (`msgid`) **Türkçe kaynak metnin kendisi**: `locale/en_ui.po` (Y1: kod/sahne metinleri), `locale/en_content.po` (Y2: `data/` içindeki görünen metinler). `Settings` ikisini de açılışta `TranslationServer`'a ekler; yoksa atlar.
 - Görünen her metin `tr()` ile çizilir. Veriden gelen metin (diyalog satırı, konuşan adı, belge, görev, araştırma, bina, bölge, sonsöz) `.tres`'te Türkçe kalır ve **ekrana basılırken** `tr()` ile çevrilir. Sayı/ad içeren metinler kalıp anahtarla: `tr("%s metal eksik") % n`. Kod içinde metni parçalayarak birleştirme yapılmaz.
 - Özel adlar çevrilmez: "Son Sınır" (oyun adı ve hikâyedeki yayın), karakter adları (Ece, Kemal, Leyla, Selim, Erdem, Denek 0), SINIR-7. Bölge adları çevrilir.

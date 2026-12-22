@@ -109,9 +109,14 @@ func _on_bag_changed(contents: Dictionary, capacity: int) -> void:
 	_refresh_bag()
 	if grew and is_bag_full():
 		show_notice(tr(FULL_TEXT))
-	elif grew and not Settings.is_hint_seen(BAG_HINT_ID):
+	elif grew and not Settings.is_hint_seen(BAG_HINT_ID) and not _is_dialogue_open():
 		Settings.mark_hint_seen(BAG_HINT_ID)
 		show_notice(tr(BAG_HINT), hint_time)
+
+## Diyalog kutusu ipucunun yerinde durur: ipucu sonraki toplamaya kalır.
+func _is_dialogue_open() -> bool:
+	var box := get_tree().get_first_node_in_group(DialogueBox.GROUP) as DialogueBox if is_inside_tree() else null
+	return box != null and box.is_showing()
 
 func _on_bag_deposited(_contents: Dictionary) -> void:
 	show_notice(tr(DEPOSIT_TEXT))

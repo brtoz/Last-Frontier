@@ -1,18 +1,33 @@
 class_name HintOverlay
 extends Control
-## İlk oyun ipuçları (GDD 15.1): Bölüm 1 sırasında sırayla kısa dokunmatik ipuçları gösterir
-## (hareket, dokunarak etkileşim, inşa, yönetim menüsü). Her ipucu bir kez gösterilir (`HintStore`);
-## Ayarlar'dan sıfırlanabilir. Dokunuşları engellemez; oyun duraklıyken (menü, diyalog) ilerlemez.
-## B1 (Aşama 9): bağlamsal tek seferlik ipuçları (`CONTEXT_HINTS`): moral, enfeksiyon, hava, gizli oda, ekipman,
-## nüfus. İlgili olay ilk kez olunca sıraya girer (`request_hint`), bölüm sınırı olmadan, sıradaki ilk oyun
-## ipucundan önce gösterilir. Çanta ipucu A3'ün dokunmatik göstergesinde kalır (aynı `bag` kimliği, Settings).
+## İpuçları (GDD 15.1): kısa, tek seferlik metinler. Her ipucu bir kez gösterilir (`HintStore`); Ayarlar'dan
+## sıfırlanabilir. Dokunuşları engellemez; oyun duraklıyken (menü, karar diyaloğu) ilerlemez.
+## - Kontrol ipuçları (`HINTS`): zamana değil, yapılacak işe bağlıdır. Lider ilgili nesneye ilk kez yaklaşınca
+##   (`near_hint`: kaba inşaat, yığın, kamp, silah askısı, zombi) ya da koşul oluşunca çıkar. Oyuncu o işi zaten
+##   yaptıysa ipucu görülmüş sayılır; ekrandaki ipucu da iş yapılınca kapanır.
+## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, hava, gizli oda, ekipman, nüfus. İlgili olay ilk kez
+##   olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
+## Yer: HUD panelinin altında, görev satırının sağında; görev satırına, bildirimlere ve Karargâh alarmına binmez.
 
+const MOVE := &"move"
+const PAY := &"pay"
+const GATHER := &"gather"
+const CAMP := &"camp"
+const STAND := &"stand"
+const FIRE := &"fire"
+const ORDER := &"order"
+const RUN := &"run"
 const HINTS: Array = [
-	[&"move", "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
-	[&"interact", "Bir nesnenin yanında ekrana dokun; üstünde yuvalar varsa basılı tut."],  # i18n
-	[&"build", "Kaba inşaatın yanında ekrana basılı tut: yuvalar dolunca köylüler kurar."],  # i18n
-	[&"menu", "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."],  # i18n
+	[MOVE, "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
+	[PAY, "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."],  # i18n
+	[GATHER, "Yığının yanında ekrana dokun, çantana al. Köylüler de kendiliğinden toplar."],  # i18n
+	[CAMP, "Basılı tut: karnını doyurduğun kişi yerleşime katılır."],  # i18n
+	[STAND, "Basılı tut: bir köylü gelip silahı alır, asker olur."],  # i18n
+	[FIRE, "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."],  # i18n
+	[ORDER, "Topla: yakındaki askerler peşine takılır. Yeniden basınca durduğun yeri sabaha kadar tutarlar."],  # i18n
+	[RUN, "Koşmak için çubuğu dış halkaya kadar sürükle ve orada tut."],  # i18n
 ]
+const ZOMBIES: Array[StringName] = [Const.GROUP_ZOMBIES]
 ## B1: olaya bağlı ipuçları (kimlik, metin). Kimlikler Settings'te ilk oyun ipuçlarıyla aynı yerde tutulur.
 const CONTEXT_HINTS: Array = [
 	[&"morale", "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."],  # i18n
@@ -22,29 +37,50 @@ const CONTEXT_HINTS: Array = [
 	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
 	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n
 ]
-## B1: sağ üstteki Menü düğmesi için ayrılan genişlik (balon HUD'un sağına kaçarken).
-const RIGHT_RESERVE := 56.0
-## B1: bağlamsal ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
+## B1: olay ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
 @export var context_delay := 1.0
-## İlk ipucuna kadar ve ipuçları arası bekleme (oyun saniyesi).
+## Yürümeyen oyuncuya hareket ipucu çıkana kadar geçen süre (oyun saniyesi).
 @export var first_delay := 3.0
-@export var gap_delay := 12.0
+## Yaklaşınca çıkan ipucunun gecikmesi. Yürürken süre `passing_rate` hızında işler: yanından geçilen nesnenin
+## ipucu harcanmasın.
+@export var near_delay := 0.3
+@export var passing_rate := 0.3
 @export var show_time := 7.0
-## Yalnızca bu bölüme kadar (StoryState.chapter <= bu değer; hikâye 0'dan başlar) gösterilir.
+## İş yapılınca ya da başka bir nesneye varılınca ekrandaki ipucu en az bu kadar görünmüş olarak kapanır.
+@export var min_read := 2.0
+## Lider bu kadar yürüyünce "yürüdü" sayılır; bu kadar koşmadan yürüyünce koşu ipucu istenir (px).
+@export var walked_enough := 24.0
+@export var run_after := 700.0
+## Ateş ipucu için zombinin uzaklığı (px): görünür ama henüz menzilde değil.
+@export var fire_range := 280.0
+## Hareket ipucu yalnız bu bölüme kadar (StoryState.chapter <= bu değer) gösterilir.
 @export var max_chapter := 1
 @export var edge_margin := MenuLayout.DEFAULT_MARGIN
 
 ## Altyazı yüzünden gizlenen ipucu geri gelince en az bu kadar kalır (sn).
 @export var min_after_hold := 4.0
 
+## Balonun en geniş metni.
+const TEXT_WIDTH := 240.0
+
 var _panel: PanelContainer
 ## Altyazı bitene kadar gizlenmiş ipucu var mı.
 var _held := false
 var _label: Label
-var _wait := 0.0
 var _left := 0.0
-var _shown_ids: Array[StringName] = []
-## B1: gösterilmeyi bekleyen bağlamsal ipuçları.
+var _shown_for := 0.0
+## Ekrandaki (ya da son gösterilen) ipucu.
+var _shown: StringName = &""
+var _wait := 0.0
+var _near: StringName = &""
+var _near_time := 0.0
+var _walked := 0.0
+var _last_ammo := 0
+## Şu an yakınında durulan nesne; kullanılınca ipucusu yapılmış sayılır.
+var _target: Interactable = null
+## Bu karede reddeden nesne: reddedilen dokunuş iş yapmış sayılmaz.
+var _refused: Node = null
+## B1: gösterilmeyi bekleyen ipuçları.
 var _queue: Array[StringName] = []
 var _ctx_wait := 0.0
 
@@ -58,12 +94,18 @@ func _ready() -> void:
 	_label = UiStyle.make_label("", UiStyle.PAPER)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.custom_minimum_size = Vector2(240, 0)
+	_label.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
 	_panel.add_child(_label)
 	_panel.visible = false
 	_wait = first_delay
 	get_viewport().size_changed.connect(layout)
-	# B1: bağlamsal ipuçlarının tetikleri
+	EventBus.interaction_denied.connect(func(t: Node, _reason: String) -> void: _refused = t)
+	_panel.minimum_size_changed.connect(func() -> void: layout.call_deferred())
+	EventBus.player_ammo_changed.connect(_on_ammo_changed)
+	EventBus.unit_orders_changed.connect(_check_orders)
+	EventBus.population_changed.connect(func(_c: Dictionary) -> void: _check_orders())
+	_sync.call_deferred()
+	# B1: olay ipuçlarının tetikleri
 	EventBus.morale_changed.connect(_on_morale_changed)
 	EventBus.unit_infected.connect(func(_u: Node) -> void: request_hint(&"infection"))
 	EventBus.weather_changed.connect(_on_weather)
@@ -78,34 +120,103 @@ func _ready() -> void:
 func layout() -> void:
 	var vp := get_viewport_rect().size
 	var area := MenuLayout.content_rect(vp, UiStyle.safe_insets(vp), edge_margin)
+	var hud := get_parent().get_node_or_null("Hud") as Hud if get_parent() != null else null
+	var left := area.position.x
+	var top := area.position.y + 4.0
+	if hud != null and hud.is_visible_in_tree():
+		top = hud.panel_rect().end.y + 4.0
+		if hud.quest_rect().has_area():
+			left = hud.quest_rect().end.x + 8.0
+	var frame := _panel.get_theme_stylebox("panel").get_minimum_size().x
+	_label.custom_minimum_size.x = clampf(area.end.x - left - frame, 120.0, TEXT_WIDTH)
 	_panel.reset_size()
 	var s := _panel.get_combined_minimum_size()
 	_panel.size = s
-	_panel.position = Vector2(area.position.x + (area.size.x - s.x) * 0.5, area.position.y + 4.0)
-	# X1: HUD paneliyle çakışıyorsa kaçar. B1: önce HUD'un sağına (yer varsa), yoksa HUD ve bildirim
-	# satırlarının altına iner (HUD'a durum satırı eklendi; bildirimlerin üstüne binmesin).
-	var hud := get_parent().get_node_or_null("Hud") if get_parent() != null else null
-	if hud is Hud:
-		var hr: Rect2 = (hud as Hud).panel_rect()
-		if Rect2(_panel.position, s).intersects(hr):
-			var right_x := hr.end.x + 8.0
-			if right_x + s.x <= area.end.x - RIGHT_RESERVE:
-				_panel.position.x = maxf(_panel.position.x, right_x)
-			else:
-				var nr: Rect2 = (hud as Hud).notice_rect()
-				_panel.position.y = maxf(hr.end.y, nr.end.y if nr.size.y > 0.0 else hr.end.y) + 4.0
+	var pos := Vector2(minf(maxf(area.position.x + (area.size.x - s.x) * 0.5, left), area.end.x - s.x), top)
+	if hud != null and hud.is_visible_in_tree():
+		var busy: Array[Rect2] = [hud.quest_rect(), hud.notice_rect()]
+		if hud.hq_alarm.is_bar_visible():
+			busy.append(hud.hq_alarm.bar_rect().grow_side(SIDE_TOP, 16.0))
+		for i in busy.size():
+			for r in busy:
+				if r.has_area() and r.intersects(Rect2(pos, s)):
+					pos.y = r.end.y + 4.0
+	_panel.position = pos.round()
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.size)
 
-## Gösterilecek bir sonraki ipucu kimliği ("" = kalmadı ya da bu bölümde gösterilmez).
-func next_hint() -> StringName:
-	if StoryState.chapter > max_chapter or GameState.is_game_over:
+## Oyuncu bu işi yaptı: ipucusu bir daha çıkmaz, ekrandaysa kapanır.
+func mark_done(id: StringName) -> void:
+	_queue.erase(id)
+	if not HintStore.is_seen(id):
+		HintStore.mark_seen(id)
+	if _shown == id and is_showing():
+		_left = minf(_left, maxf(min_read - _shown_for, 0.0))
+
+## Liderin yakınındaki şeyin görülmemiş ipucusu (yoksa &""). Yaklaşan zombi her şeyden önce gelir.
+func near_hint() -> StringName:
+	var p := _leader()
+	if p == null or p.is_dead:
 		return &""
-	for h: Array in HINTS:
-		if not HintStore.is_seen(h[0]) and not _shown_ids.has(h[0]):
-			return h[0]
-	return &""
+	if not HintStore.is_seen(FIRE) and TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, p.global_position, fire_range) != null:
+		return FIRE
+	# Bina yıkılınca seçili nesne bir kare silinmiş kalabilir.
+	var id := hint_for(p.current_target, p) if is_instance_valid(p.current_target) else &""
+	return id if id != &"" and not HintStore.is_seen(id) else &""
+
+## Nesnenin kontrol ipucusu. Kilitli nesnede yoktur: engeli kendi istemi söyler.
+static func hint_for(t: Interactable, actor: Node) -> StringName:
+	if t is ResourcePickup:
+		return GATHER
+	if t.pay_cost(actor).is_empty():
+		return &""
+	if t is BuildSite:
+		return PAY
+	if t is Survivor:
+		return CAMP
+	return STAND if t is RoleStand and (t as RoleStand).to_role == Const.ROLE_SOLDIER else &""
+
+func _leader() -> Player:
+	return get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player if is_inside_tree() else null
+
+## Yürüme ve koşma: yapılınca ipuçları düşer; hiç yürümeyene hareket, uzun süre koşmayana koşu ipucusu çıkar.
+func _track_leader(delta: float) -> void:
+	var p := _leader()
+	if p == null:
+		return
+	_walked += absf(p.velocity.x) * delta
+	if p.is_running:
+		mark_done(RUN)
+	if _walked >= walked_enough:
+		mark_done(MOVE)
+	if _walked >= run_after:
+		request_hint(RUN)
+	_wait += delta
+	if _wait >= first_delay and StoryState.chapter <= max_chapter:
+		request_hint(MOVE)
+
+## Sahne kurulurken kaçmış olabilecek ilk değerler.
+func _sync() -> void:
+	var gun := PlayerGun.of(_leader())
+	if gun != null:
+		_last_ammo = gun.total()
+	_check_orders()
+
+func _on_ammo_changed(total: int, _capacity: int) -> void:
+	if total < _last_ammo:
+		mark_done(FIRE)
+	_last_ammo = total
+
+## Emir düğmesi ilk askerle belirir; ipucusu da onunla çıkar.
+func _check_orders() -> void:
+	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager if is_inside_tree() else null
+	if um == null:
+		return
+	if not um.escorts().is_empty():
+		mark_done(ORDER)
+	elif not um.get_units(Const.ROLE_SOLDIER).is_empty():
+		request_hint(ORDER)
 
 ## Telsiz ya da ses kaydı altyazısı aynı yere çizilir: o sürerken ipucu gizlenir, süresi işlemez.
 func _is_subtitle_on() -> bool:
@@ -113,6 +224,7 @@ func _is_subtitle_on() -> bool:
 	return rp != null and rp.is_playing()
 
 func _process(delta: float) -> void:
+	_refused = null
 	if _is_subtitle_on():
 		if _panel.visible:
 			_panel.visible = false
@@ -124,58 +236,67 @@ func _process(delta: float) -> void:
 		_panel.visible = true
 		layout.call_deferred()
 	# Oyun duraklıyken ya da bir pencere açıkken _process zaten çalışmaz (duraklatılabilir düğüm).
+	if GameState.is_game_over:
+		return
+	_track_leader(delta)
+	var id := near_hint()
+	var passing := id != FIRE and id != &"" and absf(_leader().velocity.x) > _leader().gun.config.stand_speed
+	_near_time = _near_time + delta * (passing_rate if passing else 1.0) if id == _near else 0.0
+	_near = id
+	var near_ready := _near != &"" and _near_time >= near_delay
 	if _panel.visible:
+		layout()
+		_shown_for += delta
 		_left -= delta
 		if _left <= 0.0:
 			_panel.visible = false
-			_wait = maxf(_wait, gap_delay)
 			_ctx_wait = context_delay
-		return
-	# B1: bekleyen bağlamsal ipucu önce gösterilir.
-	if not _queue.is_empty() and not GameState.is_game_over:
+		elif near_ready and (_near == FIRE or _shown_for >= min_read):
+			# Yarıda kalan olay ipucu sonra yeniden çıkar.
+			if _is_context(_shown):
+				_queue.append(_shown)
+			show_hint(_near)
+	elif near_ready:
+		show_hint(_near)
+	elif not _queue.is_empty():
 		_ctx_wait -= delta
 		if _ctx_wait <= 0.0:
 			show_hint(_queue.pop_front())
-		return
-	_wait -= delta
-	if _wait <= 0.0:
-		var id := next_hint()
-		if id == &"":
-			_wait = gap_delay
-			return
-		show_hint(id)
 
 func show_hint(id: StringName) -> void:
-	for h: Array in HINTS + CONTEXT_HINTS:
-		if h[0] == id:
-			UiStyle.set_key(_label, h[1])
-			break
+	UiStyle.set_key(_label, hint_text(id))
 	HintStore.mark_seen(id)
-	_shown_ids.append(id)
+	_shown = id
+	_shown_for = 0.0
 	_left = show_time
 	_panel.visible = true
+	layout()
 	layout.call_deferred()
 
-# --- B1: bağlamsal ipuçları ---
-## Olaya bağlı ipucunu sıraya koyar (görülmüşse, gösterilmişse ya da zaten sıradaysa yok sayılır).
+static func _is_context(id: StringName) -> bool:
+	return CONTEXT_HINTS.any(func(h: Array) -> bool: return h[0] == id)
+
+static func hint_text(id: StringName) -> String:
+	for h: Array in HINTS + CONTEXT_HINTS:
+		if h[0] == id:
+			return h[1]
+	return ""
+
+# --- Sıra ---
+## İpucunu sıraya koyar (görülmüşse ya da zaten sıradaysa yok sayılır). Kontrol ipuçları olay ipuçlarının önündedir.
 func request_hint(id: StringName) -> bool:
-	if HintStore.is_seen(id) or _shown_ids.has(id) or _queue.has(id):
-		return false
-	if not CONTEXT_HINTS.any(func(h: Array) -> bool: return h[0] == id):
+	if _queue.has(id) or HintStore.is_seen(id) or hint_text(id) == "":
 		return false
 	if _queue.is_empty():
 		_ctx_wait = context_delay
-	_queue.append(id)
+	if _is_context(id):
+		_queue.append(id)
+	else:
+		_queue.push_front(id)
 	return true
 
 func queued_hints() -> Array[StringName]:
 	return _queue.duplicate()
-
-static func context_text(id: StringName) -> String:
-	for h: Array in CONTEXT_HINTS:
-		if h[0] == id:
-			return h[1]
-	return ""
 
 func _on_morale_changed(_value: float, tier: StringName) -> void:
 	# İlk gerçek moral olayı (nedenli) ya da kademe değişimi.
@@ -187,8 +308,26 @@ func _on_weather(kind: StringName) -> void:
 		request_hint(&"weather")
 
 func _on_target_changed(target: Node) -> void:
+	if is_instance_valid(_target) and _target.interacted.is_connected(_on_target_used):
+		_target.interacted.disconnect(_on_target_used)
+	_target = target as Interactable if is_instance_valid(target) else null
+	if _target != null:
+		_target.interacted.connect(_on_target_used)
 	if target != null and is_instance_valid(target) and target.is_in_group(SecretRoom.GROUP):
 		request_hint(&"secret")
+
+## Bedel ödendikten sonra nesnenin ipucusu değişir (kurulan nokta, işe alınan kişi): türüne bakılır.
+func _on_target_used(_actor: Node) -> void:
+	if _refused == _target:
+		return
+	if _target is ResourcePickup:
+		mark_done(GATHER)
+	elif _target is BuildSite:
+		mark_done(PAY)
+	elif _target is Survivor:
+		mark_done(CAMP)
+	elif _target is RoleStand and (_target as RoleStand).to_role == Const.ROLE_SOLDIER:
+		mark_done(STAND)
 
 func _check_population() -> void:
 	if is_inside_tree() and Settlement.population() >= Settlement.population_cap():
@@ -203,6 +342,10 @@ func _notification(what: int) -> void:
 
 func is_showing() -> bool:
 	return _panel.visible
+
+## Ekrandaki ipucu (yoksa &"").
+func current_id() -> StringName:
+	return _shown if is_showing() else &""
 
 func current_text() -> String:
 	return _label.text

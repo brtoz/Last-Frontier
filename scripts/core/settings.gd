@@ -16,7 +16,7 @@ var quality: Quality = Quality.HIGH
 var fps_limit := 60
 ## X1: görülen ilk oyun ipuçları (kimlik → true). `[hints]` bölümünde saklanır.
 var hints_seen: Dictionary = {}
-## Aşama 8: arayüz dili ("tr" kaynak dil, "en"). Boşsa ilk açılışta cihaz dilinden seçilir.
+## Aşama 8: arayüz dili ("tr" kaynak dil, "en"). Boşsa ilk açılışta `default_language()`.
 var language := ""
 ## Yüklenen çeviri dosyaları (Y1 `en_ui.po`, Y2 `en_content.po`); yoksa atlanır.
 const TRANSLATION_FILES: Array[String] = ["res://locale/en_ui.po", "res://locale/en_content.po"]
@@ -77,9 +77,9 @@ func migrate_legacy_hints(legacy_path := LEGACY_HINTS_PATH) -> int:
 	return n
 
 # --- Dil (Aşama 8, KARARLAR 49) ---
-## Cihaz dili Türkçe ise "tr", değilse "en".
+## İlk açılışta oyun Türkçe gelir (cihaz diline bakılmaz); Ayarlar'dan değişir.
 static func default_language() -> String:
-	return "tr" if OS.get_locale_language() == "tr" else "en"
+	return LANGUAGES[0]
 
 func set_language(lang: String) -> void:
 	language = lang if lang in LANGUAGES else "en"

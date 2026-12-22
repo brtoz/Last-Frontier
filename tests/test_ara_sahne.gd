@@ -65,14 +65,15 @@ func _test_data() -> void:
 			continue
 		check(ResourceLoader.exists("res://data/story/cutscenes/%s.tres" % id), "%s.tres yerinde" % id)
 		check(d.title != "", "%s başlığı" % id)
-		check(d.panels.size() >= 3 and d.panels.size() <= 5, "%s 3-5 pano (%d)" % [id, d.panels.size()])
+		# Açılış tek panodur (Aşama 1b: kontrole en çok iki dokunuş).
+		check(d.panels.size() == 1 if id == &"acilis" else (d.panels.size() >= 3 and d.panels.size() <= 5), "%s pano sayısı (%d)" % [id, d.panels.size()])
 		for i in d.panels.size():
 			var p := d.panels[i]
 			check(p.texture != null, "%s pano %d görseli" % [id, i + 1])
 			if p.texture != null:
 				var s := p.texture.get_size()
 				check(s.x >= 640 and s.y >= 360, "%s pano %d en az 640x360 (%s)" % [id, i + 1, s])
-				check(p.texture.resource_path == "res://assets/story/cutscenes/%s_%d.png" % [id, i + 1], "%s pano %d dosya adı" % [id, i + 1])
+				check(p.texture.resource_path == "res://assets/story/cutscenes/%s_%d.png" % [id, 3 if id == &"acilis" else i + 1], "%s pano %d dosya adı" % [id, i + 1])
 			check(p.text.strip_edges() != "" and p.text.length() <= 140, "%s pano %d metni kısa ve dolu" % [id, i + 1])
 			check(p.duration > 0.0, "%s pano %d süresi" % [id, i + 1])
 			check(absf(p.pan_from.x) <= 1.0 and absf(p.pan_to.y) <= 1.0, "%s pano %d kaydırma -1..1" % [id, i + 1])
@@ -164,6 +165,13 @@ func _test_triggers() -> void:
 	player.advance()
 	check(player.text_complete() and player.panel_index() == 0, "ilk dokunuş metni tamamlar")
 	player.advance()
+	check(not player.is_playing(), "tek pano: ikinci dokunuş açılışı bitirir")
+	check(not get_tree().paused, "bitince oyun devam eder")
+	check(_events.has(["end", &"acilis"]), "cutscene_finished(acilis)")
+	# Çok panolu sahne.
+	player.play(dir.library.get_cutscene(&"yeralti"), true)
+	player.advance()
+	player.advance()
 	check(player.panel_index() == 1, "ikinci dokunuş sonraki pano")
 	# Ken Burns: zamanla görsel kayar.
 	var p0 := player.image_position()
@@ -177,7 +185,6 @@ func _test_triggers() -> void:
 	player.skip_button().pressed.emit()
 	check(not player.is_playing(), "Geç sahneyi bitirir")
 	check(not get_tree().paused, "bitince oyun devam eder")
-	check(_events.has(["end", &"acilis"]), "cutscene_finished(acilis)")
 	# Bir kez: bölüm değişse de, tetik yeniden gelse de tekrar oynamaz.
 	StoryState.chapter = 0
 	StoryState.set_chapter(1)
@@ -294,9 +301,8 @@ func _test_recordings() -> void:
 	check(not rp.is_playing(), "okuma süresi bitince kapanır")
 	# Dokununca kapanır.
 	rp.play(rec)
-	var tap := InputEventMouseButton.new()
+	var tap := InputEventScreenTouch.new()
 	tap.pressed = true
-	tap.button_index = MOUSE_BUTTON_LEFT
 	rp._on_gui_input(tap)
 	check(not rp.is_playing(), "dokununca kapanır")
 	# Ara sahne oynarken bekler, bitince çalar.

@@ -73,7 +73,7 @@ func _stand_at(node: Node2D) -> void:
 func _wood() -> int:
 	return ResourceManager.get_amount(Const.RES_WOOD)
 
-## Görev diyaloğu dokunuşları kendine alır: açıksa geçilir.
+## Görev diyaloğu açıksa geçilir (ölçüme karışmasın).
 func _skip_dialogue() -> void:
 	var box := map.get_node("UI/DialogueBox") as DialogueBox
 	for i in 100:
@@ -98,7 +98,7 @@ func _open_map() -> void:
 	touch = map.get_node("UI/TouchControls") as TouchControls
 	ctx = touch.interact_button
 	slots = ctx.slots
-	# Açılış diyaloğu kontrolleri gizler: geçilir. Zaman ve işçiler ölçümü bozmasın.
+	# Açılış diyaloğu geçilir. Zaman ve işçiler ölçümü bozmasın.
 	await _sec(0.6)
 	await _skip_dialogue()
 	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):

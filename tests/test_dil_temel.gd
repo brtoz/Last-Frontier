@@ -12,7 +12,9 @@ func run() -> int:
 	var old_path: String = Settings.path
 	var old_lang: String = Settings.language
 	Settings.path = "user://test_dil_settings.cfg"
-	check(Settings.default_language() in Settings.LANGUAGES, "varsayılan dil geçerli")
+	Settings.language = ""
+	Settings._apply_language()
+	check(Settings.language == "tr" and TranslationServer.get_locale().begins_with("tr"), "ilk açılışta dil, cihaz ne olursa olsun Türkçe (cihaz: %s)" % OS.get_locale_language())
 	Settings.set_language("en")
 	check(TranslationServer.get_locale().begins_with("en"), "locale en")
 	check(tr("Yeni Oyun") == "New Game", "en_ui.po yüklendi")

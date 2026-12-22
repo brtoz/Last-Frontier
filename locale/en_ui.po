@@ -578,12 +578,8 @@ msgid "Savunma"
 msgstr "Defense"
 
 #: scripts/ui/menu/hint_overlay.gd:9
-msgid "Bir nesnenin yanında ekrana dokun; üstünde yuvalar varsa basılı tut."
-msgstr "Tap the screen next to an object; if it shows slots, press and hold."
-
-#: scripts/ui/menu/hint_overlay.gd:11
-msgid "Sağ üstteki Menü düğmesi birlikleri ve kaynakları gösterir."
-msgstr "The Menu button at top right shows your units and resources."
+msgid "Yığının yanında ekrana dokun, çantana al. Köylüler de kendiliğinden toplar."
+msgstr "Tap next to a pile to put it in your bag. Villagers gather on their own too."
 
 #: scripts/research/research_tree.gd:10
 msgid "Sağlık"
@@ -874,8 +870,8 @@ msgid "İnşa et: %s (%s)"
 msgstr "Build: %s (%s)"
 
 #: scripts/ui/menu/hint_overlay.gd:10
-msgid "Kaba inşaatın yanında ekrana basılı tut: yuvalar dolunca köylüler kurar."
-msgstr "Hold next to a build site: when the slots are full, villagers build it."
+msgid "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."
+msgstr "Hold the screen until the slots are full; then villagers build it."
 
 #: scripts/ui/management_menu.gd:513
 msgid "İnşa noktası"
@@ -1234,3 +1230,19 @@ msgstr "Hold here"
 
 msgid "Yakında asker yok"
 msgstr "No soldiers nearby"
+
+# Kontrol ipuçları (KARARLAR 91)
+msgid "Basılı tut: karnını doyurduğun kişi yerleşime katılır."
+msgstr "Hold: feed this person and they join the settlement."
+
+msgid "Basılı tut: bir köylü gelip silahı alır, asker olur."
+msgstr "Hold: a villager comes, takes the weapon and becomes a soldier."
+
+msgid "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."
+msgstr "You shoot nearby zombies on your own while standing still, not while walking."
+
+msgid "Topla: yakındaki askerler peşine takılır. Yeniden basınca durduğun yeri sabaha kadar tutarlar."
+msgstr "Gather: nearby soldiers follow you. Press again and they hold where you stand until morning."
+
+msgid "Koşmak için çubuğu dış halkaya kadar sürükle ve orada tut."
+msgstr "To run, drag the stick to the outer ring and keep it there."

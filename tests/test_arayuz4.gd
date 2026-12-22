@@ -256,6 +256,8 @@ func _test_hints() -> void:
 	var m: Dictionary = await _map()
 	var hints: HintOverlay = m.hints
 	var um: UnitManager = m.um
+	HintStore.mark_seen(HintOverlay.MOVE)
+	hints.mark_done(HintOverlay.MOVE)
 	EventBus.unit_infected.emit(um.get_units()[0])
 	Weather.set_forecast(Weather.RAIN)
 	EventBus.equipment_found.emit(&"fener")
@@ -264,10 +266,10 @@ func _test_hints() -> void:
 	check(hints.queued_hints().size() == 3, "aynı ipucu iki kez sıraya girmez")
 	check(not hints.request_hint(&"yok_boyle"), "bilinmeyen ipucu yok sayılır")
 	for id in [&"morale", &"infection", &"weather", &"secret", &"equipment", &"population"]:
-		check(HintOverlay.context_text(id) != "", "ipucu metni: %s" % id)
+		check(HintOverlay.hint_text(id) != "", "ipucu metni: %s" % id)
 	# Gösterim: sıradaki ilk ipucu, bekleme dolunca
 	hints._process(hints.context_delay + 0.1)
-	check(hints.is_showing() and hints.current_text() == HintOverlay.context_text(&"infection"), "enfeksiyon ipucu gösterilir: %s" % hints.current_text())
+	check(hints.is_showing() and hints.current_text() == HintOverlay.hint_text(&"infection"), "enfeksiyon ipucu gösterilir: %s" % hints.current_text())
 	check(HintStore.is_seen(&"infection"), "gösterilen ipucu görüldü sayılır")
 	check(not hints.request_hint(&"infection"), "görülmüş ipucu bir daha istenmez")
 	Settlement.add_morale(-1.0, "Yiyecek yetmedi")

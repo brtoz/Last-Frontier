@@ -32,7 +32,7 @@ func _run(lang: String) -> void:
 	var player := (load("res://scenes/story/cutscene_player.tscn") as PackedScene).instantiate() as CutscenePlayer
 	add_child(player)
 	player.fade_time = 0.0
-	var pick := {&"acilis": 3, &"buyuk_saldiri": 1, &"yeralti": 2, &"yeni_safak": 2, &"kapali_kapilar": 2}
+	var pick := {&"acilis": 0, &"buyuk_saldiri": 1, &"yeralti": 2, &"yeni_safak": 2, &"kapali_kapilar": 2}
 	var n := 1
 	for d in lib.cutscenes:
 		player.play(d, true)

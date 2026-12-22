@@ -27,7 +27,7 @@ target = "total"
 [sub_resource type="Resource" id="Obj_3"]
 script = ExtResource("2_obj")
 type = "role"
-description = "Silah askısından ilk askeri çıkar"
+description = "Silah askısında bir köylüyü silahlandır"
 target = "soldier"
 
 [sub_resource type="Resource" id="Obj_4"]
@@ -40,7 +40,7 @@ target = "watchtower"
 script = ExtResource("1_quest")
 id = &"bolum1_ilk_siginak"
 title = "İlk Sığınak"
-description = "Önce Karargâh'ı kur. Sonra çevresini duvarlarla kapat ve ilk geceyi duvarın arkasında geçir. Sabah ilk askerini çıkar, bir gözetleme kulesi kur."
+description = "Önce Karargâh'ı kur, sonra iki yanını duvarla kapat. İlk geceyi duvarın arkasında geçir: dururken ateş edersin. Sabah bir köylüyü silahlandır, bir gözetleme kulesi kur."
 is_main = true
 chapter = 1
 auto_start = true

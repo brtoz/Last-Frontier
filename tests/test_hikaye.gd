@@ -304,7 +304,7 @@ func _test_data_integrity() -> void:
 	var kis := ids["yan_kis_hazirligi"] as QuestData
 	check(kis.prerequisite_quests.has("bolum3_buyuk_saldiri") and kis.objectives[0].type == "upgrade", "Kış Hazırlığı başlar başlamaz bitmez (Bölüm 3 sonrası, önce depo geliştirme)")
 	# Telsiz yayınları her bölüm için.
-	for ch in range(1, 11):
+	for ch in range(2, 11):
 		var b := director.broadcast(ch)
 		check(b != null and not b.lines.is_empty() and String(b.lines[0].speaker) == "Telsiz", "bölüm %d telsiz yayını" % ch)
 	# Sonsöz verisi dolu.
@@ -398,7 +398,7 @@ func _test_document_placement() -> void:
 func _main_chain_to_7() -> void:
 	qm.begin()
 	check(StoryState.chapter == 1, "hikâye bölüm 1'de başlar")
-	check(_dialogue_ids().has(&"telsiz_bolum1"), "bölüm 1 telsiz yayını")
+	check(_dialogue_ids() == ([&"bolum1_baslangic"] as Array[StringName]), "açılışta tek diyalog: %s" % str(_dialogue_ids()))
 	check(qm.is_active(&"bolum1_ilk_siginak"), "Bölüm 1 başlar")
 	check(not qm.is_active(&"yan_kis_hazirligi"), "Kış Hazırlığı başta etkin değil")
 	var chain: Array[StringName] = [&"bolum1_ilk_siginak", &"bolum2_hayatta_kalanlar", &"bolum3_buyuk_saldiri",
@@ -415,7 +415,6 @@ func _main_chain_to_7() -> void:
 	var seq := _dialogue_ids()
 	check(seq.find(&"bolum1_bitis") < seq.find(&"telsiz_bolum2") and seq.find(&"telsiz_bolum2") < seq.find(&"bolum2_baslangic"),
 		"sıra: bölüm bitişi → telsiz yayını → yeni bölüm başlangıcı")
-	check(seq.find(&"telsiz_bolum1") < seq.find(&"bolum1_baslangic"), "ilk telsiz yayını Bölüm 1 diyaloğundan önce")
 	check(qm.is_active(&"yan_kis_hazirligi"), "Kış Hazırlığı Bölüm 3 sonrası etkin")
 	ResourceManager.add(Const.RES_FOOD, 100)
 	check(qm.is_active(&"yan_kis_hazirligi"), "Kış Hazırlığı yalnız yiyecekle bitmez (önce depo geliştirme)")

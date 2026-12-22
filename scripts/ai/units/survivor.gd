@@ -16,6 +16,8 @@ const GROUP := &"survivors"
 @export var recruit_cost: Dictionary = {}
 
 var rescued := false
+## Gece çadırda (SurvivorCamp): etkileşilemez.
+var sheltered := false
 
 func _ready() -> void:
 	super._ready()
@@ -26,7 +28,7 @@ func get_survivor_id() -> String:
 	return survivor_id if survivor_id != "" else String(name)
 
 func can_interact(_actor: Node) -> bool:
-	return not rescued and _manager() != null
+	return not rescued and not sheltered and _manager() != null
 
 ## A2 (KARARLAR 63): hikâye karakteri mi? Hikâye karakterleri nüfus sınırını aşar (StorySurvivor true döner).
 func is_story_character() -> bool:
@@ -86,7 +88,12 @@ func _on_interact(_actor: Node) -> void:
 func set_rescued(value: bool) -> void:
 	rescued = value
 	visible = not value
-	set_deferred("monitorable", not value)
+	set_deferred("monitorable", not value and not sheltered)
+
+## Çadıra girer ya da çıkar; görünürlüğü ve yürümeyi kamp yönetir.
+func set_sheltered(value: bool) -> void:
+	sheltered = value
+	set_deferred("monitorable", not value and not rescued)
 
 func _manager() -> UnitManager:
 	if not is_inside_tree():

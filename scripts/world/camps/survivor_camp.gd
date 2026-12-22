@@ -3,6 +3,7 @@ extends Node2D
 ## Hayatta kalan kampı: bir çadır. Sıradan işçiler burada 1-2 kişi olarak, rastgele belirir ve oyuncunun
 ## gelip onları yerleşime almasını bekler (Survivor: "Kurtar"). Her sabah, bekleyen sayısı sınırın
 ## altındaysa `spawn_chance` olasılıkla yeni kişiler gelir. Kurtarılan kişi kamptan ayrılır.
+## Gece bekleyenler çadıra girip gizlenir (işe alınamazlar), gün doğunca çıkarlar.
 ## Kayıt: bekleyen kişi sayısı ve sıradaki kimlik numarası.
 
 const GROUP := &"survivor_camps"
@@ -20,6 +21,8 @@ const GROUP := &"survivor_camps"
 @export var arrive_max := 2
 ## Kişilerin çadırın çevresine dağılma yarıçapı (px).
 @export var spread := 34.0
+## Çadıra girip çıkarkenki yürüme hızı (px/sn).
+@export var walk_speed := 30.0
 ## Kamptaki bir işçiyi işe almanın bedeli (Kingdom tarzı: aç insanı doyurup yanına alırsın).
 @export var recruit_cost: Dictionary = {"food": 2}
 @export var survivor_scene: PackedScene = preload("res://scenes/units/survivor.tscn")
@@ -27,6 +30,9 @@ const GROUP := &"survivor_camps"
 @export var texture_path := "res://assets/environment/survivor_camp/survivor_camp.png"
 
 var _next := 0
+## Kişi → çadırın önündeki yeri (x) ve süren yürüyüşü.
+var _homes := {}
+var _walks := {}
 var _pending_load := false
 var _rng := RandomNumberGenerator.new()
 
@@ -40,6 +46,7 @@ func _ready() -> void:
 	_rng.randomize()
 	_load_visual()
 	EventBus.day_started.connect(_on_day_started)
+	EventBus.night_started.connect(func(_day: int) -> void: _shelter_all(true))
 	EventBus.survivor_rescued.connect(_on_survivor_rescued)
 	# Kayıt yüklemesi gelirse (aynı kare) kişiler ona göre kurulur; gelmezse ilk grup belirir.
 	_pending_load = true
@@ -88,10 +95,42 @@ func _add_people(n: int) -> int:
 		s.recruit_cost = recruit_cost.duplicate()
 		s.position = Vector2(_rng.randf_range(-spread, spread), 0.0)
 		_people.add_child(s)
+		_homes[s] = s.position.x
+		if DayNightManager.is_night():
+			_shelter(s, true, false)
 		added += 1
 	return added
 
+# --- Gece ---
+func _shelter_all(inside: bool) -> void:
+	for s in waiting():
+		if s.sheltered != inside:
+			_shelter(s, inside)
+
+## Kişi çadırın kapısına yürüyüp görünmez olur; gün doğunca kapıdan yerine döner. `walk` false: hemen.
+func _shelter(s: Survivor, inside: bool, walk := true) -> void:
+	s.set_sheltered(inside)
+	var old: Variant = _walks.get(s)
+	if old is Tween:
+		(old as Tween).kill()
+	s.visible = true
+	var goal: float = 0.0 if inside else _homes.get(s, 0.0)
+	if not walk:
+		s.position.x = goal
+		s.visible = not inside
+		return
+	var visual := VisualComponent.of(s)
+	visual.face(goal - s.position.x)
+	visual.play(&"walk")
+	var tw := s.create_tween()
+	_walks[s] = tw
+	tw.tween_property(s, "position:x", goal, absf(goal - s.position.x) / walk_speed)
+	tw.tween_callback(func() -> void:
+		visual.play(&"idle")
+		s.visible = not inside)
+
 func _on_day_started(_day: int) -> void:
+	_shelter_all(false)
 	if waiting_count() >= max_waiting or _rng.randf() > spawn_chance:
 		return
 	_add_people(_rng.randi_range(arrive_min, maxi(arrive_min, arrive_max)))
@@ -100,7 +139,12 @@ func _on_day_started(_day: int) -> void:
 func _on_survivor_rescued(_unit: Node) -> void:
 	for c in _people.get_children():
 		if c is Survivor and (c as Survivor).rescued:
+			_forget(c)
 			c.queue_free()
+
+func _forget(s: Node) -> void:
+	_homes.erase(s)
+	_walks.erase(s)
 
 # --- Kayıt sözleşmesi ---
 func get_save_id() -> String:
@@ -112,6 +156,7 @@ func get_save_data() -> Dictionary:
 func load_save_data(data: Dictionary) -> void:
 	_pending_load = false
 	for c in _people.get_children():
+		_forget(c)
 		_people.remove_child(c)
 		c.queue_free()
 	_next = int(data.get("next", 0))

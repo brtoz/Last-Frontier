@@ -214,7 +214,7 @@ func load_game(slot: StringName = &"") -> bool:
 	TechManager.reset()
 	get_tree().paused = false
 	if reload_scene_on_load:
-		get_tree().reload_current_scene()
+		get_tree().reload_current_scene.call_deferred()  # basılan düğme kendi dokunuşu işlenirken silinmesin
 		await get_tree().process_frame
 		await get_tree().process_frame
 	apply(d.saveables)

@@ -2,11 +2,12 @@ class_name DialogueBox
 extends Control
 ## Diyalog kutusu (GDD 15, hikâye sözleşmesi). `EventBus.dialogue_requested(DialogueData)` isteklerini
 ## kuyruğa alır ve sırayla gösterir. Konuşan adı + metin + portre (X1: `Portraits` eşlemesi, dosya yoksa
-## renkli kare + baş harf); ekrana dokunmak ilerletir,
-## `choices` varsa son satırdan sonra düğmeler çıkar. Bitince `EventBus.dialogue_finished(id, choice)`
-## (seçenek yoksa -1). `pauses_game` ise oyun duraklar (kutu PROCESS_MODE_ALWAYS).
-## Açıkken dokunmatik kontroller (kardeş `TouchControls`) gizlenir ve basılı eylemler bırakılır;
-## `open_menu` yutulur. Bitince kontroller geri gelir.
+## renkli kare + baş harf); `choices` varsa son satırdan sonra düğmeler çıkar. Bitince
+## `EventBus.dialogue_finished(id, choice)` (seçenek yoksa -1).
+## - `pauses_game` (karar diyalogları): oyun duraklar (kutu PROCESS_MODE_ALWAYS), dokunmatik kontroller (kardeş
+##   `TouchControls`) gizlenir, ekranın her yerine dokunmak ilerletir, `open_menu` yutulur.
+## - Diğerleri oyunu ve kontrolleri kesmez: alt ortada, joystick ile emir düğmesinin arasında küçük kutu.
+##   Yalnız kutuya dokununca ya da okuma süresi dolunca ilerler; süre oyun duraklıyken işlemez.
 
 signal started(dialogue_id: StringName)
 signal finished(dialogue_id: StringName, choice: int)
@@ -21,6 +22,12 @@ const RELEASED_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"inte
 
 @export var edge_margin := 12.0
 @export var box_height := 104.0
+## Oyunu durdurmayan satırın kendiliğinden geçme süresi: en az bu kadar sn, uzun satırda harf sayısı / okuma hızı + pay.
+@export var auto_min_sec := 3.0
+@export var auto_chars_per_sec := 16.0
+@export var auto_extra_sec := 1.5
+## Oyunu durdurmayan kutunun altındaki ve yanındaki kontrollerle arasındaki boşluk.
+@export var compact_gap := 6.0
 
 var _queue: Array[DialogueData] = []
 var _current: DialogueData = null
@@ -28,6 +35,8 @@ var _line := 0
 var _choosing := false
 var _paused_by_me := false
 var _hidden_controls: Control = null
+## Durdurmayan satırın kalan süresi (sn).
+var _auto_left := 0.0
 
 var _panel: PanelContainer
 var _portrait: ColorRect
@@ -54,7 +63,9 @@ func _ready() -> void:
 
 func _build() -> void:
 	_panel = PanelContainer.new()
-	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_panel.gui_input.connect(_on_box_input)
+	_panel.minimum_size_changed.connect(func() -> void: _place_panel.call_deferred())
 	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.NIGHT_SHADOW, 0.96), UiStyle.STONE_MID, 1, 6))
 	add_child(_panel)
 	var root := VBoxContainer.new()
@@ -89,36 +100,49 @@ func _build() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 2)
 	row.add_child(col)
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(head)
 	_name_label = UiStyle.make_label("", UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE)
-	col.add_child(_name_label)
+	head.add_child(_name_label)
 	_text_label = UiStyle.make_label("", UiStyle.PAPER, 12)
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_text_label)
 	_hint_label = UiStyle.label_t("Devam için dokun ▼", UiStyle.STONE_LIGHT)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	col.add_child(_hint_label)
+	_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_hint_label)
 
 	_choice_box = VBoxContainer.new()
 	_choice_box.add_theme_constant_override("separation", 3)
 	root.add_child(_choice_box)
 
 func layout() -> void:
-	var vp := get_viewport_rect().size
-	var ins := UiStyle.safe_insets(vp)
-	var w := minf(vp.x - ins.x - ins.z - edge_margin * 2.0, 560.0)
-	_panel.custom_minimum_size = Vector2(w, box_height)
-	_panel.reset_size()
+	var span := _span()
+	_panel.custom_minimum_size = Vector2(span.y - span.x, box_height if is_blocking() or _current == null else 0.0)
 	_place_panel()
 
-## Panel yüksekliği içeriğe göre değişir (seçenekler); alt kenara yaslı tutulur.
+## Kutunun ekrandaki sol ve sağ kenarı. Oyunu durdurmayan kutu göstergelerle emir düğmesinin arasına girer.
+func _span() -> Vector2:
+	var vp := get_viewport_rect().size
+	var ins := UiStyle.safe_insets(vp)
+	if is_blocking() or _current == null:
+		var w := minf(vp.x - ins.x - ins.z - edge_margin * 2.0, 560.0)
+		return Vector2((vp.x - w) * 0.5, (vp.x + w) * 0.5)
+	var tc := _touch_controls() as TouchControls
+	if tc == null:
+		return Vector2(ins.x + edge_margin, vp.x - ins.z - edge_margin)
+	return Vector2(tc.gauges.position.x + tc.gauges.size.x + compact_gap, tc.order_button.position.x - compact_gap)
+
+## Panel yüksekliği içeriğe göre değişir (seçenekler, uzun satır); alt kenara yaslı tutulur.
 func _place_panel() -> void:
 	var vp := get_viewport_rect().size
 	var ins := UiStyle.safe_insets(vp)
-	var w := _panel.custom_minimum_size.x
-	_panel.size = Vector2(w, 0)
+	_panel.size = Vector2(_panel.custom_minimum_size.x, 0)
 	_panel.reset_size()
-	_panel.position = Vector2((vp.x - w) * 0.5, vp.y - ins.w - edge_margin - _panel.size.y)
+	var gap := edge_margin if is_blocking() else compact_gap
+	_panel.position = Vector2(roundf(_span().x), vp.y - ins.w - gap - _panel.size.y)
 
 # --- Kuyruk ---
 func _on_requested(d: Resource) -> void:
@@ -133,6 +157,10 @@ func is_busy() -> bool:
 
 func is_showing() -> bool:
 	return _current != null
+
+## Açık diyalog oyunu ve kontrolleri durduruyor mu.
+func is_blocking() -> bool:
+	return _current != null and _current.pauses_game
 
 func queue_size() -> int:
 	return _queue.size()
@@ -155,8 +183,11 @@ func _show_next() -> void:
 		return
 	started.emit(_current.id)
 	visible = true
-	_set_controls_hidden(true)
+	_panel.visible = true
+	mouse_filter = Control.MOUSE_FILTER_STOP if is_blocking() else Control.MOUSE_FILTER_IGNORE
+	_set_controls_hidden(is_blocking())
 	_update_pause()
+	layout()
 	if _current.lines.is_empty():
 		_enter_choices()
 	else:
@@ -179,6 +210,7 @@ func _show_line() -> void:
 	_text_label.text = tr(String(line.get("text", "")))
 	_text_label.add_theme_color_override("font_color", UiStyle.PAPER if speaker != "" else UiStyle.BONE)
 	_clear_choices()
+	_auto_left = maxf(auto_min_sec, _text_label.text.length() / maxf(auto_chars_per_sec, 1.0) + auto_extra_sec)
 	var last := _line >= _current.lines.size() - 1
 	_hint_label.visible = not (last and not _current.choices.is_empty())
 	UiStyle.set_key(_hint_label, "Devam için dokun ▼" if not last or _current.choices.is_empty() else "")
@@ -193,6 +225,17 @@ func _notification(what: int) -> void:
 			_name_label.text = tr(String(line.get("speaker", "")))
 			_text_label.text = tr(String(line.get("text", "")))
 		_place_panel.call_deferred()
+
+## Oyunu durdurmayan satır okuma süresi dolunca geçer. Oyun duraklıyken (menü, ara sahne) kutu gizlenir, bekler.
+func _process(delta: float) -> void:
+	if _current == null or is_blocking():
+		return
+	_panel.visible = not get_tree().paused
+	if _choosing or get_tree().paused:
+		return
+	_auto_left -= delta
+	if _auto_left <= 0.0:
+		advance()
 
 ## Mevcut satırdan ilerler: sonraki satır, seçenekler ya da bitiş. Dokunma/klavye bunu çağırır.
 func advance() -> void:
@@ -260,7 +303,7 @@ func abort() -> void:
 
 # --- Duraklatma ve kontroller ---
 func _update_pause() -> void:
-	var want := _current != null and _current.pauses_game
+	var want := is_blocking()
 	if want:
 		get_tree().paused = true
 		_paused_by_me = true
@@ -273,12 +316,15 @@ func _menu_open() -> bool:
 	var menu := get_parent().get_node_or_null("ManagementMenu") if get_parent() != null else null
 	return menu is ManagementMenu and (menu as ManagementMenu).is_open()
 
+func _touch_controls() -> Control:
+	return get_parent().get_node_or_null("TouchControls") as Control if get_parent() != null else null
+
 func _set_controls_hidden(hide_it: bool) -> void:
 	if hide_it:
 		if _hidden_controls != null:
 			return
-		var tc := get_parent().get_node_or_null("TouchControls") if get_parent() != null else null
-		if tc is Control and (tc as Control).visible:
+		var tc := _touch_controls()
+		if tc != null and tc.visible:
 			_hidden_controls = tc
 			_hidden_controls.visible = false
 		for a in RELEASED_ACTIONS:
@@ -292,20 +338,25 @@ func controls_hidden() -> bool:
 	return _hidden_controls != null
 
 # --- Girdi ---
+## Duraklatan diyalogda ekranın boş yeri de kutu sayılır.
 func _gui_input(event: InputEvent) -> void:
+	_on_box_input(event)
+
+## Dokunuşun yanında Godot aynı yere bir de fare basışı yollar (masaüstünde tersi): yalnız dokunuş sayılır, yoksa
+## bir dokunuş iki satır geçerdi.
+func _on_box_input(event: InputEvent) -> void:
 	if _current == null:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventScreenTouch and event.pressed:
 		advance()
 		accept_event()
-	elif event is InputEventScreenTouch and event.pressed:
-		advance()
+	elif event is InputEventMouseButton:
 		accept_event()
 
 func _input(event: InputEvent) -> void:
-	if _current == null:
+	if not is_blocking():
 		return
-	# Açık diyalog sırasında yönetim ekranı açılmaz (oyun duraklıysa menü kapanınca devam ettirirdi).
+	# Karar sırasında yönetim ekranı açılmaz (oyun duraklıyken menü kapanınca devam ettirirdi).
 	if event.is_action(&"open_menu"):
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact") and not _choosing:

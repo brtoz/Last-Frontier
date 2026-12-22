@@ -255,11 +255,9 @@ func _test_layouts_by_aspect() -> void:
 		sv.free()
 	await get_tree().process_frame
 
-# --- İlk oyun ipuçları ---
-func _spawn_hints(first_delay: float) -> HintOverlay:
+# --- İpuçları: sıra, süre, görüldü kaydı (tetikleri: test_yonlendirme.gd) ---
+func _spawn_hints() -> HintOverlay:
 	var h := (load(HINTS) as PackedScene).instantiate() as HintOverlay
-	h.first_delay = first_delay
-	h.gap_delay = 1.0
 	h.show_time = 2.0
 	add_child(h)
 	return h
@@ -267,46 +265,41 @@ func _spawn_hints(first_delay: float) -> HintOverlay:
 func _test_hints() -> void:
 	HintStore.reset()
 	StoryState.reset()
-	var h := _spawn_hints(0.0)
+	var h := _spawn_hints()
 	await get_tree().process_frame
-	h._process(0.1)
-	check(h.is_showing() and HintStore.is_seen(&"move"), "ilk ipucu (hareket) gösterilir ve kaydedilir")
-	h._process(2.5)
-	check(not h.is_showing(), "ipucu süresi dolunca kapanır")
-	h._process(1.5)
-	check(h.is_showing() and HintStore.is_seen(&"interact"), "ikinci ipucu (dokunarak etkileşim)")
-	h.free()
-	# Aynı ipuçları ikinci kez gösterilmez
-	var h2 := _spawn_hints(0.0)
-	await get_tree().process_frame
-	h2._process(0.1)
+	h._process(5.0)
+	check(not h.is_showing() and h.queued_hints().is_empty(), "liderin olmadığı yerde ipucu kendiliğinden çıkmaz")
+	check(h.request_hint(&"weather") and h.request_hint(HintOverlay.MOVE), "ipuçları istenir")
+	check(h.queued_hints() == ([&"move", &"weather"] as Array[StringName]), "kontrol ipucu olay ipucunun önüne geçer: %s" % str(h.queued_hints()))
+	h._process(h.context_delay + 0.1)
+	check(h.current_id() == &"move" and HintStore.is_seen(&"move"), "ilk ipucu gösterilir ve kaydedilir")
 	# Telsiz altyazısı sürerken ipucu gizlenir, bitince okunacak kadar geri gelir.
 	var rp := (load("res://scenes/story/recording_player.tscn") as PackedScene).instantiate() as RecordingPlayer
 	add_child(rp)
 	var rec := RecordingData.new()
 	rec.lines.append({"speaker": "Telsiz", "text": "Deneme"})
 	rp.play(rec)
-	h2._process(5.0)
-	check(rp.is_playing() and not h2.is_showing(), "altyazı varken ipucu gizli")
+	h._process(5.0)
+	check(rp.is_playing() and not h.is_showing(), "altyazı varken ipucu gizli")
 	rp.stop()
-	h2._process(0.1)
-	check(h2.is_showing(), "altyazı bitince ipucu geri gelir")
+	h._process(0.1)
+	check(h.is_showing(), "altyazı bitince ipucu geri gelir")
 	rp.free()
-	check(h2.is_showing() and HintStore.is_seen(&"build") and not HintStore.is_seen(&"menu"), "görülenler atlanır, sıradaki gösterilir")
-	h2.free()
-	# Tümü görülünce hiçbiri gösterilmez
-	for hint: Array in HintOverlay.HINTS:
-		HintStore.mark_seen(hint[0])
-	var h3 := _spawn_hints(0.0)
+	h._process(h.min_after_hold + 0.1)
+	check(not h.is_showing(), "ipucu süresi dolunca kapanır")
+	h._process(h.context_delay + 0.1)
+	check(h.current_id() == &"weather", "sıradaki ipucu")
+	h.free()
+	# Aynı ipucu ikinci kez istenmez; yapılmış işin ipucu da görülmüş sayılır.
+	var h2 := _spawn_hints()
 	await get_tree().process_frame
-	h3._process(0.1)
-	check(not h3.is_showing(), "bir kez gösterilir: hepsi görülmüşse yok")
+	check(not h2.request_hint(&"move"), "görülmüş ipucu yeniden istenmez")
+	h2.request_hint(HintOverlay.RUN)
+	h2.mark_done(HintOverlay.RUN)
+	check(h2.queued_hints().is_empty() and HintStore.is_seen(HintOverlay.RUN), "yapılan işin ipucu sıradan düşer")
 	# Ayarlar'dan sıfırlanınca yeniden gösterilir
 	HintStore.reset()
-	check(h3.next_hint() == &"move", "sıfırlanınca ipuçları geri gelir")
-	# Yalnız Bölüm 1'de
-	StoryState.set_chapter(3)
-	check(h3.next_hint() == &"", "Bölüm 1 dışında ipucu yok")
+	check(h2.request_hint(&"move"), "sıfırlanınca ipuçları geri gelir")
 	StoryState.reset()
-	h3.free()
+	h2.free()
 	await get_tree().process_frame

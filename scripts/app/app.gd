@@ -24,7 +24,7 @@ func start_new_game() -> void:
 	_enter_game_flags(true)
 	get_tree().paused = false
 	if scene_change_enabled:
-		get_tree().change_scene_to_file(GAME_SCENE)
+		_change_scene(GAME_SCENE)
 		AudioManager.set_music(&"day")
 
 ## Kayıt varsa oyuna geçer ve kaydı yükler. Kayıt yoksa false.
@@ -36,7 +36,7 @@ func continue_game() -> bool:
 	get_tree().paused = false
 	if not scene_change_enabled:
 		return true
-	get_tree().change_scene_to_file(GAME_SCENE)
+	_change_scene(GAME_SCENE)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var ok: bool = await SaveManager.load_game()
@@ -48,7 +48,11 @@ func go_main_menu() -> void:
 	get_tree().paused = false
 	_enter_game_flags(false)
 	if scene_change_enabled:
-		get_tree().change_scene_to_file(MENU_SCENE)
+		_change_scene(MENU_SCENE)
+
+## Sahne kare sonunda değişir: basılan düğme kendi dokunuşu işlenirken ağaçtan çıkarsa motor hata yazar.
+func _change_scene(path: String) -> void:
+	get_tree().change_scene_to_file.call_deferred(path)
 
 func quit_game() -> void:
 	last_request = &"quit"
@@ -150,7 +154,7 @@ func handle_back() -> StringName:
 		mgmt.close()
 		return &"closed_management"
 	var dlg := get_tree().get_first_node_in_group("dialogue_box")
-	if dlg != null and dlg.has_method("is_busy") and dlg.is_busy():
+	if dlg is DialogueBox and (dlg as DialogueBox).is_blocking():
 		return &"none"
 	pm.open()
 	return &"opened_pause"

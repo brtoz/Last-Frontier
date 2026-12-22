@@ -45,7 +45,7 @@ func restart() -> void:
 	Weather.reset()
 	Equipment.reset()
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	get_tree().reload_current_scene.call_deferred()  # basılan düğme kendi dokunuşu işlenirken silinmesin
 
 func reset() -> void:
 	is_game_over = false
