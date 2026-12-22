@@ -170,6 +170,8 @@ func _test_build() -> void:
 		var n := slots.filled_slots(Const.RES_WOOD)
 		if seen.is_empty() or seen[-1] != n:
 			seen.append(n)
+		if n >= 4:  # kare sayısı süre değildir: yavaş makinede ödeme döngü içinde tamamlanmasın
+			break
 	check(seen.size() >= 3 and seen == range(seen[0], seen[0] + seen.size()), "yuvalar tek tek dolar: %s" % [seen])
 	check(_wood() == 20 and hq.state == BuildSite.State.EMPTY, "ödeme bitmeden stok düşmez")
 	_touch(false)
