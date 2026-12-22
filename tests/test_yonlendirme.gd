@@ -265,6 +265,18 @@ func _test_leave_closes(rack: RoleStand) -> void:
 	hints.show_hint(HintOverlay.RUN)
 	hints._process(hints.min_read + 1.0)
 	check(hints.current_id() == HintOverlay.RUN, "nesnesiz ipucu süresince durur")
+	# Yeni bildirim ve uzayan görev satırı ipucunu aynı anda iter (kare beklenmez).
+	hud.tick_notices(100.0)
+	hud._place_below()
+	hints.layout()
+	for text: String in ["Canın azaldı: Karargâh'ın yanında dolar", "Birinci uzun deneme bildirimi: ipucuna binmesin diye", "İkinci uzun deneme bildirimi: ipucuna binmesin diye"]:
+		hud.notify(text)
+		check(not hints.panel_rect().intersects(hud.notice_rect()), "yeni bildirim ipucuna binmez: %s %s" % [hints.panel_rect(), hud.notice_rect()])
+	hud._quest_label.text = "Görev: Kasaba girişindeki kişiyi kurtar (zombilere dikkat) ve yerleşime dön"
+	hud.layout()
+	check(not hints.panel_rect().intersects(hud.quest_rect()) and not hints.panel_rect().intersects(hud.notice_rect()), "uzayan görev satırı ipucuna binmez: %s %s" % [hints.panel_rect(), hud.quest_rect()])
+	hud.refresh_quest()
+	hud.tick_notices(100.0)
 	hints._panel.visible = false
 	hints.set_process(true)
 

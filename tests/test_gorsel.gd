@@ -327,6 +327,11 @@ func _test_crowd_spread() -> void:
 	list[1].velocity.x = 60.0
 	check(not CrowdSpread.compute(list, 0.0).has(list[1].get_instance_id()), "yürüyen asker dizilmez")
 	check(is_equal_approx(list[2].global_position.x, 484.0), "gerçek konum değişmez")
+	list[1].velocity.x = 0.0
+	for i in 5:
+		list[i].position.x = 300.0
+	for o: Vector2 in CrowdSpread.compute(list, 0.0).values():
+		check(absf(o.x) <= CrowdSpread.MAX_SHIFT, "yığılan askerde kayma sınırı aşılmaz: %.0f" % o.x)
 	for u in list:
 		u.free()
 	await _wait(1)

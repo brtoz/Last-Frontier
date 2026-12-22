@@ -81,7 +81,7 @@ func _check_ammo_notice(hud: Hud) -> void:
 	set_ammo.call(80)
 	hud.tick_notices(100.0)
 
-## Liderin canı azalınca bir kez bildirilir; can dolmadan yinelenmez, dolup yeniden azalınca yine.
+## Liderin canı azalınca bir kez bildirilir; can yarıyı epey aşmadan yinelenmez, toparlanınca ya da düşüp kalkınca yine.
 func _check_health_notice(hud: Hud) -> void:
 	var said := func() -> int:
 		var n := 0
@@ -97,12 +97,24 @@ func _check_health_notice(hud: Hud) -> void:
 	check(said.call() == 1, "eşiğin altında canın azaldığı ve nerede dolduğu bildirilir")
 	hud.tick_notices(100.0)
 	health.set_health(low - 5.0)
+	health.set_health(health.max_health * (hud.health_rearm_ratio - 0.05))
+	health.set_health(low - 1.0)
+	check(said.call() == 0, "biraz iyileşip azalınca yinelenmez")
 	health.set_health(health.max_health * 0.8)
 	health.set_health(low - 1.0)
-	check(said.call() == 0, "can dolmadan yinelenmez")
-	health.set_health(health.max_health)
+	check(said.call() == 1, "toparlanıp yeniden azalınca yine bildirilir (tam dolması gerekmez)")
+	hud.tick_notices(100.0)
+	health.set_health(health.max_health * 0.5)  # düşen lider yarı canla kalkar
+	EventBus.player_revived.emit(false)
 	health.set_health(low - 1.0)
-	check(said.call() == 1, "dolup yeniden azalınca yine bildirilir")
+	check(said.call() == 1, "düşüp kalkınca yine bildirilir")
+	# Yaralı yüklenen oyun: bildirim bastırılmış, henüz verilmemiştir.
+	hud.tick_notices(100.0)
+	hud._health_warned = false
+	health.heal(2.0)
+	check(said.call() == 0, "can artarken bildirim çıkmaz")
+	health.set_health(low - 3.0)
+	check(said.call() == 1, "yaralı yüklenen oyunda can azalınca bildirilir")
 	health.set_health(health.max_health)
 	hud.tick_notices(100.0)
 

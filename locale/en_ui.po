@@ -1245,6 +1245,14 @@ msgstr "Prepare for the fifth night: arm someone"
 msgid "Beşinci geceye hazırlan: Karargâh'ı geliştir"
 msgstr "Prepare for the fifth night: upgrade the Headquarters"
 
+#: scripts/quests/night_prep.gd
+msgid "Beşinci geceye hazırlan: yeni bir bina kur"
+msgstr "Prepare for the fifth night: construct a new building"
+
+#: scripts/quests/quest_target.gd
+msgid "Köylüler yolu açıyor, yerleşimde bekle"
+msgstr "Villagers are clearing the way, wait at the settlement"
+
 #: scripts/quests/soldier_prep.gd
 msgid "Dört askere ulaş (işe almak için %s gerekli)"
 msgstr "Reach four soldiers (hiring needs %s)"

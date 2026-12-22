@@ -1,7 +1,8 @@
 class_name CrowdSpread
 ## Duran askerler birkaç piksel arayla dizildiğinde sayıları seçilsin diye yalnız çizimlerine verilen kaydırma. Gerçek
 ## konum, menzil ve hedef seçimi değişmez. Her yanda en dıştaki asker yerinde kalır, arkasındakiler Karargâh'a doğru
-## en az `GAP` arayla çizilir; sıra bir önde bir arkada iki derinliğe bölünür. `CharacterAnimator` uygular.
+## `GAP` arayla çizilir; sıra bir önde bir arkada iki derinliğe bölünür. Kayma `MAX_SHIFT`'i aşmaz: aynı noktada
+## üçten çok asker yığılınca (Karargâh'ta yatan yaralılar) sonrakiler yine üst üste biner. `CharacterAnimator` uygular.
 
 const GAP := 13.0
 ## Çizim gerçek yerinden en çok bu kadar kayar (px).

@@ -5,8 +5,9 @@ class_name NightPrep
 ## (yükseltme ya da kazık), o da yoksa geceyi beklemeyi söyler.
 ## Hazırlığı olan hedef: `day_description` dolu `survive_nights`; o metin iki iş de yapılabilirken gösterilir.
 ## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz sırayla yıkılan ya da kurulmamış duvarı, yükseltmeyi,
-## kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini ve kazığı gösterir (`_horde_step`); hiçbirine kaynak yoksa hedefin kendi metni kalır
-## ve ok sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
+## kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini, duvarlara yapılacak iş kalmadıysa
+## boş bina noktasını ve kazığı gösterir (`_horde_step`); hiçbirine kaynak yoksa hedefin kendi metni kalır ve ok
+## sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_ARM := "Geceye hazırlan: silah askısında birini silahlandır"  # i18n
@@ -18,6 +19,7 @@ const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_HORDE_RECRUIT := "Beşinci geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_HORDE_ARM := "Beşinci geceye hazırlan: birini silahlandır"  # i18n
 const TEXT_HORDE_HQ := "Beşinci geceye hazırlan: Karargâh'ı geliştir"  # i18n
+const TEXT_HORDE_BUILD := "Beşinci geceye hazırlan: yeni bir bina kur"  # i18n
 const WAVES: WaveConfig = preload("res://data/zombies/wave_config.tres")
 const HORDE_FLAG := "besinci_gece"
 ## Kamptakilerin kimliği böyle başlar (`SurvivorCamp`).
@@ -90,9 +92,28 @@ static func _horde_step(tree: SceneTree) -> Array:
 		hq.assign(QuestTarget.upgrade_sites(tree, SoldierPrep.HEADQUARTERS).filter(func(s: BuildSite) -> bool: return s.can_upgrade()))
 		if not hq.is_empty():
 			return [TEXT_HORDE_HQ, hq]
+	var plots := _open_plots(tree)
+	if not plots.is_empty():
+		return [TEXT_HORDE_BUILD, plots]
 	if walls.is_empty():
 		return []
 	return [TEXT_HORDE if DayNightManager.day >= WAVES.big_wave_first_day else TEXT_WALLS, walls]
+
+## Şimdi ödenip kurdurulabilen boş bina noktaları. Kurulacak ya da yükseltilecek duvar kaynak bekliyorsa boş:
+## biriken odun ve metal önce duvarındır.
+static func _open_plots(tree: SceneTree) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s == null or s.building_data == null or not s.revealed:
+			continue
+		var is_empty := s.state == BuildSite.State.EMPTY
+		if s.building_data.id == SettlementBounds.WALL_ID:
+			if is_empty or s.has_open_upgrade():
+				return []
+		elif is_empty and not s.is_locked() and not s.is_gated() and not s.missing_builder():
+			out.append(s)
+	return affordable(out)
 
 ## Yükseltmesi ya da kazığı şimdi ödenebilen duvarlar.
 static func _wall_sites(tree: SceneTree) -> Array[Interactable]:

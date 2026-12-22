@@ -8,6 +8,9 @@ extends Control
 ## Yazılı bildirim (`notify`) yalnız kayıp, görev ve oyuncunun yapabileceği bir şey olduğunda çıkar.
 ## Ekran kenarında gece dalgasının ve görev hedefinin okları (`WaveArrows`, `QuestArrow`), Karargâh alarmı (`HqAlarm`).
 
+## Görev satırının ya da bildirimlerin yeri değişti; aynı şeritteki ipucu hemen yer değiştirir (`HintOverlay`).
+signal band_changed
+
 ## Gösterilecek kaynaklar, sırasıyla. `HudUnlocks.KEYS` içindekiler ancak açılınca görünür.
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
 		Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]
@@ -15,6 +18,8 @@ extends Control
 @export var ammo_low_threshold := 10
 ## Liderin canı bu oranın altına inince çubuk kırmızıdır ve bir kez bildirilir.
 @export_range(0.0, 1.0) var health_low_ratio := 0.3
+## Can bu orana çıkınca azalma bildirimi yeniden kurulur.
+@export_range(0.0, 1.0) var health_rearm_ratio := 0.6
 ## Bildirim satırlarının ekranda kalma süresi (sn) ve en çok kaç satır görüneceği.
 @export var notice_duration := 4.0
 @export var max_notices := 3
@@ -93,7 +98,7 @@ const STORE_REARM := 0.8
 const AMMO_WORKSHOP := "ammo_workshop"
 ## Azalan asker mermisi bildirildi mi (stok eşiğin iki katına çıkınca yeniden kurulur).
 var _ammo_warned := false
-## Liderin azalan canı bildirildi mi (can dolunca yeniden kurulur).
+## Liderin azalan canı bildirildi mi (can `health_rearm_ratio`'ya çıkınca ya da lider kalkınca yeniden kurulur).
 var _health_warned := false
 
 func _ready() -> void:
@@ -344,6 +349,7 @@ func layout() -> void:
 	_quest_label.custom_minimum_size.x = 0.0 if fits else room
 	_quest_label.size = Vector2(0.0 if fits else room, 0.0)
 	_place_below()
+	band_changed.emit()
 
 ## Görev satırı ve bildirimler panelin altına dizilir (bildirimler görev satırının üstüne binmez).
 func _place_below() -> void:
@@ -461,14 +467,16 @@ func ammo_text() -> String:
 	return _ammo_label.text
 
 func _on_health_changed(current: float, maximum: float) -> void:
+	var is_loss := current < _health
 	_health = current
 	_max_health = maxf(maximum, 0.001)
 	var ratio := clampf(_health / _max_health, 0.0, 1.0)
 	_hp_fill.size.x = (HP_BAR_SIZE.x - 2.0) * ratio
 	_hp_fill.color = UiStyle.GOOD if ratio > 0.6 else (UiStyle.WARN if ratio >= health_low_ratio else UiStyle.BAD)
-	if ratio >= 1.0:
+	if ratio >= health_rearm_ratio:
 		_health_warned = false
-	elif ratio > 0.0 and ratio < health_low_ratio and not _health_warned and _status_ready and not SaveManager.is_loading():
+	# Yalnız can azalırken: yaralı yüklenen oyunda iyileşirken çıkmasın.
+	elif is_loss and ratio > 0.0 and ratio < health_low_ratio and not _health_warned and _status_ready and not SaveManager.is_loading():
 		_health_warned = true
 		notify(tr("Canın azaldı: Karargâh'ın yanında dolar"), UiStyle.BAD)
 
@@ -588,6 +596,7 @@ func _on_hq_alarm() -> void:
 	notify(tr("Karargâh saldırıda!"), UiStyle.BAD)
 
 func _on_player_revived(bag_lost: bool) -> void:
+	_health_warned = false
 	if bag_lost:
 		notify(tr("Çantandakiler kayboldu"), UiStyle.WARN)
 
@@ -690,6 +699,7 @@ func notify(text: String, color: Color = UiStyle.PAPER) -> void:
 	_notices.append({"label": l, "left": notice_duration})
 	while _notices.size() > maxi(max_notices, 1):
 		_remove_notice(0)
+	band_changed.emit()
 
 ## Kutusuz yazı açık gökyüzünde de okunsun.
 static func _add_shadow(l: Label) -> void:

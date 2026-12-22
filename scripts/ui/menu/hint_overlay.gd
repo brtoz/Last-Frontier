@@ -143,6 +143,11 @@ func layout() -> void:
 	_panel.size = s
 	_panel.position = hud.message_spot(area, s) if on_hud else Vector2(area.position.x + (area.size.x - s.x) * 0.5, area.position.y + 4.0).round()
 
+## Yeni bildirim ya da uzayan görev satırı ipucunun üstüne binmesin: aynı karede yer değiştirir.
+func _on_band_changed() -> void:
+	if _panel.visible:
+		layout()
+
 func _hud() -> Hud:
 	return get_parent().get_node_or_null("Hud") as Hud if get_parent() != null else null
 
@@ -217,6 +222,7 @@ func _sync() -> void:
 	var hud := _hud()
 	if hud != null:
 		hud.unlocks.changed.connect(_check_gauges)
+		hud.band_changed.connect(_on_band_changed)
 	_check_gauges()
 	_check_horde()
 

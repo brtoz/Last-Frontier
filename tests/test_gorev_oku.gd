@@ -314,7 +314,30 @@ func _test_later_targets() -> void:
 			[QuestObjective.FLAG, "selim_tanisildi", 1.0], [QuestObjective.FLAG, "jenerator_calisti", -1.0], [QuestObjective.RESCUE, "kemal", 1.0]]:
 		var x: float = at.call(t[0], t[1])
 		check(not is_nan(x) and signf(x) == t[2], "%s %s yönü doğru (%.0f)" % [t[0], t[1], x])
+	await _test_paid_obstacle()
 	check(is_nan(at.call(QuestObjective.KILL, "")) and is_nan(at.call(QuestObjective.COLLECT, "food")), "yeri olmayan hedefte ok yok")
+
+## Bedeli ödenen köprüde satır beklemeyi söyler, ok yerleşimi gösterir; iş iptal olursa ikisi de geri döner.
+func _test_paid_obstacle() -> void:
+	const Q5 := &"bolum5_askeri_bolge"
+	var active: Array = qm._active.duplicate(true)
+	qm._active.assign([{"id": Q5, "objective": 0, "progress": 0}])
+	hud.refresh_quest()
+	var bridge: RegionObstacle = qm.main_targets()[0]
+	var x := bridge.global_position.x
+	check(hud.quest_text() == "Görev: Köprüyü onar" and is_equal_approx(qm.target_x(Q5, 0.0), x), "ödenmeden köprü: %s" % hud.quest_text())
+	for type: StringName in bridge.pay_cost(player):
+		await _stock(type, int(bridge.pay_cost(player)[type]))
+	bridge.interact(player)
+	hud._process(Hud.POLL_SEC)
+	check(bridge.state == RegionObstacle.State.CLEARING and hud.quest_text() == "Görev: " + QuestTarget.TEXT_CLEARING, "ödenince köylüler: %s" % hud.quest_text())
+	check(qm.main_targets().is_empty() and await _side_at(x - 60.0) == -1, "ödenince ok yerleşimi gösterir")
+	check(await _side_at(_site("Headquarters").global_position.x) == 0, "yerleşimde ok yok")
+	JobBoard.cancel(bridge.job)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Köprüyü onar", "iş iptal olunca yeniden köprü: %s" % hud.quest_text())
+	qm._active.assign(active)
+	hud.refresh_quest()
 
 ## "Dört askere ulaş": önce Kışla, köylü azsa kamp, sonra silah askısı.
 func _test_four_soldiers() -> void:
@@ -419,6 +442,21 @@ func _test_four_soldiers() -> void:
 			unseen.append(_site(nm))
 	hud._process(Hud.POLL_SEC)
 	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: Karargâh'ı geliştir" and _mark("Headquarters"), "nüfus dolu, kaynak yeterli: Karargâh: %s" % hud.quest_text())
+	# Karargâh da bitince: duvarlara yapılacak iş yokken boş bina noktası; duvar kaynak beklerken gösterilmez.
+	var hq_b: Building = _site("Headquarters").building
+	var hq_level := hq_b.level
+	hq_b.level = _site("Headquarters").building_data.max_level()
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: yeni bir bina kur", "duvarlar tamamken boş bina noktası: %s" % hud.quest_text())
+	check(not qm.main_build_sites().is_empty() and qm.main_build_sites().all(func(s: BuildSite) -> bool:
+		return s.state == BuildSite.State.EMPTY and s.revealed and not s.is_gated() and not s.missing_builder() and ResourceManager.can_afford(s.pay_cost(player))), "gösterilen noktalar ödenip kurulabilir")
+	_site("WallNearRight").building.level = 1
+	await _stock(Const.RES_WOOD, 60)
+	await _stock(Const.RES_METAL, 6)
+	hud._process(Hud.POLL_SEC)
+	check(not hud.quest_text().contains("bina"), "yükseltilecek duvar metal beklerken bina gösterilmez: %s" % hud.quest_text())
+	await _stock(Const.RES_METAL, 40)
+	hq_b.level = hq_level
 	for nm: String in step_walls:
 		_site(nm).building.level = step_walls[nm]
 	hud._process(Hud.POLL_SEC)

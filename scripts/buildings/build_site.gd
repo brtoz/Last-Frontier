@@ -233,12 +233,12 @@ func can_upgrade_now_or_later() -> bool:
 
 ## Şu an geliştirilebilir mi: sonraki seviye var, araştırma şartı ve kaynak yeterli.
 func can_upgrade() -> bool:
+	return has_open_upgrade() and ResourceManager.can_afford(next_level_data().cost)
+
+## Kaynak dışında geliştirmeye engel yok mu: sonraki seviye var, sürmüyor, araştırması tamam.
+func has_open_upgrade() -> bool:
 	var ld := next_level_data()
-	if ld == null or is_upgrading():
-		return false
-	if not _upgrade_researched(ld):
-		return false
-	return ResourceManager.can_afford(ld.cost)
+	return ld != null and not is_upgrading() and _upgrade_researched(ld)
 
 ## Geliştirmeyi başlatır (maliyeti öder, BUILD işi ilan eder). Olmadıysa false.
 func start_upgrade() -> bool:

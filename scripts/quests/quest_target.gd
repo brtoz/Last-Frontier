@@ -5,13 +5,23 @@ class_name QuestTarget
 
 ## Yapımı duvar halkasına ait, bina zincirinde yer tutmayan binalar.
 const RING_IDS: Array[String] = ["wall", "watchtower"]
+## Engelin bedeli ödendi, iş köylülerde: görev satırı bunu söyler, ok yerleşimi gösterir.
+const TEXT_CLEARING := "Köylüler yolu açıyor, yerleşimde bekle"  # i18n
 
 ## Hedefin `from_x`'e en yakın yerinin x'i; yoksa NAN. `built`: bina hedefinde şimdiye dek kurulan sayı.
 static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:
 	if StringName(o.type) == QuestObjective.REACH_REGION:
 		var r := RegionManager.get_region(StringName(o.target))
 		return r.center_x() if r != null and not r.contains_x(from_x) else NAN
+	if is_being_cleared(tree, o):
+		return SettlementBounds.hq_x(tree)
 	return _nearest(nodes_for(tree, o, built), from_x)
+
+## Bölge açma hedefinin engelinde bedel ödenmiş, iş sürüyor mu.
+static func is_being_cleared(tree: SceneTree, o: QuestObjective) -> bool:
+	return StringName(o.type) == QuestObjective.UNLOCK_REGION and tree.get_nodes_in_group(Const.GROUP_OBSTACLES).any(func(n: Node) -> bool:
+		var b := n as RegionObstacle
+		return b != null and b.state == RegionObstacle.State.CLEARING and String(b.region_id) == o.target)
 
 ## Hedefin gösterdiği nesneler (bina, kişi, askı, belge, engel, hikâye noktası); yeri olmayan hedefte ve bölge
 ## hedefinde boş.

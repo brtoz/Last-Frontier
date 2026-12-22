@@ -200,12 +200,15 @@ func progress(quest_id: StringName) -> Dictionary:
 		"description": _description(obj),
 	}
 
-## Hedefin şu anki metni; ilk gece ve büyük sürü hazırlığında, dört asker hedefinde yapılan işe göre değişir (`NightPrep`, `SoldierPrep`).
+## Hedefin şu anki metni; ilk gece ve büyük sürü hazırlığında, dört asker hedefinde yapılan işe, engelde ödemeye göre
+## değişir (`NightPrep`, `SoldierPrep`, `QuestTarget`).
 func _description(obj: QuestObjective) -> String:
 	if obj == null:
 		return ""
 	if is_inside_tree() and SoldierPrep.applies(obj):
 		return SoldierPrep.text(get_tree(), obj)
+	if is_inside_tree() and QuestTarget.is_being_cleared(get_tree(), obj):
+		return UiStyle.tx(QuestTarget.TEXT_CLEARING)
 	return NightPrep.text(get_tree(), obj) if is_inside_tree() and NightPrep.applies(obj) else obj.current_description()
 
 ## Etkin hedef (yoksa null).
