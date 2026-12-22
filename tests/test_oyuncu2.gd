@@ -326,7 +326,7 @@ func _test_gauges() -> void:
 	player.bag.add(Const.RES_WOOD, 20)
 	check(g.is_bag_full() and g.notice_text() == "Çanta dolu", "dolu çanta bildirimi")
 	player.bag.deposit()
-	check(g.is_shown(), "dayanıklılık eksikken gösterge durur")
+	check(g.is_shown() and not g._bag_label.visible, "dayanıklılık eksikken halka durur, boş çantanın sayısı yazmaz")
 	EventBus.player_stamina_changed.emit(100.0, 100.0)
 	check(not g.is_shown() and not g._bag_label.visible, "çanta boş ve dayanıklılık tamken gösterge gizli")
 	tc.queue_free()

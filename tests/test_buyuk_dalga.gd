@@ -96,6 +96,8 @@ func _test_plan() -> void:
 	check(not wm.is_big_tonight(), "7. gece sıradan")
 	StoryState.set_flag(&"denek0_gecesi")
 	check(not wm.is_big_tonight(), "Denek 0 gecesi büyük dalga değildir")
+	_day(5)
+	check(not wm.is_big_tonight(), "Denek 0 büyük dalganın yerini alınca 'büyük sürü' denmez")
 	StoryState.set_flag(&"final_gecesi")
 	check(wm.is_big_tonight(), "final gecesi büyüktür")
 	wm.free()
@@ -113,6 +115,8 @@ func _test_hud() -> void:
 		EventBus.day_started.emit(e[0])
 		check(hud.horde_warning() == e[1], "%d. gün duyurusu '%s': '%s'" % [e[0], e[1], hud.horde_warning()])
 		check(hud.indicators().has(&"horde") == (e[1] != &""), "%d. gün duyuru göstergelerde sayılır" % e[0])
+		if e[1] != &"":
+			check(hud._horde_when.text == ("Yarın" if e[1] == &"tomorrow" else "Bu gece"), "duyurunun zamanı yazıyla: %s" % hud._horde_when.text)
 		check(hud.horde_count_text() == "", "Yükseltici yokken duyuru sayısız")
 		check(hud.zombies_left_text() == "", "gündüz sayaç yok")
 	# Yükseltici sayıyı bir gün önceden verir.
@@ -146,6 +150,10 @@ func _test_hud() -> void:
 	check(hud.zombies_left_text() == str(expect), "doğunca sayı değişmez")
 	HealthComponent.of(wm.living_zombies()[0]).take_damage(1.0e6)
 	check(hud.zombies_left_text() == str(expect - 1), "ölen zombi hemen düşer: %s" % hud.zombies_left_text())
+	wm.add_extra({"walker": 3}, 0, 0.0)
+	hud._process(Hud.POLL_SEC)
+	check(hud.zombies_left_text() == str(expect + 2), "gece eklenen baskın sayaca girer: %s" % hud.zombies_left_text())
+	await _wait(func() -> bool: return wm.plan.is_empty(), 20.0)
 	for z in wm.living_zombies():
 		HealthComponent.of(z).take_damage(1.0e6)
 	check(hud.zombies_left_text() == "", "dalga bitince sayaç kalkar")

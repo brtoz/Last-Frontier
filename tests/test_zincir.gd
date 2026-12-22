@@ -142,7 +142,14 @@ func _test_stakes() -> void:
 	var w := _wall("WallNearRight")
 	var hours := Wall.CONFIG.row_from_sec
 	_only(20, 5)
-	check(not w.can_stake() and site.pay_cost(player).has(Const.RES_METAL), "ilk gün kazık yok, yükseltmenin bedeli görünür")
+	check(not w.can_stake() and site.pay_cost(player).has(Const.RES_METAL), "ilk gün öğlene kadar kazık yok, yükseltmenin bedeli görünür")
+	var first := Wall.CONFIG.first_day_row_from_sec
+	DayNightManager.phase_time = first[0]
+	check(site.pay_cost(player) == {Const.RES_FOOD: 1} and first.size() == hours.size(), "ilk gün öğleden sonra kazık çakılır")
+	for i in first.size() - 1:
+		check(first[i + 1] - first[i] < 20.0, "ilk gün sıraların arası 20 sn'den kısa")
+	check(DayNightManager.day_length - first[-1] < 20.0, "ilk gün son sıra akşamındır")
+	DayNightManager.phase_time = 0.0
 	DayNightManager.day = 2
 	check(site.can_interact(player) and site.pay_cost(player) == {Const.RES_FOOD: 1}, "2. günden sonra küçük yiyecek bedeli: %s" % site.pay_cost(player))
 	check(site.get_title() == "Kazık çak (1/%d)" % hours.size() and site.get_prompt().begins_with("Kazık çak ("), "adı: %s / %s" % [site.get_title(), site.get_prompt()])

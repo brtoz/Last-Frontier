@@ -256,6 +256,7 @@ func _test_hints() -> void:
 	var um: UnitManager = m.um
 	HintStore.mark_seen(HintOverlay.MOVE)
 	hints.mark_done(HintOverlay.MOVE)
+	DayNightManager.day = 6  # moral ve hava göstergeleri belirmiş olsun (KARARLAR 98)
 	EventBus.unit_infected.emit(um.get_units()[0])
 	Weather.set_forecast(Weather.RAIN)
 	EventBus.equipment_found.emit(&"fener")
@@ -270,7 +271,7 @@ func _test_hints() -> void:
 	check(hints.is_showing() and hints.current_text() == HintOverlay.hint_text(&"infection"), "enfeksiyon ipucu gösterilir: %s" % hints.current_text())
 	check(HintStore.is_seen(&"infection"), "gösterilen ipucu görüldü sayılır")
 	check(not hints.request_hint(&"infection"), "görülmüş ipucu bir daha istenmez")
-	Settlement.add_morale(-1.0, "Yiyecek yetmedi")
+	Settlement.add_morale(-50.0, "Yiyecek yetmedi")
 	check(hints.queued_hints().has(&"morale"), "moral olayı ipucu ister")
 	m.sv.free()
 	HintStore.reset()

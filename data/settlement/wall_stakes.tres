@@ -8,7 +8,7 @@ cost = {
 &"food": 1
 }
 row_from_sec = Array[float]([0.0, 60.0, 110.0, 155.0])
+first_day_row_from_sec = Array[float]([110.0, 128.0, 145.0, 162.0])
 hits_per_row = 3
 damage = 5.0
-first_day = 2
 reach = 60.0

@@ -10,7 +10,11 @@ extends Resource
 ## Bir sıranın dayandığı vuruş; her vuruşta vuran zombi `damage` hasar alır.
 @export var hits_per_row := 4
 @export var damage := 5.0
-## Kazık bu günden önce çakılamaz (ilk gün yiyecek kamptakiler içindir).
-@export var first_day := 2
+## İlk günün sıra saatleri: yiyecek önce kamptakiler içindir, kazık öğleden sonra açılır. Boş: ilk gün kazık yok.
+@export var first_day_row_from_sec: Array[float] = []
 ## Kazık yalnız bu kadar (px) yakından vuranı yaralar (tükürücünün asidi kazığı harcamaz).
 @export var reach := 60.0
+
+## O günün sıra saatleri.
+func rows_for(day: int) -> Array[float]:
+	return first_day_row_from_sec if day <= 1 else row_from_sec

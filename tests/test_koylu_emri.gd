@@ -109,6 +109,7 @@ func _press_order() -> void:
 	await _physics()
 
 func run() -> int:
+	HintStore.reset()  # aynı süreçte önce koşan test ipucuları göstermiş olabilir
 	await _test_button()
 	await _test_follow_ends()
 	await _test_paid_by_touch()
@@ -315,6 +316,8 @@ func _test_role_stand() -> void:
 	check(um.send_to_stand(W, S, 60.0) == follower and not follower.is_called() and follower.pending_role == S, "silahı peşindeki köylü alır")
 	near.call_to_leader(10.0)
 	check(um.role_change_block(W, S) == &"last_worker" and um.send_to_stand(W, S, 60.0) == null and near.is_called(), "peşindeki son işçi asker olmaz")
+	near.set_role(S)
+	check(not near.is_called() and not near.has_order(), "rolü doğrudan değişen köylünün takibi biter")
 	await _close_map()
 
 # --- Gece, dönüş vakti, bölge sınırı ---

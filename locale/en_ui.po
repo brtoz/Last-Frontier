@@ -1222,6 +1222,34 @@ msgid "Geceye hazırlan: silahlandırmak için %s gerekli"
 msgstr "Prepare for night: arming needs %s"
 
 #: scripts/quests/night_prep.gd:11
+msgid "Geceye hazırlan: duvarları güçlendir"
+msgstr "Prepare for night: strengthen the walls"
+
+#: scripts/quests/night_prep.gd
+msgid "Beşinci geceye hazırlan: duvarları güçlendir"
+msgstr "Prepare for the fifth night: strengthen the walls"
+
+#: scripts/quests/soldier_prep.gd
+msgid "Dört askere ulaş (önce Kışla)"
+msgstr "Reach four soldiers (Barracks first)"
+
+#: scripts/quests/soldier_prep.gd
+msgid "Dört askere ulaş (önce birini işe al)"
+msgstr "Reach four soldiers (hire someone first)"
+
+#: scripts/ui/hud.gd
+msgid "Yarın"
+msgstr "Tomorrow"
+
+#: scripts/ui/hud.gd
+msgid "Bu gece"
+msgstr "Tonight"
+
+#: scripts/ui/menu/hint_overlay.gd
+msgid "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."
+msgstr "A great horde comes tomorrow night: strengthen the walls, gather soldiers."
+
+#: scripts/quests/night_prep.gd
 msgid "Geceyi duvarın arkasında bekle"
 msgstr "Wait out the night behind the wall"
 

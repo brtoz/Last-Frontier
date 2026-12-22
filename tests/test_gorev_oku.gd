@@ -96,7 +96,9 @@ func run() -> int:
 		await _frames(1)
 	await _test_run_hold()
 	await _test_first_chapter()
+	await _test_four_soldiers()
 	await _test_later_targets()
+	_test_prompt_over_progress()
 	_test_freed_target()
 	_test_store_notice()
 	map.free()
@@ -252,11 +254,20 @@ func _test_night_prep(goal: QuestObjective) -> void:
 	await _stock(Const.RES_METAL, 4)
 	check(says.call(NightPrep.TEXT_ARM) and is_equal_approx(qm.target_x(Q1, 0.0), stand_x), "işe alınınca askı: %s" % hud.quest_text())
 	check(await _side_at(-700.0) == 1, "askıya ok")
-	# Askıya biri yürürken iş bitmiş sayılır.
+	# Askıya biri yürürken iş bitmiş sayılır; sırada duvarlar vardır, onlara da kaynak yoksa yalnız beklenir.
 	stand.interact(player)
-	await _frames()
+	await _stock(Const.RES_WOOD, 40)
+	await _stock(Const.RES_METAL, 10)
+	check(says.call(NightPrep.TEXT_WALLS) and is_equal_approx(qm.target_x(Q1, 300.0), _site("WallNearRight").global_position.x), "başka iş kalmayınca duvar: %s" % hud.quest_text())
+	await _stock(Const.RES_WOOD, 0)
 	check(says.call(NightPrep.TEXT_WAIT) and is_nan(qm.target_x(Q1, 0.0)), "ikisi de bitince duvarın arkasında bekle: %s" % hud.quest_text())
 	check(await _side_at(-700.0) == 0, "iki iş de bitince ok söner")
+	# Yükseltmeye kaynak yokken kazığın saati gelince yine duvar gösterilir.
+	var clock := DayNightManager.phase_time
+	DayNightManager.phase_time = Wall.CONFIG.first_day_row_from_sec[0]
+	hud._process(Hud.POLL_SEC)
+	check(says.call(NightPrep.TEXT_WALLS) and is_equal_approx(qm.target_x(Q1, 300.0), _site("WallNearRight").global_position.x), "kazık saati gelince duvar: %s" % hud.quest_text())
+	DayNightManager.phase_time = clock
 	# Asker önce yapılırsa yalnız işe alma kalır; kampta kimse yoksa o da istenmez.
 	var rescued := _um().rescued_ids.duplicate()
 	_um().rescued_ids.clear()
@@ -303,6 +314,66 @@ func _test_later_targets() -> void:
 		var x: float = at.call(t[0], t[1])
 		check(not is_nan(x) and signf(x) == t[2], "%s %s yönü doğru (%.0f)" % [t[0], t[1], x])
 	check(is_nan(at.call(QuestObjective.KILL, "")) and is_nan(at.call(QuestObjective.COLLECT, "food")), "yeri olmayan hedefte ok yok")
+
+## "Dört askere ulaş": önce Kışla, köylü azsa kamp, sonra silah askısı.
+func _test_four_soldiers() -> void:
+	const Q3 := &"bolum3_buyuk_saldiri"
+	var active: Array = qm._active.duplicate(true)
+	qm._active.assign([{"id": Q3, "objective": 1, "progress": 0}])
+	await _stock(Const.RES_FOOD, 20)
+	hud.refresh_quest()
+	var barracks := _site("Barracks")
+	check(hud.quest_text() == "Görev: Dört askere ulaş (önce Kışla)" and is_equal_approx(qm.target_x(Q3, 0.0), barracks.global_position.x), "Kışla yokken Kışla: %s" % hud.quest_text())
+	check(_mark("Barracks") and qm.main_build_sites() == [barracks], "Kışla noktasında hedef işareti")
+	await _build("Barracks")
+	var extra := _um().get_units(Const.ROLE_WORKER).slice(SoldierPrep.FEW_WORKERS)
+	for u: Unit in extra:
+		u.set_role(Const.ROLE_ENGINEER)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Dört askere ulaş (önce birini işe al)", "köylü azken işe alma: %s" % hud.quest_text())
+	var x := qm.target_x(Q3, 0.0)
+	check(Survivor.all(get_tree()).any(func(s: Survivor) -> bool: return is_equal_approx(s.global_position.x, x)), "ok kamptaki kişiyi gösterir (%.0f)" % x)
+	for u: Unit in extra:
+		u.set_role(Const.ROLE_WORKER)
+	for i in 3:
+		_um().spawn_unit(Const.ROLE_WORKER, Vector2(50, 0), 1.0)
+	hud._process(Hud.POLL_SEC)
+	x = qm.target_x(Q3, 0.0)
+	check(hud.quest_text() == "Görev: Dört askere ulaş" and get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES).any(func(n: Node) -> bool:
+		return n is RoleStand and (n as RoleStand).to_role == Const.ROLE_SOLDIER and is_equal_approx((n as Node2D).global_position.x, x)), "köylü yeterken silah askısı: %s %.0f" % [hud.quest_text(), x])
+	# Büyük sürü hedefi: gündüz sırayla eksik duvar, yükseltme, kazık; hiçbiri yoksa hedefin kendi metni.
+	qm._active.assign([{"id": Q3, "objective": 2, "progress": 0}])
+	var near := _site("WallNearRight")
+	var was := near.state
+	near.state = BuildSite.State.EMPTY
+	await _stock(Const.RES_WOOD, 40)
+	await _stock(Const.RES_METAL, 10)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Beşinci geceye hazırlan: duvarları güçlendir" and is_equal_approx(qm.target_x(Q3, 450.0), near.global_position.x), "yıkılan duvar: %s %.0f" % [hud.quest_text(), qm.target_x(Q3, 450.0)])
+	near.state = was
+	await _stock(Const.RES_WOOD, 0)
+	await _stock(Const.RES_FOOD, 0)
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Beşinci gecenin büyük sürüsünden sağ çık" and is_nan(qm.target_x(Q3, 0.0)), "kaynak yokken hedefin kendisi: %s" % hud.quest_text())
+	qm._active.assign(active)
+	hud.refresh_quest()
+
+## Nesne adı komşu inşaatın ilerleme çubuğunu örtmez.
+func _test_prompt_over_progress() -> void:
+	var button := (map.get_node("UI/TouchControls") as TouchControls).interact_button as ContextButton
+	var site := _site("Farm")
+	var bar := site.get_node("Progress") as Node2D
+	check(not site.progress_rect().has_area(), "inşaat yokken çubuk yeri boş")
+	bar.visible = true
+	var r := site.progress_rect()
+	check(r.has_area(), "görünen çubuğun yeri")
+	var to_screen := button.get_viewport().get_canvas_transform()
+	var block := Vector2(80, 20)
+	var at := to_screen * r.get_center() + Vector2(20, 10)
+	var moved := button._above_progress(block, at)
+	check(not (to_screen * r).intersects(Rect2(moved - Vector2(40, 20), block)) and moved.y < at.y, "ad çubuğun üstüne çıkar")
+	check(button._above_progress(block, at + Vector2(200, 0)) == at + Vector2(200, 0), "uzaktaki ad yerinde kalır")
+	bar.visible = false
 
 func _test_store_notice() -> void:
 	var said := func() -> int:

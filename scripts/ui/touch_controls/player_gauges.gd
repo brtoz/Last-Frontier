@@ -130,7 +130,7 @@ func show_notice(text: String, time := -1.0) -> void:
 func _refresh_bag() -> void:
 	if _bag_label == null:
 		return
-	_bag_label.visible = is_shown()
+	_bag_label.visible = bag_total > 0
 	_bag_label.text = bag_text()
 	var c := UiStyle.PAPER
 	if is_bag_full():

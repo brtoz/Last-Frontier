@@ -144,6 +144,15 @@ func missing_builder() -> bool:
 	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
 	return um != null and um.get_units(building_data.builder_role).is_empty()
 
+## Görünen ilerleme çubuğunun (ve üstündeki "işçi yok" simgesinin) dünyadaki yeri; yoksa alansız.
+func progress_rect() -> Rect2:
+	var bar := get_node_or_null("Progress") as Node2D
+	if bar == null or not bar.is_visible_in_tree():
+		return Rect2()
+	var r := Rect2(bar.global_position - Vector2(16, 2), Vector2(32, 4))
+	var no_worker := bar.get_node_or_null("NoWorkerSign") as Node2D
+	return r.grow_side(SIDE_TOP, 26.0) if no_worker != null and no_worker.visible else r
+
 func top_y() -> float:
 	return VisualKit.top_y(building) if state == State.BUILT and is_instance_valid(building) else super.top_y()
 

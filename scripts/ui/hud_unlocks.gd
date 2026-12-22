@@ -2,7 +2,7 @@ class_name HudUnlocks
 extends Node
 ## HUD'un sonradan açılan göstergeleri (KARARLAR 94): mermi stoğu, ilaç, yakıt, moral ve hava. Her biri ilk kez
 ## anlam kazanınca bu kayıt için açılır ve bir daha kapanmaz; ilk günler sade kalsın diye `from_day`'den önce
-## gösterilmez. Hud'un çocuğudur, kayıt kimliği `hud`.
+## gösterilmez, moral ile hava ondan sonraki sabahlara yayılır (`LATER_DAYS`). Hud'un çocuğudur, kayıt kimliği `hud`.
 
 ## Açılan göstergeler değişti (ya da `from_day` geldi).
 signal changed
@@ -12,6 +12,8 @@ const WEATHER := &"weather"
 const KEYS: Array[StringName] = [Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL, MORALE, WEATHER]
 ## Kaynağı anlamlı kılan binalar.
 const BUILDINGS := {&"hospital": Const.RES_MEDICINE, &"medicine_depot": Const.RES_MEDICINE, &"generator": Const.RES_FUEL}
+## Hepsi aynı sabah belirmesin: bu göstergeler `from_day`'den şu kadar gün sonra çıkabilir.
+const LATER_DAYS := {WEATHER: 1, MORALE: 2}
 const VEHICLE_FLAG := &"arac_onarildi"
 
 ## Göstergelerin ekrana çıkabildiği ilk gün. Öncesinde anlam kazanan gösterge o sabah belirir.
@@ -35,7 +37,7 @@ func _ready() -> void:
 
 ## Gösterge şimdi ekranda durmalı mı.
 func is_shown(key: StringName) -> bool:
-	return is_open(key) and DayNightManager.day >= from_day
+	return is_open(key) and DayNightManager.day >= from_day + int(LATER_DAYS.get(key, 0))
 
 ## Gösterge bu kayıtta anlam kazandı mı.
 func is_open(key: StringName) -> bool:
@@ -62,8 +64,11 @@ func scan() -> void:
 		if data != null and BUILDINGS.has(data.id):
 			unlock(BUILDINGS[data.id])
 	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
-	if um != null and um.has_method("get_counts") and int((um.get_counts() as Dictionary).get(Const.ROLE_SOLDIER, 0)) > 0:
+	var counts: Dictionary = um.get_counts() if um != null and um.has_method("get_counts") else {}
+	if int(counts.get(Const.ROLE_SOLDIER, 0)) > 0:
 		unlock(Const.RES_AMMO)
+	if int(counts.get(Const.ROLE_DOCTOR, 0)) > 0:  # yarayı da ilaçla iyileştirir
+		unlock(Const.RES_MEDICINE)
 
 # --- Kayıt sözleşmesi ---
 func get_save_id() -> String:

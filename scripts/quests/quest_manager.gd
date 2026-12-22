@@ -200,10 +200,12 @@ func progress(quest_id: StringName) -> Dictionary:
 		"description": _description(obj),
 	}
 
-## Hedefin şu anki metni; ilk gece hazırlığında yapılan işe göre değişir (`NightPrep`).
+## Hedefin şu anki metni; ilk gece ve büyük sürü hazırlığında, dört asker hedefinde yapılan işe göre değişir (`NightPrep`, `SoldierPrep`).
 func _description(obj: QuestObjective) -> String:
 	if obj == null:
 		return ""
+	if is_inside_tree() and SoldierPrep.applies(obj):
+		return SoldierPrep.text(get_tree(), obj)
 	return NightPrep.text(get_tree(), obj) if is_inside_tree() and NightPrep.applies(obj) else obj.current_description()
 
 ## Etkin hedef (yoksa null).
@@ -230,6 +232,8 @@ func main_build_target() -> String:
 func main_build_sites() -> Array[BuildSite]:
 	var id := _main_active()
 	var o := _objective(id)
+	if SoldierPrep.applies(o) and is_inside_tree():
+		return SoldierPrep.build_sites(get_tree())
 	if o == null or StringName(o.type) != QuestObjective.BUILD or not is_inside_tree():
 		return []
 	return QuestTarget.build_sites(get_tree(), o.target, o.goal() - int(progress(id).progress))

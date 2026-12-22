@@ -34,6 +34,8 @@ var _alarm_wait: Array[float] = [0.0, 0.0]
 var _warned_day := 0
 var _timer := 0.0
 var _time := 0.0
+## Son çizimde görünen yanlar; değişince (boşalınca da) yeniden çizilir.
+var _drawn: Array[int] = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -48,7 +50,7 @@ func _process(delta: float) -> void:
 		_alarm_wait[s] = maxf(_alarm_wait[s] - delta, 0.0)
 	if _timer <= 0.0:
 		refresh()
-	if not sides().is_empty():
+	if not sides().is_empty() or not _drawn.is_empty():
 		queue_redraw()
 
 func _on_building_attacked(building: Node) -> void:
@@ -93,6 +95,10 @@ func sides() -> Array[int]:
 		out.reverse()
 	return out
 
+## Ekranda şu an çizili duran yanlar (testler için).
+func drawn_sides() -> Array[int]:
+	return _drawn
+
 ## Okun yanında yazan sayı ("" : Telsiz Yükselticisi yok ya da ok yanmıyor).
 func count_text(side: int) -> String:
 	return str(_counts[side]) if _counts[side] > 0 and Equipment.has(RADIO) else ""
@@ -134,10 +140,11 @@ func _wave_manager() -> WaveManager:
 	return get_tree().get_first_node_in_group(WaveManager.GROUP) as WaveManager if is_inside_tree() else null
 
 func _draw() -> void:
+	_drawn = sides()
 	# Akşam ve gece nabız gibi yanar; Telsiz Yükselticisi'nin gündüz oku sakin durur.
 	var urgent := DayNightManager.is_night() or _is_dusk()
 	var alpha := 0.82 + 0.18 * sin(_time * TAU * 0.9) if urgent else 0.55
-	for side in sides():
+	for side in _drawn:
 		var r := arrow_rect(side)
 		if is_alarmed(side):
 			var on := fmod(_time, 0.4) < 0.2

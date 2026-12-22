@@ -146,9 +146,9 @@ func next_wave_counts() -> Array[int]:
 			counts[side] += maxi(int(e["kinds"][k]), 0)
 	return counts
 
-## Bugünün gecesi büyük mü: takvim günü ya da final.
+## Bugünün gecesi büyük mü: takvim günü ya da final. Büyük dalganın yerini Denek 0 aldıysa (`night_count`) değil.
 func is_big_tonight() -> bool:
-	return config.is_big_day(DayNightManager.day) or final_due()
+	return final_due() or (config.is_big_day(DayNightManager.day) and not denek0_due())
 
 func is_big_tomorrow() -> bool:
 	return config.is_big_day(DayNightManager.day + 1)

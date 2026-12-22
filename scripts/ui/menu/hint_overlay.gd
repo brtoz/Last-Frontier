@@ -5,7 +5,8 @@ extends Control
 ## - Kontrol ipuçları (`HINTS`): zamana değil, yapılacak işe bağlıdır. Lider ilgili nesneye ilk kez yaklaşınca
 ##   (`near_hint`: kaba inşaat, yığın, kamp, silah askısı, zombi) ya da koşul oluşunca çıkar. Oyuncu o işi zaten
 ##   yaptıysa ipucu görülmüş sayılır; ekrandaki ipucu da iş yapılınca ya da nesneden ayrılınca kapanır.
-## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, hava, gizli oda, ekipman, nüfus. İlgili olay ilk kez
+## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, hava, gizli oda, ekipman, nüfus, yarınki büyük sürü.
+##   Moral ve hava ipucu, HUD'daki göstergesi belirene kadar bekler (`HudUnlocks`). İlgili olay ilk kez
 ##   olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
 ## Yer: HUD panelinin altında, görev satırının sağında; görev satırına, bildirimlere ve Karargâh alarmına binmez.
 
@@ -18,6 +19,7 @@ const FIRE := &"fire"
 const ORDER := &"order"
 const CALL := &"call"
 const RUN := &"run"
+const HORDE := &"horde"
 const HINTS: Array = [
 	[MOVE, "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
 	[PAY, "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."],  # i18n
@@ -39,6 +41,7 @@ const CONTEXT_HINTS: Array = [
 	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n
 	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
+	[HORDE, "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."],  # i18n
 	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n
 ]
 ## B1: olay ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
@@ -117,6 +120,7 @@ func _ready() -> void:
 	# B1: olay ipuçlarının tetikleri
 	EventBus.morale_changed.connect(_on_morale_changed)
 	EventBus.unit_infected.connect(func(_u: Node) -> void: request_hint(&"infection"))
+	EventBus.day_started.connect(func(_d: int) -> void: _check_horde())
 	EventBus.weather_changed.connect(_on_weather)
 	EventBus.weather_forecast_changed.connect(_on_weather)
 	EventBus.interaction_target_changed.connect(_on_target_changed)
@@ -129,7 +133,7 @@ func _ready() -> void:
 func layout() -> void:
 	var vp := get_viewport_rect().size
 	var area := MenuLayout.content_rect(vp, UiStyle.safe_insets(vp), edge_margin)
-	var hud := get_parent().get_node_or_null("Hud") as Hud if get_parent() != null else null
+	var hud := _hud()
 	var on_hud := hud != null and hud.is_visible_in_tree()
 	var band := hud.message_band(area) if on_hud else area
 	var frame := _panel.get_theme_stylebox("panel").get_minimum_size().x
@@ -138,6 +142,9 @@ func layout() -> void:
 	var s := _panel.get_combined_minimum_size()
 	_panel.size = s
 	_panel.position = hud.message_spot(area, s) if on_hud else Vector2(area.position.x + (area.size.x - s.x) * 0.5, area.position.y + 4.0).round()
+
+func _hud() -> Hud:
+	return get_parent().get_node_or_null("Hud") as Hud if get_parent() != null else null
 
 func panel_rect() -> Rect2:
 	return Rect2(_panel.position, _panel.size)
@@ -207,6 +214,11 @@ func _sync() -> void:
 	if gun != null:
 		_last_ammo = gun.total()
 	_check_orders()
+	var hud := _hud()
+	if hud != null:
+		hud.unlocks.changed.connect(_check_gauges)
+	_check_gauges()
+	_check_horde()
 
 func _on_ammo_changed(total: int, _capacity: int) -> void:
 	if total < _last_ammo:
@@ -283,7 +295,10 @@ func _process(delta: float) -> void:
 	elif not _queue.is_empty():
 		_ctx_wait -= delta
 		if _ctx_wait <= 0.0:
-			show_hint(_queue.pop_front())
+			var next: StringName = _queue.pop_front()
+			# Sırada beklerken günü geçen duyuru gösterilmez; sonraki büyük dalgada yeniden istenir.
+			if next != HORDE or _is_horde_tomorrow():
+				show_hint(next)
 
 func show_hint(id: StringName) -> void:
 	UiStyle.set_key(_label, hint_text(id))
@@ -323,12 +338,33 @@ func queued_hints() -> Array[StringName]:
 
 func _on_morale_changed(_value: float, tier: StringName) -> void:
 	# İlk gerçek moral olayı (nedenli) ya da kademe değişimi.
-	if tier != Settlement.TIER_NORMAL or not Settlement.recent.is_empty():
+	if (tier != Settlement.TIER_NORMAL or not Settlement.recent.is_empty()) and _is_gauge_shown(HudUnlocks.MORALE):
 		request_hint(&"morale")
 
 func _on_weather(kind: StringName) -> void:
-	if kind != Weather.CLEAR:
+	if kind != Weather.CLEAR and _is_gauge_shown(HudUnlocks.WEATHER):
 		request_hint(&"weather")
+
+## İpucunun anlattığı gösterge ekranda mı (HUD'suz sahnede hep).
+func _is_gauge_shown(key: StringName) -> bool:
+	var hud := _hud()
+	return hud == null or hud.unlocks.is_shown(key)
+
+## Gösterge sonradan belirince bekleyen ipucusu istenir.
+func _check_gauges() -> void:
+	_on_morale_changed(Settlement.morale, Settlement.morale_tier())
+	_on_weather(Weather.current)
+	_on_weather(Weather.forecast)
+
+func _is_horde_tomorrow() -> bool:
+	var wm := get_tree().get_first_node_in_group(WaveManager.GROUP) as WaveManager if is_inside_tree() else null
+	return wm != null and not DayNightManager.is_night() and not wm.is_big_tonight() and wm.is_big_tomorrow()
+
+## Büyük dalganın bir gün öncesi: bir kez yazıyla da söylenir, öbür olay ipuçlarının önüne geçer.
+func _check_horde() -> void:
+	if _is_horde_tomorrow() and request_hint(HORDE):
+		_queue.erase(HORDE)
+		_queue.push_front(HORDE)
 
 func _on_target_changed(target: Node) -> void:
 	if is_instance_valid(_target) and _target.interacted.is_connected(_on_target_used):

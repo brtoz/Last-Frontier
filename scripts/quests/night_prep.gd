@@ -1,27 +1,38 @@
 class_name NightPrep
 ## İlk gece hedefinin gündüz hazırlığı: kamptan birini işe al, birini silahlandır. Yapılan parça görev satırından
 ## düşer, ok sıradaki işin yerini gösterir. Kaynağı yetmeyen ya da şu an yapılamayan iş (kamp boş, yer yok) hedef
-## gösterilmez; yapılacak başka iş kalmadıysa satır eksik kaynağı, o da yoksa geceyi beklemeyi söyler.
+## gösterilmez; yapılacak başka iş kalmadıysa satır eksik kaynağı, o da yoksa duvarları
+## (yükseltme ya da kazık), o da yoksa geceyi beklemeyi söyler.
 ## Hazırlığı olan hedef: `day_description` dolu `survive_nights`; o metin iki iş de yapılabilirken gösterilir.
+## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz duvarları gösterir: önce yıkılan ya da kurulmamış duvar,
+## sonra yükseltme, sonra kazık; hiçbirine kaynak yoksa hedefin kendi metni kalır ve ok sönmüş olur.
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_ARM := "Geceye hazırlan: silah askısında birini silahlandır"  # i18n
 const TEXT_RECRUIT_SHORT := "Geceye hazırlan: işe almak için %s gerekli"  # i18n
 const TEXT_ARM_SHORT := "Geceye hazırlan: silahlandırmak için %s gerekli"  # i18n
+const TEXT_WALLS := "Geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_WAIT := "Geceyi duvarın arkasında bekle"  # i18n
+const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
+const HORDE_FLAG := "besinci_gece"
 ## Kamptakilerin kimliği böyle başlar (`SurvivorCamp`).
 const CAMP_ID_PREFIX := "kamp_"
 
 static func applies(o: QuestObjective) -> bool:
-	return o != null and StringName(o.type) == QuestObjective.SURVIVE_NIGHTS and o.day_description != "" \
-		and not DayNightManager.is_night()
+	return o != null and not DayNightManager.is_night() \
+		and (_is_horde(o) or (StringName(o.type) == QuestObjective.SURVIVE_NIGHTS and o.day_description != ""))
+
+static func _is_horde(o: QuestObjective) -> bool:
+	return StringName(o.type) == QuestObjective.FLAG and o.target == HORDE_FLAG
 
 ## Görev satırının metni. İki iş birden duruyorsa hedefin kendi metni (çevrilmemiş), yoksa çevrilmiş metin.
 static func text(tree: SceneTree, o: QuestObjective) -> String:
+	if _is_horde(o):
+		return o.description if _horde_sites(tree).is_empty() else UiStyle.tx(TEXT_HORDE)
 	var recruits := _recruits(tree)
 	var stands := _stands(tree)
-	var can_recruit := not _affordable(recruits).is_empty()
-	var can_arm := not _affordable(stands).is_empty()
+	var can_recruit := not affordable(recruits).is_empty()
+	var can_arm := not affordable(stands).is_empty()
 	if can_recruit and can_arm:
 		return o.day_description
 	if can_recruit:
@@ -32,20 +43,50 @@ static func text(tree: SceneTree, o: QuestObjective) -> String:
 		return UiStyle.tx(TEXT_RECRUIT_SHORT) % BuildingData.format_cost((recruits[0] as Survivor).missing_cost())
 	if not stands.is_empty():
 		return UiStyle.tx(TEXT_ARM_SHORT) % BuildingData.format_cost((stands[0] as RoleStand).missing_resources())
-	return UiStyle.tx(TEXT_WAIT)
+	return UiStyle.tx(TEXT_WAIT if _wall_sites(tree).is_empty() else TEXT_WALLS)
 
 ## Okun göstereceği kişi, yoksa silah askısı (ikisinden de `from_x`'e en yakını); yapılacak iş yoksa boş.
-static func targets(tree: SceneTree) -> Array[Interactable]:
-	var out := _affordable(_recruits(tree))
-	return out if not out.is_empty() else _affordable(_stands(tree))
+static func targets(tree: SceneTree, o: QuestObjective) -> Array[Interactable]:
+	if _is_horde(o):
+		return _horde_sites(tree)
+	var out := affordable(_recruits(tree))
+	if out.is_empty():
+		out = affordable(_stands(tree))
+	return _wall_sites(tree) if out.is_empty() and _recruits(tree).is_empty() and _stands(tree).is_empty() else out
+
+## Büyük sürüden önce sıradaki duvar işi (kurma, yükseltme, kazık sırasıyla ilk boş olmayanı).
+static func _horde_sites(tree: SceneTree) -> Array[Interactable]:
+	var empty: Array[Interactable] = []
+	for s in QuestTarget.build_sites(tree, SettlementBounds.WALL_ID, 99):
+		if s.building_data.id == SettlementBounds.WALL_ID:
+			empty.append(s)
+	empty = affordable(empty)
+	if not empty.is_empty():
+		return empty
+	var walls := _wall_sites(tree)
+	var upgrades := walls.filter(func(i: Interactable) -> bool: return (i as BuildSite).stake_wall() == null)
+	return walls if upgrades.is_empty() else upgrades
+
+## Yükseltmesi ya da kazığı şimdi ödenebilen duvarlar.
+static func _wall_sites(tree: SceneTree) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s != null and s.state == BuildSite.State.BUILT and s.building_data.id == SettlementBounds.WALL_ID and not s.pay_cost(null).is_empty():
+			out.append(s)
+	return affordable(out)
 
 ## Kampta bekleyen ve alınabilecek kişiler; kamptan biri alındıysa boş. Yalnız yerleşimin bölgesindeki
 ## kamplar sayılır: komşu bölgeninkine gidip akşama dönülmez.
 static func _recruits(tree: SceneTree) -> Array[Interactable]:
-	var out: Array[Interactable] = []
 	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
 	if um == null or um.rescued_ids.any(func(id: String) -> bool: return id.begins_with(CAMP_ID_PREFIX)):
-		return out
+		return []
+	return camp_people(tree)
+
+## Yerleşimin bölgesindeki kamplarda bekleyen ve yeri olan kişiler.
+static func camp_people(tree: SceneTree) -> Array[Interactable]:
+	var out: Array[Interactable] = []
 	var home := RegionManager.region_at(SettlementBounds.hq_x(tree))
 	for s in Survivor.all(tree):
 		if s.get_survivor_id().begins_with(CAMP_ID_PREFIX) and s.can_interact(null) and s.has_room() \
@@ -65,5 +106,5 @@ static func _stands(tree: SceneTree) -> Array[Interactable]:
 			out.append(s)
 	return out
 
-static func _affordable(list: Array[Interactable]) -> Array[Interactable]:
+static func affordable(list: Array[Interactable]) -> Array[Interactable]:
 	return list.filter(func(it: Interactable) -> bool: return ResourceManager.can_afford(it.pay_cost(null)))

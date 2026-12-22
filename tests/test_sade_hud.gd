@@ -99,9 +99,11 @@ func _test_first_days() -> void:
 		_day(d)
 		Weather.set_forecast(Weather.RAIN)
 		check(hud.indicators().size() <= 7, "%d. gün en çok 7 gösterge: %s" % [d, hud.indicators()])
-	_day(4)
-	for key in HudUnlocks.KEYS:
-		check(hud.indicators().has(key), "4. günden sonra görünür: %s" % key)
+	for d in [4, 5, 6]:
+		_day(d)
+		for key in HudUnlocks.KEYS:
+			var want: bool = d >= 4 + int(HudUnlocks.LATER_DAYS.get(key, 0))
+			check(hud.indicators().has(key) == want, "%d. gün %s: %s" % [d, key, "görünür" if want else "sırasını bekler"])
 	# Durum normale dönse de kalır.
 	Settlement.reset()
 	Settlement.set_morale(60.0)
@@ -117,6 +119,9 @@ func _test_other_triggers() -> void:
 	var hud := _hud(map)
 	EventBus.unit_infected.emit((map.get_node("Systems/UnitManager") as UnitManager).get_units()[0])
 	check(hud.unlocks.is_open(Const.RES_MEDICINE), "ilk enfeksiyon ilacı açar")
+	hud.unlocks._open.clear()
+	(map.get_node("Systems/UnitManager") as UnitManager).spawn_unit(Const.ROLE_DOCTOR, Vector2(100, 0), 1.0)
+	check(hud.unlocks.is_open(Const.RES_MEDICINE), "doktor ilacı açar: yarayı da ilaçla iyileştirir")
 	StoryState.set_flag(HudUnlocks.VEHICLE_FLAG)
 	check(hud.unlocks.is_open(Const.RES_FUEL), "onarılan araç yakıtı açar")
 	check(not hud.unlocks.is_open(HudUnlocks.MORALE) and not hud.unlocks.is_open(Const.RES_AMMO), "ötekiler kapalı kalır")
@@ -126,7 +131,7 @@ func _test_other_triggers() -> void:
 func _test_save() -> void:
 	_reset()
 	var map := await _new_map()
-	_day(5)
+	_day(6)
 	Settlement.set_morale(Settlement.config.low_threshold - 1.0)
 	Settlement.set_morale(60.0)
 	check(_hud(map).indicators().has(HudUnlocks.MORALE), "moral açıldı")
@@ -259,6 +264,37 @@ func _test_quest_one_line() -> void:
 	check(n > 60, "bütün hedefler denendi: %d" % n)
 	await _free_maps()
 
+# --- Gizli göstergenin ipucu ve büyük sürü ipucu ---
+func _test_hints() -> void:
+	_reset()
+	HintStore.reset()
+	var map := await _new_map()
+	var hints := map.get_node("UI/HintOverlay") as HintOverlay
+	hints.set_process(false)
+	hints._queue.clear()
+	Weather.set_forecast(Weather.RAIN)
+	Settlement.add_morale(-1.0, "Yiyecek yetmedi")
+	for d in [1, 2, 3]:
+		_day(d)
+		check(not hints.queued_hints().has(&"weather") and not hints.queued_hints().has(&"morale") and not hints.queued_hints().has(HintOverlay.HORDE),
+				"%d. gün gizli göstergenin ipucu yok: %s" % [d, hints.queued_hints()])
+	_day(4)
+	check(hints.queued_hints().has(HintOverlay.HORDE) and not hints.queued_hints().has(&"weather"), "4. sabah yarınki büyük sürü söylenir: %s" % [hints.queued_hints()])
+	Weather.set_forecast(Weather.RAIN)
+	_day(5)
+	check(hints.queued_hints().has(&"weather"), "hava göstergesi belirince ipucusu gelir: %s" % [hints.queued_hints()])
+	# Sırada beklerken günü geçen duyuru gösterilmez ve görülmüş sayılmaz.
+	hints._queue.assign([HintOverlay.HORDE])
+	hints._ctx_wait = 0.0
+	hints._process(0.1)
+	check(hints.current_id() != HintOverlay.HORDE and not HintStore.is_seen(HintOverlay.HORDE), "günü geçen 'yarın' ipucu gösterilmez")
+	_day(9)
+	check(hints.queued_hints().has(HintOverlay.HORDE), "sonraki büyük dalgada yeniden istenir")
+	Settlement.set_morale(Settlement.config.low_threshold - 1.0)
+	check(hints.queued_hints().has(&"morale"), "moral göstergesi belirince ipucusu gelir")
+	await _free_maps()
+	HintStore.reset()
+
 func run() -> int:
 	var old_weather := Weather.config
 	await _test_first_days()
@@ -269,6 +305,7 @@ func run() -> int:
 	await _test_notices()
 	await _test_management()
 	await _test_quest_one_line()
+	await _test_hints()
 	_reset()
 	DayNightManager.running = true
 	return failures

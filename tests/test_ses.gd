@@ -23,6 +23,10 @@ func _on_played(id: StringName, _bus: StringName) -> void:
 func run() -> int:
 	_old_bank = AudioManager.bank
 	AudioManager.stop_all()
+	# Önceki testin hâlâ çalan kısa sesi aynı sesin yeniden çalınmasını engeller.
+	var until := Time.get_ticks_msec() + 6000
+	while AudioManager.active_count() > 0 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
 	AudioManager.sound_played.connect(_on_played)
 	await _test_bank_contents()
 	await _test_pool_and_limits()

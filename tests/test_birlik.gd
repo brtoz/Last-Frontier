@@ -55,6 +55,9 @@ func run() -> int:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+	# Yük altında bir karede birden çok fizik adımı atılır; `_process`te yapılan atamalar da işlensin.
+	for i in 2:
+		await get_tree().process_frame
 
 func _make_ground() -> StaticBody2D:
 	var ground := StaticBody2D.new()

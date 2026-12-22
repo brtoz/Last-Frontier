@@ -3,8 +3,8 @@ extends Control
 ## Ana oyun ekranı bilgileri (GDD 15.1, KARARLAR 94). Sol üstte ince iki satır ve altında görev satırı durur.
 ## Sürekli görünenler: liderin canı ve mermisi, nüfus, odun, metal, yiyecek, tek satır görev. Mermi stoğu, ilaç,
 ## yakıt, moral ve hava ilk kez anlam kazanınca eklenir (`HudUnlocks`). Gün numarası yalnız sabah birkaç saniye
-## belirir; gece aynı yerde kalan zombi sayısı durur. Büyük dalganın bir gün öncesinden o geceye kadar yanında
-## büyük sürü simgesi vardır ("→" ile: yarın gece). Saat, bölge adı ve gizlenen her şey yönetim ekranındadır.
+## belirir; gece aynı yerde kalan zombi sayısı durur. Büyük dalganın bir gün öncesinden o geceye kadar alt satırın sonunda
+## "Yarın" ya da "Bu gece" yazısı ve büyük sürü simgesi vardır. Saat, bölge adı ve gizlenen her şey yönetim ekranındadır.
 ## Yazılı bildirim (`notify`) yalnız kayıp, görev ve oyuncunun yapabileceği bir şey olduğunda çıkar.
 ## Ekran kenarında gece dalgasının ve görev hedefinin okları (`WaveArrows`, `QuestArrow`), Karargâh alarmı (`HqAlarm`).
 
@@ -30,7 +30,7 @@ var _left_box: HBoxContainer
 var _left_icon: TextureRect
 var _left_label: Label
 var _horde_box: HBoxContainer
-var _horde_arrow: Label
+var _horde_when: Label
 var _horde_icon: TextureRect
 var _horde_label: Label
 var _hp_icon: TextureRect
@@ -42,6 +42,9 @@ var _ammo_label: Label
 var _hp_back: ColorRect
 var _quest_label: Label
 var _quest_dirty := false
+## Görev satırında yazan hedef metni (süslenmemiş); koşulu zamanla değişen metin `POLL_SEC`'te bir yoklanır.
+var _quest_desc := ""
+var _poll := 0.0
 var _notice_box: VBoxContainer
 var _morale_box: HBoxContainer
 var _weather_box: HBoxContainer
@@ -65,6 +68,7 @@ var _status_ready := false
 ## Görünen bildirimler: {label: Label, left: float}
 var _notices: Array[Dictionary] = []
 const GROUP := &"hud"
+const POLL_SEC := 0.25
 const HP_BAR_SIZE := Vector2(48, 8)
 ## Kaynak ve nüfus sayılarının sabit genişliği (sütunlar kaymaz).
 const RES_LABEL_WIDTH := 20.0
@@ -160,7 +164,19 @@ func _process(delta: float) -> void:
 		_day_left -= delta
 		_day_box.visible = _day_left > 0.0 and not DayNightManager.is_night()
 	tick_notices(delta)
+	_poll -= delta
+	if _poll <= 0.0:
+		_poll = POLL_SEC
+		_poll_changes()
 	_place_below()
+
+## Sinyali olmayan değişiklikler: gece dalgaya eklenen baskın, saate ya da kurulan binaya bağlı görev metni.
+func _poll_changes() -> void:
+	if DayNightManager.is_night():
+		refresh_horde()
+	var qm := QuestManager.find(get_tree())
+	if qm != null and String(qm.progress(quest_arrow.quest_id).get("description", "")) != _quest_desc:
+		refresh_quest()
 
 func _build() -> void:
 	unlocks = HudUnlocks.new()
@@ -193,10 +209,10 @@ func _build() -> void:
 	_hp_fill.position = Vector2(1, 1)
 	_hp_fill.size = HP_BAR_SIZE - Vector2(2, 2)
 	_hp_back.add_child(_hp_fill)
-	# Liderin üstündeki mermi (şarjör + yedek); stoktaki mermi alt satırdadır.
+	# Liderin üstündeki mermi (şarjör + yedek); askerlerin stoğu alt satırda mermi simgesiyledir.
 	var ammo := _row(2)
 	top.add_child(ammo)
-	ammo.add_child(UiIcons.make_icon(UiIcons.resource_icon(Const.RES_AMMO)))
+	ammo.add_child(UiIcons.make_icon(UiIcons.icon(&"leader_gun")))
 	_ammo_label = _number(ammo, STATUS_NUM_WIDTH)
 	var pop := _row(2)
 	top.add_child(pop)
@@ -231,15 +247,6 @@ func _build() -> void:
 	_left_box.add_child(_left_icon)
 	_left_label = UiStyle.make_label("", UiStyle.PAPER)
 	_left_box.add_child(_left_label)
-	# Büyük dalga duyurusu: gün numarasının yanında.
-	_horde_box = _row(2)
-	top.add_child(_horde_box)
-	_horde_arrow = UiStyle.make_label("→", UiStyle.STONE_LIGHT)
-	_horde_box.add_child(_horde_arrow)
-	_horde_icon = UiIcons.make_icon(UiIcons.icon(&"horde"))
-	_horde_box.add_child(_horde_icon)
-	_horde_label = UiStyle.make_label("", UiStyle.PAPER)
-	_horde_box.add_child(_horde_label)
 
 	# Kaynaklar: ikon + miktar (ad ikonun ipucunda; resource_text() adı ve kapasiteyi de verir)
 	var res_row := _row(6)
@@ -254,6 +261,15 @@ func _build() -> void:
 		_res_labels[type] = _number(box, RES_LABEL_WIDTH)
 		res_row.add_child(box)
 		_res_boxes[type] = box
+	# Büyük dalga duyurusu: hava tahmininin zinciriyle karışmasın diye alt satırın sonunda, zamanı yazıyla.
+	_horde_box = _row(3)
+	res_row.add_child(_horde_box)
+	_horde_when = UiStyle.make_label("", UiStyle.WARN)
+	_horde_box.add_child(_horde_when)
+	_horde_icon = UiIcons.make_icon(UiIcons.icon(&"horde"))
+	_horde_box.add_child(_horde_icon)
+	_horde_label = UiStyle.make_label("", UiStyle.PAPER)
+	_horde_box.add_child(_horde_label)
 
 	# Görev satırı: panelin dışında, kutusuz, koyu gölgeli. Ekrana sığdıkça tek satırdır (`layout`).
 	_quest_label = UiStyle.make_label("", UiStyle.LAMP)
@@ -513,7 +529,8 @@ func refresh_horde() -> void:
 	_left_icon.texture = UiIcons.icon(&"horde" if tonight else &"zombie")
 	var tomorrow := wm != null and not tonight and wm.is_big_tomorrow()
 	_horde_box.visible = not night and (tonight or tomorrow)
-	_horde_arrow.visible = tomorrow
+	_horde_when.text = tr("Yarın") if tomorrow else tr("Bu gece")
+	_horde_when.set_meta(&"when", &"tomorrow" if tomorrow else &"tonight")
 	var count := 0
 	if _horde_box.visible and Equipment.has(WaveArrows.RADIO):
 		var tonight_counts := wm.next_wave_counts()
@@ -580,6 +597,7 @@ func refresh_quest() -> void:
 	var id: StringName = _tracked_quest(qm) if qm != null else &""
 	quest_arrow.quest_id = id
 	quest_arrow.refresh()
+	_quest_desc = ""
 	if id == &"":
 		_quest_label.visible = false
 		_quest_label.text = ""
@@ -587,6 +605,7 @@ func refresh_quest() -> void:
 	var q := qm.get_quest(id)
 	var p := qm.progress(id)
 	var text: String = String(p.get("description", ""))
+	_quest_desc = text
 	if text == "":
 		text = q.title if q != null else String(id)
 	_quest_label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))
@@ -698,7 +717,7 @@ func zombies_left_text() -> String:
 func horde_warning() -> StringName:
 	if not _horde_box.visible:
 		return &""
-	return &"tomorrow" if _horde_arrow.visible else &"tonight"
+	return _horde_when.get_meta(&"when")
 
 ## Duyurunun yanındaki sayı ("": Telsiz Yükselticisi yok).
 func horde_count_text() -> String:

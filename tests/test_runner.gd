@@ -27,5 +27,6 @@ func _ready() -> void:
 		print("%s: %s" % [file, "TEMİZ" if failed == 0 else "%d BAŞARISIZ" % failed])
 		total += failed
 		node.queue_free()
+		await get_tree().process_frame  # silinen testin birlikleri sıradakinin gruplarında kalmasın
 	print("TOPLAM: %s" % ("TEMİZ" if total == 0 else "%d BAŞARISIZ" % total))
 	get_tree().quit(1 if total > 0 else 0)

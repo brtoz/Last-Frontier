@@ -42,10 +42,11 @@ func stake_rows() -> int:
 
 ## Şimdi bir sıra daha çakılabilir mi. Gece çakılmaz; her sıra günün belli bir saatinde açılır.
 func can_stake() -> bool:
-	if DayNightManager.day < CONFIG.first_day or DayNightManager.is_night():
+	if DayNightManager.is_night():
 		return false
+	var hours := CONFIG.rows_for(DayNightManager.day)
 	var row := stake_rows()
-	return row < max_rows() and DayNightManager.phase_time >= CONFIG.row_from_sec[row]
+	return row < hours.size() and DayNightManager.phase_time >= hours[row]
 
 static func max_rows() -> int:
 	return CONFIG.row_from_sec.size()

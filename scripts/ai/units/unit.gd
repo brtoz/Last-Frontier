@@ -241,6 +241,7 @@ func is_alive() -> bool:
 func set_role(new_role: StringName) -> void:
 	if new_role == role or not is_alive():
 		return
+	end_call()
 	_drop_job()
 	_deliver_cargo()
 	_release_patient()
