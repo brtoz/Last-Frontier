@@ -9,13 +9,13 @@
 [sub_resource type="Resource" id="Obj_1"]
 script = ExtResource("2_obj")
 type = "unlock_region"
-description = "Hastane yolundaki kapıyı aç"
+description = "Hastane yolundaki kapıyı aç (tehlikeli yol: askerlerini topla)"
 target = "hastane"
 
 [sub_resource type="Resource" id="Obj_2"]
 script = ExtResource("2_obj")
 type = "rescue"
-description = "Dr. Leyla'yı kurtar"
+description = "Dr. Leyla'yı kurtar (tehlikeli yol: askerlerini topla)"
 target = "leyla"
 
 [sub_resource type="Resource" id="Obj_3"]

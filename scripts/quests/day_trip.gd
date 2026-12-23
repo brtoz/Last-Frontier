@@ -8,21 +8,33 @@ extends RefCounted
 ## - Yerleşimin çevresindeki (`trip_home_px`) hedef hiç bırakılmaz. Hedefe yaklaşmış lider de geri çağrılmaz.
 ## - Karar titremez: bırakılan hedef sabaha kadar, yaklaşınca verilen izin lider yerleşime dönene kadar geçerlidir.
 ## - Bir güne sığmayan (ya da zor sığan) hedefte `trip_open_sec`'te yola çıkanın gecikmesi hoş görülür; yoksa o
-##   hedef hiç gösterilmezdi.
+##   hedef hiç gösterilmezdi. Sığmayan hedefe zamanında çıkan lider yolda oyalansa da geri çağrılmaz: dönse
+##   günü boşa gider, ertesi gün de aynısı olur. Bu izin (`FAR`) gece olunca biter.
+## - Yerleşimden uzakta düşen lider o gün yeniden uzağa yollanmaz (`leader_fell`).
 
 const CONFIG: LeaderConfig = preload("res://data/player/leader.tres")
-enum Call { NONE, GO, WAIT }
+enum Call { NONE, GO, WAIT, FAR }
 
 ## Görev kimliği → [hedefin sırası, gün, Call].
 var _calls := {}
+## Liderin yerleşimden uzakta düştüğü son gün.
+var _fall_day := 0
+
+## Lider düştü. Karargâh'ta yarı canla kalkar; satır onu aynı gün aynı yola göndermesin.
+func leader_fell(tree: SceneTree, x: float) -> void:
+	if not is_home(tree, x):
+		_fall_day = DayNightManager.day
+		_calls.clear()
 
 func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: float) -> bool:
 	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	if is_nan(goal_x) or player == null or is_home(tree, goal_x):
 		_calls.erase(quest_id)
 		return false
+	var today := DayNightManager.day
 	var last: Array = _calls.get(quest_id, [])
-	var state: Call = last[2] if last.size() == 3 and last[0] == objective and last[1] == DayNightManager.day else Call.NONE
+	var is_first: bool = last.is_empty() or last[0] != objective or last[1] != today
+	var state: Call = Call.NONE if is_first else last[2]
 	var x := player.global_position.x
 	var home := is_home(tree, x)
 	var hq_x := SettlementBounds.hq_x(tree)
@@ -32,15 +44,23 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 	var there := path(x, goal_x, vehicle)
 	if there <= maxf(CONFIG.trip_near_px, path(x, hq_x, vehicle) * CONFIG.trip_near_ratio):
 		state = Call.GO
-	elif state == Call.NONE or (state == Call.GO and home):
+	elif _fall_day == today and (home or state != Call.GO):
+		state = Call.WAIT
+	elif state == Call.NONE or (home and state != Call.WAIT) or (state == Call.FAR and DayNightManager.is_night()):
 		var back := path(goal_x, hq_x, vehicle)
 		var speed := maxf(player.speed, 1.0)
 		var day := DayNightManager.day_length
-		var late := maxf(CONFIG.trip_open_sec + CONFIG.trip_margin_sec + (path(hq_x, goal_x, vehicle) + back) / speed - day, 0.0)
+		var over := (path(hq_x, goal_x, vehicle) + back) / speed + CONFIG.trip_margin_sec - day
+		var late := maxf(CONFIG.trip_open_sec + over, 0.0)
 		var need := (there + back) / speed + (CONFIG.trip_margin_sec if home else 0.0)
+		if home and is_first:
+			need += CONFIG.trip_first_sec
 		var left := 0.0 if DayNightManager.is_night() else day - DayNightManager.phase_time
-		state = Call.WAIT if left + late < need else Call.NONE
-	_calls[quest_id] = [objective, DayNightManager.day, state]
+		if left + late < need:
+			state = Call.WAIT
+		else:
+			state = Call.FAR if home and over > 0.0 else Call.NONE
+	_calls[quest_id] = [objective, today, state]
 	return state == Call.WAIT
 
 ## x yerleşimin çevresinde mi: dış duvarlar, kamplar ve komşu bölgenin girişindeki engel dahil.

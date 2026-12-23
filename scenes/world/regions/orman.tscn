@@ -156,14 +156,17 @@ cache_id = "orman_avci_kulubesi"
 [node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(600, 0)
 encounter_id = "orman_1"
+gentle_first = true
 
 [node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1400, 0)
 encounter_id = "orman_2"
+gentle_first = true
 
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2200, 0)
 encounter_id = "orman_3"
+gentle_first = true
 
 [node name="StoryMarkers" type="Node2D" parent="."]
 

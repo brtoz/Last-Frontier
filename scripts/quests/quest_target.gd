@@ -18,10 +18,14 @@ static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0)
 		return home_x(tree, from_x)
 	return _nearest(nodes_for(tree, o, built), from_x)
 
-## Yerleşimde yapılacak sıradaki hazırlığın yeri; yapılacak iş yoksa Karargâh.
-static func home_x(tree: SceneTree, from_x: float, reserve := {}) -> float:
+## Yerleşimde yapılacak sıradaki hazırlığın yeri; yapılacak iş yoksa Karargâh. `wait_at_wall`: iş yokken satır
+## duvarın arkasında beklemeyi söylüyor, `from_x`'e yakın yandaki duvar döner.
+static func home_x(tree: SceneTree, from_x: float, reserve := {}, wait_at_wall := false) -> float:
 	var x := _nearest(NightPrep.step_places(tree, reserve), from_x)
-	return SettlementBounds.hq_x(tree) if is_nan(x) else x
+	if not is_nan(x):
+		return x
+	var hq_x := SettlementBounds.hq_x(tree)
+	return SettlementBounds.edge_x(tree, signf(from_x - hq_x)) if wait_at_wall else hq_x
 
 ## Yolculuk hesabının (`DayTrip`) hedefi: `x_for` gibi, ama bölgeye gitme hedefinde bölgenin yakın sınırı.
 static func trip_x(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:

@@ -64,6 +64,7 @@ func _ready() -> void:
 	EventBus.research_completed.connect(_on_research_completed)
 	EventBus.building_upgraded.connect(_on_building_upgraded)
 	EventBus.dialogue_finished.connect(_on_dialogue_finished)
+	EventBus.player_died.connect(func() -> void: _trip.leader_fell(get_tree(), _player_x()))
 
 func _process(_delta: float) -> void:
 	if _begun or not auto_begin:
@@ -305,7 +306,7 @@ func target_x(quest_id: StringName, from_x: float) -> float:
 	if o == null or not is_inside_tree():
 		return NAN
 	if is_deferred(quest_id):
-		return QuestTarget.home_x(get_tree(), from_x, QuestTarget.reserve(get_tree(), o))
+		return QuestTarget.home_x(get_tree(), from_x, QuestTarget.reserve(get_tree(), o), DayTrip.is_home(get_tree(), _player_x()))
 	return QuestTarget.x_for(get_tree(), o, from_x, int(progress(quest_id).progress))
 
 ## Etkin görevi başarısız sayar (quest_failed).

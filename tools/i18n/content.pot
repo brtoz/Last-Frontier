@@ -456,7 +456,7 @@ msgid "Dr. Leyla'nın notlarıyla basit ilaçlar hazırlanır. Hastane'de işçi
 msgstr ""
 
 #: data/quests/bolum6_ipuclari.tres
-msgid "Dr. Leyla'yı kurtar"
+msgid "Dr. Leyla'yı kurtar (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/quests/yan_brute.tres
@@ -752,7 +752,7 @@ msgid "Hastane eczanesi"
 msgstr ""
 
 #: data/quests/bolum6_ipuclari.tres
-msgid "Hastane yolundaki kapıyı aç"
+msgid "Hastane yolundaki kapıyı aç (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/quests/bolum6_ipuclari.tres

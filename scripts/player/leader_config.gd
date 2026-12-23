@@ -14,8 +14,10 @@ extends Resource
 ## Karargâh'tan bu kadar (px) uzağa kadar yerleşimin çevresi sayılır.
 @export var trip_home_px := 1200.0
 ## Yerleşimdeyken gidiş dönüş süresine eklenen pay (sn): yolda dövüş ve oyalanma.
-@export var trip_margin_sec := 15.0
-## Günün bu saatine (sn) kadar hiçbir hedef yarına bırakılmaz: bir güne sığmayan uzak hedefe de sabah çıkılır.
+@export var trip_margin_sec := 30.0
+## Hedef o gün ilk kez gösterilirken aranan ek pay (sn): gösterilip hemen geri çekilmesin.
+@export var trip_first_sec := 10.0
+## Günün bu saatine (sn) kadar gösterilen hedef yarına bırakılmaz: bir güne sığmayan uzak hedefe de sabah çıkılır.
 @export var trip_open_sec := 45.0
 ## Hedefe bu kadar (px) ya da yerleşime kalan yolun bu oranı kadar yaklaşan lider geri çağrılmaz.
 @export var trip_near_px := 330.0

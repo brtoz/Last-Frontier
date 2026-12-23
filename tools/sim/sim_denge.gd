@@ -338,6 +338,10 @@ func _finish(result: String) -> void:
 	if _finished:
 		return
 	_finished = true
+	# Final temizlenince oyun sabah olmadan biter: son gecenin özeti burada yazılır.
+	if _night:
+		print("YARIM_GECE")
+		_on_day(_day)
 	var per := []
 	for r in _summary:
 		per.append([r["gun"], r["dalga"], r["olum"]])

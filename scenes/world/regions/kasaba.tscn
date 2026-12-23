@@ -190,6 +190,7 @@ gentle_first = true
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2500, 0)
 encounter_id = "kasaba_3"
+gentle_first = true
 
 [node name="StoryMarkers" type="Node2D" parent="."]
 

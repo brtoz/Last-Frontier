@@ -533,11 +533,11 @@ msgstr "Clues"
 msgid "Hastane yolundaki kilitli kapıyı aç, Dr. Leyla Kaya'yı kurtarıp yerleşime getir ve SINIR-7 dosyasını bul."
 msgstr "Open the locked gate on the hospital road, rescue Dr. Leyla Kaya, bring her to the settlement and find the SINIR-7 file."
 
-msgid "Hastane yolundaki kapıyı aç"
-msgstr "Open the gate on the hospital road"
+msgid "Hastane yolundaki kapıyı aç (tehlikeli yol: askerlerini topla)"
+msgstr "Open the gate on the hospital road (dangerous road: gather your soldiers)"
 
-msgid "Dr. Leyla'yı kurtar"
-msgstr "Rescue Dr. Leyla"
+msgid "Dr. Leyla'yı kurtar (tehlikeli yol: askerlerini topla)"
+msgstr "Rescue Dr. Leyla (dangerous road: gather your soldiers)"
 
 msgid "SINIR-7 dosyasını bul"
 msgstr "Find the SINIR-7 file"

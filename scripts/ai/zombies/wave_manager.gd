@@ -93,8 +93,13 @@ func is_denek0_night() -> bool:
 func is_plain_night(day: int, with_denek0 := false) -> bool:
 	return with_denek0 or _denek0_on(day) or _denek0_on(day - 1)
 
+## Bayrak bu gecenin dalgası başladıktan sonra konduysa Denek 0'ın gecesi yarındır.
 func _denek0_on(day: int) -> bool:
-	return is_denek0_night() if day == DayNightManager.day else (day > 0 and day == last_denek0_day)
+	if day == DayNightManager.day:
+		return is_denek0_night()
+	if day == DayNightManager.day + 1 and denek0_due() and not is_denek0_night():
+		return true
+	return day > 0 and day == last_denek0_day
 
 ## Bu gece final dalgası mı?
 func final_due() -> bool:
@@ -175,9 +180,11 @@ func is_big_tomorrow() -> bool:
 func _is_big_night(day: int) -> bool:
 	return config.is_big_day(day) and not is_plain_night(day)
 
-## Yarın gece beklenen zombi sayısı (bugünkü nüfus ve bölümle; hikâye baskınları bilinmez).
+## Yarın gece beklenen zombi sayısı (bugünkü nüfus ve bölümle; hikâye baskınları bilinmez). Yarın geleceği
+## bilinen Denek 0 dahil.
 func tomorrow_count() -> int:
-	var c := wave_side_counts(DayNightManager.day + 1, StoryState.chapter, false, false)
+	var day := DayNightManager.day + 1
+	var c := wave_side_counts(day, StoryState.chapter, false, _denek0_on(day))
 	return c[0] + c[1]
 
 ## Bu geceden kalan zombi sayısı: doğmamışlar ve yaşayanlar. Dalga yokken 0.
@@ -220,13 +227,13 @@ func wave_side_counts(day: int, chapter: int, final: bool, with_denek0: bool) ->
 	return counts
 
 ## Dalgayı başlatır. Normalde night_started ile çağrılır; test için doğrudan çağrılabilir.
-## `spawn_window_sec` < 0 ise gece süresinden hesaplanır.
-func start_wave(day: int, spawn_window_sec := -1.0) -> void:
+## `spawn_window_sec` < 0 ise gece süresinden hesaplanır. `allow_denek0` false ise Denek 0 bayrağı olsa da gelmez.
+func start_wave(day: int, spawn_window_sec := -1.0, allow_denek0 := true) -> void:
 	current_day = day
 	if spawn_window_sec < 0.0:
 		spawn_window_sec = DayNightManager.night_length * config.spawn_window_fraction
 	is_final = final_due()
-	denek0_in_wave = denek0_due()
+	denek0_in_wave = allow_denek0 and denek0_due()
 	if denek0_in_wave:
 		last_denek0_day = day
 	plan = build_plan(day, StoryState.chapter, is_final, denek0_in_wave, spawn_window_sec)
@@ -356,13 +363,16 @@ func get_save_id() -> String:
 	return "wave_manager"
 
 func get_save_data() -> Dictionary:
-	return {"denek0_day": last_denek0_day}
+	return {"denek0_day": last_denek0_day, "wave_day": current_day}
 
 ## Gece kaydında dalga, hikâye bayrakları ve nüfus yüklenmeden başlamıştır: doğru değerlerle yeniden kurulur.
+## Kayıttaki dalga Denek 0'sız başladıysa (bayrak gece ortasında kondu) Denek 0 o geceye karışmaz. `wave_day`'i
+## olmayan eski kayıtta bayrağa bakılır.
 func load_save_data(data: Dictionary) -> void:
 	last_denek0_day = int(data.get("denek0_day", 0))
+	var day := DayNightManager.day
 	if DayNightManager.is_night() and wave_active and spawned_count == 0 and extra_count == 0:
-		start_wave(DayNightManager.day)
+		start_wave(day, -1.0, int(data.get("wave_day", 0)) != day or last_denek0_day == day)
 
 ## Alanı olmayan eski kayıt: Denek 0'ın hangi gece geldiği bilinmez, takvim geçerlidir.
 func on_missing_from_save() -> void:
