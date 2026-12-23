@@ -70,6 +70,7 @@ func _test_calendar() -> void:
 		check(a + b <= normal + next, "iki gecenin toplamı artmaz: %d <= %d" % [a + b, normal + next])
 	for d in [1, 2, 3, 4, 7, 8, 9]:
 		check(CONFIG.night_count(20, d) == 20, "%d. gece sıradan" % d)
+	check(CONFIG.final_count > CONFIG.big_wave_max_count, "final en büyük geceden de büyük: %d > %d" % [CONFIG.final_count, CONFIG.big_wave_max_count])
 	check(CONFIG.night_count(0, 5) == 0 and CONFIG.night_count(1, 6) == 1, "boş dalga boş, hafif gece en az bir zombi")
 	var off: WaveConfig = CONFIG.duplicate()
 	off.big_wave_every = 0
@@ -109,6 +110,94 @@ func _test_plan() -> void:
 	StoryState.set_flag(&"final_gecesi")
 	check(wm.is_big_tonight(), "final gecesi büyüktür")
 	wm.free()
+	_reset()
+
+# --- Denek 0'ın ertesi günü büyük güne denk gelirse (KARARLAR 103) ---
+func _normal(wm: WaveManager, day: int) -> int:
+	return CONFIG.scaled_count(wm.config.wave_size(day, StoryState.chapter), Settlement.population())
+
+func _test_after_denek0() -> void:
+	var map := await _new_map()
+	DayNightManager.running = false
+	var hud := map.get_node("UI/Hud") as Hud
+	var wm := map.get_node("Systems/WaveManager") as WaveManager
+	var menu := map.get_node("UI/ManagementMenu") as ManagementMenu
+	var hints := map.get_node("UI/HintOverlay") as HintOverlay
+	StoryState.set_chapter(8)
+	Equipment.grant(WaveArrows.RADIO)
+	var big := CONFIG.night_count(_normal(wm, 15), 15)
+	check(big > _normal(wm, 15), "15. gece takvimde büyük")
+	# Bayrak yokken 14. gün büyük sürü duyurulur; Denek 0 o gece gelecekse duyuru kalkar.
+	_day(14)
+	hud.refresh_wave()
+	check(hud.horde_warning() == &"tomorrow" and hud.horde_count_text() == str(big), "Denek 0 yokken 'Yarın': %s" % hud.horde_count_text())
+	StoryState.set_flag(&"denek0_gecesi")
+	check(hud.horde_warning() == &"" and not hud.indicators().has(&"horde") and not hints._is_horde_tomorrow(), "Denek 0 bu gece gelecekse yarın için büyük sürü denmez")
+	menu.open()
+	check(not menu.horde_line().contains("büyük") and menu.horde_line().ends_with("sıradan sürü (%d zombi)" % _normal(wm, 15)), "yönetim satırı: %s" % menu.horde_line())
+	menu.close()
+	# 14. gece gelir; öldürülse de öldürülmese de 15. gece sıradandır.
+	_day(14, true)
+	wm.start_wave(14, 20.0)
+	check(wm.last_denek0_day == 14 and not wm.is_big_tomorrow(), "gece boyunca da yarın sıradan")
+	StoryState.set_flag(&"denek0_olduruldu")
+	check(not wm.is_big_tomorrow(), "gece ölünce de yarın sıradan")
+	_day(15)
+	EventBus.day_started.emit(15)
+	var counts := wm.next_wave_counts()
+	check(hud.horde_warning() == &"" and not wm.is_big_tonight() and counts[0] + counts[1] == _normal(wm, 15), "15. gün duyuru yok, sayı sıradan: %s" % [counts])
+	hud.tick_notices(1000.0)
+	DayNightManager.phase_time = DayNightManager.day_length - 10.0
+	hud.refresh_wave()
+	var said := ""
+	for i in hud.notice_count():
+		said += hud.notice_text(i)
+	check(said.contains("Gece sürüsü") and not said.contains("Büyük"), "akşam bildirimi sıradan: %s" % said)
+	# Kayıt: gündüz kaydında da gece kaydında da 15. gece sıradan kalır.
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(wm.get_save_data()))
+	wm.last_denek0_day = 0
+	check(wm.is_big_tonight(), "kayıt olmasaydı 15. gece büyük olurdu")
+	wm.load_save_data(saved)
+	check(wm.last_denek0_day == 14 and not wm.is_big_tonight(), "Denek 0'ın gecesi kayıttan gelir")
+	wm.last_denek0_day = 0
+	_day(15, true)
+	wm.start_wave(15, 20.0)
+	check(wm.plan.size() == big, "yükleme sırasında dalga önce durumsuz kurulur")
+	wm.load_save_data(saved)
+	check(wm.plan.size() == _normal(wm, 15) and hud.zombies_left_text() == str(wm.plan.size()), "gece kaydında dalga yeniden kurulur: %d" % wm.plan.size())
+	check(not wm.is_big_tonight() and wm.add_extra({"walker": 2}, 0, 0.0) == 2, "gelen dalga duyuruyla aynı")
+	wm.on_missing_from_save()
+	check(wm.last_denek0_day == 0 and wm.plan.size() == _normal(wm, 15) + 2, "eski kayıt: takvim geçerli, eklenen baskın silinmez")
+	wm._on_day_started(16)
+	# Sonraki geceler takvimdeki gibi: 16. gece hafif, 20. gece büyük.
+	wm.last_denek0_day = 14
+	_day(16)
+	check(wm.wave_size_for_day(16) == CONFIG.night_count(wm.config.wave_size(16, 8), 16) and wm.wave_size_for_day(16) < wm.config.wave_size(16, 8), "16. gece hafif kalır")
+	_day(19)
+	check(wm.is_big_tomorrow(), "20. gece bir gün önceden duyurulur")
+	_day(20)
+	check(wm.is_big_tonight(), "20. gece büyük")
+	# Öldürülemezse 15. gece yeniden gelir: sıradan dalga ve Denek 0. 20. gece yine büyük.
+	StoryState._flags.erase(&"denek0_olduruldu")
+	_day(15)
+	counts = wm.next_wave_counts()
+	check(not wm.is_big_tonight() and counts[0] + counts[1] == _normal(wm, 15) + 1, "yeniden gelirse sıradan dalga ve Denek 0: %s" % [counts])
+	_day(15, true)
+	wm.start_wave(15, 20.0)
+	check(wm.plan.size() == _normal(wm, 15) + 1 and wm.last_denek0_day == 15, "gelen dalga da öyle: %d" % wm.plan.size())
+	StoryState.set_flag(&"denek0_olduruldu")
+	_day(20)
+	check(wm.is_big_tonight(), "15. gece öldürülünce 20. gece büyük")
+	# Bayrak gece ortasında konursa Denek 0 o geceye karışmaz, ertesi gece gelir; büyük gece büyük kalır.
+	StoryState._flags.erase(&"denek0_olduruldu")
+	StoryState._flags.erase(&"denek0_gecesi")
+	wm.last_denek0_day = 0
+	_day(20, true)
+	wm.start_wave(20, 20.0)
+	StoryState.set_flag(&"denek0_gecesi")
+	check(wm.is_big_tonight() and wm.remaining_count() == CONFIG.night_count(_normal(wm, 20), 20), "dalga başladıktan sonra konan bayrak geceyi değiştirmez")
+	map.free()
+	await _physics()
 	_reset()
 
 # --- Simge, sayaç, Yükseltici, yönetim ekranı ---
@@ -230,6 +319,7 @@ func run() -> int:
 	await _physics()
 	_test_calendar()
 	_test_plan()
+	await _test_after_denek0()
 	await _test_hud()
 	await _test_first_nights()
 	await _test_fog_spitter()

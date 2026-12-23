@@ -57,7 +57,7 @@ extends Resource
 ## Dalganın yönünü gösteren kırmızı okun geceden kaç saniye önce belireceği.
 @export var side_warning_sec := 40.0
 ## Final gecesi (`final_gecesi` bayrağı): en büyük dalga, iki yönden eşit, tüm türler.
-@export var final_count := 80
+@export var final_count := 60
 @export var final_groups := 4
 @export var final_runner_ratio := 0.25
 @export var final_brute_ratio := 0.2
@@ -101,13 +101,14 @@ func scaled_count(count: int, population: int) -> int:
 func is_big_day(day: int) -> bool:
 	return big_wave_every > 0 and day >= big_wave_first_day and (day - big_wave_first_day) % big_wave_every == 0
 
-## `count`: günün sıradan (yerleşime göre ölçeklenmiş) dalgası → o gece gerçekten gelecek sayı. Büyük güne
-## denk gelen Denek 0 gecesinde büyük dalganın yerini Denek 0 alır: dalga sıradan boyda kalır.
-func night_count(count: int, day: int, with_denek0 := false) -> int:
+## `count`: günün sıradan (yerleşime göre ölçeklenmiş) dalgası → o gece gerçekten gelecek sayı. `plain`: büyük güne
+## denk gelse de sıradan boyda kalan gece (`WaveManager.is_plain_night`: Denek 0'ın gecesi ve ertesi). Büyük günün
+## ertesi, büyük dalga gelmemiş olsa da hafiftir.
+func night_count(count: int, day: int, plain := false) -> int:
 	if count <= 0:
 		return count
 	if is_big_day(day):
-		return count if with_denek0 else maxi(mini(roundi(float(count) * big_wave_mult), big_wave_max_count), count)
+		return count if plain else maxi(mini(roundi(float(count) * big_wave_mult), big_wave_max_count), count)
 	if is_big_day(day - 1):
 		return maxi(roundi(float(count) * after_big_mult), 1)
 	return count

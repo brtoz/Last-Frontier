@@ -95,7 +95,7 @@ role = &"worker"
 
 [node name="kemal" parent="Survivors" instance=ExtResource("4_survivor")]
 script = ExtResource("6_story")
-position = Vector2(1600, 0)
+position = Vector2(1750, 0)
 survivor_id = "kemal"
 role = &"engineer"
 
@@ -137,10 +137,12 @@ cache_id = "askeri_yakit_tanki"
 [node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(800, 0)
 encounter_id = "askeri_1"
+gentle_first = true
 
 [node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1500, 0)
 encounter_id = "askeri_2"
+gentle_first = true
 
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2200, 0)

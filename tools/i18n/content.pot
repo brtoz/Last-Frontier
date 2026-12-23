@@ -1652,7 +1652,7 @@ msgid "Usta Kemal hâlâ her sabah atölyede: aracı, jeneratörü, kapıları, 
 msgstr ""
 
 #: data/quests/bolum5_askeri_bolge.tres
-msgid "Usta Kemal'i kurtar"
+msgid "Usta Kemal'i kurtar (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/story/epilogue.tres

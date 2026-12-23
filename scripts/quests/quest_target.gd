@@ -5,8 +5,9 @@ class_name QuestTarget
 
 ## Yapımı duvar halkasına ait, bina zincirinde yer tutmayan binalar.
 const RING_IDS: Array[String] = ["wall", "watchtower"]
-## Engelin bedeli ödendi, iş köylülerde: görev satırı bunu söyler, ok yerleşimi gösterir.
-const TEXT_CLEARING := "Köylüler yolu açıyor, yerleşimde bekle"  # i18n
+## Engelin bedeli ödendi, iş köylülerde: görev satırı bunu söyler, ok yerleşimdeki sıradaki hazırlığı (`NightPrep.step`),
+## o yoksa Karargâh'ı gösterir.
+const TEXT_CLEARING := "Köylüler yolu açıyor: bu arada yerleşimi güçlendir"  # i18n
 
 ## Hedefin `from_x`'e en yakın yerinin x'i; yoksa NAN. `built`: bina hedefinde şimdiye dek kurulan sayı.
 static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:
@@ -14,8 +15,26 @@ static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0)
 		var r := RegionManager.get_region(StringName(o.target))
 		return r.center_x() if r != null and not r.contains_x(from_x) else NAN
 	if is_being_cleared(tree, o):
-		return SettlementBounds.hq_x(tree)
+		return home_x(tree, from_x)
 	return _nearest(nodes_for(tree, o, built), from_x)
+
+## Yerleşimde yapılacak sıradaki hazırlığın yeri; yapılacak iş yoksa Karargâh.
+static func home_x(tree: SceneTree, from_x: float, reserve := {}) -> float:
+	var x := _nearest(NightPrep.step_places(tree, reserve), from_x)
+	return SettlementBounds.hq_x(tree) if is_nan(x) else x
+
+## Yolculuk hesabının (`DayTrip`) hedefi: `x_for` gibi, ama bölgeye gitme hedefinde bölgenin yakın sınırı.
+static func trip_x(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:
+	if StringName(o.type) == QuestObjective.REACH_REGION:
+		var r := RegionManager.get_region(StringName(o.target))
+		return clampf(from_x, r.x_min() + 1.0, r.x_max() - 1.0) if r != null and not r.contains_x(from_x) else NAN
+	return x_for(tree, o, from_x, built)
+
+## Hedef yarına kalınca harcanmaması gereken bedel: açılacak engelinki.
+static func reserve(tree: SceneTree, o: QuestObjective) -> Dictionary:
+	for n: Node in nodes_for(tree, o) if StringName(o.type) == QuestObjective.UNLOCK_REGION else []:
+		return (n as RegionObstacle).pay_cost(null)
+	return {}
 
 ## Bölge açma hedefinin engelinde bedel ödenmiş, iş sürüyor mu.
 static func is_being_cleared(tree: SceneTree, o: QuestObjective) -> bool:

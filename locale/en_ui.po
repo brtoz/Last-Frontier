@@ -1250,8 +1250,20 @@ msgid "Beşinci geceye hazırlan: yeni bir bina kur"
 msgstr "Prepare for the fifth night: construct a new building"
 
 #: scripts/quests/quest_target.gd
-msgid "Köylüler yolu açıyor, yerleşimde bekle"
-msgstr "Villagers are clearing the way, wait at the settlement"
+msgid "Köylüler yolu açıyor: bu arada yerleşimi güçlendir"
+msgstr "Villagers are clearing the way: strengthen the settlement meanwhile"
+
+msgid "Geceye hazırlan: Karargâh'ı geliştir"
+msgstr "Prepare for night: upgrade the Headquarters"
+
+msgid "Geceye hazırlan: yeni bir bina kur"
+msgstr "Prepare for night: build a new building"
+
+msgid "Gece olmadan yerleşime dön"
+msgstr "Return to the settlement before night"
+
+msgid "Yerleşime dön: gece dışarısı tehlikeli"
+msgstr "Return to the settlement: it is dangerous outside at night"
 
 #: scripts/quests/soldier_prep.gd
 msgid "Dört askere ulaş (işe almak için %s gerekli)"

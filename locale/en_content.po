@@ -521,8 +521,8 @@ msgstr "Repair the bridge, rescue Master Kemal at the Military Checkpoint and fi
 msgid "Köprüyü onar"
 msgstr "Repair the bridge"
 
-msgid "Usta Kemal'i kurtar"
-msgstr "Rescue Master Kemal"
+msgid "Usta Kemal'i kurtar (tehlikeli yol: askerlerini topla)"
+msgstr "Rescue Master Kemal (dangerous road: gather your soldiers)"
 
 msgid "Komutanlık kayıtlarını bul"
 msgstr "Find the command records"

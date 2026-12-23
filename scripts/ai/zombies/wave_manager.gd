@@ -12,7 +12,8 @@ extends Node
 ##   tüm türler); dalga temizlenince `final_gecesi_tamam` bayrağı konur. Final gecesi temizlenene kadar
 ##   sabah olmaz (`DayNightManager.night_hold`, güvenlik sınırı aşılırsa ertesi gece tekrar).
 ## - Büyük dalga (`WaveConfig.is_big_day`): 5. gece ve sonra her 5 gecede bir; ertesi gece hafiftir. Final
-##   gecesinde yalnız final dalgası gelir; Denek 0 gecesinde büyük dalganın yerini Denek 0 alır.
+##   gecesinde yalnız final dalgası gelir; Denek 0 gecesinde büyük dalganın yerini Denek 0 alır. Denek 0'ın
+##   geldiği gecenin ertesi günü büyük güne denk gelirse o gece de sıradan boyda gelir (`is_plain_night`).
 ## - Dalganın tüm zombileri doğup öldürülünce `wave_cleared(day)` yayılır ve gece erken biter
 ##   (`DayNightManager.end_night_early`). Final ve Denek 0 gecelerinde erken şafak yoktur.
 ## - İlk gece (`WaveConfig.two_sided_from_day` öncesi) dalga tek yandan gelir.
@@ -44,6 +45,8 @@ var is_final := false
 ## Son başlatılan dalganın planı: [{stats, side, time}] (time: dalga başından sn, oyun süresiyle).
 var plan: Array[Dictionary] = []
 var denek0_in_wave := false
+## Denek 0'ın dalgaya katıldığı son gece (0: hiç). Kayda yazılır.
+var last_denek0_day := 0
 ## Bu dalgaya `add_extra` ile eklenen zombi sayısı (X2).
 var extra_count := 0
 ## Henüz başlamamış dalgaya bekleyen ek saldırılar: [{kinds, side, delay_frac}] (X2).
@@ -54,6 +57,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(Const.GROUP_SAVEABLE)
 	if config == null:
 		config = load("res://data/zombies/wave_config.tres")
 	if zombie_scene == null:
@@ -68,7 +72,7 @@ func _ready() -> void:
 
 ## Günün dalgası (büyük ve hafif gece dahil; yerleşim ölçeği, final ve Denek 0 hariç).
 func wave_size_for_day(day: int) -> int:
-	return config.night_count(config.wave_size(day, StoryState.chapter), day)
+	return config.night_count(config.wave_size(day, StoryState.chapter), day, is_plain_night(day))
 
 func runner_count_for_day(day: int) -> int:
 	return config.runner_count(day, StoryState.chapter)
@@ -78,8 +82,19 @@ func denek0_due() -> bool:
 	return StoryState.has_flag(&"denek0_gecesi") and not StoryState.has_flag(&"denek0_olduruldu")
 
 ## Bu gece Denek 0'ın gecesi mi: gelecek ya da bu gecenin dalgasındaydı (öldürülünce gece büyük sürüye dönmez).
+## Dalga başladıktan sonra konan bayrak bu geceyi değiştirmez: Denek 0 ertesi gece gelir.
 func is_denek0_night() -> bool:
-	return denek0_due() or (denek0_in_wave and DayNightManager.is_night() and current_day == DayNightManager.day)
+	if last_denek0_day == DayNightManager.day:
+		return true
+	var started := DayNightManager.is_night() and current_day == DayNightManager.day
+	return denek0_due() and not started
+
+## Takvimde büyük de olsa sıradan boyda gelen gece: Denek 0 o gece ya da bir gece önce gelmiştir (ya da gelecektir).
+func is_plain_night(day: int, with_denek0 := false) -> bool:
+	return with_denek0 or _denek0_on(day) or _denek0_on(day - 1)
+
+func _denek0_on(day: int) -> bool:
+	return is_denek0_night() if day == DayNightManager.day else (day > 0 and day == last_denek0_day)
 
 ## Bu gece final dalgası mı?
 func final_due() -> bool:
@@ -107,7 +122,7 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 	if not final and scale_with_settlement:
 		_scale_kinds(kinds, config.scaled_count(kinds.size(), Settlement.population()))
 	if not final:
-		_scale_kinds(kinds, config.night_count(kinds.size(), day, with_denek0))
+		_scale_kinds(kinds, config.night_count(kinds.size(), day, is_plain_night(day, with_denek0)))
 	var groups := config.final_groups if final else config.group_count(day)
 	groups = clampi(groups, 1, maxi(kinds.size(), 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
@@ -150,12 +165,15 @@ func next_wave_counts() -> Array[int]:
 			counts[side] += maxi(int(e["kinds"][k]), 0)
 	return counts
 
-## Bugünün gecesi büyük mü: takvim günü ya da final. Büyük dalganın yerini Denek 0 aldıysa (`night_count`) değil.
+## Bugünün gecesi büyük mü: takvim günü ya da final. Denek 0 yüzünden sıradan boyda gelecekse değil.
 func is_big_tonight() -> bool:
-	return final_due() or (config.is_big_day(DayNightManager.day) and not is_denek0_night())
+	return final_due() or _is_big_night(DayNightManager.day)
 
 func is_big_tomorrow() -> bool:
-	return config.is_big_day(DayNightManager.day + 1)
+	return _is_big_night(DayNightManager.day + 1)
+
+func _is_big_night(day: int) -> bool:
+	return config.is_big_day(day) and not is_plain_night(day)
 
 ## Yarın gece beklenen zombi sayısı (bugünkü nüfus ve bölümle; hikâye baskınları bilinmez).
 func tomorrow_count() -> int:
@@ -186,7 +204,7 @@ func wave_side_counts(day: int, chapter: int, final: bool, with_denek0: bool) ->
 	if not final and scale_with_settlement:
 		total = config.scaled_count(total, Settlement.population())
 	if not final:
-		total = config.night_count(total, day, with_denek0)
+		total = config.night_count(total, day, is_plain_night(day, with_denek0))
 	var groups := clampi(config.final_groups if final else config.group_count(day), 1, maxi(total, 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
 	var per_group := int(ceil(float(total) / float(groups)))
@@ -209,6 +227,8 @@ func start_wave(day: int, spawn_window_sec := -1.0) -> void:
 		spawn_window_sec = DayNightManager.night_length * config.spawn_window_fraction
 	is_final = final_due()
 	denek0_in_wave = denek0_due()
+	if denek0_in_wave:
+		last_denek0_day = day
 	plan = build_plan(day, StoryState.chapter, is_final, denek0_in_wave, spawn_window_sec)
 	extra_count = 0
 	for e in _pending_extra:
@@ -330,6 +350,23 @@ func _on_day_started(_day: int) -> void:
 	plan.clear()
 	_wave_zombies.clear()
 	alive_count = 0
+
+# --- Kayıt sözleşmesi ---
+func get_save_id() -> String:
+	return "wave_manager"
+
+func get_save_data() -> Dictionary:
+	return {"denek0_day": last_denek0_day}
+
+## Gece kaydında dalga, hikâye bayrakları ve nüfus yüklenmeden başlamıştır: doğru değerlerle yeniden kurulur.
+func load_save_data(data: Dictionary) -> void:
+	last_denek0_day = int(data.get("denek0_day", 0))
+	if DayNightManager.is_night() and wave_active and spawned_count == 0 and extra_count == 0:
+		start_wave(DayNightManager.day)
+
+## Alanı olmayan eski kayıt: Denek 0'ın hangi gece geldiği bilinmez, takvim geçerlidir.
+func on_missing_from_save() -> void:
+	load_save_data({})
 
 func _shuffle_kinds(arr: Array[StringName]) -> void:
 	for i in range(arr.size() - 1, 0, -1):

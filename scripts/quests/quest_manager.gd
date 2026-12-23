@@ -12,6 +12,12 @@ extends Node
 ## Sinyaller (EventBus): quest_started, quest_progressed, quest_completed, quest_failed, document_found.
 
 const GROUP := &"quest_manager"
+## Yeri hep yerleşimde olan ya da hiç olmayan hedefler: yarına bırakılmaz, yolu hesaplanmaz.
+const HOME_TYPES: Array[StringName] = [QuestObjective.BUILD, QuestObjective.UPGRADE, QuestObjective.ROLE, QuestObjective.SURVIVE_NIGHTS,
+	QuestObjective.COLLECT, QuestObjective.KILL, QuestObjective.RESEARCH, QuestObjective.DIALOGUE_CHOICE]
+## Uzak hedef sabaha kaldı, lider hâlâ dışarıda.
+const TEXT_GO_HOME := "Gece olmadan yerleşime dön"  # i18n
+const TEXT_NIGHT_OUT := "Yerleşime dön: gece dışarısı tehlikeli"  # i18n
 
 ## Görev verilerinin klasörü (boş: yalnızca register/quests ile eklenenler).
 @export_dir var quest_dir := "res://data/quests"
@@ -33,6 +39,7 @@ var _completed: Array[StringName] = []
 var _failed: Array[StringName] = []
 var _documents: Array[StringName] = []
 var _begun := false
+var _trip := DayTrip.new()
 var _frames := 0
 
 func _ready() -> void:
@@ -211,6 +218,33 @@ func _description(obj: QuestObjective) -> String:
 		return UiStyle.tx(QuestTarget.TEXT_CLEARING)
 	return NightPrep.text(get_tree(), obj) if is_inside_tree() and NightPrep.applies(obj) else obj.current_description()
 
+## Görev satırının göstereceği durum: `progress()`, ama hedef uzaksa ve kalan gündüz gidiş dönüşe yetmiyorsa
+## (`DayTrip`) metni yerleşime dönmeyi ya da geceye hazırlığı söyler.
+func guide(quest_id: StringName) -> Dictionary:
+	var p := progress(quest_id)
+	if not p.is_empty() and is_deferred(quest_id):
+		p.goal = 1
+		p.description = _deferred_text(_objective(quest_id))
+	return p
+
+## Hedef yarın sabaha mı kaldı.
+func is_deferred(quest_id: StringName) -> bool:
+	var i := _index_of(quest_id)
+	var o := _objective(quest_id)
+	if o == null or not is_inside_tree() or HOME_TYPES.has(StringName(o.type)) or SoldierPrep.applies(o) \
+			or o.target == NightPrep.HORDE_FLAG or QuestTarget.is_being_cleared(get_tree(), o):
+		return false
+	return _trip.is_deferred(get_tree(), quest_id, int(_active[i].objective), QuestTarget.trip_x(get_tree(), o, _player_x(), int(_active[i].progress)))
+
+func _player_x() -> float:
+	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
+	return player.global_position.x if player != null else 0.0
+
+func _deferred_text(o: QuestObjective) -> String:
+	if not DayTrip.is_home(get_tree(), _player_x()):
+		return UiStyle.tx(TEXT_NIGHT_OUT if DayNightManager.is_night() else TEXT_GO_HOME)
+	return UiStyle.tx(NightPrep.TEXT_WAIT) if DayNightManager.is_night() else NightPrep.step_text(get_tree(), QuestTarget.reserve(get_tree(), o))
+
 ## Etkin hedef (yoksa null).
 func current_objective(quest_id: StringName) -> QuestObjective:
 	return _objective(quest_id)
@@ -235,7 +269,13 @@ func main_targets() -> Array:
 	var id := _main_active()
 	var o := _objective(id)
 	var out: Array = []  # türsüz: `has()` başka türden nesneyle de sorulur
-	if o != null and is_inside_tree():
+	if o == null or not is_inside_tree():
+		return out
+	var waiting := QuestTarget.is_being_cleared(get_tree(), o)
+	if waiting or is_deferred(id):
+		if not DayNightManager.is_night():
+			out.assign(NightPrep.step_places(get_tree(), {} if waiting else QuestTarget.reserve(get_tree(), o)))
+	else:
 		out.assign(QuestTarget.nodes_for(get_tree(), o, int(progress(id).progress)))
 	return out
 
@@ -264,6 +304,8 @@ func target_x(quest_id: StringName, from_x: float) -> float:
 	var o := _objective(quest_id)
 	if o == null or not is_inside_tree():
 		return NAN
+	if is_deferred(quest_id):
+		return QuestTarget.home_x(get_tree(), from_x, QuestTarget.reserve(get_tree(), o))
 	return QuestTarget.x_for(get_tree(), o, from_x, int(progress(quest_id).progress))
 
 ## Etkin görevi başarısız sayar (quest_failed).

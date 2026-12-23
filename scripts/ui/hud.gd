@@ -126,7 +126,9 @@ func _ready() -> void:
 	EventBus.population_changed.connect(func(_c: Dictionary) -> void: _queue_quest_refresh())
 	EventBus.survivor_rescued.connect(func(_u: Node) -> void: _queue_quest_refresh())
 	# Yüklenen görevler için olay yayılmaz.
-	EventBus.load_completed.connect(func(_ok: bool) -> void: refresh_quest())
+	EventBus.load_completed.connect(func(_ok: bool) -> void:
+		refresh_wave()
+		refresh_quest())
 	EventBus.morale_changed.connect(_on_morale_changed)
 	EventBus.weather_changed.connect(func(_k: StringName) -> void: refresh_weather())
 	EventBus.weather_forecast_changed.connect(func(_k: StringName) -> void: refresh_weather())
@@ -187,7 +189,7 @@ func _poll_changes() -> void:
 	if DayNightManager.is_night():
 		refresh_horde()
 	var qm := QuestManager.find(get_tree())
-	if qm != null and String(qm.progress(quest_arrow.quest_id).get("description", "")) != _quest_desc:
+	if qm != null and String(qm.guide(quest_arrow.quest_id).get("description", "")) != _quest_desc:
 		refresh_quest()
 
 func _build() -> void:
@@ -643,7 +645,7 @@ func refresh_quest() -> void:
 		_quest_label.text = ""
 		return
 	var q := qm.get_quest(id)
-	var p := qm.progress(id)
+	var p := qm.guide(id)
 	var text: String = String(p.get("description", ""))
 	_quest_desc = text
 	if text == "":

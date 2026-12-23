@@ -10,6 +10,17 @@ extends Resource
 ## Bu kadar yakında (px) zombi varken gece inşa noktasının bedeli ve yükseltme istemi çıkmaz.
 @export var fight_radius := 300.0
 
+@export_group("Uzak görev hedefi (`DayTrip`)")
+## Karargâh'tan bu kadar (px) uzağa kadar yerleşimin çevresi sayılır.
+@export var trip_home_px := 1200.0
+## Yerleşimdeyken gidiş dönüş süresine eklenen pay (sn): yolda dövüş ve oyalanma.
+@export var trip_margin_sec := 15.0
+## Günün bu saatine (sn) kadar hiçbir hedef yarına bırakılmaz: bir güne sığmayan uzak hedefe de sabah çıkılır.
+@export var trip_open_sec := 45.0
+## Hedefe bu kadar (px) ya da yerleşime kalan yolun bu oranı kadar yaklaşan lider geri çağrılmaz.
+@export var trip_near_px := 330.0
+@export_range(0.0, 1.0) var trip_near_ratio := 0.25
+
 @export_group("Koşu")
 ## Koşmak için parmağın çubuğun dış halkasında (`VirtualJoystick.run_ring`) kesintisiz durması gereken süre (sn).
 @export var run_hold_sec := 0.35

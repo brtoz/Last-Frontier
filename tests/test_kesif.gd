@@ -327,6 +327,13 @@ func _test_region_scenes() -> void:
 			check(pt.position.x > 0.0 and pt.position.x < r.width, "%s: nokta bölge içinde" % id)
 			check(not ids.has(pt.encounter_id) and pt.encounter_id != "", "%s: kimlik benzersiz (%s)" % [id, pt.encounter_id])
 			ids[pt.encounter_id] = true
+		if id == &"askeri":
+			var kemal := r.get_node("Survivors/kemal") as Node2D
+			for pt: EncounterPoint in pts:
+				check(pt.gentle_first == (pt.position.x < kemal.position.x), "askeri %s: yalnız Kemal'in yolundaki noktalar hafif başlar" % pt.encounter_id)
+			check(pts.any(func(pt: EncounterPoint) -> bool: return not pt.gentle_first), "askeri: olağan boyda nokta kalır")
+			var cfg: EncounterConfig = load("res://data/encounters/encounters.tres")
+			check(pts.all(func(pt: EncounterPoint) -> bool: return absf(pt.position.x - kemal.position.x) > cfg.leash_range), "Kemal zombilerin kovaladığı alanın dışında bekler")
 		if id == &"kasaba":
 			check(pts.filter(func(pt: EncounterPoint) -> bool: return pt.gentle_first).size() == 2, "ilk kurtarma yolundaki iki nokta hafif başlar, üçüncüsü olağan")
 		r.free()

@@ -11,7 +11,7 @@ msgstr ""
 msgid "%s %d"
 msgstr ""
 
-#: scripts/ui/hud.gd:611
+#: scripts/ui/hud.gd:613
 msgid "%s %d gün sonra ölecek, ilaç gerekli"
 msgstr ""
 
@@ -63,7 +63,7 @@ msgstr ""
 msgid "%s eksik"
 msgstr ""
 
-#: scripts/ui/hud.gd:604
+#: scripts/ui/hud.gd:606
 msgid "%s enfekte oldu: doktor ve ilaç gerekli"
 msgstr ""
 
@@ -83,15 +83,15 @@ msgstr ""
 msgid "%s kilitli: %s"
 msgstr ""
 
-#: scripts/ui/hud.gd:681
+#: scripts/ui/hud.gd:683
 msgid "%s yaralandı"
 msgstr ""
 
-#: scripts/ui/hud.gd:609
+#: scripts/ui/hud.gd:611
 msgid "%s yarın ölecek, ilaç gerekli"
 msgstr ""
 
-#: scripts/ui/hud.gd:684
+#: scripts/ui/hud.gd:686
 msgid "%s öldü"
 msgstr ""
 
@@ -259,11 +259,11 @@ msgstr ""
 msgid "Asker eğitmek için Kışla gerekli"
 msgstr ""
 
-#: scripts/ui/hud.gd:416
+#: scripts/ui/hud.gd:418
 msgid "Askerlerin mermisi azalıyor"
 msgstr ""
 
-#: scripts/ui/hud.gd:416
+#: scripts/ui/hud.gd:418
 msgid "Askerlerin mermisi azalıyor: Mühimmat Atölyesi kur"
 msgstr ""
 
@@ -283,7 +283,7 @@ msgstr ""
 msgid "Aç"
 msgstr ""
 
-#: scripts/ui/hud.gd:524
+#: scripts/ui/hud.gd:526
 msgid "Açık"
 msgstr ""
 
@@ -311,23 +311,23 @@ msgstr ""
 msgid "Belgeler"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:21
+#: scripts/quests/night_prep.gd:24
 msgid "Beşinci geceye hazırlan: Karargâh'ı geliştir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:20
+#: scripts/quests/night_prep.gd:23
 msgid "Beşinci geceye hazırlan: birini silahlandır"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:18
+#: scripts/quests/night_prep.gd:21
 msgid "Beşinci geceye hazırlan: duvarları güçlendir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:19
+#: scripts/quests/night_prep.gd:22
 msgid "Beşinci geceye hazırlan: kamptan birini işe al"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:22
+#: scripts/quests/night_prep.gd:25
 msgid "Beşinci geceye hazırlan: yeni bir bina kur"
 msgstr ""
 
@@ -355,7 +355,7 @@ msgstr ""
 msgid "Bir hayatta kalan öldü"
 msgstr ""
 
-#: scripts/ui/hud.gd:688 scripts/ui/ui_style.gd:61 scripts/ui/ui_style.gd:64
+#: scripts/ui/hud.gd:690 scripts/ui/ui_style.gd:61 scripts/ui/ui_style.gd:64
 msgid "Birlik"
 msgstr ""
 
@@ -363,7 +363,7 @@ msgstr ""
 msgid "Birlikler"
 msgstr ""
 
-#: scripts/ui/hud.gd:571
+#: scripts/ui/hud.gd:573
 msgid "Bu gece"
 msgstr ""
 
@@ -371,7 +371,7 @@ msgstr ""
 msgid "Bu gece: %s · Yarın gece: %s"
 msgstr ""
 
-#: scripts/ui/hud.gd:529
+#: scripts/ui/hud.gd:531
 msgid "Bugün: %s"
 msgstr ""
 
@@ -391,7 +391,7 @@ msgstr ""
 msgid "Burada tut"
 msgstr ""
 
-#: scripts/ui/hud.gd:674
+#: scripts/ui/hud.gd:676
 msgid "Bölge açıldı: %s"
 msgstr ""
 
@@ -407,15 +407,15 @@ msgstr ""
 msgid "Bütün kayıtlar silinecek, elle alınan da.\nYeni oyun başlatılsın mı?"
 msgstr ""
 
-#: scripts/ui/hud.gd:584
+#: scripts/ui/hud.gd:586
 msgid "Büyük sürü iki yandan gelecek"
 msgstr ""
 
-#: scripts/ui/hud.gd:588
+#: scripts/ui/hud.gd:590
 msgid "Büyük sürü sağdan gelecek"
 msgstr ""
 
-#: scripts/ui/hud.gd:586
+#: scripts/ui/hud.gd:588
 msgid "Büyük sürü soldan gelecek"
 msgstr ""
 
@@ -423,11 +423,11 @@ msgstr ""
 msgid "Bırak"
 msgstr ""
 
-#: scripts/ui/hud.gd:481
+#: scripts/ui/hud.gd:483
 msgid "Canın azaldı: Karargâh'ın yanında dolar"
 msgstr ""
 
-#: scripts/ui/hud.gd:433
+#: scripts/ui/hud.gd:435
 msgid "Depo doldu: %s"
 msgstr ""
 
@@ -495,7 +495,7 @@ msgstr ""
 msgid "Düştün! Birazdan Karargâh'ta ayağa kalkacaksın"
 msgstr ""
 
-#: scripts/ui/hud.gd:513 scripts/ui/menu/settings_screen.gd:18
+#: scripts/ui/hud.gd:515 scripts/ui/menu/settings_screen.gd:18
 msgid "Düşük"
 msgstr ""
 
@@ -559,39 +559,51 @@ msgstr ""
 msgid "Gece bastırmadan üssü ayakta tut."
 msgstr ""
 
-#: scripts/ui/hud.gd:584
-msgid "Gece sürüsü iki yandan gelecek"
-msgstr ""
-
-#: scripts/ui/hud.gd:588
-msgid "Gece sürüsü sağdan gelecek"
+#: scripts/quests/quest_manager.gd:19
+msgid "Gece olmadan yerleşime dön"
 msgstr ""
 
 #: scripts/ui/hud.gd:586
+msgid "Gece sürüsü iki yandan gelecek"
+msgstr ""
+
+#: scripts/ui/hud.gd:590
+msgid "Gece sürüsü sağdan gelecek"
+msgstr ""
+
+#: scripts/ui/hud.gd:588
 msgid "Gece sürüsü soldan gelecek"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:16
-msgid "Geceye hazırlan: duvarları güçlendir"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:14
-msgid "Geceye hazırlan: işe almak için %s gerekli"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:12
-msgid "Geceye hazırlan: kamptan birini işe al"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:13
-msgid "Geceye hazırlan: silah askısında birini silahlandır"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:15
-msgid "Geceye hazırlan: silahlandırmak için %s gerekli"
+#: scripts/quests/night_prep.gd:18
+msgid "Geceye hazırlan: Karargâh'ı geliştir"
 msgstr ""
 
 #: scripts/quests/night_prep.gd:17
+msgid "Geceye hazırlan: duvarları güçlendir"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:15
+msgid "Geceye hazırlan: işe almak için %s gerekli"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:13
+msgid "Geceye hazırlan: kamptan birini işe al"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:14
+msgid "Geceye hazırlan: silah askısında birini silahlandır"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:16
+msgid "Geceye hazırlan: silahlandırmak için %s gerekli"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:19
+msgid "Geceye hazırlan: yeni bir bina kur"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:20
 msgid "Geceyi duvarın arkasında bekle"
 msgstr ""
 
@@ -635,11 +647,11 @@ msgstr ""
 msgid "Görev sistemi yok"
 msgstr ""
 
-#: scripts/ui/hud.gd:661
+#: scripts/ui/hud.gd:663
 msgid "Görev tamamlandı: %s"
 msgstr ""
 
-#: scripts/ui/hud.gd:651
+#: scripts/ui/hud.gd:653
 msgid "Görev: %s"
 msgstr ""
 
@@ -647,7 +659,7 @@ msgstr ""
 msgid "Görevler"
 msgstr ""
 
-#: scripts/ui/hud.gd:395
+#: scripts/ui/hud.gd:397
 msgid "Gün %d"
 msgstr ""
 
@@ -711,7 +723,7 @@ msgstr ""
 msgid "Kapat"
 msgstr ""
 
-#: scripts/ui/hud.gd:596
+#: scripts/ui/hud.gd:598
 msgid "Karargâh saldırıda!"
 msgstr ""
 
@@ -783,8 +795,8 @@ msgstr ""
 msgid "Kurtarılan insan: %d"
 msgstr ""
 
-#: scripts/quests/quest_target.gd:9
-msgid "Köylüler yolu açıyor, yerleşimde bekle"
+#: scripts/quests/quest_target.gd:10
+msgid "Köylüler yolu açıyor: bu arada yerleşimi güçlendir"
 msgstr ""
 
 #: scripts/story/story_director.gd:53
@@ -803,11 +815,11 @@ msgstr ""
 msgid "Menü"
 msgstr ""
 
-#: scripts/ui/hud.gd:463
+#: scripts/ui/hud.gd:465
 msgid "Mermin azalıyor: Karargâh'ın yanında dolar"
 msgstr ""
 
-#: scripts/ui/hud.gd:461
+#: scripts/ui/hud.gd:463
 msgid "Mermin bitti: Karargâh'ın yanında dolar"
 msgstr ""
 
@@ -815,7 +827,7 @@ msgstr ""
 msgid "Metal"
 msgstr ""
 
-#: scripts/ui/hud.gd:500
+#: scripts/ui/hud.gd:502
 msgid "Moral düştü: iş ve savaş yavaşladı"
 msgstr ""
 
@@ -823,7 +835,7 @@ msgstr ""
 msgid "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."
 msgstr ""
 
-#: scripts/ui/hud.gd:497 scripts/ui/management_menu.gd:549
+#: scripts/ui/hud.gd:499 scripts/ui/management_menu.gd:549
 msgid "Moral: %d (%s)"
 msgstr ""
 
@@ -843,11 +855,11 @@ msgstr ""
 msgid "Müzik"
 msgstr ""
 
-#: scripts/ui/hud.gd:516
+#: scripts/ui/hud.gd:518
 msgid "Normal"
 msgstr ""
 
-#: scripts/ui/hud.gd:545
+#: scripts/ui/hud.gd:547
 msgid "Nüfus sınırı doldu (%d/%d): Karargâhı geliştir"
 msgstr ""
 
@@ -855,7 +867,7 @@ msgstr ""
 msgid "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."
 msgstr ""
 
-#: scripts/ui/hud.gd:542
+#: scripts/ui/hud.gd:544
 msgid "Nüfus: %d/%d"
 msgstr ""
 
@@ -911,7 +923,7 @@ msgstr ""
 msgid "Savunma"
 msgstr ""
 
-#: scripts/ui/hud.gd:592
+#: scripts/ui/hud.gd:594
 msgid "Sağ duvar saldırıda!"
 msgstr ""
 
@@ -931,7 +943,7 @@ msgstr ""
 msgid "Silahı bıraktır"
 msgstr ""
 
-#: scripts/ui/hud.gd:523
+#: scripts/ui/hud.gd:525
 msgid "Sisli"
 msgstr ""
 
@@ -939,7 +951,7 @@ msgstr ""
 msgid "Sol alttaki çubuğu sürükleyerek yürü."
 msgstr ""
 
-#: scripts/ui/hud.gd:592
+#: scripts/ui/hud.gd:594
 msgid "Sol duvar saldırıda!"
 msgstr ""
 
@@ -1079,7 +1091,7 @@ msgstr ""
 msgid "Yaralı: %d    Aç: %d"
 msgstr ""
 
-#: scripts/ui/hud.gd:571
+#: scripts/ui/hud.gd:573
 msgid "Yarın"
 msgstr ""
 
@@ -1087,7 +1099,7 @@ msgstr ""
 msgid "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."
 msgstr ""
 
-#: scripts/ui/hud.gd:532
+#: scripts/ui/hud.gd:534
 msgid "Yarın: %s"
 msgstr ""
 
@@ -1095,7 +1107,7 @@ msgstr ""
 msgid "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."
 msgstr ""
 
-#: scripts/ui/hud.gd:521
+#: scripts/ui/hud.gd:523
 msgid "Yağmurlu"
 msgstr ""
 
@@ -1111,7 +1123,7 @@ msgstr ""
 msgid "Yeni asker için Kışla gerekli"
 msgstr ""
 
-#: scripts/ui/hud.gd:657
+#: scripts/ui/hud.gd:659
 msgid "Yeni görev: %s"
 msgstr ""
 
@@ -1127,6 +1139,10 @@ msgstr ""
 msgid "Yerleşim"
 msgstr ""
 
+#: scripts/quests/quest_manager.gd:20
+msgid "Yerleşime dön: gece dışarısı tehlikeli"
+msgstr ""
+
 #: scripts/ui/ui_style.gd:29
 msgid "Yiyecek"
 msgstr ""
@@ -1135,7 +1151,7 @@ msgstr ""
 msgid "Yiyecek yetmedi"
 msgstr ""
 
-#: scripts/ui/hud.gd:678
+#: scripts/ui/hud.gd:680
 msgid "Yiyecek yetmedi: %d kişi aç kaldı"
 msgstr ""
 
@@ -1147,7 +1163,7 @@ msgstr ""
 msgid "Yükle"
 msgstr ""
 
-#: scripts/ui/hud.gd:515 scripts/ui/menu/settings_screen.gd:18
+#: scripts/ui/hud.gd:517 scripts/ui/menu/settings_screen.gd:18
 msgid "Yüksek"
 msgstr ""
 
@@ -1283,7 +1299,7 @@ msgstr ""
 msgid "Çanta dolu"
 msgstr ""
 
-#: scripts/ui/hud.gd:601
+#: scripts/ui/hud.gd:603
 msgid "Çantandakiler kayboldu"
 msgstr ""
 

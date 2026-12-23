@@ -15,7 +15,7 @@ target = "askeri"
 [sub_resource type="Resource" id="Obj_2"]
 script = ExtResource("2_obj")
 type = "rescue"
-description = "Usta Kemal'i kurtar"
+description = "Usta Kemal'i kurtar (tehlikeli yol: askerlerini topla)"
 target = "kemal"
 
 [sub_resource type="Resource" id="Obj_3"]
