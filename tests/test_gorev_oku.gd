@@ -329,6 +329,8 @@ func _test_healing(line: Callable, goal: String, kemal: float) -> void:
 	check(line.call(1.0, hq_x + 300.0).contains(goal), "sıyrıkta hedef durur: %s" % hud.quest_text())
 	set_hp.call(cfg.trip_health_ratio - 0.01)
 	check(line.call(2.0, hq_x + 300.0) == HEAL and is_equal_approx(qm.target_x(Q5, hq_x + 300.0), hq_x) and qm.main_targets().is_empty(), "yaralıyken Karargâh: %s" % hud.quest_text())
+	EventBus.interaction_target_changed.emit(null)
+	check(qm.main_build_sites() == [_site("Headquarters")] and _mark("Headquarters"), "can yalnız dibinde dolar: Karargâh'ın üstünde işaret")
 	set_hp.call(0.95)
 	check(line.call(4.0, hq_x) == HEAL and line.call(5.0, hq_x + 1500.0) == HEAL, "can dolana kadar değişmez: %s" % hud.quest_text())
 	set_hp.call(1.0)
@@ -360,7 +362,7 @@ func _test_healing(line: Callable, goal: String, kemal: float) -> void:
 	check(line.call(30.0, hq_x + (kemal - hq_x) * 0.6).contains(goal), "yolun yarısını geçen sürdürür: %s" % hud.quest_text())
 	check(line.call(31.0, road) == HEAL, "yolun başında ağır yaralı döner: %s" % hud.quest_text())
 	# İyileştiğinde geç kaldıysa hedef sabaha kalır; kilitlenmez.
-	set_hp.call(0.6)
+	set_hp.call(cfg.prep_health_ratio + 0.05)
 	check(line.call(DayNightManager.day_length - 60.0, hq_x).contains("Geceye"), "geç kalınca hazırlık: %s" % hud.quest_text())
 	set_hp.call(1.0)
 	check(line.call(DayNightManager.day_length - 50.0, hq_x).contains("Geceye"), "iyileşse de o gün kalır: %s" % hud.quest_text())
@@ -449,7 +451,47 @@ func _test_later_targets() -> void:
 		check(not is_nan(x) and signf(x) == t[2], "%s %s yönü doğru (%.0f)" % [t[0], t[1], x])
 	await _test_paid_obstacle()
 	await _test_day_trip()
+	await _test_goods()
 	check(is_nan(at.call(QuestObjective.KILL, "")) and is_nan(at.call(QuestObjective.COLLECT, "food")), "yeri olmayan hedefte ok yok")
+
+## Yerleşimden götürülecek malzeme (Selim'in ikmali) eksikken satır lideri kampa yollamaz, orada da bekletmez.
+func _test_goods() -> void:
+	const Q7 := &"bolum7_yardim"
+	var active: Array = qm._active.duplicate(true)
+	var day := DayNightManager.day
+	var clock := DayNightManager.phase_time
+	var x := player.global_position.x
+	var hq_x := _site("Headquarters").global_position.x
+	var o := qm.get_quest(Q7).objectives[0]
+	StoryState.set_flag(&"karar1_yardim")
+	qm._active.assign([{"id": Q7, "objective": 0, "progress": 0}])
+	DayNightManager.day = 31  # büyük dalganın günü değil
+	DayNightManager.phase_time = 5.0
+	player.global_position.x = hq_x
+	var camp := QuestTarget.x_for(get_tree(), o, hq_x)
+	await _stock(Const.RES_FOOD, 40)
+	await _stock(Const.RES_MEDICINE, 20)
+	check(not qm.is_deferred(Q7) and qm.guide(Q7).description == o.description and is_equal_approx(qm.target_x(Q7, hq_x), camp), "malzeme tamken hedef kamp: %s" % qm.guide(Q7).description)
+	check(QuestTarget.reserve(get_tree(), o) == {&"food": 15, &"medicine": 6}, "götürülecek malzeme hazırlıkta harcanmaz")
+	for r: StringName in [Const.RES_WOOD, Const.RES_METAL, Const.RES_AMMO]:
+		await _stock(r, 0)
+	await _stock(Const.RES_FOOD, 15)
+	await _stock(Const.RES_MEDICINE, 2)
+	check(QuestTarget.missing_goods(get_tree(), o) == {&"medicine": 4}, "eksik malzeme")
+	check(qm.is_deferred(Q7) and qm.guide(Q7).description == "Görev için malzeme biriktir: 4 ilaç eksik" and qm.main_targets().is_empty(), "eksikken yola çıkarmaz: %s" % qm.guide(Q7).description)
+	player.global_position.x = camp
+	check(qm.guide(Q7).description == "Gece olmadan yerleşime dön", "kampta eksikle beklemez: %s" % qm.guide(Q7).description)
+	# Teslimde kamptakiler liderin yarasını sarar.
+	await _stock(Const.RES_MEDICINE, 6)
+	player.health.set_health(player.health.max_health * 0.3)
+	(QuestTarget.nodes_for(get_tree(), o)[0] as StoryPoint).interact(player)
+	check(StoryState.has_flag(&"selim_ikmal") and is_equal_approx(player.health.health, player.health.max_health) and ResourceManager.get_amount(Const.RES_FOOD) == 0, "teslimde bedel harcanır, liderin canı dolar")
+	player.global_position.x = x
+	DayNightManager.day = day
+	DayNightManager.phase_time = clock
+	for f: StringName in [&"karar1_yardim", &"selim_ikmal"]:
+		StoryState._flags.erase(f)
+	qm._active.assign(active)
 
 ## Bedeli ödenen köprüde satır beklemeyi söyler, ok yerleşimi gösterir; iş iptal olursa ikisi de geri döner.
 func _test_paid_obstacle() -> void:
@@ -474,6 +516,10 @@ func _test_paid_obstacle() -> void:
 	await _stock(Const.RES_METAL, 40)
 	var wall := qm.main_build_sites()
 	check(not wall.is_empty() and wall.has(qm.main_targets()[0]) and wall.any(func(s: BuildSite) -> bool: return is_equal_approx(s.global_position.x, qm.target_x(Q5, 0.0))), "beklerken ok güçlendirilecek yeri gösterir")
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Geceyi duvarın arkasında bekle", "gece köylüler sığınakta: %s" % hud.quest_text())
+	DayNightManager.phase = DayNightManager.Phase.DAY
 	JobBoard.cancel(bridge.job)
 	hud._process(Hud.POLL_SEC)
 	check(hud.quest_text() == "Görev: Köprüyü onar", "iş iptal olunca yeniden köprü: %s" % hud.quest_text())

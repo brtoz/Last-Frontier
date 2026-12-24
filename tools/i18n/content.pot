@@ -364,7 +364,7 @@ msgid "Daha çok insan, daha çok yiyecek ve malzeme demek. Bir depo da kurmalı
 msgstr ""
 
 #: data/dialogues/selim_tanisma.tres
-msgid "Demek \"Lider\" sensin. İnsanlarının sesi buraya kadar geliyor."
+msgid "Demek \"Lider\" sensin. Soluklan, yaranı bizimkiler sarsın."
 msgstr ""
 
 #: data/quests/yan_denek0.tres data/zombies/denek0.tres

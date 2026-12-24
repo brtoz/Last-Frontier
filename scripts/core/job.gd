@@ -32,6 +32,8 @@ var worker: Node:
 		workers = [value] if value != null else []
 ## Boş değilse yalnızca bu roldeki birlik işi alabilir (ör. gelişmiş binalar için Const.ROLE_ENGINEER).
 var required_role: StringName = &""
+## Uzaktaki ödenmiş iş: alan işçi, daha öncelikli bir iş çıksa da gece olana kadar bırakmaz (yolu boşa gitmesin).
+var keep_worker := false
 var is_done := false
 ## PRODUCE ve GATHER: işin getirdiği kaynak (boş olabilir). İşçiler aynı kaynağa yığılmasın diye JobBoard bakar.
 var product: StringName = &""

@@ -189,7 +189,7 @@ func stake_wall() -> Wall:
 
 ## Kurulu Araştırma Masası'nda şimdi başlatılabilecek önerilen araştırma (yoksa null).
 func desk_research() -> ResearchData:
-	if state != State.BUILT or not building is ResearchDesk:
+	if state != State.BUILT or not is_instance_valid(building) or not building is ResearchDesk:
 		return null
 	var rm := ResearchManager.find(get_tree())
 	return rm.suggested() if rm != null else null

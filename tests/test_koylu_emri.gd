@@ -118,6 +118,7 @@ func run() -> int:
 	await _test_who_is_called()
 	await _test_role_stand()
 	await _test_limits()
+	await _test_far_obstacle()
 	await _test_with_soldiers()
 	await _test_save()
 	return failures
@@ -354,6 +355,41 @@ func _test_limits() -> void:
 		u.global_position.x = -200.0
 	DayNightManager.phase_time = DayNightManager.current_phase_length() - 2.0
 	check(um.call_villagers(player.global_position.x) == 0, "akşam duvar dışına çağrılmaz")
+	await _close_map()
+
+# --- Uzaktaki ödenmiş engel ---
+func _test_far_obstacle() -> void:
+	await _open_map()
+	_stock()
+	StoryState.set_flag(&"askeri_kayitlari")
+	var gate: RegionObstacle = null
+	for n in get_tree().get_nodes_in_group(Const.GROUP_OBSTACLES):
+		if (n as RegionObstacle).region_id == &"sanayi":
+			gate = n as RegionObstacle
+	check(gate != null and gate.keep_worker, "Sanayi barikatında iş yolda bırakılmaz")
+	gate.interact(player)
+	var w := gate.job.worker as Unit
+	check(w != null, "ödenince bir köylü yola çıkar")
+	# Yakında onarım ve inşaat ilan edilir: yoldaki köylü dönmez, evdeki alır.
+	var spot := Node2D.new()
+	map.add_child(spot)
+	for t in [Job.Type.REPAIR, Job.Type.BUILD]:
+		JobBoard.post(Job.new(t, spot, 1000.0))
+	await _physics(60)
+	check(gate.job.has_worker(w) and w.job == gate.job, "yoldaki köylü daha öncelikli işe dönmez")
+	# Gece iş düşer; sabah, onarımlar dururken yeniden bir köylü yola çıkar.
+	_night()
+	EventBus.night_started.emit(1)
+	await _physics()
+	check(gate.job != null and not gate.job.is_claimed(), "gece iş bırakılır")
+	_night(false)
+	EventBus.day_started.emit(2)
+	check(gate.job.is_claimed(), "sabah yeniden bir köylü gönderilir")
+	await _physics(60)
+	w = gate.job.worker as Unit
+	w.global_position.x = gate.get_work_point().global_position.x
+	await _wait(func() -> bool: return gate.is_cleared(), 60.0)
+	check(gate.is_cleared(), "engel o gün açılır")
 	await _close_map()
 
 # --- Askerlerle birlikte ---

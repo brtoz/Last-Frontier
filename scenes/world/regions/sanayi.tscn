@@ -116,6 +116,7 @@ cost = {
 &"metal": 10
 }
 work_required = 45.0
+keep_worker = true
 
 [node name="Caches" type="Node2D" parent="."]
 
@@ -142,10 +143,12 @@ cache_id = "sanayi_akaryakit"
 [node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(650, 0)
 encounter_id = "sanayi_1"
+gentle_first = true
 
 [node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1400, 0)
 encounter_id = "sanayi_2"
+gentle_first = true
 
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2450, 0)
@@ -169,6 +172,7 @@ document = ExtResource("q_doc_atlas_gunlugu_3")
 verb = "Konuş"
 title = "Selim"
 required_flags = PackedStringArray("askeri_kayitlari")
+heals_leader = true
 set_flag = "selim_tanisildi"
 dialogue = ExtResource("q_dlg_selim_tanisma")
 
@@ -180,6 +184,8 @@ cost = {
 "food": 15,
 "medicine": 6
 }
+bring_from_home = true
+heals_leader = true
 set_flag = "selim_ikmal"
 
 [node name="Secrets" type="Node2D" parent="."]

@@ -350,7 +350,7 @@ func _think_worker(delta: float) -> void:
 				var other := JobBoard.peek_best(self, global_position, INCOME_JOBS)
 				if other != null and JobBoard.value_of(other, self, global_position) > JobBoard.value_of(job, self, global_position) + INCOME_SWITCH_MARGIN:
 					_drop_job()
-		var better: Job = null if job != null and _job_ordered else _claim_job(_job_rank(job) if job != null else INF)
+		var better: Job = null if job != null and (_job_ordered or job.keep_worker) else _claim_job(_job_rank(job) if job != null else INF)
 		if better != null:
 			_drop_job()
 			_take_job(better)

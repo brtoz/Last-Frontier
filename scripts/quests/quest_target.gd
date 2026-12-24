@@ -9,6 +9,9 @@ const RING_IDS: Array[String] = ["wall", "watchtower"]
 ## o yoksa Karargâh'ı gösterir.
 const TEXT_CLEARING := "Köylüler yolu açıyor: bu arada yerleşimi güçlendir"  # i18n
 
+## Hedefe götürülecek malzeme eksik ve yapılacak hazırlık yok.
+const TEXT_GATHER := "Görev için malzeme biriktir: %s eksik"  # i18n
+
 ## Hedefin `from_x`'e en yakın yerinin x'i; yoksa NAN. `built`: bina hedefinde şimdiye dek kurulan sayı.
 static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:
 	if StringName(o.type) == QuestObjective.REACH_REGION:
@@ -34,11 +37,31 @@ static func trip_x(tree: SceneTree, o: QuestObjective, from_x: float, built := 0
 		return clampf(from_x, r.x_min() + 1.0, r.x_max() - 1.0) if r != null and not r.contains_x(from_x) else NAN
 	return x_for(tree, o, from_x, built)
 
-## Hedef yarına kalınca harcanmaması gereken bedel: açılacak engelinki.
+## Hedef yarına kalınca harcanmaması gereken bedel: açılacak engelinki ya da hedefe götürülecek malzeme.
 static func reserve(tree: SceneTree, o: QuestObjective) -> Dictionary:
 	for n: Node in nodes_for(tree, o) if StringName(o.type) == QuestObjective.UNLOCK_REGION else []:
 		return (n as RegionObstacle).pay_cost(null)
-	return {}
+	var p := _supply_point(tree, o)
+	return p.pay_cost(null) if p != null else {}
+
+## Hedefe yerleşimden götürülecek malzemenin eksiği; malzeme istemeyen ya da bedeli yeten hedefte boş.
+static func missing_goods(tree: SceneTree, o: QuestObjective) -> Dictionary:
+	var out := {}
+	var p := _supply_point(tree, o)
+	var cost := p.pay_cost(null) if p != null else {}
+	for type: StringName in cost:
+		var lack := int(cost[type]) - ResourceManager.get_amount(type)
+		if lack > 0:
+			out[type] = lack
+	return out
+
+static func _supply_point(tree: SceneTree, o: QuestObjective) -> StoryPoint:
+	if StringName(o.type) != QuestObjective.FLAG or SoldierPrep.applies(o) or NightPrep.applies(o):
+		return null
+	for n: Node in nodes_for(tree, o):
+		if n is StoryPoint and (n as StoryPoint).bring_from_home:
+			return n
+	return null
 
 ## Bölge açma hedefinin engelinde bedel ödenmiş, iş sürüyor mu.
 static func is_being_cleared(tree: SceneTree, o: QuestObjective) -> bool:

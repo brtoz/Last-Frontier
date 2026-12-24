@@ -317,8 +317,8 @@ msgstr "Note, under a list of drugs: \"With a research desk and some time, we co
 msgid "Bu o. Verilerle birlikte çalışırsa salgını durdurabiliriz."
 msgstr "This is it. Together with the data, it can stop the outbreak."
 
-msgid "Demek \"Lider\" sensin. İnsanlarının sesi buraya kadar geliyor."
-msgstr "So you're the \"Leader\". Your people's voices carry all the way here."
+msgid "Demek \"Lider\" sensin. Soluklan, yaranı bizimkiler sarsın."
+msgstr "So you're the \"Leader\". Catch your breath, let our people patch you up."
 
 msgid "Kartı biliyorum. Güvenlik şefi burada öldü, kart da bende kaldı."
 msgstr "I know about the card. The security chief died here, and I kept it."

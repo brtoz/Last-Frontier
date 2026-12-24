@@ -127,6 +127,7 @@ cost = {
 &"metal": 12
 }
 work_required = 50.0
+keep_worker = true
 
 [node name="Caches" type="Node2D" parent="."]
 

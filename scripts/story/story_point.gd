@@ -16,6 +16,10 @@ extends Interactable
 @export var required_flags: PackedStringArray = PackedStringArray()
 ## Etkileşimin bedeli, ör. {"fuel": 4}.
 @export var cost: Dictionary = {}
+## Bedel yerleşimden götürülür: yetmiyorsa görev satırı lideri buraya yollamaz, eksiği toplatır (`QuestTarget.missing_goods`).
+@export var bring_from_home := false
+## Etkileşimde liderin canı dolar: uzak yolun sonundaki barınakta yarası sarılır, dönüş yolunu sağ geçebilsin.
+@export var heals_leader := false
 ## Etkileşimde konan bayrak (yapıldı bilgisi de budur).
 @export var set_flag := ""
 ## Etkileşimde istenen diyalog.
@@ -59,9 +63,12 @@ func can_interact(_actor: Node) -> bool:
 func can_afford() -> bool:
 	return ResourceManager.can_afford(typed_cost(cost))
 
-func _on_interact(_actor: Node) -> void:
+func _on_interact(actor: Node) -> void:
 	if not typed_cost(cost).is_empty() and not ResourceManager.spend(typed_cost(cost)):
 		return
+	var leader := actor as Player
+	if heals_leader and leader != null:
+		leader.health.heal(leader.health.max_health)
 	if document:
 		var qm := QuestManager.find(get_tree())
 		if qm:

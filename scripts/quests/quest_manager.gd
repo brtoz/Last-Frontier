@@ -218,7 +218,7 @@ func _description(obj: QuestObjective) -> String:
 	if is_inside_tree() and SoldierPrep.applies(obj):
 		return SoldierPrep.text(get_tree(), obj)
 	if is_inside_tree() and QuestTarget.is_being_cleared(get_tree(), obj):
-		return UiStyle.tx(QuestTarget.TEXT_CLEARING)
+		return NightPrep.wait_text() if DayNightManager.is_night() else UiStyle.tx(QuestTarget.TEXT_CLEARING)
 	return NightPrep.text(get_tree(), obj) if is_inside_tree() and NightPrep.applies(obj) else obj.current_description()
 
 ## Görev satırının göstereceği durum: `progress()`, ama hedef uzaksa ve kalan gündüz gidiş dönüşe yetmiyorsa
@@ -235,9 +235,11 @@ func guide(quest_id: StringName) -> Dictionary:
 		p.description = _deferred_text(_objective(quest_id))
 	return p
 
-## Hedef yarın sabaha mı kaldı.
+## Hedef yarın sabaha mı kaldı; ya da oraya götürülecek malzeme eksik mi (toplanınca hedef döner).
 func is_deferred(quest_id: StringName) -> bool:
-	return _is_trip(quest_id) and _trip.is_deferred(get_tree(), quest_id, int(_active[_index_of(quest_id)].objective), _trip_x(quest_id))
+	if not _is_trip(quest_id):
+		return false
+	return not QuestTarget.missing_goods(get_tree(), _objective(quest_id)).is_empty() or _trip.is_deferred(get_tree(), quest_id, int(_active[_index_of(quest_id)].objective), _trip_x(quest_id))
 
 ## Yaralı lider önce iyileşmeli mi: uzak hedefe çıkmadan ya da hedef yarına kalmışken, yolu açılırken geceye hazırlıktan.
 func is_healing(quest_id: StringName) -> bool:
@@ -264,7 +266,13 @@ func _player_x() -> float:
 func _deferred_text(o: QuestObjective) -> String:
 	if not DayTrip.is_home(get_tree(), _player_x()):
 		return UiStyle.tx(TEXT_NIGHT_OUT if DayNightManager.is_night() else TEXT_GO_HOME)
-	return NightPrep.wait_text() if DayNightManager.is_night() else NightPrep.step_text(get_tree(), QuestTarget.reserve(get_tree(), o))
+	if DayNightManager.is_night():
+		return NightPrep.wait_text()
+	var reserve := QuestTarget.reserve(get_tree(), o)
+	var missing := QuestTarget.missing_goods(get_tree(), o)
+	if not missing.is_empty() and not NightPrep.is_evening() and NightPrep.step(get_tree(), reserve).is_empty():
+		return UiStyle.tx(QuestTarget.TEXT_GATHER) % BuildingData.format_cost(missing)
+	return NightPrep.step_text(get_tree(), reserve)
 
 ## Etkin hedef (yoksa null).
 func current_objective(quest_id: StringName) -> QuestObjective:
@@ -303,9 +311,14 @@ func main_targets() -> Array:
 	return out
 
 ## Bunların inşa noktaları: kurulacak boş nokta, yükseltilecek bina ya da hazırlıkta güçlendirilecek duvar. İnşa
-## noktasındaki hedef işareti buna bakar.
+## noktasındaki hedef işareti buna bakar. Yaralı lidere Karargâh'ın kendisi gösterilir: can yalnız dibinde dolar.
 func main_build_sites() -> Array[BuildSite]:
 	var out: Array[BuildSite] = []
+	if is_healing(_main_active()):
+		out.assign(get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES).filter(func(n: Node) -> bool:
+			var s := n as BuildSite
+			return s != null and s.state == BuildSite.State.BUILT and s.building_data != null and s.building_data.id == SettlementBounds.HQ_ID))
+		return out
 	out.assign(main_targets().filter(func(n: Node) -> bool: return n is BuildSite))
 	return out
 

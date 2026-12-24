@@ -118,7 +118,7 @@ func _scale_kinds(kinds: Array[StringName], want: int) -> void:
 		i += 1
 
 func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_sec: float) -> Array[Dictionary]:
-	var comp: Dictionary = config.final_composition() if final else config.composition(day, chapter)
+	var comp: Dictionary = config.final_composition(day) if final else config.composition(day, chapter)
 	var kinds: Array[StringName] = []
 	for kind in [&"walker", &"runner", &"brute", &"spitter"]:
 		for i in int(comp.get(kind, 0)):
@@ -128,7 +128,7 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 		_scale_kinds(kinds, config.scaled_count(kinds.size(), Settlement.population()))
 	if not final:
 		_scale_kinds(kinds, config.night_count(kinds.size(), day, is_plain_night(day, with_denek0)))
-	var groups := config.final_groups if final else config.group_count(day)
+	var groups := config.final_group_count(day) if final else config.group_count(day)
 	groups = clampi(groups, 1, maxi(kinds.size(), 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
 	var out: Array[Dictionary] = []
@@ -136,16 +136,27 @@ func build_plan(day: int, chapter: int, final: bool, with_denek0: bool, window_s
 	var per_group := int(ceil(float(kinds.size()) / float(groups)))
 	for g in groups:
 		var members := kinds.slice(g * per_group, mini((g + 1) * per_group, kinds.size()))
+		if final:
+			members = _brutes_first(members)
 		var n_second := int(round(float(members.size()) * second))
 		var primary := (day + g) % 2
 		for i in members.size():
-			var side := (1 - primary) if i < n_second else primary
+			# Finalde iki yan birlikte dolar; sıradan gecede grubun ikinci yanı önce doğar.
+			var is_second := i % 2 == 0 if final else i < n_second
+			var side := (1 - primary) if is_second else primary
 			# Grup üyeleri grup süresinin ilk yarısında art arda doğar.
 			var t := float(g) * group_len + group_len * 0.5 * float(i) / float(maxi(members.size(), 1))
 			out.append({"stats": config.stats_for(members[i]), "side": side, "time": t})
 	if with_denek0:
 		out.append({"stats": config.stats_for(&"denek0"), "side": day % 2, "time": window_sec * 0.5})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["time"]) < float(y["time"]))
+	return out
+
+## Finalde yavaş Brute'lar grubun önünde doğar: tükürücülerle birlikte varır, askerlerin ateşini üstlerine çekerler.
+## Yoksa hızlılar önden gelip ölüyor, 60 zombilik final son büyük geceden kolay geçiyordu.
+static func _brutes_first(members: Array[StringName]) -> Array[StringName]:
+	var out := members.filter(func(k: StringName) -> bool: return k == &"brute")
+	out.append_array(members.filter(func(k: StringName) -> bool: return k != &"brute"))
 	return out
 
 ## Yön oku: bugünün gecesindeki dalganın geleceği doğum noktaları (0 sol, 1 sağ),
@@ -204,7 +215,7 @@ func living_zombies() -> Array[Zombie]:
 
 ## Dalganın yönlere göre zombi sayısı [sol, sağ] (build_plan ile aynı dağılım, karıştırmasız).
 func wave_side_counts(day: int, chapter: int, final: bool, with_denek0: bool) -> Array[int]:
-	var comp: Dictionary = config.final_composition() if final else config.composition(day, chapter)
+	var comp: Dictionary = config.final_composition(day) if final else config.composition(day, chapter)
 	var total := 0
 	for kind in [&"walker", &"runner", &"brute", &"spitter"]:
 		total += int(comp.get(kind, 0))
@@ -212,7 +223,7 @@ func wave_side_counts(day: int, chapter: int, final: bool, with_denek0: bool) ->
 		total = config.scaled_count(total, Settlement.population())
 	if not final:
 		total = config.night_count(total, day, is_plain_night(day, with_denek0))
-	var groups := clampi(config.final_groups if final else config.group_count(day), 1, maxi(total, 1))
+	var groups := clampi(config.final_group_count(day) if final else config.group_count(day), 1, maxi(total, 1))
 	var second := 0.5 if final else config.second_side_ratio(day, chapter)
 	var per_group := int(ceil(float(total) / float(groups)))
 	var counts: Array[int] = [0, 0]
@@ -295,21 +306,20 @@ func _append_extra(kinds: Dictionary, side: int, delay_frac: float, window: floa
 func _process(delta: float) -> void:
 	if not wave_active:
 		return
+	_elapsed += delta * DayNightManager.time_scale
 	if final_charge_due():
 		for z in living_zombies():
 			z.charging = true
-	if plan.is_empty():
-		return
-	_elapsed += delta * DayNightManager.time_scale
 	while not plan.is_empty() and float(plan[0]["time"]) <= _elapsed:
 		var e: Dictionary = plan.pop_front()
 		_spawn_one(e["stats"], int(e["side"]))
 
 ## Final gecesinde sabah, dalga bitmeden gelmez: şafak vakti geçince kalanlar hücuma kalkar. Yoksa dış duvarın dibinde,
-## askerlerin menzili dışında kalan birkaç tükürücü geceyi güvenlik sınırına kadar uzatıyordu.
+## askerlerin menzili dışında kalan birkaç tükürücü geceyi güvenlik sınırına kadar uzatıyordu. Süre dalganın başından
+## sayılır: gecenin sonunda alınan kayıt dalgayı baştan kurar, o dalga da hemen hücumla gelmez.
 func final_charge_due() -> bool:
 	return is_final and wave_active and DayNightManager.is_night() \
-		and DayNightManager.phase_time >= DayNightManager.night_length * config.final_charge_fraction
+		and _elapsed >= DayNightManager.night_length * config.final_charge_fraction
 
 ## Yanın (0 sol, 1 sağ) doğum konumu: ortak yerleşim sınırının `config.spawn_distance` px ötesi. Oyuncu
 ## oranın yakınındaysa ekranında belirmesin diye daha dışarısı. Ek saldırılar da aynı kuralı kullanır.

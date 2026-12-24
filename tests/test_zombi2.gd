@@ -143,16 +143,20 @@ func _test_scaling() -> void:
 	# Zorluk can artırarak yükselmez.
 	check(cfg.brute_stats.max_health == BRUTE.max_health and cfg.walker_stats.max_health == WALKER.max_health, "canlar güne bağlı değil")
 	# Final.
-	var f := cfg.final_composition()
+	var f := cfg.final_composition(20)
 	check(f["walker"] > 0 and f["runner"] > 0 and f["brute"] > 0 and f["spitter"] > 0, "final: tüm türler")
 	var ftotal := int(f["walker"]) + int(f["runner"]) + int(f["brute"]) + int(f["spitter"])
 	check(ftotal == cfg.final_count, "final karışımı toplamı")
 	check(cfg.final_count > cfg.wave_size(1000, 10) , "final en büyük dalga")
-	# Son günlerin büyük dalgasından zayıf karışım, sayısı fazla da olsa finali kolaylaştırır.
-	var big := cfg.composition(20, 10)
-	var big_total := float(big["walker"] + big["runner"] + big["brute"] + big["spitter"])
-	for k in ["runner", "brute", "spitter"]:
-		check(float(f[k]) >= float(big[k]) / big_total * cfg.big_wave_max_count * 0.9, "final en az büyük gece kadar %s: %d" % [k, f[k]])
+	# Brute oranı kullanıcının onayladığı 0,12'dir (KARARLAR 67) ve güne bakmaz; hızlı oyuncunun finali hafif karışımla gelir.
+	var soon := cfg.final_composition(cfg.final_early_day - 2)
+	check(is_equal_approx(cfg.final_brute_ratio, 0.12) and f["brute"] == roundi(cfg.final_count * 0.12) and soon["brute"] == f["brute"], "finalde Brute oranı 0,12")
+	check(soon["spitter"] < f["spitter"] and cfg.final_group_count(cfg.final_early_day) > cfg.final_group_count(cfg.final_late_day), "erken final daha hafif karışım, daha çok grup")
+	var last := 0
+	for d in range(1, 31):
+		var c := cfg.final_composition(d)
+		check(c["walker"] + c["runner"] + c["brute"] + c["spitter"] == cfg.final_count and c["spitter"] >= last, "final %d. gün: toplam aynı, ağırlaşarak" % d)
+		last = c["spitter"]
 
 func _test_encounter_config() -> void:
 	var ec: EncounterConfig = load("res://data/encounters/encounters.tres")
@@ -357,14 +361,26 @@ func _test_final_night() -> void:
 	check(sides.size() == 2, "final iki yönden")
 	check(absi(int(sides.get(0, 0)) - int(sides.get(1, 0))) <= cfg.final_count / 4, "final yönleri dengeli")
 	check(cfg.final_count > cfg.wave_size(12, 10), "final normal dalgadan büyük")
+	# Brute'lar önden, iki yan birlikte gelir; ok sayısı planla aynıdır.
+	for d in [10, 20]:
+		var plan := wm.build_plan(d, 10, true, false, 20.0)
+		var n := cfg.final_group_count(d)
+		var lead := plan.slice(0, ceili(cfg.final_count / float(n)))
+		var brutes := lead.filter(func(e: Dictionary) -> bool: return (e["stats"] as ZombieStats).id == &"brute").size()
+		check(brutes == 0 or lead.slice(0, brutes).all(func(e: Dictionary) -> bool: return (e["stats"] as ZombieStats).id == &"brute"), "final %d. gün: grubun önünde Brute'lar" % d)
+		check(int(lead[0]["side"]) != int(lead[1]["side"]), "final %d. gün: iki yan birlikte" % d)
+		var left := plan.filter(func(e: Dictionary) -> bool: return int(e["side"]) == 0).size()
+		check(wm.wave_side_counts(d, 10, true, false) == [left, plan.size() - left], "final %d. gün: yön sayıları planla aynı" % d)
 	await _frames(60)
 	check(wm.spawned_count == cfg.final_count, "final dalgasının tamamı doğdu (%d)" % wm.spawned_count)
 	check(not StoryState.has_flag(&"final_gecesi_tamam"), "dalga sürerken final_gecesi_tamam yok")
 	# Şafak vakti geçince kalanlar hücuma kalkar; önce ve sıradan gecede kalkmaz.
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
-	DayNightManager.phase_time = DayNightManager.night_length * 0.5
+	wm._elapsed = DayNightManager.night_length * 0.5
 	check(not wm.final_charge_due(), "gece yarısı hücum yok")
-	DayNightManager.phase_time = DayNightManager.night_length * cfg.final_charge_fraction
+	DayNightManager.phase_time = DayNightManager.night_length * 0.99
+	check(not wm.final_charge_due(), "gecenin sonunda yüklenip baştan kurulan dalga hemen hücuma kalkmaz")
+	wm._elapsed = DayNightManager.night_length * cfg.final_charge_fraction
 	check(wm.final_charge_due(), "şafak vakti geçince hücum")
 	wm.is_final = false
 	check(not wm.final_charge_due(), "sıradan gecede hücum yok")

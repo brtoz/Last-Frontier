@@ -339,7 +339,9 @@ func _test_region_scenes() -> void:
 			for pt: EncounterPoint in pts:
 				check(pt.gentle_first == (pt.position.x > leyla.position.x), "hastane %s: yalnız Leyla'nın yolundaki noktalar hafif başlar" % pt.encounter_id)
 		if id == &"sanayi":
-			check(pts.all(func(pt: EncounterPoint) -> bool: return not pt.gentle_first), "sanayi: barikatın ardı olağan boyda")
+			var selim := r.get_node("Survivors/selim") as Node2D
+			for pt: EncounterPoint in pts:
+				check(pt.gentle_first == (pt.position.x < selim.position.x), "sanayi %s: yalnız Selim'in yolundaki noktalar hafif başlar" % pt.encounter_id)
 		if id == &"kasaba":
 			check(pts.all(func(pt: EncounterPoint) -> bool: return pt.gentle_first), "kasaba: ilk kurtarma ve Kemal yolundaki noktaların hepsi hafif başlar")
 		r.free()

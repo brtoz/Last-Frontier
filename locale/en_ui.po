@@ -1310,6 +1310,9 @@ msgid "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."
 msgstr "A great horde comes tomorrow night: strengthen the walls, gather soldiers."
 
 #: scripts/quests/quest_manager.gd
+msgid "Görev için malzeme biriktir: %s eksik"
+msgstr "Gather supplies for the quest: %s missing"
+
 msgid "Yaralısın: önce Karargâh'ın yanında iyileş"
 msgstr "You are hurt: heal beside the HQ first"
 

@@ -123,11 +123,11 @@ msgstr ""
 msgid "%s: %s (Gün %d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:111 scripts/world/obstacles/region_obstacle.gd:96 scripts/world/secrets/secret_room.gd:150
+#: scripts/buildings/build_site.gd:111 scripts/world/obstacles/region_obstacle.gd:116 scripts/world/secrets/secret_room.gd:150
 msgid "%s: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:114 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:99
+#: scripts/buildings/build_site.gd:114 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:119
 msgid "%s: %s eksik"
 msgstr ""
 
@@ -155,7 +155,7 @@ msgstr ""
 msgid "%s: karanlıkta açılamaz"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:875 scripts/world/obstacles/region_obstacle.gd:94
+#: scripts/ui/management_menu.gd:875 scripts/world/obstacles/region_obstacle.gd:114
 msgid "%s: kilitli"
 msgstr ""
 
@@ -175,7 +175,7 @@ msgstr ""
 msgid "%s: yarın ölecek, %s"
 msgstr ""
 
-#: scripts/world/obstacles/region_obstacle.gd:90
+#: scripts/world/obstacles/region_obstacle.gd:110
 msgid "%s: çalışılıyor (%%%d)"
 msgstr ""
 
@@ -649,6 +649,10 @@ msgstr ""
 
 #: scripts/ui/menu/settings_screen.gd:117
 msgid "Grafik kalitesi"
+msgstr ""
+
+#: scripts/quests/quest_target.gd:13
+msgid "Görev için malzeme biriktir: %s eksik"
 msgstr ""
 
 #: scripts/ui/quest_page.gd:96
@@ -1291,7 +1295,7 @@ msgstr ""
 msgid "yakıt yok, durdu"
 msgstr ""
 
-#: scripts/story/story_point.gd:46
+#: scripts/story/story_point.gd:50
 msgid "yetersiz"
 msgstr ""
 

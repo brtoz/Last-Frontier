@@ -60,8 +60,16 @@ extends Resource
 @export var final_count := 60
 @export var final_groups := 4
 @export var final_runner_ratio := 0.25
-@export var final_brute_ratio := 0.2
+## Kullanıcının onayladığı oran (KARARLAR 67); zorluk ötekilerle ayarlanır.
+@export var final_brute_ratio := 0.12
 @export var final_spitter_ratio := 0.2
+## Hikâyeyi hızlı bitirenin finali: `final_early_day`'e kadar bu karışım ve grup sayısı geçerlidir, `final_late_day`'e
+## doğru adım adım yukarıdakilere döner. Brute oranı ve zombi sayısı hep aynıdır.
+@export var final_early_day := 12
+@export var final_late_day := 18
+@export var final_early_groups := 4
+@export var final_early_runner_ratio := 0.25
+@export var final_early_spitter_ratio := 0.2
 ## Final gecesinde kalan zombilerin hücuma kalktığı gece oranı (`WaveManager.final_charge_due`). 1'den büyük: kapalı.
 @export var final_charge_fraction := 0.95
 ## Büyük dalga (KARARLAR 95): ilk günü ve kaç günde bir geldiği (0: kapalı). O gece sıradan dalga `big_wave_mult`
@@ -161,12 +169,20 @@ func composition(day: int, chapter := 0) -> Dictionary:
 	var spitters := mini(int(round(float(size) * spitter_ratio(day, chapter))), size - runners - brutes)
 	return {"walker": size - runners - brutes - spitters, "runner": runners, "brute": brutes, "spitter": spitters}
 
+## Finalin erken (0) ve geç (1) karışımı arasındaki yeri.
+func final_weight(day: int) -> float:
+	return clampf(float(day - final_early_day) / float(maxi(final_late_day - final_early_day, 1)), 0.0, 1.0)
+
+func final_group_count(day: int) -> int:
+	return roundi(lerpf(final_early_groups, final_groups, final_weight(day)))
+
 ## Final gecesinin karışımı.
-func final_composition() -> Dictionary:
+func final_composition(day: int) -> Dictionary:
 	var size := final_count
-	var runners := int(round(float(size) * final_runner_ratio))
+	var w := final_weight(day)
+	var runners := int(round(float(size) * lerpf(final_early_runner_ratio, final_runner_ratio, w)))
 	var brutes := int(round(float(size) * final_brute_ratio))
-	var spitters := int(round(float(size) * final_spitter_ratio))
+	var spitters := int(round(float(size) * lerpf(final_early_spitter_ratio, final_spitter_ratio, w)))
 	return {"walker": maxi(size - runners - brutes - spitters, 0), "runner": runners, "brute": brutes, "spitter": spitters}
 
 ## Zıt (ikinci) yönden gelen pay (0..side_ratio_max).

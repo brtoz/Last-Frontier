@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_dlg")
 id = &"selim_tanisma"
-lines = Array[Dictionary]([{"speaker": "Selim", "text": "Demek \"Lider\" sensin. İnsanlarının sesi buraya kadar geliyor."}, {"speaker": "Selim", "text": "Kartı biliyorum. Güvenlik şefi burada öldü, kart da bende kaldı."}, {"speaker": "Selim", "text": "Burada iki yüz kişi var ve kışa yiyeceğimiz yetmiyor. Neden sana vereyim?"}])
+lines = Array[Dictionary]([{"speaker": "Selim", "text": "Demek \"Lider\" sensin. Soluklan, yaranı bizimkiler sarsın."}, {"speaker": "Selim", "text": "Kartı biliyorum. Güvenlik şefi burada öldü, kart da bende kaldı."}, {"speaker": "Selim", "text": "Burada iki yüz kişi var ve kışa yiyeceğimiz yetmiyor. Neden sana vereyim?"}])
 choices = PackedStringArray()
 pauses_game = false

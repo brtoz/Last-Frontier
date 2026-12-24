@@ -32,6 +32,9 @@ enum State { INTACT, CLEARING, CLEARED }
 @export var required_research: StringName = &""
 ## İşçiler CLEAR işini alana kadar (J): iş, sahipsizken kendiliğinden ilerler.
 @export var debug_auto_clear := false
+## Yerleşimden uzak engel: işçi yolda işi bırakmaz (`Job.keep_worker`), gece yarım kalan iş sabah yeniden bir köylüye
+## verilir. Yoksa işçiler yakındaki onarımlara dönüyor, ödenen engel günlerce açılmıyordu.
+@export var keep_worker := false
 ## Otomatik temizlemede saniyedeki iş miktarı.
 @export var debug_clear_speed := 1.0
 ## Kayıt kimliği; boşsa düğüm adı kullanılır.
@@ -39,8 +42,12 @@ enum State { INTACT, CLEARING, CLEARED }
 ## İşçinin durduğu nokta engelin yerleşim tarafında, merkezden bu kadar uzakta (px).
 @export var work_offset := 32.0
 
+## Sahipsiz kalan uzak iş (`keep_worker`) için bu aralıkla (sn) köylü aranır.
+const STAFF_INTERVAL := 0.5
+
 var state: State = State.INTACT
 var job: Job = null
+var _staff_left := 0.0
 
 @onready var _blocker: StaticBody2D = $Blocker
 @onready var _blocker_shape: CollisionShape2D = $Blocker/CollisionShape2D
@@ -57,11 +64,24 @@ func _ready() -> void:
 	_blocker.collision_layer = Const.layer_bit(Const.LAYER_OBSTACLES)
 	_blocker.collision_mask = 0
 	_progress_width = _progress_fill.size.x
+	EventBus.day_started.connect(func(_d: int) -> void: _staff_far_job())
 	_set_state(state)
 
 func _process(delta: float) -> void:
-	if debug_auto_clear and state == State.CLEARING and job and not job.is_claimed():
+	if state != State.CLEARING or job == null or job.is_claimed():
+		return
+	if debug_auto_clear:
 		job.add_work(delta * debug_clear_speed)
+	elif keep_worker:
+		_staff_left -= delta
+		if _staff_left <= 0.0:
+			_staff_left = STAFF_INTERVAL
+			_staff_far_job()
+
+## Sabah, köylüler onarımlara dağılmadan önce; yetişmezse (yaralı köylü, yüklenen kayıt) biri boşa çıkınca.
+func _staff_far_job() -> void:
+	if keep_worker and state == State.CLEARING and job != null and not job.is_claimed():
+		UnitManager.staff(get_tree(), job)
 
 func is_cleared() -> bool:
 	return state == State.CLEARED
@@ -132,6 +152,7 @@ func _start_job(work_done: float) -> void:
 	_place_work_point()
 	job = Job.new(Job.Type.CLEAR, _work_point, work_required)
 	job.required_role = required_role
+	job.keep_worker = keep_worker
 	job.work_done = clampf(work_done, 0.0, job.work_required)
 	job.progressed.connect(_on_job_progressed)
 	job.completed.connect(_on_job_completed)
