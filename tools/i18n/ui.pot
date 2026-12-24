@@ -19,7 +19,7 @@ msgstr ""
 msgid "%s (%d zombi)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:137
+#: scripts/buildings/build_site.gd:143
 msgid "%s (%s gerekli)"
 msgstr ""
 
@@ -43,15 +43,15 @@ msgstr ""
 msgid "%s (%s): tamam, %s"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:135
+#: scripts/buildings/build_site.gd:141
 msgid "%s Sv.%d"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:266
+#: scripts/buildings/build_site.gd:287
 msgid "%s Sv.%d: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:269
+#: scripts/buildings/build_site.gd:290
 msgid "%s Sv.%d: %s eksik"
 msgstr ""
 
@@ -59,7 +59,7 @@ msgstr ""
 msgid "%s araştırması gerekli"
 msgstr ""
 
-#: scripts/research/research_manager.gd:170 scripts/ui/management_menu.gd:768
+#: scripts/research/research_manager.gd:180 scripts/ui/management_menu.gd:768
 msgid "%s eksik"
 msgstr ""
 
@@ -67,7 +67,7 @@ msgstr ""
 msgid "%s enfekte oldu: doktor ve ilaç gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:260
+#: scripts/buildings/build_site.gd:281
 msgid "%s geliştiriliyor (%%%d)"
 msgstr ""
 
@@ -235,11 +235,15 @@ msgstr ""
 msgid "Araç: yalnız gündüz"
 msgstr ""
 
+#: scripts/buildings/build_site.gd:139 scripts/buildings/build_site.gd:279
+msgid "Araştır: %s"
+msgstr ""
+
 #: scripts/ui/management_menu.gd:29
 msgid "Araştırma"
 msgstr ""
 
-#: scripts/research/research_manager.gd:167
+#: scripts/research/research_manager.gd:177
 msgid "Araştırma Masası gerekli"
 msgstr ""
 
@@ -299,7 +303,7 @@ msgstr ""
 msgid "Başarısız"
 msgstr ""
 
-#: scripts/research/research_manager.gd:160
+#: scripts/research/research_manager.gd:170
 msgid "Başka araştırma sürüyor: %s"
 msgstr ""
 
@@ -311,27 +315,27 @@ msgstr ""
 msgid "Belgeler"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:25
+#: scripts/quests/night_prep.gd:27
 msgid "Beşinci geceye hazırlan: Karargâh'ı geliştir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:24
+#: scripts/quests/night_prep.gd:26
 msgid "Beşinci geceye hazırlan: birini silahlandır"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:22
+#: scripts/quests/night_prep.gd:24
 msgid "Beşinci geceye hazırlan: duvarları güçlendir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:23
+#: scripts/quests/night_prep.gd:25
 msgid "Beşinci geceye hazırlan: kamptan birini işe al"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:26
+#: scripts/quests/night_prep.gd:28
 msgid "Beşinci geceye hazırlan: yeni bir bina kur"
 msgstr ""
 
-#: scripts/research/research_manager.gd:156
+#: scripts/research/research_manager.gd:166
 msgid "Bilinmeyen araştırma"
 msgstr ""
 
@@ -575,35 +579,39 @@ msgstr ""
 msgid "Gece sürüsü soldan gelecek"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:18
-msgid "Geceye hazırlan: Karargâh'ı geliştir"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:17
-msgid "Geceye hazırlan: duvarları güçlendir"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:15
-msgid "Geceye hazırlan: işe almak için %s gerekli"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:13
-msgid "Geceye hazırlan: kamptan birini işe al"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:14
-msgid "Geceye hazırlan: silah askısında birini silahlandır"
-msgstr ""
-
-#: scripts/quests/night_prep.gd:16
-msgid "Geceye hazırlan: silahlandırmak için %s gerekli"
+#: scripts/quests/night_prep.gd:20
+msgid "Geceye hazırlan: Araştırma Masası'nda araştırma başlat"
 msgstr ""
 
 #: scripts/quests/night_prep.gd:19
+msgid "Geceye hazırlan: Karargâh'ı geliştir"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:18
+msgid "Geceye hazırlan: duvarları güçlendir"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:16
+msgid "Geceye hazırlan: işe almak için %s gerekli"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:14
+msgid "Geceye hazırlan: kamptan birini işe al"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:15
+msgid "Geceye hazırlan: silah askısında birini silahlandır"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:17
+msgid "Geceye hazırlan: silahlandırmak için %s gerekli"
+msgstr ""
+
+#: scripts/quests/night_prep.gd:21
 msgid "Geceye hazırlan: yeni bir bina kur"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:20
+#: scripts/quests/night_prep.gd:22
 msgid "Geceyi duvarın arkasında bekle"
 msgstr ""
 
@@ -611,7 +619,7 @@ msgstr ""
 msgid "Geliştir"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:270
+#: scripts/buildings/build_site.gd:291
 msgid "Geliştir: %s Sv.%d (%s)"
 msgstr ""
 
@@ -703,7 +711,7 @@ msgstr ""
 msgid "Henüz belge bulunmadı"
 msgstr ""
 
-#: scripts/research/research_manager.gd:165
+#: scripts/research/research_manager.gd:175
 msgid "Henüz keşfedilmedi"
 msgstr ""
 
@@ -763,11 +771,11 @@ msgstr ""
 msgid "Kayıt okunamadı"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:133
+#: scripts/buildings/build_site.gd:136
 msgid "Kazık çak (%d/%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:258
+#: scripts/buildings/build_site.gd:276
 msgid "Kazık çak (%s)"
 msgstr ""
 
@@ -987,7 +995,7 @@ msgstr ""
 msgid "Sür: hedef seç"
 msgstr ""
 
-#: scripts/research/research_manager.gd:160
+#: scripts/research/research_manager.gd:170
 msgid "Sürüyor"
 msgstr ""
 
@@ -1011,7 +1019,7 @@ msgstr ""
 msgid "Tamamlananlar"
 msgstr ""
 
-#: scripts/research/research_manager.gd:158
+#: scripts/research/research_manager.gd:168
 msgid "Tamamlandı"
 msgstr ""
 
@@ -1327,7 +1335,7 @@ msgstr ""
 msgid "Öldürülen zombi: %d"
 msgstr ""
 
-#: scripts/research/research_manager.gd:163
+#: scripts/research/research_manager.gd:173
 msgid "Önce: %s"
 msgstr ""
 
@@ -1407,7 +1415,7 @@ msgstr ""
 msgid "Şehir barikatı: önce Yer Altı kayıtları"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:21
+#: scripts/quests/night_prep.gd:23
 msgid "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"
 msgstr ""
 

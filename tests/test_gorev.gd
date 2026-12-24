@@ -319,6 +319,21 @@ func _test_rewards_and_dialogue() -> void:
 	check(StoryState.chapter == 4, "bölüm ödülü")
 	check(qm.is_active(&"r_next"), "ödül görevi başlatır")
 	check(_events.find("done:r_q") < _events.find("start:r_next"), "önce tamamlandı, sonra yeni görev")
+	# Günü gelmeden biten görev kaynak vermez (6. bölümün ilacı ilk 9 günün dengesini değiştirmez).
+	var day0 := DayNightManager.day
+	for late in [false, true]:
+		var g := _quest(StringName("r_gun%s" % late), [_obj(QuestObjective.FLAG, "r_gun%s" % late)])
+		g.reward_resources = {"wood": 3}
+		g.reward_from_day = 10
+		qm.register(g)
+		check(qm.start(g.id), "gün şartlı görev başlar")
+		var w := ResourceManager.get_amount(Const.RES_WOOD)
+		DayNightManager.day = 10 if late else 9
+		StoryState.set_flag(StringName("r_gun%s" % late))
+		check(qm.is_completed(g.id) and ResourceManager.get_amount(Const.RES_WOOD) == w + (3 if late else 0), "ödül %s" % ("gününde verilir" if late else "erken verilmez"))
+	DayNightManager.day = day0
+	var b6: QuestData = load("res://data/quests/bolum6_ipuclari.tres")
+	check(int(b6.reward_resources.get("medicine", 0)) > 0 and b6.reward_from_day == 10, "6. bölümün ilacı 10. günden başlar")
 	ResourceManager.set_capacity(Const.RES_METAL, -1)
 
 func _test_dialogue_choice() -> void:

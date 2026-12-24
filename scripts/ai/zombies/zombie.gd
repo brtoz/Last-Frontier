@@ -54,6 +54,10 @@ var _roam_returning := false
 var _roam_goal_x := 0.0
 var _roam_wait := 0.0
 
+## Hücum (final gecesinin sonu, `WaveManager`): menzilli tür de binaların önünde durmaz, yerleşimin kalbine yürür;
+## yalnız yolunu kesen binayı ve menziline giren birliği vurur.
+var charging := false
+
 var _blocking_building: Node2D = null
 ## Kükremeyle gelen hız artışı (O): kalan süre ve çarpan.
 var _haste_time := 0.0
@@ -187,7 +191,11 @@ func _think_ranged() -> void:
 		target = unit
 		_set_state(State.ATTACK)
 		return
-	var building := _search(1, BUILDING_GROUPS, attack.attack_range)
+	var building: Node2D = null
+	if not charging:
+		building = _search(1, BUILDING_GROUPS, attack.attack_range)
+	elif Targeting.is_alive(_blocking_building):
+		building = _blocking_building
 	if building:
 		target = building
 		_set_state(State.ATTACK)

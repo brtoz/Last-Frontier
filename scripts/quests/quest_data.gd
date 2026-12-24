@@ -26,6 +26,8 @@ extends Resource
 @export_group("Ödüller")
 ## Depoya eklenir, ör. {"wood": 20}. Kapasite doluysa fazlası kaybolur.
 @export var reward_resources: Dictionary = {}
+## Kaynak ödülü bu günden başlayarak verilir; görev daha erken biterse verilmez (0: her gün).
+@export var reward_from_day := 0
 ## StoryState'e konacak bayraklar.
 @export var reward_flags: PackedStringArray = PackedStringArray()
 ## 0'dan büyükse StoryState.set_chapter(set_chapter).
@@ -42,3 +44,7 @@ extends Resource
 @export_group("Başarısızlık")
 ## Görev etkinken bu bayrak konursa görev başarısız olur (boş: başarısız olamaz).
 @export var fail_flag := ""
+
+## Görev bugün biterse gelecek kaynak ödülü.
+func current_reward() -> Dictionary:
+	return reward_resources if DayNightManager.day >= reward_from_day else {}

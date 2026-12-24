@@ -220,6 +220,26 @@ func _test_start_and_finish() -> BuildSite:
 	StoryState.set_flag(&"askeri_kayitlari")
 	check(_rm.can_start(&"silah_gelistirme"), "bayrak gelince açılır")
 
+	# Öneri: 10. günden önce yok; sonra sıradaki açık araştırma masada ödenir, hazırlık satırı masayı gösterir.
+	_rich()
+	DayNightManager.day = _rm.tree.guide_from_day - 1
+	check(_rm.suggested() == null and not desk_site.can_interact(null), "öneri günü gelmeden masa sunulmaz")
+	DayNightManager.day = _rm.tree.guide_from_day
+	for id in _rm.tree.guide_order:
+		check(_rm.get_research(id) != null, "önerilen araştırma var: %s" % id)
+	var next := _rm.suggested()
+	check(next != null and next.id == &"celik_takviye", "öneri: sıradaki açık araştırma")
+	check(desk_site.can_interact(null) and desk_site.pay_cost(null) == Interactable.typed_cost(next.cost), "öneri masada bedeliyle sunulur")
+	var step := NightPrep.step(get_tree())
+	check(step.size() == 2 and step[0] == &"research" and step[1] == [desk_site], "hazırlık satırı masayı gösterir")
+	desk_site.interact(null)
+	check(_rm.active() == &"celik_takviye" and _rm.suggested() == null and not desk_site.can_interact(null), "masada ödenince başlar, sürerken öneri yok")
+	_rm.cancel()
+	ResourceManager.reset()
+	check(_rm.suggested() == null, "kaynak yetmezken öneri yok")
+	DayNightManager.day = 1
+	_rich()
+
 	# İptal: maliyet iade edilir.
 	var m0 := _amt(Const.RES_METAL)
 	check(_rm.start(&"silah_gelistirme") and _amt(Const.RES_METAL) < m0, "silah geliştirme başladı")

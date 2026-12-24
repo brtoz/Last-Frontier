@@ -151,8 +151,8 @@ func _add_active_quest(qm: QuestManager, id: StringName, is_main: bool) -> void:
 			else:
 				_quest_list.add_child(UiStyle.make_label("  · %s" % text, UiStyle.STONE_MID))
 	# X1: kaynak ödülü ikonlarla
-	if q != null and not q.reward_resources.is_empty():
-		var rb := UiIcons.cost_box(q.reward_resources, "  " + tr("Ödül:"), {}, "", UiStyle.GOOD)
+	if q != null and not q.current_reward().is_empty():
+		var rb := UiIcons.cost_box(q.current_reward(), "  " + tr("Ödül:"), {}, "", UiStyle.GOOD)
 		rb.name = "RewardBox"
 		_quest_list.add_child(rb)
 

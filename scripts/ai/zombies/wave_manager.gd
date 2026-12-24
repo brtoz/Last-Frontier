@@ -293,12 +293,23 @@ func _append_extra(kinds: Dictionary, side: int, delay_frac: float, window: floa
 	return list.size()
 
 func _process(delta: float) -> void:
-	if not wave_active or plan.is_empty():
+	if not wave_active:
+		return
+	if final_charge_due():
+		for z in living_zombies():
+			z.charging = true
+	if plan.is_empty():
 		return
 	_elapsed += delta * DayNightManager.time_scale
 	while not plan.is_empty() and float(plan[0]["time"]) <= _elapsed:
 		var e: Dictionary = plan.pop_front()
 		_spawn_one(e["stats"], int(e["side"]))
+
+## Final gecesinde sabah, dalga bitmeden gelmez: şafak vakti geçince kalanlar hücuma kalkar. Yoksa dış duvarın dibinde,
+## askerlerin menzili dışında kalan birkaç tükürücü geceyi güvenlik sınırına kadar uzatıyordu.
+func final_charge_due() -> bool:
+	return is_final and wave_active and DayNightManager.is_night() \
+		and DayNightManager.phase_time >= DayNightManager.night_length * config.final_charge_fraction
 
 ## Yanın (0 sol, 1 sağ) doğum konumu: ortak yerleşim sınırının `config.spawn_distance` px ötesi. Oyuncu
 ## oranın yakınındaysa ekranında belirmesin diye daha dışarısı. Ek saldırılar da aynı kuralı kullanır.

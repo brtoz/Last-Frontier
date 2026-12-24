@@ -8,6 +8,7 @@ class_name NightPrep
 ## kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini, duvarlara yapılacak iş kalmadıysa
 ## boş bina noktasını ve kazığı gösterir (`step`); hiçbirine kaynak yoksa hedefin kendi metni kalır ve ok
 ## sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
+## 10. günden (`ResearchTree.guide_from_day`) başlayarak yıkık duvardan hemen sonra Araştırma Masası'nın önerdiği araştırma gelir.
 ## Aynı sıra, uzak hedefi yarına kalan (`DayTrip`) ya da yolu açılan görevin satırında da kullanılır (`step`).
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
@@ -16,6 +17,7 @@ const TEXT_RECRUIT_SHORT := "Geceye hazırlan: işe almak için %s gerekli"  # i
 const TEXT_ARM_SHORT := "Geceye hazırlan: silahlandırmak için %s gerekli"  # i18n
 const TEXT_WALLS := "Geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_HQ := "Geceye hazırlan: Karargâh'ı geliştir"  # i18n
+const TEXT_RESEARCH := "Geceye hazırlan: Araştırma Masası'nda araştırma başlat"  # i18n
 const TEXT_BUILD := "Geceye hazırlan: yeni bir bina kur"  # i18n
 const TEXT_WAIT := "Geceyi duvarın arkasında bekle"  # i18n
 const TEXT_WAIT_DAY := "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"  # i18n
@@ -27,6 +29,7 @@ const TEXT_HORDE_BUILD := "Beşinci geceye hazırlan: yeni bir bina kur"  # i18n
 ## Hazırlık adımı (`step`) → [sıradan gecenin, büyük sürünün metni].
 const STEP_TEXTS := {
 	&"walls": [TEXT_WALLS, TEXT_HORDE], &"recruit": [TEXT_RECRUIT, TEXT_HORDE_RECRUIT], &"arm": [TEXT_ARM, TEXT_HORDE_ARM],
+	&"research": [TEXT_RESEARCH, TEXT_RESEARCH],
 	&"hq": [TEXT_HQ, TEXT_HORDE_HQ], &"build": [TEXT_BUILD, TEXT_HORDE_BUILD], &"stakes": [TEXT_WALLS, TEXT_HORDE],
 }
 const WAVES: WaveConfig = preload("res://data/zombies/wave_config.tres")
@@ -103,6 +106,9 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	empty = affordable(empty, reserve)
 	if not empty.is_empty():
 		return [&"walls", empty]
+	var desks := affordable(_research_desks(tree), reserve)
+	if not desks.is_empty():
+		return [&"research", desks]
 	var walls := _wall_sites(tree, reserve)
 	var upgrades := walls.filter(func(i: Interactable) -> bool: return (i as BuildSite).stake_wall() == null)
 	if not upgrades.is_empty():
@@ -145,6 +151,15 @@ static func _open_plots(tree: SceneTree, reserve := {}) -> Array[Interactable]:
 		elif is_empty and not s.is_locked() and not s.is_gated() and not s.missing_builder():
 			out.append(s)
 	return affordable(out, reserve)
+
+## Önerilen araştırması başlatılabilen masa.
+static func _research_desks(tree: SceneTree) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s != null and s.desk_research() != null:
+			out.append(s)
+	return out
 
 ## Yükseltmesi ya da kazığı şimdi ödenebilen duvarlar.
 static func _wall_sites(tree: SceneTree, reserve := {}) -> Array[Interactable]:

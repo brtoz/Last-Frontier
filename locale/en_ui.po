@@ -37,6 +37,10 @@ msgstr "Drive stakes (%d/%d)"
 msgid "Kazık çak (%s)"
 msgstr "Drive stakes (%s)"
 
+#: scripts/buildings/build_site.gd
+msgid "Araştır: %s"
+msgstr "Research: %s"
+
 #: scripts/buildings/build_site.gd:145
 msgid "%s Sv.%d: %s araştırması gerekli"
 msgstr "%s Lv.%d: needs %s research"
@@ -1258,6 +1262,10 @@ msgstr "Prepare for night: upgrade the Headquarters"
 
 msgid "Geceye hazırlan: yeni bir bina kur"
 msgstr "Prepare for night: build a new building"
+
+#: scripts/quests/night_prep.gd
+msgid "Geceye hazırlan: Araştırma Masası'nda araştırma başlat"
+msgstr "Prepare for night: start research at the Research Desk"
 
 msgid "Gece olmadan yerleşime dön"
 msgstr "Return to the settlement before night"

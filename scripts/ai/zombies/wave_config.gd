@@ -62,6 +62,8 @@ extends Resource
 @export var final_runner_ratio := 0.25
 @export var final_brute_ratio := 0.2
 @export var final_spitter_ratio := 0.2
+## Final gecesinde kalan zombilerin hücuma kalktığı gece oranı (`WaveManager.final_charge_due`). 1'den büyük: kapalı.
+@export var final_charge_fraction := 0.95
 ## Büyük dalga (KARARLAR 95): ilk günü ve kaç günde bir geldiği (0: kapalı). O gece sıradan dalga `big_wave_mult`
 ## katıdır (en çok `big_wave_max_count`), ertesi gece `after_big_mult` katına iner: toplam zorluk aynı kalır.
 @export var big_wave_first_day := 5

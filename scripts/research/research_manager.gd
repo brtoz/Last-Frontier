@@ -136,6 +136,16 @@ func available() -> Array[ResearchData]:
 			out.append(r)
 	return out
 
+## Masada önerilen sıradaki araştırma: `ResearchTree.guide_order`'daki ilk açık araştırma. Araştırma sürerken, masa
+## yokken, kaynak yetmezken ve `guide_from_day`'den önce null.
+func suggested() -> ResearchData:
+	if _active != &"" or DayNightManager.day < tree.guide_from_day or not has_desk():
+		return null
+	for id in tree.guide_order:
+		if status(id) == Status.AVAILABLE:
+			return get_research(id) if can_start(id) else null
+	return null
+
 func status(id: StringName) -> Status:
 	if is_done(id):
 		return Status.DONE

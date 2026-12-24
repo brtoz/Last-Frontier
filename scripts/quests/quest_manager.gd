@@ -478,8 +478,9 @@ func _complete(quest_id: StringName) -> void:
 
 ## Ödüller: kaynak (kapasite doluysa fazlası kaybolur), bayraklar, bölüm.
 func _apply_rewards(q: QuestData) -> void:
-	for type in q.reward_resources:
-		var amount := int(q.reward_resources[type])
+	var reward := q.current_reward()
+	for type in reward:
+		var amount := int(reward[type])
 		if amount > 0:
 			ResourceManager.add(StringName(type), amount)
 	for f in q.reward_flags:

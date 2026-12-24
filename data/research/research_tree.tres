@@ -22,3 +22,5 @@
 [resource]
 script = ExtResource("1_tree")
 researches = Array[ExtResource("2_data")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15")])
+guide_order = Array[StringName]([&"gelismis_duvarlar", &"asker_egitimi", &"celik_takviye", &"silah_gelistirme", &"guclendirilmis_kuleler"])
+guide_from_day = 10

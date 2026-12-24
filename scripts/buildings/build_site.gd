@@ -91,7 +91,7 @@ func can_interact(_actor: Node) -> bool:
 	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact reddeder (`deny`).
 	if building_data == null or not revealed:
 		return false
-	return state == State.EMPTY or (state == State.BUILT and (can_upgrade_now_or_later() or stake_wall() != null))
+	return state == State.EMPTY or (state == State.BUILT and (can_upgrade_now_or_later() or stake_wall() != null or desk_research() != null))
 
 func get_prompt() -> String:
 	if building_data == null:
@@ -123,6 +123,9 @@ func pay_cost(_actor: Node) -> Dictionary:
 	var w := stake_wall()
 	if w != null:
 		return w.stake_cost()
+	var r := desk_research()
+	if r != null:
+		return typed_cost(r.cost)
 	var ld := next_level_data()
 	return typed_cost(ld.cost) if ld != null and not is_upgrading() and _upgrade_researched(ld) else {}
 
@@ -131,6 +134,9 @@ func get_title() -> String:
 	var w := stake_wall()
 	if w != null:
 		return tr("Kazık çak (%d/%d)") % [w.stake_rows() + 1, Wall.max_rows()]
+	var r := desk_research()
+	if r != null:
+		return tr("Araştır: %s") % tr(r.title)
 	if state == State.BUILT:
 		title = tr("%s Sv.%d") % [title, level() + 1]
 	if missing_builder():
@@ -181,6 +187,13 @@ func stake_wall() -> Wall:
 	var qm := QuestManager.find(get_tree())
 	return null if qm != null and qm.wants_upgrade(building_data.id) and next_level_data() != null else w
 
+## Kurulu Araştırma Masası'nda şimdi başlatılabilecek önerilen araştırma (yoksa null).
+func desk_research() -> ResearchData:
+	if state != State.BUILT or not building is ResearchDesk:
+		return null
+	var rm := ResearchManager.find(get_tree())
+	return rm.suggested() if rm != null else null
+
 func _upgrade_researched(ld: BuildingLevel) -> bool:
 	return ld.required_research == &"" or ResearchManager.is_research_done(get_tree(), ld.required_research)
 
@@ -188,6 +201,11 @@ func _on_interact(_actor: Node) -> void:
 	if building_data == null:
 		return
 	if state == State.BUILT:
+		var r := desk_research()
+		if r != null:
+			if not ResearchManager.find(get_tree()).start(r.id):
+				deny()
+			return
 		var w := stake_wall()
 		if not (w.order_stakes() if w != null else start_upgrade()):
 			deny()
@@ -256,6 +274,9 @@ func _upgrade_prompt() -> String:
 	var w := stake_wall()
 	if w != null:
 		return tr("Kazık çak (%s)") % BuildingData.format_cost(w.stake_cost())
+	var r := desk_research()
+	if r != null:
+		return "%s (%s)" % [tr("Araştır: %s") % tr(r.title), BuildingData.format_cost(r.cost)]
 	if is_upgrading():
 		return tr("%s geliştiriliyor (%%%d)") % [tr(building_data.display_name), int(job.ratio() * 100.0)]
 	var ld := next_level_data()
@@ -382,7 +403,7 @@ func _set_state(s: State) -> void:
 	if s != State.EMPTY and not revealed:
 		revealed = true
 		visible = true
-	set_deferred("monitorable", revealed and (s == State.EMPTY or (s == State.BUILT and building_data != null and building_data.max_level() > 1)))
+	set_deferred("monitorable", revealed and (s == State.EMPTY or (s == State.BUILT and building_data != null and (building_data.max_level() > 1 or building is ResearchDesk))))
 	_refresh_visual()
 
 func _refresh_visual() -> void:

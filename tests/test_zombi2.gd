@@ -30,6 +30,7 @@ func run() -> int:
 	await _test_brute_unit_priority()
 	await _test_spitter_hits_behind_wall()
 	await _test_spitter_holds_distance()
+	await _test_spitter_charges()
 	await _test_roaming_spitter_ignores_units()
 	await _test_denek0_flag_and_death()
 	await _test_roar()
@@ -147,6 +148,11 @@ func _test_scaling() -> void:
 	var ftotal := int(f["walker"]) + int(f["runner"]) + int(f["brute"]) + int(f["spitter"])
 	check(ftotal == cfg.final_count, "final karışımı toplamı")
 	check(cfg.final_count > cfg.wave_size(1000, 10) , "final en büyük dalga")
+	# Son günlerin büyük dalgasından zayıf karışım, sayısı fazla da olsa finali kolaylaştırır.
+	var big := cfg.composition(20, 10)
+	var big_total := float(big["walker"] + big["runner"] + big["brute"] + big["spitter"])
+	for k in ["runner", "brute", "spitter"]:
+		check(float(f[k]) >= float(big[k]) / big_total * cfg.big_wave_max_count * 0.9, "final en az büyük gece kadar %s: %d" % [k, f[k]])
 
 func _test_encounter_config() -> void:
 	var ec: EncounterConfig = load("res://data/encounters/encounters.tres")
@@ -221,6 +227,19 @@ func _test_spitter_holds_distance() -> void:
 	sp.queue_free()
 	wall.queue_free()
 	await _frames(1)
+
+## Final gecesinin sonunda hücuma kalkan tükürücü yolunu kesmeyen binanın önünde durmaz.
+func _test_spitter_charges() -> void:
+	var wall := _make_wall(100.0, 1000.0)
+	wall.collision_layer = 0  # atölye gibi: yolu kesmez
+	var sp := _make_zombie(SPITTER, 200.0, -400.0)
+	sp.charging = true
+	await _frames(60 * 2)
+	check(absf(sp.global_position.x - 100.0) < SPITTER.hold_distance - 12.0, "hücumdaki Spitter binanın önünde durmadı (%.0f)" % sp.global_position.x)
+	check(is_equal_approx(_health(wall), 1000.0), "hücumdaki Spitter yolunu kesmeyen binaya vurmadı")
+	sp.queue_free()
+	wall.queue_free()
+	await _frames(2)
 
 func _test_roaming_spitter_ignores_units() -> void:
 	# KARARLAR 22: dolaşan zombiler yalnızca oyuncuyu hedefler.
@@ -341,6 +360,19 @@ func _test_final_night() -> void:
 	await _frames(60)
 	check(wm.spawned_count == cfg.final_count, "final dalgasının tamamı doğdu (%d)" % wm.spawned_count)
 	check(not StoryState.has_flag(&"final_gecesi_tamam"), "dalga sürerken final_gecesi_tamam yok")
+	# Şafak vakti geçince kalanlar hücuma kalkar; önce ve sıradan gecede kalkmaz.
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	DayNightManager.phase_time = DayNightManager.night_length * 0.5
+	check(not wm.final_charge_due(), "gece yarısı hücum yok")
+	DayNightManager.phase_time = DayNightManager.night_length * cfg.final_charge_fraction
+	check(wm.final_charge_due(), "şafak vakti geçince hücum")
+	wm.is_final = false
+	check(not wm.final_charge_due(), "sıradan gecede hücum yok")
+	wm.is_final = true
+	await _frames(2)
+	check(wm.living_zombies().all(func(z: Zombie) -> bool: return z.charging), "kalan zombiler hücumda")
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	DayNightManager.phase_time = 0.0
 	var cleared := [-1]
 	var on_cleared := func(d: int) -> void: cleared[0] = d
 	EventBus.wave_cleared.connect(on_cleared)
