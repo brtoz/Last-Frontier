@@ -128,25 +128,25 @@ func _test_settings() -> void:
 	await get_tree().process_frame
 	s.open()
 	check(s.is_open() and s.visible, "ayarlar açık")
-	for row: Array in SettingsScreen.VOLUME_ROWS:
+	for row: Array in SettingsForm.VOLUME_ROWS:
 		var bus: StringName = row[0]
-		check(s.slider(bus) != null, "kaydırıcı: %s" % bus)
-		s.slider(bus).value = 0.35
+		check(s.form().slider(bus) != null, "kaydırıcı: %s" % bus)
+		s.form().slider(bus).value = 0.35
 		check(is_equal_approx(Settings.get_volume(bus), 0.35), "kaydırıcı Settings'i değiştirir: %s" % bus)
-		check(s.slider(bus).custom_minimum_size.y >= 32.0, "kaydırıcı en az 32 px: %s" % bus)
+		check(s.form().slider(bus).custom_minimum_size.y >= 32.0, "kaydırıcı en az 32 px: %s" % bus)
 	var idx := AudioServer.get_bus_index(&"Music")
 	check(idx < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(idx)) - 0.35) < 0.02, "ses kanalına anında uygulandı")
 	Settings.set_volume(&"SFX", 0.8)
-	check(is_equal_approx(s.slider(&"SFX").value, 0.8), "Settings değişince kaydırıcı eşitlenir")
+	check(is_equal_approx(s.form().slider(&"SFX").value, 0.8), "Settings değişince kaydırıcı eşitlenir")
 	for q in 3:
-		s.quality_button(q).pressed.emit()
+		s.form().quality_button(q).pressed.emit()
 		check(int(Settings.quality) == q, "kalite düğmesi %d" % q)
-	s.fps_button(30).pressed.emit()
+	s.form().fps_button(30).pressed.emit()
 	check(Settings.fps_limit == 30 and Engine.max_fps == 30, "FPS 30")
-	s.fps_button(60).pressed.emit()
+	s.form().fps_button(60).pressed.emit()
 	check(Settings.fps_limit == 60 and Engine.max_fps == 60, "FPS 60")
 	HintStore.mark_seen(&"move")
-	s.hint_reset_button().pressed.emit()
+	s.form().hint_reset_button().pressed.emit()
 	check(not HintStore.is_seen(&"move"), "ipuçları sıfırlanır")
 	s.back_button().pressed.emit()
 	check(not s.is_open(), "Geri ayarları kapatır")
@@ -188,10 +188,18 @@ func _test_pause_and_back() -> void:
 	check(mgmt.is_open() and get_tree().paused, "yönetim ekranı açık")
 	check(App.handle_back() == &"closed_management" and not mgmt.is_open() and not get_tree().paused, "geri: açık pencereyi kapatır")
 	check(not pm.is_open(), "pencere kapanınca duraklatma açılmadı")
-	# Yönetim ekranındaki Duraklat düğmesi
+	# Yönetim ekranı duraklatma menüsünün işlerini de yapar: ayarlar, kaydet ve ana menü.
 	mgmt.open()
-	mgmt.pause_button().pressed.emit()
-	check(not mgmt.is_open() and pm.is_open() and get_tree().paused, "Duraklat düğmesi: yönetim kapanır, duraklatma açılır")
+	mgmt.select_tab(ManagementMenu.TAB_SETTINGS)
+	Settings.set_volume(&"SFX", 0.6)
+	check(is_equal_approx(mgmt.settings_form().slider(&"SFX").value, 0.6), "ayarlar yönetim ekranında")
+	SaveManager.delete_save()
+	mgmt.main_menu_button().pressed.emit()
+	check(SaveManager.has_save() and App.last_request == &"main_menu" and not mgmt.is_open() and not get_tree().paused, "yönetimden Kaydet ve Ana Menü")
+	App.last_request = &""
+	get_tree().paused = false
+	SaveManager.delete_save()
+	mgmt.free()
 	# Oyun bitince duraklatma açılmaz
 	pm.close()
 	GameState.is_game_over = true

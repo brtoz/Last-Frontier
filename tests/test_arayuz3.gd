@@ -46,7 +46,7 @@ func run() -> int:
 	await _test_dialogue_queue()
 	await _test_dialogue_pause_and_touch()
 	await _test_quests_hud_and_documents()
-	await _test_upgrade_buttons()
+	await _test_upgrade_texts()
 	await _test_research_page()
 	await _test_vehicle_menu()
 	await _test_ending()
@@ -249,7 +249,7 @@ func _test_quests_hud_and_documents() -> void:
 	qm.free()
 	_reset()
 
-# --- Geliştirme düğmeleri ---
+# --- Geliştirme bilgisi sahada (KARARLAR 110) ---
 func _site(data: BuildingData, site_name: String, x: float) -> BuildSite:
 	var s: BuildSite = SITE_SCENE.instantiate()
 	s.name = site_name
@@ -263,51 +263,26 @@ func _build(s: BuildSite) -> void:
 	if s.job:
 		s.job.add_work(s.job.work_required)
 
-func _test_upgrade_buttons() -> void:
+func _test_upgrade_texts() -> void:
 	_reset()
-	var menu: ManagementMenu = MENU_SCENE.instantiate()
-	add_child(menu)
 	await _frames()
 	ResourceManager.add(Const.RES_WOOD, 50)
 	ResourceManager.add(Const.RES_METAL, 50)
 	var site := _site(WALL, "UpWall", 200.0)
-	menu.open()
-	check(menu.upgrade_button_count() == 0, "inşa edilmemiş noktada geliştirme düğmesi yok")
-	menu.close()
 	_build(site)
 	check(site.state == BuildSite.State.BUILT and site.level() == 1, "duvar kuruldu Sv.1")
-	ResourceManager.reset()
-	# Başlangıç stoğu 2. seviyeye yeter; eksik durumu için boşalt.
 	for t in [Const.RES_WOOD, Const.RES_METAL]:
 		ResourceManager.spend({t: ResourceManager.get_amount(t)})
-	menu.open()
-	check(menu.upgrade_button_count() == 1, "kurulu binada geliştirme düğmesi")
-	var info := ManagementMenu.upgrade_info(site)
-	check(String(info[0]).contains("Sv.1/3") and String(info[0]).contains("Sv.2") and String(info[0]).contains("10 odun"), "seviye, sonraki seviye ve maliyet: '%s'" % info[0])
-	check(String(info[0]).contains("can ×1.5"), "etki metni: '%s'" % info[0])
-	check(String(info[0]).contains("eksik") and menu.upgrade_button(0).disabled, "kaynak eksik: neden yazılır, düğme pasif: '%s'" % info[0])
-	check(menu.upgrade_button(0).custom_minimum_size.y >= 32.0, "geliştir düğmesi en az 32 px")
+	check(site.get_title() == "Savunma Duvarı Sv.2: can ×1.5", "sonraki seviye ve etkisi: '%s'" % site.get_title())
+	check(site.pay_cost(null) == {Const.RES_WOOD: 10, Const.RES_METAL: 2} and site.get_prompt().contains("eksik"), "bedel ve eksik: '%s'" % site.get_prompt())
 	ResourceManager.add(Const.RES_WOOD, 20)
 	ResourceManager.add(Const.RES_METAL, 20)
-	menu.close()
-	menu.open()
-	check(not menu.upgrade_button(0).disabled, "kaynak yeterli: düğme aktif")
 	var wood := ResourceManager.get_amount(Const.RES_WOOD)
-	menu.upgrade_button(0).pressed.emit()
-	check(site.is_upgrading(), "düğme start_upgrade çağırdı")
-	check(ResourceManager.get_amount(Const.RES_WOOD) == wood - 10, "maliyet ödendi")
-	check(String(ManagementMenu.upgrade_info(site)[0]).contains("geliştiriliyor"), "geliştirme sürerken yüzde gösterilir")
-	check(menu.upgrade_button_count() == 1 and menu.upgrade_button(0).disabled, "geliştirilirken düğme pasif")
+	site.interact(null)
+	check(site.is_upgrading() and ResourceManager.get_amount(Const.RES_WOOD) == wood - 10, "sahada ödenince geliştirme başlar")
+	check(site.get_prompt().contains("geliştiriliyor"), "sürerken yüzde: '%s'" % site.get_prompt())
 	site.job.add_work(site.job.work_required)
-	menu.close()
-	menu.open()
-	check(site.level() == 2 and String(ManagementMenu.upgrade_info(site)[0]).contains("Sv.2/3"), "seviye 2 yansır")
-	# Sv.3 araştırma ister.
-	var info3 := ManagementMenu.upgrade_info(site)
-	check(String(info3[0]).contains("araştırması gerekli"), "araştırma şartı nedeni: '%s'" % info3[0])
-	check(menu.upgrade_button(0).disabled, "araştırma yokken düğme pasif")
-	menu.close()
-	menu.free()
+	check(site.level() == 2 and site.pay_cost(null).is_empty() and site.get_prompt().contains("araştırması gerekli"), "Sv.3 araştırma ister: '%s'" % site.get_prompt())
 	site.queue_free()
 	await _frames()
 	_reset()

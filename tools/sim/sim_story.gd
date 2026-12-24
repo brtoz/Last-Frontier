@@ -117,6 +117,10 @@ func _act() -> void:
 			ResourceManager.add(k, ResourceManager.free_space(k))
 	# binalar ve geliştirmeler
 	var sites := _scene().get_node_or_null("BuildSites")
+	# Büyük duvar onarımı onay ister (KARARLAR 110): oyuncu gibi bot da öder.
+	for s in sites.get_children() if sites else []:
+		if s is BuildSite and s.repair_wall() != null and ResourceManager.can_afford(s.pay_cost(pl)):
+			s.interact(pl)
 	if sites and economy:
 		_economy_build(sites, pl)
 	elif sites:

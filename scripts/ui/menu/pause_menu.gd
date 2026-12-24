@@ -1,8 +1,7 @@
 class_name PauseMenu
 extends Control
 ## Duraklatma menüsü (GDD 15.5): Devam, Ayarlar, Kaydet ve Ana Menü. Açıkken oyun duraklar.
-## Yönetim ekranındaki "Duraklat" düğmesi (`EventBus.pause_menu_requested`) ve Android yaşam döngüsü
-## (`App`) açar. Oyunu başka bir pencere zaten duraklatmışsa kapanınca duraklatmayı bozmaz.
+## Geri tuşu ve Android yaşam döngüsü (`App`) açar; yönetim ekranında aynı işler Ayarlar ve Kayıt sekmesindedir. Oyunu başka bir pencere zaten duraklatmışsa kapanınca duraklatmayı bozmaz.
 
 signal opened
 signal closed
@@ -27,7 +26,6 @@ func _ready() -> void:
 	theme = UiStyle.make_theme()
 	add_to_group(GROUP)
 	_build()
-	EventBus.pause_menu_requested.connect(open)
 	get_viewport().size_changed.connect(layout)
 	visible = false
 	layout()

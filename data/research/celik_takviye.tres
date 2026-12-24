@@ -8,6 +8,7 @@ id = &"celik_takviye"
 branch = &"defense"
 title = "Çelik Takviye"
 description = "Çelik kirişlerle sağlamlaştırılmış yapılar. Duvar canı %30, diğer binaların canı %20 artar; duvarlar 3. seviyeye geliştirilebilir."
+short_effect = "Duvar +%30, Sv.3 açılır"
 cost = {
 &"wood": 10,
 &"metal": 15

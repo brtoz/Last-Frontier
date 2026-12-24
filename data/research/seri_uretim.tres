@@ -8,6 +8,7 @@ id = &"seri_uretim"
 branch = &"production"
 title = "Seri Üretim"
 description = "Atölyelerde tekrar eden işler için kalıplar ve tezgâhlar. Üretim %20 hızlanır; üretim binaları 3. seviyeye geliştirilebilir."
+short_effect = "Üretim +%20, Sv.3 açılır"
 cost = {
 &"wood": 15,
 &"metal": 10

@@ -9,6 +9,8 @@ extends Resource
 @export var branch: StringName = &""
 @export var title := ""
 @export_multiline var description := ""
+## Araştırma balonundaki kısa etki, ör. "Duvar canı +%50".
+@export var short_effect := ""
 ## Başlatma maliyeti: {Const.RES_WOOD: 10, Const.RES_METAL: 5}
 @export var cost: Dictionary = {}
 ## Gereken iş (işçi saniyesi; mühendis 2 kat hızlı).

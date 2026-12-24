@@ -9,6 +9,7 @@ id = &"jenerator"
 branch = &"engineering"
 title = "Jeneratör"
 description = "Askerî kayıtlardaki şemalarla Jeneratör binası kurulabilir. Jeneratör her gün 2 yakıt harcar; çalışırken atölyeleri %15 hızlandırır ve gece ışıklarını yakar, yakıt yoksa durur."
+short_effect = "Jeneratör kurulur"
 cost = {
 &"metal": 12,
 &"fuel": 4

@@ -8,6 +8,7 @@ id = &"genis_depolar"
 branch = &"production"
 title = "Geniş Depolar"
 description = "Raflar ve sıkı istifleme. Depo kapasitesi %30 artar; depolar 3. seviyeye geliştirilebilir."
+short_effect = "Depo kapasitesi +%30"
 cost = {
 &"wood": 15,
 &"metal": 6

@@ -13,7 +13,8 @@ extends Node
 ##
 ## Arayüz (R) API'si: `all_research()`, `branches()`, `research_in_branch(b)`, `get_research(id)`,
 ## `status(id)`, `block_reason(id)`, `can_start(id)`, `start(id)`, `cancel()`, `active()`,
-## `active_progress()`, `is_done(id)`, `available()`, `has_desk()`. Yerel sinyal `progressed(id, ratio)`.
+## `active_progress()`, `is_done(id)`, `available()`, `has_desk()`. Masanın yanındaki balon (`ResearchBalloon`,
+## KARARLAR 110): `choices()`, `pick(id)`, `desk_choice()`. Yerel sinyal `progressed(id, ratio)`.
 
 signal progressed(research_id: StringName, ratio: float)
 
@@ -35,6 +36,8 @@ var _job: Job = null
 ## En son bakım ödenen gün (gün 1'de bakım yok; kayıt yüklenince day_started yeniden yayılır).
 var last_upkeep_day := 1
 var _sync_left := 0.0
+## Araştırma balonunda seçilen araştırma; lider masadan ayrılınca silinir, kayda girmez.
+var _picked: StringName = &""
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -136,7 +139,7 @@ func available() -> Array[ResearchData]:
 			out.append(r)
 	return out
 
-## Masada önerilen sıradaki araştırma: `ResearchTree.guide_order`'daki ilk açık araştırma. Araştırma sürerken, masa
+## Görev satırının (`NightPrep`) masada başlattıracağı araştırma: `ResearchTree.guide_order`'daki ilk açık araştırma. Araştırma sürerken, masa
 ## yokken, kaynak yetmezken ve `guide_from_day`'den önce null.
 func suggested() -> ResearchData:
 	if _active != &"" or DayNightManager.day < tree.guide_from_day or not has_desk():
@@ -145,6 +148,36 @@ func suggested() -> ResearchData:
 		if status(id) == Status.AVAILABLE:
 			return get_research(id) if can_start(id) else null
 	return null
+
+## Masanın yanındaki balonda önerilenler (en çok `limit`): önce `guide_order` sırasıyla, sonra ağaç sırasıyla açık
+## araştırmalar. Kaynağa ve güne bakmaz. Araştırma sürerken ve masa yokken boş.
+func choices(limit := 3) -> Array[ResearchData]:
+	var out: Array[ResearchData] = []
+	if _active != &"" or not has_desk():
+		return out
+	for id in tree.guide_order:
+		if status(id) == Status.AVAILABLE:
+			out.append(get_research(id))
+	for r in available():
+		if not out.has(r):
+			out.append(r)
+	return out.slice(0, limit)
+
+## Balondaki seçim; `&""` seçimi kaldırır.
+func pick(id: StringName) -> void:
+	_picked = id
+
+## Masanın önünde ödenecek araştırma: balonda seçilen, seçim yoksa önerilerin karşılanabilen ilki (yoksa ilki).
+func desk_choice() -> ResearchData:
+	if _active != &"" or not has_desk():
+		return null
+	if _picked != &"" and status(_picked) == Status.AVAILABLE:
+		return get_research(_picked)
+	var list := choices()
+	for r in list:
+		if can_start(r.id):
+			return r
+	return null if list.is_empty() else list[0]
 
 func status(id: StringName) -> Status:
 	if is_done(id):
@@ -192,6 +225,7 @@ func start(id: StringName) -> bool:
 	if not ResourceManager.spend(r.cost):
 		return false
 	_active = id
+	_picked = &""
 	_work_done = 0.0
 	sync_job()
 	EventBus.research_started.emit(id)

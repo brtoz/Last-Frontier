@@ -109,6 +109,10 @@ func filled(t: Object, type: StringName) -> int:
 		left -= n
 	return 0
 
+## `t` nesnesinin ödemesi ne kadar doldu (0..1).
+func progress(t: Object) -> float:
+	return clampf(_units / maxf(total_units(), 1.0), 0.0, 1.0) if t != null and t == target else 0.0
+
 func _affordable() -> int:
 	var n := 0
 	for type in cost:

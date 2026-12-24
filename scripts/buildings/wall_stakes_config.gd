@@ -1,6 +1,6 @@
 class_name WallStakesConfig
 extends Resource
-## Duvara çakılan kazıkların denge değerleri (KARARLAR 97). Dosya: `data/settlement/wall_stakes.tres`.
+## Duvardaki küçük harcamaların denge değerleri: kazık (KARARLAR 97) ve büyük onarım (110). Dosya: `data/settlement/wall_stakes.tres`.
 
 ## Bir sıra kazığın bedeli.
 @export var cost: Dictionary = {}
@@ -14,6 +14,9 @@ extends Resource
 @export var first_day_row_from_sec: Array[float] = []
 ## Kazık yalnız bu kadar (px) yakından vuranı yaralar (tükürücünün asidi kazığı harcamaz).
 @export var reach := 60.0
+## Canı bu oranın altına düşen duvarın onarımı duvarın üstünde bedeliyle onay ister (`RepairManager`); üstündekini
+## köylüler kendiliğinden onarır.
+@export_range(0.0, 1.0) var big_repair_below := 0.5
 
 ## O günün sıra saatleri.
 func rows_for(day: int) -> Array[float]:

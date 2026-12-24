@@ -8,6 +8,7 @@ id = &"muhimmat_verimliligi"
 branch = &"military"
 title = "Mühimmat Verimliliği"
 description = "Kovanlar toplanır, mermiler özenle doldurulur; tüfekler daha az tutukluk yapar. Asker atış hızı %10 artar."
+short_effect = "Atış hızı +%10"
 cost = {
 &"metal": 8,
 &"ammo": 10

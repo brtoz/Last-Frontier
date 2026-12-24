@@ -8,6 +8,7 @@ id = &"guclendirilmis_kuleler"
 branch = &"defense"
 title = "Güçlendirilmiş Kuleler"
 description = "Daha yüksek platformlar ve korkuluklar. Kuledeki askerlerin menzili %25 artar; kuleler 3. seviyeye geliştirilebilir."
+short_effect = "Kule menzili +%25"
 cost = {
 &"wood": 10,
 &"metal": 8

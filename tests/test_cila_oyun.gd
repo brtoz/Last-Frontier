@@ -379,7 +379,6 @@ func _test_locks() -> void:
 	var wood := ResourceManager.get_amount(Const.RES_WOOD)
 	site.interact(null)
 	check(site.state == BuildSite.State.EMPTY and ResourceManager.get_amount(Const.RES_WOOD) == wood, "kilitliyken inşa yok, kaynak harcanmaz")
-	check(ManagementMenu.build_block_reason(site).begins_with("kilitli"), "yönetim ekranında kilit nedeni")
 	StoryState.set_flag(&"bolum2_tamam")
 	check(not site.is_locked() and site.get_prompt().begins_with("İnşa et"), "bayrakla açılır")
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(StoryState.get_save_data()))

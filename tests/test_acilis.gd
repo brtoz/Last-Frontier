@@ -231,9 +231,6 @@ func run() -> int:
 	var storage := map.get_node("BuildSites/Storage") as BuildSite
 	check(hq.visible and hq.can_interact(null), "Karargâh noktası etkileşilebilir")
 	check(not barracks.visible and not barracks.can_interact(null) and barracks.is_locked(), "açılmamış nokta görünmez ve etkileşilemez")
-	var menu := map.get_node("UI/ManagementMenu") as ManagementMenu
-	menu.refresh()
-	check(menu.site_row_count() == 1, "yönetim ekranında yalnız açık nokta listelenir (%d)" % menu.site_row_count())
 
 	hq._spawn_building(-1.0, {}, 1)
 	map.refresh_reveals()

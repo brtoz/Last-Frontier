@@ -9,6 +9,7 @@ id = &"ilac_uretimi"
 branch = &"health"
 title = "İlaç Üretimi"
 description = "Dr. Leyla'nın notlarıyla basit ilaçlar hazırlanır. Hastane'de işçiler ilaç üretir."
+short_effect = "Hastane ilaç üretir"
 cost = {
 &"wood": 10,
 &"metal": 6,

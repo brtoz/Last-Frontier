@@ -3,7 +3,8 @@ extends Building
 ## Savunma duvarı. Yükseltmenin yanında küçük bir harcaması vardır: kazık (KARARLAR 97). Bedeli ödenince
 ## duvarın önüne hemen bir sıra kazık çakılır (köylü beklemez); yakından vuran zombi yaralanır ve kazık aşınır.
 ## Kazık bir geceliktir: gün doğunca kalanı sökülür, ertesi akşama yeniden hazırlık yapılır.
-## Bedel ve istem `BuildSite` üzerinden çıkar. Kazık ve aşınması kayda girer.
+## Yarısından çoğu yıkılan duvarın onarımı da duvarın üstünde bedeliyle onay ister (KARARLAR 110, `RepairManager`).
+## Bedel ve istem `BuildSite` üzerinden çıkar. Kazık, aşınması ve ödenmiş onarım kayda girer.
 
 const CONFIG: WallStakesConfig = preload("res://data/settlement/wall_stakes.tres")
 
@@ -11,6 +12,8 @@ const CONFIG: WallStakesConfig = preload("res://data/settlement/wall_stakes.tres
 var stake_hits := 0
 ## Kazıkların çakıldığı gün; o günün gecesi bitince sökülürler.
 var stake_day := 0
+## Büyük onarımın bedeli ödendi; duvar tam cana dönene kadar onarım bedelsiz sürer.
+var repair_paid := false
 var _stakes: Stakes
 
 ## Duvarın dış yanındaki sivri kazıklar; sıra sayısı kalan vuruşa bağlıdır.
@@ -87,9 +90,10 @@ func _refresh_stakes() -> void:
 
 # --- Kayıt (BuildSite verisinin "building" alanında) ---
 func get_state_data() -> Dictionary:
-	return {"stake_hits": stake_hits, "stake_day": stake_day}
+	return {"stake_hits": stake_hits, "stake_day": stake_day, "repair_paid": repair_paid}
 
 func apply_state_data(d: Dictionary) -> void:
 	stake_hits = clampi(int(d.get("stake_hits", 0)), 0, max_rows() * CONFIG.hits_per_row)
 	stake_day = int(d.get("stake_day", 0))
+	repair_paid = bool(d.get("repair_paid", false))
 	_refresh_stakes()

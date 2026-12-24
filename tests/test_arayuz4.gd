@@ -195,24 +195,19 @@ func _test_management() -> void:
 	sick.infected = false
 	sick.infected_days = 0
 	# Ekipman sayfası
-	menu.select_tab(ManagementMenu.TAB_EQUIPMENT)
-	await _frames()
-	check(menu.page_visible(ManagementMenu.TAB_EQUIPMENT) and menu.tab_button(ManagementMenu.TAB_EQUIPMENT).text == "Ekipman", "Ekipman sekmesi")
 	var cat := Equipment.catalog()
-	var rows := menu.equipment_rows()
-	check(rows.size() == cat.size() and cat.size() == 8, "her ekipman için satır: %d" % rows.size())
-	check(rows.all(func(r: Dictionary) -> bool: return not r.owned and r.name == "?" and r.icon == UiIcons.icon(&"unknown")), "bulunmayanlar ?")
+	check(cat.size() == 8 and menu.equipment_rows().is_empty(), "bulunmayan ekipman satır olmaz")
 	check(menu.equipment_header_text() == "Bulunan ekipman: 0/8", "başlık 0/8: %s" % menu.equipment_header_text())
 	Equipment.grant(&"fener")
 	await _frames(1)
-	rows = menu.equipment_rows()
+	var rows := menu.equipment_rows()
 	var fener: Dictionary = {}
 	for r in rows:
 		if r.id == &"fener":
 			fener = r
 	var fd := Equipment.get_data(&"fener")
-	check(not fener.is_empty() and fener.owned and fener.name == fd.display_name and fener.description == fd.description and fener.icon == fd.icon and fd.icon != null, "bulunan: simge, ad, açıklama")
-	check(rows.filter(func(r: Dictionary) -> bool: return r.name == "?").size() == 7, "kalan 7 ekipman ?")
+	check(not fener.is_empty() and fener.name == fd.display_name and fener.description == fd.description and fener.icon == fd.icon and fd.icon != null, "bulunan: simge, ad, açıklama")
+	check(rows.size() == 1, "yalnız bulunan listelenir")
 	check(menu.equipment_header_text() == "Bulunan ekipman: 1/8", "başlık 1/8")
 	menu.close()
 	Equipment.reset()
@@ -318,14 +313,14 @@ func _english_at(y1: Node, size: Vector2i) -> void:
 	y1.check_overflow(hud, vp, "B1 HUD" + tag)
 	menu.open()
 	await _frames(2)
-	check(menu.tab_button(ManagementMenu.TAB_EQUIPMENT).text == "Gear", "Ekipman sekmesi İngilizce: %s" % menu.tab_button(ManagementMenu.TAB_EQUIPMENT).text)
+	check(menu.equipment_header_text().begins_with("Equipment found: "), "ekipman başlığı İngilizce: %s" % menu.equipment_header_text())
 	check(menu.morale_line().begins_with("Morale: "), "moral satırı İngilizce: %s" % menu.morale_line())
-	for t in [ManagementMenu.TAB_UNITS, ManagementMenu.TAB_BUILDINGS, ManagementMenu.TAB_EQUIPMENT]:
+	for t in [ManagementMenu.TAB_UNITS, ManagementMenu.TAB_SETTINGS]:
 		menu.select_tab(t)
 		await _frames(2)
 		check(y1.check_english(menu, "B1 yönetim/%s%s" % [t, tag]) >= 10, "yönetimde denetlenen metin var: %s%s" % [t, tag])
 		y1.check_overflow(menu, vp, "B1 yönetim/%s%s" % [t, tag])
-	# Sekme düğmeleri: yedisi de metni taşırmadan sığar
+	# Sekme düğmeleri: dördü de metni taşırmadan sığar
 	for t in ManagementMenu.TABS:
 		var b := menu.tab_button(t[0])
 		if b.visible:

@@ -57,8 +57,8 @@ class NoWorkerSign extends Node2D:
 	func _process(_delta: float) -> void:
 		modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.006)
 
-## Boş noktanın simgesi: kilitliyse asma kilit, yoksa işi yapacak özel rol (mühendis). Karakterlerin arkasında kalır:
-## önünden geçenin yüzünü örtmez.
+## Boş noktanın simgesi: kilitliyse asma kilit, yoksa işi yapacak özel rol (mühendis). Kurulu duvarda çekiç: büyük
+## onarım onay bekliyor (KARARLAR 110). Karakterlerin arkasında kalır: önünden geçenin yüzünü örtmez.
 class SiteBadge extends Node2D:
 	var role: StringName = &"":
 		set(value):
@@ -69,7 +69,7 @@ class SiteBadge extends Node2D:
 		draw_rect(Rect2(-11, -11, 22, 22), Color("2b2438"))
 		draw_rect(Rect2(-10, -10, 20, 20), Color("f2ead8"))
 		if role != &"":
-			var tex := UiIcons.role_icon(role)
+			var tex := UiIcons.icon(&"build") if role == REPAIR else UiIcons.role_icon(role)
 			if tex != null:
 				draw_texture(tex, Vector2(-8, -8))
 			return
@@ -90,6 +90,8 @@ class GoalMark extends Node2D:
 
 const GOAL_POLL_SEC := 0.3
 const GOAL_GAP := 12.0
+## `SiteBadge.role`: onay bekleyen büyük duvar onarımı.
+const REPAIR := &"repair"
 
 ## İşçisiz kalan iş bu kadar sürünce simge çıkar (işçiler iş değiştirirken yanıp sönmesin).
 @export var no_worker_delay := 1.0
@@ -129,23 +131,25 @@ func _process(delta: float) -> void:
 		refresh_goal()
 		refresh_badge()
 
-## Kilit durumunu ve boş noktanın simgesini tazeler.
+## Kilit durumunu ve noktanın simgesini tazeler.
 func refresh_badge() -> void:
 	var s := site as BuildSite
 	var empty := s != null and s.revealed and s.state == BuildSite.State.EMPTY and s.building_data != null
 	_gated = empty and s.is_gated()
 	var role: StringName = &"" if not empty or _gated else s.building_data.builder_role
+	if s != null and s.repair_wall() != null and not _targeted:
+		role = REPAIR
 	var on := _gated or role != &""
 	if on and _badge == null:
 		_badge = SiteBadge.new()
 		_badge.name = "SiteBadge"
-		_badge.position.y = badge_y
 		site.add_child(_badge)
 	if _badge != null:
 		_badge.visible = on
+		_badge.position.y = s.top_y() - GOAL_GAP - 4.0 if role == REPAIR else badge_y
 		_badge.role = role
 
-## Boş noktadaki simge: &"lock", rol adı ya da boş.
+## Noktadaki simge: &"lock", rol adı, `REPAIR` ya da boş.
 func badge() -> StringName:
 	if _badge == null or not _badge.visible:
 		return &""
@@ -157,6 +161,7 @@ func _on_target_changed(t: Node) -> void:
 	if on != _targeted:
 		_targeted = on
 		refresh_goal()
+		refresh_badge()
 
 func refresh_goal() -> void:
 	var s := site as BuildSite

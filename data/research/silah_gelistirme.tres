@@ -8,6 +8,7 @@ id = &"silah_gelistirme"
 branch = &"military"
 title = "Silah Geliştirmeleri"
 description = "Askerî kontrol noktasından çıkan parçalarla silahlar elden geçirilir. Asker hasarı %25, atış hızı %20 artar."
+short_effect = "Hasar +%25, atış hızı +%20"
 cost = {
 &"metal": 15,
 &"ammo": 15

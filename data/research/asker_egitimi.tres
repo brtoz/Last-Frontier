@@ -8,6 +8,7 @@ id = &"asker_egitimi"
 branch = &"military"
 title = "Asker Eğitimi"
 description = "Düzenli atış talimi. Asker hasarı %20 artar."
+short_effect = "Asker hasarı +%20"
 cost = {
 &"food": 10,
 &"wood": 6

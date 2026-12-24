@@ -66,23 +66,20 @@ func _run(lang: String) -> void:
 	menu.open()
 	await _frames(5)
 	await _shot("%s_03_yonetim_moral" % lang)
-	# Birlikler sayfasını enfekte listesine kaydır
+	# Birlikler sayfasını sonuna kaydır: enfekteler, üretim, ekipman
 	var scroll := menu._pages[ManagementMenu.TAB_UNITS].get_parent() as ScrollContainer
 	scroll.scroll_vertical = 10000
 	await _frames(5)
-	await _shot("%s_04_yonetim_enfekte" % lang)
-	menu.select_tab(ManagementMenu.TAB_EQUIPMENT)
+	await _shot("%s_04_yonetim_enfekte_ekipman" % lang)
+	menu.select_tab(ManagementMenu.TAB_SETTINGS)
 	await _frames(5)
-	await _shot("%s_05_ekipman" % lang)
-	menu.select_tab(ManagementMenu.TAB_BUILDINGS)
-	await _frames(5)
-	await _shot("%s_06_binalar" % lang)
+	await _shot("%s_05_ayarlar_kayit" % lang)
 	menu.close()
 	var over: GameOverScreen = map.get_node("UI/GameOver")
 	over.show_stats({"day": 6, "rescued": 4, "zombies_killed": 57, "play_time_sec": 1810.0, "quests_completed": 4,
 		"resources": {Const.RES_WOOD: 120, Const.RES_METAL: 45}})
 	await _frames(5)
-	await _shot("%s_07_game_over" % lang)
+	await _shot("%s_06_game_over" % lang)
 	get_tree().paused = false
 	Equipment.reset()
 	Settlement.reset()

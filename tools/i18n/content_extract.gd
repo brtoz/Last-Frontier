@@ -12,7 +12,7 @@ extends Node
 
 const DATA_DIR := "res://data"
 ## Görünen metin taşıyan alan adları (bütün veri sınıflarında aynı anlam).
-const TEXT_FIELDS: PackedStringArray = ["title", "description", "day_description", "text", "display_name", "unlock_hint"]
+const TEXT_FIELDS: PackedStringArray = ["title", "description", "day_description", "text", "display_name", "unlock_hint", "short_effect"]
 ## Diyalog satırı sözlüğündeki görünen anahtarlar.
 const LINE_KEYS: PackedStringArray = ["speaker", "text"]
 ## Diyalog seçenekleri.

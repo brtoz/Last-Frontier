@@ -91,7 +91,7 @@ func can_interact(_actor: Node) -> bool:
 	# Yetersiz kaynakta da true: prompt eksiği söyler, _on_interact reddeder (`deny`).
 	if building_data == null or not revealed:
 		return false
-	return state == State.EMPTY or (state == State.BUILT and (can_upgrade_now_or_later() or stake_wall() != null or desk_research() != null))
+	return state == State.EMPTY or (state == State.BUILT and (can_upgrade_now_or_later() or repair_wall() != null or stake_wall() != null or desk_research() != null))
 
 func get_prompt() -> String:
 	if building_data == null:
@@ -120,6 +120,9 @@ func pay_cost(_actor: Node) -> Dictionary:
 		return {}
 	if state == State.EMPTY:
 		return {} if _is_blocked() else typed_cost(building_data.cost)
+	var broken := repair_wall()
+	if broken != null:
+		return RepairManager.find(get_tree()).big_repair_cost(broken)
 	var w := stake_wall()
 	if w != null:
 		return w.stake_cost()
@@ -131,6 +134,9 @@ func pay_cost(_actor: Node) -> Dictionary:
 
 func get_title() -> String:
 	var title := tr(building_data.display_name)
+	var broken := repair_wall()
+	if broken != null:
+		return tr("Duvarı onar (canı %%%d)") % roundi(broken.health.health / broken.health.max_health * 100.0)
 	var w := stake_wall()
 	if w != null:
 		return tr("Kazık çak (%d/%d)") % [w.stake_rows() + 1, Wall.max_rows()]
@@ -139,6 +145,10 @@ func get_title() -> String:
 		return tr("Araştır: %s") % tr(r.title)
 	if state == State.BUILT:
 		title = tr("%s Sv.%d") % [title, level() + 1]
+		var ld := next_level_data()
+		var effect := ld.effect_text() if ld != null else ""
+		if effect != "":
+			title += ": " + effect
 	if missing_builder():
 		title = tr("%s (%s gerekli)") % [title, UiStyle.role_name(building_data.builder_role)]
 	return title
@@ -178,6 +188,15 @@ func is_gated() -> bool:
 	return building_data != null and ((required_flag != &"" and not StoryState.has_flag(required_flag))
 			or not building_data.prerequisite_met(get_tree()) or not building_data.research_met(get_tree()))
 
+## Büyük onarımı onay bekleyen duvar (`RepairManager.needs_approval`), yoksa null. Yükseltmeden ve kazıktan önce gelir;
+## odun yetmiyorsa kazığa yer verir. Gece sunulmaz: onarım gündüz yapılır.
+func repair_wall() -> Wall:
+	var w := building as Wall if state == State.BUILT and is_instance_valid(building) else null
+	var rm := RepairManager.find(get_tree()) if w != null and is_inside_tree() else null
+	if rm == null or DayNightManager.is_night() or not rm.needs_approval(w):
+		return null
+	return w if ResourceManager.can_afford(rm.big_repair_cost(w)) or stake_wall() == null else null
+
 ## Şu an kazık çakılabilecek duvar (yoksa null). Yükseltme önce gelir: karşılanabiliyorsa ya da ana görev onu
 ## istiyorsa kazık sunulmaz. Yiyecek yetmiyorsa da yükseltmenin bedeli görünür.
 func stake_wall() -> Wall:
@@ -187,12 +206,13 @@ func stake_wall() -> Wall:
 	var qm := QuestManager.find(get_tree())
 	return null if qm != null and qm.wants_upgrade(building_data.id) and next_level_data() != null else w
 
-## Kurulu Araştırma Masası'nda şimdi başlatılabilecek önerilen araştırma (yoksa null).
+## Kurulu Araştırma Masası'nın önünde ödenecek araştırma: balondaki seçim ya da ilk öneri (`ResearchManager.desk_choice`).
+## Açık araştırma yokken ve araştırma sürerken null.
 func desk_research() -> ResearchData:
 	if state != State.BUILT or not is_instance_valid(building) or not building is ResearchDesk:
 		return null
 	var rm := ResearchManager.find(get_tree())
-	return rm.suggested() if rm != null else null
+	return rm.desk_choice() if rm != null else null
 
 func _upgrade_researched(ld: BuildingLevel) -> bool:
 	return ld.required_research == &"" or ResearchManager.is_research_done(get_tree(), ld.required_research)
@@ -204,6 +224,11 @@ func _on_interact(_actor: Node) -> void:
 		var r := desk_research()
 		if r != null:
 			if not ResearchManager.find(get_tree()).start(r.id):
+				deny()
+			return
+		var broken := repair_wall()
+		if broken != null:
+			if not RepairManager.find(get_tree()).approve(broken):
 				deny()
 			return
 		var w := stake_wall()
@@ -271,11 +296,19 @@ func start_upgrade() -> bool:
 	return true
 
 func _upgrade_prompt() -> String:
+	var broken := repair_wall()
+	if broken != null:
+		var wood := RepairManager.find(get_tree()).big_repair_cost(broken)
+		var short := building_data.missing_resources(wood)
+		return tr("Duvarı onar: %s eksik") % BuildingData.format_cost(short) if not short.is_empty() else tr("Duvarı onar (%s)") % BuildingData.format_cost(wood)
 	var w := stake_wall()
 	if w != null:
 		return tr("Kazık çak (%s)") % BuildingData.format_cost(w.stake_cost())
 	var r := desk_research()
 	if r != null:
+		var lack := building_data.missing_resources(r.cost)
+		if not lack.is_empty():
+			return tr("%s: %s eksik") % [tr(r.title), BuildingData.format_cost(lack)]
 		return "%s (%s)" % [tr("Araştır: %s") % tr(r.title), BuildingData.format_cost(r.cost)]
 	if is_upgrading():
 		return tr("%s geliştiriliyor (%%%d)") % [tr(building_data.display_name), int(job.ratio() * 100.0)]

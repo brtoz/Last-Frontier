@@ -8,6 +8,7 @@ id = &"mekanik_savunmalar"
 branch = &"engineering"
 title = "Mekanik Savunmalar"
 description = "Dikenli teller, makaralı kapılar ve tuzaklar. Duvar ve bina canı %20 artar; duvara vuran zombi her vuruşta hasar alır."
+short_effect = "Duvar +%20, diken hasarı"
 cost = {
 &"metal": 18,
 &"wood": 12

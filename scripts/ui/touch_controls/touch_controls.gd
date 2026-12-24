@@ -24,6 +24,8 @@ var _tap_start := Vector2.ZERO
 var _tap_time := 0.0
 ## Basış başladığından beri seçili olan nesne (`get_instance_id`; seçim değiştiyse ya da yoksa 0).
 var _tap_target := 0
+## Araştırma balonunun "Tümü" düğmesine basıldı; parmak orada kalkarsa yönetim ekranı açılır.
+var _on_all := false
 ## Dokunan parmak bedelli bir nesneyi ödemek için basılı tutuluyor.
 var _holding := false
 
@@ -62,7 +64,7 @@ func _input(event: InputEvent) -> void:
 
 ## Ekrana dokunuş etkileşimdir (sağdaki düğmenin yerine): bedelsiz nesnede dokunuş (uzun basış da
 ## sayılır, parmak kalkınca bir kez), bedelli nesnede basılı tutma. Yalnız ilk parmak sayılır; joystick'i tutan parmak ve joystick, gösterge, menü ve emir
-## düğmesinin üstünde başlayan dokunuşlar sayılmaz. Emir düğmesine ikinci parmakla basmak ödemeyi kesmez. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
+## düğmesinin üstünde başlayan dokunuşlar sayılmaz. Araştırma balonunda karta basmak o araştırmayı seçer. Emir düğmesine ikinci parmakla basmak ödemeyi kesmez. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
 func _unhandled_input(event: InputEvent) -> void:
 	if not interact_button.tap_anywhere:
 		return
@@ -75,12 +77,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				_tap_start = event.position
 				_tap_time = Time.get_ticks_msec() / 1000.0
 				_tap_target = _target_id()
+				_on_all = interact_button.balloon.is_on_all(event.position)
+				if _on_all:
+					return
+				interact_button.balloon.select_at(event.position)
 				_holding = not interact_button.target_cost().is_empty() and interact_button.press()
 		elif event.index == _tap_finger:
 			if _holding:
 				_end_touch()
 				return
 			_tap_finger = -1
+			if _on_all:
+				if interact_button.balloon.is_on_all(event.position):
+					EventBus.research_menu_requested.emit()
+				return
 			var held := Time.get_ticks_msec() / 1000.0 - _tap_time
 			if event.position.distance_to(_tap_start) <= tap_max_move and (held <= tap_max_sec or _same_free_target()):
 				interact_button.tap()
