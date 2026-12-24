@@ -19,7 +19,7 @@ static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0)
 	return _nearest(nodes_for(tree, o, built), from_x)
 
 ## Yerleşimde yapılacak sıradaki hazırlığın yeri; yapılacak iş yoksa Karargâh. `wait_at_wall`: iş yokken satır
-## duvarın arkasında beklemeyi söylüyor, `from_x`'e yakın yandaki duvar döner.
+## duvarın arkasında beklemeyi söylüyor (akşam), `from_x`'e yakın yandaki duvar döner.
 static func home_x(tree: SceneTree, from_x: float, reserve := {}, wait_at_wall := false) -> float:
 	var x := _nearest(NightPrep.step_places(tree, reserve), from_x)
 	if not is_nan(x):

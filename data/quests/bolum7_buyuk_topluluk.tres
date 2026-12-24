@@ -8,13 +8,13 @@
 [sub_resource type="Resource" id="Obj_1"]
 script = ExtResource("2_obj")
 type = "unlock_region"
-description = "Sanayi barikatını aç"
+description = "Sanayi barikatını aç (tehlikeli yol: askerlerini topla)"
 target = "sanayi"
 
 [sub_resource type="Resource" id="Obj_2"]
 script = ExtResource("2_obj")
 type = "flag"
-description = "Selim'le konuş"
+description = "Selim'le konuş (tehlikeli yol: askerlerini topla)"
 target = "selim_tanisildi"
 
 [sub_resource type="Resource" id="Obj_3"]

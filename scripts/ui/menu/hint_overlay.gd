@@ -10,6 +10,7 @@ extends Control
 ##   olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
 ## Yer: HUD panelinin altında, görev satırının sağında; görev satırına, bildirimlere ve Karargâh alarmına binmez.
 
+const GROUP := &"hint_overlay"
 const MOVE := &"move"
 const PAY := &"pay"
 const GATHER := &"gather"
@@ -96,6 +97,7 @@ var _queue: Array[StringName] = []
 var _ctx_wait := 0.0
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UiStyle.make_theme()
 	_panel = PanelContainer.new()
@@ -257,12 +259,17 @@ func _is_subtitle_on() -> bool:
 	var rp := get_tree().get_first_node_in_group(RecordingPlayer.GROUP) as RecordingPlayer if is_inside_tree() else null
 	return rp != null and rp.is_playing()
 
+## Ekrandaki ipucunu gizler, sonra geri gelsin diye saklar. Altyazı açılınca `RecordingPlayer` aynı anda çağırır:
+## ipucu bir kare bile (ya da oyun duraklıyken) yarı saydam kutunun altında okunmaz.
+func hold() -> void:
+	if _panel.visible:
+		_panel.visible = false
+		_held = true
+
 func _process(delta: float) -> void:
 	_refused = null
 	if _is_subtitle_on() or _is_fight_quiet():
-		if _panel.visible:
-			_panel.visible = false
-			_held = true
+		hold()
 		return
 	if _held:
 		_held = false

@@ -315,7 +315,7 @@ func _test_gentle_first() -> void:
 # --- 8. Bölge sahnelerindeki noktalar ---
 func _test_region_scenes() -> void:
 	var ids: Dictionary = {}
-	for id in [&"baslangic", &"kasaba", &"orman", &"askeri", &"hastane"]:
+	for id in [&"baslangic", &"kasaba", &"orman", &"askeri", &"hastane", &"sanayi"]:
 		var r := (load("res://scenes/world/regions/%s.tscn" % id) as PackedScene).instantiate() as Region
 		var enc := r.get_node("Encounters")
 		var pts: Array = enc.get_children().filter(func(n): return n is EncounterPoint)
@@ -329,9 +329,7 @@ func _test_region_scenes() -> void:
 			ids[pt.encounter_id] = true
 		if id == &"askeri":
 			var kemal := r.get_node("Survivors/kemal") as Node2D
-			for pt: EncounterPoint in pts:
-				check(pt.gentle_first == (pt.position.x < kemal.position.x), "askeri %s: yalnız Kemal'in yolundaki noktalar hafif başlar" % pt.encounter_id)
-			check(pts.any(func(pt: EncounterPoint) -> bool: return not pt.gentle_first), "askeri: olağan boyda nokta kalır")
+			check(pts.all(func(pt: EncounterPoint) -> bool: return pt.gentle_first), "askeri: Kemal'in ve Sanayi barikatının yolundaki noktaların hepsi hafif başlar")
 			var cfg: EncounterConfig = load("res://data/encounters/encounters.tres")
 			check(pts.all(func(pt: EncounterPoint) -> bool: return absf(pt.position.x - kemal.position.x) > cfg.leash_range), "Kemal zombilerin kovaladığı alanın dışında bekler")
 		if id == &"orman":
@@ -340,6 +338,8 @@ func _test_region_scenes() -> void:
 			var leyla := r.get_node("Survivors/leyla") as Node2D
 			for pt: EncounterPoint in pts:
 				check(pt.gentle_first == (pt.position.x > leyla.position.x), "hastane %s: yalnız Leyla'nın yolundaki noktalar hafif başlar" % pt.encounter_id)
+		if id == &"sanayi":
+			check(pts.all(func(pt: EncounterPoint) -> bool: return not pt.gentle_first), "sanayi: barikatın ardı olağan boyda")
 		if id == &"kasaba":
 			check(pts.all(func(pt: EncounterPoint) -> bool: return pt.gentle_first), "kasaba: ilk kurtarma ve Kemal yolundaki noktaların hepsi hafif başlar")
 		r.free()

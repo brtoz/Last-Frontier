@@ -551,11 +551,11 @@ msgstr "The Great Community"
 msgid "Sanayi barikatını aç, Selim'le tanış ve anahtar kart için karar ver."
 msgstr "Open the Industrial Zone barricade, meet Selim and decide on the keycard."
 
-msgid "Sanayi barikatını aç"
-msgstr "Open the Industrial barricade"
+msgid "Sanayi barikatını aç (tehlikeli yol: askerlerini topla)"
+msgstr "Open the Industrial barricade (dangerous road: gather your soldiers)"
 
-msgid "Selim'le konuş"
-msgstr "Talk to Selim"
+msgid "Selim'le konuş (tehlikeli yol: askerlerini topla)"
+msgstr "Talk to Selim (dangerous road: gather your soldiers)"
 
 msgid "Karar ver: yardım mı, zor mu?"
 msgstr "Decide: help or force?"

@@ -150,9 +150,18 @@ func _start(rec: RecordingData) -> void:
 		acc += _total * w / sum
 		_line_ends.append(acc)
 	_icon.text = "((•))" if rec.kind == &"radio" else "[▶]"
+	get_tree().call_group(HintOverlay.GROUP, &"hold")
+	var hud := get_tree().get_first_node_in_group(Hud.GROUP) as Hud
+	if hud != null and not hud.band_changed.is_connected(_on_band_changed):
+		hud.band_changed.connect(_on_band_changed)
 	visible = true
 	_layout()
 	_show_line(0)
+
+## Uzayan görev satırı ya da yeni bildirim altyazının altına girmesin: aynı karede yer değiştirir.
+func _on_band_changed() -> void:
+	if _playing:
+		_layout()
 
 func _show_line(i: int) -> void:
 	if recording == null or i < 0 or i >= recording.lines.size():

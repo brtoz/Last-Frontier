@@ -95,6 +95,7 @@ func run() -> int:
 	await _test_done_skips()
 	await _test_fire_and_order()
 	await _test_hint_place()
+	await _test_subtitle_over_hint()
 	await _close_map()
 	await _test_camp_night()
 	_test_texts()
@@ -395,6 +396,31 @@ func _test_hint_place() -> void:
 				check(touch.get_viewport_rect().encloses(r), "ipucu ekranda (%s): %s" % [tag, r])
 	get_tree().root.content_scale_size = Vector2i(640, 360)
 	TranslationServer.set_locale("tr")
+
+## Telsiz açıldığı an ekrandaki ipucu söner (oyun duraklıyken de), bitince geri gelir. Uzayan görev satırı altyazıyı
+## aynı anda kaydırır.
+func _test_subtitle_over_hint() -> void:
+	player.set_physics_process(false)
+	var rp := RecordingPlayer.ensure(get_tree(), map)
+	var rec: RecordingData = load("res://data/story/recordings/son_nobetci.tres")
+	hints.show_hint(HintOverlay.CALL)
+	get_tree().paused = true
+	check(rp.play(rec) and rp.is_playing(), "telsiz çalar")
+	check(not hints.is_showing(), "telsiz açılınca ipucu aynı anda söner")
+	get_tree().paused = false
+	rp._layout()
+	var label := hud.get("_quest_label") as Label
+	var text := label.text
+	label.text = "Görev: Sanayi barikatını aç (tehlikeli yol: askerlerini topla)"
+	hud.layout()
+	check(rp.panel_rect().has_area() and not rp.panel_rect().intersects(hud.quest_rect()), "uzayan görev satırı altyazıya binmez: %s / %s" % [rp.panel_rect(), hud.quest_rect()])
+	label.text = text
+	hud.layout()
+	rp.stop()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(hints.is_showing() and hints.current_id() == HintOverlay.CALL, "telsiz bitince ipucu geri gelir: %s" % hints.current_id())
+	player.set_physics_process(true)
 
 # --- Kamp ---
 func _test_camp_night() -> void:

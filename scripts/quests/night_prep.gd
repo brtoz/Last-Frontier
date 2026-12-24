@@ -2,7 +2,7 @@ class_name NightPrep
 ## İlk gece hedefinin gündüz hazırlığı: kamptan birini işe al, birini silahlandır. Yapılan parça görev satırından
 ## düşer, ok sıradaki işin yerini gösterir. Kaynağı yetmeyen ya da şu an yapılamayan iş (kamp boş, yer yok) hedef
 ## gösterilmez; yapılacak başka iş kalmadıysa satır eksik kaynağı, o da yoksa duvarları
-## (yükseltme ya da kazık), o da yoksa geceyi beklemeyi söyler.
+## (yükseltme ya da kazık), o da yoksa gündüz yerleşimde kalmayı, akşam geceyi beklemeyi söyler (`wait_text`).
 ## Hazırlığı olan hedef: `day_description` dolu `survive_nights`; o metin iki iş de yapılabilirken gösterilir.
 ## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz sırayla yıkılan ya da kurulmamış duvarı, yükseltmeyi,
 ## kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini, duvarlara yapılacak iş kalmadıysa
@@ -18,6 +18,7 @@ const TEXT_WALLS := "Geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_HQ := "Geceye hazırlan: Karargâh'ı geliştir"  # i18n
 const TEXT_BUILD := "Geceye hazırlan: yeni bir bina kur"  # i18n
 const TEXT_WAIT := "Geceyi duvarın arkasında bekle"  # i18n
+const TEXT_WAIT_DAY := "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"  # i18n
 const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_HORDE_RECRUIT := "Beşinci geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_HORDE_ARM := "Beşinci geceye hazırlan: birini silahlandır"  # i18n
@@ -39,6 +40,14 @@ static func applies(o: QuestObjective) -> bool:
 
 static func _is_horde(o: QuestObjective) -> bool:
 	return StringName(o.type) == QuestObjective.FLAG and o.target == HORDE_FLAG
+
+## Akşam ya da gece mi: dalga okunun çıktığı saatten sabaha kadar.
+static func is_evening() -> bool:
+	return DayNightManager.is_night() or DayNightManager.phase_time >= DayNightManager.day_length - WAVES.side_warning_sec
+
+## Yapılacak iş kalmayınca satır (çevrilmiş).
+static func wait_text() -> String:
+	return UiStyle.tx(TEXT_WAIT if is_evening() else TEXT_WAIT_DAY)
 
 ## Görev satırının metni. İki iş birden duruyorsa hedefin kendi metni (çevrilmemiş), yoksa çevrilmiş metin.
 static func text(tree: SceneTree, o: QuestObjective) -> String:
@@ -62,7 +71,7 @@ static func text(tree: SceneTree, o: QuestObjective) -> String:
 		return UiStyle.tx(TEXT_RECRUIT_SHORT) % BuildingData.format_cost((recruits[0] as Survivor).missing_cost())
 	if not stands.is_empty():
 		return UiStyle.tx(TEXT_ARM_SHORT) % BuildingData.format_cost((stands[0] as RoleStand).missing_resources())
-	return UiStyle.tx(TEXT_WAIT if _wall_sites(tree).is_empty() else TEXT_WALLS)
+	return wait_text() if _wall_sites(tree).is_empty() else UiStyle.tx(TEXT_WALLS)
 
 ## Okun göstereceği kişi, yoksa silah askısı (ikisinden de `from_x`'e en yakını); yapılacak iş yoksa boş.
 static func targets(tree: SceneTree, o: QuestObjective) -> Array[Interactable]:
@@ -82,7 +91,7 @@ static func step_places(tree: SceneTree, reserve := {}) -> Array[Interactable]:
 ## Sıradan geceye hazırlığın satırı (çevrilmiş).
 static func step_text(tree: SceneTree, reserve := {}) -> String:
 	var next := step(tree, reserve)
-	return UiStyle.tx(TEXT_WAIT if next.is_empty() else STEP_TEXTS[next[0]][0])
+	return wait_text() if next.is_empty() else UiStyle.tx(STEP_TEXTS[next[0]][0])
 
 ## Geceden önce şimdi ödenebilen sıradaki iş: [adım (`STEP_TEXTS`), yerler]; yoksa boş. `reserve`: ayrılan bedel,
 ## onu eksiltecek iş gösterilmez.

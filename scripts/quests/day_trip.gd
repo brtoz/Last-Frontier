@@ -2,6 +2,7 @@ class_name DayTrip
 extends RefCounted
 ## Uzak görev hedefine bugün gidilip dönülebilir mi. Kalan gündüz yetmiyorsa hedef sabaha kalır (`is_deferred`):
 ## görev satırı ve ok yerleşimi gösterir. `QuestManager` tutar; kayda yazılmaz, yüklenince yeniden hesaplanır.
+## Yaralı lider de uzağa yollanmaz: canı dolana kadar satır Karargâh'ı gösterir (`needs_healing`).
 ##
 ## - Süre liderin yürüyüş hızından ve yoldan hesaplanır: hedefe, oradan Karargâh'a. Yerleşimde hazır araç ve
 ##   yakıt varsa yürünmeyen yol düşülür.
@@ -11,6 +12,7 @@ extends RefCounted
 ##   hedef hiç gösterilmezdi. Sığmayan hedefe zamanında çıkan lider yolda oyalansa da geri çağrılmaz: dönse
 ##   günü boşa gider, ertesi gün de aynısı olur. Bu izin (`FAR`) gece olunca biter.
 ## - Yerleşimden uzakta düşen lider o gün yeniden uzağa yollanmaz (`leader_fell`).
+## - İlk büyük geceden (5.) sonraki büyük günlerde yerleşimdeki lider uzağa yollanmaz: gün hazırlığındır.
 
 const CONFIG: LeaderConfig = preload("res://data/player/leader.tres")
 enum Call { NONE, GO, WAIT, FAR }
@@ -19,6 +21,10 @@ enum Call { NONE, GO, WAIT, FAR }
 var _calls := {}
 ## Liderin yerleşimden uzakta düştüğü son gün.
 var _fall_day := 0
+## Önce iyileşmesi istenen görevler (kimlik → true); can dolunca silinir.
+var _heals := {}
+## Geceye hazırlıktan önce iyileşmesi isteniyor mu.
+var _prep_heal := false
 
 ## Lider düştü. Karargâh'ta yarı canla kalkar; satır onu aynı gün aynı yola göndermesin.
 func leader_fell(tree: SceneTree, x: float) -> void:
@@ -44,7 +50,7 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 	var there := path(x, goal_x, vehicle)
 	if there <= maxf(CONFIG.trip_near_px, path(x, hq_x, vehicle) * CONFIG.trip_near_ratio):
 		state = Call.GO
-	elif _fall_day == today and (home or state != Call.GO):
+	elif (_fall_day == today and (home or state != Call.GO)) or (home and _is_horde_day(tree)):
 		state = Call.WAIT
 	elif state == Call.NONE or (home and state != Call.WAIT) or (state == Call.FAR and DayNightManager.is_night()):
 		var back := path(goal_x, hq_x, vehicle)
@@ -62,6 +68,47 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 			state = Call.FAR if home and over > 0.0 else Call.NONE
 	_calls[quest_id] = [objective, today, state]
 	return state == Call.WAIT
+
+## Hedef bugün açık (`is_deferred` false) ama lider önce iyileşmeli mi. Yerleşimdeyken can `trip_health_ratio`'nun
+## altındaysa; yoldayken `trip_health_out_ratio`'nun altında ve hedef yerleşimden uzaksa. Can dolana kadar sürer
+## (titremez); hedefe yaklaşmış lidere sorulmaz. Düşmüş lider Karargâh'ta yarı canla kalkacağı için yaralı sayılır:
+## sabah satır önce hedefi yazıp vazgeçmez. Gece ve Karargâh yokken istenmez.
+func needs_healing(tree: SceneTree, quest_id: StringName, goal_x: float) -> bool:
+	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	if is_nan(goal_x) or player == null or is_home(tree, goal_x) or DayNightManager.is_night() \
+			or (_calls.has(quest_id) and _calls[quest_id][2] == Call.GO) or SettlementBounds.headquarters(tree) == null:
+		_heals.erase(quest_id)
+		return false
+	var ratio := player.health.health / maxf(player.health.max_health, 1.0)
+	if player.is_dead:
+		_heals[quest_id] = true
+	elif ratio >= CONFIG.trip_healed_ratio:
+		_heals.erase(quest_id)
+	elif is_home(tree, player.global_position.x):
+		if ratio < CONFIG.trip_health_ratio:
+			_heals[quest_id] = true
+	elif ratio < CONFIG.trip_health_out_ratio:
+		var x := player.global_position.x
+		if absf(goal_x - x) > absf(SettlementBounds.hq_x(tree) - x):
+			_heals[quest_id] = true
+	return _heals.has(quest_id)
+
+## Yerleşimde geceye hazırlanan lider önce iyileşmeli mi: uzun yoldan ağır yaralı dönen, duvara o canla dikilmesin.
+## `prep_health_from_day`'den önce istenmez.
+func needs_prep_healing(tree: SceneTree) -> bool:
+	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	if player == null or player.is_dead or DayNightManager.is_night() or DayNightManager.day < CONFIG.prep_health_from_day \
+			or not is_home(tree, player.global_position.x) or SettlementBounds.headquarters(tree) == null:
+		_prep_heal = false
+		return false
+	var ratio := player.health.health / maxf(player.health.max_health, 1.0)
+	_prep_heal = ratio < (CONFIG.trip_healed_ratio if _prep_heal else CONFIG.prep_health_ratio)
+	return _prep_heal
+
+## Bu gece büyük dalga var mı; ilk büyük gece (kendi görevi var) sayılmaz.
+static func _is_horde_day(tree: SceneTree) -> bool:
+	var wm := tree.get_first_node_in_group(WaveManager.GROUP) as WaveManager
+	return wm != null and DayNightManager.day > wm.config.big_wave_first_day and wm.is_big_tonight()
 
 ## x yerleşimin çevresinde mi: dış duvarlar, kamplar ve komşu bölgenin girişindeki engel dahil.
 static func is_home(tree: SceneTree, x: float) -> bool:

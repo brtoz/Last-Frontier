@@ -319,7 +319,7 @@ func _test_quest_one_line() -> void:
 					label.visible = true
 					hud.layout()
 					check(hud.quest_rect().size.y <= one and hud.quest_rect().end.x <= 640.0, "%s görev tek satır: '%s' %s" % [lang, label.text, hud.quest_rect()])
-		var texts := [QuestTarget.TEXT_CLEARING, QuestManager.TEXT_GO_HOME, QuestManager.TEXT_NIGHT_OUT, NightPrep.TEXT_WAIT]
+		var texts := [QuestTarget.TEXT_CLEARING, QuestManager.TEXT_GO_HOME, QuestManager.TEXT_NIGHT_OUT, QuestManager.TEXT_HEAL, NightPrep.TEXT_WAIT, NightPrep.TEXT_WAIT_DAY]
 		for pair: Array in NightPrep.STEP_TEXTS.values():
 			texts.append_array(pair)
 		for text: String in texts:

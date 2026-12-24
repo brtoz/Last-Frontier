@@ -18,6 +18,8 @@ const HOME_TYPES: Array[StringName] = [QuestObjective.BUILD, QuestObjective.UPGR
 ## Uzak hedef sabaha kaldı, lider hâlâ dışarıda.
 const TEXT_GO_HOME := "Gece olmadan yerleşime dön"  # i18n
 const TEXT_NIGHT_OUT := "Yerleşime dön: gece dışarısı tehlikeli"  # i18n
+## Uzak hedef açık ama lider yaralı.
+const TEXT_HEAL := "Yaralısın: önce Karargâh'ın yanında iyileş"  # i18n
 
 ## Görev verilerinin klasörü (boş: yalnızca register/quests ile eklenenler).
 @export_dir var quest_dir := "res://data/quests"
@@ -220,22 +222,40 @@ func _description(obj: QuestObjective) -> String:
 	return NightPrep.text(get_tree(), obj) if is_inside_tree() and NightPrep.applies(obj) else obj.current_description()
 
 ## Görev satırının göstereceği durum: `progress()`, ama hedef uzaksa ve kalan gündüz gidiş dönüşe yetmiyorsa
-## (`DayTrip`) metni yerleşime dönmeyi ya da geceye hazırlığı söyler.
+## (`DayTrip`) metni yerleşime dönmeyi ya da geceye hazırlığı, lider yaralıysa iyileşmeyi söyler.
 func guide(quest_id: StringName) -> Dictionary:
 	var p := progress(quest_id)
-	if not p.is_empty() and is_deferred(quest_id):
+	if p.is_empty():
+		return p
+	if is_healing(quest_id):
+		p.goal = 1
+		p.description = UiStyle.tx(TEXT_HEAL)
+	elif is_deferred(quest_id):
 		p.goal = 1
 		p.description = _deferred_text(_objective(quest_id))
 	return p
 
 ## Hedef yarın sabaha mı kaldı.
 func is_deferred(quest_id: StringName) -> bool:
-	var i := _index_of(quest_id)
+	return _is_trip(quest_id) and _trip.is_deferred(get_tree(), quest_id, int(_active[_index_of(quest_id)].objective), _trip_x(quest_id))
+
+## Yaralı lider önce iyileşmeli mi: uzak hedefe çıkmadan ya da hedef yarına kalmışken, yolu açılırken geceye hazırlıktan.
+func is_healing(quest_id: StringName) -> bool:
 	var o := _objective(quest_id)
-	if o == null or not is_inside_tree() or HOME_TYPES.has(StringName(o.type)) or SoldierPrep.applies(o) \
-			or o.target == NightPrep.HORDE_FLAG or QuestTarget.is_being_cleared(get_tree(), o):
+	if o == null or not is_inside_tree():
 		return false
-	return _trip.is_deferred(get_tree(), quest_id, int(_active[i].objective), QuestTarget.trip_x(get_tree(), o, _player_x(), int(_active[i].progress)))
+	if is_deferred(quest_id) or QuestTarget.is_being_cleared(get_tree(), o):
+		return _trip.needs_prep_healing(get_tree())
+	return _is_trip(quest_id) and _trip.needs_healing(get_tree(), quest_id, _trip_x(quest_id))
+
+## Etkin hedef yerleşimin dışında olabilen bir yer mi.
+func _is_trip(quest_id: StringName) -> bool:
+	var o := _objective(quest_id)
+	return o != null and is_inside_tree() and not HOME_TYPES.has(StringName(o.type)) and not SoldierPrep.applies(o) \
+			and o.target != NightPrep.HORDE_FLAG and not QuestTarget.is_being_cleared(get_tree(), o)
+
+func _trip_x(quest_id: StringName) -> float:
+	return QuestTarget.trip_x(get_tree(), _objective(quest_id), _player_x(), int(_active[_index_of(quest_id)].progress))
 
 func _player_x() -> float:
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
@@ -244,7 +264,7 @@ func _player_x() -> float:
 func _deferred_text(o: QuestObjective) -> String:
 	if not DayTrip.is_home(get_tree(), _player_x()):
 		return UiStyle.tx(TEXT_NIGHT_OUT if DayNightManager.is_night() else TEXT_GO_HOME)
-	return UiStyle.tx(NightPrep.TEXT_WAIT) if DayNightManager.is_night() else NightPrep.step_text(get_tree(), QuestTarget.reserve(get_tree(), o))
+	return NightPrep.wait_text() if DayNightManager.is_night() else NightPrep.step_text(get_tree(), QuestTarget.reserve(get_tree(), o))
 
 ## Etkin hedef (yoksa null).
 func current_objective(quest_id: StringName) -> QuestObjective:
@@ -271,6 +291,8 @@ func main_targets() -> Array:
 	var o := _objective(id)
 	var out: Array = []  # türsüz: `has()` başka türden nesneyle de sorulur
 	if o == null or not is_inside_tree():
+		return out
+	if is_healing(id):
 		return out
 	var waiting := QuestTarget.is_being_cleared(get_tree(), o)
 	if waiting or is_deferred(id):
@@ -305,8 +327,10 @@ func target_x(quest_id: StringName, from_x: float) -> float:
 	var o := _objective(quest_id)
 	if o == null or not is_inside_tree():
 		return NAN
+	if is_healing(quest_id):
+		return SettlementBounds.hq_x(get_tree())
 	if is_deferred(quest_id):
-		return QuestTarget.home_x(get_tree(), from_x, QuestTarget.reserve(get_tree(), o), DayTrip.is_home(get_tree(), _player_x()))
+		return QuestTarget.home_x(get_tree(), from_x, QuestTarget.reserve(get_tree(), o), DayTrip.is_home(get_tree(), _player_x()) and NightPrep.is_evening())
 	return QuestTarget.x_for(get_tree(), o, from_x, int(progress(quest_id).progress))
 
 ## Etkin görevi başarısız sayar (quest_failed).

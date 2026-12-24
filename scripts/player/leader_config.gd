@@ -22,6 +22,17 @@ extends Resource
 ## Hedefe bu kadar (px) ya da yerleşime kalan yolun bu oranı kadar yaklaşan lider geri çağrılmaz.
 @export var trip_near_px := 330.0
 @export_range(0.0, 1.0) var trip_near_ratio := 0.25
+## Yerleşimdeki liderin canı bu oranın altındaysa uzak hedeften önce iyileşmesi istenir; bir gidiş dönüş canın yarısından
+## çoğunu götürebiliyor, iyileşme birkaç saniye sürüyor.
+@export_range(0.0, 1.0) var trip_health_ratio := 0.9
+## Yoldaki lider bu oranın altında, hedef de yerleşimden uzaksa iyileşmeye çağrılır.
+@export_range(0.0, 1.0) var trip_health_out_ratio := 0.35
+## Can bu orana çıkınca hedef geri gelir.
+@export_range(0.0, 1.0) var trip_healed_ratio := 0.99
+## Hedef yarına kalmışken ya da yolu açılırken yerleşimdeki liderin canı bu oranın altındaysa geceye hazırlıktan önce
+## iyileşmesi istenir; bu günden başlayarak (ilk günlerin akışı değişmez).
+@export_range(0.0, 1.0) var prep_health_ratio := 0.5
+@export var prep_health_from_day := 10
 
 @export_group("Koşu")
 ## Koşmak için parmağın çubuğun dış halkasında (`VirtualJoystick.run_ring`) kesintisiz durması gereken süre (sn).

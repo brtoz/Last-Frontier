@@ -1301,6 +1301,14 @@ msgstr "Tonight"
 msgid "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."
 msgstr "A great horde comes tomorrow night: strengthen the walls, gather soldiers."
 
+#: scripts/quests/quest_manager.gd
+msgid "Yaralısın: önce Karargâh'ın yanında iyileş"
+msgstr "You are hurt: heal beside the HQ first"
+
+#: scripts/quests/night_prep.gd
+msgid "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"
+msgstr "Nothing to do for now: gather supplies, stay home"
+
 #: scripts/quests/night_prep.gd
 msgid "Geceyi duvarın arkasında bekle"
 msgstr "Wait out the night behind the wall"

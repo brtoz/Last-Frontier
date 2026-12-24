@@ -18,6 +18,11 @@ signal band_changed
 @export var ammo_low_threshold := 10
 ## Liderin canı bu oranın altına inince çubuk kırmızıdır ve bir kez bildirilir.
 @export_range(0.0, 1.0) var health_low_ratio := 0.3
+## Aynı hedefin yönlendirme metni (yapılan işe ve kaynağa göre) değişince satır bu kadar sn aynı kalan metne geçer,
+## yazılan metin de en az `quest_min_sec` durur: ödeme sırasında bir an görünüp değişen satır yazılmaz. Hedefin
+## kendisi, gün ya da gece değişince beklenmez.
+@export var quest_settle_sec := 0.5
+@export var quest_min_sec := 1.0
 ## Can bu orana çıkınca azalma bildirimi yeniden kurulur.
 @export_range(0.0, 1.0) var health_rearm_ratio := 0.6
 ## Bildirim satırlarının ekranda kalma süresi (sn) ve en çok kaç satır görüneceği.
@@ -51,6 +56,10 @@ var _quest_label: Label
 var _quest_dirty := false
 ## Görev satırında yazan hedef metni (süslenmemiş); koşulu zamanla değişen metin `POLL_SEC`'te bir yoklanır.
 var _quest_desc := ""
+## Yazılmayı bekleyen metin, ne kadardır aynı olduğu ve satırdaki metnin yaşı.
+var _quest_next := ""
+var _quest_next_for := 0.0
+var _quest_age := 0.0
 var _poll := 0.0
 var _notice_box: VBoxContainer
 var _morale_box: HBoxContainer
@@ -178,6 +187,8 @@ func _process(delta: float) -> void:
 		_day_left -= delta
 		_day_box.visible = _day_left > 0.0 and not DayNightManager.is_night()
 	tick_notices(delta)
+	_quest_age += delta
+	_quest_next_for += delta
 	_poll -= delta
 	if _poll <= 0.0:
 		_poll = POLL_SEC
@@ -188,8 +199,21 @@ func _process(delta: float) -> void:
 func _poll_changes() -> void:
 	if DayNightManager.is_night():
 		refresh_horde()
-	var qm := QuestManager.find(get_tree())
-	if qm != null and String(qm.guide(quest_arrow.quest_id).get("description", "")) != _quest_desc:
+	_settle_quest()
+
+## Değişen yönlendirme metnini, bir süre aynı kaldıysa satıra yazar.
+func _settle_quest() -> void:
+	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
+	if qm == null:
+		return
+	if _tracked_quest(qm) != quest_arrow.quest_id:
+		refresh_quest()
+		return
+	var text := String(qm.guide(quest_arrow.quest_id).get("description", ""))
+	if text != _quest_next:
+		_quest_next = text
+		_quest_next_for = 0.0
+	if text != _quest_desc and _quest_next_for >= quest_settle_sec and _quest_age >= quest_min_sec:
 		refresh_quest()
 
 func _build() -> void:
@@ -631,7 +655,7 @@ func _queue_quest_refresh() -> void:
 	_quest_dirty = true
 	(func() -> void:
 		_quest_dirty = false
-		refresh_quest()).call_deferred()
+		_settle_quest()).call_deferred()
 
 ## Görev satırını günceller: "<hedef> p/g" (hedef tek adımlıksa yalnız hedef); görev yoksa gizlenir.
 func refresh_quest() -> void:
@@ -639,6 +663,7 @@ func refresh_quest() -> void:
 	var id: StringName = _tracked_quest(qm) if qm != null else &""
 	quest_arrow.quest_id = id
 	quest_arrow.refresh()
+	var shown := _quest_desc
 	_quest_desc = ""
 	if id == &"":
 		_quest_label.visible = false
@@ -647,7 +672,10 @@ func refresh_quest() -> void:
 	var q := qm.get_quest(id)
 	var p := qm.guide(id)
 	var text: String = String(p.get("description", ""))
+	if text != shown:
+		_quest_age = 0.0
 	_quest_desc = text
+	_quest_next = text
 	if text == "":
 		text = q.title if q != null else String(id)
 	_quest_label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))

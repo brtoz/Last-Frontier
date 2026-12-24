@@ -1360,7 +1360,7 @@ msgid "Sanayi Bölgesi"
 msgstr ""
 
 #: data/quests/bolum7_buyuk_topluluk.tres
-msgid "Sanayi barikatını aç"
+msgid "Sanayi barikatını aç (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/quests/bolum7_buyuk_topluluk.tres
@@ -1432,7 +1432,7 @@ msgid "Selim'in topluluğu tedaviyi aldı ama bizi hiç affetmedi. Sanayi'nin ka
 msgstr ""
 
 #: data/quests/bolum7_buyuk_topluluk.tres
-msgid "Selim'le konuş"
+msgid "Selim'le konuş (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/research/seri_uretim.tres
