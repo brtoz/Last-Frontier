@@ -2,7 +2,8 @@ class_name DayTrip
 extends RefCounted
 ## Uzak görev hedefine bugün gidilip dönülebilir mi. Kalan gündüz yetmiyorsa hedef sabaha kalır (`is_deferred`):
 ## görev satırı ve ok yerleşimi gösterir. `QuestManager` tutar; kayda yazılmaz, yüklenince yeniden hesaplanır.
-## Yaralı lider de uzağa yollanmaz: canı dolana kadar satır Karargâh'ı gösterir (`needs_healing`).
+## Yaralı lider de uzağa yollanmaz: canı dolana kadar satır Karargâh'ı gösterir (`needs_healing`). Yeri olmayan hedefte
+## (zombi öldürmek, geceyi atlatmak) uzaktaki lider gece olmadan eve çağrılır (`must_return`).
 ##
 ## - Süre liderin yürüyüş hızından ve yoldan hesaplanır: hedefe, oradan Karargâh'a. Yerleşimde hazır araç ve
 ##   yakıt varsa yürünmeyen yol düşülür.
@@ -17,7 +18,7 @@ extends RefCounted
 const CONFIG: LeaderConfig = preload("res://data/player/leader.tres")
 enum Call { NONE, GO, WAIT, FAR }
 
-## Görev kimliği → [hedefin sırası, gün, Call].
+## Görev kimliği → [hedefin sırası, gün, Call, hedefin x'i].
 var _calls := {}
 ## Liderin yerleşimden uzakta düştüğü son gün.
 var _fall_day := 0
@@ -25,6 +26,8 @@ var _fall_day := 0
 var _heals := {}
 ## Geceye hazırlıktan önce iyileşmesi isteniyor mu.
 var _prep_heal := false
+## Yeri olmayan hedefte eve çağrıldı mı; eve varınca silinir.
+var _returning := false
 
 ## Lider düştü. Karargâh'ta yarı canla kalkar; satır onu aynı gün aynı yola göndermesin.
 func leader_fell(tree: SceneTree, x: float) -> void:
@@ -39,7 +42,8 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 		return false
 	var today := DayNightManager.day
 	var last: Array = _calls.get(quest_id, [])
-	var is_first: bool = last.is_empty() or last[0] != objective or last[1] != today
+	# Aynı hedefin yeri değiştiyse (tükenen yığından sonraki) yeniden sorulur.
+	var is_first: bool = last.is_empty() or last[0] != objective or last[1] != today or absf(last[3] - goal_x) > CONFIG.trip_near_px
 	var state: Call = Call.NONE if is_first else last[2]
 	var x := player.global_position.x
 	var home := is_home(tree, x)
@@ -66,17 +70,17 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 			state = Call.WAIT
 		else:
 			state = Call.FAR if home and over > 0.0 else Call.NONE
-	_calls[quest_id] = [objective, today, state]
+	_calls[quest_id] = [objective, today, state, goal_x]
 	return state == Call.WAIT
 
 ## Hedef bugün açık (`is_deferred` false) ama lider önce iyileşmeli mi. Yerleşimdeyken can `trip_health_ratio`'nun
-## altındaysa; yoldayken `trip_health_out_ratio`'nun altında ve hedef yerleşimden uzaksa. Can dolana kadar sürer
-## (titremez); hedefe yaklaşmış lidere sorulmaz. Düşmüş lider Karargâh'ta yarı canla kalkacağı için yaralı sayılır:
+## altındaysa; yoldayken `trip_health_out_ratio`'nun altındaysa, hedef yerleşimden yakın olsa bile. Can dolana kadar sürer
+## (titremez); yalnız hedefin dibindeki (`trip_heal_near_px`) lidere sorulmaz, sonraki hedefte yine sorulur. Düşmüş lider Karargâh'ta yarı canla kalkacağı için yaralı sayılır:
 ## sabah satır önce hedefi yazıp vazgeçmez. Gece ve Karargâh yokken istenmez.
 func needs_healing(tree: SceneTree, quest_id: StringName, goal_x: float) -> bool:
 	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	if is_nan(goal_x) or player == null or is_home(tree, goal_x) or DayNightManager.is_night() \
-			or (_calls.has(quest_id) and _calls[quest_id][2] == Call.GO) or SettlementBounds.headquarters(tree) == null:
+			or absf(goal_x - player.global_position.x) <= CONFIG.trip_heal_near_px or SettlementBounds.headquarters(tree) == null:
 		_heals.erase(quest_id)
 		return false
 	var ratio := player.health.health / maxf(player.health.max_health, 1.0)
@@ -88,10 +92,21 @@ func needs_healing(tree: SceneTree, quest_id: StringName, goal_x: float) -> bool
 		if ratio < CONFIG.trip_health_ratio:
 			_heals[quest_id] = true
 	elif ratio < CONFIG.trip_health_out_ratio:
-		var x := player.global_position.x
-		if absf(goal_x - x) > absf(SettlementBounds.hq_x(tree) - x):
-			_heals[quest_id] = true
+		_heals[quest_id] = true
 	return _heals.has(quest_id)
+
+## Yeri olmayan hedefte dışarıdaki lider eve dönmeli mi: dönüş yolu ve pay kalan gündüzü doldurunca, ağır yaralıyken ya
+## da gece. Eve varana kadar sürer.
+func must_return(tree: SceneTree) -> bool:
+	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	if player == null or is_home(tree, player.global_position.x):
+		_returning = false
+		return false
+	var left := 0.0 if DayNightManager.is_night() else DayNightManager.day_length - DayNightManager.phase_time
+	var back := path(player.global_position.x, SettlementBounds.hq_x(tree), Vehicle.find(tree)) / maxf(player.speed, 1.0)
+	if left < back + CONFIG.trip_margin_sec or player.health.health < player.health.max_health * CONFIG.trip_health_out_ratio:
+		_returning = true
+	return _returning
 
 ## Yerleşimde geceye hazırlanan lider önce iyileşmeli mi: uzun yoldan ağır yaralı dönen, duvara o canla dikilmesin.
 ## `prep_health_from_day`'den önce istenmez.

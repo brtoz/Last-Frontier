@@ -315,7 +315,7 @@ func _test_gentle_first() -> void:
 # --- 8. Bölge sahnelerindeki noktalar ---
 func _test_region_scenes() -> void:
 	var ids: Dictionary = {}
-	for id in [&"baslangic", &"kasaba", &"orman", &"askeri", &"hastane", &"sanayi"]:
+	for id in [&"baslangic", &"kasaba", &"orman", &"askeri", &"hastane", &"sanayi", &"sehir", &"siginak"]:
 		var r := (load("res://scenes/world/regions/%s.tscn" % id) as PackedScene).instantiate() as Region
 		var enc := r.get_node("Encounters")
 		var pts: Array = enc.get_children().filter(func(n): return n is EncounterPoint)
@@ -339,9 +339,9 @@ func _test_region_scenes() -> void:
 			for pt: EncounterPoint in pts:
 				check(pt.gentle_first == (pt.position.x > leyla.position.x), "hastane %s: yalnız Leyla'nın yolundaki noktalar hafif başlar" % pt.encounter_id)
 		if id == &"sanayi":
-			var selim := r.get_node("Survivors/selim") as Node2D
-			for pt: EncounterPoint in pts:
-				check(pt.gentle_first == (pt.position.x < selim.position.x), "sanayi %s: yalnız Selim'in yolundaki noktalar hafif başlar" % pt.encounter_id)
+			check(pts.all(func(pt: EncounterPoint) -> bool: return pt.gentle_first), "sanayi: Selim'in ve Şehir'in yolundaki noktaların hepsi hafif başlar")
+		if id == &"sehir" or id == &"siginak":
+			check(pts.all(func(pt: EncounterPoint) -> bool: return pt.gentle_first and pt.danger_override < 0), "%s: Erdem'in ve prototipin yolu hafif başlar, yenilenince olağan boya döner" % id)
 		if id == &"kasaba":
 			check(pts.all(func(pt: EncounterPoint) -> bool: return pt.gentle_first), "kasaba: ilk kurtarma ve Kemal yolundaki noktaların hepsi hafif başlar")
 		r.free()

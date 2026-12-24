@@ -105,11 +105,7 @@ static func step_text(tree: SceneTree, reserve := {}) -> String:
 ## Geceden önce şimdi ödenebilen sıradaki iş: [adım (`STEP_TEXTS`), yerler]; yoksa boş. `reserve`: ayrılan bedel,
 ## onu eksiltecek iş gösterilmez.
 static func step(tree: SceneTree, reserve := {}) -> Array:
-	var empty: Array[Interactable] = []
-	for s in QuestTarget.build_sites(tree, SettlementBounds.WALL_ID, 99):
-		if s.building_data.id == SettlementBounds.WALL_ID:
-			empty.append(s)
-	empty = affordable(empty, reserve)
+	var empty := _missing_walls(tree, reserve)
 	if not empty.is_empty():
 		return [&"walls", empty]
 	var loose := _loose_weapons(tree)
@@ -147,6 +143,18 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	if walls.is_empty():
 		return []
 	return [&"stakes", walls]
+
+## Gecenin yıktığı şimdi giderilebilir mi: kurulabilecek yıkık duvar ya da verilebilecek yerdeki silah.
+static func is_broken(tree: SceneTree) -> bool:
+	return _missing_walls(tree).any(func(i: Interactable) -> bool: return (i as BuildSite).was_destroyed) or not _loose_weapons(tree).is_empty()
+
+## Bedeli şimdi ödenebilen kurulmamış ya da yıkılmış duvarlar.
+static func _missing_walls(tree: SceneTree, reserve := {}) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	for s in QuestTarget.build_sites(tree, SettlementBounds.WALL_ID, 99):
+		if s.building_data.id == SettlementBounds.WALL_ID:
+			out.append(s)
+	return affordable(out, reserve)
 
 ## Şimdi ödenip kurdurulabilen boş bina noktaları. Kurulacak ya da yükseltilecek duvar kaynak bekliyorsa boş:
 ## biriken odun ve metal önce duvarındır.

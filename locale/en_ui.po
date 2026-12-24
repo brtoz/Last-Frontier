@@ -1339,3 +1339,12 @@ msgstr "The rest are found in secret rooms."
 
 msgid "Tümü"
 msgstr "All"
+
+msgid "%s eksik: %s bölgesinde ara"
+msgstr "Need %s: search the %s area"
+
+msgid "Hastane ilaç hazırlıyor: %s eksik"
+msgstr "The hospital is making medicine: need %s"
+
+msgid "%s eksik: İlaç Üretimi'ni araştır, Hastane kur"
+msgstr "Need %s: research Medicine Production, build a Hospital"

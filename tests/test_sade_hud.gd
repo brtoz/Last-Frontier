@@ -330,6 +330,14 @@ func _test_quest_one_line() -> void:
 			label.text = tr("Görev: %s") % tr(text)
 			hud.layout()
 			check(hud.quest_rect().size.y <= one and hud.quest_rect().end.x <= 640.0, "%s yönlendirme tek satır: '%s'" % [lang, label.text])
+		var need := BuildingData.format_cost({&"food": 15, &"medicine": 6})
+		texts = [tr(QuestTarget.TEXT_GATHER) % need, tr(QuestTarget.TEXT_MAKING) % need, tr(QuestTarget.TEXT_PRODUCE) % need]
+		for r: Region in RegionManager.regions():
+			texts.append(tr(QuestTarget.TEXT_FIND) % [need, tr(r.display_name)])
+		for text: String in texts:
+			label.text = tr("Görev: %s") % text
+			hud.layout()
+			check(hud.quest_rect().size.y <= one and hud.quest_rect().end.x <= 640.0, "%s eksik malzeme tek satır: '%s'" % [lang, label.text])
 	Settings.language = "tr"
 	TranslationServer.set_locale("tr")
 	# Sığmayan metin ekran dışına taşmaz, alta sarar.

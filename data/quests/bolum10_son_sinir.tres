@@ -14,7 +14,7 @@ target = "siginak"
 [sub_resource type="Resource" id="Obj_2"]
 script = ExtResource("2_obj")
 type = "flag"
-description = "Tedavi prototipini bul"
+description = "Tedavi prototipini bul (tehlikeli yol: askerlerini topla)"
 target = "tedavi_prototipi"
 
 [sub_resource type="Resource" id="Obj_3"]

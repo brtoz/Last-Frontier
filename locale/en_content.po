@@ -431,8 +431,8 @@ msgstr "Reach the Last Refuge, find the cure prototype and decide the cure's fat
 msgid "Sığınak kapısını Erdem'in koduyla aç"
 msgstr "Open the refuge door with Erdem's code"
 
-msgid "Tedavi prototipini bul"
-msgstr "Find the cure prototype"
+msgid "Tedavi prototipini bul (tehlikeli yol: askerlerini topla)"
+msgstr "Find the cure prototype (dangerous road: gather your soldiers)"
 
 msgid "Yayın odasına gir"
 msgstr "Enter the broadcast room"
@@ -605,11 +605,11 @@ msgstr "The Truth"
 msgid "Şehir Merkezi'ni geç ve Yüzbaşı Erdem'in telsiziyle konuş."
 msgstr "Cross the City Center and talk to Captain Erdem on the radio."
 
-msgid "Şehir Merkezi barikatını aç"
-msgstr "Open the City Center barricade"
+msgid "Şehir Merkezi barikatını aç (tehlikeli yol: askerlerini topla)"
+msgstr "Open the City Center barricade (dangerous road: gather your soldiers)"
 
-msgid "Erdem'in telsiziyle konuş"
-msgstr "Talk to Erdem on the radio"
+msgid "Erdem'in telsiziyle konuş (tehlikeli yol: askerlerini topla)"
+msgstr "Talk to Erdem on the radio (dangerous road: gather your soldiers)"
 
 msgid "Kayıp Atlas çalışanının günlüğü (1/5)"
 msgstr "Diary of a missing Atlas employee (1/5)"

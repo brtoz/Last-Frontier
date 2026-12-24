@@ -4,7 +4,7 @@ extends Resource
 ## Değerler tahmindir.
 
 @export_group("Nesne seçimi")
-## Etkin ana görevin istediği boş inşa noktası, yanındaki başka nesneden en çok bu kadar (px) uzaktayken de
+## Etkin ana görevin istediği boş inşa noktası ve yerdeki silah, yanındaki başka nesneden en çok bu kadar (px) uzaktayken de
 ## seçilir; öbür görev hedefleri (duvar, kişi, askı, belge) yalnız bunun yarısı kadar yakınken önceliklidir.
 @export var quest_target_bonus := 30.0
 ## Bu kadar yakında (px) zombi varken gece inşa noktasının bedeli ve yükseltme istemi çıkmaz.
@@ -25,14 +25,17 @@ extends Resource
 ## Yerleşimdeki liderin canı bu oranın altındaysa uzak hedeften önce iyileşmesi istenir; bir gidiş dönüş canın yarısından
 ## çoğunu götürebiliyor, iyileşme birkaç saniye sürüyor.
 @export_range(0.0, 1.0) var trip_health_ratio := 0.9
-## Yoldaki lider bu oranın altında, hedef de yerleşimden uzaksa iyileşmeye çağrılır.
+## Yoldaki liderin canı bu oranın altındaysa iyileşmeye çağrılır; hedefe bu kadar (px) yakındaysa önce onu bitirir.
 @export_range(0.0, 1.0) var trip_health_out_ratio := 0.35
+@export var trip_heal_near_px := 150.0
 ## Can bu orana çıkınca hedef geri gelir.
 @export_range(0.0, 1.0) var trip_healed_ratio := 0.99
 ## Hedef yarına kalmışken ya da yolu açılırken yerleşimdeki liderin canı bu oranın altındaysa geceye hazırlıktan önce
 ## iyileşmesi istenir; bu günden başlayarak (ilk günlerin akışı değişmez).
 @export_range(0.0, 1.0) var prep_health_ratio := 0.5
 @export var prep_health_from_day := 10
+## Bu günden başlayarak yıkık duvar kurulmadan ve yerdeki silahlar verilmeden yerleşimdeki lider uzağa yollanmaz.
+@export var prep_first_from_day := 10
 
 @export_group("Koşu")
 ## Koşmak için parmağın çubuğun dış halkasında (`VirtualJoystick.run_ring`) kesintisiz durması gereken süre (sn).

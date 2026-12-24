@@ -154,18 +154,22 @@ cache_id = "sehir_karakol"
 [node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(550, 0)
 encounter_id = "sehir_1"
+gentle_first = true
 
 [node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1250, 0)
 encounter_id = "sehir_2"
+gentle_first = true
 
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1900, 0)
 encounter_id = "sehir_3"
+gentle_first = true
 
 [node name="Enc4" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2550, 0)
 encounter_id = "sehir_4"
+gentle_first = true
 
 [node name="StoryMarkers" type="Node2D" parent="."]
 

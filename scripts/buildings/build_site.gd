@@ -43,6 +43,8 @@ var state: State = State.EMPTY
 ## Nokta oyuncuya açıldı mı (Kingdom tarzı: yerleşim Karargâh'tan dışa doğru adım adım belirir).
 ## Kapalıyken nokta görünmez ve etkileşilemez. Açılınca kalıcıdır; kayıtta tutulur.
 var revealed := true
+## Buradaki bina yıkıldı ve yenisi kurulmadı (hiç kurulmamış noktadan ayrılır); kayıtta yalnız doğruyken durur.
+var was_destroyed := false
 ## İnşaat işi (BUILDING) ya da geliştirme işi (BUILT iken; `is_upgrading()`).
 var job: Job = null
 var building: Building = null
@@ -387,6 +389,7 @@ func _refund(c: Dictionary) -> void:
 func _spawn_building(health: float, building_state: Dictionary = {}, p_level := 1, health_ratio := -1.0) -> void:
 	building = building_data.scene.instantiate() as Building
 	building.setup(building_data, self, p_level)
+	was_destroyed = false
 	if building is ProductionBuilding:
 		building.debug_auto_produce = debug_auto_produce
 		building.debug_produce_speed = debug_produce_speed
@@ -408,6 +411,7 @@ func _on_building_destroyed(_b: Building) -> void:
 		JobBoard.cancel(j)  # _on_upgrade_cancelled maliyeti iade eder (bina henüz geçerli).
 	_disconnect_job()
 	building = null
+	was_destroyed = true
 	_set_state(State.EMPTY)
 
 func _buildings_container() -> Node:
@@ -455,6 +459,8 @@ func get_save_data() -> Dictionary:
 	var d := {"state": int(state), "revealed": revealed}
 	if state == State.BUILDING and job:
 		d["work_done"] = job.work_done
+	elif state == State.EMPTY and was_destroyed:
+		d["was_destroyed"] = true
 	elif state == State.BUILT and is_instance_valid(building):
 		d["health"] = building.health.health
 		d["health_ratio"] = building.health.health / building.health.max_health if building.health.max_health > 0.0 else 1.0
@@ -471,6 +477,7 @@ func load_save_data(data: Dictionary) -> void:
 	# Eski kayıtta alan yok: nokta açık sayılır.
 	revealed = bool(data.get("revealed", true))
 	visible = revealed
+	was_destroyed = bool(data.get("was_destroyed", false))
 	match int(data.get("state", State.EMPTY)):
 		State.BUILDING:
 			_start_job(float(data.get("work_done", 0.0)))

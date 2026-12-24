@@ -31,8 +31,8 @@ const REWARD_OFFSET := 28.0
 @export var danger_override := -1
 ## Boş değilse ödül türü; boşsa bölgenin öne çıkan kaynaklarından sıra ile seçilir.
 @export var reward_type: StringName = &""
-## Uzak görevlerin (Kasaba, Kemal, Dr. Leyla, Sanayi barikatı, Selim) yolundaki nokta: ilk kez temizlenene kadar grup `EncounterConfig.gentle_first_size`
-## boyundadır (KARARLAR 101, 103, 104, 105, 107). Yenilenen grup bölgenin olağan boyundadır.
+## Uzak görevlerin (Kasaba, Kemal, Dr. Leyla, Sanayi barikatı, Selim, Şehir, Sığınak) yolundaki nokta: ilk kez temizlenene kadar grup `EncounterConfig.gentle_first_size`
+## boyundadır (KARARLAR 101, 103, 104, 105, 107, 111). Yenilenen grup bölgenin olağan boyundadır.
 @export var gentle_first := false
 
 var cleared_state := false

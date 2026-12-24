@@ -20,6 +20,8 @@ extends Interactable
 @export var bring_from_home := false
 ## Etkileşimde liderin canı dolar: uzak yolun sonundaki barınakta yarası sarılır, dönüş yolunu sağ geçebilsin.
 @export var heals_leader := false
+## Revir: dokunmadan, bu kadar (px) yakınından geçen yaralı liderin canı dolar; bitmez, istemi yoktur (0: kapalı).
+@export var heal_radius := 0.0
 ## Etkileşimde konan bayrak (yapıldı bilgisi de budur).
 @export var set_flag := ""
 ## Etkileşimde istenen diyalog.
@@ -34,6 +36,18 @@ func _ready() -> void:
 	EventBus.story_flag_set.connect(func(_f: StringName) -> void: _sync())
 	EventBus.load_completed.connect(func(_ok: bool) -> void: _sync())
 	_sync.call_deferred()
+	set_physics_process(heal_radius > 0.0)
+
+func _physics_process(_delta: float) -> void:
+	var leader := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	if leader != null and is_available() and absf(leader.global_position.x - global_position.x) <= heal_radius:
+		_heal(leader)
+
+func _heal(leader: Player) -> void:
+	if leader.is_dead or leader.health.health >= leader.health.max_health:
+		return
+	leader.health.heal(leader.health.max_health)
+	AudioManager.play_sfx(&"sfx_unit_healed", global_position)
 
 func is_done() -> bool:
 	return set_flag != "" and StoryState.has_flag(StringName(set_flag))
@@ -58,7 +72,7 @@ func get_title() -> String:
 
 ## Bedel yetmese de hedeflenebilir (istem "yetersiz" gösterir); etkileşim bedel ödenemezse bir şey yapmaz.
 func can_interact(_actor: Node) -> bool:
-	return is_available() and not is_done()
+	return is_available() and not is_done() and heal_radius <= 0.0
 
 func can_afford() -> bool:
 	return ResourceManager.can_afford(typed_cost(cost))
@@ -68,7 +82,7 @@ func _on_interact(actor: Node) -> void:
 		return
 	var leader := actor as Player
 	if heals_leader and leader != null:
-		leader.health.heal(leader.health.max_health)
+		_heal(leader)
 	if document:
 		var qm := QuestManager.find(get_tree())
 		if qm:

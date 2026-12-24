@@ -20,6 +20,7 @@ const TEXT_GO_HOME := "Gece olmadan yerleşime dön"  # i18n
 const TEXT_NIGHT_OUT := "Yerleşime dön: gece dışarısı tehlikeli"  # i18n
 ## Uzak hedef açık ama lider yaralı.
 const TEXT_HEAL := "Yaralısın: önce Karargâh'ın yanında iyileş"  # i18n
+const FINAL_FLAG := "final_gecesi_tamam"
 
 ## Görev verilerinin klasörü (boş: yalnızca register/quests ile eklenenler).
 @export_dir var quest_dir := "res://data/quests"
@@ -233,13 +234,30 @@ func guide(quest_id: StringName) -> Dictionary:
 	elif is_deferred(quest_id):
 		p.goal = 1
 		p.description = _deferred_text(_objective(quest_id))
+	else:
+		var source := _source(quest_id)
+		if source != null:
+			var o := _objective(quest_id)
+			var r := RegionManager.region_at(source.global_position.x)
+			var type := QuestTarget.missing_type(get_tree(), o)
+			p.goal = 1
+			p.description = UiStyle.tx(QuestTarget.TEXT_FIND) % [BuildingData.format_cost({type: QuestTarget.missing_goods(get_tree(), o)[type]}), tr(r.display_name) if r != null else ""]
 	return p
 
-## Hedef yarın sabaha mı kaldı; ya da oraya götürülecek malzeme eksik mi (toplanınca hedef döner).
+## Hedef yarın sabaha mı kaldı; ya da oraya götürülecek malzeme eksik ve dışarıda aranacak bir yeri yok mu
+## (toplanınca hedef döner). Yeri olmayan hedefte: lider eve dönmeli ya da gündüz yapılacak hazırlık var.
 func is_deferred(quest_id: StringName) -> bool:
+	if _is_placeless(quest_id):
+		return _trip.must_return(get_tree()) or (not DayNightManager.is_night() and DayTrip.is_home(get_tree(), _player_x()) \
+				and not NightPrep.step(get_tree()).is_empty())
 	if not _is_trip(quest_id):
 		return false
-	return not QuestTarget.missing_goods(get_tree(), _objective(quest_id)).is_empty() or _trip.is_deferred(get_tree(), quest_id, int(_active[_index_of(quest_id)].objective), _trip_x(quest_id))
+	# Gecenin yıktığı (duvar, düşen silah) giderilmeden yerleşimden çıkılmaz; giderilince hedef aynı gün döner.
+	if DayNightManager.day >= DayTrip.CONFIG.prep_first_from_day and not DayNightManager.is_night() \
+			and DayTrip.is_home(get_tree(), _player_x()) and not DayTrip.is_home(get_tree(), _trip_x(quest_id)) and NightPrep.is_broken(get_tree()):
+		return true
+	var is_missing := not QuestTarget.missing_goods(get_tree(), _objective(quest_id)).is_empty()
+	return (is_missing and _source(quest_id) == null) or _trip.is_deferred(get_tree(), quest_id, int(_active[_index_of(quest_id)].objective), _trip_x(quest_id))
 
 ## Yaralı lider önce iyileşmeli mi: uzak hedefe çıkmadan ya da hedef yarına kalmışken, yolu açılırken geceye hazırlıktan.
 func is_healing(quest_id: StringName) -> bool:
@@ -256,7 +274,21 @@ func _is_trip(quest_id: StringName) -> bool:
 	return o != null and is_inside_tree() and not HOME_TYPES.has(StringName(o.type)) and not SoldierPrep.applies(o) \
 			and o.target != NightPrep.HORDE_FLAG and not QuestTarget.is_being_cleared(get_tree(), o)
 
+## Yeri olmayan, gecenin getirdiği zombilerle biten hedef mi (zombi öldürmek, geceyi ya da finali atlatmak).
+func _is_placeless(quest_id: StringName) -> bool:
+	var o := _objective(quest_id)
+	if o == null or not is_inside_tree() or NightPrep.applies(o):
+		return false
+	return StringName(o.type) == QuestObjective.KILL or o.target == FINAL_FLAG or (StringName(o.type) == QuestObjective.SURVIVE_NIGHTS and o.day_description == "")
+
+## Hedefe götürülecek malzemenin dışarıda aranacağı yer (`QuestTarget.goods_source`), yoksa null.
+func _source(quest_id: StringName) -> Interactable:
+	return QuestTarget.goods_source(get_tree(), _objective(quest_id), _player_x())
+
 func _trip_x(quest_id: StringName) -> float:
+	var source := _source(quest_id)
+	if source != null:
+		return source.global_position.x
 	return QuestTarget.trip_x(get_tree(), _objective(quest_id), _player_x(), int(_active[_index_of(quest_id)].progress))
 
 func _player_x() -> float:
@@ -271,7 +303,7 @@ func _deferred_text(o: QuestObjective) -> String:
 	var reserve := QuestTarget.reserve(get_tree(), o)
 	var missing := QuestTarget.missing_goods(get_tree(), o)
 	if not missing.is_empty() and not NightPrep.is_evening() and NightPrep.step(get_tree(), reserve).is_empty():
-		return UiStyle.tx(QuestTarget.TEXT_GATHER) % BuildingData.format_cost(missing)
+		return QuestTarget.missing_text(get_tree(), o)
 	return NightPrep.step_text(get_tree(), reserve)
 
 ## Etkin hedef (yoksa null).
@@ -306,6 +338,8 @@ func main_targets() -> Array:
 	if waiting or is_deferred(id):
 		if not DayNightManager.is_night():
 			out.assign(NightPrep.step_places(get_tree(), {} if waiting else QuestTarget.reserve(get_tree(), o)))
+	elif _source(id) != null:
+		out.append(_source(id))
 	else:
 		out.assign(QuestTarget.nodes_for(get_tree(), o, int(progress(id).progress)))
 	return out
@@ -344,6 +378,9 @@ func target_x(quest_id: StringName, from_x: float) -> float:
 		return SettlementBounds.hq_x(get_tree())
 	if is_deferred(quest_id):
 		return QuestTarget.home_x(get_tree(), from_x, QuestTarget.reserve(get_tree(), o), DayTrip.is_home(get_tree(), _player_x()) and NightPrep.is_evening())
+	var source := QuestTarget.goods_source(get_tree(), o, from_x)
+	if source != null:
+		return source.global_position.x
 	return QuestTarget.x_for(get_tree(), o, from_x, int(progress(quest_id).progress))
 
 ## Etkin görevi başarısız sayar (quest_failed).

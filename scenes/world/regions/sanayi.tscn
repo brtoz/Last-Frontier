@@ -153,6 +153,7 @@ gentle_first = true
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2450, 0)
 encounter_id = "sanayi_3"
+gentle_first = true
 
 [node name="StoryMarkers" type="Node2D" parent="."]
 
@@ -187,6 +188,10 @@ cost = {
 bring_from_home = true
 heals_leader = true
 set_flag = "selim_ikmal"
+
+[node name="Revir" parent="StoryMarkers/StorySpot2" instance=ExtResource("q_point_scene")]
+required_flags = PackedStringArray("anahtar_kart")
+heal_radius = 60.0
 
 [node name="Secrets" type="Node2D" parent="."]
 

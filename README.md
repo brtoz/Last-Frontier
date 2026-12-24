@@ -47,6 +47,10 @@ Projeyi Godot editöründe açmak için `project.godot` dosyasını seç. Oyun s
   - Yeni binalar ve nüfus sınırı.
   - Koşu ve çanta.
   - Ara sahneler ve ses kayıtları.
+- Oynanışın yenilenmesi (plan aşamaları, sürüm numarası henüz değişmedi):
+  - Aşama 1: köylüler kendiliğinden çalışır, bedel sahada basılı tutarak ödenir, görev satırı ve ok sıradaki işi gösterir.
+  - Aşama 2: 5 günde bir duyurulan büyük dalga, 60 zombilik final, lider yalnız dururken ateş eder.
+  - Aşama 3: mermi yalnız bedel, ilk günlerde üç kaynak, düşen asker köylü olur, araştırma ve büyük duvar onarımı sahada, yönetim menüsü dört sekme. Ölçümler `docs/KARARLAR.md` 108-111 içinde.
 
 Gerçek Android cihaz testleri henüz yapılmadı.
 

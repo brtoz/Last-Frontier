@@ -393,8 +393,47 @@ func _test_guidance() -> void:
 	var next := NightPrep.step(get_tree())
 	check(not next.is_empty() and next[0] == &"weapon" and next[1] == Array(um.weapons()), "hazırlık önce silahı gösterir: %s" % [next])
 	check(NightPrep.step_text(get_tree()) == "Geceye hazırlan: yerdeki silahı birine ver", "satır: %s" % NightPrep.step_text(get_tree()))
+	# 10. günden sonra yıkılan giderilmeden lider uzağa yollanmaz; giderilince aynı gün yollanır.
+	var qm := QuestManager.find(get_tree())
+	var active: Array = qm._active.duplicate(true)
+	const FAR := &"bolum9_gercek"
+	RegionManager.unlock(&"sehir")
+	qm._active.assign([{"id": FAR, "objective": 1, "progress": 0}])
+	player.health.set_health(player.health.max_health)
+	var day := DayNightManager.day
+	var clock := DayNightManager.phase_time
+	DayNightManager.phase_time = 1.0
+	player.global_position.x = SettlementBounds.hq_x(get_tree())
+	DayNightManager.day = DayTrip.CONFIG.prep_first_from_day - 1
+	check(not qm.is_deferred(FAR), "ilk günlerde yerdeki silah yolu kapatmaz")
+	DayNightManager.day = DayTrip.CONFIG.prep_first_from_day + 1
+	check(NightPrep.is_broken(get_tree()) and qm.is_deferred(FAR), "yerde silah varken uzağa yollanmaz")
+	# Bitişikteki bina silahın seçilmesini engellemez (satır silahı istiyorken).
+	qm._active.assign([{"id": &"bolum7_yardim", "objective": 1, "progress": 0}])
+	var weapon := um.weapons()[0]
+	var wall := map.get_node("BuildSites/WallNearLeft") as BuildSite
+	var at := weapon.global_position.x
+	weapon.global_position.x = wall.global_position.x + 24.0
+	player.global_position.x = wall.global_position.x
+	check(qm.main_targets().has(weapon) and player.pick_target([wall, weapon]) == weapon, "duvarın dibindeki silah seçilir")
+	weapon.global_position.x = at
+	player.global_position.x = SettlementBounds.hq_x(get_tree())
+	qm._active.assign([{"id": FAR, "objective": 1, "progress": 0}])
 	um.weapons()[0].interact(player)
 	check(NightPrep.step(get_tree()).is_empty() or NightPrep.step(get_tree())[0] != &"weapon", "silah verilince adım düşer")
+	check(not qm.is_deferred(FAR), "silah verilince yol aynı gün açılır")
+	ResourceManager.add(Const.RES_WOOD, 20)
+	check(not qm.is_deferred(FAR), "hiç kurulmamış duvar yolu kapatmaz")
+	wall.building.health.take_damage(99999.0)
+	await _physics(2)
+	check(wall.was_destroyed and qm.is_deferred(FAR) and NightPrep.step(get_tree())[0] == &"walls", "yıkık duvar kurulmadan uzağa yollanmaz")
+	wall.load_save_data(JSON.parse_string(JSON.stringify(wall.get_save_data())))
+	check(wall.was_destroyed, "yıkık olduğu kayıtta kalır")
+	wall._spawn_building(-1.0, {}, 1)
+	check(not wall.was_destroyed and not qm.is_deferred(FAR) and not wall.get_save_data().has("was_destroyed"), "kurulunca yol açılır")
+	qm._active.assign(active)
+	DayNightManager.day = day
+	DayNightManager.phase_time = clock
 
 func _test_morale() -> void:
 	var me := um.get_node("MoraleEvents") as MoraleEvents

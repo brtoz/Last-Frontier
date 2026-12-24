@@ -19,19 +19,19 @@ msgstr ""
 msgid "%s (%d zombi)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:153
+#: scripts/buildings/build_site.gd:155
 msgid "%s (%s gerekli)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:147
+#: scripts/buildings/build_site.gd:149
 msgid "%s Sv.%d"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:320
+#: scripts/buildings/build_site.gd:322
 msgid "%s Sv.%d: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:323
+#: scripts/buildings/build_site.gd:325
 msgid "%s Sv.%d: %s eksik"
 msgstr ""
 
@@ -39,15 +39,23 @@ msgstr ""
 msgid "%s eksik"
 msgstr ""
 
+#: scripts/quests/quest_target.gd:15
+msgid "%s eksik: %s bölgesinde ara"
+msgstr ""
+
+#: scripts/quests/quest_target.gd:17
+msgid "%s eksik: İlaç Üretimi'ni araştır, Hastane kur"
+msgstr ""
+
 #: scripts/ui/hud.gd:621
 msgid "%s enfekte oldu: doktor ve ilaç gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:314
+#: scripts/buildings/build_site.gd:316
 msgid "%s geliştiriliyor (%%%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:101
+#: scripts/buildings/build_site.gd:103
 msgid "%s inşa ediliyor (%%%d)"
 msgstr ""
 
@@ -55,7 +63,7 @@ msgstr ""
 msgid "%s kampa kaçtı"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:107
+#: scripts/buildings/build_site.gd:109
 msgid "%s kilitli: %s"
 msgstr ""
 
@@ -91,15 +99,15 @@ msgstr ""
 msgid "%s: %s (Gün %d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:111 scripts/world/obstacles/region_obstacle.gd:116 scripts/world/secrets/secret_room.gd:150
+#: scripts/buildings/build_site.gd:113 scripts/world/obstacles/region_obstacle.gd:116 scripts/world/secrets/secret_room.gd:150
 msgid "%s: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:114 scripts/buildings/build_site.gd:311 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:119
+#: scripts/buildings/build_site.gd:116 scripts/buildings/build_site.gd:313 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:119
 msgid "%s: %s eksik"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:109 scripts/world/secrets/secret_room.gd:148
+#: scripts/buildings/build_site.gd:111 scripts/world/secrets/secret_room.gd:148
 msgid "%s: %s gerekli"
 msgstr ""
 
@@ -139,7 +147,7 @@ msgstr ""
 msgid "%s: çalışılıyor (%%%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:105
+#: scripts/buildings/build_site.gd:107
 msgid "%s: önce Karargâh'ı kur"
 msgstr ""
 
@@ -195,7 +203,7 @@ msgstr ""
 msgid "Araç: yalnız gündüz"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:145 scripts/buildings/build_site.gd:312
+#: scripts/buildings/build_site.gd:147 scripts/buildings/build_site.gd:314
 msgid "Araştır: %s"
 msgstr ""
 
@@ -431,15 +439,15 @@ msgstr ""
 msgid "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."
 msgstr ""
 
-#: scripts/buildings/build_site.gd:303
+#: scripts/buildings/build_site.gd:305
 msgid "Duvarı onar (%s)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:139
+#: scripts/buildings/build_site.gd:141
 msgid "Duvarı onar (canı %%%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:303
+#: scripts/buildings/build_site.gd:305
 msgid "Duvarı onar: %s eksik"
 msgstr ""
 
@@ -599,7 +607,7 @@ msgstr ""
 msgid "Geceyi duvarın arkasında bekle"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:324
+#: scripts/buildings/build_site.gd:326
 msgid "Geliştir: %s Sv.%d (%s)"
 msgstr ""
 
@@ -677,6 +685,10 @@ msgstr ""
 
 #: scenes/world/regions/yeralti.tscn
 msgid "Güvenlik kapısı: anahtar kart gerekli"
+msgstr ""
+
+#: scripts/quests/quest_target.gd:16
+msgid "Hastane ilaç hazırlıyor: %s eksik"
 msgstr ""
 
 #: scripts/ui/game_over.gd:101
@@ -763,11 +775,11 @@ msgstr ""
 msgid "Kayıt okunamadı"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:142
+#: scripts/buildings/build_site.gd:144
 msgid "Kazık çak (%d/%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:306
+#: scripts/buildings/build_site.gd:308
 msgid "Kazık çak (%s)"
 msgstr ""
 
@@ -1231,7 +1243,7 @@ msgstr ""
 msgid "girdi yok"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:107
+#: scripts/buildings/build_site.gd:109
 msgid "hikâyede ilerle"
 msgstr ""
 
@@ -1311,7 +1323,7 @@ msgstr ""
 msgid "yakıt yok, durdu"
 msgstr ""
 
-#: scripts/story/story_point.gd:50
+#: scripts/story/story_point.gd:64
 msgid "yetersiz"
 msgstr ""
 
@@ -1387,7 +1399,7 @@ msgstr ""
 msgid "İnşa et"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:115
+#: scripts/buildings/build_site.gd:117
 msgid "İnşa et: %s (%s)"
 msgstr ""
 

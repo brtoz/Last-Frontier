@@ -12,8 +12,7 @@ description = "Dr. Leyla'nın notlarıyla basit ilaçlar hazırlanır. Hastane'd
 short_effect = "Hastane ilaç üretir"
 cost = {
 &"wood": 10,
-&"metal": 6,
-&"medicine": 2
+&"metal": 8
 }
 work_required = 40.0
 prerequisites = Array[StringName]([&"ilk_yardim"])

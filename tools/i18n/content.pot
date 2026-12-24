@@ -580,7 +580,7 @@ msgid "Erdem'in telsizi"
 msgstr ""
 
 #: data/quests/bolum9_gercek.tres
-msgid "Erdem'in telsiziyle konuş"
+msgid "Erdem'in telsiziyle konuş (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/story/recordings/son_nobetci.tres
@@ -1600,7 +1600,7 @@ msgid "Tedavi prototipi etiketi"
 msgstr ""
 
 #: data/quests/bolum10_son_sinir.tres
-msgid "Tedavi prototipini bul"
+msgid "Tedavi prototipini bul (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/dialogues/karar2.tres
@@ -1968,7 +1968,7 @@ msgid "Şehir Merkezi"
 msgstr ""
 
 #: data/quests/bolum9_gercek.tres
-msgid "Şehir Merkezi barikatını aç"
+msgid "Şehir Merkezi barikatını aç (tehlikeli yol: askerlerini topla)"
 msgstr ""
 
 #: data/quests/bolum9_gercek.tres

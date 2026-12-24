@@ -11,6 +11,10 @@ const TEXT_CLEARING := "Köylüler yolu açıyor: bu arada yerleşimi güçlendi
 
 ## Hedefe götürülecek malzeme eksik ve yapılacak hazırlık yok.
 const TEXT_GATHER := "Görev için malzeme biriktir: %s eksik"  # i18n
+## Eksik malzemeyi köylüler toplayamıyor (ilaç): bulunduğu bölge, üreten Hastane ya da onu üretmenin yolu.
+const TEXT_FIND := "%s eksik: %s bölgesinde ara"  # i18n
+const TEXT_MAKING := "Hastane ilaç hazırlıyor: %s eksik"  # i18n
+const TEXT_PRODUCE := "%s eksik: İlaç Üretimi'ni araştır, Hastane kur"  # i18n
 
 ## Hedefin `from_x`'e en yakın yerinin x'i; yoksa NAN. `built`: bina hedefinde şimdiye dek kurulan sayı.
 static func x_for(tree: SceneTree, o: QuestObjective, from_x: float, built := 0) -> float:
@@ -54,6 +58,51 @@ static func missing_goods(tree: SceneTree, o: QuestObjective) -> Dictionary:
 		if lack > 0:
 			out[type] = lack
 	return out
+
+## Eksikler arasında köylülerin toplayamadığı, liderin de çantasında yetecek kadar taşımadığı ilk tür; yoksa boş.
+static func missing_type(tree: SceneTree, o: QuestObjective) -> StringName:
+	var bag := PlayerBag.of(tree.get_first_node_in_group(Const.GROUP_PLAYER))
+	var missing := missing_goods(tree, o)
+	for type: StringName in missing:
+		if not ResourcePickup.CONFIG.types.has(type) and (bag == null or bag.get_amount(type) < int(missing[type])):
+			return type
+	return &""
+
+## Eksik malzemenin (`missing_type`) `from_x`'e en yakın yeri: yolu açık bölgelerdeki yığın ya da depo. Hastane onu
+## üretiyorsa, aranacak bir şey ya da yer yoksa null. Çantası dolu lidere yığın gösterilmez.
+static func goods_source(tree: SceneTree, o: QuestObjective, from_x: float) -> Interactable:
+	var type := missing_type(tree, o)
+	if type == &"" or is_producing(tree, type):
+		return null
+	var bag := PlayerBag.of(tree.get_first_node_in_group(Const.GROUP_PLAYER))
+	var best: Interactable = null
+	for n in _interactables(tree, func(n: Node) -> bool:
+			var p := n as ResourcePickup
+			if p != null:
+				return StringName(p.resource_type) == type and p.units_left() > 0 and (bag == null or not bag.is_full())
+			return n is SupplyCache and not (n as SupplyCache).opened and (n as SupplyCache).contents.has(type)):
+		var at := (n as Node2D).global_position.x
+		if (best == null or absf(at - from_x) < absf(best.global_position.x - from_x)) and _is_reachable(tree, at):
+			best = n
+	return best
+
+## Yerleşimden x'e kadar bütün bölgeler açık mı.
+static func _is_reachable(tree: SceneTree, x: float) -> bool:
+	var hq_x := SettlementBounds.hq_x(tree)
+	return RegionManager.regions().all(func(r: Region) -> bool:
+		return r.is_unlocked or r.x_max() <= minf(x, hq_x) or r.x_min() >= maxf(x, hq_x))
+
+## Yerleşimde bu tür kendiliğinden üretiliyor mu (yalnız ilaç: Hastane).
+static func is_producing(tree: SceneTree, type: StringName) -> bool:
+	return type == Const.RES_MEDICINE and Hospital.all(tree).any(func(h: Hospital) -> bool: return h.is_medicine_unlocked())
+
+## Götürülecek malzeme eksikken ve yapılacak hazırlık yokken satırın metni (çevrilmiş).
+static func missing_text(tree: SceneTree, o: QuestObjective) -> String:
+	var cost := BuildingData.format_cost(missing_goods(tree, o))
+	var type := missing_type(tree, o)
+	if type != &"" and is_producing(tree, type):
+		return UiStyle.tx(TEXT_MAKING) % cost
+	return UiStyle.tx(TEXT_PRODUCE if type == Const.RES_MEDICINE else TEXT_GATHER) % cost
 
 static func _supply_point(tree: SceneTree, o: QuestObjective) -> StoryPoint:
 	if StringName(o.type) != QuestObjective.FLAG or SoldierPrep.applies(o) or NightPrep.applies(o):

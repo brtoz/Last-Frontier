@@ -359,8 +359,17 @@ func _test_healing(line: Callable, goal: String, kemal: float) -> void:
 	set_hp.call(0.5)
 	check(line.call(20.0, road).contains(goal), "yolda yarı can geri çağırmaz: %s" % hud.quest_text())
 	set_hp.call(0.3)
-	check(line.call(30.0, hq_x + (kemal - hq_x) * 0.6).contains(goal), "yolun yarısını geçen sürdürür: %s" % hud.quest_text())
+	check(line.call(29.0, kemal - cfg.trip_heal_near_px + 5.0).contains(goal), "hedefin dibindeki ağır yaralı onu bitirir: %s" % hud.quest_text())
+	check(line.call(30.0, hq_x + (kemal - hq_x) * 0.6) == HEAL, "ağır yaralı, hedef yerleşimden yakın olsa da döner: %s" % hud.quest_text())
 	check(line.call(31.0, road) == HEAL, "yolun başında ağır yaralı döner: %s" % hud.quest_text())
+	# Hedefi bitirince sonraki hedefte yeniden sorulur.
+	line.call(32.0, kemal - 50.0)
+	qm._active.assign([{"id": Q5, "objective": 2, "progress": 0}])
+	var next_x := qm._trip_x(Q5)
+	hud.refresh_quest()
+	check(absf(next_x - kemal + 50.0) > cfg.trip_heal_near_px and line.call(33.0, kemal - 50.0) == HEAL, "sonraki hedefe (%.0f, Kemal %.0f) ağır yaralı yollanmaz: %s" % [next_x, kemal, hud.quest_text()])
+	qm._active.assign([{"id": Q5, "objective": 1, "progress": 0}])
+	line.call(34.0, road)
 	# İyileştiğinde geç kaldıysa hedef sabaha kalır; kilitlenmez.
 	set_hp.call(cfg.prep_health_ratio + 0.05)
 	check(line.call(DayNightManager.day_length - 60.0, hq_x).contains("Geceye"), "geç kalınca hazırlık: %s" % hud.quest_text())
@@ -478,9 +487,76 @@ func _test_goods() -> void:
 	await _stock(Const.RES_FOOD, 15)
 	await _stock(Const.RES_MEDICINE, 2)
 	check(QuestTarget.missing_goods(get_tree(), o) == {&"medicine": 4}, "eksik malzeme")
-	check(qm.is_deferred(Q7) and qm.guide(Q7).description == "Görev için malzeme biriktir: 4 ilaç eksik" and qm.main_targets().is_empty(), "eksikken yola çıkarmaz: %s" % qm.guide(Q7).description)
+	# İlacı köylüler toplamaz: satır ve ok en yakın dolu yeri gösterir; tükenince sonrakini.
+	var hospital_was := RegionManager.is_unlocked(&"hastane")
+	var found: Array[Interactable] = []
+	for i in 40:
+		var s := QuestTarget.goods_source(get_tree(), o, hq_x)
+		if s == null:
+			break
+		var place := RegionManager.region_at(s.global_position.x)
+		if not (place.is_unlocked and qm.guide(Q7).description == "4 ilaç eksik: %s bölgesinde ara" % place.display_name \
+				and not qm.is_deferred(Q7) and is_equal_approx(qm.target_x(Q7, hq_x), s.global_position.x) and qm.main_targets() == [s]):
+			check(false, "ilacın yeri: %s, %s" % [s.name, qm.guide(Q7).description])
+		found.append(s)
+		if s is SupplyCache:
+			(s as SupplyCache).opened = true
+		else:
+			(s as ResourcePickup).remaining = 0
+	check(found.size() >= 5 and absf(found[0].global_position.x) < 3500.0, "ilaç yakındaki açık bölgede aranır (%d yer)" % found.size())
+	check(hospital_was or found.all(func(n: Interactable) -> bool: return RegionManager.region_at(n.global_position.x).id != &"hastane"), "kapalı bölge gösterilmez")
+	check(qm.is_deferred(Q7) and qm.guide(Q7).description == "4 ilaç eksik: İlaç Üretimi'ni araştır, Hastane kur" and qm.main_targets().is_empty(), "dışarıda kalmayınca üretmek: %s" % qm.guide(Q7).description)
+	var hospital := (load("res://scenes/buildings/hospital.tscn") as PackedScene).instantiate() as Hospital
+	hospital.setup(load("res://data/buildings/hospital.tres"), null, 1)
+	hospital.medicine_research = &""
+	map.add_child(hospital)
+	check(qm.guide(Q7).description == "Hastane ilaç hazırlıyor: 4 ilaç eksik", "üretilirken: %s" % qm.guide(Q7).description)
+	hospital.free()
+	for n in found:
+		if n is SupplyCache:
+			(n as SupplyCache).opened = false
+		else:
+			(n as ResourcePickup).remaining = (n as ResourcePickup).uses
+	# Çantasında yetecek ilaç olan lider eve çağrılır; ilaç aramaya da geç kalınmaz, yaralı çıkılmaz.
+	player.global_position.x = found[0].global_position.x
+	player.bag.add(Const.RES_MEDICINE, 4)
+	check(qm.is_deferred(Q7) and qm.guide(Q7).description == "Gece olmadan yerleşime dön", "çantadaki yetince eve: %s" % qm.guide(Q7).description)
+	player.bag.clear()
+	player.global_position.x = hq_x
+	player.health.set_health(player.health.max_health * 0.5)
+	check(qm.is_healing(Q7), "yaralı lider ilaç aramaya da yollanmaz")
+	player.health.set_health(player.health.max_health)
+	DayNightManager.phase_time = DayNightManager.day_length - 40.0
+	check(qm.is_deferred(Q7), "ilaç aramaya akşam çıkılmaz")
+	DayNightManager.phase_time = 5.0
+	DayNightManager.day = 32
 	player.global_position.x = camp
-	check(qm.guide(Q7).description == "Gece olmadan yerleşime dön", "kampta eksikle beklemez: %s" % qm.guide(Q7).description)
+	check(qm.guide(Q7).description.contains("bölgesinde ara"), "kampta eksikle beklemez: %s" % qm.guide(Q7).description)
+	# Yeri olmayan hedef (zombi öldürmek): gündüz evde hazırlığı gösterir, uzaktaki lideri gece olmadan çağırır.
+	qm._active.assign([{"id": Q7, "objective": 1, "progress": 0}])
+	var kill := qm.get_quest(Q7).objectives[1].description
+	check(qm.guide(Q7).description == kill and is_nan(qm.target_x(Q7, camp)), "vakit varken hedefin kendisi: %s" % qm.guide(Q7).description)
+	DayNightManager.phase_time = DayNightManager.day_length - absf(camp - hq_x) / player.speed - 10.0
+	check(qm.guide(Q7).description == "Gece olmadan yerleşime dön" and DayTrip.is_home(get_tree(), qm.target_x(Q7, camp)), "geç olmadan eve: %s" % qm.guide(Q7).description)
+	DayNightManager.phase_time = 60.0
+	check(qm.is_deferred(Q7), "eve varana kadar değişmez")
+	player.global_position.x = hq_x
+	await _stock(Const.RES_FOOD, 0)
+	check(qm.guide(Q7).description == kill, "evde yapılacak iş yokken hedefin kendisi: %s" % qm.guide(Q7).description)
+	await _stock(Const.RES_WOOD, 60)
+	check(qm.guide(Q7).description.begins_with("Geceye hazırlan"), "evde hazırlık: %s" % qm.guide(Q7).description)
+	player.global_position.x = camp
+	player.health.set_health(player.health.max_health * 0.3)
+	check(qm.is_deferred(Q7), "ağır yaralı uzakta beklemez")
+	player.health.set_health(player.health.max_health)
+	player.global_position.x = hq_x
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	check(qm.guide(Q7).description == kill, "gece evde hedefin kendisi: %s" % qm.guide(Q7).description)
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	await _stock(Const.RES_WOOD, 0)
+	await _stock(Const.RES_FOOD, 15)
+	qm._active.assign([{"id": Q7, "objective": 0, "progress": 0}])
+	player.global_position.x = camp
 	# Teslimde kamptakiler liderin yarasını sarar.
 	await _stock(Const.RES_MEDICINE, 6)
 	player.health.set_health(player.health.max_health * 0.3)

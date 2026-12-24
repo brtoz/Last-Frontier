@@ -99,10 +99,12 @@ cache_id = "siginak_ambar"
 [node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(650, 0)
 encounter_id = "siginak_1"
+gentle_first = true
 
 [node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1450, 0)
 encounter_id = "siginak_2"
+gentle_first = true
 
 [node name="StoryMarkers" type="Node2D" parent="."]
 

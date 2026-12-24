@@ -179,10 +179,11 @@ func pick_target(candidates: Array) -> Interactable:
 	var best_dist := INF
 	for it in usable:
 		var d := global_position.distance_to(it.global_position)
-		# Boş nokta bir kez kurulur. Duvar, kişi, belge gibi hedefler ise yalnız önlerinde dururken önceliklidir:
+		# Boş nokta bir kez kurulur, yerdeki silah bir kez alınır. Duvar, kişi, belge gibi hedefler ise yalnız önlerinde dururken önceliklidir:
 		# günlerce hedef kalabilirler, yanlarındaki nesne de seçilebilsin.
 		var site := it as BuildSite
-		if wanted.has(it) and ((site != null and site.state == BuildSite.State.EMPTY) or d <= gun.config.quest_target_bonus * 0.5):
+		var is_once := it is DroppedWeapon or (site != null and site.state == BuildSite.State.EMPTY)
+		if wanted.has(it) and (is_once or d <= gun.config.quest_target_bonus * 0.5):
 			d -= gun.config.quest_target_bonus
 		if d < best_dist:
 			best_dist = d

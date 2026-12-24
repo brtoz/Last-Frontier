@@ -655,6 +655,30 @@ func _test_story_point() -> void:
 	check(qm.has_document(&"laboratuvar_kayitlari"), "belge arşive eklenir")
 	check(_dialogue_ids().has(&"t_jen"), "diyalog istenir")
 	check(not p.visible and not p.can_interact(null), "yapılınca gizlenir")
+	# Revir: istemi yok, yakınından geçen yaralı lider iyileşir, yine iyileştirir.
+	var camp := _infirmary()
+	check(camp != null and camp.heal_radius > 0.0, "Selim'in kampında revir var")
+	if camp != null:
+		_junk.append(camp)
+		StoryState.clear_flag(&"anahtar_kart")
+		add_child(camp)
+		var leader := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
+		_junk.append(leader)
+		add_child(leader)
+		camp.global_position = leader.global_position + Vector2(camp.heal_radius - 5.0, 0)
+		leader.health.set_health(10.0)
+		camp._physics_process(0.1)
+		check(is_equal_approx(leader.health.health, 10.0), "yardımdan önce revir kapalı")
+		StoryState.set_flag(&"anahtar_kart")
+		for i in 2:
+			leader.health.set_health(10.0)
+			camp._physics_process(0.1)
+			check(is_equal_approx(leader.health.health, leader.health.max_health), "revir yarayı sarar (%d)" % i)
+		check(camp.visible and not camp.can_interact(leader), "revir görünür, istemi yok")
+		leader.health.set_health(10.0)
+		camp.global_position.x += 100.0
+		camp._physics_process(0.1)
+		check(is_equal_approx(leader.health.health, 10.0), "uzaktan iyileştirmez")
 	# Haritadaki noktalar: Selim, jeneratör, laboratuvar, Erdem, prototip, yayın odası, kule.
 	var expected := {"sanayi": ["selim_tanisildi", "selim_ikmal"], "yeralti": ["jenerator_calisti", "lab_kayitlari_alindi"],
 		"sehir": ["erdem_konusuldu"], "siginak": ["tedavi_prototipi", "yayin_odasi"], "orman": ["orman_kulesi"]}
@@ -662,6 +686,16 @@ func _test_story_point() -> void:
 	for region in expected:
 		for f in expected[region]:
 			check(flags.has(f), "%s hikâye noktası: %s" % [region, f])
+
+## Sanayi sahnesindeki revir, sahneden ayrılmış.
+func _infirmary() -> StoryPoint:
+	var r := (load("res://scenes/world/regions/sanayi.tscn") as PackedScene).instantiate()
+	var p := r.get_node_or_null("StoryMarkers/StorySpot2/Revir") as StoryPoint
+	if p != null:
+		p.owner = null
+		p.get_parent().remove_child(p)
+	r.free()
+	return p
 
 # --- 10. Kayıt/yükleme ---
 func _test_save_load() -> void:
