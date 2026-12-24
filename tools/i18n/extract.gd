@@ -31,7 +31,7 @@ const UI_NODE_PROPS: Array[String] = ["prompt", "verb", "action_verb", "locked_h
 const UI_TEXT_TYPES: Array[String] = ["Label", "Button", "RichTextLabel", "LineEdit", "CheckBox", "CheckButton"]
 ## Veri kaynaklarında ve sahne düğümlerinde görünen metin taşıyan özellikler.
 const CONTENT_PROPS: Array[String] = ["display_name", "title", "description", "day_description", "text", "unlock_hint", "speaker",
-		"hint", "subtitle"]
+		"hint", "subtitle", "short_effect"]
 ## Görünmeyen kimlik taşıyan alanlar: betik adı → alanlar (kaydın her satırında görünen konuşmacı adı ayrıca var).
 const CONTENT_IDS := {"recording_data.gd": ["speaker"]}
 ## Tamamı görünen metin olan kaynak betikleri (her String özelliği alınır).

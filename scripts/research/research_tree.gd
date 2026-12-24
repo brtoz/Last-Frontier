@@ -15,9 +15,9 @@ const BRANCHES := {
 @export var researches: Array[ResearchData] = []
 
 @export_group("Yönlendirme")
-## Görev satırının ve Araştırma Masası'nın sırayla önerdiği araştırmalar (`ResearchManager.suggested`).
+## Görev satırının ve araştırma balonunun sırayla önerdiği araştırmalar (`ResearchManager.suggested`, `choices`).
 @export var guide_order: Array[StringName] = []
-## Öneri bu günden başlar; öncesinde araştırma yalnız menüden başlatılır.
+## Görev satırı araştırmayı bu günden sonra ister; masa kuruluysa balon daha önce de çıkar.
 @export var guide_from_day := 10
 
 static func branch_title(branch: StringName) -> String:

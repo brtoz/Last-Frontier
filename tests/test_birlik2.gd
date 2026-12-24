@@ -323,7 +323,7 @@ func _test_repair() -> void:
 	rm.scan()
 	check(rm.job_for(wall) == null, "onarılan binanın işi kalktı")
 	# Odun biterse iş iptal edilir.
-	hc.take_damage(hc.max_health * 0.5)
+	hc.take_damage(hc.max_health * 0.45)
 	ResourceManager.spend({Const.RES_WOOD: ResourceManager.get_amount(Const.RES_WOOD)})
 	ResourceManager.add(Const.RES_WOOD, 1)
 	rm.scan()
@@ -400,9 +400,10 @@ func _test_repair_cost() -> void:
 	rm.job_for(wall).add_work(INF)
 	check(ResourceManager.get_amount(Const.RES_WOOD) == 100, "bedelsiz onarım odun harcamaz")
 
-	# 4. gün: 280 can eskiden 14 odundu; şimdi tavan 3. İş adım adım ilerler.
+	# 4. gün: 180 can, can başına ödense 9 odundu; tavan 3. İş adım adım ilerler. Yarıdan çok yıkılan duvar onay
+	# ister (test_menu_saha).
 	DayNightManager.day = 4
-	hc.take_damage(hc.max_health * 0.7)
+	hc.take_damage(hc.max_health * 0.45)
 	rm.scan()
 	var j := rm.job_for(wall)
 	for i in 100:
@@ -423,14 +424,14 @@ func _test_repair_cost() -> void:
 
 	# Odun yarıda biterse kaldığı yerden sürer; toplam yine tavanı geçmez.
 	ResourceManager.spend({Const.RES_WOOD: 90})
-	hc.take_damage(hc.max_health * 0.75)
+	hc.take_damage(hc.max_health * 0.45)
 	rm.scan()
 	j = rm.job_for(wall)
 	for i in 100:
 		if not j.is_done and rm.job_for(wall) == j:
 			j.add_work(j.work_required / 90.0)
 			await get_tree().process_frame
-	check(rm.job_for(wall) == null and is_equal_approx(hc.health, 200.0), "odun bitince eksiğin üçte biri onarılmış durur (%s)" % hc.health)
+	check(rm.job_for(wall) == null and is_equal_approx(hc.health, 280.0), "odun bitince eksiğin üçte biri onarılmış durur (%s)" % hc.health)
 	ResourceManager.add(Const.RES_WOOD, 50)
 	rm.scan()
 	j = rm.job_for(wall)

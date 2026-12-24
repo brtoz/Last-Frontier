@@ -8,6 +8,7 @@ id = &"verimli_uretim"
 branch = &"production"
 title = "Verimli Üretim"
 description = "İş bölümü ve düzenli vardiyalar. Üretim %25 hızlanır."
+short_effect = "Üretim +%25"
 cost = {
 &"wood": 12,
 &"metal": 4

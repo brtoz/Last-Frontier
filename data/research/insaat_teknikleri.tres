@@ -8,6 +8,7 @@ id = &"insaat_teknikleri"
 branch = &"engineering"
 title = "İnşaat Teknikleri"
 description = "Usta işi iskele ve aletler. İnşaat ve onarım %30 hızlanır."
+short_effect = "İnşaat ve onarım +%30"
 cost = {
 &"wood": 12,
 &"metal": 6

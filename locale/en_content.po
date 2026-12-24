@@ -1440,3 +1440,51 @@ msgstr "Build the Headquarters"
 
 msgid "Önce Karargâh'ı kur, sonra iki yanını duvarla kapat. İlk geceyi duvarın arkasında geçir: dururken ateş edersin. Sabah bir köylüyü silahlandır, bir gözetleme kulesi kur."
 msgstr "Build the Headquarters first, then wall off both sides. Spend the first night behind a wall: you shoot while standing still. In the morning, arm a villager and build a watchtower."
+
+msgid "Asker hasarı +%20"
+msgstr "Soldier damage +20%"
+
+msgid "Depo kapasitesi +%30"
+msgstr "Depot capacity +30%"
+
+msgid "Duvar +%20, diken hasarı"
+msgstr "Walls +20%, spike damage"
+
+msgid "Duvar +%30, Sv.3 açılır"
+msgstr "Walls +30%, unlocks Lv.3"
+
+msgid "Duvar canı +%50"
+msgstr "Wall health +50%"
+
+msgid "Hasar +%25, atış hızı +%20"
+msgstr "Damage +25%, rate +20%"
+
+msgid "Hastane ilaç üretir"
+msgstr "Hospital makes medicine"
+
+msgid "Jeneratör kurulur"
+msgstr "Unlocks the Generator"
+
+msgid "Kule menzili +%25"
+msgstr "Tower range +25%"
+
+msgid "Mermi harcaması -%25"
+msgstr "Ammo use -25%"
+
+msgid "Tedavi yarı ilaçla"
+msgstr "Cures use half medicine"
+
+msgid "Üretim +%15, onarım +%25"
+msgstr "Output +15%, repair +25%"
+
+msgid "Üretim +%20, Sv.3 açılır"
+msgstr "Output +20%, unlocks Lv.3"
+
+msgid "Üretim +%25"
+msgstr "Production +25%"
+
+msgid "İnşaat ve onarım +%30"
+msgstr "Building and repair +30%"
+
+msgid "İyileşme +%30"
+msgstr "Healing +30%"

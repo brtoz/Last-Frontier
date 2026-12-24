@@ -41,7 +41,7 @@ const CONTEXT_HINTS: Array = [
 	[&"infection", "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."],  # i18n
 	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n
-	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
+	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Birlikler'de."],  # i18n
 	[HORDE, "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."],  # i18n
 	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n
 ]
@@ -184,7 +184,7 @@ static func hint_for(t: Interactable, actor: Node) -> StringName:
 	if t.pay_cost(actor).is_empty():
 		return &""
 	if t is BuildSite:
-		return PAY
+		return PAY if (t as BuildSite).desk_research() == null else &""  # balon kendisi anlatır
 	if t is Survivor:
 		return CAMP
 	return STAND if t is RoleStand and (t as RoleStand).to_role == Const.ROLE_SOLDIER else &""

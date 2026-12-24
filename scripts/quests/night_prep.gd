@@ -4,11 +4,11 @@ class_name NightPrep
 ## gösterilmez; yapılacak başka iş kalmadıysa satır eksik kaynağı, o da yoksa duvarları
 ## (yükseltme ya da kazık), o da yoksa gündüz yerleşimde kalmayı, akşam geceyi beklemeyi söyler (`wait_text`).
 ## Hazırlığı olan hedef: `day_description` dolu `survive_nights`; o metin iki iş de yapılabilirken gösterilir.
-## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz sırayla yıkılan ya da kurulmamış duvarı, yükseltmeyi,
-## kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini, duvarlara yapılacak iş kalmadıysa
+## Beşinci gecenin büyük sürüsü hedefi (`HORDE_FLAG`) gündüz sırayla yıkılan ya da kurulmamış duvarı, onay bekleyen büyük
+## onarımı, yükseltmeyi, kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini, duvarlara yapılacak iş kalmadıysa
 ## boş bina noktasını ve kazığı gösterir (`step`); hiçbirine kaynak yoksa hedefin kendi metni kalır ve ok
 ## sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
-## 10. günden (`ResearchTree.guide_from_day`) başlayarak yıkık duvardan hemen sonra Araştırma Masası'nın önerdiği araştırma gelir.
+## 10. günden (`ResearchTree.guide_from_day`) başlayarak duvar onarımından hemen sonra Araştırma Masası'nın önerdiği araştırma gelir.
 ## Aynı sıra, uzak hedefi yarına kalan (`DayTrip`) ya da yolu açılan görevin satırında da kullanılır (`step`).
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
@@ -16,12 +16,14 @@ const TEXT_ARM := "Geceye hazırlan: silah askısında birini silahlandır"  # i
 const TEXT_RECRUIT_SHORT := "Geceye hazırlan: işe almak için %s gerekli"  # i18n
 const TEXT_ARM_SHORT := "Geceye hazırlan: silahlandırmak için %s gerekli"  # i18n
 const TEXT_WALLS := "Geceye hazırlan: duvarları güçlendir"  # i18n
+const TEXT_REPAIR := "Geceye hazırlan: hasarlı duvarı onart"  # i18n
 const TEXT_HQ := "Geceye hazırlan: Karargâh'ı geliştir"  # i18n
 const TEXT_RESEARCH := "Geceye hazırlan: Araştırma Masası'nda araştırma başlat"  # i18n
 const TEXT_BUILD := "Geceye hazırlan: yeni bir bina kur"  # i18n
 const TEXT_WAIT := "Geceyi duvarın arkasında bekle"  # i18n
 const TEXT_WAIT_DAY := "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"  # i18n
 const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
+const TEXT_HORDE_REPAIR := "Beşinci geceye hazırlan: hasarlı duvarı onart"  # i18n
 const TEXT_HORDE_RECRUIT := "Beşinci geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_HORDE_ARM := "Beşinci geceye hazırlan: birini silahlandır"  # i18n
 const TEXT_HORDE_HQ := "Beşinci geceye hazırlan: Karargâh'ı geliştir"  # i18n
@@ -29,7 +31,7 @@ const TEXT_HORDE_BUILD := "Beşinci geceye hazırlan: yeni bir bina kur"  # i18n
 ## Hazırlık adımı (`step`) → [sıradan gecenin, büyük sürünün metni].
 const STEP_TEXTS := {
 	&"walls": [TEXT_WALLS, TEXT_HORDE], &"recruit": [TEXT_RECRUIT, TEXT_HORDE_RECRUIT], &"arm": [TEXT_ARM, TEXT_HORDE_ARM],
-	&"research": [TEXT_RESEARCH, TEXT_RESEARCH],
+	&"repair": [TEXT_REPAIR, TEXT_HORDE_REPAIR], &"research": [TEXT_RESEARCH, TEXT_RESEARCH],
 	&"hq": [TEXT_HQ, TEXT_HORDE_HQ], &"build": [TEXT_BUILD, TEXT_HORDE_BUILD], &"stakes": [TEXT_WALLS, TEXT_HORDE],
 }
 const WAVES: WaveConfig = preload("res://data/zombies/wave_config.tres")
@@ -106,10 +108,13 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	empty = affordable(empty, reserve)
 	if not empty.is_empty():
 		return [&"walls", empty]
-	var desks := affordable(_research_desks(tree), reserve)
+	var walls := _wall_sites(tree, reserve)
+	var broken := walls.filter(func(i: Interactable) -> bool: return (i as BuildSite).repair_wall() != null)
+	if not broken.is_empty():
+		return [&"repair", broken]
+	var desks := _research_desks(tree, reserve)
 	if not desks.is_empty():
 		return [&"research", desks]
-	var walls := _wall_sites(tree, reserve)
 	var upgrades := walls.filter(func(i: Interactable) -> bool: return (i as BuildSite).stake_wall() == null)
 	if not upgrades.is_empty():
 		return [&"walls", upgrades]
@@ -152,16 +157,20 @@ static func _open_plots(tree: SceneTree, reserve := {}) -> Array[Interactable]:
 			out.append(s)
 	return affordable(out, reserve)
 
-## Önerilen araştırması başlatılabilen masa.
-static func _research_desks(tree: SceneTree) -> Array[Interactable]:
+## Önerilen araştırması (`ResearchManager.suggested`) başlatılabilen masa.
+static func _research_desks(tree: SceneTree, reserve := {}) -> Array[Interactable]:
 	var out: Array[Interactable] = []
+	var rm := ResearchManager.find(tree)
+	var next := rm.suggested() if rm != null else null
+	if next == null or not ResourceManager.can_afford(_with_reserve(next.cost, reserve)):
+		return out
 	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
 		var s := n as BuildSite
 		if s != null and s.desk_research() != null:
 			out.append(s)
 	return out
 
-## Yükseltmesi ya da kazığı şimdi ödenebilen duvarlar.
+## Onarımı, yükseltmesi ya da kazığı şimdi ödenebilen duvarlar.
 static func _wall_sites(tree: SceneTree, reserve := {}) -> Array[Interactable]:
 	var out: Array[Interactable] = []
 	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):

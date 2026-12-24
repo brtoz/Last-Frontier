@@ -8,6 +8,7 @@ id = &"muhimmat_verimliligi"
 branch = &"military"
 title = "Mühimmat Verimliliği"
 description = "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
+short_effect = "Mermi harcaması -%25"
 cost = {
 &"metal": 8,
 &"ammo": 10

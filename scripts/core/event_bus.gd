@@ -104,14 +104,14 @@ signal vehicle_traveled(region_id: StringName)
 # --- R. Arayüz 3 ---
 ## Araçtaki "Sür" noktasına dokunuldu: yolculuk hedef listesi açılsın (Vehicle yayar, VehicleMenu dinler).
 signal vehicle_menu_requested(vehicle: Node)
+## Araştırma balonunda "Tümü" seçildi: yönetim ekranı Araştırma sekmesinde açılsın (ManagementMenu dinler).
+signal research_menu_requested
 
 # --- S. Görsel ---
 
 # --- U. Ses ---
 
 # --- W. Menü ve Android ---
-## Duraklatma menüsü istendi (yönetim ekranındaki Duraklat düğmesi).
-signal pause_menu_requested
 
 # --- T. Performans ---
 

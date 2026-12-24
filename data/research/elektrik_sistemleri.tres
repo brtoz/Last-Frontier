@@ -8,6 +8,7 @@ id = &"elektrik_sistemleri"
 branch = &"engineering"
 title = "Elektrik Sistemleri"
 description = "Yerleşime kablo ve projektör çekilir. Üretim %15, onarım %25 hızlanır; kule menzili %10 artar."
+short_effect = "Üretim +%15, onarım +%25"
 cost = {
 &"metal": 15,
 &"fuel": 6

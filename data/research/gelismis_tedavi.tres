@@ -8,6 +8,7 @@ id = &"gelismis_tedavi"
 branch = &"health"
 title = "Gelişmiş Tedavi"
 description = "SINIR-7 kayıtlarındaki tedavi yöntemleri. Tedavi yarı ilaçla yapılır, iyileşme %25 hızlanır."
+short_effect = "Tedavi yarı ilaçla"
 cost = {
 &"metal": 6,
 &"medicine": 4

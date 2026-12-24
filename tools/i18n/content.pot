@@ -119,6 +119,10 @@ msgstr ""
 msgid "Asker Eğitimi"
 msgstr ""
 
+#: data/research/asker_egitimi.tres
+msgid "Asker hasarı +%20"
+msgstr ""
+
 #: data/dialogues/kemal_tanisma.tres
 msgid "Askerler kaçarken buradaydım. Komutanlık çadırından dosyaları kucaklayıp gittiler, yarısını yolda düşürdüler. Bak bakalım."
 msgstr ""
@@ -391,6 +395,10 @@ msgstr ""
 msgid "Depo"
 msgstr ""
 
+#: data/research/genis_depolar.tres
+msgid "Depo kapasitesi +%30"
+msgstr ""
+
 #: data/quests/bolum2_hayatta_kalanlar.tres
 msgid "Depo kur"
 msgstr ""
@@ -457,6 +465,18 @@ msgstr ""
 
 #: data/quests/bolum6_ipuclari.tres
 msgid "Dr. Leyla'yı kurtar (tehlikeli yol: askerlerini topla)"
+msgstr ""
+
+#: data/research/mekanik_savunmalar.tres
+msgid "Duvar +%20, diken hasarı"
+msgstr ""
+
+#: data/research/celik_takviye.tres
+msgid "Duvar +%30, Sv.3 açılır"
+msgstr ""
+
+#: data/research/gelismis_duvarlar.tres
+msgid "Duvar canı +%50"
 msgstr ""
 
 #: data/quests/yan_brute.tres
@@ -735,6 +755,10 @@ msgstr ""
 msgid "Hah! Sonunda biri. Usta Kemal, makine ustası. Emekliydim, şimdi hayatta kalma işindeyim."
 msgstr ""
 
+#: data/research/silah_gelistirme.tres
+msgid "Hasar +%25, atış hızı +%20"
+msgstr ""
+
 #: data/quests/yan_duvar_onarimi.tres
 msgid "Hasarlı bir duvarı tam cana getir"
 msgstr ""
@@ -749,6 +773,10 @@ msgstr ""
 
 #: scenes/world/regions/hastane.tscn
 msgid "Hastane eczanesi"
+msgstr ""
+
+#: data/research/ilac_uretimi.tres
+msgid "Hastane ilaç üretir"
 msgstr ""
 
 #: data/quests/bolum6_ipuclari.tres
@@ -845,6 +873,10 @@ msgstr ""
 
 #: data/story/cutscenes/yeralti.tres
 msgid "Jeneratör homurdandı, ışıklar birer birer yandı. Duvardaki logo tanıdıktı: Atlas."
+msgstr ""
+
+#: data/research/jenerator.tres
+msgid "Jeneratör kurulur"
 msgstr ""
 
 #: data/quests/bolum8_yeralti.tres
@@ -1075,6 +1107,10 @@ msgstr ""
 msgid "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
 msgstr ""
 
+#: data/research/guclendirilmis_kuleler.tres
+msgid "Kule menzili +%25"
+msgstr ""
+
 #: data/story/cutscenes/buyuk_saldiri.tres
 msgid "Kuleden ateş bir an bile kesilmedi. Kimse yerini bırakmadı."
 msgstr ""
@@ -1153,6 +1189,10 @@ msgstr ""
 
 #: data/research/mekanik_savunmalar.tres
 msgid "Mekanik Savunmalar"
+msgstr ""
+
+#: data/research/muhimmat_verimliligi.tres
+msgid "Mermi harcaması -%25"
 msgstr ""
 
 #: data/buildings/metal_workshop.tres
@@ -1571,6 +1611,10 @@ msgstr ""
 msgid "Tedavi verisi bütün frekanslara yayıldı. Sürü sesi duydu; biz de onların ayak seslerini."
 msgstr ""
 
+#: data/research/gelismis_tedavi.tres
+msgid "Tedavi yarı ilaçla"
+msgstr ""
+
 #: data/dialogues/karar2.tres
 msgid "Tedaviyi Erdem'e teslim et"
 msgstr ""
@@ -1839,6 +1883,18 @@ msgstr ""
 msgid "Önce Karargâh'ı kur, sonra iki yanını duvarla kapat. İlk geceyi duvarın arkasında geçir: dururken ateş edersin. Sabah bir köylüyü silahlandır, bir gözetleme kulesi kur."
 msgstr ""
 
+#: data/research/elektrik_sistemleri.tres
+msgid "Üretim +%15, onarım +%25"
+msgstr ""
+
+#: data/research/seri_uretim.tres
+msgid "Üretim +%20, Sv.3 açılır"
+msgstr ""
+
+#: data/research/verimli_uretim.tres
+msgid "Üretim +%25"
+msgstr ""
+
 #: data/quests/yan_selim_fabrika.tres
 msgid "İki Brute'u etkisiz hâle getir"
 msgstr ""
@@ -1883,12 +1939,20 @@ msgstr ""
 msgid "İnşaat Teknikleri"
 msgstr ""
 
+#: data/research/insaat_teknikleri.tres
+msgid "İnşaat ve onarım +%30"
+msgstr ""
+
 #: data/quests/bolum6_ipuclari.tres
 msgid "İpuçları"
 msgstr ""
 
 #: data/quests/yan_brute.tres
 msgid "İri Olan"
+msgstr ""
+
+#: data/research/ilk_yardim.tres
+msgid "İyileşme +%30"
 msgstr ""
 
 #: data/research/verimli_uretim.tres

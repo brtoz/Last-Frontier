@@ -8,6 +8,7 @@ id = &"ilk_yardim"
 branch = &"health"
 title = "İlk Yardım Eğitimi"
 description = "Herkese temel yara bakımı öğretilir. Yaralılar %30 hızlı iyileşir."
+short_effect = "İyileşme +%30"
 cost = {
 &"food": 6,
 &"wood": 6

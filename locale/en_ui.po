@@ -9,26 +9,6 @@ msgstr ""
 msgid "%d yakıt eksik"
 msgstr "%d fuel short"
 
-#: scripts/ui/management_menu.gd:461
-msgid "%s (%s) Sv.%d/%d"
-msgstr "%s (%s) Lv.%d/%d"
-
-#: scripts/ui/management_menu.gd:530
-msgid "%s (%s): boş"
-msgstr "%s (%s): empty"
-
-#: scripts/ui/management_menu.gd:520
-msgid "%s (%s): inşa ediliyor %%%d"
-msgstr "%s (%s): building %d%%"
-
-#: scripts/ui/management_menu.gd:526
-msgid "%s (%s): tamam"
-msgstr "%s (%s): done"
-
-#: scripts/ui/management_menu.gd:525
-msgid "%s (%s): tamam, %s"
-msgstr "%s (%s): done, %s"
-
 #: scripts/buildings/build_site.gd
 msgid "Kazık çak (%d/%d)"
 msgstr "Drive stakes (%d/%d)"
@@ -49,10 +29,6 @@ msgstr "%s Lv.%d: needs %s research"
 msgid "%s Sv.%d: %s eksik"
 msgstr "%s Lv.%d: need %s"
 
-#: scripts/ui/management_menu.gd:479
-msgid "%s araştırması gerekli"
-msgstr "Needs %s research"
-
 #: scripts/research/research_manager.gd:169 scripts/ui/management_menu.gd:482
 msgid "%s eksik"
 msgstr "Need %s"
@@ -64,10 +40,6 @@ msgstr "Upgrading %s (%d%%)"
 #: scripts/buildings/build_site.gd
 msgid "%s (%s gerekli)"
 msgstr "%s (needs %s)"
-
-#: scripts/ui/management_menu.gd:542 scripts/ui/management_menu.gd:547
-msgid "%s gerekli"
-msgstr "Needs %s"
 
 #: scripts/buildings/build_site.gd:66
 msgid "%s inşa ediliyor (%%%d)"
@@ -92,14 +64,6 @@ msgstr "%s died"
 #: scripts/ui/vehicle_menu.gd:147
 msgid "%s — %d yakıt"
 msgstr "%s — %d fuel"
-
-#: scripts/ui/management_menu.gd:470
-msgid "%s → Sv.%d\n  Etki: %s"
-msgstr "%s → Lv.%d\n  Effect: %s"
-
-#: scripts/ui/management_menu.gd:468
-msgid "%s → Sv.%d\n  Maliyet: %s, etki: %s"
-msgstr "%s → Lv.%d\n  Cost: %s, effect: %s"
 
 #: scripts/ui/management_menu.gd:566
 msgid "%s, işçi %d/%d, parti %%%d"
@@ -128,14 +92,6 @@ msgstr "%s: open"
 #: scripts/ui/management_menu.gd:574
 msgid "%s: açık (buradasın)"
 msgstr "%s: open (you are here)"
-
-#: scripts/ui/management_menu.gd:467
-msgid "%s: en üst seviye"
-msgstr "%s: max level"
-
-#: scripts/ui/management_menu.gd:464
-msgid "%s: geliştiriliyor %%%d"
-msgstr "%s: upgrading %d%%"
 
 #: scripts/ui/management_menu.gd:579 scripts/world/obstacles/region_obstacle.gd:87
 msgid "%s: kilitli"
@@ -245,10 +201,6 @@ msgstr "Documents"
 msgid "Bilinmeyen araştırma"
 msgstr "Unknown research"
 
-#: scripts/ui/management_menu.gd:22
-msgid "Binalar"
-msgstr "Buildings"
-
 #: scripts/ui/quest_page.gd:186
 msgid "Bir belge seç"
 msgstr "Choose a document"
@@ -288,10 +240,6 @@ msgstr "Tap to continue ▼"
 #: scripts/ui/ui_style.gd:45
 msgid "Doktor"
 msgstr "Doctor"
-
-#: scripts/ui/management_menu.gd:122
-msgid "Duraklat"
-msgstr "Pause"
 
 #: scripts/ui/menu/pause_menu.gd:47
 msgid "Duraklatıldı"
@@ -349,17 +297,9 @@ msgstr "Night"
 msgid "Gece bastırmadan üssü ayakta tut."
 msgstr "Keep the base standing before night falls."
 
-#: scripts/ui/management_menu.gd:442
-msgid "Geliştir"
-msgstr "Upgrade"
-
 #: scripts/buildings/build_site.gd:149
 msgid "Geliştir: %s Sv.%d (%s)"
 msgstr "Upgrade: %s Lv.%d (%s)"
-
-#: scripts/ui/management_menu.gd:414
-msgid "Geliştirme"
-msgstr "Upgrades"
 
 #: scripts/ui/menu/settings_screen.gd:131
 msgid "Geri"
@@ -753,10 +693,6 @@ msgstr "capacity"
 msgid "kilitli"
 msgstr "locked"
 
-#: scripts/ui/management_menu.gd:540
-msgid "kilitli: %s"
-msgstr "locked: %s"
-
 #: scripts/ui/management_menu.gd:488
 msgid "menzil"
 msgstr "range"
@@ -865,14 +801,6 @@ msgstr "Build: %s (%s)"
 msgid "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."
 msgstr "Hold the screen until the slots are full; then villagers build it."
 
-#: scripts/ui/management_menu.gd:513
-msgid "İnşa noktası"
-msgstr "Build spot"
-
-#: scripts/ui/management_menu.gd:395
-msgid "İnşa noktası yok"
-msgstr "No build spots"
-
 #: scripts/ui/research_page.gd:54
 msgid "İptal"
 msgstr "Cancel"
@@ -947,14 +875,8 @@ msgstr "A survivor died"
 msgid "Bugün: %s"
 msgstr "Today: %s"
 
-msgid "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."
-msgstr "Equipment you find is permanent. See it all in Menu > Gear."
-
 msgid "Bulunan ekipman: %d/%d"
 msgstr "Equipment found: %d/%d"
-
-msgid "Ekipman"
-msgstr "Gear"
 
 msgid "Enfekte birlik yok"
 msgstr "No infected units"
@@ -976,9 +898,6 @@ msgstr "Tonight's horde comes from the right"
 
 msgid "Gece sürüsü soldan gelecek"
 msgstr "Tonight's horde comes from the left"
-
-msgid "Gizli bir odada bulunabilir."
-msgstr "Can be found in a secret room."
 
 msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Süre %s"
 msgstr "Day %d · Rescued %d · Zombies killed %d · Time %s"
@@ -1120,9 +1039,6 @@ msgstr "Tool bench"
 #: scripts/buildings/stands/role_stand.gd
 msgid "İş önlüğü askısı"
 msgstr "Work apron rack"
-
-msgid "önce Karargâh'ı kur"
-msgstr "build the Headquarters first"
 
 #: scripts/ui/hud.gd
 msgid "Mermin bitti: Karargâh'ın yanında dolar"
@@ -1353,3 +1269,33 @@ msgstr "normal horde"
 
 msgid "%s (%d zombi)"
 msgstr "%s (%d zombies)"
+
+msgid "Araştırma seç, basılı tut"
+msgstr "Pick a research, hold to pay"
+
+msgid "Ayarlar ve Kayıt"
+msgstr "Settings & Save"
+
+msgid "Beşinci geceye hazırlan: hasarlı duvarı onart"
+msgstr "Prepare for the fifth night: repair the broken wall"
+
+msgid "Bulduğun ekipman kalıcıdır. Hepsi Menü > Birlikler'de."
+msgstr "Equipment you find is permanent. See Menu > Units."
+
+msgid "Duvarı onar (%s)"
+msgstr "Repair wall (%s)"
+
+msgid "Duvarı onar (canı %%%d)"
+msgstr "Repair wall (health %d%%)"
+
+msgid "Duvarı onar: %s eksik"
+msgstr "Repair wall: need %s"
+
+msgid "Geceye hazırlan: hasarlı duvarı onart"
+msgstr "Prepare for night: repair the broken wall"
+
+msgid "Kalanlar gizli odalarda bulunur."
+msgstr "The rest are found in secret rooms."
+
+msgid "Tümü"
+msgstr "All"

@@ -22,3 +22,11 @@ extends Resource
 @export var range_mult := 1.0
 ## Bina etkisi çarpanı (A2: Kışla hasar bonusu, Tamir İstasyonu hızı, Jeneratör bonusu, Karargâh).
 @export var effect_mult := 1.0
+
+## 1. seviyeye göre etkiler: "can ×1.5, kapasite ×2" (1.0 olanlar yazılmaz); etki yoksa "".
+func effect_text() -> String:
+	var parts: PackedStringArray = []
+	for e in [["can", health_mult], ["üretim", production_mult], ["kapasite", capacity_mult], ["menzil", range_mult]]:  # i18n
+		if not is_equal_approx(float(e[1]), 1.0):
+			parts.append("%s ×%s" % [UiStyle.tx(e[0]), str(snappedf(float(e[1]), 0.01))])
+	return ", ".join(parts)

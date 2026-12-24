@@ -4,6 +4,7 @@ extends TouchButton
 ## nesnenin üstünde koyu bir şeritte yazar; bedelliyse şeridin altında bedel yuvaları (`CostSlots`) durur.
 ## Bedelsiz nesne kısa dokunuşla kullanılır, bedelli nesne basılı tutarak ödenir (KARARLAR 88).
 ## Şerit ve yuvalar ekrandan taşmaz, HUD'un, ipucunun ve menü düğmesinin altına iner.
+## Araştırma Masası'nda yuvaların yerine seçim balonu (`ResearchBalloon`) durur.
 ## `tap_anywhere` false ise eski görünür düğme de çizilir (dairede kısa "Kullan" yazar).
 
 const BUTTON_TEXT := "Kullan"  # i18n
@@ -24,6 +25,7 @@ const MIN_TOP := -52.0
 
 var target: Node = null
 var slots: CostSlots
+var balloon: ResearchBalloon
 var _prompt: Label
 
 func _ready() -> void:
@@ -45,6 +47,10 @@ func _ready() -> void:
 	slots.top_level = true
 	slots.visible = false
 	add_child(slots)
+	balloon = ResearchBalloon.new()
+	balloon.name = "ResearchBalloon"
+	balloon.top_level = true
+	add_child(balloon)
 	if tap_anywhere and _label != null:
 		_label.visible = false
 	EventBus.interaction_target_changed.connect(set_target)
@@ -108,7 +114,11 @@ func _refresh() -> void:
 	_prompt.visible = has_target
 	_prompt.text = "" if not has_target else tr((target as Interactable).get_title() if not cost.is_empty() else target.get_prompt())
 	var p := _player()
-	slots.show_cost(target as Interactable, cost, p.payment if p != null else null)
+	var payment := p.payment if p != null else null
+	if balloon.show_for(target as BuildSite, payment):
+		_prompt.text = tr("Araştırma seç, basılı tut")
+		cost = {}
+	slots.show_cost(target as Interactable, cost, payment)
 	if has_target:
 		_place()
 
@@ -118,9 +128,10 @@ func _player() -> Player:
 ## Şeridi ve yuvaları nesnenin üstüne dizer.
 func _place() -> void:
 	_prompt.size = _prompt.get_minimum_size()
-	var slot_size := slots.slots_size()
+	var body: Control = balloon if balloon.visible else slots
+	var slot_size := balloon.size if balloon.visible else slots.slots_size()
 	var block := _prompt.size
-	if slots.visible:
+	if body.visible:
 		block = Vector2(maxf(block.x, slot_size.x), block.y + BLOCK_GAP + slot_size.y)
 	var at := Vector2.ZERO
 	if target is Node2D:
@@ -131,7 +142,7 @@ func _place() -> void:
 	var area := Rect2(ins.x + EDGE, ins.y + 4.0, vp.x - ins.x - ins.z - EDGE * 2.0, vp.y - ins.y - ins.w - 8.0)
 	var pos := CostSlots.place(block, _above_marks(block, at - Vector2(0.0, OBJECT_GAP)), area, _busy_rects())
 	_prompt.position = Vector2(pos.x + roundf((block.x - _prompt.size.x) * 0.5), pos.y)
-	slots.position = Vector2(pos.x + roundf((block.x - slot_size.x) * 0.5), pos.y + _prompt.size.y + BLOCK_GAP)
+	body.position = Vector2(pos.x + roundf((block.x - slot_size.x) * 0.5), pos.y + _prompt.size.y + BLOCK_GAP)
 
 ## Komşu noktanın ilerleme çubuğunu ya da görev işaretini örtecekse şerit onun üstüne çıkar. `at`: bloğun alt orta noktası.
 func _above_marks(block: Vector2, at: Vector2) -> Vector2:
@@ -153,7 +164,10 @@ func block_rect() -> Rect2:
 	if _prompt == null or not _prompt.visible:
 		return Rect2()
 	var r := Rect2(_prompt.position, _prompt.size)
-	return r.merge(Rect2(slots.position, slots.size)) if slots.visible else r
+	for body: Control in [slots, balloon]:
+		if body.visible:
+			r = r.merge(Rect2(body.position, body.size))
+	return r
 
 ## Üstüne binilmeyecek arayüz: HUD paneli, görev satırı, bildirimler, Karargâh alarmı, ipucu, telsiz altyazısı, menü ve emir düğmesi.
 func _busy_rects() -> Array[Rect2]:

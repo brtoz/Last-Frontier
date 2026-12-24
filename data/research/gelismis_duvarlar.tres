@@ -8,6 +8,7 @@ id = &"gelismis_duvarlar"
 branch = &"defense"
 title = "Gelişmiş Duvarlar"
 description = "Kazıklar ve hurda levhalarla takviye edilmiş duvarlar. Duvar canı %50 artar."
+short_effect = "Duvar canı +%50"
 cost = {
 &"wood": 15,
 &"metal": 5

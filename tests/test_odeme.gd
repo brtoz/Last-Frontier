@@ -416,7 +416,7 @@ func _test_upgrade() -> void:
 	var cost := Interactable.typed_cost(hq.next_level_data().cost)
 	_set_stock({Const.RES_WOOD: 50, Const.RES_METAL: 50})
 	await _stand_at(hq)
-	check(player.current_target == hq and slots.cost == cost and ctx.get_prompt_text() == tr("%s Sv.%d") % [tr("Karargâh"), 2], "yükseltme aynı yuvaları kullanır: %s" % ctx.get_prompt_text())
+	check(player.current_target == hq and slots.cost == cost and ctx.get_prompt_text().begins_with(tr("%s Sv.%d") % [tr("Karargâh"), 2]), "yükseltme aynı yuvaları kullanır: %s" % ctx.get_prompt_text())
 	check(slots.slot_count(Const.RES_WOOD) == CostSlots.MAX_SLOTS and slots.count_text(Const.RES_WOOD) == str(cost[Const.RES_WOOD]), "büyük bedel 12 yuvada, miktarı yazılı")
 	await _check_place("yükseltme")
 	var wood := _wood()

@@ -1,7 +1,7 @@
 class_name QuestPage
 extends VBoxContainer
 ## Görev ekranı sayfası (GDD 15.4). İki alt sekme: "Görevler" (aktif ana görev + hedefleri, yan görevler,
-## tamamlananlar) ve "Belgeler" (QuestManager.documents() listesi ve kaydırılabilir okuyucu).
+## bölgeler, tamamlananlar) ve "Belgeler" (QuestManager.documents() listesi ve kaydırılabilir okuyucu).
 ## Yönetim ekranına sayfa olarak gömülür; `refresh()` ekran açılınca ve görev/belge sinyallerinde çağrılır.
 
 const SUB_QUESTS := &"quests"
@@ -18,6 +18,7 @@ var _doc_scroll: ScrollContainer
 var _doc_buttons: Array[Button] = []
 var _quest_scroll: ScrollContainer
 var _selected_doc: StringName = &""
+var _region_labels: Array[Label] = []
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -94,6 +95,7 @@ func _refresh_quests() -> void:
 	var qm := _qm()
 	if qm == null:
 		_quest_list.add_child(UiStyle.label_t("Görev sistemi yok", UiStyle.STONE_LIGHT))
+		_add_regions()
 		return
 	var active := qm.active_quests()
 	var main_ids: Array[StringName] = []
@@ -113,6 +115,7 @@ func _refresh_quests() -> void:
 		_add_heading("Yan görevler")  # i18n
 		for id in side_ids:
 			_add_active_quest(qm, id, false)
+	_add_regions()
 	var done := qm.completed_quests()
 	if not done.is_empty():
 		_add_heading("Tamamlananlar")  # i18n
@@ -125,6 +128,36 @@ func _refresh_quests() -> void:
 		for id in failed:
 			var q := qm.get_quest(id)
 			_quest_list.add_child(UiStyle.make_label("✗ %s" % (tr(q.title) if q != null else String(id)), UiStyle.BAD))
+
+## Bölgeler: açık olanlar, kilitlilerin nasıl açılacağı.
+func _add_regions() -> void:
+	_region_labels.clear()
+	var regions := RegionManager.regions()
+	if regions.is_empty():
+		return
+	_add_heading("Bölgeler")  # i18n
+	for r in regions:
+		var row := region_row_text(r)
+		var l := UiStyle.make_label(row[0], row[1])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_quest_list.add_child(l)
+		_region_labels.append(l)
+
+## Bölge satırı: [metin, renk]. Kilitliyse açılma ipucu eklenir.
+static func region_row_text(r: Region) -> Array:
+	var data := RegionData.for_id(r.id)
+	var name_text := UiStyle.tx(r.display_name) if r.display_name != "" else String(r.id)
+	if r.is_unlocked:
+		var here := RegionManager.current_region == r
+		var open_text := UiStyle.tx("%s: açık (buradasın)") if here else UiStyle.tx("%s: açık")
+		return [open_text % name_text, UiStyle.GOOD if here else UiStyle.PAPER]
+	var hint := UiStyle.tx(data.unlock_hint) if data != null else ""
+	if hint != "":
+		return [UiStyle.tx("%s: kilitli — %s") % [name_text, hint], UiStyle.STONE_LIGHT]
+	return [UiStyle.tx("%s: kilitli") % name_text, UiStyle.STONE_LIGHT]
+
+func region_lines() -> PackedStringArray:
+	return PackedStringArray(_region_labels.map(func(l: Label) -> String: return l.text))
 
 func _add_heading(text: String) -> void:
 	_quest_list.add_child(UiStyle.label_t(text, UiStyle.LAMP, UiStyle.TITLE_FONT_SIZE))

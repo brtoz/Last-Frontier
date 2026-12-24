@@ -220,10 +220,10 @@ func _test_start_and_finish() -> BuildSite:
 	StoryState.set_flag(&"askeri_kayitlari")
 	check(_rm.can_start(&"silah_gelistirme"), "bayrak gelince açılır")
 
-	# Öneri: 10. günden önce yok; sonra sıradaki açık araştırma masada ödenir, hazırlık satırı masayı gösterir.
+	# Görev satırının önerisi 10. günden önce yok; masadaki seçim balonu (test_menu_saha) günü beklemez.
 	_rich()
 	DayNightManager.day = _rm.tree.guide_from_day - 1
-	check(_rm.suggested() == null and not desk_site.can_interact(null), "öneri günü gelmeden masa sunulmaz")
+	check(_rm.suggested() == null and desk_site.can_interact(null) and not NightPrep.step(get_tree()).has(&"research"), "öneri günü gelmeden satır masayı göstermez, masa açıktır")
 	DayNightManager.day = _rm.tree.guide_from_day
 	for id in _rm.tree.guide_order:
 		check(_rm.get_research(id) != null, "önerilen araştırma var: %s" % id)
@@ -236,7 +236,7 @@ func _test_start_and_finish() -> BuildSite:
 	check(_rm.active() == &"celik_takviye" and _rm.suggested() == null and not desk_site.can_interact(null), "masada ödenince başlar, sürerken öneri yok")
 	_rm.cancel()
 	ResourceManager.reset()
-	check(_rm.suggested() == null, "kaynak yetmezken öneri yok")
+	check(_rm.suggested() == null and not desk_site.pay_cost(null).is_empty(), "kaynak yetmezken satırda öneri yok, masada bedel görünür")
 	DayNightManager.day = 1
 	_rich()
 
