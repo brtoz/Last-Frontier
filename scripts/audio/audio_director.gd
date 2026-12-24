@@ -26,6 +26,8 @@ const SIMPLE_EVENTS := {
 	&"building_completed": &"sfx_build_done",
 	&"building_destroyed": &"sfx_building_collapse",
 	&"unit_died": &"sfx_unit_death",
+	&"unit_disarmed": &"sfx_unit_hurt",
+	&"unit_fled": &"sfx_unit_hurt",
 	&"player_died": &"sfx_player_death",
 	&"game_over": &"sfx_game_over",
 	&"day_started": &"sfx_dawn",

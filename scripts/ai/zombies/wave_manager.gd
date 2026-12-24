@@ -103,6 +103,9 @@ func _denek0_on(day: int) -> bool:
 
 ## Bu gece final dalgası mı?
 func final_due() -> bool:
+	return is_final_due()
+
+static func is_final_due() -> bool:
 	return StoryState.has_flag(&"final_gecesi") and not StoryState.has_flag(&"final_gecesi_tamam")
 
 ## Dalga planını kurar (saf hesap; sahneye dokunmaz). Normal dalga: gün + bölüm; final: en büyük dalga.

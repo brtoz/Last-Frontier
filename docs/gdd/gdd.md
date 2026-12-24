@@ -298,7 +298,10 @@ Birliklerin davranışları verilen görevlere göre değişmelidir.
 
 ## 6.6. Birlik Kaybı
 
-Birlikler saldırılarda yaralanabilir veya hayatını kaybedebilir.
+Birlikler saldırılarda yaralanabilir. Canı biten birlik çoğunlukla ölmez, bir basamak düşer (KARARLAR 109):
+- Asker silahını düşürür ve yaralı köylü olarak içeri kaçar. Silah sabah bedelsiz geri verilir.
+- Köylü, mühendis ve doktor (aynı gece ikinci kez vurulan asker de) kampa kaçar. Ertesi sabahtan sonra kamptan yiyecekle geri çağrılır.
+- Hikâye karakterleri, final gecesindeki herkes ve tedavi edilmeyen enfekteler gerçekten ölür.
 
 Birlik kayıpları:
 - Üretim kapasitesini azaltır.
@@ -556,7 +559,7 @@ Kesin final senaryosu henüz belirlenmemiştir.
 Oyunu yalnız Karargâh'ın yıkılması bitirir (bölüm 5.4).
 
 Bunun dışında:
-- Birlikler kaybedilebilir.
+- Birlikler kaybedilebilir (kademeli, bölüm 6.6).
 - Binalar yıkılabilir.
 - Kaynaklar tükenebilir.
 - Yerleşimin savunması zayıflayabilir.

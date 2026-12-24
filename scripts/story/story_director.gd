@@ -130,6 +130,10 @@ func character_status(survivor_id: String) -> StringName:
 		return &"alive"
 	return &"missing"
 
+## Kurtarılmış bir hikâye karakteri mi (Kemal, Leyla): onlarda kademeli kayıp yoktur, gerçekten ölürler.
+func is_character(unit: Node) -> bool:
+	return _tracked.values().has(unit)
+
 func tracked_unit(survivor_id: String) -> Node:
 	var u: Variant = _tracked.get(survivor_id)
 	return u if u != null and is_instance_valid(u) else null

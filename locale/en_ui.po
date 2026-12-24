@@ -1357,3 +1357,39 @@ msgstr "normal horde"
 
 msgid "%s (%d zombi)"
 msgstr "%s (%d zombies)"
+
+msgid "Asker silahını düşürdü, içeri kaçıyor"
+msgstr "A soldier dropped their weapon and is running inside"
+
+msgid "%s kampa kaçtı"
+msgstr "%s fled to the camp"
+
+msgid "Bir hayatta kalan kampa kaçtı"
+msgstr "A survivor fled to the camp"
+
+msgid "Silahı geri ver"
+msgstr "Return the weapon"
+
+msgid "Silahı alacak sağlam köylü yok"
+msgstr "No healthy villager can take the weapon"
+
+msgid "Geri çağır (%s)"
+msgstr "Call back (%s)"
+
+msgid "Geri çağır: %s eksik"
+msgstr "Call back: need %s"
+
+msgid "Geri çağır: %s"
+msgstr "Call back: %s"
+
+msgid "Geceye hazırlan: yerdeki silahı birine ver"
+msgstr "Prepare for night: give the dropped weapon to someone"
+
+msgid "Beşinci geceye hazırlan: yerdeki silahı birine ver"
+msgstr "Prepare for night five: give the dropped weapon to someone"
+
+msgid "Vurulan asker köylü oldu, silahı duvarın içinde yerde. Silaha dokun: bir köylü alır, yeniden asker olur."
+msgstr "A wounded soldier became a villager and their weapon lies inside the wall. Tap it: a villager picks it up and becomes a soldier."
+
+msgid "Vurulan köylü kampa kaçtı. Orada yiyecek verip geri çağırabilirsin."
+msgstr "A wounded villager fled to the camp. You can call them back there with food."

@@ -52,6 +52,7 @@ const OBJECTS := {
 	"story_point": [24, 48, STILL],
 	"survivor_camp": [72, 54, STILL],
 	"stand_weapon": [48, 48, STILL],
+	"dropped_weapon": [24, 36, PICKUP],
 	"stand_tool": [48, 48, STILL],
 	"stand_apron": [48, 48, STILL],
 }

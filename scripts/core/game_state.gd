@@ -14,7 +14,8 @@ func _ready() -> void:
 	add_to_group(Const.GROUP_SAVEABLE)
 	EventBus.building_destroyed.connect(_on_building_destroyed)
 	EventBus.zombie_died.connect(func(_z: Node) -> void: stats.zombies_killed += 1)
-	EventBus.survivor_rescued.connect(func(_u: Node) -> void: stats.rescued += 1)
+	# Kampa kaçıp geri çağrılan kişi yeni kurtarılmış sayılmaz (KARARLAR 109).
+	EventBus.survivor_rescued.connect(func(u: Node) -> void: stats.rescued += 0 if u is Unit and (u as Unit).returned else 1)
 	EventBus.quest_completed.connect(func(_q: StringName) -> void: stats.quests_completed += 1)
 	EventBus.game_restart_requested.connect(restart)
 

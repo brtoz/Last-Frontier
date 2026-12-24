@@ -33,7 +33,7 @@ const TABS := [
 const RECENT_SHOWN := 5
 ## B1: A1'in moral olay nedenleri (`MoraleEventsConfig.reason_*`, Türkçe kaynak metin). Burada yalnızca
 ## çeviri anahtarı olarak çıkarılsınlar diye listelenir; ekrana `tr(reason)` ile basılır.
-const MORALE_REASONS := ["Bir hayatta kalan öldü", "Yiyecek yetmedi", "Kayıpsız bir gece",  # i18n
+const MORALE_REASONS := ["Bir hayatta kalan öldü", "Bir hayatta kalan kampa kaçtı", "Yiyecek yetmedi", "Kayıpsız bir gece",  # i18n
 	"Bir hayatta kalan kurtarıldı", "Bir görev tamamlandı", "Yağmurlu gün"]  # i18n
 ## Sekme düğmelerinin iç boşluğu (yedi sekme 480 px genişliğe sığsın).
 const TAB_PAD := 3
@@ -121,6 +121,7 @@ func _ready() -> void:
 	EventBus.unit_infected.connect(func(_u: Node) -> void: _refresh_settlement())
 	EventBus.unit_cured.connect(func(_u: Node) -> void: _refresh_settlement())
 	EventBus.unit_died.connect(func(_u: Node) -> void: _refresh_settlement.call_deferred())
+	EventBus.unit_fled.connect(func(_u: Node) -> void: _refresh_settlement.call_deferred())
 	EventBus.equipment_found.connect(func(_e: StringName) -> void: _refresh_equipment())
 	get_viewport().size_changed.connect(layout)
 	visible = false

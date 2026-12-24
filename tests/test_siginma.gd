@@ -106,7 +106,8 @@ func _test_first_soldier() -> void:
 	um.spawn_unit(W, Vector2(20, 0))
 	check(um.role_change_block(W, S) == &"barracks" and rack.get_prompt() == "Yeni asker için Kışla gerekli", "ikinci asker Kışla ister: %s" % rack.get_prompt())
 	var sol := um.get_units(S)[0] as Unit
-	sol.health.take_damage(1000.0)
+	sol.health.take_damage(1000.0)  # silahını düşürür (KARARLAR 109)
+	sol.health.take_damage(1000.0)  # kampa kaçar
 	check(um.can_change_role(W, S), "asker kalmayınca Karargâh yeniden silah verir")
 	um.spawn_unit(S, Vector2(0, 0))
 	_build(map, ["Barracks"])

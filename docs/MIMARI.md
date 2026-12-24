@@ -192,8 +192,15 @@ func get_units(role: StringName = &"") -> Array # boş rol: hepsi
 func change_role(from_role: StringName, to_role: StringName) -> bool  # bir birliği dönüştürür; olmadıysa false
 func can_change_role(from_role: StringName, to_role: StringName) -> bool
 ```
-Sinyaller (`EventBus`): `unit_spawned`, `unit_died`, `unit_role_changed(unit, role)`, `population_changed(counts)`, `survivor_rescued(unit)`.
+Sinyaller (`EventBus`): `unit_spawned`, `unit_died`, `unit_disarmed`, `unit_fled`, `unit_role_changed(unit, role)`, `population_changed(counts)`, `survivor_rescued(unit)`.
 Roller: `Const.ROLE_WORKER`, `Const.ROLE_SOLDIER` (doktor ve mühendis MVP sonrası).
+
+**Kademeli kayıp (KARARLAR 109):**
+- Can sıfırlanınca `HealthComponent.on_fatal(source) -> bool` ölümden önce sorulur; true dönerse `died` yayılmaz. `Unit` bunu `UnitManager.loss_of(unit)` ile yanıtlar: `&"disarm"`, `&"flee"` ya da `&"death"`.
+- `disarm`: silah `drop_weapon(x)` ile duvarın içine konur (`DroppedWeapon`, `dropped_weapons` grubu), asker yaralı köylü olur, `disarmed_safe_sec` boyunca hedef alınmaz. `EventBus.unit_disarmed`; `unit_died` yayılmaz.
+- `flee`: birlik o an `units` grubundan çıkar (`State.FLED`), rolü `SurvivorCamp.take_in(role)` ile yerleşim bölgesindeki kampın sırasına yazılır. `EventBus.unit_fled`. Ölümü dinleyen yeni kod bu sinyali de düşünmeli.
+- Geri çağrılan kişi `Survivor.returning` / `Unit.returned` taşır: `survivor_rescued` yayılır ama istatistiğe ve morale sayılmaz.
+- Kayıt: `unit_manager` → `weapons` (x listesi); `survivor_camp:*` → `people` ([rol, dönen mi]) ve `refugees` (roller). Eski kayıtta yoklar: silah yok, bekleyenler işçi, sıra boş. Almaya gidilen silah yazılmaz, giden köylü asker olarak yazılır.
 
 ## Kayıt sözleşmesi (F için)
 Kaydedilecek her düğüm `saveable` grubunda olur ve şunları yazar:

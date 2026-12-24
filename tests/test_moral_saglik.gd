@@ -192,7 +192,7 @@ func _test_morale_events() -> void:
 	check(_count_reason(cfg.reason_lossless_night) == 1, "aynı gün doğumu iki kez sayılmaz")
 	_set_night(true)
 	EventBus.night_started.emit(DayNightManager.day)
-	var u2 := um.spawn_unit(S, Vector2(0, 0))
+	var u2 := um.spawn_unit(W, Vector2(0, 0))
 	u2.health.take_damage(1000.0)
 	_sunrise()
 	check(_count_reason(cfg.reason_lossless_night) == 1, "ölüm olan gece bonus yok")

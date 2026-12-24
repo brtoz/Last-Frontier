@@ -15,6 +15,8 @@ const GROUP := &"survivors"
 ## Kamplarda bekleyen işçiler (SurvivorCamp) bedelle işe alınır.
 @export var recruit_cost: Dictionary = {}
 
+## Yerleşimden kampa kaçan kişi (KARARLAR 109): geri çağrılınca eski rolüyle döner, yeni kurtarılmış sayılmaz.
+var returning := false
 var rescued := false
 ## Gece çadırda (SurvivorCamp): etkileşilemez.
 var sheltered := false
@@ -50,8 +52,8 @@ func get_prompt() -> String:
 		return super.get_prompt()
 	var missing := missing_cost()
 	if not missing.is_empty():
-		return tr("İşe al: %s eksik") % BuildingData.format_cost(missing)
-	return tr("İşe al (%s)") % BuildingData.format_cost(recruit_cost)
+		return (tr("Geri çağır: %s eksik") if returning else tr("İşe al: %s eksik")) % BuildingData.format_cost(missing)
+	return (tr("Geri çağır (%s)") if returning else tr("İşe al (%s)")) % BuildingData.format_cost(recruit_cost)
 
 ## İşe alma bedelinden eksik kalan kaynaklar.
 func missing_cost() -> Dictionary:
@@ -66,6 +68,8 @@ func pay_cost(_actor: Node) -> Dictionary:
 	return typed_cost(recruit_cost) if has_room() else {}
 
 func get_title() -> String:
+	if returning:
+		return tr("Geri çağır: %s") % UiStyle.role_name(role)
 	return tr("İşe al")
 
 ## Başının üstündeki sarı işaretin de üstü.

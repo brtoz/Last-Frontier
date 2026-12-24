@@ -126,8 +126,10 @@ func _act() -> void:
 					s.interact(pl)
 				elif s.has_method("can_upgrade") and s.can_upgrade() and (WALLS.has(String(s.name)) or s.name in ["Storage", "Headquarters"]):
 					s.start_upgrade()
-	# asker sayısı (%50)
+	# yerdeki silahlar (bedelsiz), sonra asker sayısı (%50)
 	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
+	if um and not DayNightManager.is_night():
+		for w in um.weapons(): um.take_weapon(w)
 	if um and not DayNightManager.is_night():
 		var c2d: Dictionary = um.get_counts()
 		var tot := 0

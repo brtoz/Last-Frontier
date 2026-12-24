@@ -8,11 +8,13 @@ class_name NightPrep
 ## kamptaki kişiyi, silah askısını, nüfus doluysa Karargâh'ın yükseltmesini, duvarlara yapılacak iş kalmadıysa
 ## boş bina noktasını ve kazığı gösterir (`step`); hiçbirine kaynak yoksa hedefin kendi metni kalır ve ok
 ## sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
+## Yerde vurulan bir askerin silahı duruyorsa (KARARLAR 109) yıkık duvardan sonra o gelir: bedelsizdir.
 ## 10. günden (`ResearchTree.guide_from_day`) başlayarak yıkık duvardan hemen sonra Araştırma Masası'nın önerdiği araştırma gelir.
 ## Aynı sıra, uzak hedefi yarına kalan (`DayTrip`) ya da yolu açılan görevin satırında da kullanılır (`step`).
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_ARM := "Geceye hazırlan: silah askısında birini silahlandır"  # i18n
+const TEXT_WEAPON := "Geceye hazırlan: yerdeki silahı birine ver"  # i18n
 const TEXT_RECRUIT_SHORT := "Geceye hazırlan: işe almak için %s gerekli"  # i18n
 const TEXT_ARM_SHORT := "Geceye hazırlan: silahlandırmak için %s gerekli"  # i18n
 const TEXT_WALLS := "Geceye hazırlan: duvarları güçlendir"  # i18n
@@ -24,11 +26,13 @@ const TEXT_WAIT_DAY := "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"  #
 const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
 const TEXT_HORDE_RECRUIT := "Beşinci geceye hazırlan: kamptan birini işe al"  # i18n
 const TEXT_HORDE_ARM := "Beşinci geceye hazırlan: birini silahlandır"  # i18n
+const TEXT_HORDE_WEAPON := "Beşinci geceye hazırlan: yerdeki silahı birine ver"  # i18n
 const TEXT_HORDE_HQ := "Beşinci geceye hazırlan: Karargâh'ı geliştir"  # i18n
 const TEXT_HORDE_BUILD := "Beşinci geceye hazırlan: yeni bir bina kur"  # i18n
 ## Hazırlık adımı (`step`) → [sıradan gecenin, büyük sürünün metni].
 const STEP_TEXTS := {
 	&"walls": [TEXT_WALLS, TEXT_HORDE], &"recruit": [TEXT_RECRUIT, TEXT_HORDE_RECRUIT], &"arm": [TEXT_ARM, TEXT_HORDE_ARM],
+	&"weapon": [TEXT_WEAPON, TEXT_HORDE_WEAPON],
 	&"research": [TEXT_RESEARCH, TEXT_RESEARCH],
 	&"hq": [TEXT_HQ, TEXT_HORDE_HQ], &"build": [TEXT_BUILD, TEXT_HORDE_BUILD], &"stakes": [TEXT_WALLS, TEXT_HORDE],
 }
@@ -69,7 +73,7 @@ static func text(tree: SceneTree, o: QuestObjective) -> String:
 	if can_recruit:
 		return UiStyle.tx(TEXT_RECRUIT)
 	if can_arm:
-		return UiStyle.tx(TEXT_ARM)
+		return UiStyle.tx(TEXT_WEAPON if stands[0] is DroppedWeapon else TEXT_ARM)
 	if not recruits.is_empty():
 		return UiStyle.tx(TEXT_RECRUIT_SHORT) % BuildingData.format_cost((recruits[0] as Survivor).missing_cost())
 	if not stands.is_empty():
@@ -106,6 +110,9 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	empty = affordable(empty, reserve)
 	if not empty.is_empty():
 		return [&"walls", empty]
+	var loose := _loose_weapons(tree)
+	if not loose.is_empty():
+		return [&"weapon", loose]
 	var desks := affordable(_research_desks(tree), reserve)
 	if not desks.is_empty():
 		return [&"research", desks]
@@ -188,11 +195,25 @@ static func camp_people(tree: SceneTree, room_only := true) -> Array[Interactabl
 			out.append(s)
 	return out
 
-## İlk askeri yapabilen askılar; asker varsa (ya da biri askıya yürüyorsa) boş.
+## İlk askeri yapabilen yer: yerdeki silah, yoksa askılar; asker varsa (ya da biri askıya yürüyorsa) boş.
 static func _stands(tree: SceneTree) -> Array[Interactable]:
 	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
 	var none: Array[Interactable] = []
-	return none if um == null or um.expects_role(Const.ROLE_SOLDIER) else _open_stands(tree)
+	if um == null or um.expects_role(Const.ROLE_SOLDIER):
+		return none
+	var loose := _loose_weapons(tree)
+	return loose if not loose.is_empty() else _open_stands(tree)
+
+## Şimdi bir köylüye verilebilecek yerdeki silahlar. Asker varken köylü `SoldierPrep.FEW_WORKERS`'a inmişse boş.
+static func _loose_weapons(tree: SceneTree) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if um == null or um.weapon_block() != &"" or DayNightManager.is_night():
+		return out
+	if um.expects_role(Const.ROLE_SOLDIER) and um.get_units(Const.ROLE_WORKER).size() <= SoldierPrep.FEW_WORKERS:
+		return out
+	out.assign(um.weapons())
+	return out
 
 ## Bir köylüyü şimdi asker yapabilen askılar.
 static func _open_stands(tree: SceneTree) -> Array[Interactable]:

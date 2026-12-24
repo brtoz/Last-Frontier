@@ -15,9 +15,12 @@ extends Node
 ## A1: enfeksiyon zarı (`roll_infection`, `seed_infection`), gün doğumunda enfeksiyonun ilerlemesi ve
 ## gece savaşan askerlerin dinlenmesi, `get_infected()`.
 ## 1b: asker emri (`toggle_order`, `rally`, `hold_here`, `escorts`); emirli asker yan dağılımına girmez.
+## Aşama 3: canı biten birliğin sonucu (`loss_of`), düşen silahlar (`drop_weapon`, `weapons`, `take_weapon`) ve kampa
+## kaçış (`send_to_camp`); yerdeki silahlar birliklerle birlikte kaydedilir (KARARLAR 109).
 ## Aşama 2: Topla köylüleri de kısa süre peşe takar (`called`); bedeli ödenen işe `send_workers` köylü yollar.
 
 const UNIT_SCENE := preload("res://scenes/units/unit.tscn")
+const WEAPON_SCENE := preload("res://scenes/units/dropped_weapon.tscn")
 const INFECTION_PATH := Unit.INFECTION_PATH
 ## Yönetilen roller (GDD 6). Sayılarda hepsi her zaman vardır.
 const ROLES: Array[StringName] = [Const.ROLE_WORKER, Const.ROLE_SOLDIER, Const.ROLE_DOCTOR, Const.ROLE_ENGINEER]
@@ -81,6 +84,7 @@ func _ready() -> void:
 			unit_container = get_parent()
 	EventBus.unit_spawned.connect(_on_population_event)
 	EventBus.unit_died.connect(_on_population_event)
+	EventBus.unit_fled.connect(_on_population_event)
 	EventBus.unit_role_changed.connect(_on_role_changed)
 	EventBus.night_started.connect(_on_phase_changed)
 	EventBus.day_started.connect(_on_phase_changed)
@@ -134,7 +138,8 @@ func can_change_role(from_role: StringName, to_role: StringName) -> bool:
 
 ## Rol değişimini engelleyen neden (tezgâh istemi buradan yazar):
 ##   &"" engel yok · &"invalid" izinsiz dönüşüm · &"building" gereken bina yok · &"barracks" ilk askerden
-##   sonrası için Kışla gerekli · &"last_worker" geriye işçi kalmaz · &"no_unit" uygun birlik yok.
+##   sonrası için Kışla gerekli · &"last_worker" geriye işçi kalmaz · &"no_unit" uygun birlik yok (yaralı ya da
+##   enfekte işçi askıya çağrılmaz: iyileşene kadar gelemez, ödenen bedel bekler).
 func role_change_block(from_role: StringName, to_role: StringName) -> StringName:
 	if from_role == to_role or not ROLES.has(from_role) or not ROLES.has(to_role):
 		return &"invalid"
@@ -142,11 +147,11 @@ func role_change_block(from_role: StringName, to_role: StringName) -> StringName
 		return &"invalid"
 	if to_role == Const.ROLE_ENGINEER and not has_building(ENGINEER_TRAINING_BUILDING):
 		return &"building"
-	if _pick_for_change(from_role) == null:
-		return &"no_unit"
 	# Son işçi korunur: işçisi kalmayan yerleşim ne inşa edebilir ne kaynak toplayabilir.
-	if from_role == Const.ROLE_WORKER and _count_expected(Const.ROLE_WORKER) <= 1:
+	if from_role == Const.ROLE_WORKER and _count_expected(Const.ROLE_WORKER) == 1:
 		return &"last_worker"
+	if _pick_for_change(from_role, from_role == Const.ROLE_WORKER) == null:
+		return &"no_unit"
 	# A2: işçi askere Kışla kuruluyken çevrilir (Kışla noktası olmayan sahnede şart yok). Aşama 1a: yerleşimde
 	# asker yokken kurulu Karargâh yeter.
 	if to_role == Const.ROLE_SOLDIER and not Barracks.soldier_training_allowed(get_tree()) \
@@ -181,14 +186,14 @@ func has_building(building_id: StringName) -> bool:
 func change_role(from_role: StringName, to_role: StringName) -> bool:
 	if not can_change_role(from_role, to_role):
 		return false
-	_pick_for_change(from_role).set_role(to_role)
+	_pick_for_change(from_role, from_role == Const.ROLE_WORKER).set_role(to_role)
 	return true
 
 ## Rol tezgâhı: `from_role` rolündeki bir birliği `x`'teki tezgâha çağırır; birlik varınca `to_role` olur.
 func send_to_stand(from_role: StringName, to_role: StringName, x: float) -> Unit:
 	if not can_change_role(from_role, to_role):
 		return null
-	var u := _pick_for_change(from_role)
+	var u := _pick_for_change(from_role, from_role == Const.ROLE_WORKER)
 	u.summon_for_role(to_role, x)
 	return u
 
@@ -223,6 +228,7 @@ func rescue(survivor: Survivor) -> Unit:
 	if not rescued_ids.has(id):
 		rescued_ids.append(id)
 	var u := spawn_unit(survivor.role, Vector2(survivor.global_position.x, 0.0))
+	u.returned = survivor.returning
 	EventBus.survivor_rescued.emit(u)
 	return u
 
@@ -241,11 +247,12 @@ func _spawn_start_units() -> void:
 
 ## Rol değişiminde seçilecek birlik: önce liderin peşindeki köylü, sonra işçiden işsiz olan, askerden önce savaşmayan, yaralı en son;
 ## eşitlikte merkeze en yakın.
-func _pick_for_change(from_role: StringName) -> Unit:
+## `fit_only`: yaralı ve enfekte sayılmaz.
+func _pick_for_change(from_role: StringName, fit_only := false) -> Unit:
 	var best: Unit = null
 	var best_score := INF
 	for u: Unit in get_units(from_role):
-		if u.has_pending_role():  # zaten bir tezgâha yürüyor
+		if u.has_pending_role() or (fit_only and u.needs_care()):  # zaten bir tezgâha yürüyor
 			continue
 		var busy := u.job != null or u.state == Unit.State.FIGHTING
 		var score := absf(u.global_position.x - setup.settlement_x) + (100000.0 if busy else 0.0) \
@@ -546,6 +553,81 @@ func _on_day_started(day: int) -> void:
 		if u.is_alive():
 			u.on_day_started()
 
+# --- Kademeli kayıp (KARARLAR 109) ---
+## Canı biten birliğe ne olur: &"disarm" asker silahını düşürüp köylü olur · &"flee" kampa kaçar · &"death" ölür.
+## Hikâye karakterleri her zaman, herkes final gecesinde gerçekten ölür. Kampı olmayan sahnede kaçacak yer yoktur.
+func loss_of(u: Unit) -> StringName:
+	if DayNightManager.is_night() and WaveManager.is_final_due():
+		return &"death"
+	var director := StoryDirector.find(get_tree())
+	if director != null and director.is_character(u):
+		return &"death"
+	if u.role == Const.ROLE_SOLDIER:
+		return &"disarm"
+	return &"flee" if SurvivorCamp.refuge_for(get_tree(), u.global_position.x) != null else &"death"
+
+## Kişiyi `role` rolüyle yerleşimin bölgesindeki kampın sırasına yazar; kampın x'ini verir.
+func send_to_camp(u: Unit, role: StringName) -> float:
+	var camp := SurvivorCamp.refuge_for(get_tree(), u.global_position.x)
+	camp.take_in(role)
+	return camp.global_position.x
+
+## `x`'te düşen silahı yere koyar. Dışarıda düşen de duvarın içinde durur (asker sürükleyip getirir): silah
+## uzakta kalıp yitmez. Dolu yerden merkeze doğru kayar.
+func drop_weapon(x: float) -> DroppedWeapon:
+	return _place_weapon(_free_ground(clamp_inside(x)))
+
+func _place_weapon(x: float) -> DroppedWeapon:
+	var w := WEAPON_SCENE.instantiate() as DroppedWeapon
+	w.position = Vector2(x, 0.0)
+	unit_container.add_child(w, true)
+	return w
+
+## Merkeze doğru, başka nesneye `weapon_gap`'ten yakın olmayan ilk yer; yoksa en boş yer.
+func _free_ground(x: float) -> float:
+	var taken: Array[float] = []
+	for n in get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES):
+		if n is Node2D and (n as Node2D).is_visible_in_tree() and not n.is_queued_for_deletion():
+			taken.append((n as Node2D).global_position.x)
+	var dir := -1.0 if x > setup.settlement_x else 1.0
+	var best := x
+	var best_gap := -1.0
+	for i in 80:
+		var c := x + dir * i * 5.0
+		var gap := setup.weapon_gap
+		for t: float in taken:
+			gap = minf(gap, absf(t - c))
+		if gap > best_gap:
+			best = c
+			best_gap = gap
+		if gap >= setup.weapon_gap:
+			break
+	return best
+
+## Yerde duran, kimsenin almaya gitmediği silahlar.
+func weapons() -> Array[DroppedWeapon]:
+	var out: Array[DroppedWeapon] = []
+	for n in get_tree().get_nodes_in_group(DroppedWeapon.GROUP) if is_inside_tree() else []:
+		var w := n as DroppedWeapon
+		if w != null and not w.is_taken() and not w.is_queued_for_deletion():
+			out.append(w)
+	return out
+
+## Yerdeki silahın verilmesini engelleyen neden (`role_change_block` gibi). Kışla aranmaz: o silahın askeri vardı.
+func weapon_block() -> StringName:
+	if _count_expected(Const.ROLE_WORKER) == 1:
+		return &"last_worker"
+	return &"no_unit" if _pick_for_change(Const.ROLE_WORKER, true) == null else &""
+
+## Bir köylüyü yerdeki silaha çağırır (bedelsiz); varınca asker olur. Olmadıysa false.
+func take_weapon(w: DroppedWeapon) -> bool:
+	if w == null or w.is_taken() or weapon_block() != &"":
+		return false
+	var u := _pick_for_change(Const.ROLE_WORKER, true)
+	u.summon_for_role(Const.ROLE_SOLDIER, w.global_position.x)
+	w.take(u)
+	return true
+
 # --- Emir: Topla / Burada tut / Bırak (KARARLAR 89, 96) ---
 ## Tek düğme: peşinde kimse yoksa yakındakileri toplar; asker varsa liderin durduğu yerde (`x`) mevzilendirir
 ## (peşindeki köylüler işine döner), yalnız köylü varsa onları bırakır.
@@ -745,7 +827,8 @@ func get_save_data() -> Dictionary:
 			"cargo_type": String(u.cargo_type),
 			"cargo_amount": u.cargo_amount,
 		})
-	return {"units": units, "rescued": rescued_ids.duplicate()}
+	return {"units": units, "rescued": rescued_ids.duplicate(),
+			"weapons": weapons().map(func(w: DroppedWeapon) -> float: return w.global_position.x)}
 
 ## Var olan birlikleri sinyalsiz kaldırır, kayıttakileri doğurur. Birden çok kez çağrılabilir.
 func load_save_data(data: Dictionary) -> void:
@@ -784,6 +867,11 @@ func load_save_data(data: Dictionary) -> void:
 		var cargo := StringName(String(d.get("cargo_type", "")))
 		if Const.ALL_RESOURCES.has(cargo):
 			u.set_cargo(cargo, int(d.get("cargo_amount", 0)))
+	# Kademeli kayıptan önceki kayıtta yerde silah yoktur.
+	for n in get_tree().get_nodes_in_group(DroppedWeapon.GROUP):
+		n.free()
+	for x in data.get("weapons", []):
+		_place_weapon(float(x))
 	# Fazla eşlikçi (elle düzenlenmiş kayıt) sınıra indirilir.
 	var esc := escorts()
 	for i in range(setup.max_escorts, esc.size()):

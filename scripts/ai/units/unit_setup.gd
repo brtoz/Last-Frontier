@@ -23,6 +23,10 @@ extends Resource
 ## Aynı noktadaki askerler arasındaki aralık (piksel).
 @export var defend_spacing := 8.0
 
+@export_group("Kademeli kayıp (KARARLAR 109)")
+## Düşen silah, başka bir nesneye (silah, bina noktası, askı) en az bu kadar uzağa konur (px): dokununca o seçilsin.
+@export var weapon_gap := 22.0
+
 @export_group("Hastane (I)")
 ## Hastane binalarının grubu (I). Bulunamazsa `hospital_id` kimlikli binalar aranır.
 @export var hospital_group := &"hospitals"

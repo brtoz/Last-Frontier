@@ -36,6 +36,10 @@ static func targets(tree: SceneTree) -> Array:
 	if _needs_people(tree):
 		var hq := _full_hq(tree)
 		return hq if not hq.is_empty() else NightPrep.camp_people(tree)
+	# Yerde silah varsa önce o: bedelsizdir.
+	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if um != null and um.weapon_block() == &"" and not um.weapons().is_empty():
+		return um.weapons()
 	return tree.get_nodes_in_group(Const.GROUP_INTERACTABLES).filter(func(n: Node) -> bool:
 		return n is RoleStand and (n as RoleStand).to_role == Const.ROLE_SOLDIER)
 

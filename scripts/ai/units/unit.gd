@@ -41,12 +41,16 @@ extends CharacterBody2D
 ##   Enfekte birlik çalışmaz, savaşmaz, bakım noktasına çekilir; doktor + ilaçla iyileşir. Tedavisiz
 ##   `death_days` gün doğumu geçerse ölür; bir gün önce `EventBus.unit_infection_warning` yayılır.
 ## Moral (Settlement) iş ve hasar anahtarlarını TechManager üzerinden çarpar; menzil `soldier_range` ile.
+## Kademeli kayıp (KARARLAR 109): canı biten birlik çoğunlukla ölmez; ne olacağını `UnitManager.loss_of` söyler.
+##   Asker silahını düşürür (`DroppedWeapon`), yaralı köylü olarak içeri kaçar; birkaç saniye hedef alınmaz.
+##   Köylü, mühendis ve doktor (silahını düşürmüş asker de) yerleşimden ayrılır, kampa kaçar (FLED): ertesi
+##   sabahtan sonra kamptan geri çağrılır. Hikâye karakteri, final gecesi ve enfeksiyonun süresi dolunca ölür.
 ## Ölünce işini bırakır, EventBus.unit_died yayar ve kendini siler (GDD 6.6).
 
 signal state_changed(state: State)
 
 ## Yeni durumlar sona eklenir (CharacterAnimator sayısal değerlere bakar).
-enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED, RESTING, FOLLOWING, REPAIRING, SHELTERED }
+enum State { IDLE, MOVING, WORKING, RETURNING, DEFENDING, FIGHTING, DEAD, INJURED, RESTING, FOLLOWING, REPAIRING, SHELTERED, FLED }
 
 const ZOMBIE_GROUPS: Array[StringName] = [Const.GROUP_ZOMBIES]
 ## Ölü birliğin silinmeden önce görünür kalma süresi (sn).
@@ -113,6 +117,8 @@ var escort := false
 var called_left := 0.0
 ## Liderin peşindekiler arasındaki sıra (aynı noktada durmasınlar): önce askerler, sonra köylüler.
 var escort_slot := 0
+## Kampa kaçıp geri çağrıldı: katılırken kurtarma istatistiğine ve morale sayılmaz. Kayda yazılmaz.
+var returned := false
 ## Arka arkaya duran kişi sayısı; fazlası ilk sıranın yanına dizilir (menzilden uzağa düşmesinler).
 const ESCORT_ROW := 4
 ## Emir "Burada tut": nöbet yeri (UnitManager.hold_here). NAN: emir yok.
@@ -148,6 +154,12 @@ var _tracer_left := 0.0
 ## Kesirli maliyet için peşin ödenmiş, henüz harcanmamış ilaç (teknoloji çarpanı < 1).
 var _medicine_credit := 0.0
 var _retarget_left := 0.0
+## Silahını düşüren askerin hedef alınmadan kaçtığı süre (sn). Kayda yazılmaz.
+var _safe_left := 0.0
+## Tedavi edilmeyen enfeksiyonun süresi doldu: kaçış yok, ölür.
+var _perishing := false
+## Kampa kaçarken koşulan yön.
+var _flee_dir := 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var attack: AttackComponent = $AttackComponent
@@ -167,6 +179,7 @@ func _ready() -> void:
 	health.health = stats.max_health
 	attack.attacked.connect(_on_attacked)
 	health.died.connect(_die)
+	health.on_fatal = _on_fatal
 	health.health_changed.connect(_on_health_changed)
 	health.damaged.connect(_on_damaged)
 	EventBus.tech_modifier_changed.connect(_on_tech_modifier_changed)
@@ -188,6 +201,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y += _gravity * delta
 	else:
 		velocity.y = 0.0
+	if state == State.FLED:
+		velocity.x = _flee_dir * stats.move_speed * stats.outside_speed_mult
+		move_and_slide()
+		return
+	if _safe_left > 0.0:
+		_safe_left -= delta
+		_refresh_targetable()
 	if GameState.is_game_over:
 		velocity.x = 0.0
 		if not is_sheltered():
@@ -232,7 +252,7 @@ func _think_pending(delta: float) -> void:
 	set_role(r)
 
 func is_alive() -> bool:
-	return state != State.DEAD and not is_queued_for_deletion()
+	return state != State.DEAD and state != State.FLED and not is_queued_for_deletion()
 
 ## Rolü değiştirir; işçinin işi ve doktorun hastası bırakılır. EventBus.unit_role_changed yayar.
 func set_role(new_role: StringName) -> void:
@@ -826,6 +846,7 @@ func advance_infection_day() -> void:
 	infected_days += 1
 	var cfg := _infection_cfg()
 	if infected_days >= cfg.death_days:
+		_perishing = true
 		health.take_damage(health.health + 1.0)
 	elif infected_days == cfg.death_days - cfg.warning_days_before:
 		EventBus.unit_infection_warning.emit(self, cfg.death_days - infected_days)
@@ -1037,6 +1058,8 @@ func _move_to(x: float, moving_state: State) -> bool:
 		speed *= stats.outside_speed_mult
 	elif moving_state == State.FOLLOWING:
 		speed *= stats.follow_speed_mult
+	if _safe_left > 0.0:
+		speed = maxf(speed, stats.move_speed * stats.disarmed_speed_mult)
 	velocity.x = signf(dx) * speed
 	_face(x)
 	_set_state(moving_state)
@@ -1055,8 +1078,65 @@ func _set_state(s: State) -> void:
 	state = s
 	# Karargâh'ın içindeyken görünmez ve hedef alınmaz.
 	visible = s != State.SHELTERED
-	health.untargetable = s == State.SHELTERED
+	_refresh_targetable()
 	state_changed.emit(s)
+
+func _refresh_targetable() -> void:
+	health.untargetable = state == State.SHELTERED or state == State.FLED or _safe_left > 0.0
+
+# --- Kademeli kayıp (KARARLAR 109) ---
+## Can sıfırlandı (`HealthComponent.on_fatal`): true dönerse birlik ölmedi, yerine bir basamak düştü.
+func _on_fatal(_source: Node) -> bool:
+	if not is_alive():
+		return true
+	if _perishing or manager == null or not manager.has_method("loss_of"):
+		return false
+	match manager.loss_of(self):
+		&"disarm":
+			_be_disarmed()
+		&"flee":
+			_flee_to_camp()
+		_:
+			return false
+	return true
+
+## Asker silahını olduğu yerde (duvarın içinde) düşürür, yaralı köylü olur ve bakım noktasına ya da Karargâh'a koşar.
+func _be_disarmed() -> void:
+	manager.drop_weapon(global_position.x)
+	silent = true
+	health.set_health(health.max_health * stats.disarmed_health_ratio)
+	silent = false
+	pending_role = &""
+	set_injured(true, false)
+	set_role(Const.ROLE_WORKER)
+	_safe_left = stats.disarmed_safe_sec
+	_refresh_targetable()
+	EventBus.unit_disarmed.emit(self)
+
+## Yerleşimden ayrılır: o an kampın sırasına yazılır, kendisi kısa süre koşup kaybolur (yolda takılacak bir yeri
+## yoktur). Silahı ödenmiş ama askıya varmamış köylünün silahı yere düşer. Sırtındaki yük kaybolur.
+func _flee_to_camp() -> void:
+	var back_as := pending_role if has_pending_role() else role
+	if back_as == Const.ROLE_SOLDIER:
+		manager.drop_weapon(global_position.x)
+		back_as = Const.ROLE_WORKER
+	var camp_x: float = manager.send_to_camp(self, back_as)
+	end_call()
+	_drop_job()
+	_release_patient()
+	_release_caretaker()
+	set_cargo(&"", 0)
+	pending_role = &""
+	target = null
+	attack.enabled = false
+	remove_from_group(Const.GROUP_UNITS)
+	_flee_dir = signf(camp_x - global_position.x)
+	_face(camp_x)
+	_set_state(State.FLED)
+	EventBus.unit_fled.emit(self)
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, stats.flee_show_sec).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(queue_free)
 
 # --- Ölüm ---
 func _die() -> void:

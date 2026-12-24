@@ -124,6 +124,8 @@ func _ready() -> void:
 	EventBus.food_distributed.connect(_on_food_distributed)
 	EventBus.unit_injured.connect(_on_unit_injured)
 	EventBus.unit_died.connect(_on_unit_died)
+	EventBus.unit_disarmed.connect(func(_u: Node) -> void: notify(tr("Asker silahını düşürdü, içeri kaçıyor"), UiStyle.BAD))
+	EventBus.unit_fled.connect(func(u: Node) -> void: notify(tr("%s kampa kaçtı") % _unit_name(u), UiStyle.BAD))
 	EventBus.interaction_denied.connect(func(_t: Node, reason: String) -> void: notify(reason, UiStyle.WARN))
 	EventBus.quest_started.connect(_on_quest_started)
 	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())

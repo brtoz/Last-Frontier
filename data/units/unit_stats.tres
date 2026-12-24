@@ -4,3 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+disarmed_health_ratio = 0.2
+disarmed_safe_sec = 4.0
+disarmed_speed_mult = 2.0
+flee_show_sec = 1.6

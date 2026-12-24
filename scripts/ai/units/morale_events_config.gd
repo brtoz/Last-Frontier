@@ -11,9 +11,11 @@ extends Resource
 @export_group("Miktarlar")
 ## Bir birlik öldü (`unit_died`).
 @export var unit_died := -8.0
+## Vurulan köylü kampa kaçtı (`unit_fled`).
+@export var unit_fled := -3.0
 ## Gün doğumunda yiyecek yetmedi (`food_distributed` ile `hungry > 0`). Gün başına bir kez.
 @export var hungry_day := -5.0
-## Gece hiç birlik ölmeden bitti (gün doğumunda).
+## Gece hiç birlik ölmeden ve kaçmadan bitti (gün doğumunda).
 @export var lossless_night := 4.0
 ## Bir hayatta kalan kurtarıldı (`survivor_rescued`).
 @export var survivor_rescued := 3.0
@@ -24,6 +26,7 @@ extends Resource
 
 @export_group("Gerekçeler")
 @export var reason_unit_died := "Bir hayatta kalan öldü"
+@export var reason_unit_fled := "Bir hayatta kalan kampa kaçtı"
 @export var reason_hungry_day := "Yiyecek yetmedi"
 @export var reason_lossless_night := "Kayıpsız bir gece"
 @export var reason_survivor_rescued := "Bir hayatta kalan kurtarıldı"

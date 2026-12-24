@@ -6,8 +6,8 @@ extends Control
 ##   (`near_hint`: kaba inşaat, yığın, kamp, silah askısı, zombi) ya da koşul oluşunca çıkar. Oyuncu o işi zaten
 ##   yaptıysa ipucu görülmüş sayılır; ekrandaki ipucu da iş yapılınca ya da nesneden ayrılınca kapanır.
 ## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, Mühimmat Atölyesi, hava, gizli oda, ekipman, nüfus,
-##   yarınki büyük sürü. Hava ipucu, HUD'daki göstergesi belirene kadar bekler (`HudUnlocks`). İlgili olay ilk kez
-##   olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
+##   yarınki büyük sürü, sabah yerde duran silah ve kampa kaçan köylü. Hava ipucu, HUD'daki göstergesi
+##   belirene kadar bekler (`HudUnlocks`). İlgili olay ilk kez olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
 ## Yer: HUD panelinin altında, görev satırının sağında; görev satırına, bildirimlere ve Karargâh alarmına binmez.
 
 const GROUP := &"hint_overlay"
@@ -22,6 +22,8 @@ const CALL := &"call"
 const RUN := &"run"
 const HORDE := &"horde"
 const AMMO := &"ammo_workshop"
+const WEAPON := &"dropped_weapon"
+const REFUGEE := &"refugee"
 const HINTS: Array = [
 	[MOVE, "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
 	[PAY, "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."],  # i18n
@@ -44,6 +46,8 @@ const CONTEXT_HINTS: Array = [
 	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n
 	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
+	[WEAPON, "Vurulan asker köylü oldu, silahı duvarın içinde yerde. Silaha dokun: bir köylü alır, yeniden asker olur."],  # i18n
+	[REFUGEE, "Vurulan köylü kampa kaçtı. Orada yiyecek verip geri çağırabilirsin."],  # i18n
 	[HORDE, "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."],  # i18n
 	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n
 ]
@@ -124,7 +128,10 @@ func _ready() -> void:
 	# B1: olay ipuçlarının tetikleri
 	EventBus.morale_changed.connect(_on_morale_changed)
 	EventBus.unit_infected.connect(func(_u: Node) -> void: request_hint(&"infection"))
-	EventBus.day_started.connect(func(_d: int) -> void: _check_horde())
+	EventBus.day_started.connect(func(_d: int) -> void:
+		_check_horde()
+		_check_losses.call_deferred())
+	EventBus.unit_disarmed.connect(func(_u: Node) -> void: _check_losses.call_deferred())
 	EventBus.weather_changed.connect(_on_weather)
 	EventBus.weather_forecast_changed.connect(_on_weather)
 	EventBus.interaction_target_changed.connect(_on_target_changed)
@@ -384,6 +391,16 @@ func _check_horde() -> void:
 		_queue.erase(HORDE)
 		_queue.push_front(HORDE)
 
+## Gündüz yerde silah varsa ya da kaçan biri kampta bekliyorsa ne yapılacağını bir kez anlatır.
+func _check_losses() -> void:
+	if not is_inside_tree() or DayNightManager.is_night():
+		return
+	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if um != null and not um.weapons().is_empty():
+		request_hint(WEAPON)
+	if NightPrep.camp_people(get_tree(), false).any(func(i: Interactable) -> bool: return (i as Survivor).returning):
+		request_hint(REFUGEE)
+
 func _on_target_changed(target: Node) -> void:
 	if is_instance_valid(_target) and _target.interacted.is_connected(_on_target_used):
 		_target.interacted.disconnect(_on_target_used)
@@ -403,6 +420,10 @@ func _on_target_used(_actor: Node) -> void:
 		mark_done(PAY)
 	elif _target is Survivor:
 		mark_done(CAMP)
+		if (_target as Survivor).returning:
+			mark_done(REFUGEE)
+	elif _target is DroppedWeapon:
+		mark_done(WEAPON)
 	elif _target is RoleStand and (_target as RoleStand).to_role == Const.ROLE_SOLDIER:
 		mark_done(STAND)
 

@@ -173,6 +173,8 @@ func _test_director() -> void:
 		"survivor_rescued": [[null], &"sfx_rescue"],
 		"unit_injured": [[null], &"sfx_unit_hurt"],
 		"unit_died": [[null], &"sfx_unit_death"],
+		"unit_disarmed": [[null], &"sfx_unit_hurt"],
+		"unit_fled": [[null], &"sfx_unit_hurt"],
 		"zombie_died": [[null], &"sfx_zombie_death"],
 	}
 	for sig: String in cases:

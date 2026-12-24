@@ -41,6 +41,11 @@ var _infected := 0
 var _cured := 0
 var _infection_deaths := 0
 var _deaths_total := 0
+## Kademeli kayıp (KARARLAR 109): silahını düşüren asker, kampa kaçan kişi (bu gece / toplam).
+var _disarmed := 0
+var _disarmed_total := 0
+var _fled := 0
+var _fled_total := 0
 var _deaths_day := 0
 var _tier_time := {}
 var _weather_days := {}
@@ -74,6 +79,12 @@ func _ready() -> void:
 	EventBus.wave_started.connect(func(_d: int, n: int) -> void: _wave = n)
 	EventBus.unit_spawned.connect(_hook_unit)
 	EventBus.unit_died.connect(_on_unit_died)
+	EventBus.unit_disarmed.connect(func(_u: Node) -> void:
+		_disarmed_total += 1
+		_disarmed += 1)
+	EventBus.unit_fled.connect(func(_u: Node) -> void:
+		_fled_total += 1
+		_fled += 1)
 	EventBus.unit_injured.connect(func(_u: Node) -> void: if _night: _injured += 1)
 	EventBus.unit_healed.connect(func(_u: Node) -> void: if _night: _healed += 1)
 	EventBus.unit_infected.connect(func(_u: Node) -> void: _infected += 1)
@@ -129,6 +140,8 @@ func _on_night(d: int) -> void:
 	_update_wall_x()
 	_deaths.clear()
 	_injured = 0
+	_disarmed = 0
+	_fled = 0
 	_healed = 0
 	_ammo_spent = 0
 	_med_out = false
@@ -310,6 +323,8 @@ func _on_day(_d: int) -> void:
 		"son": um.get_counts() if um else {},
 		"olum": _deaths.size(),
 		"olumler": _deaths.duplicate(),
+		"silah_dusuren": _disarmed,
+		"kampa_kacan": _fled,
 		"duvar": walls,
 		"karargah_min": roundi(_hq_min),
 		"karargah_oran": snappedf(_hq_min / maxf(_hq_max, 1.0), 0.01),
@@ -347,7 +362,7 @@ func _finish(result: String) -> void:
 	for k in _zero_time:
 		zero[k] = int(_zero_time[k])
 	print("DENGE_SONUC ", JSON.stringify({"sonuc": result, "gun": DayNightManager.day, "bolum": StoryState.chapter,
-		"olum": _deaths_total, "olum_gunduz": _deaths_day, "enfekte": _infected, "iyilesen_enf": _cured,
+		"olum": _deaths_total, "olum_gunduz": _deaths_day, "silah_dusuren": _disarmed_total, "kampa_kacan": _fled_total, "enfekte": _infected, "iyilesen_enf": _cured,
 		"enf_olum": _infection_deaths, "moral_kademe_sn": tiers, "moral_min": snappedf(_morale_min, 0.1),
 		"moral_max": snappedf(_morale_max, 0.1), "moral_son": snappedf(Settlement.morale, 0.1), "hava_gun": _weather_days,
 		"ac_gun": _hungry_days, "ac_toplam": _hungry_total, "sifir_sn": zero, "geceler": per}))

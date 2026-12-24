@@ -91,6 +91,15 @@ extends Resource
 ## Yaralının rengi (görünüm koyulaşır).
 @export var injured_tint := Color(0.75, 0.6, 0.6)
 
+@export_group("Kademeli kayıp (KARARLAR 109)")
+## Canı biten asker, azami canının bu oranıyla yaralı köylü olur.
+@export_range(0.01, 1.0) var disarmed_health_ratio := 0.2
+## Silahını düşüren asker bu kadar saniye hedef alınmaz ve hızlı koşar: içeri kaçabilsin.
+@export var disarmed_safe_sec := 4.0
+@export var disarmed_speed_mult := 2.0
+## Kampa kaçan köylünün ekranda koşup kaybolma süresi (sn).
+@export var flee_show_sec := 1.6
+
 @export_group("Açlık (KARARLAR #19)")
 ## Aç birliğin iş hızı çarpanı (inşa, onarım, üretim, tedavi).
 @export var hungry_work_mult := 0.5

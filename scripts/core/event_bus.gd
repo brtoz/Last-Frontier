@@ -52,12 +52,16 @@ signal zombie_died(zombie: Node)
 # --- D. Birlikler ---
 signal unit_spawned(unit: Node)
 signal unit_died(unit: Node)
+## Canı biten asker ölmedi: silahını düşürüp köylü oldu (KARARLAR 109; yeni rolü `unit_role_changed` ile de duyurulur).
+signal unit_disarmed(unit: Node)
+## Vurulan köylü, mühendis ya da doktor yerleşimden ayrıldı, kampa kaçıyor.
+signal unit_fled(unit: Node)
 ## Bir askerin emri (peşinde / mevzide) değişti.
 signal unit_orders_changed
 signal unit_role_changed(unit: Node, role: StringName)
 ## Rol başına birlik sayısı değişti, ör. {&"worker": 2, &"soldier": 1}.
 signal population_changed(counts: Dictionary)
-## Bir hayatta kalan kurtarıldı (GameState.stats.rescued artar).
+## Bir hayatta kalan kurtarıldı (GameState.stats.rescued artar; kampa kaçıp geri çağrılan `Unit.returned` sayılmaz).
 signal survivor_rescued(unit: Node)
 
 # --- H. Dünya ve Bölgeler ---

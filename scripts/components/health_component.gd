@@ -11,6 +11,9 @@ var health := 0.0
 var is_dead := false
 ## true iken `Targeting` bu düğümü hedef saymaz (ör. Karargâh'a sığınan köylü). Canı ve hasarı etkilemez.
 var untargetable := false
+## Can sıfırlanınca, ölmeden hemen önce sorulur: `func(source: Node) -> bool`. true dönerse ölüm olmaz, sonucu
+## (canı yeniden ayarlamak dahil) sahibi uygulamıştır (Unit: kademeli kayıp).
+var on_fatal := Callable()
 
 func _ready() -> void:
 	health = max_health
@@ -22,6 +25,8 @@ func take_damage(amount: float, source: Node = null) -> void:
 	damaged.emit(amount, source)
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
+		if on_fatal.is_valid() and on_fatal.call(source):
+			return
 		is_dead = true
 		died.emit()
 

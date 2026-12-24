@@ -495,7 +495,9 @@ func _test_injury() -> void:
 	hosp.queue_free()
 	await _frames(1)
 	check(is_nan(um.hospital_x()), "Hastane yokken NAN")
-	# Can sıfırsa ölüm aynen sürer.
+	# Canı biten yaralı asker köylü olur (KARARLAR 109; ayrıntı test_kayip'te). Kamp olmayan sahnede köylü ölür.
+	s.health.take_damage(1000.0)
+	check(s.is_alive() and s.role == Const.ROLE_WORKER and s.injured and um.weapons().size() == 1, "yaralı asker silahını düşürdü")
 	var died: Array = []
 	var on_died := func(u: Node) -> void: died.append(u)
 	EventBus.unit_died.connect(on_died)
