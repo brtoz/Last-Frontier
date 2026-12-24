@@ -258,7 +258,7 @@ func _on_attacked(target: Node, _damage: float) -> void:
 		Fx.muzzle_flash(body, body.global_position + Vector2(PlayerGun.MUZZLE.x * visual.facing(), PlayerGun.MUZZLE.y), visual.facing())
 		return
 	play_transient(&"attack")
-	if kind == Kind.UNIT and String(body.get("role")) == String(Const.ROLE_SOLDIER) and not bool(body.get("melee")):
+	if kind == Kind.UNIT and String(body.get("role")) == String(Const.ROLE_SOLDIER):
 		Fx.muzzle_flash(body, visual.global_position + Vector2(10.0 * visual.facing(), -19.0), visual.facing())
 	elif kind == Kind.ZOMBIE and target is Node and (target as Node).is_in_group(Const.GROUP_BUILDINGS):
 		var t2 := target as Node2D

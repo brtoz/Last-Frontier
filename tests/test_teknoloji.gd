@@ -20,7 +20,7 @@ const DESK := preload("res://data/buildings/research_desk.tres")
 ## MIMARI → Teknoloji sözleşmesindeki anahtarlar.
 const KEYS: Array[StringName] = [&"wall_thorns", &"wall_health", &"tower_range", &"building_health", &"build_speed",
 	&"repair_speed", &"production_speed", &"storage_capacity", &"heal_rate", &"medicine_per_treatment",
-	&"soldier_damage", &"soldier_fire_rate", &"ammo_per_shot", &"vehicle_fuel_cost"]
+	&"soldier_damage", &"soldier_fire_rate", &"vehicle_fuel_cost"]
 
 var failures := 0
 var _rm: ResearchManager
@@ -126,7 +126,7 @@ func _test_tree_data() -> void:
 	# Görev tanımındaki örnekler.
 	check(is_equal_approx(float(_rm.get_research(&"gelismis_duvarlar").effects[&"wall_health"]), 1.5), "Gelişmiş Duvarlar wall_health ×1.5")
 	check(is_equal_approx(float(_rm.get_research(&"verimli_uretim").effects[&"production_speed"]), 1.25), "Verimli Üretim production_speed ×1.25")
-	check(float(_rm.get_research(&"muhimmat_verimliligi").effects[&"ammo_per_shot"]) < 1.0, "Mühimmat Verimliliği ammo_per_shot azaltır")
+	check(float(_rm.get_research(&"muhimmat_verimliligi").effects[&"soldier_fire_rate"]) > 1.0, "Mühimmat Verimliliği atış hızını artırır")
 	check(_rm.get_research(&"ilac_uretimi").unlocks_building == HOSPITAL, "İlaç Üretimi Hastane'yi gösterir")
 	# A2: jeneratör yakıtı tek modelde (Jeneratör binası); araştırma yalnız binayı açar.
 	check(_rm.get_research(&"jenerator").upkeep.is_empty() and _rm.get_research(&"jenerator").unlocks_building != null, "Jeneratör araştırması binayı açar, bakımı binada")
@@ -142,7 +142,8 @@ func _test_level_data() -> void:
 				check(_rm.get_research(ld.required_research) != null, "%s Sv.%d araştırması var" % [d.id, lv])
 	check(WALL.level_mult(2, &"health_mult") > 1.0 and WALL.health_modifier_key == &"wall_health", "duvar seviyesi can artırır")
 	check(STORAGE.level_mult(2, &"capacity_mult") > 1.0, "depo seviyesi kapasite artırır")
-	check(FARM.level_mult(2, &"production_mult") > 1.0 and AMMO.level_mult(2, &"production_mult") > 1.0, "üretim seviyesi hız artırır")
+	check(FARM.level_mult(2, &"production_mult") > 1.0, "üretim seviyesi hız artırır")
+	check(AMMO.effect_at(2) > AMMO.effect_at(1) and AMMO.effect_at(3) > AMMO.effect_at(2), "Mühimmat Atölyesi seviyesi hasar bonusunu artırır")
 	check(TOWER.level_mult(2, &"range_mult") > 1.0, "kule seviyesi menzil artırır")
 	check(ENG.max_level() == 1 and DESK.max_level() == 1, "seviyesiz binalar")
 
@@ -336,7 +337,7 @@ func _test_units() -> void:
 	check(med0 - _amt(Const.RES_MEDICINE) == 2, "medicine_per_treatment ×0.5: 4 tedavide 2 ilaç (%d)" % (med0 - _amt(Const.RES_MEDICINE)))
 	TechManager.set_modifier(&"medicine_per_treatment", 1.0)
 
-	# Asker: hasar, atış hızı, mühimmat.
+	# Asker: hasar, atış hızı.
 	var sol := _make_unit(Const.ROLE_SOLDIER, 1300)
 	var dmg0 := sol.attack.damage
 	var cd0 := sol.attack.cooldown
@@ -347,16 +348,6 @@ func _test_units() -> void:
 	TechManager.set_modifier(&"soldier_damage", 1.0)
 	TechManager.set_modifier(&"soldier_fire_rate", 1.0)
 	check(is_equal_approx(sol.attack.damage, dmg0), "hasar geri döner")
-	# Mekanik testi: denge değerinden (atış başına 0,5) bağımsız, atış başına 1 mermiyle ölçülür.
-	sol.stats = sol.stats.duplicate()
-	sol.stats.ammo_per_shot = 1.0
-	sol._ammo_credit = 0.0
-	TechManager.set_modifier(&"ammo_per_shot", 0.75)
-	var ammo0 := _amt(Const.RES_AMMO)
-	for i in 4:
-		sol._spend_ammo()
-	check(ammo0 - _amt(Const.RES_AMMO) == 3, "ammo_per_shot ×0.75: 4 atışta 3 mühimmat (%d)" % (ammo0 - _amt(Const.RES_AMMO)))
-	TechManager.set_modifier(&"ammo_per_shot", 1.0)
 
 	# İş hızı: inşa, onarım, araştırmada mühendis 2 kat.
 	var w := _make_unit(Const.ROLE_WORKER, 1400)

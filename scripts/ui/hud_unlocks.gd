@@ -1,20 +1,25 @@
 class_name HudUnlocks
 extends Node
-## HUD'un sonradan açılan göstergeleri (KARARLAR 94): mermi stoğu, ilaç, yakıt, moral ve hava. Her biri ilk kez
-## anlam kazanınca bu kayıt için açılır ve bir daha kapanmaz; ilk günler sade kalsın diye `from_day`'den önce
-## gösterilmez, moral ile hava ondan sonraki sabahlara yayılır (`LATER_DAYS`). Hud'un çocuğudur, kayıt kimliği `hud`.
+## HUD'un sonradan açılan göstergeleri (KARARLAR 94, 108): mermi, ilaç, yakıt ve hava. Kaynak, ilgili binası
+## kurulunca bu kayıt için açılır ve bir daha kapanmaz. Bina kurulmadan o kaynağı isteyen iş çıkarsa da açılır, oyuncu
+## görmediği bir şeye takılmasın: mermi yeni bir silaha ya da araştırmaya yetmeyecek kadar azalınca, ilaç Dr. Leyla
+## katılınca, yakıt askerî kayıtlar bulununca (araç ve Jeneratör araştırması yakıt ister). İlk günler sade kalsın diye
+## `from_day`'den önce gösterilmez, hava ondan bir gün sonra çıkar (`LATER_DAYS`). Moral HUD'da yoktur, yönetim
+## ekranındadır. Hud'un çocuğudur, kayıt kimliği `hud`.
 
 ## Açılan göstergeler değişti (ya da `from_day` geldi).
 signal changed
 
-const MORALE := &"morale"
 const WEATHER := &"weather"
-const KEYS: Array[StringName] = [Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL, MORALE, WEATHER]
+const KEYS: Array[StringName] = [Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL, WEATHER]
 ## Kaynağı anlamlı kılan binalar.
-const BUILDINGS := {&"hospital": Const.RES_MEDICINE, &"medicine_depot": Const.RES_MEDICINE, &"generator": Const.RES_FUEL}
+const BUILDINGS := {&"ammo_workshop": Const.RES_AMMO, &"hospital": Const.RES_MEDICINE, &"medicine_depot": Const.RES_MEDICINE, &"generator": Const.RES_FUEL}
 ## Hepsi aynı sabah belirmesin: bu göstergeler `from_day`'den şu kadar gün sonra çıkabilir.
-const LATER_DAYS := {WEATHER: 1, MORALE: 2}
-const VEHICLE_FLAG := &"arac_onarildi"
+const LATER_DAYS := {WEATHER: 1}
+## Kaynağı isteyen işleri başlatan hikâye bayrakları.
+const FLAGS := {&"leyla_katildi": Const.RES_MEDICINE, &"askeri_kayitlari": Const.RES_FUEL, &"arac_onarildi": Const.RES_FUEL}
+## Mermi bunun altına inince gösterge açılır ve uyarı renginde yazar: atölye dışındaki en pahalı mermi bedeli.
+const AMMO_LOW := 15
 
 ## Göstergelerin ekrana çıkabildiği ilk gün. Öncesinde anlam kazanan gösterge o sabah belirir.
 @export var from_day := 4
@@ -23,12 +28,9 @@ var _open := {}
 
 func _ready() -> void:
 	add_to_group(Const.GROUP_SAVEABLE)
-	EventBus.population_changed.connect(func(_c: Dictionary) -> void: scan())
-	EventBus.unit_role_changed.connect(func(_u: Node, _r: StringName) -> void: scan())
-	EventBus.unit_infected.connect(func(_u: Node) -> void: unlock(Const.RES_MEDICINE))
+	EventBus.resource_changed.connect(func(type: StringName, _a: int) -> void: if type == Const.RES_AMMO: _check_ammo())
 	EventBus.building_completed.connect(func(_b: Node) -> void: scan())
 	EventBus.story_flag_set.connect(func(_f: StringName) -> void: scan())
-	EventBus.morale_changed.connect(func(_v: float, _t: StringName) -> void: scan())
 	EventBus.weather_changed.connect(func(_k: StringName) -> void: scan())
 	EventBus.weather_forecast_changed.connect(func(_k: StringName) -> void: scan())
 	EventBus.load_completed.connect(func(_ok: bool) -> void: scan())
@@ -49,26 +51,24 @@ func unlock(key: StringName) -> void:
 	_open[key] = true
 	changed.emit()
 
+func _check_ammo() -> void:
+	if ResourceManager.get_amount(Const.RES_AMMO) < AMMO_LOW:
+		unlock(Const.RES_AMMO)
+
 ## Şu anki duruma bakıp anlam kazanmış göstergeleri açar.
 func scan() -> void:
 	if not is_inside_tree():
 		return
-	if Settlement.morale_tier() != Settlement.TIER_NORMAL:
-		unlock(MORALE)
 	if Weather.current != Weather.CLEAR or Weather.forecast != Weather.CLEAR:
 		unlock(WEATHER)
-	if StoryState.has_flag(VEHICLE_FLAG):
-		unlock(Const.RES_FUEL)
+	_check_ammo()
+	for flag: StringName in FLAGS:
+		if StoryState.has_flag(flag):
+			unlock(FLAGS[flag])
 	for b in get_tree().get_nodes_in_group(Const.GROUP_BUILDINGS):
 		var data: BuildingData = (b as Building).data if b is Building else null
 		if data != null and BUILDINGS.has(data.id):
 			unlock(BUILDINGS[data.id])
-	var um := get_tree().get_first_node_in_group(Const.GROUP_UNIT_MANAGER)
-	var counts: Dictionary = um.get_counts() if um != null and um.has_method("get_counts") else {}
-	if int(counts.get(Const.ROLE_SOLDIER, 0)) > 0:
-		unlock(Const.RES_AMMO)
-	if int(counts.get(Const.ROLE_DOCTOR, 0)) > 0:  # yarayı da ilaçla iyileştirir
-		unlock(Const.RES_MEDICINE)
 
 # --- Kayıt sözleşmesi ---
 func get_save_id() -> String:

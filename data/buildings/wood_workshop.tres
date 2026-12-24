@@ -30,7 +30,6 @@ script = ExtResource("1_data")
 id = "wood_workshop"
 display_name = "Odun Atölyesi"
 cost = {
-&"metal": 2,
 &"wood": 10
 }
 work_required = 12.0

@@ -118,13 +118,21 @@ func _test_balance() -> void:
 	var enc := load("res://data/encounters/encounters.tres") as EncounterConfig
 	check(RegionManager.chunk_margin >= 320.0 + enc.leash_range + enc.aggro_range, "parça payı ekran + tasma payından büyük (%.0f)" % RegionManager.chunk_margin)
 	check(RegionManager.chunk_margin < RegionManager.ACTIVE_MARGIN, "parça payı bölge payından küçük")
-	# Ekonomi (B3): ilk mermi yolu başlangıç çevresindeki metalle açılabilsin.
-	var eng := load("res://data/buildings/engineering_workshop.tres") as BuildingData
+	# Mermi (KARARLAR 108): atölye mermisiz kurulur, sabah en az bir silahlık verir; atölye dışındaki en pahalı
+	# mermi bedeli göstergenin açıldığı eşiği aşmaz (görünmeyen mermi hiçbir işi kilitlemesin).
 	var ammo := load("res://data/buildings/ammo_workshop.tres") as BuildingData
-	var first_ammo_metal := int(eng.cost.get(&"metal", 0)) + int(ammo.cost.get(&"metal", 0))
-	check(first_ammo_metal <= 8, "ilk mermi için atölyeler en çok 8 metal (%d)" % first_ammo_metal)
-	check(ammo.produce_amount >= 6 and ammo.produce_amount <= 10, "metal başına mermi 6..10 (%d)" % ammo.produce_amount)
-	check(int(ammo.batch_input.get(&"metal", 0)) == 1, "parti girdisi 1 metal")
+	var rack: Dictionary = {}
+	for path: String in ["res://scenes/buildings/headquarters.tscn", "res://scenes/buildings/barracks.tscn"]:
+		var b := (load(path) as PackedScene).instantiate()
+		for n in b.find_children("*", "RoleStand", true, false):
+			if (n as RoleStand).to_role == Const.ROLE_SOLDIER:
+				rack = (n as RoleStand).cost
+		b.free()
+	check(not ammo.cost.has(&"ammo") and int(ammo.daily_yield.get(&"ammo", 0)) >= int(rack.get("ammo", 99)), "atölye her sabah bir silahlık mermi verir")
+	var dearest := int(rack.get("ammo", 0))
+	for r: ResearchData in (load("res://data/research/research_tree.tres") as ResearchTree).researches:
+		dearest = maxi(dearest, int(r.cost.get(&"ammo", 0)))
+	check(dearest <= HudUnlocks.AMMO_LOW, "en pahalı mermi bedeli %d, gösterge eşiği %d" % [dearest, HudUnlocks.AMMO_LOW])
 	# Moral (KARARLAR 56): yüksek kademe ancak süregelen başarıyla; eşikler mantıklı sırada.
 	var sc := Settlement.config
 	check(sc.low_threshold < sc.start_morale and sc.start_morale < sc.high_threshold, "düşük < başlangıç < yüksek")

@@ -179,12 +179,10 @@ func _on_attacked(_target: Node, _damage: float, comp: AttackComponent) -> void:
 	if owner_node == null:
 		return
 	var id := &"sfx_zombie_attack"
-	if owner_node is Unit:
-		id = &"sfx_melee_hit" if (owner_node as Unit).melee else &"sfx_rifle_shot"
+	if owner_node is Unit or owner_node is Player:
+		id = &"sfx_rifle_shot"
 	elif owner_node is Zombie and (owner_node as Zombie).stats != null and (owner_node as Zombie).stats.ranged:
 		id = &"sfx_spitter_spit"
-	elif owner_node is Player:
-		id = &"sfx_rifle_shot"
 	elif not owner_node is Zombie:
 		return
 	AudioManager.play_sfx(id, owner_node.global_position)

@@ -4,6 +4,10 @@ extends Resource
 ## Gerekçe metinleri Türkçe kaynak metindir; arayüz `tr()` ile basar. Moral etkileri (çarpanlar)
 ## `data/settlement/settlement.tres` içindedir (koordinatör).
 
+@export_group("Geri plan (KARARLAR 108)")
+## Moral bu günden önce düşmez (kayıp, açlık, yağmur sayılmaz); yükselten olaylar sayılır.
+@export var loss_from_day := 1
+
 @export_group("Miktarlar")
 ## Bir birlik öldü (`unit_died`).
 @export var unit_died := -8.0

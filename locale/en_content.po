@@ -953,8 +953,8 @@ msgstr "Barbed wire, pulley gates and traps. Wall and building health +20%; a zo
 msgid "Mühimmat Verimliliği"
 msgstr "Ammo Efficiency"
 
-msgid "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
-msgstr "Casings are collected and rounds reloaded. Ammo per shot -25%."
+msgid "Kovanlar toplanır, mermiler özenle doldurulur; tüfekler daha az tutukluk yapar. Asker atış hızı %10 artar."
+msgstr "Casings are collected and rounds loaded with care, so rifles jam less. Soldier fire rate +10%."
 
 msgid "Seri Üretim"
 msgstr "Mass Production"

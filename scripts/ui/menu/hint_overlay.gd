@@ -5,8 +5,8 @@ extends Control
 ## - Kontrol ipuçları (`HINTS`): zamana değil, yapılacak işe bağlıdır. Lider ilgili nesneye ilk kez yaklaşınca
 ##   (`near_hint`: kaba inşaat, yığın, kamp, silah askısı, zombi) ya da koşul oluşunca çıkar. Oyuncu o işi zaten
 ##   yaptıysa ipucu görülmüş sayılır; ekrandaki ipucu da iş yapılınca ya da nesneden ayrılınca kapanır.
-## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, hava, gizli oda, ekipman, nüfus, yarınki büyük sürü.
-##   Moral ve hava ipucu, HUD'daki göstergesi belirene kadar bekler (`HudUnlocks`). İlgili olay ilk kez
+## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, Mühimmat Atölyesi, hava, gizli oda, ekipman, nüfus,
+##   yarınki büyük sürü. Hava ipucu, HUD'daki göstergesi belirene kadar bekler (`HudUnlocks`). İlgili olay ilk kez
 ##   olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
 ## Yer: HUD panelinin altında, görev satırının sağında; görev satırına, bildirimlere ve Karargâh alarmına binmez.
 
@@ -21,6 +21,7 @@ const ORDER := &"order"
 const CALL := &"call"
 const RUN := &"run"
 const HORDE := &"horde"
+const AMMO := &"ammo_workshop"
 const HINTS: Array = [
 	[MOVE, "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
 	[PAY, "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."],  # i18n
@@ -39,6 +40,7 @@ const OBJECT_HINTS: Array[StringName] = [PAY, GATHER, CAMP, STAND]
 const CONTEXT_HINTS: Array = [
 	[&"morale", "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"infection", "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."],  # i18n
+	[AMMO, "Mühimmat Atölyesi asker hasarını artırır, her sabah bir silahlık mermi hazırlar."],  # i18n
 	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n
 	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Ekipman'da."],  # i18n
@@ -117,7 +119,7 @@ func _ready() -> void:
 	EventBus.player_ammo_changed.connect(_on_ammo_changed)
 	EventBus.unit_orders_changed.connect(_check_orders)
 	EventBus.population_changed.connect(func(_c: Dictionary) -> void: _check_orders())
-	EventBus.building_completed.connect(func(_b: Node) -> void: _check_orders())
+	EventBus.building_completed.connect(_on_building_completed)
 	_sync.call_deferred()
 	# B1: olay ipuçlarının tetikleri
 	EventBus.morale_changed.connect(_on_morale_changed)
@@ -350,9 +352,13 @@ func queued_hints() -> Array[StringName]:
 	return _queue.duplicate()
 
 func _on_morale_changed(_value: float, tier: StringName) -> void:
-	# İlk gerçek moral olayı (nedenli) ya da kademe değişimi.
-	if (tier != Settlement.TIER_NORMAL or not Settlement.recent.is_empty()) and _is_gauge_shown(HudUnlocks.MORALE):
+	if tier != Settlement.TIER_NORMAL:
 		request_hint(&"morale")
+
+func _on_building_completed(b: Node) -> void:
+	_check_orders()
+	if b is AmmoWorkshop:
+		request_hint(AMMO)
 
 func _on_weather(kind: StringName) -> void:
 	if kind != Weather.CLEAR and _is_gauge_shown(HudUnlocks.WEATHER):
@@ -365,7 +371,6 @@ func _is_gauge_shown(key: StringName) -> bool:
 
 ## Gösterge sonradan belirince bekleyen ipucusu istenir.
 func _check_gauges() -> void:
-	_on_morale_changed(Settlement.morale, Settlement.morale_tier())
 	_on_weather(Weather.current)
 	_on_weather(Weather.forecast)
 

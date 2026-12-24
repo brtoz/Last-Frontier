@@ -30,9 +30,7 @@ func run() -> int:
 	DayNightManager.reset()
 	DayNightManager.running = false
 	JobBoard.reset()
-	# J: askerler atış başına mühimmat harcar; menzilli atış testleri için mühimmat bol olsun.
 	ResourceManager.reset()
-	ResourceManager.add(Const.RES_AMMO, 1000)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_ground = _make_ground()

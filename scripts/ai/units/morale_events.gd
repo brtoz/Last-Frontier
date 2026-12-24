@@ -6,7 +6,7 @@ extends Node
 ## Olaylar (miktarlar `data/units/morale_events.tres`):
 ##   birlik ölümü (`unit_died`), aç kalınan gün (`food_distributed`, hungry > 0), kayıpsız gece
 ##   (gün doğumunda, o gece ölüm yoksa), kurtarma (`survivor_rescued`), görev (`quest_completed`),
-##   yağmurlu gün (`weather_changed` ile `rain`).
+##   yağmurlu gün (`weather_changed` ile `rain`). Düşüren olaylar `loss_from_day`'den önce sayılmaz.
 ## Gün başına bir kez sayılan olaylar (aç gün, yağmur, kayıpsız gece) gün numarasıyla korunur; kayıt
 ## yüklenirken yayılan sinyaller sayılmaz. Kayıt kimliği `morale_events` (gece durumu ve son sayılan günler).
 
@@ -42,6 +42,8 @@ func _loading() -> bool:
 	return SaveManager.is_loading()
 
 func _add(delta: float, reason: String) -> void:
+	if delta < 0.0 and DayNightManager.day < config.loss_from_day:
+		return
 	if delta != 0.0:
 		Settlement.add_morale(delta, reason)
 

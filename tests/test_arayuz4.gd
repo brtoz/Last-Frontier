@@ -1,6 +1,6 @@
 extends Node
 ## B1. Arayüz 4 ve Çeviri testleri. Çalıştır: tools/test.sh
-## - HUD göstergeleri sinyallerle güncellenir: moral simgesi/kademesi, bugünün havası ve yarının tahmini,
+## - HUD göstergeleri sinyallerle güncellenir: bugünün havası ve yarının tahmini,
 ##   nüfus/sınır, Telsiz Yükselticisi varken gece dalgasının yönü.
 ## - Bildirimler: enfeksiyon, enfeksiyon uyarısı ("yarın ölecek"), iyileşme, ekipman, gizli oda, nüfus sınırı,
 ##   hava uyarısı, çanta teslimi, moral kademesi.
@@ -101,13 +101,10 @@ func _test_hud_and_notices() -> void:
 	var um: UnitManager = m.um
 	hud.notice_duration = 100.0
 	hud.max_notices = 12
-	check(hud.morale_text() == "%d" % roundi(Settlement.morale) and hud.morale_tier_shown() == &"normal", "moral başlangıçta: %s" % hud.morale_text())
 	# Moral kademesi
 	Settlement.add_morale(-50.0, "Yiyecek yetmedi")
-	check(hud.morale_tier_shown() == &"low" and hud.morale_text() == "%d" % roundi(Settlement.morale), "moral düşük kademe")
 	check(_has_notice(hud, "Moral düştü"), "moral düşünce bildirim")
 	Settlement.set_morale(90.0)
-	check(hud.morale_tier_shown() == &"high", "moral yüksek kademe")
 	check(not _has_notice(hud, "Moral yükseldi"), "moral yükselince bildirim yok")
 	# Hava ve tahmin
 	Weather.set_current(Weather.RAIN)
@@ -256,7 +253,7 @@ func _test_hints() -> void:
 	var um: UnitManager = m.um
 	HintStore.mark_seen(HintOverlay.MOVE)
 	hints.mark_done(HintOverlay.MOVE)
-	DayNightManager.day = 6  # moral ve hava göstergeleri belirmiş olsun (KARARLAR 98)
+	DayNightManager.day = 6  # hava göstergesi belirmiş olsun (KARARLAR 98)
 	EventBus.unit_infected.emit(um.get_units()[0])
 	Weather.set_forecast(Weather.RAIN)
 	EventBus.equipment_found.emit(&"fener")
@@ -316,7 +313,7 @@ func _english_at(y1: Node, size: Vector2i) -> void:
 	EventBus.bag_deposited.emit({Const.RES_WOOD: 6, Const.RES_METAL: 2})
 	EventBus.secret_found.emit(&"orman", &"x")
 	await _frames()
-	check(hud.morale_text() != "" and not hud.wave_sides_shown().is_empty(), "İngilizce HUD dolu" + tag)
+	check(not hud.wave_sides_shown().is_empty(), "İngilizce HUD dolu" + tag)
 	check(y1.check_english(hud, "B1 HUD" + tag) >= 10, "HUD'da denetlenen metin var" + tag)
 	y1.check_overflow(hud, vp, "B1 HUD" + tag)
 	menu.open()

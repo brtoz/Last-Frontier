@@ -317,7 +317,7 @@ Birlik kayıpları:
 | Odun | İnşaat ve onarım |
 | Metal | Gelişmiş yapılar ve savunma |
 | Yiyecek | İnsanların beslenmesi |
-| Mühimmat | Savunma ve askerî üretim |
+| Mühimmat | Silahların ve askerî geliştirmelerin bedeli (savaşta harcanmaz) |
 | İlaç | Tedavi ve sağlık |
 | Yakıt | Jeneratör ve araçlar |
 
@@ -377,7 +377,7 @@ Oyuncu istediği yere serbestçe bina yerleştiremez.
 | Kışla | Asker yetiştirme (ilk asker Karargâh'taki silah askısından) |
 | Gözetleme Kulesi | Savunma |
 | Savunma Duvarı | Zombi saldırılarını engelleme |
-| Mühimmat Atölyesi | Mühimmat üretimi |
+| Mühimmat Atölyesi | Asker hasarını artırma, her sabah bir silahlık mühimmat |
 | Hastane | Tedavi |
 | İlaç Deposu | Tıbbi malzeme saklama |
 | Mühendislik Atölyesi | Gelişmiş üretim |
@@ -409,7 +409,7 @@ Askerler:
 - Zombileri algılar.
 - Hedef seçer.
 - Saldırı gerçekleştirir.
-- Mühimmat tüketir.
+- Mermisi bitmez; atış stok harcamaz.
 - Gerekirse pozisyon değiştirir.
 
 ## 9.2. Zombi Türleri
@@ -694,9 +694,7 @@ Ekranda gösterilecek bilgiler:
 - Odun miktarı.
 - Metal miktarı.
 - Yiyecek miktarı.
-- Mühimmat miktarı.
-- İlaç miktarı.
-- Yakıt miktarı.
+- Mühimmat, ilaç ve yakıt miktarı (ilgili bina kurulunca).
 - Oyuncu sağlığı.
 - Aktif görev.
 

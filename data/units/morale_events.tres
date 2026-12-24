@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_cfg")
+loss_from_day = 8
 unit_died = -8.0
 hungry_day = -5.0
 lossless_night = 4.0

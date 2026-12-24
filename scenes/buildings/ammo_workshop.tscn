@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/buildings/production_building.gd" id="1_bld"]
+[ext_resource type="Script" path="res://scripts/buildings/ammo_workshop.gd" id="1_bld"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
 [ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
 [ext_resource type="Script" path="res://scripts/visual/building_visual.gd" id="s_2_vis"]
@@ -41,14 +41,6 @@ offset_right = 5.0
 offset_bottom = 0.0
 mouse_filter = 2
 color = Color(0.2, 0.2, 0.2, 1)
-
-[node name="WorkPoints" type="Node2D" parent="."]
-
-[node name="Slot1" type="Marker2D" parent="WorkPoints"]
-position = Vector2(-14, 0)
-
-[node name="Slot2" type="Marker2D" parent="WorkPoints"]
-position = Vector2(14, 0)
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_hc")

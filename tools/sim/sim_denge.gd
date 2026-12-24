@@ -4,7 +4,7 @@ extends Node
 ## Komut satırı (oyun argümanlarından sonra): seed=N (rastgele tohum).
 ## Her gecenin sonunda (gün doğumunda) bir "GECE_OZET" satırı yazar:
 ##   gün, dalga sayısı, gece başı birlik (rol dağılımı), ölümler (rol/öldüren tür/konum: içeride|duvarda|dışarıda),
-##   duvar canı (gece başı → gece sonu, en düşük), Karargâh'ın en düşük canı ve oranı, yaralanma/iyileşme sayısı, mühimmat/ilaç tükenmesi.
+##   duvar canı (gece başı → gece sonu, en düşük), Karargâh'ın en düşük canı ve oranı, yaralanma/iyileşme sayısı, ilaç tükenmesi, mermi stoğunun harcanması (`mermi_harcanan`; gece 0 olmalı).
 ## Bittiğinde "DENGE_SONUC" satırı (JSON).
 ## B3 ekleri (Aşama 9 sistemleri): her gün doğumunda "GUN_OZET" (moral, hava, nüfus/sınır, bölüm, stok, aç),
 ## sonuçta toplamlar: enfeksiyon (bulaşma/iyileşme/enfeksiyondan ölüm), moral kademelerinde geçen süre (oyun sn),
@@ -26,14 +26,13 @@ var _wall_min := {}
 var _hq_min := 0.0
 var _hq_max := 0.0
 var _start_counts := {}
-var _ammo_out := false
+var _ammo_spent := 0
 var _med_out := false
 var _outside_samples := 0
 var _samples := 0
 var _summary: Array = []
 var _last_hit: Dictionary = {}  # unit instance_id -> zombi tür id
 var _zombie_kills := {}
-var _soldier_melee_samples := 0
 ## trace=N: N. gecede 2 sn'de bir ayrıntılı durum yazar (duvarlar, duvar yakınındaki zombiler, askerler).
 var _trace_night := -1
 var _trace_left := 0.0
@@ -131,12 +130,11 @@ func _on_night(d: int) -> void:
 	_deaths.clear()
 	_injured = 0
 	_healed = 0
-	_ammo_out = false
+	_ammo_spent = 0
 	_med_out = false
 	_outside_samples = 0
 	_night_sec = 0.0
 	_samples = 0
-	_soldier_melee_samples = 0
 	_wall_start = _walls()
 	var hq := _hq_health()
 	_hq_min = hq.health if hq != null else 0.0
@@ -168,8 +166,6 @@ func _process(delta: float) -> void:
 	for k in _wall_start:
 		if not w.has(k):
 			_wall_min[k] = 0.0
-	if ResourceManager.get_amount(Const.RES_AMMO) <= 0:
-		_ammo_out = true
 	if ResourceManager.get_amount(Const.RES_MEDICINE) <= 0:
 		_med_out = true
 	for u in get_tree().get_nodes_in_group(Const.GROUP_UNITS):
@@ -178,8 +174,6 @@ func _process(delta: float) -> void:
 			_samples += 1
 			if _where(unit.global_position.x) == "dis":
 				_outside_samples += 1
-		if unit and unit.role == Const.ROLE_SOLDIER and unit.melee:
-			_soldier_melee_samples += 1
 
 ## Moral kademesi, kaynakların sıfırda kaldığı süre (oyun saniyesi; duraklamada sayılmaz).
 func _track(delta: float) -> void:
@@ -214,6 +208,8 @@ func _track_income(delta: float) -> void:
 func _on_stock(type: StringName, amount: int) -> void:
 	var gain := amount - int(_last_stock.get(type, amount))
 	_last_stock[type] = amount
+	if type == Const.RES_AMMO and _night and gain < 0:
+		_ammo_spent -= gain
 	if gain > 0:
 		_income[String(type)] = int(_income.get(String(type), 0)) + gain
 
@@ -319,10 +315,9 @@ func _on_day(_d: int) -> void:
 		"karargah_oran": snappedf(_hq_min / maxf(_hq_max, 1.0), 0.01),
 		"yaralanan": _injured,
 		"iyilesen": _healed,
-		"mermi_bitti": _ammo_out,
+		"mermi_harcanan": _ammo_spent,
 		"ilac_bitti": _med_out,
 		"disarida_oran": snappedf(float(_outside_samples) / maxf(_samples, 1), 0.01),
-		"yakin_dovus": _soldier_melee_samples,
 	}
 	_summary.append(row)
 	print("GECE_OZET ", JSON.stringify(row))

@@ -30,8 +30,7 @@ script = ExtResource("1_data")
 id = "watchtower"
 display_name = "Gözetleme Kulesi"
 cost = {
-&"metal": 2,
-&"wood": 8
+&"wood": 10
 }
 work_required = 12.0
 max_health = 200.0

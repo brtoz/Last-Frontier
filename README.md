@@ -11,7 +11,7 @@ Zombi salgınından sonra küçük bir topluluğu hayatta tutmaya çalıştığ�
 - **Dokuz bölge:** Kasaba, orman, askerî kontrol noktası, hastane, sanayi, yer altı tesisi, şehir merkezi ve son sığınak. Köprü onarımı, barikat ve anahtar kart gibi engellerle açılır.
 - **Birlikler:** İşçi, asker, doktor ve mühendis. Hepsi kendi yapay zekâsıyla çalışır.
 - **İnşa:** Belirlenmiş noktalarda inşa ve seviye atlatma. Duvar, kule, depo, çiftlik, atölyeler, hastane ve araştırma masası gibi binalar.
-- **Ekonomi:** Odun, metal, yiyecek, mühimmat, ilaç ve yakıt.
+- **Ekonomi:** Odun, metal ve yiyecek; ilgili binalarla mühimmat, ilaç ve yakıt.
 - **Teknoloji ağacı:** Savunma, üretim, sağlık, mühendislik ve askerî dallar.
 - **Zombiler:** Walker, Runner, Brute, Spitter ve özel bir düşman.
 - **Hikâye:** On bölüm, iki önemli karar ve iki farklı final. Diyaloglar, bulunan belgeler ve telsiz yayınlarıyla anlatılır.

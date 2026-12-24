@@ -3,6 +3,8 @@ extends Resource
 ## Enfeksiyon denge değerleri (A1, KARARLAR 57, GDD 6.3). Veri: data/units/infection.tres.
 
 @export_group("Bulaşma")
+## Yalnız yerleşimde Hastane ayaktayken bulaşır: Hastane kurulana kadar enfeksiyon başlamaz (KARARLAR 108).
+@export var needs_hospital := true
 ## Zombi yakın saldırısıyla yaralanan birliğin enfekte olma olasılığı.
 @export_range(0.0, 1.0) var melee_chance := 0.25
 ## true: yakın saldırıda zar yalnız birliği yaralı eşiğinin altına indiren darbede atılır.

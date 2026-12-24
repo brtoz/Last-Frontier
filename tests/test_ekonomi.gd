@@ -1,6 +1,6 @@
 extends Node
 ## I. Ekonomi Genişlemesi testleri: depo kapasitesi, gelişmiş bina ön şartı ve mühendis şartı,
-## üretim (çalışmaya bağlı, kapasitede durma), metal→mühimmat, gün doğumu yiyeceği, kayıt.
+## üretim (çalışmaya bağlı, kapasitede durma), Mühimmat Atölyesi, bina bedelleri, gün doğumu yiyeceği, kayıt.
 
 const SITE_SCENE := preload("res://scenes/buildings/build_site.tscn")
 const ECO_SCENE := preload("res://scenes/systems/economy_manager.tscn")
@@ -75,7 +75,7 @@ func run() -> int:
 		check(d.scene != null and d.id != "" and not d.cost.is_empty(), "bina verisi: " + d.id)
 	check(AMMO.prerequisite == ENG and HOSPITAL.prerequisite == ENG, "gelişmiş binaların ön şartı Mühendislik Atölyesi")
 	check(AMMO.builder_role == &"" and HOSPITAL.builder_role == Const.ROLE_ENGINEER, "Hastane'yi mühendis, Mühimmat Atölyesi'ni işçi kurar (KARARLAR)")
-	check(FARM.is_producer() and AMMO.is_producer() and not STORAGE.is_producer(), "üretim binaları")
+	check(FARM.is_producer() and not AMMO.is_producer() and not STORAGE.is_producer(), "üretim binaları")
 
 	# --- Depo kapasitesi ---
 	var base_wood := cfg.capacity_for(Const.RES_WOOD, 0)
@@ -181,24 +181,49 @@ func run() -> int:
 	check(farm2 != null and is_equal_approx(farm2.stored_work, 4.0), "üretim ilerlemesi yüklendi")
 	check(farm2 != null and JobBoard.open_jobs().size() == FARM.worker_slots, "yüklenen çiftlik işleri yeniden ilan eder")
 
-	# --- Metal → mühimmat ---
+	# --- Mühimmat Atölyesi: asker hasarı ve sabah mermisi (KARARLAR 108) ---
 	JobBoard.reset()
 	_reset()
 	ResourceManager.add(Const.RES_WOOD, 50)
 	ResourceManager.add(Const.RES_METAL, 30)
+	var dmg0 := TechManager.modifier(&"soldier_damage")
 	var ammo_site := _site(AMMO, "EcoAmmo", 400)
-	var ammo_b := _build(ammo_site) as ProductionBuilding
-	check(ammo_b != null, "mühimmat atölyesi kuruldu (atölye var)")
-	ResourceManager.spend({Const.RES_METAL: _amt(Const.RES_METAL)})
-	ResourceManager.add(Const.RES_METAL, 1)
+	var ammo_b := _build(ammo_site) as AmmoWorkshop
+	check(ammo_b != null and JobBoard.open_jobs().is_empty(), "Mühimmat Atölyesi kuruldu, işçi istemez")
+	check(is_equal_approx(TechManager.modifier(&"soldier_damage"), dmg0 * 1.1), "atölye asker hasarını %10 artırır")
+	for lv: Array in [[2, 1.15], [3, 1.2]]:
+		ammo_b.set_level(lv[0])
+		check(is_equal_approx(TechManager.modifier(&"soldier_damage"), dmg0 * float(lv[1])), "%d. seviye hasarı ×%.2f" % lv)
+	for lv in AMMO.levels:
+		check(int(lv.cost.get(Const.RES_AMMO, 0)) > 0, "geliştirme mermi ister")
+	var day := DayNightManager.day
 	var ammo0 := _amt(Const.RES_AMMO)
-	var aj := ammo_b.jobs[0]
-	aj.add_work(AMMO.work_per_batch)
-	check(_amt(Const.RES_METAL) == 0, "parti başına 1 metal harcanır")
-	check(_amt(Const.RES_AMMO) == ammo0 + AMMO.produce_amount, "metal mühimmata döner")
-	aj.add_work(AMMO.work_per_batch * 2.0)
-	check(_amt(Const.RES_AMMO) == ammo0 + AMMO.produce_amount and ammo_b.stored_work == 0.0, "metal yoksa üretim durur")
-	check(ammo_b.get_status() == ProductionBuilding.Status.NO_INPUT, "durum: girdi yok")
+	var metal0 := _amt(Const.RES_METAL)
+	ammo_b._on_day_started(day)
+	check(_amt(Const.RES_AMMO) == ammo0, "kurulduğu gün mermi vermez")
+	ammo_b._on_day_started(day + 1)
+	ammo_b._on_day_started(day + 1)
+	check(_amt(Const.RES_AMMO) == ammo0 + int(AMMO.daily_yield[Const.RES_AMMO]) and _amt(Const.RES_METAL) == metal0, "sabah bir kez, bedelsiz mermi")
+	var ammo_save := ammo_site.get_save_data()
+	ammo_site.load_save_data(ammo_save)
+	ammo_b = ammo_site.building as AmmoWorkshop
+	ammo_b._on_day_started(day + 1)
+	check(ammo_b.level == 3 and _amt(Const.RES_AMMO) == ammo0 + 5, "kayıt yüklenince aynı sabah yeniden vermez")
+	# 1.3.x kaydı: atölye üretim binasıydı.
+	ammo_save["building"] = {"stored_work": 3.0}
+	ammo_site.load_save_data(ammo_save)
+	ammo_b = ammo_site.building as AmmoWorkshop
+	check(ammo_b != null and ammo_b.last_yield_day == DayNightManager.day, "eski kayıttaki atölye yüklenir")
+	ammo_site.load_save_data({"state": BuildSite.State.EMPTY})
+	await _frames()
+	check(is_equal_approx(TechManager.modifier(&"soldier_damage"), dmg0), "yıkılınca bonus kalkar")
+
+	# --- İlk halka yalnız odun ister; Karargâh'ın ilk yükseltmesi de (KARARLAR 108) ---
+	for id: String in ["headquarters", "wall", "watchtower", "wood_workshop", "farm", "storage", "barracks", "engineering_workshop"]:
+		var d := load("res://data/buildings/%s.tres" % id) as BuildingData
+		check(d.cost.keys() == [Const.RES_WOOD], "%s yalnız odun ister: %s" % [id, d.cost])
+	var hq_up := (load("res://data/buildings/headquarters.tres") as BuildingData).level_data(2).cost
+	check(hq_up.keys() == [Const.RES_WOOD] and int(hq_up[Const.RES_WOOD]) <= cfg.capacity_for(Const.RES_WOOD, 0), "Karargâh'ın ilk yükseltmesi odunla: %s" % hq_up)
 
 	# --- Gün doğumu yiyeceği ---
 	var um := FakeUnitManager.new()

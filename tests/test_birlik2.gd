@@ -72,7 +72,6 @@ func _make_manager() -> UnitManager:
 	var st := (um.unit_stats as UnitStats).duplicate() as UnitStats
 	st.move_speed = 240.0
 	st.rest_heal_rate = 0.0
-	st.ammo_per_shot = 1.0  # mekanik testi: denge değerinden (0,5) bağımsız
 	um.unit_stats = st
 	var setup := (um.setup as UnitSetup).duplicate() as UnitSetup
 	setup.home_spread = 0.0
@@ -602,39 +601,26 @@ func _test_hunger() -> void:
 	tb.queue_free()
 	await _free_manager(um)
 
-# --- 8. Mühimmat ---
+# --- 8. Mermi savaşta bitmez (KARARLAR 108) ---
 func _test_ammo() -> void:
-	_set_night(false)
-	ResourceManager.reset()
-	ResourceManager.spend({Const.RES_AMMO: ResourceManager.get_amount(Const.RES_AMMO)})
-	ResourceManager.add(Const.RES_AMMO, 2)
+	_set_night(true)
 	var um := _make_manager()
 	var s := um.spawn_unit(S, Vector2(0, 0))
+	s.hold_x = 0.0
 	var z := _make_zombie(100.0, 1000.0)
 	var hc := HealthComponent.of(z)
-	await _frames(3)
-	check(ResourceManager.get_amount(Const.RES_AMMO) == 1 and hc.health < 1000.0, "atış 1 mühimmat harcadı")
-	check(is_equal_approx(1000.0 - hc.health, um.unit_stats.damage), "menzilli hasar")
-	s.attack.reset_cooldown()
-	await _frames(2)
-	check(ResourceManager.get_amount(Const.RES_AMMO) == 0, "ikinci atış son mühimmatı harcadı")
-	var hp := hc.health
-	s.attack.reset_cooldown()
-	await _frames(3)
-	check(s.melee, "mühimmat bitince yakın dövüş")
-	check(is_equal_approx(s.attack.attack_range, um.unit_stats.melee_range), "yakın dövüş menzili kısa")
-	check(is_equal_approx(hc.health, hp), "menzil dışındaki zombiye mühimmatsız ateş yok")
+	for stock: int in [7, 0]:
+		ResourceManager.reset()
+		ResourceManager.spend({Const.RES_AMMO: ResourceManager.get_amount(Const.RES_AMMO) - stock})
+		var hp := hc.health
+		for i in 20:
+			s.attack.reset_cooldown()
+			await _frames(1)
+		check(hp - hc.health >= um.unit_stats.damage * 10.0, "stok %d iken menzilden ateş sürer (%s hasar)" % [stock, hp - hc.health])
+		check(ResourceManager.get_amount(Const.RES_AMMO) == stock, "atış stok harcamaz (%d)" % ResourceManager.get_amount(Const.RES_AMMO))
+	check(is_equal_approx(s.attack.attack_range, um.unit_stats.attack_range) and absf(s.global_position.x) < 20.0, "asker zombinin üstüne yürümez")
 	z.queue_free()
-	var z2 := _make_zombie(s.global_position.x + um.unit_stats.melee_range - 4.0, 1000.0)
-	s.attack.reset_cooldown()
-	await _frames(3)
-	var hc2 := HealthComponent.of(z2)
-	check(is_equal_approx(1000.0 - hc2.health, um.unit_stats.melee_damage), "yakın dövüş hasarı düşük (%s)" % (1000.0 - hc2.health))
-	check(ResourceManager.get_amount(Const.RES_AMMO) == 0, "yakın dövüş mühimmat harcamaz")
-	ResourceManager.add(Const.RES_AMMO, 5)
-	await _frames(2)
-	check(not s.melee and is_equal_approx(s.attack.attack_range, um.unit_stats.attack_range), "mühimmat gelince menzilli")
-	z2.queue_free()
+	_set_night(false)
 	await _free_manager(um)
 	ResourceManager.reset()
 

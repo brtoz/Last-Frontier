@@ -1,6 +1,6 @@
 class_name ProductionBuilding
 extends Building
-## Üretim binası (Gıda Üretim Alanı, Mühimmat Atölyesi). Tamamlanınca `data.worker_slots` adet
+## Üretim binası (Gıda Üretim Alanı, Odun ve Metal Atölyesi). Tamamlanınca `data.worker_slots` adet
 ## Job.Type.PRODUCE işi ilan eder (bitmez). İşçilerin yaptığı iş birikir; `data.work_per_batch`
 ## dolunca `data.batch_input` harcanır ve `data.produce_amount` kadar `data.produce_type` eklenir.
 ## Depo doluysa veya girdi yoksa iş birikmez (üretim durur). Gece işçiler işi bırakır.

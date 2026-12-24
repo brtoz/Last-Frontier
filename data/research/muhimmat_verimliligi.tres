@@ -7,7 +7,7 @@ script = ExtResource("1_data")
 id = &"muhimmat_verimliligi"
 branch = &"military"
 title = "Mühimmat Verimliliği"
-description = "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
+description = "Kovanlar toplanır, mermiler özenle doldurulur; tüfekler daha az tutukluk yapar. Asker atış hızı %10 artar."
 cost = {
 &"metal": 8,
 &"ammo": 10
@@ -16,6 +16,6 @@ work_required = 35.0
 prerequisites = Array[StringName]([])
 required_flags = Array[StringName]([])
 effects = {
-&"ammo_per_shot": 0.75
+&"soldier_fire_rate": 1.1
 }
 upkeep = {}

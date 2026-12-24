@@ -7,8 +7,7 @@
 [sub_resource type="Resource" id="lv2"]
 script = ExtResource("lv_script")
 cost = {
-&"metal": 15,
-&"wood": 30
+&"wood": 40
 }
 work_required = 25.0
 health_mult = 1.3

@@ -57,13 +57,15 @@ const RESOURCE_NAMES := {
 
 @export_group("Bina etkisi (Aşama 9, A2)")
 ## Binaya özgü etki (1. seviye; seviyede `BuildingLevel.effect_mult` ile çarpılır):
-## Kışla asker hasarı bonusu (0.10 = +%10), Tamir İstasyonu bina başına saniyede onarım (can),
+## Kışla ve Mühimmat Atölyesi asker hasarı bonusu (0.10 = +%10), Tamir İstasyonu bina başına saniyede onarım (can),
 ## Jeneratör atölye hız bonusu (0.15 = +%15).
 @export var effect_value := 0.0
 ## Etki alanı (px, binanın konumundan; 0: sınırsız). Tamir İstasyonu.
 @export var effect_radius := 0.0
 ## Günlük bakım, gün doğumunda harcanır (Jeneratör: {&"fuel": 2}). Ödenemezse bina o gün çalışmaz.
 @export var upkeep: Dictionary = {}
+## Her gün doğumunda işçisiz ve girdisiz eklenen kaynak (Mühimmat Atölyesi: {&"ammo": 5}).
+@export var daily_yield: Dictionary = {}
 ## Kaynak kapasitesi katkısı (İlaç Deposu: {&"medicine": 15}); seviyede `capacity_mult` ile, ayrıca
 ## `storage_capacity` teknolojisiyle çarpılır (EconomyManager).
 @export var capacity_bonus: Dictionary = {}

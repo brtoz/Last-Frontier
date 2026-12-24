@@ -241,15 +241,12 @@ func _process(delta: float) -> void:
 	if _elapsed >= measure_sec:
 		_finish()
 
-## Oyuncu ve binalar ölmesin, mühimmat bitmesin: senaryo ölçüm boyunca aynı kalır (Game Over, AI'yı durdururdu).
+## Oyuncu ve binalar ölmesin: senaryo ölçüm boyunca aynı kalır (Game Over, AI'yı durdururdu).
 func _keep_alive(delta: float) -> void:
 	_heal_timer -= delta
 	if _heal_timer > 0.0:
 		return
 	_heal_timer = 0.5
-	# Mühimmat bitmesin: askerler hep ateş etsin (geç oyun gecesi; öldürme sayısı karşılaştırılabilir kalsın).
-	if ResourceManager.get_amount(Const.RES_AMMO) < 50:
-		ResourceManager.add(Const.RES_AMMO, 50)
 	for g in [Const.GROUP_PLAYER, Const.GROUP_BUILDINGS]:
 		for n in get_tree().get_nodes_in_group(g):
 			var hc := HealthComponent.of(n)

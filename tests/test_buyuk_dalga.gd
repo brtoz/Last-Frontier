@@ -308,7 +308,6 @@ func _fog_duel(sec: float) -> bool:
 	var um := map.get_node("Systems/UnitManager") as UnitManager
 	var wall := (map.get_node("BuildSites/WallNearRight") as Node2D).global_position.x
 	(get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D).global_position.x = 0.0
-	ResourceManager.add(Const.RES_AMMO, 50)
 	var u := um.spawn_unit(Const.ROLE_SOLDIER, Vector2(wall - 24.0, 0), 1.0) as Unit
 	u.health.max_health = 1.0e6  # sınanan dayanıklılık değil, erişim
 	u.health.health = 1.0e6

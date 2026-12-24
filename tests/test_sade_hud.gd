@@ -1,5 +1,5 @@
 extends Node
-## Sade HUD (Aşama 2, KARARLAR 94): ilk üç gün en çok 7 kalıcı gösterge; mermi stoğu, ilaç, yakıt, moral ve hava
+## Sade HUD (Aşama 2, KARARLAR 94): ilk üç gün en çok 7 kalıcı gösterge; mermi, ilaç, yakıt ve hava
 ## ilk kez anlam kazanınca açılır ve kayıtla kaybolmaz; gün numarası sabah birkaç saniye; bildirim yalnız kayıp,
 ## görev ve yapılabilecek bir iş için; gizlenen bilgi yönetim ekranında; görev satırı tek satır.
 
@@ -56,12 +56,12 @@ func _day(day: int) -> void:
 	DayNightManager.phase_time = 0.0
 	EventBus.day_started.emit(day)
 
-## Askerlerin mermisi azalınca bir kez bildirilir; stok toparlanıp yeniden azalınca yine.
+## Silahlara yetecek mermi azalınca bir kez bildirilir; stok toparlanıp yeniden azalınca yine.
 func _check_ammo_notice(hud: Hud) -> void:
 	var said := func() -> int:
 		var n := 0
 		for i in hud.notice_count():
-			n += int(hud.notice_text(i) == "Askerlerin mermisi azalıyor: Mühimmat Atölyesi kur")
+			n += int(hud.notice_text(i) == "Silahlar için mermi azaldı: Mühimmat Atölyesi kur")
 		return n
 	var set_ammo := func(n: int) -> void:
 		ResourceManager.add(Const.RES_AMMO, 1000)
@@ -70,7 +70,7 @@ func _check_ammo_notice(hud: Hud) -> void:
 	set_ammo.call(hud.ammo_low_threshold)
 	check(said.call() == 0, "eşikte bildirim yok")
 	ResourceManager.spend({Const.RES_AMMO: 1})
-	check(said.call() == 1, "eşiğin altında askerlerin mermisi bildirilir")
+	check(said.call() == 1, "eşiğin altında azalan mermi bildirilir")
 	hud.tick_notices(100.0)
 	ResourceManager.spend({Const.RES_AMMO: 1})
 	ResourceManager.add(Const.RES_AMMO, 5)
@@ -149,8 +149,10 @@ func _test_first_days() -> void:
 	_day(1)
 	var um := map.get_node("Systems/UnitManager") as UnitManager
 	um.spawn_unit(Const.ROLE_SOLDIER, Vector2(100, 0), 1.0)
-	check(hud.unlocks.is_open(Const.RES_AMMO), "ilk askerle mermi stoğu anlam kazanır")
-	_check_ammo_notice(hud)
+	um.spawn_unit(Const.ROLE_DOCTOR, Vector2(100, 0), 1.0)
+	check(HudUnlocks.KEYS.all(func(k: StringName) -> bool: return not hud.unlocks.is_open(k)), "asker ve doktor gösterge açmaz")
+	_build(map, &"ammo_workshop")
+	check(hud.unlocks.is_open(Const.RES_AMMO), "Mühimmat Atölyesi mermiyi açar")
 	_check_health_notice(hud)
 	check(not hud.unlocks.is_open(Const.RES_MEDICINE) and not hud.unlocks.is_open(Const.RES_FUEL), "ilaç ve yakıt henüz kapalı")
 	_build(map, &"hospital")
@@ -159,6 +161,7 @@ func _test_first_days() -> void:
 	check(hud.unlocks.is_open(Const.RES_FUEL), "Jeneratör yakıtı açar")
 	Settlement.set_morale(Settlement.config.low_threshold - 1.0)
 	Weather.set_forecast(Weather.RAIN)
+	check(hud.indicators().all(func(k: StringName) -> bool: return not String(k).contains("morale")), "moral HUD'da yok")
 	for d in [1, 2, 3]:
 		_day(d)
 		Weather.set_forecast(Weather.RAIN)
@@ -173,7 +176,7 @@ func _test_first_days() -> void:
 	Settlement.set_morale(60.0)
 	Weather.set_current(Weather.CLEAR)
 	Weather.set_forecast(Weather.CLEAR)
-	check(hud.indicators().has(HudUnlocks.MORALE) and hud.indicators().has(HudUnlocks.WEATHER), "açılan gösterge kapanmaz")
+	check(hud.indicators().has(Const.RES_AMMO) and hud.indicators().has(HudUnlocks.WEATHER), "açılan gösterge kapanmaz")
 	check(hud.is_day_shown() and not hud.phase_icon().is_visible_in_tree(), "hava göstergesi varken gün numarasının yanında ikinci güneş durmaz")
 	check(Rect2(0, 0, 400, 60).encloses(Rect2(Vector2.ZERO, hud.panel_rect().size)), "bütün göstergelerle panel dar kalır: %s" % hud.panel_rect())
 	await _free_maps()
@@ -182,14 +185,15 @@ func _test_other_triggers() -> void:
 	_reset()
 	var map := await _new_map()
 	var hud := _hud(map)
-	EventBus.unit_infected.emit((map.get_node("Systems/UnitManager") as UnitManager).get_units()[0])
-	check(hud.unlocks.is_open(Const.RES_MEDICINE), "ilk enfeksiyon ilacı açar")
-	hud.unlocks._open.clear()
-	(map.get_node("Systems/UnitManager") as UnitManager).spawn_unit(Const.ROLE_DOCTOR, Vector2(100, 0), 1.0)
-	check(hud.unlocks.is_open(Const.RES_MEDICINE), "doktor ilacı açar: yarayı da ilaçla iyileştirir")
-	StoryState.set_flag(HudUnlocks.VEHICLE_FLAG)
-	check(hud.unlocks.is_open(Const.RES_FUEL), "onarılan araç yakıtı açar")
-	check(not hud.unlocks.is_open(HudUnlocks.MORALE) and not hud.unlocks.is_open(Const.RES_AMMO), "ötekiler kapalı kalır")
+	# Bina yokken kaynağı isteyen iş çıkınca: görünmeyen kaynağa bağlı kilit kalmaz.
+	StoryState.set_flag(&"leyla_katildi")
+	check(hud.unlocks.is_open(Const.RES_MEDICINE) and not hud.unlocks.is_open(Const.RES_FUEL), "Leyla'dan sonra ilaç görünür (araştırması ve Selim'in kampı ister)")
+	StoryState.set_flag(&"askeri_kayitlari")
+	check(hud.unlocks.is_open(Const.RES_FUEL), "askerî kayıtlardan sonra yakıt görünür (araç ve Jeneratör araştırması ister)")
+	(map.get_node("Systems/UnitManager") as UnitManager).spawn_unit(Const.ROLE_SOLDIER, Vector2(100, 0), 1.0)
+	check(not hud.unlocks.is_open(Const.RES_AMMO), "mermi boldan kapalı kalır")
+	_check_ammo_notice(hud)
+	check(hud.unlocks.is_open(Const.RES_AMMO), "silaha yetmeyecek kadar azalan mermi görünür")
 	await _free_maps()
 
 # --- Kayıt ---
@@ -197,18 +201,18 @@ func _test_save() -> void:
 	_reset()
 	var map := await _new_map()
 	_day(6)
-	Settlement.set_morale(Settlement.config.low_threshold - 1.0)
-	Settlement.set_morale(60.0)
-	check(_hud(map).indicators().has(HudUnlocks.MORALE), "moral açıldı")
+	_build(map, &"ammo_workshop")
+	check(_hud(map).indicators().has(Const.RES_AMMO), "mermi açıldı")
 	var data: Dictionary = JSON.parse_string(JSON.stringify(SaveManager.collect()))
 	check(data.has("hud"), "HUD kayda girer")
 	await _free_maps()
 	_reset()
 	map = await _new_map()
-	check(not _hud(map).indicators().has(HudUnlocks.MORALE), "yeni oyunda moral yok")
+	check(not _hud(map).indicators().has(Const.RES_AMMO), "yeni oyunda mermi yok")
+	data["hud"]["open"].append("morale")  # 1.3.x kaydı: moral göstergesi vardı
 	SaveManager.apply(data)
 	var ind := _hud(map).indicators()
-	check(ind.has(HudUnlocks.MORALE) and not ind.has(Const.RES_FUEL), "yüklenince açılan gösterge durur, açılmayan çıkmaz: %s" % [ind])
+	check(ind.has(Const.RES_AMMO) and not ind.has(Const.RES_FUEL), "yüklenince açılan gösterge durur, açılmayan çıkmaz: %s" % [ind])
 	# 1.2.0 kaydı: alan yok, o oyunda hepsi görünüyordu.
 	data.erase("hud")
 	await _free_maps()
@@ -363,7 +367,7 @@ func _test_hints() -> void:
 	_day(9)
 	check(hints.queued_hints().has(HintOverlay.HORDE), "sonraki büyük dalgada yeniden istenir")
 	Settlement.set_morale(Settlement.config.low_threshold - 1.0)
-	check(hints.queued_hints().has(&"morale"), "moral göstergesi belirince ipucusu gelir")
+	check(hints.queued_hints().has(&"morale"), "moral kademesi değişince ipucusu gelir")
 	await _free_maps()
 	HintStore.reset()
 

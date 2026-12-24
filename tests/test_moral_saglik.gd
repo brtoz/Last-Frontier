@@ -132,7 +132,6 @@ func _count_reason(reason: String) -> int:
 # --- 1. Moral olayları ---
 func _test_morale_events() -> void:
 	_set_night(false)
-	DayNightManager.day = 5
 	var um := _make_manager()
 	var me := um.get_node("MoraleEvents") as MoraleEvents
 	var cfg := me.config
@@ -142,6 +141,19 @@ func _test_morale_events() -> void:
 			and is_equal_approx(cfg.quest_completed, 2.0) and is_equal_approx(cfg.rainy_day, -1.0), "KARARLAR 56 değerleri")
 	Settlement.reset()
 	var m0 := Settlement.morale
+
+	# İlk hafta moral düşmez, yükselir (KARARLAR 108).
+	check(cfg.loss_from_day == 8, "moral 8. günden önce düşmez")
+	DayNightManager.day = cfg.loss_from_day - 1
+	um.spawn_unit(W, Vector2(0, 0)).health.take_damage(1000.0)
+	EventBus.food_distributed.emit(3, 2)
+	EventBus.weather_changed.emit(Weather.RAIN)
+	check(is_equal_approx(Settlement.morale, m0) and Settlement.recent.is_empty(), "ilk hafta kayıp, açlık, yağmur moral düşürmez (%s)" % Settlement.morale)
+	EventBus.quest_completed.emit(&"test_gorevi")
+	check(is_equal_approx(Settlement.morale, m0 + 2.0), "ilk hafta görev moral yükseltir")
+	Settlement.reset()
+	me.reset()
+	DayNightManager.day = cfg.loss_from_day
 
 	var u := um.spawn_unit(W, Vector2(0, 0))
 	u.health.take_damage(1000.0)
@@ -278,6 +290,22 @@ func _test_infection_roll() -> void:
 
 	# Spitter isabeti: her isabette %35 × spitter_infection (Gaz Maskesi yarıya indirir).
 	var spit := _make_zombie(600.0, SPITTER)
+	# Hastane kurulana kadar enfeksiyon başlamaz (KARARLAR 108): zar bile atılmaz.
+	var walker0 := _make_zombie(600.0, WALKER)
+	um.infection_config.melee_chance = 1.0
+	um.infection_config.spitter_chance = 1.0
+	var early := um.spawn_unit(W, Vector2(0, 0))
+	early.health.take_damage(1.0, spit)
+	early.health.take_damage(early.health.max_health * 0.8, walker0)
+	check(early.injured and not early.infected, "Hastane yokken enfeksiyon yok")
+	early.remove_silently()
+	walker0.queue_free()
+	um.infection_config.melee_chance = 0.25
+	um.infection_config.spitter_chance = 0.35
+	var hosp := Node2D.new()
+	hosp.add_to_group(um.setup.hospital_group)
+	add_child(hosp)
+	check((load(Unit.INFECTION_PATH) as InfectionConfig).needs_hospital, "şart veride")
 	check(um.infection_config.spitter_chance == 0.35 and um.infection_config.melee_chance == 0.25, "KARARLAR 57 olasılıkları veride")
 	for mult in [1.0, 0.5]:
 		TechManager.set_modifier(&"spitter_infection", mult)
@@ -318,6 +346,7 @@ func _test_infection_roll() -> void:
 	check(n.injured and not n.infected, "zombisiz hasar bulaştırmaz")
 	EventBus.unit_infected.disconnect(on_inf)
 	um.infection_config.melee_chance = 0.25
+	hosp.free()
 	spit.queue_free()
 	walker.queue_free()
 	await _free_manager(um)
@@ -326,7 +355,6 @@ func _test_infection_roll() -> void:
 func _test_infected_behaviour() -> void:
 	_set_night(false)
 	ResourceManager.reset()
-	ResourceManager.add(Const.RES_AMMO, 50)
 	var um := _make_manager()
 	um.infection_config.cure_time = 0.5
 	var target := Node2D.new()
@@ -385,6 +413,18 @@ func _test_infected_behaviour() -> void:
 	check(um.has_hospital() and is_equal_approx(p.cure_progress, slow * um.infection_config.hospital_cure_mult), \
 			"Hastane tedaviyi hızlandırır (%s / %s)" % [p.cure_progress, slow])
 	check(ResourceManager.get_amount(Const.RES_MEDICINE) == 2, "aynı enfeksiyon için ilaç bir kez")
+	# Yara da Hastane varken hızlı iyileşir.
+	var gains: Array[float] = []
+	for with_hosp: bool in [true, false]:
+		if not with_hosp:
+			hosp.free()
+		var hurt := um.spawn_unit(W, Vector2(0, 0))
+		hurt.health.health = 5.0
+		hurt.medicated = true
+		d.treat(hurt, 0.1)
+		gains.append(hurt.health.health - 5.0)
+		hurt.remove_silently()
+	check(is_equal_approx(gains[0], gains[1] * um.unit_stats.hospital_heal_mult) and um.unit_stats.hospital_heal_mult > 1.0, "Hastane yarayı da hızlı iyileştirir (%s)" % [gains])
 	# medicine_per_treatment çarpanı.
 	var p2 := um.spawn_unit(W, Vector2(0, 0))
 	p2.set_infected(true)
@@ -392,7 +432,6 @@ func _test_infected_behaviour() -> void:
 	d.treat(p2, 0.01)
 	check(ResourceManager.get_amount(Const.RES_MEDICINE) == 0 and p2.cure_medicated, "medicine_per_treatment ×2 → 2 ilaç")
 	TechManager.set_modifier(&"medicine_per_treatment", 1.0)
-	hosp.queue_free()
 	target.queue_free()
 	await _free_manager(um)
 	ResourceManager.reset()
@@ -479,7 +518,6 @@ func _test_save_load() -> void:
 func _test_states() -> void:
 	_set_night(false)
 	DayNightManager.phase_time = 0.0
-	ResourceManager.add(Const.RES_AMMO, 50)
 	var um := _make_manager()
 
 	# REPAIRING: onarım işinde çalışma kendi durumu.

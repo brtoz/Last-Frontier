@@ -55,14 +55,6 @@ extends Resource
 ## Atış izi rengi.
 @export var tracer_color := Color("#ffe9a0")
 
-@export_group("Mühimmat (GDD 9.1)")
-## Atış başına harcanan mühimmat (Const.RES_AMMO). Kesirli olabilir: 0,15 ise yaklaşık yedi atışta bir mermi düşer.
-@export var ammo_per_shot := 1.0
-## Mühimmat yokken yakın dövüş: hasar, menzil (piksel, yatay), bekleme (sn).
-@export var melee_damage := 4.0
-@export var melee_range := 18.0
-@export var melee_cooldown := 1.0
-
 @export_group("Doktor")
 ## Tedavi için hastaya bu yatay uzaklıkta olmalı.
 @export var treat_reach := 14.0
@@ -72,6 +64,8 @@ extends Resource
 @export var heal_rate_medicine := 8.0
 ## İlaç yokken saniyede geri gelen can.
 @export var heal_rate_no_medicine := 2.0
+## Yerleşimde Hastane varken doktorun yara iyileştirme hızı çarpanı.
+@export var hospital_heal_mult := 1.5
 @export var doctor_body_size := Vector2(14, 30)
 ## Art Bible 3.3: doktor paper beyazı + kırmızı haç.
 @export var doctor_color := Color("#f2ead8")

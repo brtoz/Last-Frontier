@@ -9,22 +9,24 @@
 script = ExtResource("lv_script")
 cost = {
 &"wood": 8,
-&"metal": 6
+&"metal": 4,
+&"ammo": 15
 }
 work_required = 12.0
 health_mult = 1.2
-production_mult = 1.4
+effect_mult = 1.5
 
 [sub_resource type="Resource" id="lv3"]
 script = ExtResource("lv_script")
 cost = {
 &"wood": 10,
-&"metal": 10
+&"metal": 8,
+&"ammo": 25
 }
 work_required = 16.0
 required_research = &"seri_uretim"
 health_mult = 1.4
-production_mult = 1.8
+effect_mult = 2.0
 
 [resource]
 script = ExtResource("1_data")
@@ -38,11 +40,8 @@ work_required = 14.0
 max_health = 180.0
 scene = ExtResource("2_scene")
 prerequisite = ExtResource("3_pre")
-produce_type = &"ammo"
-produce_amount = 8
-work_per_batch = 8.0
-batch_input = {
-&"metal": 1
+effect_value = 0.1
+daily_yield = {
+&"ammo": 5
 }
-worker_slots = 2
 levels = Array[ExtResource("lv_script")]([SubResource("lv2"), SubResource("lv3")])

@@ -1282,12 +1282,16 @@ msgid "Dört askere ulaş (önce Karargâh'ı geliştir)"
 msgstr "Reach four soldiers (upgrade the Headquarters first)"
 
 #: scripts/ui/hud.gd
-msgid "Askerlerin mermisi azalıyor"
-msgstr "Soldiers are running low on ammo"
+msgid "Silahlar için mermi azaldı: atölye her sabah biraz hazırlar"
+msgstr "Low on ammo for new weapons: the workshop makes some every morning"
 
 #: scripts/ui/hud.gd
-msgid "Askerlerin mermisi azalıyor: Mühimmat Atölyesi kur"
-msgstr "Soldiers are running low on ammo: build an Ammo Workshop"
+msgid "Silahlar için mermi azaldı: Mühimmat Atölyesi kur"
+msgstr "Low on ammo for new weapons: build an Ammo Workshop"
+
+#: scripts/ui/menu/hint_overlay.gd
+msgid "Mühimmat Atölyesi asker hasarını artırır, her sabah bir silahlık mermi hazırlar."
+msgstr "The Ammo Workshop raises soldier damage and makes ammo for one weapon every morning."
 
 #: scripts/quests/soldier_prep.gd
 msgid "Dört askere ulaş (önce Kışla)"

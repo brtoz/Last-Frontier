@@ -112,7 +112,6 @@ func _test_soldier_retarget() -> void:
 	DayNightManager.reset()
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
 	ResourceManager.reset()
-	ResourceManager.add(Const.RES_AMMO, 100)
 	var um := UNIT_MANAGER_SCENE.instantiate()
 	um.spawn_start_units = false
 	add_child(um)

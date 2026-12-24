@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_cfg")
+needs_hospital = true
 melee_chance = 0.25
 spitter_chance = 0.35
 death_days = 3

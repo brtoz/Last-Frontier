@@ -1072,7 +1072,7 @@ msgid "Kontrol noktası kapısı"
 msgstr ""
 
 #: data/research/muhimmat_verimliligi.tres
-msgid "Kovanlar toplanır, mermiler yeniden doldurulur. Atış başına mühimmat %25 azalır."
+msgid "Kovanlar toplanır, mermiler özenle doldurulur; tüfekler daha az tutukluk yapar. Asker atış hızı %10 artar."
 msgstr ""
 
 #: data/story/cutscenes/buyuk_saldiri.tres

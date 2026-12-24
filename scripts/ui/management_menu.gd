@@ -41,7 +41,7 @@ const TAB_PAD := 3
 const SELF_SCROLLING := [TAB_QUESTS, TAB_RESEARCH]
 const MAX_PANEL_WIDTH := 560.0
 ## Mühimmat bu değerin altındayken kaynak satırı uyarı renginde görünür (HUD ile aynı).
-const AMMO_LOW := 10
+const AMMO_LOW := HudUnlocks.AMMO_LOW
 
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
 		Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]

@@ -68,7 +68,6 @@ func _open_map(built: Array) -> void:
 	await get_tree().create_timer(0.6, true, true).timeout
 	await _skip_dialogue()
 	await _physics()
-	ResourceManager.add(Const.RES_AMMO, 50)
 
 func _close_map() -> void:
 	for z in get_tree().get_nodes_in_group(Const.GROUP_ZOMBIES):

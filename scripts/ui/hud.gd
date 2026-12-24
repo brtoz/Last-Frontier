@@ -1,8 +1,8 @@
 class_name Hud
 extends Control
 ## Ana oyun ekranı bilgileri (GDD 15.1, KARARLAR 94). Sol üstte ince iki satır ve altında görev satırı durur.
-## Sürekli görünenler: liderin canı ve mermisi, nüfus, odun, metal, yiyecek, tek satır görev. Mermi stoğu, ilaç,
-## yakıt, moral ve hava ilk kez anlam kazanınca eklenir (`HudUnlocks`). Gün numarası yalnız sabah birkaç saniye
+## Sürekli görünenler: liderin canı ve mermisi, nüfus, odun, metal, yiyecek, tek satır görev. Mermi, ilaç, yakıt
+## ve hava sonradan eklenir (`HudUnlocks`); moral yalnız yönetim ekranındadır. Gün numarası yalnız sabah birkaç saniye
 ## belirir; gece aynı yerde kalan zombi sayısı durur. Büyük dalganın bir gün öncesinden o geceye kadar alt satırın sonunda
 ## "Yarın" ya da "Bu gece" yazısı ve büyük sürü simgesi vardır. Saat, bölge adı ve gizlenen her şey yönetim ekranındadır.
 ## Yazılı bildirim (`notify`) yalnız kayıp, görev ve oyuncunun yapabileceği bir şey olduğunda çıkar.
@@ -14,8 +14,8 @@ signal band_changed
 ## Gösterilecek kaynaklar, sırasıyla. `HudUnlocks.KEYS` içindekiler ancak açılınca görünür.
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
 		Const.RES_AMMO, Const.RES_MEDICINE, Const.RES_FUEL]
-## Mühimmat bu değerin altına inince uyarı renginde görünür; asker varsa bir kez bildirilir.
-@export var ammo_low_threshold := 10
+## Mermi (yeni silahın ve geliştirmenin bedeli) bu değerin altına inince uyarı renginde görünür; asker varsa bir kez bildirilir.
+@export var ammo_low_threshold := HudUnlocks.AMMO_LOW
 ## Liderin canı bu oranın altına inince çubuk kırmızıdır ve bir kez bildirilir.
 @export_range(0.0, 1.0) var health_low_ratio := 0.3
 ## Aynı hedefin yönlendirme metni (yapılan işe ve kaynağa göre) değişince satır bu kadar sn aynı kalan metne geçer,
@@ -62,10 +62,9 @@ var _quest_next_for := 0.0
 var _quest_age := 0.0
 var _poll := 0.0
 var _notice_box: VBoxContainer
-var _morale_box: HBoxContainer
 var _weather_box: HBoxContainer
-var _morale_icon: TextureRect
-var _morale_label: Label
+## Son okunan moral kademesi (&"": daha okunmadı).
+var _morale_tier: StringName = &""
 var _weather_icon: TextureRect
 var _forecast_icon: TextureRect
 var _pop_icon: TextureRect
@@ -89,9 +88,9 @@ const HP_BAR_SIZE := Vector2(48, 8)
 ## Kaynak ve nüfus sayılarının sabit genişliği (sütunlar kaymaz).
 const RES_LABEL_WIDTH := 20.0
 const POP_LABEL_WIDTH := 36.0
-## B1: moral sayısının sabit genişliği ("100").
+## Üst satırdaki sayının sabit genişliği ("18").
 const STATUS_NUM_WIDTH := 18.0
-## Moral kademesi → ikon adı ve renk; hava türü → ikon adı.
+## Moral kademesi → ikon adı (yönetim ekranı); hava türü → ikon adı.
 const MORALE_ICONS := {&"low": &"morale_low", &"normal": &"morale_normal", &"high": &"morale_high"}
 const WEATHER_ICONS := {&"clear": &"weather_clear", &"rain": &"weather_rain", &"fog": &"weather_fog"}
 
@@ -105,7 +104,7 @@ var _res_full := {}
 var _full_stores := {}
 const STORE_REARM := 0.8
 const AMMO_WORKSHOP := "ammo_workshop"
-## Azalan asker mermisi bildirildi mi (stok eşiğin iki katına çıkınca yeniden kurulur).
+## Azalan mermi bildirildi mi (stok eşiğin iki katına çıkınca yeniden kurulur).
 var _ammo_warned := false
 ## Liderin azalan canı bildirildi mi (can `health_rearm_ratio`'ya çıkınca ya da lider kalkınca yeniden kurulur).
 var _health_warned := false
@@ -247,7 +246,7 @@ func _build() -> void:
 	_hp_fill.position = Vector2(1, 1)
 	_hp_fill.size = HP_BAR_SIZE - Vector2(2, 2)
 	_hp_back.add_child(_hp_fill)
-	# Liderin üstündeki mermi (şarjör + yedek); askerlerin stoğu alt satırda mermi simgesiyledir.
+	# Liderin üstündeki mermi (şarjör + yedek); silah bedeli olan mermi alt satırda kendi simgesiyledir.
 	var ammo := _row(2)
 	top.add_child(ammo)
 	ammo.add_child(UiIcons.make_icon(UiIcons.icon(&"leader_gun")))
@@ -257,11 +256,6 @@ func _build() -> void:
 	_pop_icon = UiIcons.make_icon(UiIcons.icon(&"population"))
 	pop.add_child(_pop_icon)
 	_pop_label = _number(pop, POP_LABEL_WIDTH)
-	_morale_box = _row(2)
-	top.add_child(_morale_box)
-	_morale_icon = UiIcons.make_icon(UiIcons.icon(&"morale_normal"))
-	_morale_box.add_child(_morale_icon)
-	_morale_label = _number(_morale_box, STATUS_NUM_WIDTH)
 	# Hava: bugün → yarın
 	_weather_box = _row(2)
 	top.add_child(_weather_box)
@@ -350,7 +344,6 @@ static func _number(row: HBoxContainer, width: float) -> Label:
 
 ## Sonradan açılan göstergeleri `unlocks`'a göre gösterir ya da gizler.
 func refresh_unlocks() -> void:
-	_morale_box.visible = unlocks.is_shown(HudUnlocks.MORALE)
 	_weather_box.visible = unlocks.is_shown(HudUnlocks.WEATHER)
 	# Hava göstergesinin yanında ikinci bir güneş, tahmin zincirinin devamı gibi okunuyordu.
 	_phase_icon.visible = not _weather_box.visible
@@ -424,10 +417,10 @@ func _on_resource_changed(type: StringName, _amount: int) -> void:
 	_refresh_resource(type)
 	_check_store_full(type)
 	if type == Const.RES_AMMO:
-		_check_soldier_ammo()
+		_check_ammo_low()
 
-## Askerlerin mermi stoğu azalınca bir kez bildirir: mermisi biten asker yakın dövüşe geçer. Atölye yoksa onu önerir.
-func _check_soldier_ammo() -> void:
+## Mermi yeni silahlara yetmeyecek kadar azalınca bir kez bildirir ve nereden geleceğini söyler.
+func _check_ammo_low() -> void:
 	var amount := ResourceManager.get_amount(Const.RES_AMMO)
 	if amount >= ammo_low_threshold:
 		_ammo_warned = _ammo_warned and amount < ammo_low_threshold * 2
@@ -439,7 +432,7 @@ func _check_soldier_ammo() -> void:
 	var has_workshop := get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES).any(func(n: Node) -> bool:
 		var s := n as BuildSite
 		return s != null and s.state != BuildSite.State.EMPTY and s.building_data != null and s.building_data.id == AMMO_WORKSHOP)
-	notify(tr("Askerlerin mermisi azalıyor") if has_workshop else tr("Askerlerin mermisi azalıyor: Mühimmat Atölyesi kur"), UiStyle.WARN)
+	notify(tr("Silahlar için mermi azaldı: atölye her sabah biraz hazırlar") if has_workshop else tr("Silahlar için mermi azaldı: Mühimmat Atölyesi kur"), UiStyle.WARN)
 
 ## Köylülerin topladığı bir kaynağın deposu dolunca (bir yük daha sığmıyorsa) bir kez bildirir. Stok kapasitenin
 ## `STORE_REARM` oranının altına inmeden aynı kaynak yeniden bildirilmez.
@@ -459,7 +452,7 @@ func _check_store_full(type: StringName) -> void:
 		notify(tr("Depo doldu: %s") % UiStyle.resource_name(type), UiStyle.WARN)
 
 ## Kaynak etiketini miktar, kapasite ve duruma göre günceller: kapasite varsa "Odun 12/50"
-## (dolu: LAMP renk), mühimmat eşiğin altındaysa uyarı rengi (BAD).
+## (dolu: LAMP renk), mermi eşiğin altındaysa uyarı rengi (BAD).
 func _refresh_resource(type: StringName) -> void:
 	var l: Label = _res_labels.get(type)
 	if l == null:
@@ -514,14 +507,10 @@ func refresh_status() -> void:
 	refresh_population()
 	refresh_wave()
 
-func _on_morale_changed(value: float, tier: StringName) -> void:
-	var old: StringName = _morale_icon.get_meta(&"tier") if _morale_icon.has_meta(&"tier") else &""
-	_morale_icon.texture = UiIcons.icon(MORALE_ICONS.get(tier, &"morale_normal"))
-	_morale_icon.set_meta(&"tier", tier)
-	_morale_label.text = "%d" % roundi(value)
-	_morale_label.add_theme_color_override("font_color", morale_color(tier))
-	_morale_icon.tooltip_text = tr("Moral: %d (%s)") % [roundi(value), morale_tier_name(tier)]
-	# Moralin düşmesi bir kayıptır (ilk okuma hariç); yükselmesi simgeden okunur.
+func _on_morale_changed(_value: float, tier: StringName) -> void:
+	var old := _morale_tier
+	_morale_tier = tier
+	# Moralin düşmesi bir kayıptır (ilk okuma hariç); sayısı ve yükselmesi yönetim ekranından okunur.
 	if old != &"" and old != tier and tier == Settlement.TIER_LOW:
 		notify(tr("Moral düştü: iş ve savaş yavaşladı"), UiStyle.BAD)
 
@@ -798,7 +787,7 @@ func horde_count_text() -> String:
 func indicators() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for e: Array in [[&"health", _hp_icon], [&"leader_ammo", _ammo_label], [&"population", _pop_label],
-			[HudUnlocks.MORALE, _morale_box], [HudUnlocks.WEATHER, _weather_box], [&"horde", _horde_box], [&"quest", _quest_label]]:
+			[HudUnlocks.WEATHER, _weather_box], [&"horde", _horde_box], [&"quest", _quest_label]]:
 		if (e[1] as Control).is_visible_in_tree():
 			out.append(e[0])
 	for type: StringName in _res_boxes:
@@ -829,12 +818,6 @@ func resource_color_now(type: StringName) -> Color:
 	return l.get_theme_color("font_color") if l != null else Color.TRANSPARENT
 
 # --- Testler için ---
-func morale_text() -> String:
-	return _morale_label.text
-
-func morale_tier_shown() -> StringName:
-	return _morale_icon.get_meta(&"tier", &"")
-
 func weather_shown() -> StringName:
 	return _weather_icon.get_meta(&"kind", &"")
 
