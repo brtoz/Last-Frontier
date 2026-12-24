@@ -306,6 +306,13 @@ func _deferred_text(o: QuestObjective) -> String:
 		return QuestTarget.missing_text(get_tree(), o)
 	return NightPrep.step_text(get_tree(), reserve)
 
+## Etkin görevlerin yerleşimden götürülmek üzere istediği miktar (Selim'in kampı).
+func reserved_goods(type: StringName) -> int:
+	var out := 0
+	for a: Dictionary in _active:
+		out += QuestTarget.supply_cost(get_tree(), _objective(a.id)).get(type, 0)
+	return out
+
 ## Etkin hedef (yoksa null).
 func current_objective(quest_id: StringName) -> QuestObjective:
 	return _objective(quest_id)

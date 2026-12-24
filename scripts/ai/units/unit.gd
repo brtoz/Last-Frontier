@@ -678,13 +678,13 @@ func can_treat(p: Unit) -> bool:
 
 ## Hastayı `delta` saniye tedavi eder. Enfeksiyon: ilaç harcanır (`medicine_per_cure`), tedavi `cure_time`
 ## sürer (Hastane varsa hızlanır). Yara: ilk tedavide `medicine_per_treatment` ilaç harcar; ilaç yoksa
-## daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır).
+## daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır). Görevin istediği ilaç yaraya harcanmaz, enfeksiyona harcanır.
 func treat(p: Unit, delta: float) -> void:
 	if p.infected:
 		_treat_infection(p, delta)
 		if not p.injured:
 			return
-	if not p.medicated and _spend_medicine(stats.medicine_per_treatment):
+	if not p.medicated and _has_spare_medicine() and _spend_medicine(stats.medicine_per_treatment):
 		p.medicated = true
 	var rate := stats.heal_rate_medicine if p.medicated else stats.heal_rate_no_medicine
 	if hungry:
@@ -715,6 +715,12 @@ func _treat_infection(p: Unit, delta: float) -> void:
 func medicine_cost(base: float) -> int:
 	var need := base * TechManager.modifier(&"medicine_per_treatment")
 	return maxi(ceili(need - _medicine_credit - 0.0001), 0)
+
+## Yaraya harcanınca görevin kampa götüreceği ilaç (`QuestManager.reserved_goods`) eksilmiyor mu.
+func _has_spare_medicine() -> bool:
+	var qm := QuestManager.find(get_tree())
+	var kept := qm.reserved_goods(Const.RES_MEDICINE) if qm != null else 0
+	return kept == 0 or ResourceManager.get_amount(Const.RES_MEDICINE) - medicine_cost(stats.medicine_per_treatment) >= kept
 
 ## Tedavi ilacını harcar (`base` × teknoloji; kesir alacak olarak birikir).
 func _spend_medicine(base: float) -> bool:

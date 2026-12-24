@@ -45,14 +45,17 @@ static func trip_x(tree: SceneTree, o: QuestObjective, from_x: float, built := 0
 static func reserve(tree: SceneTree, o: QuestObjective) -> Dictionary:
 	for n: Node in nodes_for(tree, o) if StringName(o.type) == QuestObjective.UNLOCK_REGION else []:
 		return (n as RegionObstacle).pay_cost(null)
+	return supply_cost(tree, o)
+
+## Hedefe yerleşimden götürülecek malzemenin tamamı; malzeme istemeyen hedefte boş.
+static func supply_cost(tree: SceneTree, o: QuestObjective) -> Dictionary:
 	var p := _supply_point(tree, o)
 	return p.pay_cost(null) if p != null else {}
 
 ## Hedefe yerleşimden götürülecek malzemenin eksiği; malzeme istemeyen ya da bedeli yeten hedefte boş.
 static func missing_goods(tree: SceneTree, o: QuestObjective) -> Dictionary:
 	var out := {}
-	var p := _supply_point(tree, o)
-	var cost := p.pay_cost(null) if p != null else {}
+	var cost := supply_cost(tree, o)
 	for type: StringName in cost:
 		var lack := int(cost[type]) - ResourceManager.get_amount(type)
 		if lack > 0:

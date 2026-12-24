@@ -532,6 +532,18 @@ func _test_goods() -> void:
 	DayNightManager.day = 32
 	player.global_position.x = camp
 	check(qm.guide(Q7).description.contains("bölgesinde ara"), "kampta eksikle beklemez: %s" % qm.guide(Q7).description)
+	# Görevin istediği ilaç yaraya harcanmaz; fazlası harcanır.
+	var doctor := (load("res://scenes/units/unit.tscn") as PackedScene).instantiate() as Unit
+	map.add_child(doctor)
+	check(qm.reserved_goods(Const.RES_MEDICINE) == 6 and qm.reserved_goods(Const.RES_METAL) == 0, "götürülecek ilaç ayrılır: %d" % qm.reserved_goods(Const.RES_MEDICINE))
+	await _stock(Const.RES_MEDICINE, 6)
+	check(not doctor._has_spare_medicine(), "ayrılan ilaç yaraya harcanmaz")
+	await _stock(Const.RES_MEDICINE, 7)
+	check(doctor._has_spare_medicine(), "fazlası harcanır")
+	qm._active.assign([{"id": Q7, "objective": 1, "progress": 0}])
+	await _stock(Const.RES_MEDICINE, 2)
+	check(doctor._has_spare_medicine(), "görev istemiyorken harcanır")
+	doctor.free()
 	# Yeri olmayan hedef (zombi öldürmek): gündüz evde hazırlığı gösterir, uzaktaki lideri gece olmadan çağırır.
 	qm._active.assign([{"id": Q7, "objective": 1, "progress": 0}])
 	var kill := qm.get_quest(Q7).objectives[1].description
