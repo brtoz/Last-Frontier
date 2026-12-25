@@ -7,7 +7,7 @@ extends Node2D
 ## Noktada grubun koruduğu küçük bir ödül (bölgenin öne çıkan kaynağı) durur: oyuncu grubu
 ## atlatıp ödülü kapabilir ya da durup sınırlı mermisiyle savaşabilir (KARARLAR 80; ölçüm: tests/test_lider.gd). Ödül alınınca `respawn_days` gün sonra yenisi çıkar.
 ## Grup temizlenirse `respawn_days` gün sonra yeniden dolar.
-## Dolaşan zombiler yalnızca oyuncuyu hedefler. Kayıt: `encounter:<id>`; canlı zombiler kaydedilmez.
+## Dolaşan zombiler oyuncuyu ve duvarın dışında onun peşindeki askeri hedefler (KARARLAR 114); öteki birlikleri değil. Kayıt: `encounter:<id>`; canlı zombiler kaydedilmez.
 
 signal cleared(point: EncounterPoint)
 signal respawned(point: EncounterPoint)

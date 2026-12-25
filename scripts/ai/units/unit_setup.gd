@@ -51,3 +51,10 @@ extends Resource
 ## Tek dokunuşla dağıtılan yerdeki silahlar (`UnitManager.take_weapons`) köylü sayısını bunun altına indirmez; ilk silah
 ## hariç (o, son işçi kalmadıkça verilir). `SoldierPrep.FEW_WORKERS` ile aynı tutulur.
 @export var weapon_batch_workers := 2
+
+@export_group("Gündüz eşlik (KARARLAR 114)")
+## Emirsiz, sağlam askerlerin en çok bu kadarı (yukarı yuvarlanır) gündüz duvarın dışındaki yığınlara eşlik eder; her
+## yığına bir asker. 0: eşlik kapalı.
+@export_range(0.0, 1.0) var day_guard_share := 0.5
+## Yığından son köylü ayrıldıktan sonra asker bu kadar (sn) daha bekler: yükünü taşıyan köylü geri gelir.
+@export var day_guard_linger := 14.0

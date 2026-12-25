@@ -45,7 +45,19 @@ func _is_quest_target() -> bool:
 	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
 	return qm != null and qm.wants_survivor(get_survivor_id())
 
+## Keşifte bulunan sıradan kişi, yerleşimde yer yokken yerleşimin kampına yollanabilir mi (KARARLAR 114)? Kamptaki,
+## hikâye karakteri ve bir görevin adıyla istediği kişi yollanmaz (görev onu yerleşimde arar).
+func can_send_to_camp() -> bool:
+	if rescued or has_room() or not recruit_cost.is_empty() or is_story_character() or not is_inside_tree():
+		return false
+	var qm := QuestManager.find(get_tree())
+	if qm != null and qm.names_survivor(get_survivor_id()):
+		return false
+	return SurvivorCamp.refuge_for(get_tree(), global_position.x) != null
+
 func get_prompt() -> String:
+	if can_send_to_camp():
+		return tr("Yer yok: kampa yolla")
 	if not rescued and not has_room():
 		return tr("Yer yok: Karargâh'ı geliştir")
 	if recruit_cost.is_empty():
@@ -68,20 +80,25 @@ func pay_cost(_actor: Node) -> Dictionary:
 	return typed_cost(recruit_cost) if has_room() else {}
 
 func get_title() -> String:
+	if can_send_to_camp():
+		return tr("Yer yok: kampa yolla")
 	if returning:
 		return tr("Geri çağır: %s") % UiStyle.role_name(role)
-	return tr("İşe al")
+	return tr("İşe al") if role == Const.ROLE_WORKER else tr("İşe al: %s") % UiStyle.role_name(role)
 
 ## Başının üstündeki sarı işaretin de üstü.
 func top_y() -> float:
 	return minf(super.top_y(), -46.0)
 
 func _on_interact(_actor: Node) -> void:
-	if not has_room():
-		deny()
-		return
 	var m := _manager()
 	if m == null:
+		return
+	if can_send_to_camp():
+		m.send_found_to_camp(self)
+		return
+	if not has_room():
+		deny()
 		return
 	if not recruit_cost.is_empty() and not ResourceManager.spend(typed_cost(recruit_cost)):
 		deny()

@@ -6,8 +6,10 @@ extends Node2D
 ## Yerleşimden kaçanlar (KARARLAR 109): vurulan köylü, mühendis ve doktor kampın sırasına yazılır (`take_in`), gün
 ## doğunca boş yere oturur ve eski rolüyle geri çağrılır. Kamp doluysa sırada bekler: yer açılan ilk sabah çıkar,
 ## kimse yitmez, `max_waiting` aşılmaz. Kaçan geldiği sabah o kampa yabancı gelmez.
+## Keşifte bulunanlar (KARARLAR 114): yerleşimde yer yokken bulunan sıradan kişi buraya yollanır (`take_found`). Kampta yer
+## varsa gündüz hemen belirir, yoksa sıraya yazılır; kendi rolüyle, kampın bedeliyle işe alınır, yabancı gibi sayılır.
 ## Gece bekleyenler çadıra girip gizlenir (işe alınamazlar), gün doğunca çıkarlar.
-## Kayıt: bekleyen kişiler (sayı, rol, kaçıp dönen mi), kaçanların sırası ve sıradaki kimlik numarası.
+## Kayıt: bekleyen kişiler (sayı, rol, kaçıp dönen mi), kaçanların ve bulunanların sırası, sıradaki kimlik numarası.
 
 const GROUP := &"survivor_camps"
 
@@ -37,6 +39,8 @@ const GROUP := &"survivor_camps"
 var _next := 0
 ## Yerleşimden kaçıp boş yer bekleyenlerin rolleri (önce mühendis ve doktorlar).
 var _refugees: Array[StringName] = []
+## Keşifte bulunup kampta yer bekleyenlerin rolleri.
+var _found: Array[StringName] = []
 ## Kişi → çadırın önündeki yeri (x) ve süren yürüyüşü.
 var _homes := {}
 var _walks := {}
@@ -178,7 +182,7 @@ static func refuge_for(tree: SceneTree, x: float) -> SurvivorCamp:
 		var c := n as SurvivorCamp
 		if c == null or (home != null and not home.contains_x(c.global_position.x)):
 			continue
-		var over := maxi(c.waiting_count() + c.refugee_count() + 1 - c.max_waiting, 0)
+		var over := maxi(c.waiting_count() + c.refugee_count() + c.found_count() + 1 - c.max_waiting, 0)
 		var score := over * 100000.0 + absf(c.global_position.x - x)
 		if score < best_score:
 			best = c
@@ -196,11 +200,24 @@ func take_in(role: StringName) -> void:
 func refugee_count() -> int:
 	return _refugees.size()
 
-## Boş yer oldukça sıradakileri kampa oturtur; oturanların sayısı.
+## Keşifte bulunan kişiyi alır: gündüz ve yer varsa hemen kampta belirir, yoksa sıraya yazılır.
+func take_found(role: StringName) -> void:
+	_found.append(role)
+	if not DayNightManager.is_night():
+		_seat_refugees()
+
+## Sırada bekleyen (henüz kampta görünmeyen) bulunmuş kişiler.
+func found_count() -> int:
+	return _found.size()
+
+## Boş yer oldukça sıradakileri kampa oturtur (önce kaçanlar, sonra bulunanlar); oturanların sayısı.
 func _seat_refugees() -> int:
 	var n := 0
 	while not _refugees.is_empty() and waiting_count() < max_waiting:
 		_add_person(_refugees.pop_front(), true)
+		n += 1
+	while not _found.is_empty() and waiting_count() < max_waiting:
+		_add_person(_found.pop_front())
 		n += 1
 	return n
 
@@ -210,6 +227,7 @@ func get_save_id() -> String:
 
 func get_save_data() -> Dictionary:
 	return {"waiting": waiting_count(), "next": _next, "refugees": _refugees.map(func(r: StringName) -> String: return String(r)),
+			"found": _found.map(func(r: StringName) -> String: return String(r)),
 			"people": waiting().map(func(s: Survivor) -> Array: return [String(s.role), s.returning])}
 
 func load_save_data(data: Dictionary) -> void:
@@ -232,6 +250,10 @@ func load_save_data(data: Dictionary) -> void:
 	_refugees.clear()
 	for r in data.get("refugees", []):
 		_refugees.append(_role_from(r))
+	# Aşama 4'ten önceki kayıtta alan yok: sıra boş.
+	_found.clear()
+	for r in data.get("found", []):
+		_found.append(_role_from(r))
 
 static func _role_from(value: Variant) -> StringName:
 	var r := StringName(String(value))

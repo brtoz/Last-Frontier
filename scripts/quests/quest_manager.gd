@@ -380,6 +380,14 @@ func wants_survivor(survivor_id: String) -> bool:
 				return true
 	return false
 
+## Kayıtlı herhangi bir görev (etkin olsun olmasın) bu kişiyi adıyla kurtarmayı istiyor mu.
+func names_survivor(survivor_id: String) -> bool:
+	for q: QuestData in _registry.values():
+		for o in q.objectives:
+			if StringName(o.type) == QuestObjective.RESCUE and o.target == survivor_id:
+				return true
+	return false
+
 ## Ana görevin etkin hedefi bina kurmaksa o binanın kimliği (BuildingData.id), yoksa boş.
 func main_build_target() -> String:
 	var o := _objective(_main_active())

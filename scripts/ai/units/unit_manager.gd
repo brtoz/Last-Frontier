@@ -17,6 +17,7 @@ extends Node
 ## 1b: asker emri (`toggle_order`, `rally`, `hold_here`, `escorts`); emirli asker yan dağılımına girmez.
 ## Aşama 3: canı biten birliğin sonucu (`loss_of`), düşen silahlar (`drop_weapon`, `weapons`, `take_weapon`) ve kampa
 ## kaçış (`send_to_camp`); yerdeki silahlar birliklerle birlikte kaydedilir (KARARLAR 109).
+## Aşama 4: gündüz, emirsiz askerlerin bir bölümü duvarın dışında toplanan yığınlara eşlik eder (`_update_guards`, KARARLAR 114).
 ## Aşama 2: Topla köylüleri de kısa süre peşe takar (`called`); bedeli ödenen işe `send_workers` köylü yollar.
 
 const UNIT_SCENE := preload("res://scenes/units/unit.tscn")
@@ -63,6 +64,11 @@ var _next_join := 0
 ## İlaçsız enfekte, bakım sırasında bu kadar (px) daha uzaktaymış gibi sayılır.
 const SLOW_PATIENT_PX := 100000.0
 
+## Gündüz eşlik: yığın → köylünün son görüldüğü an (`_guard_time`, oyun sn). `_guard_clock` >= 0 ise testin verdiği saat.
+var _pile_seen := {}
+var _guard_time := 0.0
+var _guard_clock := -1.0
+
 ## Enfeksiyon zarı (testlerde `seed_infection` ile deterministik).
 var _infection_rng := RandomNumberGenerator.new()
 ## Enfeksiyon ve dinlenme için son işlenen gün (aynı gün doğumu iki kez sayılmasın; yüklemede kurulur).
@@ -108,11 +114,13 @@ func _process(delta: float) -> void:
 		_defense_dirty = false
 		assign_defense()
 	_solo_timer -= delta
+	_guard_time += delta
 	_care_threat_left -= delta
 	if _solo_timer <= 0.0:
 		_solo_timer = SOLO_REEVALUATE_SEC
 		_update_solo_soldier()
 		_update_intercepts()
+		_update_guards()
 
 # --- Sözleşme API'si ---
 ## Rol başına canlı birlik sayısı, ör. {&"worker": 2, &"soldier": 1, &"doctor": 0, &"engineer": 0}.
@@ -233,7 +241,22 @@ func rescue(survivor: Survivor) -> Unit:
 	var u := spawn_unit(survivor.role, Vector2(survivor.global_position.x, 0.0))
 	u.returned = survivor.returning
 	EventBus.survivor_rescued.emit(u)
+	GainMarker.show_person(u)
 	return u
+
+## Keşifte bulunan kişiyi, yerleşimde yer yokken yerleşimin kampına yollar (KARARLAR 114): kişi yitmez, kampta kendi
+## rolüyle bekler ve yer açılınca oradan işe alınır. Nüfus değişmez. Olmadıysa false.
+func send_found_to_camp(survivor: Survivor) -> bool:
+	if survivor == null or not survivor.can_send_to_camp():
+		return false
+	var camp := SurvivorCamp.refuge_for(get_tree(), survivor.global_position.x)
+	survivor.set_rescued(true)
+	var id := survivor.get_survivor_id()
+	if not rescued_ids.has(id):
+		rescued_ids.append(id)
+	camp.take_found(survivor.role)
+	EventBus.survivor_sent_to_camp.emit(survivor)
+	return true
 
 func _spawn_start_units() -> void:
 	if _loaded:
@@ -361,6 +384,69 @@ func _guards(u: Unit, x: float) -> bool:
 	var hq := SettlementBounds.hq_x(get_tree())
 	return absf(x - post) <= unit_stats.detect_range \
 			or (x >= minf(post, hq) - setup.hold_hq_margin and x <= maxf(post, hq) + setup.hold_hq_margin)
+
+# --- Gündüz eşlik (KARARLAR 114) ---
+## Köylülerin o an çalıştığı, duvarın dışındaki ve yerleşimin bölgesindeki iş yerleri: çoğunlukla toplanan yığın, ayrıca
+## dışarıdaki inşaat (son köylü ayrıldıktan `day_guard_linger` oyun saniyesi sonrasına kadar). Duvar ilerleyip yeri içeri
+## alınca yer hemen listeden düşer. Başka bölgedeki iş (yol engeli) sayılmaz: asker oradaki gündüz gruplarını temizlemesin.
+func worked_piles() -> Array[Node2D]:
+	var now := _guard_time if _guard_clock < 0.0 else _guard_clock
+	var home := RegionManager.region_at(SettlementBounds.CENTER_X)
+	for u: Unit in get_units():
+		if u.job == null or u.role == Const.ROLE_SOLDIER or not is_instance_valid(u.job.target):
+			continue
+		var t := u.job.target as Node2D
+		if t != null and RegionManager.region_at(t.global_position.x) == home:
+			_pile_seen[t] = now
+	var out: Array[Node2D] = []
+	for k: Variant in _pile_seen.keys():
+		if not is_instance_valid(k) or now - float(_pile_seen[k]) > setup.day_guard_linger \
+				or SettlementBounds.contains(get_tree(), (k as Node2D).global_position.x, unit_stats.outside_margin):
+			_pile_seen.erase(k)
+		else:
+			out.append(k as Node2D)
+	return out
+
+## Gündüz eşlik eden askerler.
+func guards() -> Array:
+	return get_units(Const.ROLE_SOLDIER).filter(func(u: Unit) -> bool: return u.ward != null and is_instance_valid(u.ward))
+
+## Boştaki askerleri duvarın dışında çalışılan yerlere dağıtır: yer başına bir asker, emirsiz sağlam askerlerin en çok
+## `day_guard_share` kadarı. Gece, emir, yara, dinlenme ve rol çağrısı eşliği bitirir; dönüş vaktini asker kendi gözetir
+## (`Unit.guard_goal`).
+func _update_guards() -> void:
+	var night := DayNightManager.is_night()
+	var piles: Array[Node2D] = []
+	if night:
+		_pile_seen.clear()
+	elif setup.day_guard_share > 0.0:
+		piles = worked_piles()
+	var free := [] if piles.is_empty() else _free_soldiers().filter(func(u: Unit) -> bool:
+		return not u.has_pending_role() and u.rest_left <= 0.0)
+	var taken: Array[Node2D] = []
+	var limit := ceili(free.size() * setup.day_guard_share)
+	var n := 0
+	for u: Unit in get_units():
+		if u.ward == null:
+			continue
+		if n >= limit or not free.has(u) or not piles.has(u.ward) or taken.has(u.ward):
+			u.ward = null
+		else:
+			taken.append(u.ward)
+			n += 1
+	for pile in piles:
+		if n >= limit:
+			return
+		if taken.has(pile):
+			continue
+		var best: Unit = null
+		for u: Unit in free:
+			if u.ward == null and (best == null or absf(u.global_position.x - pile.global_position.x) < absf(best.global_position.x - pile.global_position.x)):
+				best = u
+		if best == null:
+			return
+		best.ward = pile
+		n += 1
 
 func _apply_solo(u: Unit, side: float) -> void:
 	if side == 0.0:
@@ -732,9 +818,10 @@ func send_workers(job: Job) -> int:
 	return 0
 
 ## `rally_radius` içindeki savaşabilen askerleri (en yakın `max_escorts`) liderin peşine takar. Sayısını verir.
+## Gündüz eşliğe çıkmış asker (KARARLAR 114) uzakta da olsa çağrıyı duyar: eşlik, "Topla"nın topladığı askeri azaltmaz.
 func rally(x: float) -> int:
 	var near := _fit_soldiers().filter(func(u: Unit) -> bool:
-		return not u.has_pending_role() and absf(u.global_position.x - x) <= setup.rally_radius)
+		return not u.has_pending_role() and (absf(u.global_position.x - x) <= setup.rally_radius or u.is_guarding()))
 	near.sort_custom(func(a: Unit, b: Unit) -> bool:
 		return absf(a.global_position.x - x) < absf(b.global_position.x - x))
 	var n := 0

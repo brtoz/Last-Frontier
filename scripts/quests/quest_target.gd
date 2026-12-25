@@ -83,7 +83,7 @@ static func goods_source(tree: SceneTree, o: QuestObjective, from_x: float) -> I
 			var p := n as ResourcePickup
 			if p != null:
 				return StringName(p.resource_type) == type and p.units_left() > 0 and (bag == null or not bag.is_full())
-			return n is SupplyCache and not (n as SupplyCache).opened and (n as SupplyCache).contents.has(type)):
+			return n is SupplyCache and (n as SupplyCache).holds(type)):
 		var at := (n as Node2D).global_position.x
 		if (best == null or absf(at - from_x) < absf(best.global_position.x - from_x)) and _is_reachable(tree, at):
 			best = n

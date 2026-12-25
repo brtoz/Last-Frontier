@@ -63,6 +63,8 @@ signal unit_role_changed(unit: Node, role: StringName)
 signal population_changed(counts: Dictionary)
 ## Bir hayatta kalan kurtarıldı (GameState.stats.rescued artar; kampa kaçıp geri çağrılan `Unit.returned` sayılmaz).
 signal survivor_rescued(unit: Node)
+## Keşifte bulunan kişi, yerleşimde yer olmadığı için yerleşimin kampına yollandı (KARARLAR 114).
+signal survivor_sent_to_camp(survivor: Node)
 
 # --- H. Dünya ve Bölgeler ---
 ## Oyuncu yeni bir bölgeye girdi.

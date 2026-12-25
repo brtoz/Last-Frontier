@@ -121,3 +121,13 @@ extends Resource
 @export var escort_break := 100.0
 ## Liderin peşinde ya da mevzisine giderken yerleşim içindeki hız çarpanı (lider 110 px/sn yürür).
 @export var follow_speed_mult := 1.8
+## Keşif (KARARLAR 114): gündüz duvarın dışında liderin peşindeki ilk asker onun bu kadar (px) önünde yürür; sıradakiler
+## `escort_spacing` daha ileride.
+@export var escort_lead := 34.0
+## Lider ters yöne bu kadar (px) yürüyünce öndeki askerler öbür yana geçer (küçük geri adımlarda yer değiştirmezler).
+@export var escort_turn := 48.0
+## Gündüz eşlik (KARARLAR 114): boştaki asker, duvarın dışındaki yığının bu kadar (px) dış yanında durur.
+@export var guard_offset := 26.0
+## Eşlikteki asker, kalan gündüz dönüş süresi + bu pay (evre sn) kadar olunca duvarın içine döner. Köylünün payından
+## (`dusk_return_margin`) büyük tutulur: asker gece başlamadan içeride olsun.
+@export var guard_return_margin := 16.0

@@ -9,7 +9,8 @@ Zombi salgınından sonra küçük bir topluluğu hayatta tutmaya çalıştığ�
 ## Özellikler
 - **Gündüz/gece döngüsü:** Gündüz keşif ve hazırlık, gece giderek büyüyen saldırılar.
 - **Dokuz bölge:** Kasaba, orman, askerî kontrol noktası, hastane, sanayi, yer altı tesisi, şehir merkezi ve son sığınak. Köprü onarımı, barikat ve anahtar kart gibi engellerle açılır.
-- **Birlikler:** İşçi, asker, doktor ve mühendis. Hepsi kendi yapay zekâsıyla çalışır.
+- **Birlikler:** İşçi, asker, doktor ve mühendis. Hepsi kendi yapay zekâsıyla çalışır. Askerler gündüz duvarın dışında çalışan köylülere eşlik eder, peşine taktıkların keşifte seni korur.
+- **Keşif:** Sandıkların verdiği doğrudan depoya girer ve ekranda görünür; bulduğun kişiler yerleşime katılır, yer yoksa kampta bekler.
 - **İnşa:** Belirlenmiş noktalarda inşa ve seviye atlatma. Duvar, kule, depo, çiftlik, atölyeler, hastane ve araştırma masası gibi binalar.
 - **Ekonomi:** Odun, metal ve yiyecek; ilgili binalarla mühimmat, ilaç ve yakıt.
 - **Teknoloji ağacı:** Savunma, üretim, sağlık, mühendislik ve askerî dallar.

@@ -595,14 +595,15 @@ func _test_states() -> void:
 	check(s.state == Unit.State.FOLLOWING, "lider duvar içindeyken de izler (%s)" % s.state)
 	player.position = Vector2(900, 0)
 	var saw_follow := false
-	var goal := 900.0 - um.unit_stats.escort_distance
+	# Gündüz duvarın dışında liderin önünde yürür (KARARLAR 114).
+	var goal := 900.0 + um.unit_stats.escort_lead
 	for i in 300:
 		await _frames(1)
 		saw_follow = saw_follow or s.state == Unit.State.FOLLOWING
 		if absf(s.global_position.x - goal) <= um.unit_stats.escort_slack and s.velocity.x == 0.0:
 			break
 	check(saw_follow, "duvar dışındaki oyuncuya FOLLOWING")
-	check(absf(s.global_position.x - goal) <= um.unit_stats.escort_slack + 6.0, "oyuncunun gerisinde durur (%s ~ %s)" % [s.global_position.x, goal])
+	check(absf(s.global_position.x - goal) <= um.unit_stats.escort_slack + 6.0, "dışarıda oyuncunun önünde durur (%s ~ %s)" % [s.global_position.x, goal])
 	var z2 := _make_zombie(s.global_position.x + 60.0, WALKER)
 	var zhp := HealthComponent.of(z2).health
 	await _frames(10)

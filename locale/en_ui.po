@@ -1384,3 +1384,27 @@ msgstr "population %d"
 
 msgid "%s (elde %d mermi)"
 msgstr "%s (%d ammo in stock)"
+
+#: scripts/world/caches/supply_cache.gd
+msgid "Depo dolu: %s sandıkta bekliyor"
+msgstr "Storage full: %s waiting in the crate"
+
+#: scripts/world/caches/supply_cache.gd
+msgid "Kalanı al: %s"
+msgstr "Take the rest: %s"
+
+#: scripts/ui/hud.gd
+msgid "Depo dolu: %s sandıkta kaldı"
+msgstr "Storage full: %s left in the crate"
+
+#: scripts/ui/hud.gd
+msgid "Kampa gitti: yer açılınca oradan işe al"
+msgstr "Sent to camp: recruit there once there is room"
+
+#: scripts/ai/units/survivor.gd
+msgid "Yer yok: kampa yolla"
+msgstr "No room: send to camp"
+
+#: scripts/ai/units/survivor.gd
+msgid "İşe al: %s"
+msgstr "Recruit: %s"

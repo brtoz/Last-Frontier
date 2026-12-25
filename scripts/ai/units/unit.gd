@@ -28,6 +28,10 @@ extends CharacterBody2D
 ##   Gece UnitManager'ın verdiği savunma noktasında durur (DEFENDING); gündüz merkez çevresinde devriye.
 ##   Emir (KARARLAR 89) bunun yerine geçer: `escort` liderin peşinde (FOLLOWING), `hold_x` mevzide (DEFENDING).
 ##   Gece emri de sınırın dışına çıkarmaz.
+##   Keşif (KARARLAR 114): gündüz duvarın dışında liderin peşindeki asker onun gittiği yönde, önünde yürür, yürürken de
+##   ateş eder ve dolaşan zombilerin hedefidir (`Zombie.GROUP_ROAM_BAIT`): darbeyi lider yerine o alır.
+##   Gündüz eşlik (KARARLAR 114): emirsiz, boştaki asker UnitManager'ın verdiği duvar dışı yığının (`ward`) dış yanında
+##   nöbet tutar; köylüden önce (`guard_return_margin`) duvarın içine döner. Emir ve gece bunu bitirir.
 ## Doktor: gündüz ve gece yaralıları tedavi eder (yanına gider, ilaç harcar, canı doldurur).
 ##   Yaralı yokken bakım noktasında (Hastane, yoksa merkez) bekler.
 ## Yaralı (her rol): can `injury_ratio` altına düşünce savaşmaz/çalışmaz, bakım noktasına çekilir
@@ -125,6 +129,8 @@ const ESCORT_ROW := 4
 var hold_x := NAN
 ## Bu gece savaştı mı (gün doğumunda dinlenme için).
 var fought_tonight := false
+## Gündüz eşlik ettiği, duvarın dışındaki iş yeri (çoğunlukla yığın; KARARLAR 114); UnitManager verir ve geri alır. Kaydedilmez.
+var ward: Node2D = null
 
 ## Rol tezgâhına çağrı: birlik `pending_x`'e yürür, varınca `pending_role` rolüne geçer (boşsa çağrı yok).
 var pending_role: StringName = &""
@@ -160,6 +166,11 @@ var _safe_left := 0.0
 var _perishing := false
 ## Kampa kaçarken koşulan yön.
 var _flee_dir := 0.0
+## Dolaşan zombilerin hedef grubunda mı (`_refresh_bait`).
+var _bait := false
+## Liderin önünde yürürken (gündüz, duvarın dışında) liderin gidiş yönü ve yönün son doğrulandığı x.
+var _lead_dir := 0.0
+var _lead_ref := 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var attack: AttackComponent = $AttackComponent
@@ -224,7 +235,20 @@ func _physics_process(delta: float) -> void:
 		_think_doctor(delta)
 	else:
 		_think_worker(delta)
+	_refresh_bait()
 	move_and_slide()
+
+## Gündüz duvarın dışında liderin peşindeki ya da eşlikteki sağlam asker, dolaşan zombilerin hedefidir (KARARLAR 114):
+## önde yürür, darbeyi o alır. Yaralanınca emri düşer, hedef olmaktan çıkar ve eve çekilir.
+func _refresh_bait() -> void:
+	var bait := role == Const.ROLE_SOLDIER and not injured and not infected and not DayNightManager.is_night() \
+			and (escort or is_guarding()) and _is_outside(global_position.x)
+	if bait != _bait:
+		_bait = bait
+		if bait:
+			add_to_group(Zombie.GROUP_ROAM_BAIT)
+		else:
+			remove_from_group(Zombie.GROUP_ROAM_BAIT)
 
 # --- Rol ---
 ## Rol tezgâhına çağırır: iş bırakılır, birlik `x`'e yürür ve varınca `new_role` olur.
@@ -597,15 +621,17 @@ func _must_return_before_night() -> bool:
 		return true
 	return job != null and is_instance_valid(job.target) and _too_late_outside(job.target.global_position.x)
 
-## `x` duvar dışındaysa ve kalan gündüz (`dusk_return_margin` payıyla) oradan eve dönüşe yetmiyorsa true.
-func _too_late_outside(x: float) -> bool:
+## `x` duvar dışındaysa ve kalan gündüz (`margin`, verilmediyse `dusk_return_margin` payıyla) oradan eve dönüşe yetmiyorsa true.
+func _too_late_outside(x: float, margin := NAN) -> bool:
+	if is_nan(margin):
+		margin = stats.dusk_return_margin
 	if stats.dusk_return_margin < 0.0 or not _is_outside(x):
 		return false
 	var speed := maxf(stats.move_speed * stats.outside_speed_mult, 0.001)
 	# Evre süresi DayNightManager.time_scale ile akar; yürüme gerçek zamanlı.
 	var travel := absf(x - _home_x()) / speed * DayNightManager.time_scale
 	var left := DayNightManager.current_phase_length() - DayNightManager.phase_time
-	return left <= travel + stats.dusk_return_margin
+	return left <= travel + margin
 
 ## x duvarların dışında mı (ortak sınır + `outside_margin`).
 func _is_outside(x: float) -> bool:
@@ -910,6 +936,18 @@ func _think_soldier(delta: float) -> void:
 	var night := DayNightManager.is_night()
 	var goal := order_x()
 	var ordered := not is_nan(goal)
+	# Keşif (KARARLAR 114): gündüz duvarın dışında liderin önündeki asker yerini bırakmaz, yürürken de menzilindekine
+	# ateş eder; durmadan yürüyen liderle zombinin arasında kalır.
+	if escort and ordered and _lead_dir != 0.0:
+		target = _find_zombie(attack.attack_range, delta)
+		if target != null and attack.is_in_range(target):
+			attack.try_attack(target)
+		if absf(goal - global_position.x) <= stats.escort_slack or not _move_to(goal, State.FOLLOWING):
+			velocity.x = 0.0
+			if target != null:
+				_face(target.global_position.x)
+			_set_state(State.FIGHTING if target != null else State.FOLLOWING)
+		return
 	# Lider uzaklaştıysa dövüş bırakılır: "Topla" askeri zombinin başından da çeker.
 	if escort and ordered and absf(goal - global_position.x) > stats.escort_break:
 		target = null
@@ -947,7 +985,25 @@ func _think_soldier(delta: float) -> void:
 		if not _move_to(_defend_anchor(), State.DEFENDING):
 			_set_state(State.DEFENDING)
 		return
+	var post := guard_goal()
+	if not is_nan(post):
+		if not _move_to(post, State.FOLLOWING):
+			_set_state(State.DEFENDING)
+		return
 	_patrol(delta)
+
+## Gündüz eşlik nöbetinin yeri: yığının dış yanında `guard_offset` ötesi. Yığın verilmediyse, gece ya da duvara dönüş
+## vakti geldiyse NAN (asker içeride devriyeye döner).
+func guard_goal() -> float:
+	if ward == null or not is_instance_valid(ward) or role != Const.ROLE_SOLDIER or DayNightManager.is_night():
+		return NAN
+	var x := ward.global_position.x
+	var post := x + signf(x - settlement_x) * stats.guard_offset
+	return NAN if _too_late_outside(post, stats.guard_return_margin) or _too_late_outside(global_position.x, stats.guard_return_margin) else post
+
+## Şu an duvarın dışında eşlik nöbetinde mi (yürürken ya da yerinde).
+func is_guarding() -> bool:
+	return not has_order() and not is_nan(guard_goal())
 
 ## Emirle gidilecek x: liderin peşindeyse arkasındaki yeri, mevzideyse nöbet yeri; emir yoksa NAN.
 func order_x() -> float:
@@ -968,8 +1024,9 @@ func clear_orders() -> void:
 	called_left = 0.0
 	EventBus.unit_orders_changed.emit()
 
-## Liderin peşindeki askerin duracağı x: liderin yerleşim tarafında, `escort_distance` geride. Gece ve dönüş
-## vakti gelince sınırın dışına çıkmaz, duvarın içinde bekler. Emir ya da lider yoksa NAN.
+## Liderin peşindeki askerin duracağı x: liderin yerleşim tarafında, `escort_distance` geride; gündüz duvarın dışında
+## liderin önünde, `escort_lead` ileride. Gece ve dönüş vakti gelince sınırın dışına çıkmaz, duvarın içinde bekler.
+## Emir ya da lider yoksa NAN.
 func escort_goal() -> float:
 	return _leader_goal() if escort and role == Const.ROLE_SOLDIER else NAN
 
@@ -984,8 +1041,25 @@ func _leader_goal() -> float:
 	var back := stats.escort_distance + (escort_slot % ESCORT_ROW) * stats.escort_spacing + escort_slot / ESCORT_ROW * 6.0
 	var x := px - signf(px - settlement_x) * back
 	if DayNightManager.is_night() or _too_late_outside(px) or _too_late_outside(global_position.x):
+		_lead_dir = 0.0
 		return _inside_x(x)
+	# Gündüz duvarın dışında asker liderin gittiği yönde, önünde yürür (KARARLAR 114): zombiyle önce o karşılaşır.
+	if role == Const.ROLE_SOLDIER and _is_outside(px):
+		return px + _lead_side(px) * (stats.escort_lead + back - stats.escort_distance)
+	_lead_dir = 0.0
 	return x
+
+## Liderin gidiş yönü (-1, +1): başta yerleşimden dışarı; lider ters yöne `escort_turn` kadar yürüyünce döner.
+func _lead_side(px: float) -> float:
+	if _lead_dir == 0.0:
+		_lead_dir = 1.0 if px >= settlement_x else -1.0
+		_lead_ref = px
+	if (px - _lead_ref) * _lead_dir >= 0.0:
+		_lead_ref = px
+	elif absf(px - _lead_ref) > stats.escort_turn:
+		_lead_dir = -_lead_dir
+		_lead_ref = px
+	return _lead_dir
 
 ## Mevzi: gündüz duvar dışı da olabilir; gece ve dönüş vakti gelince sınırın içine çekilir. Emir yoksa NAN.
 func hold_goal() -> float:

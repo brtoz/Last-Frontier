@@ -111,7 +111,9 @@ Yeni bölgelere ulaşmak için bazı engeller aşılmalıdır.
 Oyuncu keşif sırasında:
 - Kaynak bulabilir.
 - Zombi gruplarıyla karşılaşabilir.
-- Hayatta kalanları kurtarabilir.
+- Hayatta kalanları kurtarabilir. Bulunan kişi yerleşime yürür; yerleşimde yer yoksa yerleşimin kampına yollanır ve yer açılınca oradan işe alınır (KARARLAR 114).
+- Sandık ve terk edilmiş depoları arayabilir: verdikleri doğrudan depoya girer ve üstünde simgeyle görünür; depoya sığmayan sandıkta kalır.
+- Peşine taktığı askerler ("Topla") duvarın dışında önünde yürür, yürürken de ateş eder ve zombiyle önce onlar karşılaşır: darbeyi lider yerine asker alır, yaralanan eve çekilir. Gece olmadan duvara dönerler.
 - Hikâye belgeleri ve kayıtları bulabilir.
 - Yeni görevler açabilir.
 - Gizli alanlara ulaşabilir.
@@ -296,6 +298,8 @@ Her birlik için durum tabanlı bir yapay zekâ kullanılmalıdır.
 - Repairing
 
 Birliklerin davranışları verilen görevlere göre değişmelidir.
+
+Gündüz, emir almamış askerlerin en çok yarısı, duvarın dışında çalışan köylülerin (çoğunlukla toplananların) yanında nöbet tutar; köylüden önce duvarın içine döner, gece savunmasına katılır (KARARLAR 114).
 
 ## 6.6. Birlik Kaybı
 

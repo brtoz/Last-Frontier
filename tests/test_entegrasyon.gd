@@ -113,10 +113,11 @@ func _test_solo_soldier() -> void:
 	soldier.queue_free()
 	await get_tree().process_frame
 
-## Aşama 5 kararları: dolaşan zombiler yalnız oyuncuyu hedefler; ödül grup dururken alınabilir,
+## Aşama 5 kararları: dolaşan zombiler oyuncuyu (KARARLAR 114'ten beri peşindeki askeri de) hedefler; ödül grup dururken alınabilir,
 ## alınınca respawn_days gün sonra yenilenir; mühimmat başlangıcı kapasiteye sığar.
 func _test_encounter_decisions() -> void:
-	check(Zombie.ROAM_TARGET_GROUPS == [Const.GROUP_PLAYER], "dolaşan zombi yalnız oyuncuyu hedefler")
+	# KARARLAR 114: duvarın dışında liderin peşindeki asker de hedeftir; işçiler ve kurtarılanlar (`units`) değil.
+	check(Zombie.ROAM_TARGET_GROUPS == [Const.GROUP_PLAYER, Zombie.GROUP_ROAM_BAIT] and not Zombie.ROAM_TARGET_GROUPS.has(Const.GROUP_UNITS), "dolaşan zombi oyuncuyu ve peşindeki askeri hedefler, öteki birlikleri değil")
 	var p := EncounterPoint.new()
 	p.encounter_id = "test_enc"
 	p.danger_override = 2

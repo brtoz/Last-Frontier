@@ -18,8 +18,10 @@ signal roared(affected: int)
 enum State { IDLE, WALK, ATTACK, RETREAT, DEAD }
 
 const TARGET_GROUPS: Array[StringName] = [Const.GROUP_UNITS, Const.GROUP_PLAYER]
-## Dolaşma kipinde yalnızca oyuncu hedeflenir (KARARLAR: kurtarılanlar ve işçiler güvende).
-const ROAM_TARGET_GROUPS: Array[StringName] = [Const.GROUP_PLAYER]
+## Dolaşma kipinde oyuncu ve duvarın dışında ona eşlik eden askerler hedeflenir (KARARLAR 114); kurtarılanlar, işçiler ve
+## eve dönen yaralılar güvendedir. Grubu `Unit` yönetir.
+const GROUP_ROAM_BAIT := &"roam_bait"
+const ROAM_TARGET_GROUPS: Array[StringName] = [Const.GROUP_PLAYER, GROUP_ROAM_BAIT]
 const BUILDING_GROUPS: Array[StringName] = [Const.GROUP_BUILDINGS]
 ## Hedef x'e bu kadar yaklaşınca varılmış sayılır.
 const ARRIVE_TOLERANCE := 4.0
@@ -40,7 +42,8 @@ var state: State = State.IDLE
 var target: Node2D = null
 
 ## Gündüz dolaşma kipi (L, Keşif Tehlikeleri): yerleşime yürümez, `roam_home_x` çevresinde dolaşır,
-## `roam_aggro_range` içine giren oyuncuya saldırır (birliklere değil), `roam_leash` dışına çıkmaz ve hedefi
+## `roam_aggro_range` içine giren oyuncuya ve duvarın dışında onun peşindeki ya da eşlikteki askere (`GROUP_ROAM_BAIT`,
+## KARARLAR 114) saldırır; öteki birliklere değil. `roam_leash` dışına çıkmaz ve hedefi
 ## kaybettikten `roam_return_delay` sn sonra noktasına döner. Gün doğunca geri çekilmez.
 var roam_enabled := false
 var roam_home_x := 0.0
@@ -295,7 +298,14 @@ func _on_fired(t: Node, dmg: float) -> void:
 ## Gündüz dolaşma kipinde hedef/durum seçimi. Binalara saldırmaz, yerleşime yürümez.
 func _think_roam() -> void:
 	var delta := get_physics_process_delta_time()
-	var near := TargetIndex.nearest_in_groups(get_tree(), ROAM_TARGET_GROUPS, global_position, roam_aggro_range)
+	# Öndeki askere kilitlenen zombi, asker ayakta ve yakındayken ondan kopmaz (KARARLAR 114): lider yanından geçebilir.
+	var near: Node2D = null
+	var held := target as Node2D
+	if held != null and Targeting.is_alive(held) and held.is_in_group(GROUP_ROAM_BAIT) \
+			and absf(held.global_position.x - global_position.x) <= roam_aggro_range:
+		near = held
+	else:
+		near = TargetIndex.nearest_in_groups(get_tree(), ROAM_TARGET_GROUPS, global_position, roam_aggro_range)
 	if near and absf(near.global_position.x - roam_home_x) > roam_leash:
 		near = null
 	if near:

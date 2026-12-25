@@ -126,6 +126,8 @@ func _ready() -> void:
 	EventBus.unit_died.connect(_on_unit_died)
 	EventBus.unit_disarmed.connect(func(_u: Node) -> void: notify(tr("Asker silahını düşürdü, içeri kaçıyor"), UiStyle.BAD))
 	EventBus.unit_fled.connect(func(u: Node) -> void: notify(tr("%s kampa kaçtı") % _unit_name(u), UiStyle.BAD))
+	EventBus.survivor_sent_to_camp.connect(func(_s: Node) -> void: notify(tr("Kampa gitti: yer açılınca oradan işe al"), UiStyle.LAMP))
+	EventBus.cache_opened.connect(_on_cache_opened)
 	EventBus.interaction_denied.connect(func(_t: Node, reason: String) -> void: notify(reason, UiStyle.WARN))
 	EventBus.quest_started.connect(_on_quest_started)
 	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())
@@ -690,6 +692,12 @@ func quest_text() -> String:
 	return _quest_label.text if _quest_label.visible else ""
 
 # --- Bildirimler ---
+## Açılan sandığın verdiği, üstünde simgeyle görünür (`GainMarker`); yazı yalnız bir kısmı depoya sığmayıp kaldıysa çıkar.
+func _on_cache_opened(cache: Node, _loot: Dictionary) -> void:
+	var c := cache as SupplyCache
+	if c != null and not c.left.is_empty():
+		notify(tr("Depo dolu: %s sandıkta kaldı") % BuildingData.format_cost(c.left), UiStyle.WARN)
+
 func _on_region_unlocked(region: Node) -> void:
 	var r := region as Region
 	notify(tr("Bölge açıldı: %s") % (tr(r.display_name) if r != null else "?"), UiStyle.LAMP)
