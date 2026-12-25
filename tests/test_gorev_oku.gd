@@ -502,9 +502,49 @@ func _test_later_targets() -> void:
 		guards.append(_um().spawn_unit(Const.ROLE_SOLDIER, Vector2(20.0 * i, 0), 1.0))
 	await _test_day_trip()
 	await _test_goods()
+	_test_document_pick()
 	for u in guards:
 		u.remove_silently()
 	check(is_nan(at.call(QuestObjective.KILL, "")) and is_nan(at.call(QuestObjective.COLLECT, "food")), "yeri olmayan hedefte ok yok")
+
+## KARARLAR 117: görevin istediği belge, yanındaki kişi daha yakınken de etkileşim alanının tamamında seçilir; istenmeyen
+## belge öncelik almaz. Atlas belgesi Kasaba kampının dibinde değildir.
+func _test_document_pick() -> void:
+	const Q4 := &"bolum4_kasabanin_sirlari"
+	var active: Array = qm._active.duplicate(true)
+	var day := DayNightManager.day
+	var clock := DayNightManager.phase_time
+	var x := player.global_position.x
+	var doc: DocumentPickup = null
+	for n in get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES):
+		if n is DocumentPickup and (n as Node).name == "Doc_atlas_logosu":
+			doc = n
+	check(doc != null, "sınama kurulumu: Atlas belgesi haritada")
+	if doc == null:
+		return
+	var camp_x := INF
+	for n in get_tree().get_nodes_in_group(SurvivorCamp.GROUP):
+		if n is SurvivorCamp and absf((n as Node2D).global_position.x - doc.global_position.x) < absf(camp_x - doc.global_position.x):
+			camp_x = (n as Node2D).global_position.x
+	check(camp_x < INF and absf(camp_x - doc.global_position.x) >= 45.0, "Atlas belgesi kamptan uzak (%.0f px)" % absf(camp_x - doc.global_position.x))
+	var person := (load("res://scenes/units/survivor.tscn") as PackedScene).instantiate() as Survivor
+	map.add_child(person)
+	person.global_position = doc.global_position + Vector2(24, 0)
+	player.global_position.x = doc.global_position.x + 20.0
+	DayNightManager.day = 31
+	DayNightManager.phase_time = 5.0
+	check(doc.can_interact(player) and person.can_interact(player), "sınama kurulumu: belge ve kişi etkileşim alanında")
+	qm._active.assign([{"id": Q4, "objective": 0, "progress": 0}])
+	qm._trip._calls.clear()
+	check(qm.main_targets().has(doc), "satır belgeyi istiyor: %s" % qm.guide(Q4).description)
+	check(player.pick_target([person, doc]) == doc, "istenen belge, daha yakındaki kişiden önce seçilir")
+	qm._active.assign(active)
+	check(player.pick_target([person, doc]) == person, "istenmeyen belge öncelik almaz")
+	person.free()
+	DayNightManager.day = day
+	DayNightManager.phase_time = clock
+	player.global_position.x = x
+	qm._trip._calls.clear()
 
 ## Yerleşimden götürülecek malzeme (Selim'in ikmali) eksikken satır lideri kampa yollamaz, orada da bekletmez.
 func _test_goods() -> void:

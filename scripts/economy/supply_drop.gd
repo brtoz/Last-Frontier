@@ -23,6 +23,7 @@ const MARK_BOB := 3.0
 var _manager: SupplyManager
 var _shown := -1.0
 var _crate := false
+var _support := false
 
 @onready var _sprite: Sprite2D = $Crate
 @onready var _placeholder: Node2D = $Placeholder
@@ -57,6 +58,10 @@ func _refresh() -> void:
 		_sprite.visible = waiting and _sprite.texture != null
 		_placeholder.visible = waiting and _sprite.texture == null
 		set_deferred("monitorable", waiting)
+	var support := _manager != null and _manager.has_support()
+	if support != _support:
+		_support = support
+		queue_redraw()
 	var ratio := _manager.ring_ratio() if _manager != null and _manager.is_unlocked() else 0.0
 	# Halka yalnız gözle seçilecek kadar değişince yeniden çizilir.
 	if waiting or absf(ratio - _shown) >= 0.01 or (ratio == 0.0) != (_shown == 0.0):
@@ -66,11 +71,19 @@ func _refresh() -> void:
 func is_ring_visible() -> bool:
 	return _manager != null and _manager.is_unlocked()
 
+## Büyük ikmalin gece desteği sürerken halkanın çevresinde ikinci, ince bir halka durur (KARARLAR 117).
+func is_support_shown() -> bool:
+	return _support and is_ring_visible()
+
 func _draw() -> void:
 	if not is_ring_visible():
 		return
 	var waiting := _manager.is_waiting()
-	draw_circle(ring_offset, ring_radius + ring_width * 0.5 + 1.0, RING_BACK)
+	if not _support:
+		draw_circle(ring_offset, ring_radius + ring_width * 0.5 + 1.0, RING_BACK)
+	if _support:
+		draw_circle(ring_offset, ring_radius + ring_width * 0.5 + 4.0, RING_BACK)
+		draw_arc(ring_offset, ring_radius + ring_width * 0.5 + 2.5, 0.0, TAU, 32, UiStyle.WARN, 1.5)
 	draw_arc(ring_offset, ring_radius, 0.0, TAU, 32, UiStyle.STONE_MID, ring_width)
 	var color := (UiStyle.WARN if _manager.is_big() else UiStyle.GOOD) if waiting else UiStyle.LAMP
 	if _shown > 0.0:
@@ -90,15 +103,24 @@ func _draw() -> void:
 func can_interact(actor: Node) -> bool:
 	return _manager != null and _manager.is_waiting() and not (actor is Player and (actor as Player).is_in_night_fight())
 
+## Hiçbir şey bırakmayacak sandık bedel istemez (yuvalar çıkmaz); dokunulursa reddeder.
 func pay_cost(_actor: Node) -> Dictionary:
-	return _manager.cost() if _manager != null else {}
+	return _manager.cost() if _manager != null and not _manager.is_useless() else {}
+
+## Bekleyen sandık şimdi ödenirse bir şey bırakır mı (liderin seçim önceliği buna bakar).
+func is_worth_paying() -> bool:
+	return _manager != null and _manager.is_waiting() and not _manager.is_useless()
 
 func get_title() -> String:
 	if _manager == null or not _manager.is_waiting():
 		return tr("Telsiz ikmali")
 	if _manager.is_big():
 		return tr("Büyük ikmal: bu gece asker hasarı +%%%d") % _manager.support_percent()
-	var what := BuildingData.format_cost(_manager.reward())
+	# Depoya sığan kadarı yazılır; hiçbir şey bırakmayacaksa bedel de istenmez (KARARLAR 117).
+	var gain := _manager.reward()
+	if gain.is_empty():
+		return tr("İkmal: bir kişi") if _manager.brings_person() else tr("İkmal: depo dolu, yer açılınca öde")
+	var what := BuildingData.format_cost(gain)
 	return (tr("İkmal: %s ve bir kişi") if _manager.brings_person() else tr("İkmal: %s")) % what
 
 func get_prompt() -> String:

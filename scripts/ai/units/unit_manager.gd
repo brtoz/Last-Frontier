@@ -651,7 +651,8 @@ func _on_day_started(day: int) -> void:
 ## Canı biten birliğe ne olur: &"disarm" asker silahını düşürüp köylü olur · &"flee" kampa kaçar · &"death" ölür.
 ## Hikâye karakterleri her zaman, herkes final gecesinde gerçekten ölür. Kampı olmayan sahnede kaçacak yer yoktur.
 func loss_of(u: Unit) -> StringName:
-	if DayNightManager.is_night() and WaveManager.is_final_due():
+	var wm := get_tree().get_first_node_in_group(WaveManager.GROUP) as WaveManager
+	if DayNightManager.is_night() and WaveManager.is_final_due() and (wm == null or wm.is_final):
 		return &"death"
 	var director := StoryDirector.find(get_tree())
 	if director != null and director.is_character(u):

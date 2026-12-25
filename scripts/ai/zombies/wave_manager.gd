@@ -105,6 +105,11 @@ func _denek0_on(day: int) -> bool:
 func final_due() -> bool:
 	return is_final_due()
 
+## Lider yerleşimin çevresinde mi; lider ya da Karargâh yoksa (testler) evde sayılır.
+func _leader_home() -> bool:
+	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
+	return player == null or SettlementBounds.headquarters(get_tree()) == null or DayTrip.is_home(get_tree(), player.global_position.x)
+
 static func is_final_due() -> bool:
 	return StoryState.has_flag(&"final_gecesi") and not StoryState.has_flag(&"final_gecesi_tamam")
 
@@ -246,7 +251,9 @@ func start_wave(day: int, spawn_window_sec := -1.0, allow_denek0 := true) -> voi
 	current_day = day
 	if spawn_window_sec < 0.0:
 		spawn_window_sec = DayNightManager.night_length * config.spawn_window_fraction
-	is_final = final_due()
+	# Final, liderin yerleşimde karşıladığı ilk gecedir (KARARLAR 117): karar akşamı uzaktaki lider geceyi yolda geçirirse
+	# o gece sıradan dalga gelir, final lider dönünce başlar.
+	is_final = final_due() and _leader_home()
 	denek0_in_wave = allow_denek0 and denek0_due()
 	if denek0_in_wave:
 		last_denek0_day = day

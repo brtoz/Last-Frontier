@@ -1186,6 +1186,9 @@ msgstr "Prepare for night: start research at the Research Desk"
 msgid "Gece olmadan yerleşime dön"
 msgstr "Return to the settlement before night"
 
+msgid "Yerleşim hasar aldı: önce eve dön"
+msgstr "The settlement took damage: head home first"
+
 msgid "Yerleşime dön: gece dışarısı tehlikeli"
 msgstr "Return to the settlement: it is dangerous outside at night"
 
@@ -1418,6 +1421,12 @@ msgstr "Supply: %s and one person"
 msgid "İkmal: %s"
 msgstr "Supply: %s"
 
+msgid "İkmal: bir kişi"
+msgstr "Supply: one person"
+
+msgid "İkmal: depo dolu, yer açılınca öde"
+msgstr "Supply: storage full, pay once there is room"
+
 msgid "Büyük ikmal: bu gece asker hasarı +%%%d"
 msgstr "Big supply: soldier damage +%d%% tonight"
 
@@ -1432,6 +1441,9 @@ msgstr "The supply did not wait and left"
 
 msgid "İkmal: %s ve bir kişi katıldı"
 msgstr "Supply: %s and one person joined"
+
+msgid "İkmal: bir kişi katıldı"
+msgstr "Supply: one person joined"
 
 msgid "Bonus seç"
 msgstr "Pick a bonus"
@@ -1448,11 +1460,11 @@ msgstr "Tap again to confirm"
 msgid "Bonus: %s (%s)"
 msgstr "Bonus: %s (%s)"
 
-msgid "Karargâh büyüdü: yanındaki panodan bir bonus seç"
-msgstr "Headquarters grew: pick a bonus at the board beside it"
+msgid "Karargâh büyüdü: bir bonus hakkın var"
+msgstr "Headquarters grew: you have a bonus to pick"
 
-msgid "Dış duvarlar tamam: Karargâh'ın yanındaki panodan bir bonus seç"
-msgstr "Outer walls complete: pick a bonus at the board by the Headquarters"
+msgid "Dış duvarlar tamam: bir bonus hakkın var"
+msgstr "Outer walls complete: you have a bonus to pick"
 
 #: scripts/quests/night_prep.gd
 msgid "İkmal bekliyor: Karargâh'ın yanında yiyecekle öde"

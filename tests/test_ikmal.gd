@@ -124,6 +124,7 @@ func run() -> int:
 	await _test_camp()
 	await _test_big()
 	_test_supply_save()
+	_test_final_away()
 	await _free_map()
 	await _new_map()
 	await _test_milestones()
@@ -211,6 +212,67 @@ func _test_supply() -> void:
 	check(not supply.brings_person() and not drop.get_title().contains("kişi"), "nüfus doluyken kişi sözü verilmez: %s" % drop.get_title())
 	check(supply.pay(drop.global_position.x) and Settlement.population() == pop and pop <= Settlement.population_cap(), "nüfus sınırı aşılmaz (%d/%d)" % [pop, Settlement.population_cap()])
 	check(not supply.brought_person_on(DayNightManager.day), "kişi gelmeyen gün kampı etkilemez")
+	await _test_full_store()
+
+## KARARLAR 117: karar akşamı lider uzaktaysa final o gece başlamaz (sıradan dalga gelir); lider evdeyken başlar.
+func _test_final_away() -> void:
+	var wm := get_tree().get_first_node_in_group(WaveManager.GROUP) as WaveManager
+	var hq_x := SettlementBounds.hq_x(get_tree())
+	check(wm != null and SettlementBounds.headquarters(get_tree()) != null, "sınama kurulumu: dalga yöneticisi ve Karargâh var")
+	StoryState.set_flag(&"final_gecesi")
+	player.global_position.x = hq_x + DayTrip.CONFIG.trip_home_px + 400.0
+	wm.start_wave(16, 30.0)
+	check(not wm.is_final and not DayNightManager.night_hold and wm.plan.size() < wm.config.final_count, "lider uzaktayken final başlamaz (%d zombi)" % wm.plan.size())
+	check(wm.final_due() and not StoryState.has_flag(&"final_gecesi_tamam"), "final lider dönene kadar bekler")
+	check(um.loss_of(um.get_units(Const.ROLE_WORKER)[0]) != &"death" or not DayNightManager.is_night(), "sıradan gecede kayıp kademelidir")
+	player.global_position.x = hq_x
+	wm.start_wave(17, 30.0)
+	check(wm.is_final and DayNightManager.night_hold and wm.plan.size() == wm.config.final_count, "lider evdeyken final başlar (%d zombi)" % wm.plan.size())
+	wm.wave_active = false
+	DayNightManager.night_hold = false
+	StoryState.reset()
+
+## KARARLAR 117: dolu metal deposu. Sığan kadarı yazılır ve verilir; hiçbir şey bırakmayacak sandık ödetmez, satır önermez.
+## Bir şey bırakacak sandık Karargâh ile askının arasında geniş bir aralıkta seçilir.
+func _test_full_store() -> void:
+	var cfg := supply.config
+	var cap := ResourceManager.get_capacity(Const.RES_METAL)
+	var want := int(cfg.reward[&"metal"])
+	check(cap > want and Settlement.population() >= Settlement.population_cap(), "sınama kurulumu: metal tavanı %d, nüfus dolu" % cap)
+	supply.tick(cfg.interval_sec + 1.0)
+	_stock(0)
+	ResourceManager.add(Const.RES_FOOD, 20)
+	ResourceManager.add(Const.RES_METAL, cap)
+	await _physics()
+	check(supply.is_waiting() and supply.is_useless() and supply.reward().is_empty(), "dolu depoda kişisiz ikmal bir şey bırakmaz")
+	check(drop.get_title() == "İkmal: depo dolu, yer açılınca öde" and drop.get_prompt() == drop.get_title() and drop.pay_cost(player).is_empty(), "başlık depo dolu der, bedel istemez: %s" % drop.get_prompt())
+	check(NightPrep._supply(get_tree(), false).is_empty(), "satır bir şey bırakmayacak ikmali önermez")
+	check(not supply.pay(0.0) and supply.is_waiting() and ResourceManager.get_amount(Const.RES_FOOD) == 20, "ödeme alınmaz, yiyecek durur")
+	# Seçim: bir şey bırakmayacak sandık öncelik almaz; bırakacak olan iki yanındaki istemlerin önüne geçer.
+	var stand := hq.get_node("RoleStand") as RoleStand
+	var site := _site("Headquarters")
+	var gap := (stand.global_position.x - drop.global_position.x) * 0.8
+	player.global_position.x = drop.global_position.x + gap
+	var both := stand.can_interact(player)
+	if both:
+		check(player.pick_target([site, drop, stand]) == stand, "boş sandık askının önüne geçmez")
+	# Biraz yer açılınca sığan kadarını yazar ve verir.
+	ResourceManager.spend({Const.RES_METAL: 3})
+	check(not supply.is_useless() and supply.reward() == {Const.RES_METAL: 3} and drop.get_title() == "İkmal: 3 metal", "sığan miktar yazılır: %s" % drop.get_title())
+	check(drop.pay_cost(player) == Interactable.typed_cost(cfg.cost) and NightPrep._supply(get_tree(), false) == [drop], "bir şey bırakacak ikmal ödenir ve önerilir")
+	check(player.pick_target([site, drop, stand]) == drop, "sandık askıya yakın dururken de seçilir (askı etkin: %s)" % both)
+	player.global_position.x = drop.global_position.x - (drop.global_position.x - site.global_position.x) * 0.8
+	check(player.pick_target([site, drop, stand]) == drop, "sandık Karargâh'a yakın dururken de seçilir (Karargâh etkin: %s)" % site.can_interact(player))
+	_delivered.clear()
+	check(supply.pay(0.0) and ResourceManager.get_amount(Const.RES_METAL) == cap and ResourceManager.get_amount(Const.RES_FOOD) == 20 - int(cfg.cost[&"food"]), "ödenince 3 metal gelir")
+	check(_delivered.size() == 1 and _delivered[0][0] == {Const.RES_METAL: 3}, "bildirim gerçek miktarı taşır: %s" % str(_delivered))
+	# Kişi gelecekse dolu depoda da ödenir.
+	(um.get_units(Const.ROLE_WORKER)[0] as Node).free()
+	DayNightManager.day += 1
+	supply.tick(cfg.interval_sec + 1.0)
+	check(supply.is_waiting() and supply.brings_person() and not supply.is_useless() and drop.get_title() == "İkmal: bir kişi", "dolu depoda kişi getiren ikmal: %s" % drop.get_title())
+	check(supply.pay(drop.global_position.x), "kişi için ödenir")
+	_stock(0)
 
 ## Dün ikmalle kişi geldiyse kampa bu sabah yeni kimse gelmez; gelmediyse kamp eskisi gibi dolar.
 func _test_camp() -> void:
@@ -273,10 +335,14 @@ func _test_big() -> void:
 	# Gece sürer, sabah biter.
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
 	check(supply.has_support(), "destek gece boyunca sürer")
+	drop._refresh()
+	check(drop.is_support_shown(), "destek sürerken halkanın çevresinde işaret durur")
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	DayNightManager.day += 1
 	EventBus.day_started.emit(DayNightManager.day)
 	check(not supply.has_support() and is_equal_approx(TechManager.modifier(&"soldier_damage"), base), "destek sabah biter")
+	drop._refresh()
+	check(not drop.is_support_shown(), "destek bitince işaret söner")
 	cfg.big_stock_mult = stock_mult
 
 func _test_supply_save() -> void:

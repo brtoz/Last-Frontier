@@ -8,6 +8,7 @@ extends RefCounted
 ## - Süre liderin yürüyüş hızından ve yoldan hesaplanır: hedefe, oradan Karargâh'a. Yerleşimde hazır araç ve
 ##   yakıt varsa yürünmeyen yol düşülür.
 ## - Yerleşimin çevresindeki (`trip_home_px`) hedef hiç bırakılmaz. Hedefe yaklaşmış lider de geri çağrılmaz.
+## - Yıkık yerleşim sayaçları kayda girer (`get_save_data`); öteki alanlar yüklenince yeniden hesaplanır.
 ## - Karar titremez: bırakılan hedef sabaha kadar, yaklaşınca verilen izin lider yerleşime dönene kadar geçerlidir.
 ## - Bir güne sığmayan (ya da zor sığan) hedefte `trip_open_sec`'te yola çıkanın gecikmesi hoş görülür; yoksa o
 ##   hedef hiç gösterilmezdi. Sığmayan hedefe zamanında çıkan lider yolda oyalansa da geri çağrılmaz: dönse
@@ -17,6 +18,8 @@ extends RefCounted
 ## - Kötü geceden sonra uzak hedef yıkılan giderilene kadar bekler. Dün de bekleyen lider, yerleşim ayaktaysa (iç duvarlar
 ##   ve yeterli sağlam asker) bugün beklemez; değilse yine önce giderir. `prep_hold_max_days` gün üst üste çıkamadıysa
 ##   sonraki gün giderdikten sonra saate bakılmadan yola çıkar (`holds_for_repairs`).
+## - Sabahı yerleşimin dışında karşılayan lider, yerleşim hasarlıysa (`NightPrep.is_damaged`) ya da yıkılan giderilebiliyorsa
+##   o gün eve çağrılır ve yeniden uzağa yollanmaz (`_recall_day`): üst üste ikinci gece lidersiz geçmesin (KARARLAR 117).
 ## - Eve yetişemeyecek ya da geceyi dışarıda karşılayan lider en yakın ilk yardım noktasında sabahı bekler (`shelter_x`).
 ## - Yerleşimden uzakta düşen lider o gün yeniden uzağa yollanmaz (`leader_fell`).
 ## - İlk büyük geceden (5.) sonraki büyük günlerde lider uzağa yollanmaz: gün hazırlığındır. Sabahı yolda (ilk yardım
@@ -43,6 +46,9 @@ var _went_out := false
 var _held_days := 0
 ## Çıkamadan beklenen günlerin sınırı aşıldı: bu gün hedefe saat sorulmaz.
 var _overdue_day := 0
+## Liderin sabahı yerleşimin dışında karşıladığı son gün; o sabah hasarlı yerleşime çağrıldığı gün.
+var _woke_out_day := 0
+var _recall_day := 0
 ## Geceyi geçireceği yer (x) ve seçildiği gün; yoksa NAN.
 var _shelter := NAN
 var _shelter_day := 0
@@ -52,6 +58,12 @@ func leader_fell(tree: SceneTree, x: float) -> void:
 	if not is_home(tree, x):
 		_fall_day = DayNightManager.day
 		_calls.clear()
+
+## Gün doğdu: lider yerleşimin dışındaysa not edilir (`holds_for_repairs` hasarlı yerleşime çağırır).
+func day_started(tree: SceneTree) -> void:
+	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	if player != null and not is_home(tree, player.global_position.x):
+		_woke_out_day = DayNightManager.day
 
 func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: float) -> bool:
 	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
@@ -72,7 +84,7 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 	var there := path(x, goal_x, vehicle)
 	if there <= maxf(CONFIG.trip_near_px, path(x, hq_x, vehicle) * CONFIG.trip_near_ratio):
 		state = Call.GO
-	elif (home or state != Call.GO) and (_fall_day == today or _is_horde_day(tree)):
+	elif (home or state != Call.GO) and (_fall_day == today or _recall_day == today or _is_horde_day(tree)):
 		state = Call.WAIT
 	elif state == Call.NONE or (home and state != Call.WAIT) or (state == Call.FAR and DayNightManager.is_night()):
 		var back := path(goal_x, hq_x, vehicle)
@@ -92,6 +104,10 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 			state = Call.FAR if home and (over > 0.0 or left + late < need) else Call.NONE
 	_calls[quest_id] = [objective, today, state, goal_x]
 	return state == Call.WAIT
+
+## Lider bu sabah hasarlı yerleşime çağrıldı mı (satır nedenini yazar).
+func is_recalled() -> bool:
+	return _recall_day == DayNightManager.day
 
 ## Hedef bugün açık ama gidiş dönüşü bir güne sığmıyor mu: satır, dönüşün geceye kalabileceğini söyler.
 func may_return_late(quest_id: StringName) -> bool:
@@ -136,24 +152,35 @@ func needs_way_healing(tree: SceneTree, heal_x: float) -> bool:
 ## Dün de bekleyip hiç çıkamadıysa ve yerleşim ayaktaysa (`is_stable`: `NightPrep.is_stable`) bugün beklemez: her gece bir
 ## dış duvarı yıkılan yerleşimde hikâye durmasın. Yerleşim yıkıkken her gün önce yıkılanı giderir. Gidermek sabahı yiyip
 ## hedefi üst üste `prep_hold_max_days` gün yarına bıraktıysa, sonraki gün yıkılan giderilir giderilmez hedef saate
-## bakılmadan açılır (dönüş geceye kalırsa lider yolda geceler): hikâye sonsuza dek durmaz, lider de yıkık yerleşimden yollanmaz.
-func holds_for_repairs(tree: SceneTree, is_broken: bool, is_stable: bool) -> bool:
+## bakılmadan açılır (dönüş geceye kalırsa lider yolda geceler). Bu valf yalnız giderildikten sonra ayakta olan yerleşimde
+## açılır; ayakta olmayanda (asker az, verilemeyen silah) `prep_hold_hard_days` günden sonra: hikâye sonsuza dek durmaz,
+## lider de yıkık yerleşimden erken yollanmaz (KARARLAR 117).
+## Sabahı dışarıda karşılayan lider (`day_started`), yerleşim hasarlıysa (`is_damaged`: `NightPrep.is_damaged`) ya da
+## yıkılan giderilebiliyorsa o gün eve çağrılır ve evde kalır (`is_deferred`); karar sabah bir kez verilir ve
+## `recall_gap_days` günde en çok bir kez çağrılır.
+func holds_for_repairs(tree: SceneTree, is_broken: bool, is_stable: bool, is_damaged := false) -> bool:
 	var today := DayNightManager.day
 	if today < CONFIG.prep_first_from_day or DayNightManager.is_night():
 		return false
 	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	if player == null or not is_home(tree, player.global_position.x):
 		_went_out = true
+		if _woke_out_day == today:
+			_woke_out_day = -today  # bugün soruldu
+			# Art arda çağrılmaz: iki gece yolda geçen uzun yol (Sığınak) her seferinde yarıda kesilmesin.
+			if (is_broken or is_damaged) and (_recall_day <= 0 or today - _recall_day >= CONFIG.recall_gap_days):
+				_recall_day = today
 		return false
-	if not is_broken:
-		return false
-	if _hold_day != today:
+	if is_broken and _hold_day != today:
 		_held_days = _held_days + 1 if _hold_day == today - 1 and not _went_out else 1
 		_went_out = false
 		_hold_day = today
 	# Sınır aşıldı: yıkılan yine önce giderilir, ama giderildikten sonra hedef günün saatine bakılmadan açılır (`is_deferred`).
-	if _held_days > CONFIG.prep_hold_max_days:
+	# Giderildikten sonra da ayakta olmayan yerleşimde (asker az, verilemeyen silah) valf `prep_hold_hard_days`'e kadar kapalıdır.
+	if _hold_day == today and _held_days > CONFIG.prep_hold_max_days and (is_stable or _held_days > CONFIG.prep_hold_hard_days):
 		_overdue_day = today
+	if not is_broken:
+		return false
 	return _held_days < 2 or not is_stable
 
 ## Yerleşimin dışındaki lider geceyi nerede geçirsin: ilk yardım noktasının x'i; eve yetişiyorsa ya da Karargâh daha
@@ -214,6 +241,20 @@ func needs_prep_healing(tree: SceneTree) -> bool:
 	var ratio := player.health.health / maxf(player.health.max_health, 1.0)
 	_prep_heal = ratio < (CONFIG.trip_healed_ratio if _prep_heal else CONFIG.prep_health_ratio)
 	return _prep_heal
+
+## Kayda giren sayaçlar (`QuestManager` kaydının `trip` alanı). Eski kayıtta yoktur: sıfırdan başlar.
+func get_save_data() -> Dictionary:
+	return {"hold_day": _hold_day, "went_out": _went_out, "held_days": _held_days, "overdue_day": _overdue_day,
+			"woke_out_day": _woke_out_day, "recall_day": _recall_day, "fall_day": _fall_day}
+
+func load_save_data(data: Dictionary) -> void:
+	_hold_day = int(data.get("hold_day", 0))
+	_went_out = bool(data.get("went_out", false))
+	_held_days = int(data.get("held_days", 0))
+	_overdue_day = int(data.get("overdue_day", 0))
+	_woke_out_day = int(data.get("woke_out_day", 0))
+	_recall_day = int(data.get("recall_day", 0))
+	_fall_day = int(data.get("fall_day", 0))
 
 ## Bu gece büyük dalga var mı; ilk büyük gece (kendi görevi var) sayılmaz.
 static func _is_horde_day(tree: SceneTree) -> bool:

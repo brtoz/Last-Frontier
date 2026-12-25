@@ -56,6 +56,7 @@ Projeyi Godot editöründe açmak için `project.godot` dosyasını seç. Oyun s
   - Aşama 4: keşfin ödülü görünür (sandık ve bulunan kişi), peşteki asker keşifte lideri korur, boştaki asker gündüz dışarıda çalışan köylüye eşlik eder (114).
   - Aşama 4: telsiz ikmali (Karargâh'ın üstünde dolan halka, yiyecek karşılığı metal ve bir kişi; 10. günden sonra büyük ikmal) ve kilometre taşı bonusu (Karargâh seviyesi ve dış duvar halkasında üç bonustan biri) (115).
   - Aşama 4: üç dal birleştirildi; görev satırı ikmali ve bonusu söyler, sonraki bölümlerin hedef ve diyalogları sayıldı, son denge ölçümleri `docs/KARARLAR.md` 116 ve `docs/bolumler/B3-RAPOR.md` içinde.
+  - Aşama 4: bağımsız doğrulamanın düzeltmeleri: yolda sabahlayan lider hasarlı yerleşime çağrılır, bir şey bırakmayacak ikmal ödetilmez, final liderin evde karşıladığı ilk gecedir (117).
 
 Gerçek Android cihaz testleri henüz yapılmadı.
 

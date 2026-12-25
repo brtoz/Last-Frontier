@@ -327,7 +327,15 @@ func _test_guard_returns() -> void:
 	check(other.is_alive() and other.role == W and other.injured, "dışarıda düşen asker ölmez, yaralı köylü olur")
 	var weapons := um.weapons()
 	check(weapons.size() == 1 and SettlementBounds.contains(get_tree(), weapons[0].global_position.x), "silahı duvarın içinde: %s" % (weapons[0].global_position.x if weapons.size() > 0 else NAN))
-	# Dönüş payı: gece başlamadan içeride.
+	# Dönüş payı: gece başlamadan içeride. Menzilindeki dolaşan zombi askeri dışarıda tutmaz (KARARLAR 117): yürürken ateş eder.
+	var out_x := guard.global_position.x
+	var brute := ZOMBIE.instantiate() as Zombie
+	brute.stats = load("res://data/zombies/brute.tres")
+	brute.position = Vector2(out_x + signf(out_x - guard.settlement_x) * 50.0, 0)
+	brute.settlement_x = brute.position.x
+	map.add_child(brute)
+	brute.enable_roam(brute.position.x, 10.0, 200.0, 300.0, 4.0)
+	check(await _wait(func() -> bool: return guard.state == Unit.State.FIGHTING, 4.0), "sınama kurulumu: asker menzilindeki zombiyle dövüşüyor")
 	DayNightManager.phase_time = DayNightManager.day_length - um.unit_stats.guard_return_margin - 1.0
 	await _physics()
 	check(is_nan(guard.guard_goal()), "dönüş vakti gelince nöbet biter")
@@ -336,6 +344,8 @@ func _test_guard_returns() -> void:
 	var back := await _wait(func() -> bool: return _inside(guard) or DayNightManager.is_night(), 20.0)
 	DayNightManager.running = false
 	check(back and _inside(guard) and not DayNightManager.is_night(), "asker gece olmadan içeride (%.1f sn'de, geceye %.1f sn kala)" % [DayNightManager.phase_time - t0, DayNightManager.day_length - DayNightManager.phase_time])
+	if is_instance_valid(brute):
+		brute.free()
 	await _close_map()
 
 # --- Liderin peşindeki asker keşifte korur: önde yürür, darbeyi o alır ---

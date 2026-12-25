@@ -126,9 +126,23 @@ func cost() -> Dictionary:
 		return {}
 	return Interactable.typed_cost(config.big_cost if _big else config.cost)
 
-## Bekleyen olağan ikmalin bırakacağı kaynak (büyük ikmalde boş).
+## Bekleyen olağan ikmalin şimdi ödenirse bırakacağı kaynak: depoya sığan kadarı (büyük ikmalde boş). Sığmayan
+## tür sözlükte yer almaz (KARARLAR 117).
 func reward() -> Dictionary:
-	return Interactable.typed_cost(config.reward) if state == State.WAITING and not _big else {}
+	var out := {}
+	if state != State.WAITING or _big:
+		return out
+	var want := Interactable.typed_cost(config.reward)
+	for type: StringName in want:
+		var room := ResourceManager.free_space(type)
+		var n := int(want[type]) if room < 0 else mini(int(want[type]), room)
+		if n > 0:
+			out[type] = n
+	return out
+
+## Bekleyen olağan ikmal şimdi hiçbir şey bırakmaz mı (depo dolu, kişi gelmiyor): ödeme alınmaz, satır önermez.
+func is_useless() -> bool:
+	return state == State.WAITING and not _big and reward().is_empty() and not brings_person()
 
 ## Bekleyen ikmal şimdi ödenirse bir kişi bırakır mı: olağan ikmal, bugünün payı dolmamış, nüfusta yer var.
 func brings_person() -> bool:
@@ -155,9 +169,10 @@ func source_modifier(key: StringName) -> float:
 	return float(config.support_effects.get(key, 1.0)) if has_support() else 1.0
 
 # --- Ödeme ---
-## Bekleyen ikmali öder ve teslim alır; kişi `x` konumunda belirir. Kaynak yetmiyorsa ya da ikmal yoksa false.
+## Bekleyen ikmali öder ve teslim alır; kişi `x` konumunda belirir. Kaynak yetmiyorsa, ikmal yoksa ya da hiçbir şey
+## bırakmayacaksa (`is_useless`) false.
 func pay(x: float) -> bool:
-	if state != State.WAITING or not ResourceManager.spend(cost()):
+	if state != State.WAITING or is_useless() or not ResourceManager.spend(cost()):
 		return false
 	var big := _big
 	var got := {}

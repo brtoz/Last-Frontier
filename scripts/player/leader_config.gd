@@ -42,6 +42,10 @@ extends Resource
 ## Yıkılanı gidermek yüzünden lider bu kadar gün üst üste uzağa çıkamadıysa, sonraki gün giderdikten sonra hedef günün
 ## saatine bakılmadan açılır.
 @export var prep_hold_max_days := 3
+## Ayakta olmayan yerleşimde (`NightPrep.is_stable` yanlış) aynı valf ancak bu kadar günden sonra açılır.
+@export var prep_hold_hard_days := 6
+## Sabahı dışarıda karşılayan lider hasarlı yerleşime en çok bu kadar günde bir çağrılır (`DayTrip.holds_for_repairs`).
+@export var recall_gap_days := 3
 ## Hazırlık satırı boş bina noktasını ancak bedelinin her kaynağından bu kadar fazlası varken önerir; önerdikten sonra
 ## bedel ödenebildikçe öneri kalır (eşik payı).
 @export var prep_build_margin := 4

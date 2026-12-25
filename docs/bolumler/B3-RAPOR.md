@@ -160,6 +160,12 @@ Ayrı kopyada, aynı sabah kayıtlarından tek gecelik koşular. Lider o gün ha
 - 10. gece için değişiklik gerekmiyor: acemide lider 8 koşunun 1'inde düşüyor, bot için tehdit değil.
 - Tavan bütün gecelere uygulanır; 16-19. geceler bu ayarla ölçülmedi.
 
+### Bağımsız doğrulama ve karar 117
+- Denek 0 gecesi (14.) ve ertesi gece Aşama 4 kodunda hafifledi: baştan koşularda bina hasarı 2785 → 1582 (oran 0,57, p=0,012) ve 967 → 690 (0,71, p=0,14); eşli ölçümde 0,82 [0,58-1,13] ve 0,83 [0,64-1,06], yani kesin değil. 20. gece ve final değişmedi. Yukarıdaki "belirgin kolaylaşma yok" cümlesi bu iki gece için geçerli değildir; nedeni ayrılmadı.
+- "17. gecede yaralanan asker arttı" bulgusu bağımsız ölçümde yinelenmedi (24 çift: 2,38'e karşı 2,42); büyük olasılıkla rastlantı.
+- Büyük ikmal kapalıyken (destek=0) 12-18. gün depo doluluğu Aşama 3 düzeyinde (0,91 / 0,90 / 0,86): ölçüt 6 yalnız büyük ikmali her gün ödeyen oyuncu için sağlanıyor; +%5 asker hasarının etkisi eşli gecelerde ölçülemedi.
+- Karar 117 ölçümleri (doğrulamanın kayıtları, acemi sürücü, kol başına tek koşu): Y8, S5, Y1'de yolda sabahlayan lider eve çağrıldı ve Karargâh ayakta kaldı (önce üçünde yıkılmıştı); Y4'te lider beş gün evde tutuldu, Karargâh 15. gece yine yıkıldı (önce 14. gece); 16. gün kaydında final 17. geceye, liderin evde olduğu geceye kaydı ve kazanıldı. Baştan sona acemi ve bot koşuları 117'den sonra yinelenmedi.
+
 ### Ölçülmeyenler
 - Bolluk kuralıyla baştan sona koşu (yalnız 10. günden sonrası yinelendi).
 - 15. gecede eşli gece (yeterli Aşama 3 kaydı yoktu).

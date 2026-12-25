@@ -56,6 +56,10 @@ const CAMP_ID_PREFIX := "kamp_"
 ## Ayrılan bedelle ve bedelsiz sorular ayrı tutulur: biri ötekinin önerisini silmesin.
 static var _offered_plots := {}
 
+## Önerilen noktaların belleğini siler (yükleme: eski sahnenin düğüm kimlikleri kalmasın).
+static func reset() -> void:
+	_offered_plots.clear()
+
 static func applies(o: QuestObjective) -> bool:
 	return o != null and not DayNightManager.is_night() \
 		and (_is_horde(o) or (StringName(o.type) == QuestObjective.SURVIVE_NIGHTS and o.day_description != ""))
@@ -174,14 +178,28 @@ static func is_broken(tree: SceneTree) -> bool:
 	return _missing_walls(tree).any(func(i: Interactable) -> bool: return (i as BuildSite).was_destroyed) \
 			or not _loose_weapons(tree).is_empty() or not _urgent_stands(tree).is_empty()
 
-## Bedeli şimdi ödenebilen bekleyen ikmal sandığı (`big`: büyük ikmal mi); yoksa boş.
+## Yerleşim geceden hasarlı mı çıktı (bedeli yetsin yetmesin): yıkılmış ve yeniden kurulmamış duvar ya da yerde silah.
+## Sabahı dışarıda karşılayan lider buna göre eve çağrılır (`DayTrip.holds_for_repairs`).
+static func is_damaged(tree: SceneTree) -> bool:
+	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if um != null and not um.weapons().is_empty():
+		return true
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s != null and s.revealed and s.was_destroyed and s.state != BuildSite.State.BUILT and s.building_data != null \
+				and s.building_data.id == SettlementBounds.WALL_ID:
+			return true
+	return false
+
+## Bedeli şimdi ödenebilen bekleyen ikmal sandığı (`big`: büyük ikmal mi); yoksa boş. Hiçbir şey bırakmayacak
+## (depo dolu, kişi gelmiyor) sandık önerilmez (KARARLAR 117).
 static func _supply(tree: SceneTree, big: bool, reserve := {}) -> Array[Interactable]:
 	var out: Array[Interactable] = []
 	var sm := SupplyManager.find(tree)
 	if sm == null or not sm.is_waiting() or sm.is_big() != big:
 		return out
 	for n in tree.get_nodes_in_group(Const.GROUP_INTERACTABLES):
-		if n is SupplyDrop and (n as SupplyDrop).can_interact(null):
+		if n is SupplyDrop and (n as SupplyDrop).can_interact(null) and not sm.is_useless():
 			out.append(n)
 	return affordable(out, reserve)
 

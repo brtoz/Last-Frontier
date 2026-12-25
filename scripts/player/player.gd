@@ -180,13 +180,20 @@ func pick_target(candidates: Array) -> Interactable:
 	var best_dist := INF
 	for it in usable:
 		var d := global_position.distance_to(it.global_position)
-		# Boş nokta bir kez kurulur, yerdeki silah bir kez alınır. Duvar, kişi, belge gibi hedefler ise yalnız önlerinde dururken önceliklidir:
+		# Boş nokta bir kez kurulur, yerdeki silah ve belge bir kez alınır. Duvar, kişi gibi hedefler ise yalnız önlerinde dururken önceliklidir:
 		# günlerce hedef kalabilirler, yanlarındaki nesne de seçilebilsin.
 		var site := it as BuildSite
-		var is_once := it is DroppedWeapon or (site != null and site.state == BuildSite.State.EMPTY)
+		# İkmal sandığı ve bonus panosu da geçicidir: satır onları isterken etkileşim alanının tamamında önceliklidir.
+		# Belge bedelsiz ve tek dokunuştur; kampın dibindeki belge bekleyenlerin isteminin altında kalmasın (KARARLAR 117).
+		var is_once := it is DroppedWeapon or it is DocumentPickup or it is SupplyDrop or it is MilestonePoint or (site != null and site.state == BuildSite.State.EMPTY)
 		# Sandık ve yığın, dibindeki duvarın ödenebilir işini örtmesin.
 		if has_work and (it is SupplyCache or it is ResourcePickup):
 			d += gun.config.quest_target_bonus * 0.5
+		# Bekleyen ikmal sandığı Karargâh ile askının arasındadır ve 60 sn sonra gider: satır istemese de bir şey bırakacaksa
+		# iki yanındaki kalıcı istemlerin önüne geçer (KARARLAR 117). Satır da istiyorsa öncelik bir kez verilir.
+		var drop := it as SupplyDrop
+		if drop != null and drop.is_worth_paying() and not wanted.has(it):
+			d -= gun.config.quest_target_bonus
 		if wanted.has(it) and (is_once or d <= gun.config.quest_target_bonus * 0.5):
 			d -= gun.config.quest_target_bonus
 		if d < best_dist:

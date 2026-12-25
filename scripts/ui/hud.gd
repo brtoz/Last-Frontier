@@ -135,8 +135,8 @@ func _ready() -> void:
 	EventBus.supply_delivered.connect(_on_supply_delivered)
 	EventBus.milestone_bonus_chosen.connect(_on_bonus_chosen)
 	EventBus.milestone_reached.connect(func(m: StringName) -> void:
-		notify(tr("Dış duvarlar tamam: Karargâh'ın yanındaki panodan bir bonus seç") if m == MilestoneManager.OUTER
-				else tr("Karargâh büyüdü: yanındaki panodan bir bonus seç"), UiStyle.GOOD))
+		notify(tr("Dış duvarlar tamam: bir bonus hakkın var") if m == MilestoneManager.OUTER
+				else tr("Karargâh büyüdü: bir bonus hakkın var"), UiStyle.GOOD))
 	EventBus.quest_started.connect(_on_quest_started)
 	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())
 	EventBus.quest_completed.connect(_on_quest_completed)
@@ -632,6 +632,8 @@ func _on_supply_delivered(reward: Dictionary, person: bool, big: bool) -> void:
 	if big:
 		var sm := SupplyManager.find(get_tree())
 		notify(tr("Büyük ikmal: bu gece asker hasarı +%%%d") % (sm.support_percent() if sm != null else 0), UiStyle.GOOD)
+	elif person and reward.is_empty():
+		notify(tr("İkmal: bir kişi katıldı"), UiStyle.GOOD)
 	elif person:
 		notify(tr("İkmal: %s ve bir kişi katıldı") % BuildingData.format_cost(reward), UiStyle.GOOD)
 	else:

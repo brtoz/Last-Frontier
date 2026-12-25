@@ -82,6 +82,7 @@ cost = {
 
 [node name="SupplyDrop" type="Area2D" parent="."]
 position = Vector2(34, 0)
+z_index = 2
 script = ExtResource("a4_supply")
 prompt = "Telsiz ikmali"
 

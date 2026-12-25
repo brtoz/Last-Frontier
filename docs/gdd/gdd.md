@@ -307,6 +307,7 @@ Birlikler saldırılarda yaralanabilir. Canı biten birlik çoğunlukla ölmez, 
 - Asker silahını düşürür ve yaralı köylü olarak içeri kaçar. Silah sabah bedelsiz geri verilir; tek dokunuş yerdeki öteki silahları da uygun köylülere dağıtır, köylü sayısı ikinin altına inmedikçe (KARARLAR 113).
 - Köylü, mühendis ve doktor (aynı gece ikinci kez vurulan asker de) kampa kaçar. Ertesi sabahtan sonra kamptan yiyecekle geri çağrılır.
 - Hikâye karakterleri, final gecesindeki herkes ve tedavi edilmeyen enfekteler gerçekten ölür.
+- Final gecesi, liderin yerleşimde karşıladığı ilk gecedir: karar akşamı lider uzaktaysa o gece sıradan dalga gelir (KARARLAR 117).
 
 Birlik kayıpları:
 - Üretim kapasitesini azaltır.
@@ -357,7 +358,7 @@ Kesin üretim ve tüketim değerleri prototip aşamasında belirlenecektir.
 
 ## 7.5. Telsiz İkmali
 
-Dördüncü günden başlayarak Karargâh'ın üstünde bir halka dolar. Dolunca Karargâh'ın yanına ikmal sandığı gelir: yiyecek karşılığı metal ve (nüfusta yer varsa, günde bir kez) bir kişi bırakır. Çabuk ödenirse sonraki ikmal daha erken gelir, ödenmezse bir süre bekleyip gider. Onuncu günden sonra, stok bedelin iki katına yetiyorsa ikmal büyük gelir: odun, metal ve yiyecek ister, o gece askerlerin hasarını az da olsa artırır. Deposu küçük yerleşime olağan ikmal gelmeye devam eder. Görev satırı, lider yerleşimdeyken bedeli ödenebilen ikmali söyler ve ok sandığı gösterir: olağan ikmal yıkılan giderildikten hemen sonra, büyük ikmal yapılacak başka iş kalmayınca. Bırakılan metal sandığın, gelen kişi kendi üstünde simgeyle görünür. Sayılar `data/economy/supply.tres`, karar `docs/KARARLAR.md` 115 ve 116.
+Dördüncü günden başlayarak Karargâh'ın üstünde bir halka dolar. Dolunca Karargâh'ın yanına ikmal sandığı gelir: yiyecek karşılığı metal ve (nüfusta yer varsa, günde bir kez) bir kişi bırakır. Çabuk ödenirse sonraki ikmal daha erken gelir, ödenmezse bir süre bekleyip gider. Sandık depoya sığan kadar metal verir ve başlığında onu yazar; hiçbir şey bırakmayacaksa (depo dolu, kişi gelmiyor) bedel istemez. Onuncu günden sonra, stok bedelin iki katına yetiyorsa ikmal büyük gelir: odun, metal ve yiyecek ister, o gece askerlerin hasarını az da olsa artırır. Deposu küçük yerleşime olağan ikmal gelmeye devam eder. Görev satırı, lider yerleşimdeyken bedeli ödenebilen ikmali söyler ve ok sandığı gösterir: olağan ikmal yıkılan giderildikten hemen sonra, büyük ikmal yapılacak başka iş kalmayınca. Bırakılan metal sandığın, gelen kişi kendi üstünde simgeyle görünür. Sayılar `data/economy/supply.tres`, karar `docs/KARARLAR.md` 115 ve 116.
 
 ---
 

@@ -349,6 +349,17 @@ func _test_final_night() -> void:
 	StoryState.set_flag(&"final_gecesi")
 	check(wm.final_due(), "final_gecesi bayrağı → final bekleniyor")
 	var cfg := wm.config
+	# KARARLAR 117: lider uzaktayken final başlamaz, o gece sıradan dalga gelir; lider evdeyken başlar.
+	var leader := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
+	if leader != null and SettlementBounds.headquarters(get_tree()) != null:
+		var at := leader.global_position.x
+		leader.global_position.x = SettlementBounds.hq_x(get_tree()) + DayTrip.CONFIG.trip_home_px + 500.0
+		wm.start_wave(12, 0.2)
+		check(not wm.is_final and wm.plan.size() < cfg.final_count and not DayNightManager.night_hold, "lider uzaktayken final başlamaz (%d)" % wm.plan.size())
+		check(wm.final_due(), "final lider dönene kadar bekler")
+		leader.global_position.x = at
+	else:
+		printerr("UYARI (zombi2): sahnede lider ya da Karargâh yok, uzaktaki lider sınanmadı")
 	wm.start_wave(12, 0.2)
 	check(wm.is_final, "final dalgası")
 	check(wm.plan.size() == cfg.final_count, "final dalgası en büyük boyutta")

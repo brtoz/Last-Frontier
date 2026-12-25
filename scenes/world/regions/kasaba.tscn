@@ -197,7 +197,7 @@ gentle_first = true
 [node name="StoryMarkers" type="Node2D" parent="."]
 
 [node name="DocSpot1" type="Marker2D" parent="StoryMarkers"]
-position = Vector2(1300, 0)
+position = Vector2(1250, 0)
 
 [node name="DocSpot2" type="Marker2D" parent="StoryMarkers"]
 position = Vector2(2230, 0)

@@ -17,6 +17,7 @@ const HOME_TYPES: Array[StringName] = [QuestObjective.BUILD, QuestObjective.UPGR
 	QuestObjective.COLLECT, QuestObjective.KILL, QuestObjective.RESEARCH, QuestObjective.DIALOGUE_CHOICE]
 ## Uzak hedef sabaha kaldı, lider hâlâ dışarıda.
 const TEXT_GO_HOME := "Gece olmadan yerleşime dön"  # i18n
+const TEXT_RECALL := "Yerleşim hasar aldı: önce eve dön"  # i18n
 const TEXT_NIGHT_OUT := "Yerleşime dön: gece dışarısı tehlikeli"  # i18n
 ## Uzak hedef açık ama lider yaralı.
 const TEXT_HEAL := "Yaralısın: önce Karargâh'ın yanında iyileş"  # i18n
@@ -277,7 +278,7 @@ func is_deferred(quest_id: StringName) -> bool:
 ## Uzak hedef, gecenin yıktığı giderilene kadar bekliyor mu (`DayTrip.holds_for_repairs`).
 func _is_held(quest_id: StringName) -> bool:
 	return _is_trip(quest_id) and not DayTrip.is_home(get_tree(), _trip_x(quest_id)) and \
-			_trip.holds_for_repairs(get_tree(), NightPrep.is_broken(get_tree()), NightPrep.is_stable(get_tree()))
+			_trip.holds_for_repairs(get_tree(), NightPrep.is_broken(get_tree()), NightPrep.is_stable(get_tree()), NightPrep.is_damaged(get_tree()))
 
 ## Hedef yarına kalmışken hazırlıkta harcanmayacak bedel. Yıkılan giderilirken hiçbir şey ayrılmaz: önce o gelir.
 func _reserve(quest_id: StringName) -> Dictionary:
@@ -347,7 +348,7 @@ func _night_text() -> String:
 func _deferred_text(quest_id: StringName) -> String:
 	var o := _objective(quest_id)
 	if not DayTrip.is_home(get_tree(), _player_x()):
-		return _night_text() if DayNightManager.is_night() else UiStyle.tx(TEXT_GO_HOME)
+		return _night_text() if DayNightManager.is_night() else UiStyle.tx(TEXT_RECALL if _trip.is_recalled() else TEXT_GO_HOME)
 	if DayNightManager.is_night():
 		return _night_text()
 	var reserve := _reserve(quest_id)
@@ -726,6 +727,7 @@ func _on_document_found(_document_id: StringName) -> void:
 		_refresh(qid)
 
 func _on_day_started(day: int) -> void:
+	_trip.day_started(get_tree())
 	for qid in _active_with(QuestObjective.SURVIVE_NIGHTS):
 		if _objective(qid).target == QuestObjective.TOTAL:
 			_add_progress(qid, day - 1 - int(progress(qid).progress))
@@ -786,6 +788,7 @@ func get_save_data() -> Dictionary:
 		"completed": _to_strings(_completed),
 		"failed": _to_strings(_failed),
 		"documents": _to_strings(_documents),
+		"trip": _trip.get_save_data(),
 	}
 
 func load_save_data(data: Dictionary) -> void:
@@ -802,6 +805,11 @@ func load_save_data(data: Dictionary) -> void:
 		_failed.append(StringName(String(id)))
 	for id in data.get("documents", []):
 		_documents.append(StringName(String(id)))
+	_trip = DayTrip.new()
+	var trip: Variant = data.get("trip", {})
+	if trip is Dictionary:
+		_trip.load_save_data(trip)
+	NightPrep.reset()
 	_begun = true
 	# Bekleyen karar diyaloğu varsa yeniden iste; durum tabanlı hedefleri yokla; yeni görevleri aç.
 	for e in _active.duplicate():

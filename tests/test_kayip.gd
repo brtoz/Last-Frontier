@@ -484,7 +484,31 @@ func _test_held(qm: QuestManager, wall: BuildSite, far: StringName) -> void:
 	DayNightManager.phase_time = late
 	check(qm.is_deferred(far), "geç saatte de önce duvar")
 	wall._spawn_building(-1.0, {}, 1)
+	# KARARLAR 117: giderildikten sonra da ayakta olmayan yerleşimde (sağlam asker az) valf açılmaz; `prep_hold_hard_days`'ten sonra açılır.
+	var hurt := um.get_units(S)
+	var ammo := ResourceManager.get_amount(Const.RES_AMMO)
+	ResourceManager.spend({Const.RES_AMMO: ammo})  # askı ödenemez: giderilecek bir şey kalmaz
+	for u: Unit in hurt:
+		u.injured = true
+	check(not NightPrep.is_broken(get_tree()) and not NightPrep.is_stable(get_tree()) and qm.is_deferred(far), "asker azken valf açılmaz: %s" % qm.guide(far).description)
+	var held := qm._trip._held_days
+	qm._trip._held_days = DayTrip.CONFIG.prep_hold_hard_days + 1
+	qm._trip._calls.clear()
+	check(not qm.is_deferred(far), "kesin sınırdan sonra asker azken de açılır (hikâye durmaz)")
+	qm._trip._held_days = held
+	qm._trip._overdue_day = 0
+	qm._trip._calls.clear()
+	ResourceManager.add(Const.RES_AMMO, ammo)
+	for u: Unit in hurt:
+		u.injured = false
 	check(not qm.is_deferred(far) and qm.guide(far).description.contains("gecelersin"), "giderilince geç de olsa yol açılır: %s" % qm.guide(far).description)
+	# Sayaçlar kayda girer: yüklemeden sonra üst üste bekleme sıfırlanmaz.
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(qm._trip.get_save_data()))
+	var fresh := DayTrip.new()
+	fresh.load_save_data(kept)
+	check(fresh._held_days == qm._trip._held_days and fresh._hold_day == qm._trip._hold_day and fresh._overdue_day == qm._trip._overdue_day, "yıkık yerleşim sayaçları kayıtta: %s" % [kept])
+	fresh.load_save_data({})
+	check(fresh._held_days == 0 and fresh._recall_day == 0, "eski kayıtta sayaçlar sıfırdan başlar")
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
 	check(qm.is_deferred(far), "gece yola çıkılmaz")
 	DayNightManager.phase = DayNightManager.Phase.DAY
@@ -515,6 +539,56 @@ func _test_held(qm: QuestManager, wall: BuildSite, far: StringName) -> void:
 	qm._trip._went_out = true
 	DayNightManager.day = 42
 	check(qm.is_deferred(far), "dün yola çıkılabildiyse bugün önce duvar")
+	await _test_recall(qm, outer, far)
+
+## KARARLAR 117: sabahı dışarıda karşılayan lider hasarlı yerleşime çağrılır, o gün yeniden yollanmaz; sağlam yerleşime
+## çağrılmaz; `recall_gap_days` içinde ikinci kez çağrılmaz; hedefin dibindeki geri çevrilmez.
+func _test_recall(qm: QuestManager, outer: BuildSite, far: StringName) -> void:
+	var hq_x := SettlementBounds.hq_x(get_tree())
+	var goal := qm._trip_x(far)
+	var out := hq_x + (goal - hq_x) * 0.5
+	check(absf(goal - hq_x) > DayTrip.CONFIG.trip_home_px * 3.0 and outer.was_destroyed, "sınama kurulumu: hedef uzak, dış duvar yıkık")
+	# Bedeli yetmeyen yıkım da hasardır.
+	for type: StringName in [Const.RES_WOOD, Const.RES_METAL]:
+		ResourceManager.spend({type: ResourceManager.get_amount(type)})
+	check(not NightPrep.is_broken(get_tree()) and NightPrep.is_damaged(get_tree()), "ödenemeyen yıkık duvar: giderilemez ama hasarlı")
+	qm._trip = DayTrip.new()
+	DayNightManager.day = 51
+	DayNightManager.phase_time = 1.0
+	player.global_position.x = out
+	qm._trip.day_started(get_tree())
+	check(qm.is_deferred(far) and qm.guide(far).description == "Yerleşim hasar aldı: önce eve dön", "dışarıda sabahlayan hasarlı yerleşime çağrılır: %s" % qm.guide(far).description)
+	check(DayTrip.is_home(get_tree(), qm.target_x(far, out)), "ok yerleşimi gösterir: %.0f" % qm.target_x(far, out))
+	player.global_position.x = hq_x
+	check(qm.is_deferred(far), "eve varınca o gün yeniden yollanmaz")
+	# Ertesi gün evde uyanır: olağan kurallar (ödenemeyen yıkım bekletmez).
+	DayNightManager.day = 52
+	qm._trip.day_started(get_tree())
+	check(not qm.is_deferred(far), "ertesi gün yol açık")
+	# Yeniden yolda sabahlarsa hemen ikinci kez çağrılmaz (uzun yol yarıda kesilmesin).
+	DayNightManager.day = 53
+	player.global_position.x = out
+	qm._trip.day_started(get_tree())
+	check(not qm.is_deferred(far), "aralık dolmadan ikinci kez çağrılmaz")
+	# Aralık dolunca yine çağrılır; hedefin dibindeki geri çevrilmez.
+	DayNightManager.day = 51 + DayTrip.CONFIG.recall_gap_days
+	player.global_position.x = goal - 100.0
+	qm._trip.day_started(get_tree())
+	check(not qm.is_deferred(far), "hedefin dibindeki geri çevrilmez")
+	qm._trip = DayTrip.new()
+	player.global_position.x = out
+	qm._trip.day_started(get_tree())
+	check(qm.is_deferred(far), "yolun ortasındaki çağrılır")
+	# Sağlam yerleşim: çağrılmaz.
+	ResourceManager.add(Const.RES_WOOD, 60)
+	ResourceManager.add(Const.RES_METAL, 60)
+	outer._spawn_building(-1.0, {}, 1)
+	await _physics(2)
+	qm._trip = DayTrip.new()
+	DayNightManager.day = 61
+	qm._trip.day_started(get_tree())
+	check(not NightPrep.is_damaged(get_tree()) and not qm.is_deferred(far), "sağlam yerleşime çağrılmaz: %s" % qm.guide(far).description)
+	player.global_position.x = hq_x
 
 func _test_morale() -> void:
 	var me := um.get_node("MoraleEvents") as MoraleEvents

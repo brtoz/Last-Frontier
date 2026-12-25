@@ -953,6 +953,15 @@ func _think_soldier(delta: float) -> void:
 		target = null
 		_move_to(goal, State.FOLLOWING)
 		return
+	# Eşlik nöbetinden dönüş (KARARLAR 117): dönüş vakti gelmiş, duvarın dışındaki emirsiz asker menzilindeki zombiyle
+	# oyalanmaz; içeri yürür, yürürken ateş eder. Yoksa geceyi dışarıda karşılardı.
+	if not night and not ordered and _too_late_outside(global_position.x, stats.guard_return_margin):
+		target = _find_zombie(attack.attack_range, delta)
+		if target != null and attack.is_in_range(target):
+			attack.try_attack(target)
+		if not _move_to(_home_x(), State.MOVING):
+			velocity.x = 0.0
+		return
 	# Emirli asker yerinden ateş eder, zombinin üstüne yürümez.
 	var seeks := night and not ordered
 	target = _find_zombie(maxf(stats.detect_range, attack.attack_range) if seeks else attack.attack_range, delta)
