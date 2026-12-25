@@ -64,6 +64,8 @@ var _tab := TAB_UNITS
 var _res_labels: Dictionary = {}
 var _production_box: VBoxContainer
 var _production_list: VBoxContainer
+var _upgrade_box: VBoxContainer
+var _upgrade_list: VBoxContainer
 var _settings_form: SettingsForm
 var _quest_page: QuestPage
 var _research_page: ResearchPage
@@ -243,6 +245,13 @@ func _build_units_page(page: VBoxContainer) -> void:
 	_production_list = VBoxContainer.new()
 	_production_list.add_theme_constant_override("separation", 3)
 	_production_box.add_child(_production_list)
+	_upgrade_box = VBoxContainer.new()
+	_upgrade_box.add_theme_constant_override("separation", 3)
+	page.add_child(_upgrade_box)
+	_upgrade_box.add_child(_section("Sonraki seviyeler"))  # i18n
+	_upgrade_list = VBoxContainer.new()
+	_upgrade_list.add_theme_constant_override("separation", 3)
+	_upgrade_box.add_child(_upgrade_list)
 	_build_equipment_section(page)
 
 ## Kaynakların miktarı ve kapasitesi, simgeleriyle yan yana.
@@ -451,6 +460,7 @@ func refresh() -> void:
 	_refresh_population()
 	_refresh_resources()
 	_refresh_production()
+	_refresh_upgrades()
 	_refresh_quests()
 	_refresh_research()
 	_refresh_settlement(true)
@@ -683,6 +693,42 @@ func _refresh_production() -> void:
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(l)
 		_production_list.add_child(row)
+
+## Sahada kısaltılan bilgi: kurulu binaların sonraki seviyesi, getirisi ve gereken araştırma (aynı satır bir kez).
+func _refresh_upgrades() -> void:
+	for c in _upgrade_list.get_children():
+		_upgrade_list.remove_child(c)
+		c.queue_free()
+	var seen := {}
+	for n in get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var text := upgrade_row_text(n)
+		if text == "" or seen.has(text):
+			continue
+		seen[text] = true
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		row.add_child(UiIcons.make_icon(UiIcons.building_icon((n as BuildSite).building_data.id)))
+		var l := UiStyle.make_label(text)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(l)
+		_upgrade_list.add_child(row)
+	_upgrade_box.visible = not seen.is_empty()
+
+## "Odun Atölyesi Sv.2: can ×1.2, üretim ×1.4 (önce araştır: …)"; geliştirilecek seviyesi olmayan noktada boş.
+static func upgrade_row_text(site: Node) -> String:
+	var s := site as BuildSite
+	var ld := s.next_level_data() if s != null and s.state == BuildSite.State.BUILT else null
+	if ld == null:
+		return ""
+	var text := UiStyle.tx("%s Sv.%d") % [UiStyle.tx(s.building_data.display_name), s.level() + 1]
+	var effect := s.next_level_effect()
+	if effect != "":
+		text += ": " + effect
+	if ld.required_research != &"" and not ResearchManager.is_research_done(s.get_tree(), ld.required_research):
+		text += " " + UiStyle.tx("(önce araştır: %s)") % ResearchManager.title_of(s.get_tree(), ld.required_research)
+	return text
 
 func _refresh_quests() -> void:
 	if _open:

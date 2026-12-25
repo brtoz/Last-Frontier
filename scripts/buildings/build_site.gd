@@ -153,16 +153,41 @@ func get_title() -> String:
 		return tr("Araştır: %s") % tr(r.title)
 	if state == State.BUILT:
 		title = tr("%s Sv.%d") % [title, level() + 1]
-		var ld := next_level_data()
-		var effect := ld.effect_text() if ld != null else ""
-		# Karargâh'ın asıl getirisi nüfus sınırıdır: oyuncu neden geliştireceğini istemde görür.
-		if ld != null and building_data.id == SettlementBounds.HQ_ID:
-			effect = tr("nüfus %d") % Settlement.cap_at(level() + 1) + ("" if effect == "" else ", " + effect)
+		var effect := next_level_effect()
 		if effect != "":
 			title += ": " + effect
 	if missing_builder():
 		title = tr("%s (%s gerekli)") % [title, UiStyle.role_name(building_data.builder_role)]
 	return title
+
+## Sonraki seviyenin getirisi ("can ×1.2, üretim ×1.4"); yoksa boş. Karargâh'ın asıl getirisi nüfus sınırıdır.
+func next_level_effect() -> String:
+	var ld := next_level_data() if state == State.BUILT else null
+	if ld == null:
+		return ""
+	var effect := ld.effect_text()
+	if building_data.id == SettlementBounds.HQ_ID:
+		effect = tr("nüfus %d") % Settlement.cap_at(level() + 1) + ("" if effect == "" else ", " + effect)
+	return effect
+
+## Yükseltmede yalnız ad ve seviye; basılı tutunca yerine getirisi yazar. Hepsi yönetim ekranında da durur.
+func get_short_title(paying := false) -> String:
+	if state != State.BUILT or repair_wall() != null or stake_wall() != null or desk_research() != null or next_level_data() == null:
+		return get_title()
+	var effect := next_level_effect()
+	return effect if paying and effect != "" else tr("%s Sv.%d") % [tr(building_data.display_name), level() + 1]
+
+func locked_research() -> String:
+	if building_data == null or not revealed or not is_inside_tree():
+		return ""
+	if state == State.EMPTY:
+		if needs_hq() or is_locked() or not building_data.prerequisite_met(get_tree()) or building_data.research_met(get_tree()):
+			return ""
+		return ResearchManager.title_of(get_tree(), building_data.required_research)
+	if state != State.BUILT or repair_wall() != null or stake_wall() != null or desk_research() != null or is_upgrading():
+		return ""
+	var ld := next_level_data()
+	return "" if ld == null or _upgrade_researched(ld) else ResearchManager.title_of(get_tree(), ld.required_research)
 
 ## İnşaatı yapacak özel rol (mühendis) yerleşimde yok mu: ödenir ama kimse kurmaz, ödemeden önce söylenir.
 func missing_builder() -> bool:

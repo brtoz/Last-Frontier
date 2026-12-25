@@ -192,7 +192,7 @@ Vuruş karesi (hasarın uygulandığı kare): Walker/Runner/Spitter 4. kare, Bru
 - Harita ±2000 px: katmanlar 512 px'de yatay tekrar eder, dikiş görünmez tasarlanır.
 
 ### Başlangıç bölgesinin ortamı (KARARLAR 118, prototip)
-Güz ormanının kenarında açıklık. Tek renk ailesi: sıcak toprak, pas, kehribar; taş ve sac da griye değil bu aileye yakındır (`tools/art/renk_ailesi.py`). Uzak katman pusa gömülür, yakın katman koyulaşır; en koyu ton yalnız ön plandadır. Gece soğuk mavi, sıcaklık yalnız pencere, ateş ve fenerdedir. Bütün çizimler 1x'tir. Ağaç ve direk binaların arkasında, çalı ve hurda önünde durur.
+Güz ormanının kenarında açıklık. Tek renk ailesi: sıcak toprak, pas, kehribar; taş ve sac da griye değil bu aileye yakındır (`tools/art/renk_ailesi.py`). Uzak katman pusa gömülür, yakın katman koyulaşır; en koyu ton yalnız ön plandadır. Gece soğuk mavi, sıcaklık yalnız pencere, ateş ve fenerdedir. Bütün çizimler 1x'tir. Ağaç ve direk binaların arkasında, çalı ve hurda önünde durur. Dal ya da yaprak karenin kenarında kesilmez (üretici denetler). Seçili kaynak 1 px sıcak kontur alır. Komşu bölgeye geçişi sık çalılık kapatır; katman kenarı saydamlaşmaz, noktalanarak biter (bulut yumuşak söner). Gece karakter ortamdan az kararır; pencere, ateş ve fener yere basamaklı kehribar ışık düşürür. Ön plan bel hizasını geçmez, 600-900 px arayla yükselir. Yön ve hedef işaretleri pas/kehribardır; parlak lamba sarısı üçgen kullanılmaz.
 
 ## 9. Mobil performans sınırları (GDD 17.5-17.6)
 - **Hedef**: 60 FPS (alternatif 30); render `gl_compatibility`.

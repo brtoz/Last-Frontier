@@ -29,14 +29,18 @@ const NIGHT_COLOR := Color("#5f73b5")
 
 ## Karanlık düzeyi (0 gündüz, 1 gece); NightLight'lar okur.
 static var darkness := 0.0
+## Karakterlerin gece karartmasından kurtulan payı ve onun çarpanı (`CharacterAnimator` çizime yazar): lider, asker ve
+## zombi koyu duvarın ve ormanın önünde seçilir. Gündüz beyazdır, etkisi yoktur.
+const FIGURE_LIFT := 0.30
+static var figure_tint := Color.WHITE
 
 @export var modulate_path: NodePath = ^"../../CanvasModulate"
 @export var sky_path: NodePath = ^"../../Sky"
 ## Düşük kalitede gece renginin beyaza doğru açılma oranı.
 @export_range(0.0, 1.0) var low_quality_lift := 0.35
 ## Oyuncunun gece ışığı.
-@export var player_light_radius := 56.0
-@export var player_light_energy := 0.6
+@export var player_light_radius := 72.0
+@export var player_light_energy := 0.55
 
 var _modulate: CanvasModulate
 var _sky: CanvasItem
@@ -62,10 +66,16 @@ func _apply() -> void:
 	if _sky is ColorRect:
 		(_sky as ColorRect).color = sky_color()
 	darkness = darkness_of(color_at(_hours()))
+	figure_tint = figure_tint_for(c)
 	for l in get_tree().get_nodes_in_group(NightLight.GROUP):
 		(l as NightLight).set_darkness(darkness)
 	for w in get_tree().get_nodes_in_group(WindowLight.GROUP):
 		(w as WindowLight).set_darkness(darkness)
+
+## `c` karartmasında karakter çiziminin çarpanı: karartmanın `FIGURE_LIFT` payını geri alır.
+static func figure_tint_for(c: Color) -> Color:
+	var back := func(v: float) -> float: return lerpf(v, 1.0, FIGURE_LIFT) / maxf(v, 0.05)
+	return Color(back.call(c.r), back.call(c.g), back.call(c.b)) if c.get_luminance() < 0.995 else Color.WHITE
 
 func _hours() -> float:
 	return visual_hours()

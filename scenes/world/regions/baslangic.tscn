@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
 [ext_resource type="Script" path="res://scenes/world/regions/region_background.gd" id="2_bg"]
@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://data/ambience/baslangic.tres" id="amb"]
 [ext_resource type="Resource" path="res://data/ambience/kaynak/metal_a.tres" id="k_metal_a"]
 [ext_resource type="Resource" path="res://data/ambience/kaynak/metal_b.tres" id="k_metal_b"]
+[ext_resource type="Resource" path="res://data/ambience/kaynak/metal_c.tres" id="k_metal_c"]
+[ext_resource type="Resource" path="res://data/ambience/kaynak/odun_c.tres" id="k_odun_c"]
 [ext_resource type="Resource" path="res://data/ambience/kaynak/odun_a.tres" id="k_odun_a"]
 [ext_resource type="Resource" path="res://data/ambience/kaynak/odun_b.tres" id="k_odun_b"]
 [ext_resource type="Resource" path="res://data/ambience/kaynak/yiyecek_a.tres" id="k_yiyecek_a"]
@@ -42,9 +44,9 @@ z_index = 1
 script = ExtResource("3_pickups")
 
 [node name="MetalL2" parent="Pickups" instance=ExtResource("p_metal")]
-position = Vector2(274, 0)
+position = Vector2(174, 0)
 pickup_id = "MetalL2"
-source = ExtResource("k_metal_b")
+source = ExtResource("k_metal_c")
 
 [node name="MetalL1" parent="Pickups" instance=ExtResource("p_metal")]
 position = Vector2(410, 0)
@@ -60,7 +62,7 @@ source_mirrored = true
 [node name="WoodL3" parent="Pickups" instance=ExtResource("p_wood")]
 position = Vector2(626, 0)
 pickup_id = "WoodL3"
-source = ExtResource("k_odun_a")
+source = ExtResource("k_odun_c")
 
 [node name="FoodL1" parent="Pickups" instance=ExtResource("p_food")]
 position = Vector2(728, 0)
@@ -70,7 +72,8 @@ source = ExtResource("k_yiyecek_a")
 [node name="WoodL1" parent="Pickups" instance=ExtResource("p_wood")]
 position = Vector2(858, 0)
 pickup_id = "WoodL1"
-source = ExtResource("k_odun_b")
+source = ExtResource("k_odun_c")
+source_mirrored = true
 
 [node name="FoodR1" parent="Pickups" instance=ExtResource("p_food")]
 position = Vector2(1250, 0)
@@ -80,8 +83,7 @@ source = ExtResource("k_yiyecek_b")
 [node name="WoodR1" parent="Pickups" instance=ExtResource("p_wood")]
 position = Vector2(1284, 0)
 pickup_id = "WoodR1"
-source = ExtResource("k_odun_a")
-source_mirrored = true
+source = ExtResource("k_odun_c")
 
 [node name="MetalR1" parent="Pickups" instance=ExtResource("p_metal")]
 position = Vector2(1556, 0)
@@ -90,12 +92,12 @@ source = ExtResource("k_metal_b")
 source_mirrored = true
 
 [node name="WoodR2" parent="Pickups" instance=ExtResource("p_wood")]
-position = Vector2(1629, 0)
+position = Vector2(1622, 0)
 pickup_id = "WoodR2"
 source = ExtResource("k_odun_b")
 
 [node name="FoodR2" parent="Pickups" instance=ExtResource("p_food")]
-position = Vector2(1846, 0)
+position = Vector2(1731, 0)
 pickup_id = "FoodR2"
 source = ExtResource("k_yiyecek_a")
 source_mirrored = true
@@ -103,7 +105,7 @@ source_mirrored = true
 [node name="WoodR3" parent="Pickups" instance=ExtResource("p_wood")]
 position = Vector2(1882, 0)
 pickup_id = "WoodR3"
-source = ExtResource("k_odun_a")
+source = ExtResource("k_odun_c")
 
 [node name="Survivors" type="Node2D" parent="."]
 

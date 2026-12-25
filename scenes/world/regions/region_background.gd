@@ -194,24 +194,7 @@ func _draw() -> void:
 	for i in BLEND_STEPS:
 		var x0 := ramp_min + step * i
 		_draw_span(rr, cam_x, maxf(view_min, floorf(x0)), minf(view_max, floorf(x0 + step)), (float(i) + 0.5) / float(BLEND_STEPS))
-	if not _is_ambience_right(rr.y):
-		_draw_span(rr, cam_x, maxf(view_min, floorf(ramp_max)), minf(view_max, rr.y + blend_width), 1.0)
-		return
-	# Sağ komşu kendi ortamını arkada çiziyor, bu taşmanın üstünü örtmez: sağ sınırda da şeritlerle silinir.
-	_draw_span(rr, cam_x, maxf(view_min, floorf(ramp_max)), minf(view_max, rr.y - blend_width), 1.0)
-	for i in BLEND_STEPS:
-		var x0 := rr.y - blend_width + step * i
-		_draw_span(rr, cam_x, maxf(view_min, floorf(x0)), minf(view_max, floorf(x0 + step)), 1.0 - (float(i) + 0.5) / float(BLEND_STEPS))
-
-## Sol kenarı `x`te olan bölgenin kendi ortamı (`ambience`) var mı.
-func _is_ambience_right(x: float) -> bool:
-	var regions := get_parent().get_parent() if get_parent() != null else null
-	if regions == null:
-		return false
-	for r in regions.get_children():
-		if r is Region and absf((r as Region).x_min() - x) < 1.0:
-			return r.get_children().any(func(n: Node) -> bool: return n is RegionBackground and (n as RegionBackground).ambience != null)
-	return false
+	_draw_span(rr, cam_x, maxf(view_min, floorf(ramp_max)), minf(view_max, rr.y + blend_width), 1.0)
 
 ## Bölgenin katmanlarını [vmin, vmax) dünya aralığına kırparak, verilen saydamlıkla çizer.
 func _draw_span(rr: Vector2, cam_x: float, vmin: float, vmax: float, alpha: float) -> void:

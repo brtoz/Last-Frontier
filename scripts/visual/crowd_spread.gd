@@ -12,6 +12,11 @@ const MAX_SHIFT := 66.0
 const DEPTH := 4.0
 ## Kaymaya geçiş hızı (px/sn).
 const SPEED := 40.0
+## Asker olmayanlar: sayılır yakınlık, aradaki açıklık, en büyük kayma ve öndekinin aşağı kayması (px).
+const OTHERS_NEAR := 11.0
+const OTHERS_GAP := 13.0
+const OTHERS_MAX := 20.0
+const OTHERS_DEPTH := 2.0
 const REFRESH_MSEC := 200
 ## Bu hızın üstündeki asker yürüyordur, dizilmez.
 const STAND_SPEED := 2.0
@@ -50,4 +55,27 @@ static func compute(units: Array, center_x: float) -> Dictionary:
 			front = not front if last - d < GAP * 2.0 else false
 			out[u.get_instance_id()] = Vector2(roundf((shown - d) * side), DEPTH if front else 0.0)
 			last = shown
+	_spread_others(units, out)
 	return out
+
+## Duran köylü ve öteki roller: birbirine `OTHERS_NEAR`den yakın duranlar ortalarının çevresinde `OTHERS_GAP` arayla
+## açılır, bir önde bir arkada çizilir.
+static func _spread_others(units: Array, out: Dictionary) -> void:
+	var row: Array[Unit] = []
+	for n: Node in units:
+		var u := n as Unit
+		if u != null and u.role != Const.ROLE_SOLDIER and u.visible and u.is_alive() and absf(u.velocity.x) < STAND_SPEED:
+			row.append(u)
+	row.sort_custom(func(a: Unit, b: Unit) -> bool:
+		return a.get_instance_id() < b.get_instance_id() if absf(a.global_position.x - b.global_position.x) < 1.0 else a.global_position.x < b.global_position.x)
+	var i := 0
+	while i < row.size():
+		var j := i + 1
+		while j < row.size() and row[j].global_position.x - row[j - 1].global_position.x < OTHERS_NEAR:
+			j += 1
+		if j - i > 1:
+			var mid := (row[i].global_position.x + row[j - 1].global_position.x) * 0.5
+			for k in range(i, j):
+				var want := mid + (k - i - (j - i - 1) * 0.5) * OTHERS_GAP
+				out[row[k].get_instance_id()] = Vector2(clampf(roundf(want - row[k].global_position.x), -OTHERS_MAX, OTHERS_MAX), OTHERS_DEPTH if (k - i) % 2 == 1 else 0.0)
+		i = j

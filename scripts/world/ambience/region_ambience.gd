@@ -28,10 +28,24 @@ extends Resource
 ## Kameranın lidere göre yüksekliği: küçüldükçe (daha negatif) zemin bandı daralır. Harita geneli -90.
 @export var camera_offset_y := -104.0
 
+## Zemin dokusunun üstündeki kabartı payı: doku bu kadar yukarıdan başlar, tümsekler ayakların arkasında kalır.
+@export var ground_rise := 0.0
+
+@export_group("Bölge sınırı")
+## Bu bölgenin ortamı komşuya bu kadar taşar (px): bölgenin içindeyken (duvarın dibinde de) komşunun arka planı
+## ekrana girmez. Taşmanın sonunda ortam `border_fade` yarı genişliğinde silinir, orayı `border` çizimi örter.
+@export var overlap := 0.0
+@export var border_fade := 90.0
+@export var border: Texture2D
+## Taşma alanındaki eski yığınların yerine geçecek kaynak yerleri: tür adı -> `HarvestSource`. Yalnız görünüştür.
+@export var border_sources: Dictionary = {}
+
 @export_group("Yerleşim bağları")
 ## Yan yana kurulu binaların arkasındaki çit ve önlerindeki çiğnenmiş toprak (yatayda dikişsiz).
 @export var yard_fence: Texture2D
 @export var yard_ground: Texture2D
+## Gece kapı ve pencerelerin önüne düşen ışık lekesi (beyaz; rengini `SettlementYard` verir).
+@export var light_pool: Texture2D
 ## Fener ipinin direk yüksekliği (0: ip yok).
 @export var rope_height := 70.0
 

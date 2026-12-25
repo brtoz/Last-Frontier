@@ -1,11 +1,12 @@
 class_name ContextButton
 extends TouchButton
-## Bağlama duyarlı etkileşim. Yakındaki nesnenin adı (bedelsizse `get_prompt()`, bedelliyse `get_title()`)
+## Bağlama duyarlı etkileşim. Yakındaki nesnenin adı (bedelsizse `get_prompt()`, bedelliyse `get_short_title()`)
 ## nesnenin üstünde kutusuz, koyu çevreli yazar; bedelliyse altında bedel halkaları (`CostSlots`) durur.
 ## Bedelsiz nesne kısa dokunuşla kullanılır, bedelli nesne basılı tutarak ödenir (KARARLAR 88).
 ## Şerit ve yuvalar ekrandan taşmaz, HUD'un, ipucunun ve menü düğmesinin altına iner.
 ## Araştırma Masası'nda yuvaların yerine seçim balonu (`ResearchBalloon`), kilometre taşı panosunda bonus kartları
 ## (`BonusBalloon`) durur.
+## Araştırma bekleyen yükseltmede cümle yerine kilit ve araştırma simgesi ile araştırmanın adı durur.
 ## `tap_anywhere` false ise eski görünür düğme de çizilir (dairede kısa "Kullan" yazar).
 
 const BUTTON_TEXT := "Kullan"  # i18n
@@ -32,6 +33,22 @@ var balloon: ResearchBalloon
 ## Kilometre taşı panosunun bonus kartları (KARARLAR 115).
 var bonus: BonusBalloon
 var _prompt: Label
+var _lock: LockIcons
+
+## Asma kilit ve araştırma masasının simgesi: "önce araştır".
+class LockIcons extends Control:
+	func _init() -> void:
+		size = Vector2(32, 16)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		draw_rect(Rect2(3, 1, 8, 9), UiStyle.INK, false, 4.0)
+		draw_rect(Rect2(3, 1, 8, 9), UiStyle.STONE_LIGHT, false, 2.0)
+		draw_rect(Rect2(0, 6, 14, 10), UiStyle.INK)
+		draw_rect(Rect2(1, 7, 12, 8), Color("d9973c"))
+		draw_rect(Rect2(6, 9, 2, 4), UiStyle.INK)
+		var tex := UiIcons.building_icon("research_desk")
+		if tex != null:
+			draw_texture(tex, Vector2(16, 0))
 
 func _ready() -> void:
 	action = &"interact"
@@ -49,6 +66,10 @@ func _ready() -> void:
 	# Düğmenin değil ekranın koordinatlarında durur (nesneyi izler, düğmenin soluklaşmasından etkilenmez).
 	_prompt.top_level = true
 	add_child(_prompt)
+	_lock = LockIcons.new()
+	_lock.top_level = true
+	_lock.visible = false
+	add_child(_lock)
 	slots = CostSlots.new()
 	slots.name = "CostSlots"
 	slots.top_level = true
@@ -123,9 +144,18 @@ func _refresh() -> void:
 		return
 	var cost := target_cost()
 	_prompt.visible = has_target
-	_prompt.text = "" if not has_target else tr((target as Interactable).get_title() if not cost.is_empty() else target.get_prompt())
 	var p := _player()
 	var payment := p.payment if p != null else null
+	var lock := (target as Interactable).locked_research() if target is Interactable and cost.is_empty() else ""
+	_lock.visible = has_target and lock != ""
+	if not has_target:
+		_prompt.text = ""
+	elif lock != "":
+		_prompt.text = lock
+	elif cost.is_empty():
+		_prompt.text = tr(target.get_prompt())
+	else:
+		_prompt.text = tr((target as Interactable).get_short_title(payment != null and payment.is_holding(target)))
 	if balloon.show_for(target as BuildSite, payment):
 		_prompt.text = tr("Araştırma seç, basılı tut")
 		cost = {}
@@ -153,6 +183,8 @@ func _place() -> void:
 	var ins := UiStyle.safe_insets(vp)
 	var area := Rect2(ins.x + EDGE, ins.y + 4.0, vp.x - ins.x - ins.z - EDGE * 2.0, vp.y - ins.y - ins.w - 8.0)
 	var pos := CostSlots.place(block, _above_marks(block, at - Vector2(0.0, OBJECT_GAP)), area, _busy_rects())
+	if _lock.visible:
+		_lock.position = Vector2(pos.x + roundf((block.x - _lock.size.x) * 0.5), pos.y - _lock.size.y)
 	_prompt.position = Vector2(pos.x + roundf((block.x - _prompt.size.x) * 0.5), pos.y)
 	body.position = Vector2(pos.x + roundf((block.x - slot_size.x) * 0.5), pos.y + _prompt.size.y + BLOCK_GAP)
 

@@ -428,6 +428,83 @@ func _test_hints() -> void:
 	await _free_maps()
 	HintStore.reset()
 
+## KARARLAR 118: üstte aynı anda tek satır yazı. Sıra: bildirim, ipucu, görev satırı.
+func _test_one_line() -> void:
+	_reset()
+	HintStore.reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	var hints := map.get_node("UI/HintOverlay") as HintOverlay
+	hud.set_process(false)
+	hints.set_process(false)
+	hud._leader().global_position.x = -650.0
+	hints._queue.clear()
+	hud.tick_notices(1000.0)
+	hud._quest_left = hud.quest_show_sec
+	hud.refresh_presence()
+	check(hud.quest_rect().has_area(), "görev satırı görünür")
+	hints.show_hint(&"equipment")
+	hints._process(0.01)
+	check(hints.is_showing() and not hud.quest_rect().has_area(), "ipucu varken görev satırı bekler")
+	check(hints.panel_rect().size.y <= 18.0 and hints.panel_rect().end.x < 590.0, "ipucu tek satır: %s" % hints.panel_rect())
+	hud.notify("Deneme")
+	hints._process(0.01)
+	check(not hints.is_showing() and not hud.quest_rect().has_area() and hud.notice_rect().has_area(), "bildirim gelince ipucu yer verir")
+	hud.tick_notices(1000.0)
+	hints._process(0.01)
+	check(hints.current_id() == &"equipment", "bildirim bitince geri gelir")
+	hints._process(hints.show_time)
+	hud._process(0.01)
+	check(not hints.is_showing() and hud.quest_rect().has_area(), "ipucu bitince görev satırı döner")
+	for lang in ["tr", "en"]:
+		TranslationServer.set_locale(lang)
+		for h: Array in HintOverlay.HINTS + HintOverlay.CONTEXT_HINTS:
+			hints.show_hint(h[0])
+			check(hints.panel_rect().size.y <= 18.0 and hints.panel_rect().end.x < 590.0, "%s ipucu tek satıra sığar: '%s' %s" % [lang, hints.current_text(), hints.panel_rect()])
+	TranslationServer.set_locale("tr")
+	await _free_maps()
+	HintStore.reset()
+
+## Dünyada kısa ad; kilitli yükseltmede yalnız araştırmanın adı. Tam metin yönetim ekranında. Seçili kaynağın konturu.
+func _test_short_titles() -> void:
+	_reset()
+	var map := await _new_map()
+	_build(map, &"headquarters")
+	_build(map, &"wood_workshop")
+	_build(map, &"watchtower")
+	await _frames()
+	var by_id := func(id: StringName) -> BuildSite:
+		for s in map.get_node("BuildSites").get_children():
+			if (s as BuildSite).building_data.id == id and (s as BuildSite).state == BuildSite.State.BUILT:
+				return s
+		return null
+	var wood: BuildSite = by_id.call(&"wood_workshop")
+	check(wood.get_short_title() == "Odun Atölyesi Sv.2" and wood.get_short_title(true) == wood.next_level_effect() and wood.next_level_effect().contains("×"),
+			"kısa ad, basılı tutunca getiri: '%s' / '%s'" % [wood.get_short_title(), wood.get_short_title(true)])
+	check(ManagementMenu.upgrade_row_text(wood).contains(wood.next_level_effect()), "getiri yönetim ekranında: %s" % ManagementMenu.upgrade_row_text(wood))
+	var tower: BuildSite = by_id.call(&"watchtower")
+	for i in 4:
+		if tower.locked_research() != "":
+			break
+		tower.building.call("set_level", tower.level() + 1) if tower.building.has_method("set_level") else tower.building.set("level", tower.level() + 1)
+	check(tower.locked_research() != "" and tower.pay_cost(null).is_empty() and ManagementMenu.upgrade_row_text(tower).contains(tower.locked_research()),
+			"kilitli yükseltme: '%s' / '%s'" % [tower.locked_research(), ManagementMenu.upgrade_row_text(tower)])
+	var ctx := (map.get_node("UI/TouchControls") as TouchControls).interact_button
+	ctx.set_target(tower)
+	check(ctx.get_prompt_text() == tower.locked_research() and ctx._lock.visible, "dünyada kilit simgesi ve araştırmanın adı: %s" % ctx.get_prompt_text())
+	ctx.set_target(null)
+	check(not ctx._lock.visible, "hedef yokken simge yok")
+	for p in map.get_node("Regions/Baslangic/Pickups").get_children():
+		var v := (p as ResourcePickup).harvest_visual()
+		EventBus.interaction_target_changed.emit(p)
+		check(v != null and v.is_highlighted(), "seçilen kaynağın konturu: %s" % p.name)
+		EventBus.interaction_target_changed.emit(null)
+		check(not v.is_highlighted(), "seçim kalkınca söner: %s" % p.name)
+	# Taşma alanındaki komşu yığınlar da çevre nesnesidir; dışarıdakiler eski hâliyle durur.
+	check((map.get_node("Regions/Kasaba/Pickups/Wood1") as ResourcePickup).source != null and (map.get_node("Regions/Kasaba/Pickups/Food1") as ResourcePickup).source == null,
+			"sınırdaki yığın çevre nesnesi olur")
+	await _free_maps()
+
 func run() -> int:
 	var old_weather := Weather.config
 	await _test_first_days()
@@ -439,6 +516,8 @@ func run() -> int:
 	await _test_management()
 	await _test_quest_one_line()
 	await _test_hints()
+	await _test_one_line()
+	await _test_short_titles()
 	_reset()
 	DayNightManager.running = true
 	return failures

@@ -31,6 +31,14 @@ func pay_cost(_actor: Node) -> Dictionary:
 func get_title() -> String:
 	return get_prompt()
 
+## Dünyada nesnenin üstünde yazan kısa ad (`paying`: oyuncu basılı tutuyor). Tam metin `get_title`'dadır.
+func get_short_title(_paying := false) -> String:
+	return get_title()
+
+## Nesnenin kilidini açacak araştırmanın adı (yoksa boş): dünyada cümle yerine kilit simgesiyle yazılır.
+func locked_research() -> String:
+	return ""
+
 ## Nesne çiziminin tepesi (yerel y, yukarısı negatif); ad ve bedel yuvaları bunun üstünde durur.
 func top_y() -> float:
 	return VisualKit.top_y(self)

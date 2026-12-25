@@ -164,6 +164,7 @@ func _test_hint_gap() -> void:
 	check(button != null, "istem düğmesi bulundu")
 	if button == null:
 		return
+	(map.get_node("UI/Hud") as Hud).tick_notices(1000.0)
 	hints.show_hint(&"secret")
 	await _physics(2)
 	var box := hints.panel_rect()
@@ -172,11 +173,19 @@ func _test_hint_gap() -> void:
 	player.global_position.x = hq.global_position.x
 	button.set_target(hq)
 	await _physics(3)
+	# Karargâh'a varınca bildirim çıkar, ipucu ona yer verir: bildirim bitip ipucu dönünce ölçülür.
+	(map.get_node("UI/Hud") as Hud).tick_notices(1000.0)
+	hints.show_hint(&"secret")
+	hints.layout()
+	button.set_target(null)
+	button.set_target(hq)
+	button._process(0.01)
+	box = hints.panel_rect()
 	var strip := button.block_rect()
 	check(box.has_area() and strip.has_area(), "ipucu ve istem görünür")
 	check(not strip.grow(ContextButton.HINT_GAP - 0.5).intersects(box), "istem ipucu kutusundan en az %d px uzakta: ipucu %s, istem %s" % [int(ContextButton.HINT_GAP), box, strip])
 	var busy := button._busy_rects()
-	check(busy.any(func(r: Rect2) -> bool: return r.encloses(box) and r.size.y >= box.size.y + 2.0 * ContextButton.HINT_GAP - 0.1), "ipucunun çevresinde boşluk ayrılır")
+	check(busy.any(func(r: Rect2) -> bool: return r.encloses(box) and r.size.y >= box.size.y + 2.0 * ContextButton.HINT_GAP - 0.1), "ipucunun çevresinde boşluk ayrılır: %s %s" % [box, busy])
 
 # --- Moral ipucu ilk düşüşte ---
 func _test_morale_hint() -> void:

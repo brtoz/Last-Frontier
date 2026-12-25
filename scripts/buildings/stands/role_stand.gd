@@ -99,6 +99,10 @@ func get_title() -> String:
 		title = tr("%s (elde %d mermi)") % [title, ResourceManager.get_amount(Const.RES_AMMO)]
 	return title
 
+## Dünyada yalnız rol değişimi; eldeki mermi HUD'da belirir (yanındaki işin istediği kaynak).
+func get_short_title(_paying := false) -> String:
+	return "%s → %s" % [UiStyle.role_name(from_role), UiStyle.role_name(to_role)]
+
 func _on_interact(_actor: Node) -> void:
 	if not has_candidate():
 		deny()

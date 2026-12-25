@@ -9,15 +9,31 @@ uniform float alpha = 1.0;
 uniform float low_haze = 0.25;
 // Bölgenin dünya x aralığı ve kenarda belirme genişliği.
 uniform vec3 span = vec3(-1e6, 1e6, 1.0);
-varying float wx;
+// Bulut gibi yarı saydam katman kenarda noktalanmaz, yumuşak söner.
+uniform bool soft = false;
+varying vec2 wp;
+
+float bayer2(vec2 a) {
+	a = floor(a);
+	return fract(a.x * 0.5 + a.y * a.y * 0.75);
+}
+
+// Kenarda saydamlık yerine düzenli nokta: iki bölgenin çizimi birbirinin içinden görünmez.
+float edge_at(vec2 p) {
+	float e = smoothstep(span.x - span.z, span.x + span.z, p.x) * (1.0 - smoothstep(span.y - span.z, span.y + span.z, p.x));
+	if (soft) {
+		return e;
+	}
+	p = floor(p);
+	return step(bayer2(p * 0.5) * 0.25 + bayer2(p) + 0.03, e);
+}
 
 void vertex() {
-	wx = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).x;
+	wp = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
-	float edge = smoothstep(span.x - span.z, span.x + span.z, wx) * (1.0 - smoothstep(span.y - span.z, span.y + span.z, wx));
 	float h = clamp(haze + low_haze * smoothstep(0.35, 0.95, UV.y) * (1.0 - haze), 0.0, 1.0);
-	COLOR = vec4(mix(c.rgb * light_color.rgb, haze_color.rgb, h), c.a * alpha * edge);
+	COLOR = vec4(mix(c.rgb * light_color.rgb, haze_color.rgb, h), c.a * alpha * edge_at(wp));
 }

@@ -356,6 +356,7 @@ func _test_fire_and_order() -> void:
 	z.global_position.x = player.global_position.x + hints.fire_range - 20.0
 	TargetIndex.invalidate()
 	check(hints.near_hint() == HintOverlay.FIRE, "zombi yaklaşınca ateş ipucu")
+	hud.tick_notices(1000.0)
 	hints.show_hint(&"weather")
 	hints._process(0.01)
 	hints._process(hints.near_delay + 0.1)

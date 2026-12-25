@@ -140,8 +140,14 @@ def orman_yakin():
     t.cizgi(799, taban - 126, 822, taban - 129, G[1], 2)
     for x in (796, 803, 818, 825):
         t.kutu(x, taban - 144, 2, 3, S_[2])
-    for k in range(46):
-        t.nokta(826 + k * 0.35, taban - 140 + k * k * 0.03 + k * 0.6, G[0])
+    # kopuk tel: kesintisiz iner, ucu otların arasında yere değer
+    onceki = (826, taban - 140)
+    for k in range(1, 15):
+        f = k / 14
+        yeni = (826 + 24 * f ** 0.7, taban - 140 + 139 * f)
+        t.cizgi(*onceki, *yeni, G[0])
+        onceki = yeni
+    t.cizgi(*onceki, onceki[0] + 9, onceki[1], G[0])
     # yıkık tahta çit parçaları
     for bas, son in ((210, 330), (505, 585), (842, 900)):
         x = bas
@@ -170,23 +176,33 @@ def orman_yakin():
     return t
 
 
-def bulut():
-    """Yatık bulut bantları (iki ton); saydamlığı gölgelendirici verir."""
-    r = random.Random(5)
-    h = 110
+def bulut_serit(tohum, h, liste):
+    """Yatık bulut bantları (iki ton); alt kenar düzenli noktalarla seyrelir, saydamlığı gölgelendirici verir."""
+    r = random.Random(tohum)
     t = Tuval(W, h, True)
-    for cx, cy, w_, hh in ((120, 58, 170, 15), (400, 30, 120, 9), (610, 74, 210, 16), (880, 44, 150, 11), (250, 92, 110, 7), (760, 18, 80, 6)):
+    for cx, cy, w_, hh in liste:
         ust = gurultu(w_ * 2, 2, 17, r)[0]
+        alt = gurultu(w_ * 2, 2, 23, r)[0]
         for x in range(-w_, w_):
             f = 1 - (x / w_) ** 2
             u = hh * f * (0.35 + 0.9 * ust[x + w_])
-            a = hh * 0.28 * f
+            a = hh * f * (0.18 + 0.55 * alt[x + w_])
             for y in range(int(-u), int(a) + 1):
-                kenar = y > a * 0.2 - 1
-                if y == int(a) and (x // 5) % 3 == 0:
+                d = y / max(a, 1)
+                if d > 0.15 and (d - 0.15) / 0.85 > BAYER[(cy + y) % 4, (cx + x) % 4]:
                     continue
-                t.nokta(cx + x, cy + y, S_[4] if kenar else S_[5])
+                t.nokta(cx + x, cy + y, S_[4] if d > -0.1 else S_[5])
     return t
+
+
+def bulut():
+    """Yüksek, seyrek bulutlar."""
+    return bulut_serit(5, 110, ((120, 58, 170, 15), (640, 34, 190, 13), (930, 80, 80, 7)))
+
+
+def bulut_alcak():
+    """Ufka yakın küçük parçalar; öbür katmandan ayrı hızda kayar, dizilişi hep değişir."""
+    return bulut_serit(9, 70, ((90, 40, 70, 6), (210, 48, 34, 4), (470, 26, 110, 8), (760, 44, 58, 5), (842, 38, 26, 3)))
 
 
 # --- Zemin ---
@@ -195,11 +211,12 @@ def zemin():
     r = random.Random(71)
     h = 120
     t = Tuval(W, h, True)
-    ust = gurultu(W, 2, 46, r, True)[0]
+    ust = gurultu(W, 2, 38, r, True)[0]
     n1 = gurultu(W, h, 22, r, True)
     n2 = gurultu(W, h, 5, r, True)
     for x in range(W):
-        y0 = round(ust[x] * 1.6)
+        # yüzey kabartısı: 0..3 px'lik yumuşak tümsekler (doku `ground_rise` kadar yukarıdan çizilir)
+        y0 = round(3 - 3.4 * max(0.0, ust[x] - 0.12))
         for y in range(y0, h):
             d = y - y0
             # derinlik 0..1 bantları; sınırlar gürültüyle dalgalı, 4x4 düzenli geçişli
@@ -220,9 +237,27 @@ def zemin():
         w_ = r.randint(2, 5)
         t.kutu(x, y, w_, max(1, w_ // 2), T[4 if y < 18 else 3])
         t.cizgi(x, y + max(1, w_ // 2), x + w_, y + max(1, w_ // 2), T[1])
+    # toprağın içi: kök, gömülü taş ve soluk damar (dibi boş kara bant kalmasın)
+    for _ in range(15):
+        x, y, a = r.randrange(W), r.randint(12, 24), r.choice((-1, 1))
+        for i in range(r.randint(26, 60)):
+            x += a if r.random() < 0.8 else 0
+            y += 1 if r.random() < 0.42 else 0
+            t.nokta(x, y, T[4] if y < 30 else T[3])
+            t.nokta(x, y + 1, T[1])
+            if r.random() < 0.06:
+                for k in range(r.randint(4, 10)):
+                    t.nokta(x - a * k * 0.4, y + k, T[3])
+    for _ in range(34):
+        x, y, w_ = r.randrange(W), r.randint(20, 66), r.randint(4, 11)
+        hh = max(2, w_ // 2)
+        for yy in range(hh):
+            g = w_ * (0.6 + 0.4 * math.sin(math.pi * (yy + 0.6) / hh))
+            for xx in range(int(g)):
+                t.nokta(x - g / 2 + xx, y + yy, S_[2] if yy == 0 and y < 44 else (S_[1] if yy < hh * 0.6 else S_[0]))
     # dökülmüş yapraklar
     for _ in range(170):
-        x, y = r.randrange(W), int(abs(r.gauss(0, 7))) + 1
+        x, y = r.randrange(W), int(abs(r.gauss(0, 7))) + 4
         t.nokta(x, y, r.choice((K[2], K[3], A_[2], A_[3], K[1])))
         if r.random() < 0.5:
             t.nokta(x + 1, y, r.choice((K[2], K[1], A_[1])))
@@ -250,22 +285,42 @@ def zemin_ot():
 
 # --- Ön plan ---
 def on_plan():
-    """Ekranın altını toplayan koyu toprak kabartısı ve otlar."""
+    """Ekranın altını toplayan koyu toprak kabartısı ve otlar; birkaç yerde zemin çizgisini aşan küme (bel hizası)."""
     r = random.Random(81)
-    h = 96
+    h = 128
     t = Tuval(W, h, True)
     g = AILE['golge']
-    y0 = sirt_cizgisi(W, 58, 7, r, [(1, 0.7), (3, 0.5), (5, 0.3)])
+    y0 = sirt_cizgisi(W, 92, 6, r, [(1, 0.7), (3, 0.5), (5, 0.3)])
+    # kümeler: (x, yarı genişlik, tür)
+    kumeler = ((150, 46, 'ot'), (690, 58, 'cit'))
+    for x, u, _ in kumeler:
+        for i in range(-u - 26, u + 27):
+            f = max(0.0, 1 - (abs(i) / (u + 26)) ** 2)
+            y0[(x + i) % W] -= 26 * f ** 1.3
     for x in range(W):
         for y in range(int(y0[x]), h):
             t.nokta(x, y, g[1] if y - y0[x] < 3 + 6 * BAYER[y % 4, x % 4] else g[0])
     for x in range(0, W, 2):
         k = 0.5 + 0.5 * math.sin(math.tau * 2 * x / W + 1.0) * math.sin(math.tau * 5 * x / W)
-        ot(t, x, int(y0[x]) + 2, r.uniform(4, 9) + 16 * max(0, k - 0.55), [g[0], g[1], g[1], g[2]], r, 3, 3)
+        ot(t, x, int(y0[x]) + 2, r.uniform(4, 9) + 12 * max(0, k - 0.55), [g[0], g[1], g[1], g[2]], r, 3, 3)
+    for x, u, tur in kumeler:
+        if tur == 'cit':                                                  # devrik çit ucu
+            for dx, b, e in ((-24, 34, -0.10), (-6, 40, 0.05), (14, 30, 0.22)):
+                yb = int(y0[(x + dx) % W]) + 4
+                for i in range(b):
+                    for j in range(5):
+                        if i > b - 3 and j in (0, 4):
+                            continue
+                        t.nokta(x + dx + j + i * e, yb - i, g[2] if j == 0 else (g[1] if j < 3 else g[0]))
+            for q in (0, 1, 2):
+                t.cizgi(x - 34, y0[x] - 14 + q, x + 34, y0[x] - 20 + q, g[2] if q == 0 else g[0])
+        for i in range(-u, u + 1, 3):
+            f = 1 - (abs(i) / (u + 1)) ** 2
+            ot(t, x + i, int(y0[(x + i) % W]) + 2, 8 + 20 * f * r.uniform(0.6, 1.0), [g[0], g[1], g[1], g[2]], r, 2, 3)
     # eğreltiler
-    for x in (96, 340, 512, 706, 930):
+    for x in (120, 178, 420, 655, 726, 930):
         for a in (-1.2, -0.75, -0.35, 0.15, 0.6, 1.05):
-            u = r.randint(22, 36)
+            u = r.randint(22, 34)
             px, py = float(x), float(y0[x] + 3)
             ac = a * 0.6
             for i in range(u):
@@ -277,6 +332,53 @@ def on_plan():
                     for q in range(1, max(2, int(6 * (1 - i / u)) + 1)):
                         t.nokta(px - q * math.cos(ac), py - q * 0.5, g[1])
                         t.nokta(px + q * math.cos(ac), py + q * 0.2, g[1])
+    return t
+
+
+# --- Bölge sınırı ---
+def gecis():
+    """Komşu bölgeyle sınırı örten sık koru: çamlar, kalın gövdeler, dipte geçit vermez çalı (tek parça, aynalanır)."""
+    r = random.Random(91)
+    w, h = 420, 226
+    t = Tuval(w, h)
+    taban = h - 3
+    def yer(x):                                                            # kenarlara doğru alçalan zarf
+        return max(0.0, 1 - (abs(x - w / 2) / (w / 2 - 14)) ** 2.4)
+    xs = list(range(34, w - 34, 13))
+    r.shuffle(xs)
+    for x in xs:
+        cam(t, x, taban, (110 + 84 * r.random()) * (0.42 + 0.58 * yer(x)), [O[0], O[0], O[1]], r, 0.2)
+    xs = list(range(44, w - 44, 21))
+    r.shuffle(xs)
+    for x in xs:
+        cam(t, x + r.randint(-5, 5), taban, (84 + 70 * r.random()) * (0.42 + 0.58 * yer(x)), [O[0], O[1], O[2]], r, 0.23)
+    for x, b, k, y in ((96, 150, 7, K), (178, 176, 9, None), (262, 168, 8, A_), (334, 140, 7, K)):
+        agac(t, x, taban, b, k, r, y[:5] if y else None, 0.75)
+    for x in range(26, w - 20, 12):
+        z = r.random()
+        pal = [G[0], O[0], O[1], O[2]] if z < 0.6 else (K[:4] if z < 0.85 else A_[:4])
+        hh = (20 + 26 * r.random()) * (0.45 + 0.55 * yer(x))
+        kume(t, x, taban - hh * 0.45, 13, hh * 0.55, pal, r)
+        kume(t, x + 5, taban - hh * 0.2, 12, hh * 0.35, [O[0], O[1], O[2]], r)
+    for x in range(14, w - 14):
+        for y in range(int(taban - 12 * min(1.0, yer(x) * 3)), taban):
+            if not t.dolu(x, y):
+                t.nokta(x, y, O[0])
+        if x % 3 == 0:
+            ot(t, x, taban, r.uniform(5, 13), O[0:4], r, 4, 4)
+    return t
+
+
+def isik_yer():
+    """Kapı, fener ve pencere önünde yere düşen ışık: beyaz, dört basamaklı saydamlık (rengi oyun verir)."""
+    w, h = 112, 20
+    t = Tuval(w, h)
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot((x - w / 2 + 0.5) / (w / 2), (y + 0.5) / h)
+            k = int((1 - d) * 4 + BAYER[y % 4, x % 4])
+            if k > 0:
+                t.a[y, x] = (255, 255, 255, min(k, 4) * 34)
     return t
 
 
@@ -456,13 +558,32 @@ def sus_yer():
 
 
 # --- Kaynak yerleri: yan yana üç kare (dolu, yarı, boş) ---
-def uc_kare(w, h, f, tohum):
-    t = Tuval(w * 3, h)
+def uc_kare(w, h, f, tohum, pay=5):
+    """`pay`: iki yanda taşan ot ve yaprak için boşluk; çizimler `w` genişliğe göre yerleşir."""
+    en = w + pay * 2
+    t = Tuval(en * 3, h)
     for i in range(3):
-        k = Tuval(w, h)
+        k = Kaydir(w, h, pay)
         f(k, random.Random(tohum), i)
-        t.koy(k, i * w, 0)
+        for y, x in zip(*k.g.a[..., 3].nonzero()):
+            t.a[y, i * en + x] = k.g.a[y, x]
     return t
+
+
+class Kaydir(Tuval):
+    """Çizimi `pay` px içeriden yazan tuval: w dışına taşan ot kesilmez."""
+
+    def __init__(self, w, h, pay):
+        super().__init__(w, h)
+        self.pay = pay
+        self.g = Tuval(w + pay * 2, h)
+        self.a = self.g.a[:, pay:pay + w]                                  # doğrudan erişim aynı belleği görür
+
+    def nokta(self, x, y, c):
+        self.g.nokta(int(x) + self.pay, y, c)
+
+    def dolu(self, x, y):
+        return self.g.dolu(int(x) + self.pay, y)
 
 
 def kesik(t, x, y, w):
@@ -477,11 +598,14 @@ def odun_kuru(tohum, yaprak):
         cx, tb = t.w // 2, t.h - 1
         if i == 0:
             agac(t, cx, tb, t.h * 0.78, 9, r, yaprak, 0.5)
+            kertik(t, cx, tb - 15)
+            yigin(t, cx + 17, tb, 1)
         elif i == 1:
             b = int(t.h * 0.42)
             u = []
             dal(t, cx, tb, 0.02, b, 9, G, r, u, derin=6, ince=0.75)
-            kesik(t, cx - 3, tb - b - 1, 8)
+            tepe = [x for x in range(t.w) if t.dolu(x, tb - b + 3)]
+            kesik(t, min(tepe), tb - b - 1, len(tepe))
             for s, yy, uz in ((-1, b * 0.62, 13), (1, b * 0.8, 10)):
                 px, py = cx + s * 3, tb - yy
                 for k in range(uz):
@@ -502,6 +626,121 @@ def odun_kuru(tohum, yaprak):
         ot(t, cx - 9, tb, 8, O[1:4], r, 6, 5)
         ot(t, cx + 9, tb, 6, O[1:4], r, 5, 4)
     return f
+
+
+def kertik(t, cx, y):
+    """Odunluk ağacın işareti: soyulmuş kabuk ve balta kertiği (süs ağaçlarında yoktur)."""
+    for yy in range(-9, 8):
+        for xx in range(-3, 3):
+            if t.dolu(cx + xx, y + yy) and abs(yy) < 9 - (xx + 3) * 0.8:
+                t.nokta(cx + xx, y + yy, G[4] if xx < 0 else G[3])
+    for k in range(5):                                                     # kertik: soldan giren kama
+        for yy in range(-(3 - k * 2 // 3), 3 - k * 2 // 3 + 1):
+            t.nokta(cx - 5 + k, y + yy, AILE['amber'][4] if yy <= 0 else AILE['amber'][3])
+    for k in range(4):
+        t.nokta(cx - 5 + k, y + 3 - k // 2, G[0])
+
+
+def devrik(t, r, i):
+    """Devrik ağaç: kökü havada, dalları budanmış; kesildikçe kısalır, sonunda kök yumrusu kalır. Bina önünde de durur."""
+    w, tb = t.w, t.h - 1
+    kx = w - 13
+    son = [7, 34, kx - 6][i]                                               # gövdenin sol ucu
+    for x in range(son, kx):
+        f = (kx - x) / (kx - 7)
+        k = 11 - 3.5 * f
+        ust = tb - 2 - k - 1.5 * math.sin(f * 2.4)
+        for y in range(int(k) + 1):
+            g = y / k
+            c = G[4] if g < 0.12 else (G[3] if g < 0.34 else (G[2] if g < 0.62 else (G[1] if g < 0.88 else G[0])))
+            if r.random() < 0.10 and 0.12 < g < 0.88:
+                c = G[1]
+            t.nokta(x, ust + y, c)
+    if i < 2:                                                              # kesit
+        k = 11 - 3.5 * (kx - son) / (kx - 7)
+        cy = tb - 2 - k / 2 - 1.5 * math.sin((kx - son) / (kx - 7) * 2.4)
+        for yy in range(-6, 7):
+            for xx in range(-3, 4):
+                d = math.hypot(xx / 2.9, yy / (k / 2 + 0.4))
+                if d < 1.05:
+                    t.nokta(son + xx, cy + yy, G[1] if d > 0.84 else (A_[4] if d > 0.5 else (G[4] if d > 0.25 else A_[4])))
+    # kök yumrusu ve kökler
+    for yy in range(-13, 1):
+        for xx in range(-7, 9):
+            if math.hypot(xx / 8, (yy + 6) / 7.4) < 1 + r.uniform(-0.12, 0.1):
+                t.nokta(kx + xx, tb + yy, T[4] if yy < -9 else (T[3] if xx < 2 else T[2]))
+    for a, u in ((-0.7, 11), (-0.15, 14), (0.35, 13), (0.85, 11), (1.3, 9)):
+        px, py, q = float(kx + 1), float(tb - 8), a
+        for k in range(u):
+            q += 0.05 * (1 if a > 0 else -1)
+            px += math.sin(q)
+            py -= math.cos(q)
+            t.kutu(px, py, 2 if k < u * 0.5 else 1, 1, G[2 if a < 0.3 else 1])
+    if i == 0:                                                             # budanmış dallar, tek tük yaprak
+        for bx, u in ((22, 12), (38, 15), (54, 9)):
+            for k in range(u):
+                t.kutu(bx - k * 0.45, tb - 12 - k * 0.8, 2, 2, G[2 if k % 4 else 1])
+        kume(t, 17, tb - 20, 6, 4, K[1:5], r)
+        kume(t, 31, tb - 23, 5, 4, K[1:6], r)
+    if i < 2:                                                              # saplı balta
+        bx = son + 17
+        t.cizgi(bx, tb - 12, bx + 10, tb - 23, A_[3], 2)
+        t.kutu(bx - 3, tb - 14, 6, 3, M[4])
+        t.kutu(bx - 3, tb - 12, 6, 1, M[2])
+    if i == 1:
+        yigin(t, 12, tb, 2)
+    if i == 2:
+        for _ in range(16):
+            t.nokta(r.randint(10, kx - 6), tb - r.randint(0, 1), r.choice((G[4], G[3], A_[3])))
+    for x in range(6, w - 4, 9):
+        ot(t, x, tb, r.uniform(4, 8), O[1:5], r, 3, 3)
+
+
+def hurda_romork(t, r, i):
+    """Tek dingilli römork: radyatör, boru ve sac yüklü; boşaldıkça yükü gider, sonunda çıplak şasi."""
+    w, tb = t.w, t.h - 1
+    if i < 2:                                                              # yük
+        for x in range(16, 30):                                            # radyatör
+            for y in range(13):
+                t.nokta(x, tb - 28 + y + (i == 1) * 0, M[4] if y == 0 else (M[1] if x % 3 == 2 else M[3 if x % 3 == 0 else 2]))
+        if i == 0:
+            for x in range(33, 45):                                        # beyaz eşya
+                for y in range(16):
+                    c = M[5] if y == 0 or x == 33 else (M[4] if x < 41 else M[3])
+                    if y == 6:
+                        c = M[2]
+                    if r.random() < 0.08:
+                        c = P[3]
+                    t.nokta(x, tb - 31 + y, c)
+            t.kutu(35, tb - 28, 4, 1, M[1])
+        for k, c in ((0, P[3]), (3, M[3]), (6, P[2])) if i == 0 else ((0, P[3]),):  # borular
+            t.cizgi(30 + k, tb - 16, 60 + k * 0.5, tb - 27 - k * 0.6, c, 2)
+        if i == 0:
+            t.cizgi(12, tb - 17, 6, tb - 31, M[2], 3)
+            t.cizgi(12, tb - 17, 6, tb - 31, M[4], 1)
+    for x in range(10, 58):                                                # kasa
+        for y in range(8):
+            c = P[4] if y == 0 else (P[2] if y < 6 else P[1])
+            if x % 12 in (0, 1):
+                c = P[1] if y else P[3]
+            if i == 2 and 1 < y < 6 and x % 12 > 2:
+                continue
+            if r.random() < 0.09:
+                c = M[2]
+            t.nokta(x, tb - 17 + y, c)
+    t.cizgi(58, tb - 11, 74, tb - 4, M[2], 2)                              # çeki oku
+    t.cizgi(72, tb - 3, 72, tb, M[1], 2)
+    for yy in range(-7, 8):
+        for xx in range(-7, 8):
+            d = math.hypot(xx, yy)
+            if d < 7.5:
+                c = AILE['golge'][0] if d > 6.5 else (S_[0] if d > 3.8 else (M[3] if d > 1.6 else M[1]))
+                if i == 2 and d > 3.8:
+                    c = AILE['golge'][1] if d < 6.5 else AILE['golge'][0]
+                t.nokta(33 + xx, tb - 6 + yy, c)
+    for x in range(4, w - 3, 6):
+        ot(t, x, tb, r.uniform(4, 9), O[1:5], r, 3, 4)
+    kume(t, 12, tb - 3, 6, 4, O[:5], r)
 
 
 def yigin(t, x, tb, sira):
@@ -701,6 +940,7 @@ def bostan(t, r, i):
 
 URET = {
     'uzak': uzak, 'orman_uzak': orman_uzak, 'orman_orta': orman_orta, 'orman_yakin': orman_yakin, 'bulut': bulut,
+    'bulut_alcak': bulut_alcak, 'gecis': gecis, 'isik_yer': isik_yer,
     'zemin': zemin, 'zemin_ot': zemin_ot, 'on_plan': on_plan,
     'sus_cit': sus_cit, 'sus_yer': sus_yer,
     'sus_cali_a': lambda: sus_cali(O[:5], 46, 28, 3), 'sus_cali_b': lambda: sus_cali(K[:5], 38, 26, 4),
@@ -708,8 +948,10 @@ URET = {
     'sus_ot': lambda: tek(26, 18, sus_ot, 5), 'sus_kutuk': lambda: tek(50, 18, sus_kutuk, 7),
     'sus_taslar': lambda: tek(34, 16, sus_taslar, 8), 'sus_yikinti': lambda: tek(66, 62, sus_yikinti, 9),
     'sus_fici': lambda: tek(48, 24, sus_fici, 10), 'sus_tabela': lambda: tek(28, 46, sus_tabela, 12),
-    'kaynak_odun_a': lambda: uc_kare(124, 124, odun_kuru(3, K[1:6]), 101),
+    'kaynak_odun_a': lambda: uc_kare(148, 124, odun_kuru(3, K[1:6]), 101),
     'kaynak_odun_b': lambda: uc_kare(116, 116, odun_kuru(4, None), 105),
+    'kaynak_odun_c': lambda: uc_kare(84, 34, devrik, 103),
+    'kaynak_metal_c': lambda: uc_kare(80, 36, hurda_romork, 113),
     'kaynak_metal_a': lambda: uc_kare(100, 42, hurda_araba, 111),
     'kaynak_metal_b': lambda: uc_kare(72, 126, hurda_direk, 112),
     'kaynak_yiyecek_a': lambda: uc_kare(56, 36, bogurtlen, 121),
@@ -719,5 +961,12 @@ URET = {
 if __name__ == '__main__':
     os.makedirs(CIKTI, exist_ok=True)
     for ad in (sys.argv[1:] or URET):
-        URET[ad]().yaz(os.path.join(CIKTI, ad + '.png'))
+        cizim = URET[ad]()
+        if ad.startswith('kaynak_'):                                       # kare sınırında kesilen dal, yaprak olmasın
+            en = cizim.w // 3
+            for k in range(3):
+                for x in (k * en, (k + 1) * en - 1):
+                    dolu = int((cizim.a[:, x, 3] > 0).sum())
+                    assert dolu == 0, f'{ad}: kare {k}, sütun {x - k * en} dolu ({dolu} px); kareyi genişlet'
+        cizim.yaz(os.path.join(CIKTI, ad + '.png'))
         print(ad)

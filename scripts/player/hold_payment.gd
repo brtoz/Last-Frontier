@@ -79,6 +79,10 @@ func tick(delta: float, actor: Node, current: Interactable, standing: bool) -> b
 	_check_short()
 	return false
 
+## Oyuncu şu an bu nesnenin bedelini basılı tutarak ödüyor mu.
+func is_holding(t: Node) -> bool:
+	return _pressed and target != null and target == t
+
 ## `units` birimlik bedelin toplam ödeme süresi (sn).
 func duration(units: int) -> float:
 	return clampf(units * _config.pay_unit_sec, _config.pay_min_sec, _config.pay_max_sec)

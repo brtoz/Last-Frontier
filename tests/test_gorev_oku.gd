@@ -205,10 +205,13 @@ func _test_first_chapter() -> void:
 	var stand := hq.building.global_position.x
 	check(absf(qm.target_x(Q1, 0.0) - stand) < 150.0, "ilk asker: silah askısı")
 	check(await _side_at(-700.0) == 1, "askıya ok")
-	# Gece ok söner; akşam dalga okuyla birlikte durur.
+	# Gece ok söner; akşam aynı yanda dalga uyarısı varsa ona yer verir (KARARLAR 118).
 	DayNightManager.phase_time = DayNightManager.day_length - 5.0
 	arrows.refresh()
-	check(await _side_at(-700.0) == 1 and not arrows.sides().is_empty(), "akşam görev oku kırmızı okla birlikte durur")
+	check(await _side_at(-700.0) == (0 if arrows.sides().has(1) else 1) and arrows.sides().has(1), "akşam aynı yanda tek ok durur: %s" % [arrows.sides()])
+	hud.quest_arrow.wave_arrows = null
+	check(await _side_at(-700.0) == 1, "uyarı olmasa görev oku o yanda dururdu")
+	hud.quest_arrow.wave_arrows = arrows
 	var was_running: bool = DayNightManager.running
 	DayNightManager.running = false
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
@@ -772,6 +775,9 @@ func _test_day_trip() -> void:
 	DayNightManager.day = 9
 	var mid := hq_x + (kemal - hq_x) * 0.4
 	check(line.call(full - 20.0, mid) == "Görev: Gece olmadan yerleşime dön" and qm.main_targets().size() > 0, "yarı yolda gün bitiyorsa: %s" % hud.quest_text())
+	for i in 2:  # dalga hangi yandan gelirse gelsin
+		hud.wave_arrows._counts[i] = 5
+	check(not hud.wave_arrows.warns_at_dusk(0), "uzaktaki lidere dönüş oku sönmez")
 	check(await _side_at(mid) == -1, "ok yerleşimi gösterir")
 	# Yapılacak iş kalmayınca satır duvarın arkasında beklemeyi söyler, ok yakın yandaki duvarı gösterir.
 	for type: StringName in [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD]:

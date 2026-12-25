@@ -36,6 +36,21 @@ class Bulbs extends Node2D:
 				draw_circle(p, 5.0, Color(HALO, 0.20 * glow))
 			draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 3)), Color(BULB_OFF * DayNightVisual.color_at(DayNightVisual.visual_hours()), 1.0).lerp(BULB_ON, glow))
 
+## Pencereli binaların önünde yere düşen basamaklı ışık; akşam belirir.
+class Pools extends Node2D:
+	const LIGHT := Color("c9782e")
+	var tex: Texture2D
+	var at: PackedFloat32Array = PackedFloat32Array()
+	func _init() -> void:
+		var m := CanvasItemMaterial.new()
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = m
+		visible = false
+	func _draw() -> void:
+		for x in at:
+			draw_texture(tex, Vector2(roundf(x - tex.get_width() * 0.5), -1.0), LIGHT)
+
 var ambience: RegionAmbience
 var span := Vector2(-1000, 1000)
 ## Avlular: [sol, sağ] ve direk x'leri.
@@ -44,6 +59,7 @@ var poles: PackedFloat32Array = PackedFloat32Array()
 
 var _apron: Apron
 var _bulbs: Bulbs
+var _pools: Pools
 var _poll := 0.0
 var _seen := ""
 
@@ -54,6 +70,11 @@ func _ready() -> void:
 	_apron.tex = ambience.yard_ground
 	_apron.z_as_relative = false
 	add_child(_apron)
+	if ambience.light_pool != null:
+		_pools = Pools.new()
+		_pools.tex = ambience.light_pool
+		_pools.z_as_relative = false
+		add_child(_pools)
 	_bulbs = Bulbs.new()
 	var m := CanvasItemMaterial.new()
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -70,11 +91,15 @@ func _process(delta: float) -> void:
 	if absf(g - _bulbs.glow) > 0.02:
 		_bulbs.glow = g
 		_bulbs.queue_redraw()
+		if _pools != null:
+			_pools.visible = g > 0.02
+			_pools.modulate = Color(g, g, g)
 
 ## Kurulu (ya da kurulmakta olan) binaların çizim aralıklarını okur; değiştiyse yeniden çizer.
 func refresh() -> void:
 	var spans: Array[Vector2] = []
 	var solid: Array[Vector2] = []
+	var lit := PackedFloat32Array()
 	var key := ""
 	for n in get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES):
 		var s := n as BuildSite
@@ -85,6 +110,8 @@ func refresh() -> void:
 		spans.append(r)
 		if s.state == BuildSite.State.BUILT:
 			solid.append(r)
+			if VisualKit.load_frames(WindowLight.light_path(String(s.building_data.id))) != null:
+				lit.append(s.global_position.x)
 		key += "%s%d," % [s.name, s.state]
 	if key == _seen:
 		return
@@ -100,6 +127,9 @@ func refresh() -> void:
 			yards.append(r)
 	_apron.spans = spans
 	_apron.queue_redraw()
+	if _pools != null:
+		_pools.at = lit
+		_pools.queue_redraw()
 	_bulbs.at.clear()
 	if ambience.rope_height > 0.0:
 		for i in range(1, poles.size()):

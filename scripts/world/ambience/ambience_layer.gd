@@ -10,6 +10,8 @@ extends Resource
 @export var pin_top := false
 ## Rüzgârla sürüklenme (px/sn).
 @export var drift := 0.0
+## Her gün bu kadar kaymış başlar (px): bulutlar her sabah başka dizilir.
+@export var day_shift := 0.0
 ## Pus rengine karışma payı (uzak katmanda büyük) ve genel saydamlık.
 @export_range(0.0, 1.0) var haze := 0.3
 @export_range(0.0, 1.0) var alpha := 1.0

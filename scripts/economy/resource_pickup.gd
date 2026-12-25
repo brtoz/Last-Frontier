@@ -64,8 +64,18 @@ func _add_harvest() -> void:
 	_harvest.name = "Harvest"
 	_harvest.source = source
 	_harvest.mirrored = source_mirrored
+	_harvest.pickup = self
 	add_child(_harvest)
 	_place_harvest.call_deferred()
+
+## Sahnede `source` verilmemiş yığını sonradan çevre nesnesine çevirir (`RegionAmbience.border_sources`).
+func dress(s: HarvestSource, mirrored := false) -> void:
+	if source != null or s == null:
+		return
+	source = s
+	source_mirrored = mirrored
+	_add_harvest()
+	_refresh()
 
 func _place_harvest() -> void:
 	if is_inside_tree() and is_instance_valid(_harvest):

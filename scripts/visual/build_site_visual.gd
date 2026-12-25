@@ -66,16 +66,17 @@ class SiteBadge extends Node2D:
 				role = value
 				queue_redraw()
 	func _draw() -> void:
-		draw_rect(Rect2(-11, -11, 22, 22), Color("2b2438"))
-		draw_rect(Rect2(-10, -10, 20, 20), Color("f2ead8"))
+		# Bedel halkalarıyla aynı koyu daire: açık renkli kutu resmin içinde sırıtıyordu.
+		draw_circle(Vector2.ZERO, 12.0, Color("0d0b14", 0.72))
+		draw_arc(Vector2.ZERO, 11.0, 0.0, TAU, 28, Color("a68566", 0.7), 1.5)
 		if role != &"":
 			var tex := UiIcons.icon(&"build") if role == REPAIR else UiIcons.role_icon(role)
 			if tex != null:
 				draw_texture(tex, Vector2(-8, -8))
 			return
-		draw_rect(Rect2(-4, -7, 8, 8), Color("6a5f72"), false, 2.0)
+		draw_rect(Rect2(-4, -7, 8, 8), Color("ab9e8f"), false, 2.0)
 		draw_rect(Rect2(-6, -1, 12, 8), Color("2b2438"))
-		draw_rect(Rect2(-5, 0, 10, 6), Color("f5c542"))
+		draw_rect(Rect2(-5, 0, 10, 6), Color("d9973c"))
 		draw_rect(Rect2(-1, 1, 2, 4), Color("2b2438"))
 
 ## Görev hedefi işareti: ana görevin istediği (gizliyse onu açacak) boş noktanın ya da güçlendirilecek kurulu binanın
@@ -83,8 +84,8 @@ class SiteBadge extends Node2D:
 class GoalMark extends Node2D:
 	var base_y := -60.0
 	func _draw() -> void:
-		draw_colored_polygon(PackedVector2Array([Vector2(-10, -13), Vector2(10, -13), Vector2(0, 3)]), Color("2b2438"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-7, -11), Vector2(7, -11), Vector2(0, 0)]), Color("f5c542"))
+		draw_colored_polygon(PackedVector2Array([Vector2(-6, -9), Vector2(6, -9), Vector2(0, 2)]), Color("2b1f1b"))
+		draw_colored_polygon(PackedVector2Array([Vector2(-4, -8), Vector2(4, -8), Vector2(0, 0)]), Color("eec063"))
 	func _process(_delta: float) -> void:
 		position.y = base_y + roundf(3.0 * sin(Time.get_ticks_msec() * 0.005))
 

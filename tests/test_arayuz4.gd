@@ -259,6 +259,7 @@ func _test_hints() -> void:
 	for id in [&"morale", &"infection", &"weather", &"secret", &"equipment", &"population"]:
 		check(HintOverlay.hint_text(id) != "", "ipucu metni: %s" % id)
 	# Gösterim: sıradaki ilk ipucu, bekleme dolunca
+	(m.hud as Hud).tick_notices(1000.0)  # ipucu, bildirimle aynı satırdadır: önce bildirimler biter
 	hints._process(hints.context_delay + 0.1)
 	check(hints.is_showing() and hints.current_text() == HintOverlay.hint_text(&"infection"), "enfeksiyon ipucu gösterilir: %s" % hints.current_text())
 	check(HintStore.is_seen(&"infection"), "gösterilen ipucu görüldü sayılır")

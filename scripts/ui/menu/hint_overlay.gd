@@ -8,7 +8,8 @@ extends Control
 ## - Olay ipuçları (`CONTEXT_HINTS`, B1): moral, enfeksiyon, Mühimmat Atölyesi, hava, gizli oda, ekipman, nüfus,
 ##   yarınki büyük sürü, sabah yerde duran silah ve kampa kaçan köylü. Hava ipucu, HUD'daki göstergesi
 ##   belirene kadar bekler (`HudUnlocks`). İlgili olay ilk kez olunca sıraya girer (`request_hint`). Çanta ipucu dokunmatik göstergede kalır (`bag` kimliği, Settings).
-## Yer: HUD panelinin altında, görev satırının sağında; görev satırına, bildirimlere ve Karargâh alarmına binmez.
+## Yer (KARARLAR 118): kutusuz tek satır, bildirimin durduğu yerde (`Hud.hint_spot`). Üstte aynı anda tek yazı durur:
+## bildirim varken ipucu bekler, ipucu varken görev satırı bekler.
 
 const GROUP := &"hint_overlay"
 const MOVE := &"move"
@@ -25,31 +26,31 @@ const AMMO := &"ammo_workshop"
 const WEAPON := &"dropped_weapon"
 const REFUGEE := &"refugee"
 const HINTS: Array = [
-	[MOVE, "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
-	[PAY, "Halkalar dolana kadar ekrana basılı tut; sonra köylüler kurar."],  # i18n
-	[GATHER, "Kaynağın yanında ekrana dokun, çantana al. Köylüler de kendiliğinden toplar."],  # i18n
-	[CAMP, "Basılı tut: karnını doyurduğun kişi yerleşime katılır."],  # i18n
-	[STAND, "Basılı tut: bir köylü gelip silahı alır, asker olur."],  # i18n
-	[FIRE, "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."],  # i18n
-	[CALL, "Topla: köylüler kısa süre peşine takılır, bedelini ödediğin işe girer. Çağırmasan da çalışırlar."],  # i18n
-	[ORDER, "Topla: yakındaki askerler de peşine takılır. Yeniden basınca durduğun yeri sabaha kadar tutarlar."],  # i18n
-	[RUN, "Koşmak için çubuğu dış halkaya kadar sürükle ve orada tut."],  # i18n
+	[MOVE, "Soldaki çubukla yürü."],  # i18n
+	[PAY, "Halkalar dolana kadar basılı tut; köylüler kurar."],  # i18n
+	[GATHER, "Dokun: çantana al. Köylüler de toplar."],  # i18n
+	[CAMP, "Basılı tut: yemek verdiğin kişi yerleşime katılır."],  # i18n
+	[STAND, "Basılı tut: bir köylü silahı alır, asker olur."],  # i18n
+	[FIRE, "Durunca kendiliğinden ateş edersin, yürürken edemezsin."],  # i18n
+	[CALL, "Bayrak: köylüler kısa süre peşine takılır."],  # i18n
+	[ORDER, "Bayrak: askerler peşine takılır; yeniden basınca orada durur."],  # i18n
+	[RUN, "Koşmak için çubuğu dış halkada tut."],  # i18n
 ]
 const ZOMBIES: Array[StringName] = [Const.GROUP_ZOMBIES]
 ## Yanındaki nesneyi anlatan ipuçları: lider ayrılınca kapanır.
 const OBJECT_HINTS: Array[StringName] = [PAY, GATHER, CAMP, STAND]
 ## B1: olaya bağlı ipuçları (kimlik, metin). Kimlikler Settings'te ilk oyun ipuçlarıyla aynı yerde tutulur.
 const CONTEXT_HINTS: Array = [
-	[&"morale", "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."],  # i18n
-	[&"infection", "Enfekte birlik çalışmaz, savaşmaz. Doktor iyileştirir, ilaçla çok daha hızlı; bakılmazsa ölür."],  # i18n
-	[AMMO, "Mühimmat Atölyesi asker hasarını artırır, her sabah bir silahlık mermi hazırlar."],  # i18n
-	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."],  # i18n
-	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n
-	[&"equipment", "Bulduğun ekipman kalıcıdır. Hepsi Menü > Birlikler'de."],  # i18n
-	[WEAPON, "Vurulan asker köylü oldu, silahı duvarın içinde yerde. Silaha dokun: bir köylü alır, yeniden asker olur."],  # i18n
-	[REFUGEE, "Vurulan köylü kampa kaçtı. Orada yiyecek verip geri çağırabilirsin."],  # i18n
-	[HORDE, "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."],  # i18n
-	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâh'ı geliştir."],  # i18n
+	[&"morale", "Moral, iş hızını ve savaşı etkiler."],  # i18n
+	[&"infection", "Enfekte birliği doktor iyileştirir; ilaç hızlandırır."],  # i18n
+	[AMMO, "Atölye, asker hasarını artırır ve her sabah mermi hazırlar."],  # i18n
+	[&"weather", "Yağmur işi yavaşlatır, sis asker menzilini kısaltır."],  # i18n
+	[&"secret", "Çatlak duvar ve kapaklar gizli odalara açılır."],  # i18n
+	[&"equipment", "Bulduğun ekipman kalıcıdır: Menü > Birlikler."],  # i18n
+	[WEAPON, "Yerdeki silaha dokun: bir köylü alır, yeniden asker olur."],  # i18n
+	[REFUGEE, "Köylün kampa kaçtı: yiyecek verip geri çağır."],  # i18n
+	[HORDE, "Yarın gece büyük sürü: duvarı güçlendir, asker topla."],  # i18n
+	[&"population", "Nüfus doldu: yeni insanlar için Karargâh'ı geliştir."],  # i18n
 ]
 ## B1: olay ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
 @export var context_delay := 1.0
@@ -59,7 +60,9 @@ const CONTEXT_HINTS: Array = [
 ## ipucu harcanmasın.
 @export var near_delay := 0.3
 @export var passing_rate := 0.3
-@export var show_time := 7.0
+@export var show_time := 4.5
+## Sonunda solma süresi (sn).
+@export var fade_time := 0.6
 ## İş yapılınca, nesneden ayrılınca ya da başka bir nesneye varılınca ekrandaki ipucu en az bu kadar görünmüş olarak kapanır.
 @export var min_read := 2.0
 ## Nesneden bu kadar (sn) uzak kalınca ipucusu kapanır; bir anlık seçim değişimi kapatmaz.
@@ -76,10 +79,7 @@ const CONTEXT_HINTS: Array = [
 @export var edge_margin := MenuLayout.DEFAULT_MARGIN
 
 ## Altyazı yüzünden gizlenen ipucu geri gelince en az bu kadar kalır (sn).
-@export var min_after_hold := 4.0
-
-## Balonun en geniş metni.
-const TEXT_WIDTH := 240.0
+@export var min_after_hold := 3.0
 
 var _panel: PanelContainer
 ## Altyazı bitene kadar gizlenmiş ipucu var mı.
@@ -112,12 +112,10 @@ func _ready() -> void:
 	theme = UiStyle.make_theme()
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.INK, 0.62), Color(UiStyle.INK, 0.0), 0, 5))
+	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_panel)
 	_label = UiStyle.make_label("", UiStyle.PAPER)
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
+	Hud.add_shadow(_label)
 	_panel.add_child(_label)
 	_panel.visible = false
 	_wait = first_delay
@@ -151,13 +149,15 @@ func layout() -> void:
 	var area := MenuLayout.content_rect(vp, UiStyle.safe_insets(vp), edge_margin)
 	var hud := _hud()
 	var on_hud := hud != null and hud.is_visible_in_tree()
-	var band := hud.message_band(area) if on_hud else area
-	var frame := _panel.get_theme_stylebox("panel").get_minimum_size().x
-	_label.custom_minimum_size.x = clampf(band.size.x - frame, 120.0, TEXT_WIDTH)
+	var at := hud.hint_spot() if on_hud else area.position + Vector2(2.0, 4.0)
+	# Sığıyorsa tek satır; dar ekranda, uzun çeviride alta sarar. Sağda menü düğmesinin yeri boş kalır.
+	var room := maxf(area.end.x - at.x - (hud.touch_min if on_hud else 0.0), 120.0)
+	var width := _label.get_theme_font("font").get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label.get_theme_font_size("font_size")).x + 2.0
+	_label.autowrap_mode = TextServer.AUTOWRAP_OFF if width <= room else TextServer.AUTOWRAP_WORD_SMART
+	_label.custom_minimum_size.x = 0.0 if width <= room else room
 	_panel.reset_size()
-	var s := _panel.get_combined_minimum_size()
-	_panel.size = s
-	_panel.position = hud.message_spot(area, s) if on_hud else Vector2(area.position.x + (area.size.x - s.x) * 0.5, area.position.y + 4.0).round()
+	_panel.size = _panel.get_combined_minimum_size()
+	_panel.position = at
 
 ## Yeni bildirim ya da uzayan görev satırı ipucunun üstüne binmesin: aynı karede yer değiştirir.
 func _on_band_changed() -> void:
@@ -281,8 +281,20 @@ func hold() -> void:
 		_held = true
 
 func _process(delta: float) -> void:
+	_tick(delta)
+	var hud := _hud()
+	if hud != null:
+		hud.set_hint_on(_panel.visible)
+	_panel.modulate.a = clampf(_left / maxf(fade_time, 0.01), 0.0, 1.0)
+
+## Ekranda bildirim var mı: aynı satırı kullanır, kaybolana kadar ipucu bekler.
+func _is_notice_on() -> bool:
+	var hud := _hud()
+	return hud != null and hud.is_visible_in_tree() and hud.notice_count() > 0
+
+func _tick(delta: float) -> void:
 	_refused = null
-	if _is_subtitle_on() or _is_fight_quiet():
+	if _is_subtitle_on() or _is_fight_quiet() or _is_notice_on():
 		hold()
 		return
 	if _held:

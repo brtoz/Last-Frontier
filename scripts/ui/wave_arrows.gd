@@ -22,7 +22,13 @@ const ALARM_SEC := 3.0
 const ALARM_REPEAT_SEC := 15.0
 const ALARM_INSET := 8.0
 const RADIO := &"telsiz_yukseltici"
-const ARROW := Vector2(14, 22)
+const ARROW := Vector2(7, 14)
+## Kenardaki pas rengi ışıma: genişliği ve yüksekliği (px); alarmda ok büyür, ışıma güçlenir.
+const GLOW := Vector2(26, 150)
+const GLOW_COLOR := Color("8a4424")
+const ARROW_COLOR := Color("d1843f")
+const ALARM_COLOR := Color("c2502f")
+const ALARM_GROW := 2.0
 const EDGE := 6.0
 ## Okların ekran yüksekliğine oranı: üstte HUD, altta kontroller var.
 const HEIGHT_RATIO := 0.46
@@ -109,6 +115,14 @@ func arrow_rect(side: int) -> Rect2:
 	var x := ins.x + EDGE if side == 0 else size.x - ins.z - EDGE - ARROW.x
 	return Rect2(Vector2(x, size.y * HEIGHT_RATIO - ARROW.y * 0.5), ARROW)
 
+## Akşam, lider evdeyken uyarı bu yanda yanıyor mu (görev oku o yanda yer verir). Uzaktaki lidere eve dönüş yönünü
+## görev oku gösterir, orada sönmez.
+func warns_at_dusk(side: int) -> bool:
+	if not _is_dusk() or not sides().has(side):
+		return false
+	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
+	return player != null and SettlementBounds.contains(get_tree(), player.global_position.x, size.x * 0.5)
+
 func _is_dusk() -> bool:
 	var wm := _wave_manager()
 	return wm != null and not DayNightManager.is_night() \
@@ -147,13 +161,16 @@ func _draw() -> void:
 	for side in _drawn:
 		var r := arrow_rect(side)
 		if is_alarmed(side):
-			var on := fmod(_time, 0.4) < 0.2
+			var beat := 0.72 + 0.28 * sin(_time * TAU * 2.2)
+			_draw_glow(side, 0.75 * beat)
 			r.position.x += ALARM_INSET if side == 0 else -ALARM_INSET  # büyüyen ok kenardan taşmasın
-			_draw_arrow(r, side, Color(UiStyle.INK, 1.0), 6.0)
-			_draw_arrow(r, side, UiStyle.LAMP if on else UiStyle.BAD, 4.0)
+			_draw_arrow(r, side, Color(UiStyle.INK, 0.9), ALARM_GROW + 1.5)
+			_draw_arrow(r, side, ARROW_COLOR.lerp(ALARM_COLOR, beat), ALARM_GROW)
 		else:
-			_draw_arrow(r, side, Color(UiStyle.INK, alpha), 2.0)
-			_draw_arrow(r, side, Color(UiStyle.BAD, alpha), 0.0)
+			if urgent:
+				_draw_glow(side, 0.34 * alpha)
+			_draw_arrow(r, side, Color(UiStyle.INK, 0.55 * alpha), 1.5)
+			_draw_arrow(r, side, Color(ARROW_COLOR, 0.8 * alpha), 0.0)
 		var text := count_text(side)
 		if text != "":
 			var font := get_theme_default_font()
@@ -161,6 +178,20 @@ func _draw() -> void:
 			var pos := Vector2(r.end.x + 5.0 if side == 0 else r.position.x - 5.0 - w, r.get_center().y + 4.0)
 			draw_string(font, pos + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE, UiStyle.INK)
 			draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE, UiStyle.PAPER)
+
+## Kenardan içeri sönen dikey ışıma: köşeleri saydam üç dörtgen.
+func _draw_glow(side: int, alpha: float) -> void:
+	var x0 := 0.0 if side == 0 else size.x
+	var x1 := x0 + (GLOW.x if side == 0 else -GLOW.x)
+	var c := size.y * HEIGHT_RATIO
+	var ys: Array[float] = [c - GLOW.y * 0.5, c - GLOW.y * 0.18, c + GLOW.y * 0.18, c + GLOW.y * 0.5]
+	var clear := Color(GLOW_COLOR, 0.0)
+	var full := Color(GLOW_COLOR, alpha)
+	for i in 3:
+		var a := clear if i == 0 else full
+		var b := clear if i == 2 else full
+		draw_polygon(PackedVector2Array([Vector2(x0, ys[i]), Vector2(x1, ys[i]), Vector2(x1, ys[i + 1]), Vector2(x0, ys[i + 1])]),
+				PackedColorArray([a, clear, clear, b]))
 
 ## Kenara bakan üçgen; `grow` koyu dış çizgi payı.
 func _draw_arrow(r: Rect2, side: int, color: Color, grow: float) -> void:

@@ -246,7 +246,7 @@ func _test_extractor() -> void:
 	check(keys.size() > 150, "arayüz anahtarları bulundu: %d" % keys.size())
 	check(cmp.missing.is_empty(), "en_ui.po'da eksik anahtar yok: %s" % str(cmp.missing.slice(0, 10)))
 	check(cmp.extra.is_empty(), "en_ui.po'da fazla anahtar yok: %s" % str(cmp.extra.slice(0, 10)))
-	for k in ["Yeni Oyun", "Gün %d", "İnşa et: %s (%s)", "Odun", "Kullan", "Topla", "Sol alttaki çubuğu sürükleyerek yürü."]:
+	for k in ["Yeni Oyun", "Gün %d", "İnşa et: %s (%s)", "Odun", "Kullan", "Topla", "Soldaki çubukla yürü."]:
 		check(keys.has(k), "çıkarılan anahtar: %s" % k)
 	check(not keys.has("player") and not keys.has(""), "kimlikler/boş dizge anahtar değil")
 	var ck := Extract.content_keys()

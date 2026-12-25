@@ -96,12 +96,14 @@ func _process(delta: float) -> void:
 		return
 	sync_frames()
 	update_animation()
+	if visual.sprite != null and visual.sprite.self_modulate != DayNightVisual.figure_tint:
+		visual.sprite.self_modulate = DayNightVisual.figure_tint
 	if kind == Kind.UNIT:
 		_spread(delta)
 
 ## Sıkışık duran askerin çizimini yana ve derinliğe açar (`CrowdSpread`); gövdesi yerinde kalır.
 func _spread(delta: float) -> void:
-	var goal := CrowdSpread.offset_of(body) if body.get("role") == Const.ROLE_SOLDIER else Vector2.ZERO
+	var goal := CrowdSpread.offset_of(body)
 	if visual.position != goal:
 		visual.position = visual.position.move_toward(goal, CrowdSpread.SPEED * delta)
 		visual.z_index = int(goal.y > 0.0)
