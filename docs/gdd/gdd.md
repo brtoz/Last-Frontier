@@ -357,7 +357,7 @@ Kesin üretim ve tüketim değerleri prototip aşamasında belirlenecektir.
 
 ## 7.5. Telsiz İkmali
 
-Dördüncü günden başlayarak Karargâh'ın üstünde bir halka dolar. Dolunca Karargâh'ın yanına ikmal sandığı gelir: yiyecek karşılığı metal ve (nüfusta yer varsa, günde bir kez) bir kişi bırakır. Çabuk ödenirse sonraki ikmal daha erken gelir, ödenmezse bir süre bekleyip gider. Onuncu günden sonra, depolar doluyken ikmal büyük gelir: odun, metal ve yiyecek ister, o gece askerlerin hasarını az da olsa artırır. Sayılar `data/economy/supply.tres`, karar `docs/KARARLAR.md` 115.
+Dördüncü günden başlayarak Karargâh'ın üstünde bir halka dolar. Dolunca Karargâh'ın yanına ikmal sandığı gelir: yiyecek karşılığı metal ve (nüfusta yer varsa, günde bir kez) bir kişi bırakır. Çabuk ödenirse sonraki ikmal daha erken gelir, ödenmezse bir süre bekleyip gider. Onuncu günden sonra, stok bedelin iki katına yetiyorsa ikmal büyük gelir: odun, metal ve yiyecek ister, o gece askerlerin hasarını az da olsa artırır. Deposu küçük yerleşime olağan ikmal gelmeye devam eder. Görev satırı, lider yerleşimdeyken bedeli ödenebilen ikmali söyler ve ok sandığı gösterir: olağan ikmal yıkılan giderildikten hemen sonra, büyük ikmal yapılacak başka iş kalmayınca. Bırakılan metal sandığın, gelen kişi kendi üstünde simgeyle görünür. Sayılar `data/economy/supply.tres`, karar `docs/KARARLAR.md` 115 ve 116.
 
 ---
 
@@ -409,7 +409,7 @@ Binalar seviye atlayabilir.
 - Daha hızlı inşaat.
 - Yeni üretim seçenekleri.
 
-Kilometre taşı bonusu: Karargâh seviye atlayınca ve dış duvar halkası tamamlanınca Karargâh'ın yanındaki panoda üç bonustan biri seçilir (daha hızlı toplama, ucuz silah, hızlı inşa ve onarım, geniş depo, hızlı iyileşme; savunma çarpanı yoktur). Seçim oyunu durdurmaz ve bekleyebilir. Liste `data/milestones/bonuses.tres`, karar `docs/KARARLAR.md` 115.
+Kilometre taşı bonusu: Karargâh seviye atlayınca ve dış duvar halkası tamamlanınca Karargâh'ın yanındaki panoda üç bonustan biri seçilir (daha hızlı toplama, ucuz silah, hızlı inşa ve onarım, geniş depo, hızlı iyileşme; savunma çarpanı yoktur). Seçim oyunu durdurmaz ve bekleyebilir; görev satırı, lider yerleşimdeyken ve yıkılan giderilmişken panoyu gösterir. Liste `data/milestones/bonuses.tres`, karar `docs/KARARLAR.md` 115 ve 116.
 
 ---
 

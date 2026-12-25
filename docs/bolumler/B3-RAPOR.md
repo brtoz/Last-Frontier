@@ -92,3 +92,76 @@ Yerleşim genişletildikten ve görseller yenilendikten sonra yapılan bot koşu
 - **Yalnız Brute bina çarpanı 4 → 2,5:** duvar yıkılan gece sayısı azaldı (13 gecede 5–8 yerine 1–5) ama yine dört koşunun ikisi kaybedildi.
 - **Uygulanan:** Brute `building_damage_mult` 4 → 2,5 ve duvar `max_health` 300 → 400 (seviye ve araştırma çarpanlarıyla en çok ~2060). Altı tohumun altısı finale ulaştı; sıradan gecelerde kayıp 0–3, duvar yıkılan gece 1–3, toplam kayıp 2–14.
 - Örnek küçük (altı koşu) ve bot stok dolu oynuyor; gerçek oyuncuda sonuç farklı olabilir.
+
+## Aşama 4 son denge (KARARLAR 116, 2026-12-25)
+Üç Aşama 4 dalı birleştirildikten sonra ölçüldü. Onaylı sayılara (dalga boyları, final, Brute oranı) ve 10./15. gecenin tür karışımına dokunulmadı. Örnekler küçük, aynı tohum aynı sonucu vermiyor; sayılar dağılım olarak okunmalı.
+
+### Değişen tek denge ayarı
+- Büyük ikmal ancak stok bedelin iki katına yetiyorsa gelir (`data/economy/supply.tres`, `big_stock_mult` 2,0). Depo'su tek seviye olan yerleşim (tavan 140 odun, 75 metal) gece öncesi stoğunun yarısından çoğunu %5'lik desteğe vermez; ona olağan ikmal gelmeye devam eder.
+- Bonus büyüklükleri, ikmal aralığı, destek (%5), eşlik payı ve Runner'ın tırmanma süresi değişmedi: ölçütler bunlarsız tuttu.
+
+### Ekonomi botu (baştan finale)
+| | Koşu | Kazanan | Ölen birlik | Depo dolu payı, 12-18. gün (odun / metal / yiyecek) | Tümüyle dolu gün |
+|---|---|---|---|---|---|
+| Aşama 3 | 12 | 12 | 0-1 | 0,89 / 0,90 / 0,84 | 12 koşuda 1 |
+| Aşama 4, bolluk kuralından önce | 12 | 12 | 0-2 | 0,54 / 0,32 / 0,66 | yok |
+| Aşama 4, bolluk kuralıyla (10. gün kayıtlarından) | 6 | 6 | 0-1 | 0,56 / 0,38 / 0,67 | yok |
+
+- Betik hatası yok; Karargâh hiçbir koşuda hasar almadı.
+- Gece başına bina can kaybı (Aşama 3 → Aşama 4, 12'şer koşu): 10. gece 410 → 444; 17. gece 1359 → 1389; 20. gece 3163 → 2979. 15. gece karşılaştırılamaz: Aşama 3 koşularının bir bölümünde 56, Aşama 4 koşularının hepsinde 45 zombi geldi (Denek 0'ın ertesi gecesi).
+
+### Eşli geceler (Aşama 3'ün sabah kayıtları; Aşama 3 kodu ve Aşama 4 kodu)
+| Gece | Çift | Bina can kaybı (eski → yeni) | Oran | p | Yıkımlı gece | Yaralanan asker |
+|---|---|---|---|---|---|---|
+| 17. gece (48 zombi) | 12 | 1100 → 1466 | 1,33 | 0,35 | 1 → 2 | 1,5 → 3,3 (p=0,004) |
+| 20. gece, büyük dalga (56) | 10 | 2711 → 2597 | 0,96 | 0,79 | 5 → 5 | 4,6 → 3,9 |
+| Final (60) | 10 | 3396 → 3357 | 0,99 | 0,89 | 7 → 5 | 3,8 → 4,1 |
+
+- Yeni düzen (ikmal, bonus, eşlik, keşif ödülü) geceleri kolaylaştırmadı. 17. gecede yaralanan asker arttı; eşlik kapalıyken (+1,9) ve ikmal ile bonus kapalıyken (+1,2) de sürdü, yalnız karar 113'ün kodunda +1,3 (p=0,18). Nedeni bulunamadı.
+- Final, 20. gecenin büyük dalgasından ağır: aynı kayıtlarda kayıp +760 (10 çiftin 7'sinde; p=0,21).
+- Bu geceler Aşama 3 kayıtlarından başladı: bonuslar ve ikmal o sabah açıldı, uzun oyundaki birikimli etkiyi (daha çok kişi, ucuz silah) göstermez. Onu baştan koşular gösteriyor.
+
+### Acemi sürücü (gerçek dokunuş, yalnız görev satırına uyar)
+| | Koşu | Karargâh 15-17. gece | Selim'e ikmal | Lider düşmesi | İlk gece | İlk üç gün gösterge |
+|---|---|---|---|---|---|---|
+| Aşama 3 | 8 | 8 | 7 | 36 | 25 sn | 7 |
+| Aşama 4, bolluk kuralından önce | 8 | 8 | 6 | 35 | 25 sn | 7 |
+| Aşama 4, bolluk kuralıyla (10. gün kayıtlarından) | 8 | 8 | 6 | 28 (8 gece) | - | - |
+
+- Karargâh ilk beş gün hasarsız; 3. geceye kadar işsiz aralık 0 sn.
+- Acemi olağan ikmali koşu başına 6-7 kez ödedi, üç bonusu da seçti. Bolluk kuralından sonra büyük ikmal hiç gelmedi.
+- İki koşu (aynı tohumlar, iki ölçümde de) 11-13. gecelerde dış duvarlarını yitirip toparlanamadı: 5-7 birlik öldü, hikâye 6. bölümde kaldı. Aşama 3'te böyle bir koşu vardı.
+- 17. gece (48 zombi, sıradan) 8 koşunun 8'inde 90 sn sürdü ve bina yıktı; acemi için 15. gecenin büyük dalgası kadar ağır.
+
+### Üç senaryo
+| Senaryo | Koşu | Sonuç |
+|---|---|---|
+| Hiçbir şey yapmayan oyuncu, duvarlı | 2 | 5. ve 7. gece kaybetti |
+| Hiçbir şey yapmayan oyuncu, duvarsız | 1 | 5. gece kaybetti |
+| Lider uzakta, duvarsız | 1 | 3. gece kaybetti |
+| Yalnız lider (asker ve ödeme yok) | 2 | ikisi de 5. gece kaybetti |
+| Lider ve asker | 2 | 11 gece, Karargâh hasarsız, lider birer kez düştü (10. gece) |
+
+### Karışım önerisi (uygulanmadı)
+Ayrı kopyada, aynı sabah kayıtlarından tek gecelik koşular. Lider o gün hazırlık yapmadığı için mutlak değerler gerçek oyundan ağır; kollar arasındaki fark okunmalı.
+
+| Gece | Kol | Acemi: bina can kaybı | Lideri düşen koşu | Temizlenen gece | Süre | Bot: bina can kaybı |
+|---|---|---|---|---|---|---|
+| 10. (39) | şimdiki | 2246 | 8'de 1 | 0 | 90 sn | 357 |
+| 10. | Brute tavanı 0,18 | 2400 | 2 | 0 | 90 sn | ölçülmedi |
+| 10. | Brute tavanı 0,12 | 1353 (8 çiftin 8'inde azaldı) | 2 | 3 | 74 sn | 345 |
+| 10. | Spitter tavanı 0,12 | 2121 | 2 | 1 | 89 sn | 414 |
+| 15. (56) | şimdiki | 3457 | 8'de 6 | 1 | 76 sn | 700 (45 zombi) |
+| 15. | Brute tavanı 0,18 | 2375 | 2 | 4 | 63 sn | ölçülmedi |
+| 15. | Brute tavanı 0,12 | 1580 (8'de 8) | 2 | 6 | 44 sn | 434 |
+| 15. | Spitter tavanı 0,12 | 2698 (8'de 7) | 4 | 3 | 67 sn | 746 |
+
+- 15. gecenin büyük dalgasında acemiye 14 Brute geliyor; finalde 7. Brute tavanı 0,18 (10 Brute) lider düşmesini belirgin azaltıyor ve geceyi boşaltmıyor; 0,12 geceyi 44 sn'ye indiriyor.
+- 10. gece için değişiklik gerekmiyor: acemide lider 8 koşunun 1'inde düşüyor, bot için tehdit değil.
+- Tavan bütün gecelere uygulanır; 16-19. geceler bu ayarla ölçülmedi.
+
+### Ölçülmeyenler
+- Bolluk kuralıyla baştan sona koşu (yalnız 10. günden sonrası yinelendi).
+- 15. gecede eşli gece (yeterli Aşama 3 kaydı yoktu).
+- Keşifte korumanın (karar 114) Şehir ve Sığınak yollarına etkisi; acemi asker toplamadığı için bu koşular görmez.
+- Android cihaz.

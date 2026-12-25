@@ -52,8 +52,10 @@ Projeyi Godot editöründe açmak için `project.godot` dosyasını seç. Oyun s
   - Aşama 1: köylüler kendiliğinden çalışır, bedel sahada basılı tutarak ödenir, görev satırı ve ok sıradaki işi gösterir.
   - Aşama 2: 5 günde bir duyurulan büyük dalga, 60 zombilik final, lider yalnız dururken ateş eder.
   - Aşama 3: mermi yalnız bedel, ilk günlerde üç kaynak, düşen asker köylü olur, araştırma ve büyük duvar onarımı sahada, yönetim menüsü dört sekme. Ölçümler `docs/KARARLAR.md` 108-112 içinde.
-  - Aşama 4 (sürüyor): eve yetişemeyen lider ilk yardım noktasında geceler, yerdeki silahlar tek dokunuşla dağıtılır, yıkık yerleşimde uzak hedef bekler (`docs/KARARLAR.md` 113).
-  - Aşama 4 (sürüyor): telsiz ikmali (Karargâh'ın üstünde dolan halka, yiyecek karşılığı metal ve bir kişi; 10. günden sonra büyük ikmal) ve kilometre taşı bonusu (Karargâh seviyesi ve dış duvar halkasında üç bonustan biri). `docs/KARARLAR.md` 115.
+  - Aşama 4: eve yetişemeyen lider ilk yardım noktasında geceler, yerdeki silahlar tek dokunuşla dağıtılır, yıkık yerleşimde uzak hedef bekler (`docs/KARARLAR.md` 113).
+  - Aşama 4: keşfin ödülü görünür (sandık ve bulunan kişi), peşteki asker keşifte lideri korur, boştaki asker gündüz dışarıda çalışan köylüye eşlik eder (114).
+  - Aşama 4: telsiz ikmali (Karargâh'ın üstünde dolan halka, yiyecek karşılığı metal ve bir kişi; 10. günden sonra büyük ikmal) ve kilometre taşı bonusu (Karargâh seviyesi ve dış duvar halkasında üç bonustan biri) (115).
+  - Aşama 4: üç dal birleştirildi; görev satırı ikmali ve bonusu söyler, sonraki bölümlerin hedef ve diyalogları sayıldı, son denge ölçümleri `docs/KARARLAR.md` 116 ve `docs/bolumler/B3-RAPOR.md` içinde.
 
 Gerçek Android cihaz testleri henüz yapılmadı.
 
