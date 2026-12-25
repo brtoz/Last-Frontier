@@ -38,6 +38,7 @@ extends Resource
 @export var border_fade := 80.0
 @export var border: Texture2D
 ## Ortamı olmayan komşunun taşma alanındaki eski yığınlarının yerine geçecek kaynak yerleri: tür adı -> `HarvestSource`. Yalnız görünüştür.
+## Bölgenin karşılaşma ödülleri de bunları giyer (`EncounterPoint`).
 @export var border_sources: Dictionary = {}
 
 @export_group("Yerleşim bağları")

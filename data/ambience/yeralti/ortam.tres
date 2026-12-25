@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="RegionAmbience" load_steps=41 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ambience/region_ambience.gd" id="1_amb"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/saatler.tres" id="pal"]
+[ext_resource type="Script" path="res://scripts/world/ambience/ambience_layer.gd" id="2_layer"]
+[ext_resource type="Script" path="res://scripts/world/ambience/ambience_prop.gd" id="3_prop"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/salon.png" id="t_salon"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/borular.png" id="t_borular"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/makine.png" id="t_makine"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/kolon.png" id="t_kolon"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/tavan.png" id="t_tavan"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/on_plan.png" id="t_on_plan"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_giris.png" id="t_sus_giris"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_oda.png" id="t_sus_oda"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_kulube.png" id="t_sus_kulube"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_jenerator.png" id="t_sus_jenerator"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_raf.png" id="t_sus_raf"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_masa.png" id="t_sus_masa"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_sedye.png" id="t_sus_sedye"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_varil.png" id="t_sus_varil"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/sus_moloz.png" id="t_sus_moloz"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/zemin.png" id="t_zemin"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/zemin_ot.png" id="t_zemin_ot"]
+[ext_resource type="Texture2D" path="res://assets/environment/yeralti/ortam/gecis.png" id="t_gecis"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/odul_metal.tres" id="k_odul_metal"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/odul_mermi.tres" id="k_odul_mermi"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/odul_ilac.tres" id="k_odul_ilac"]
+
+[sub_resource type="Resource" id="l_salon"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_salon")
+speed = 0.1
+bottom = 4.0
+haze = 0.58
+glow = 0.5
+
+[sub_resource type="Resource" id="l_borular"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_borular")
+speed = 0.28
+bottom = 4.0
+haze = 0.44
+glow = 0.8
+
+[sub_resource type="Resource" id="l_makine"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_makine")
+speed = 0.55
+bottom = 14.0
+haze = 0.34
+glow = 0.8
+
+[sub_resource type="Resource" id="l_kolon"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_kolon")
+speed = 0.82
+bottom = 6.0
+haze = 0.2
+glow = 0.9
+
+[sub_resource type="Resource" id="l_tavan"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_tavan")
+speed = 0.9
+pin_top = true
+haze = 0.12
+
+[sub_resource type="Resource" id="l_on_plan"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_on_plan")
+speed = 1.25
+bottom = 80.0
+front = true
+
+[sub_resource type="Resource" id="p_sus_giris"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_giris")
+at = PackedFloat32Array(2996)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_oda"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_oda")
+at = PackedFloat32Array(830)
+mirrored_at = PackedFloat32Array(415)
+
+[sub_resource type="Resource" id="p_sus_kulube"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_kulube")
+at = PackedFloat32Array(2120)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_jenerator"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_jenerator")
+at = PackedFloat32Array(1735)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_raf"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_raf")
+at = PackedFloat32Array(2050, 712)
+mirrored_at = PackedFloat32Array(1330)
+
+[sub_resource type="Resource" id="p_sus_masa"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_masa")
+at = PackedFloat32Array(1140, 306)
+mirrored_at = PackedFloat32Array(1990)
+
+[sub_resource type="Resource" id="p_sus_sedye"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_sedye")
+at = PackedFloat32Array(1180)
+mirrored_at = PackedFloat32Array(158)
+
+[sub_resource type="Resource" id="p_sus_varil"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_varil")
+at = PackedFloat32Array(2408, 1640)
+mirrored_at = PackedFloat32Array(1050)
+
+[sub_resource type="Resource" id="p_sus_moloz"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_moloz")
+at = PackedFloat32Array(2368, 1410, 505, 90)
+mirrored_at = PackedFloat32Array(1950, 980)
+
+[resource]
+script = ExtResource("1_amb")
+palette = ExtResource("pal")
+layers = Array[ExtResource("2_layer")]([SubResource("l_salon"), SubResource("l_borular"), SubResource("l_makine"), SubResource("l_kolon"), SubResource("l_tavan"), SubResource("l_on_plan")])
+props = Array[ExtResource("3_prop")]([SubResource("p_sus_giris"), SubResource("p_sus_oda"), SubResource("p_sus_kulube"), SubResource("p_sus_jenerator"), SubResource("p_sus_raf"), SubResource("p_sus_masa"), SubResource("p_sus_sedye"), SubResource("p_sus_varil"), SubResource("p_sus_moloz")])
+open_sky = false
+border_fade = 20.0
+ground = ExtResource("t_zemin")
+ground_front = ExtResource("t_zemin_ot")
+border = ExtResource("t_gecis")
+border_sources = {
+"metal": ExtResource("k_odul_metal"),
+"ammo": ExtResource("k_odul_mermi"),
+"medicine": ExtResource("k_odul_ilac")
+}

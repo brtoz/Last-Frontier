@@ -230,6 +230,8 @@ Arka katman en çok yedidir, doku en çok 1024 px'tir. Kamera yüksekliği her b
 **Sınır.** Elle ayar gerekmez:
 - Komşunun da ortamı varsa geçiş tam sınır çizgisindedir. Katmanlar 160 px içinde noktalanarak değişir, gökyüzü yaklaşık 700 px içinde yumuşar. Araya tek bir sınır çizimi konur; sahne ağacında sonra gelen bölgenin `border`'ı kullanılır.
 - Komşunun ortamı yoksa ortam 480 px taşar, sonuna `border` konur ve oradaki eski yığınlar `border_sources` ile giydirilir. Komşu ortam alınca bu kendiliğinden kalkar.
+- Karşılaşma ödülü de bölgenin `border_sources` çizimiyle görünür; bölge, karşılaşmasındaki her ödül türü için bir çizim verir.
+- Katmanın `glow` değeri (0-1) o katmandaki lamba tonlarını (`#f5c542`, `#ffe9a0`, `#d9973c`) pus ve gece boyasından korur; uzaktaki pencere ve kapı ışığı bununla yanar. Bu katmanda aynı tonlar yaprak için kullanılmaz.
 - `border`: 420 px genişe kadar, 226 px'e kadar boy, iki yana alçalan, dibi kapalı tek parça (koru, çöken duvar, konteyner yığını). Kapı ve engel sahneleri onun önünde durur.
 
 **Karakter.** Geceleyin kenar ışığı ay yönündendir (sağ üst): lider sıcak, birlik mavi, zombi soluk yeşil (`RimLight`). Bölge ışığı bu üç rengi bastıracak kadar doygun olmaz.

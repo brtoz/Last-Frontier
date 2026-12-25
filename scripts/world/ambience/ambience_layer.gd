@@ -15,6 +15,8 @@ extends Resource
 ## Pus rengine karışma payı (uzak katmanda büyük) ve genel saydamlık.
 @export_range(0.0, 1.0) var haze := 0.3
 @export_range(0.0, 1.0) var alpha := 1.0
+## Çizimdeki lambaların (açık sıcak renkli pikseller) gece ve pusta parlak kalma payı; 0: lamba da herkes gibi söner.
+@export_range(0.0, 1.0) var glow := 0.0
 ## Ön plan: karakterlerin önünde, dünyanın ışığıyla (gece rengi, lamba) çizilir.
 @export var front := false
 ## Bu grafik kalitesinden aşağıda çizilmez (0 düşük, 1 orta, 2 yüksek).
