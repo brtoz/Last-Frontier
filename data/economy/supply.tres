@@ -23,6 +23,7 @@ big_cost = {
 &"metal": 40,
 &"wood": 80
 }
+big_stock_mult = 2.0
 support_effects = {
 &"soldier_damage": 1.05
 }

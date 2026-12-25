@@ -386,8 +386,8 @@ msgstr "One of those big ones is coming again. Can we bring it down before it wr
 msgid "Denek 0 ilk hastaydı, tedavinin en uzun etkisinde kalan kişi. Durmayacak, Lider. Öldürülene kadar her gece gelecek."
 msgstr "Denek 0 was the first patient, under the treatment longer than anyone. It won't stop, Leader. It will come every night until it's killed."
 
-msgid "Duvarlardan biri hasar aldı. Tam cana getirmezsek bir sonraki gece yıkılır."
-msgstr "One of the walls is damaged. If we don't repair it to full health, it falls tomorrow night."
+msgid "Duvarlardan biri hasar aldı. Onartmazsak bir sonraki gece yıkılır."
+msgstr "One of the walls is damaged. If we don't have it repaired, it falls tomorrow night."
 
 msgid "Kasaba'daki eczacı hâlâ eczanenin arka odasında saklanıyormuş. Onu getirirsek yaralılarımıza bakacak biri olur."
 msgstr "The pharmacist in the Town is still hiding in the pharmacy's back room. Bring her here and we'll have someone to tend our wounded."
@@ -755,11 +755,11 @@ msgstr "Kill Denek 0"
 msgid "Çatlak Duvar"
 msgstr "Cracked Wall"
 
-msgid "Hasarlı bir duvarı tam cana getir."
-msgstr "Repair a damaged wall to full health."
+msgid "Hasarlı bir duvarı onart: ağır hasarın bedeli duvarın üstünde ödenir, hafif hasarı köylüler kendiliğinden giderir."
+msgstr "Get a damaged wall repaired: heavy damage is paid for at the wall, villagers fix light damage on their own."
 
-msgid "Hasarlı bir duvarı tam cana getir"
-msgstr "Repair a damaged wall to full health"
+msgid "Hasarlı bir duvarı onart"
+msgstr "Get a damaged wall repaired"
 
 msgid "Kasabanın Eczacısı"
 msgstr "The Town Pharmacist"

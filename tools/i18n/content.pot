@@ -492,7 +492,7 @@ msgid "Duvar kaybetmeden bir Brute'u etkisiz hâle getir"
 msgstr ""
 
 #: data/dialogues/yan_duvar_onarimi.tres
-msgid "Duvarlardan biri hasar aldı. Tam cana getirmezsek bir sonraki gece yıkılır."
+msgid "Duvarlardan biri hasar aldı. Onartmazsak bir sonraki gece yıkılır."
 msgstr ""
 
 #: data/dialogues/bolum3_baslangic.tres
@@ -772,11 +772,11 @@ msgid "Hasar +%25, atış hızı +%20"
 msgstr ""
 
 #: data/quests/yan_duvar_onarimi.tres
-msgid "Hasarlı bir duvarı tam cana getir"
+msgid "Hasarlı bir duvarı onart"
 msgstr ""
 
 #: data/quests/yan_duvar_onarimi.tres
-msgid "Hasarlı bir duvarı tam cana getir."
+msgid "Hasarlı bir duvarı onart: ağır hasarın bedeli duvarın üstünde ödenir, hafif hasarı köylüler kendiliğinden giderir."
 msgstr ""
 
 #: data/buildings/hospital.tres data/regions/hastane.tres scenes/world/regions/hastane.tscn

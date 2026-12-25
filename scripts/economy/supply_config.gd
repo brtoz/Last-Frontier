@@ -19,8 +19,12 @@ extends Resource
 ## Bir günde ikmalle gelebilecek en çok kişi. Kişi yalnız nüfus sınırının altında gelir; ertesi sabah kampa yeni
 ## kimse gelmez (`SurvivorCamp`).
 @export var people_per_day := 1
-## Büyük ikmal: bu günden başlayarak, geldiği an stok bedelini karşılıyorsa ve o gece için alınmadıysa gelir.
-## Kaynak ve kişi bırakmaz; o gecenin sonuna kadar `support_effects` çarpanlarını verir (TechManager anahtarları).
+## Büyük ikmal: bu günden başlayarak, geldiği an stok bedelin `big_stock_mult` katını karşılıyorsa ve o gece için
+## alınmadıysa gelir. Kaynak ve kişi bırakmaz; o gecenin sonuna kadar `support_effects` çarpanlarını verir (TechManager
+## anahtarları).
 @export var big_from_day := 10
 @export var big_cost: Dictionary = {&"wood": 80, &"metal": 40, &"food": 25}
+## Büyük ikmal ancak ödendikten sonra da elde bolca kalacaksa gelir (KARARLAR 116): deposu küçük yerleşim (Depo kurmamış,
+## 140 odun ve 75 metal tavanlı) gece öncesi stoğunun yarısından çoğunu buna vermesin; ona olağan ikmal gelmeye devam eder.
+@export var big_stock_mult := 2.0
 @export var support_effects: Dictionary = {&"soldier_damage": 1.05}

@@ -11,6 +11,9 @@ class_name NightPrep
 ## Yerde vurulan bir askerin silahı duruyorsa (KARARLAR 109) yıkık duvardan hemen sonra o gelir: bedelsizdir; onay bekleyen onarım ondan sonradır.
 ## 10. günden sonra savaşabilecek asker azaldıysa silah askısı da onarımdan ve yükseltmeden önce gelir (`_urgent_stands`).
 ## 10. günden (`ResearchTree.guide_from_day`) başlayarak duvar onarımından hemen sonra Araştırma Masası'nın önerdiği araştırma gelir.
+## Telsiz ikmali ve kilometre taşı bonusu (KARARLAR 116): bekleyen olağan ikmal, yıkılan giderildikten hemen sonra söylenir
+## (bedeli yalnız yiyecektir, 60 sn bekler); seçim bekleyen bonus onarımdan sonra (bedelsizdir, beklemez); büyük ikmal en sonda,
+## kazıktan önce: depoda artan kaynağın harcamasıdır, duvarın ve binanın önüne geçmez.
 ## Aynı sıra, uzak hedefi yarına kalan (`DayTrip`) ya da yolu açılan görevin satırında da kullanılır (`step`).
 
 const TEXT_RECRUIT := "Geceye hazırlan: kamptan birini işe al"  # i18n
@@ -23,6 +26,9 @@ const TEXT_REPAIR := "Geceye hazırlan: hasarlı duvarı onart"  # i18n
 const TEXT_HQ := "Geceye hazırlan: Karargâh'ı geliştir"  # i18n
 const TEXT_RESEARCH := "Geceye hazırlan: Araştırma Masası'nda araştırma başlat"  # i18n
 const TEXT_BUILD := "Geceye hazırlan: yeni bir bina kur"  # i18n
+const TEXT_SUPPLY := "İkmal bekliyor: Karargâh'ın yanında yiyecekle öde"  # i18n
+const TEXT_BIG_SUPPLY := "Büyük ikmal bekliyor: Karargâh'ın yanında öde"  # i18n
+const TEXT_BONUS := "Karargâh'ın yanındaki panodan bir bonus seç"  # i18n
 const TEXT_WAIT := "Geceyi duvarın arkasında bekle"  # i18n
 const TEXT_WAIT_DAY := "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"  # i18n
 const TEXT_HORDE := "Beşinci geceye hazırlan: duvarları güçlendir"  # i18n
@@ -37,6 +43,7 @@ const STEP_TEXTS := {
 	&"walls": [TEXT_WALLS, TEXT_HORDE], &"recruit": [TEXT_RECRUIT, TEXT_HORDE_RECRUIT], &"arm": [TEXT_ARM, TEXT_HORDE_ARM],
 	&"weapon": [TEXT_WEAPON, TEXT_HORDE_WEAPON],
 	&"repair": [TEXT_REPAIR, TEXT_HORDE_REPAIR], &"research": [TEXT_RESEARCH, TEXT_RESEARCH],
+	&"supply": [TEXT_SUPPLY, TEXT_SUPPLY], &"big_supply": [TEXT_BIG_SUPPLY, TEXT_BIG_SUPPLY], &"bonus": [TEXT_BONUS, TEXT_BONUS],
 	&"hq": [TEXT_HQ, TEXT_HORDE_HQ], &"build": [TEXT_BUILD, TEXT_HORDE_BUILD], &"stakes": [TEXT_WALLS, TEXT_HORDE],
 }
 const WAVES: WaveConfig = preload("res://data/zombies/wave_config.tres")
@@ -120,10 +127,16 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	var few := _urgent_stands(tree, reserve)
 	if not few.is_empty():
 		return [&"arm", few]
+	var drop := _supply(tree, false, reserve)
+	if not drop.is_empty():
+		return [&"supply", drop]
 	var walls := _wall_sites(tree, reserve)
 	var broken := walls.filter(func(i: Interactable) -> bool: return (i as BuildSite).repair_wall() != null)
 	if not broken.is_empty():
 		return [&"repair", broken]
+	var board := _bonus_board(tree)
+	if not board.is_empty():
+		return [&"bonus", board]
 	var desks := _research_desks(tree, reserve)
 	if not desks.is_empty():
 		return [&"research", desks]
@@ -148,6 +161,9 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	var plots := _open_plots(tree, reserve)
 	if not plots.is_empty():
 		return [&"build", plots]
+	var big := _supply(tree, true, reserve)
+	if not big.is_empty():
+		return [&"big_supply", big]
 	if walls.is_empty():
 		return []
 	return [&"stakes", walls]
@@ -157,6 +173,28 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 static func is_broken(tree: SceneTree) -> bool:
 	return _missing_walls(tree).any(func(i: Interactable) -> bool: return (i as BuildSite).was_destroyed) \
 			or not _loose_weapons(tree).is_empty() or not _urgent_stands(tree).is_empty()
+
+## Bedeli şimdi ödenebilen bekleyen ikmal sandığı (`big`: büyük ikmal mi); yoksa boş.
+static func _supply(tree: SceneTree, big: bool, reserve := {}) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	var sm := SupplyManager.find(tree)
+	if sm == null or not sm.is_waiting() or sm.is_big() != big:
+		return out
+	for n in tree.get_nodes_in_group(Const.GROUP_INTERACTABLES):
+		if n is SupplyDrop and (n as SupplyDrop).can_interact(null):
+			out.append(n)
+	return affordable(out, reserve)
+
+## Seçim bekleyen kilometre taşı panosu; yoksa boş.
+static func _bonus_board(tree: SceneTree) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	var mm := MilestoneManager.find(tree)
+	if mm == null or not mm.has_pending():
+		return out
+	for n in tree.get_nodes_in_group(Const.GROUP_INTERACTABLES):
+		if n is MilestonePoint and (n as MilestonePoint).can_interact(null):
+			out.append(n)
+	return out
 
 ## Yerleşim ayakta mı: iki yanın en içteki duvarı kurulu ve savaşabilecek asker `prep_min_soldiers` ya da fazla.
 ## Yıkılanı gidermeden uzağa çıkma muafiyeti yalnız böyle yerleşime tanınır (`DayTrip.holds_for_repairs`).

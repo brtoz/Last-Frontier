@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_dlg")
 id = &"yan_duvar_onarimi"
-lines = Array[Dictionary]([{"speaker": "Ece", "text": "Duvarlardan biri hasar aldı. Tam cana getirmezsek bir sonraki gece yıkılır."}])
+lines = Array[Dictionary]([{"speaker": "Ece", "text": "Duvarlardan biri hasar aldı. Onartmazsak bir sonraki gece yıkılır."}])
 choices = PackedStringArray()
 pauses_game = false

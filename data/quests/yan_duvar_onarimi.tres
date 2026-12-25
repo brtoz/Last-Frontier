@@ -7,14 +7,14 @@
 [sub_resource type="Resource" id="Obj_1"]
 script = ExtResource("2_obj")
 type = "flag"
-description = "Hasarlı bir duvarı tam cana getir"
+description = "Hasarlı bir duvarı onart"
 target = "duvar_onarildi"
 
 [resource]
 script = ExtResource("1_quest")
 id = &"yan_duvar_onarimi"
 title = "Çatlak Duvar"
-description = "Hasarlı bir duvarı tam cana getir."
+description = "Hasarlı bir duvarı onart: ağır hasarın bedeli duvarın üstünde ödenir, hafif hasarı köylüler kendiliğinden giderir."
 prerequisite_quests = PackedStringArray("bolum3_buyuk_saldiri")
 auto_start = true
 objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1")])

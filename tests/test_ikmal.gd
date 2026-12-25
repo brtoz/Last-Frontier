@@ -242,6 +242,9 @@ func _test_camp() -> void:
 func _test_big() -> void:
 	var cfg := supply.config
 	var big := Interactable.typed_cost(cfg.big_cost)
+	# Depo kurulmamış test haritasında tavan bedelin iki katına yetmez: bolluk şartı (KARARLAR 116, `test_birlesim4`) burada kapalı.
+	var stock_mult := cfg.big_stock_mult
+	cfg.big_stock_mult = 1.0
 	DayNightManager.day = cfg.big_from_day
 	_stock(5)
 	if supply.is_waiting():
@@ -274,6 +277,7 @@ func _test_big() -> void:
 	DayNightManager.day += 1
 	EventBus.day_started.emit(DayNightManager.day)
 	check(not supply.has_support() and is_equal_approx(TechManager.modifier(&"soldier_damage"), base), "destek sabah biter")
+	cfg.big_stock_mult = stock_mult
 
 func _test_supply_save() -> void:
 	var cfg := supply.config

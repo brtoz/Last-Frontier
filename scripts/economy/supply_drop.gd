@@ -9,6 +9,8 @@ extends Interactable
 @export var ring_offset := Vector2(-34.0, -106.0)
 @export var ring_radius := 9.0
 @export var ring_width := 3.0
+## Gelen kişi sandığın bu kadar (px) yanında belirir: kazanç işaretleri (kaynak ve kişi) üst üste binmesin.
+@export var person_offset := 18.0
 
 const RING_BACK := Color(UiStyle.INK, 0.75)
 ## Sandık çizimi (terk edilmiş deponun karesi); dosya yoksa yer tutucu çokgenler görünür.
@@ -37,6 +39,10 @@ func _ready() -> void:
 		_sprite.offset = Vector2(-CRATE_REGION.size.x * 0.5, -CRATE_REGION.size.y)
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_placeholder.visible = tex == null
+	# Bırakılan kaynak sandığın üstünde simgeyle görünür (keşif sandığıyla aynı işaret, KARARLAR 114).
+	EventBus.supply_delivered.connect(func(reward: Dictionary, _person: bool, _big: bool) -> void:
+		if not reward.is_empty():
+			GainMarker.show_loot(self, reward))
 	_refresh()
 
 func _process(_delta: float) -> void:
@@ -110,5 +116,5 @@ func top_y() -> float:
 	return -34.0
 
 func _on_interact(_actor: Node) -> void:
-	if _manager == null or not _manager.pay(global_position.x):
+	if _manager == null or not _manager.pay(global_position.x + person_offset):
 		deny()

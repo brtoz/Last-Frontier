@@ -4,7 +4,7 @@ extends Node
 ## gelir (`SupplyDrop`). Basılı tutup yiyecek ödenince metal ve (nüfus sınırının altındaysa, günde en çok
 ## `people_per_day`) bir işçi bırakır. Geldikten sonra `quick_sec` içinde ödenirse sonraki halka daha kısa sürede
 ## dolar; `wait_sec` içinde ödenmezse gider ve halka baştan dolar. Gece sayaçlar durur.
-## Büyük ikmal (`big_from_day`): stok bedelini karşılıyorsa odun, metal ve yiyecek ister; o gecenin sonuna kadar
+## Büyük ikmal (`big_from_day`): stok bedelin `big_stock_mult` katını karşılıyorsa gelir, odun, metal ve yiyecek ister; o gecenin sonuna kadar
 ## `support_effects` çarpanlarını verir (TechManager çarpan kaynağı). Depolar dolunca harcanacak yer budur.
 ## Durum sahnedeki bu düğümdedir (Karargâh yüklemede yeniden kurulur); kayıt kimliği `supply`. Eski kayıtta yoktur:
 ## halka o günün başındaki gibi kurulur.
@@ -75,9 +75,16 @@ func _unlock() -> void:
 func _arrive() -> void:
 	state = State.WAITING
 	_waited = 0.0
-	_big = DayNightManager.day >= config.big_from_day and not has_support() \
-			and ResourceManager.can_afford(Interactable.typed_cost(config.big_cost))
+	_big = DayNightManager.day >= config.big_from_day and not has_support() and ResourceManager.can_afford(_big_stock())
 	EventBus.supply_arrived.emit(_big)
+
+## Büyük ikmalin gelmesi için elde bulunması gereken stok: bedelin `big_stock_mult` katı (yukarı yuvarlanır).
+func _big_stock() -> Dictionary:
+	var out := {}
+	var cost_big := Interactable.typed_cost(config.big_cost)
+	for type: StringName in cost_big:
+		out[type] = ceili(int(cost_big[type]) * maxf(config.big_stock_mult, 1.0))
+	return out
 
 func _leave() -> void:
 	_restart(config.interval_sec)
@@ -179,7 +186,10 @@ func _add_person(x: float) -> void:
 		_people_day = DayNightManager.day
 		_people_today = 0
 	_people_today += 1
-	EventBus.survivor_rescued.emit(um.spawn_unit(Const.ROLE_WORKER, Vector2(x, 0.0)))
+	var u := um.spawn_unit(Const.ROLE_WORKER, Vector2(x, 0.0))
+	EventBus.survivor_rescued.emit(u)
+	# Keşifte bulunan kişiyle aynı işaret (KARARLAR 114): katılan kişinin üstünde rol simgesi ve "+1".
+	GainMarker.show_person(u)
 
 func _on_day_started(_day: int) -> void:
 	# Dün alınan gece desteği bitti.

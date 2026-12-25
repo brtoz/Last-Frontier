@@ -161,7 +161,39 @@ func choices(limit := 3) -> Array[ResearchData]:
 	for r in available():
 		if not out.has(r):
 			out.append(r)
+	# Etkin bir görevin istediği araştırma (ya da ona giden açık ön şart) balonda görünür olsun (KARARLAR 116): öneri
+	# sırasında geride kalıyorsa son kartın yerini alır. Sıranın başına geçmez: masada varsayılan ödeme değişmez.
+	var wanted := quest_wanted()
+	if wanted != null and limit > 0 and out.find(wanted) >= limit:
+		out.erase(wanted)
+		out.insert(limit - 1, wanted)
 	return out.slice(0, limit)
+
+## Etkin görevlerin şimdiki hedefinin istediği araştırma açıksa o, değilse ön şart zincirindeki ilk açık araştırma; yoksa null.
+func quest_wanted() -> ResearchData:
+	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
+	if qm == null:
+		return null
+	for qid in qm.active_quests():
+		var o := qm.current_objective(qid)
+		if o == null or StringName(o.type) != QuestObjective.RESEARCH:
+			continue
+		var open := _first_open(StringName(o.target), 0)
+		if open != null:
+			return open
+	return null
+
+func _first_open(id: StringName, depth: int) -> ResearchData:
+	var r := get_research(id)
+	if r == null or depth > 8 or is_done(id):
+		return null
+	if status(id) == Status.AVAILABLE:
+		return r
+	for p in r.prerequisites:
+		var open := _first_open(p, depth + 1)
+		if open != null:
+			return open
+	return null
 
 ## Balondaki seçim; `&""` seçimi kaldırır.
 func pick(id: StringName) -> void:
