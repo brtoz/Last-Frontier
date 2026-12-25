@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://data/quests/documents/gizli/hemsire_notu.tres" id="a4_doc"]
 [ext_resource type="PackedScene" path="res://scenes/story/recording_pickup.tscn" id="b2_tape"]
 [ext_resource type="Resource" path="res://data/story/recordings/leyla_ses_notu.tres" id="b2_rec_leyla_ses_notu"]
+
+[ext_resource type="PackedScene" path="res://scenes/story/first_aid.tscn" id="first_aid"]
 
 [node name="Region_hastane" type="Node2D"]
 script = ExtResource("1_region")
@@ -181,3 +183,6 @@ position = Vector2(2300, 0)
 
 [node name="Tape_leyla_ses_notu" parent="StoryMarkers/TapeSpot1" instance=ExtResource("b2_tape")]
 recording = ExtResource("b2_rec_leyla_ses_notu")
+
+[node name="IlkYardim" parent="StoryMarkers" instance=ExtResource("first_aid")]
+position = Vector2(130, 0)

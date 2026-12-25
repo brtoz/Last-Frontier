@@ -323,7 +323,12 @@ func _test_quest_one_line() -> void:
 					label.visible = true
 					hud.layout()
 					check(hud.quest_rect().size.y <= one and hud.quest_rect().end.x <= 640.0, "%s görev tek satır: '%s' %s" % [lang, label.text, hud.quest_rect()])
-		var texts := [QuestTarget.TEXT_CLEARING, QuestManager.TEXT_GO_HOME, QuestManager.TEXT_NIGHT_OUT, QuestManager.TEXT_HEAL, NightPrep.TEXT_WAIT, NightPrep.TEXT_WAIT_DAY]
+					# Bir güne sığmayan hedef (bölge dışına yol): dönüş uyarısı da sığmalı.
+					if not QuestManager.HOME_TYPES.has(StringName(o.type)) and String(q.id).trim_prefix("bolum").to_int() >= 5:
+						label.text = tr("Görev: %s") % (tr(QuestManager.TEXT_LATE) % tr(text))
+						hud.layout()
+						check(hud.quest_rect().size.y <= one and hud.quest_rect().end.x <= 640.0, "%s dönüş uyarısı tek satır: '%s'" % [lang, label.text])
+		var texts := [QuestTarget.TEXT_CLEARING, QuestManager.TEXT_GO_HOME, QuestManager.TEXT_NIGHT_OUT, QuestManager.TEXT_HEAL, QuestManager.TEXT_HEAL_NEAR, NightPrep.TEXT_WAIT, NightPrep.TEXT_WAIT_DAY]
 		for pair: Array in NightPrep.STEP_TEXTS.values():
 			texts.append_array(pair)
 		for text: String in texts:

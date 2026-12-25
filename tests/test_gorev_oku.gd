@@ -320,6 +320,7 @@ func _test_horde_day(line: Callable, goal: String, kemal: float) -> void:
 func _test_healing(line: Callable, goal: String, kemal: float) -> void:
 	const Q5 := &"bolum5_askeri_bolge"
 	const HEAL := "Görev: Yaralısın: önce Karargâh'ın yanında iyileş"
+	const NEAR := "Görev: Yaralısın: yakındaki ilk yardımda iyileş"
 	var hq_x := _site("Headquarters").global_position.x
 	var cfg := DayTrip.CONFIG
 	var hp := player.health
@@ -360,14 +361,14 @@ func _test_healing(line: Callable, goal: String, kemal: float) -> void:
 	check(line.call(20.0, road).contains(goal), "yolda yarı can geri çağırmaz: %s" % hud.quest_text())
 	set_hp.call(0.3)
 	check(line.call(29.0, kemal - cfg.trip_heal_near_px + 5.0).contains(goal), "hedefin dibindeki ağır yaralı onu bitirir: %s" % hud.quest_text())
-	check(line.call(30.0, hq_x + (kemal - hq_x) * 0.6) == HEAL, "ağır yaralı, hedef yerleşimden yakın olsa da döner: %s" % hud.quest_text())
-	check(line.call(31.0, road) == HEAL, "yolun başında ağır yaralı döner: %s" % hud.quest_text())
+	check(line.call(30.0, hq_x + (kemal - hq_x) * 0.6) == NEAR, "ağır yaralı, hedef yakın olsa da önce ilk yardıma: %s" % hud.quest_text())
+	check(line.call(31.0, road) == NEAR, "yolun başında ağır yaralı iyileşmeye: %s" % hud.quest_text())
 	# Hedefi bitirince sonraki hedefte yeniden sorulur.
 	line.call(32.0, kemal - 50.0)
 	qm._active.assign([{"id": Q5, "objective": 2, "progress": 0}])
 	var next_x := qm._trip_x(Q5)
 	hud.refresh_quest()
-	check(absf(next_x - kemal + 50.0) > cfg.trip_heal_near_px and line.call(33.0, kemal - 50.0) == HEAL, "sonraki hedefe (%.0f, Kemal %.0f) ağır yaralı yollanmaz: %s" % [next_x, kemal, hud.quest_text()])
+	check(absf(next_x - kemal + 50.0) > cfg.trip_heal_near_px and line.call(33.0, kemal - 50.0) == NEAR, "sonraki hedefe (%.0f, Kemal %.0f) ağır yaralı yollanmaz: %s" % [next_x, kemal, hud.quest_text()])
 	qm._active.assign([{"id": Q5, "objective": 1, "progress": 0}])
 	line.call(34.0, road)
 	# İyileştiğinde geç kaldıysa hedef sabaha kalır; kilitlenmez.
@@ -401,6 +402,39 @@ func _test_healing(line: Callable, goal: String, kemal: float) -> void:
 	check(hud.quest_text() == "Görev: Yerleşime dön", "yerleşimdeki hedefte can sorulmaz: %s" % hud.quest_text())
 	qm._active.assign([{"id": Q5, "objective": 1, "progress": 0}])
 	set_hp.call(1.0)
+
+## Yolda ağır yaralanan lider en yakın iyileşme yerine yollanır; eve dönen, yolunun gerisine çevrilmez.
+func _test_way_healing(line: Callable) -> void:
+	const Q5 := &"bolum5_askeri_bolge"
+	var hq_x := _site("Headquarters").global_position.x
+	var posts := get_tree().get_nodes_in_group(StoryPoint.GROUP_HEAL).filter(func(n: Node) -> bool: return (n as StoryPoint).heals_slowly)
+	check(posts.size() == 7, "her dış bölgede ilk yardım (%d)" % posts.size())
+	var x := RegionManager.get_region(&"kasaba").global_position.x + 2870.0
+	check(is_equal_approx(QuestTarget.heal_x(get_tree(), x + 100.0), x) and is_equal_approx(QuestTarget.heal_x(get_tree(), hq_x + 300.0), hq_x), "yolda en yakın yer")
+	check(is_equal_approx(QuestTarget.heal_x(get_tree(), x - 200.0, true), hq_x), "eve dönen geri çevrilmez")
+	DayNightManager.day = 26
+	player.health.set_health(player.health.max_health * 0.3)
+	EventBus.player_died.emit()
+	check(line.call(30.0, x + 300.0) == "Görev: Yaralısın: yakındaki ilk yardımda iyileş", "yaralı ilk yardıma: %s" % hud.quest_text())
+	check(is_equal_approx(qm.target_x(Q5, x + 300.0), x) and qm.main_build_sites().is_empty(), "ok ilk yardımı gösterir")
+	player.health.set_health(player.health.max_health * 0.8)
+	check(line.call(31.0, x).contains("ilk yardımda"), "can dolana kadar sürer: %s" % hud.quest_text())
+	# Hedef yerleşimdeyken de ("Yerleşime dön") yoldaki ağır yaralı önce iyileşir; hafif yaralı yürür.
+	var trip := qm._active.duplicate(true)
+	qm._active.assign([{"id": &"bolum6_ipuclari", "objective": 3, "progress": 0}])
+	player.health.set_health(player.health.max_health * 0.3)
+	check(line.call(31.5, x + 300.0) == "Görev: Yaralısın: yakındaki ilk yardımda iyileş", "eve dönen ağır yaralı ilk yardıma: %s" % hud.quest_text())
+	player.health.set_health(player.health.max_health * 0.8)
+	check(line.call(31.5, x + 300.0) == "Görev: Yaralısın: yakındaki ilk yardımda iyileş", "başlayan iyileşme can dolana kadar sürer: %s" % hud.quest_text())
+	player.health.set_health(player.health.max_health)
+	check(line.call(31.6, x + 300.0) == "Görev: Yerleşime dön", "sağlam lider eve yürür: %s" % hud.quest_text())
+	player.health.set_health(player.health.max_health * 0.5)
+	check(line.call(31.7, x + 300.0) == "Görev: Yerleşime dön", "hafif yaralı lider eve yürür: %s" % hud.quest_text())
+	player.health.set_health(player.health.max_health * 0.3)
+	check(is_equal_approx(qm.target_x(&"bolum6_ipuclari", x + 300.0), x), "ağır yaralının oku ilk yardımı gösterir")
+	qm._active.assign(trip)
+	player.health.set_health(player.health.max_health)
+	check(not line.call(32.0, x).contains("Yaralısın"), "dolunca biter: %s" % hud.quest_text())
 
 ## Yönlendirme metni bir an değişip geri dönerse satır kıpırdamaz; yazılan metin en az bir saniye durur.
 func _test_settle(line: Callable, goal: String) -> void:
@@ -459,8 +493,14 @@ func _test_later_targets() -> void:
 		var x: float = at.call(t[0], t[1])
 		check(not is_nan(x) and signf(x) == t[2], "%s %s yönü doğru (%.0f)" % [t[0], t[1], x])
 	await _test_paid_obstacle()
+	# Askersiz haritada silahlandırma araya girmesin (`test_kayip` dener).
+	var guards: Array[Unit] = []
+	for i in DayTrip.CONFIG.prep_min_soldiers:
+		guards.append(_um().spawn_unit(Const.ROLE_SOLDIER, Vector2(20.0 * i, 0), 1.0))
 	await _test_day_trip()
 	await _test_goods()
+	for u in guards:
+		u.remove_silently()
 	check(is_nan(at.call(QuestObjective.KILL, "")) and is_nan(at.call(QuestObjective.COLLECT, "food")), "yeri olmayan hedefte ok yok")
 
 ## Yerleşimden götürülecek malzeme (Selim'in ikmali) eksikken satır lideri kampa yollamaz, orada da bekletmez.
@@ -480,7 +520,7 @@ func _test_goods() -> void:
 	var camp := QuestTarget.x_for(get_tree(), o, hq_x)
 	await _stock(Const.RES_FOOD, 40)
 	await _stock(Const.RES_MEDICINE, 20)
-	check(not qm.is_deferred(Q7) and qm.guide(Q7).description == o.description and is_equal_approx(qm.target_x(Q7, hq_x), camp), "malzeme tamken hedef kamp: %s" % qm.guide(Q7).description)
+	check(not qm.is_deferred(Q7) and qm.guide(Q7).description.begins_with(o.description) and is_equal_approx(qm.target_x(Q7, hq_x), camp), "malzeme tamken hedef kamp: %s" % qm.guide(Q7).description)
 	check(QuestTarget.reserve(get_tree(), o) == {&"food": 15, &"medicine": 6}, "götürülecek malzeme hazırlıkta harcanmaz")
 	for r: StringName in [Const.RES_WOOD, Const.RES_METAL, Const.RES_AMMO]:
 		await _stock(r, 0)
@@ -532,17 +572,29 @@ func _test_goods() -> void:
 	DayNightManager.day = 32
 	player.global_position.x = camp
 	check(qm.guide(Q7).description.contains("bölgesinde ara"), "kampta eksikle beklemez: %s" % qm.guide(Q7).description)
+	# Eve dönen lider, vakit dolmuşken yolunun üstündeki ilacın dibinden geçse de oraya çevrilmez; gece de aranmaz.
+	player.global_position.x = found[0].global_position.x + 60.0
+	DayNightManager.phase_time = DayNightManager.day_length - 5.0
+	check(qm.is_deferred(Q7) and qm.guide(Q7).description == "Gece olmadan yerleşime dön", "akşam ilacın yanında da eve: %s" % qm.guide(Q7).description)
+	player.global_position.x = hq_x
+	check(qm.is_deferred(Q7), "evde akşam ilaç aranmaz")
+	DayNightManager.phase_time = 5.0
+	DayNightManager.day = 33
+	player.global_position.x = camp
 	# Görevin istediği ilaç yaraya harcanmaz; fazlası harcanır.
 	var doctor := (load("res://scenes/units/unit.tscn") as PackedScene).instantiate() as Unit
 	map.add_child(doctor)
 	check(qm.reserved_goods(Const.RES_MEDICINE) == 6 and qm.reserved_goods(Const.RES_METAL) == 0, "götürülecek ilaç ayrılır: %d" % qm.reserved_goods(Const.RES_MEDICINE))
 	await _stock(Const.RES_MEDICINE, 6)
-	check(not doctor._has_spare_medicine(), "ayrılan ilaç yaraya harcanmaz")
+	check(not doctor._has_spare_medicine(1.0), "ayrılan ilaç yaraya harcanmaz")
 	await _stock(Const.RES_MEDICINE, 7)
-	check(doctor._has_spare_medicine(), "fazlası harcanır")
+	check(doctor._has_spare_medicine(1.0), "fazlası harcanır")
+	# Selim'le tanışmadan önceki bölümde de saklanır: teslim istendiğinde depoda olsun.
+	qm._active.assign([{"id": &"bolum7_buyuk_topluluk", "objective": 0, "progress": 0}])
+	check(qm.reserved_goods(Const.RES_MEDICINE) == int(QuestTarget.reserve(get_tree(), o)[Const.RES_MEDICINE]) and qm.reserved_goods(Const.RES_FOOD) == 0, "teslim ilacı önceki bölümde saklanır")
 	qm._active.assign([{"id": Q7, "objective": 1, "progress": 0}])
 	await _stock(Const.RES_MEDICINE, 2)
-	check(doctor._has_spare_medicine(), "görev istemiyorken harcanır")
+	check(doctor._has_spare_medicine(1.0), "görev istemiyorken harcanır")
 	doctor.free()
 	# Yeri olmayan hedef (zombi öldürmek): gündüz evde hazırlığı gösterir, uzaktaki lideri gece olmadan çağırır.
 	qm._active.assign([{"id": Q7, "objective": 1, "progress": 0}])
@@ -607,6 +659,10 @@ func _test_paid_obstacle() -> void:
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
 	hud._process(Hud.POLL_SEC)
 	check(hud.quest_text() == "Görev: Geceyi duvarın arkasında bekle", "gece köylüler sığınakta: %s" % hud.quest_text())
+	player.global_position.x = x - 60.0
+	hud._process(Hud.POLL_SEC)
+	check(hud.quest_text() == "Görev: Yerleşime dön: gece dışarısı tehlikeli", "engeli ödeyip geceye kalan lider eve çağrılır: %s" % hud.quest_text())
+	player.global_position.x = _site("Headquarters").global_position.x
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	JobBoard.cancel(bridge.job)
 	hud._process(Hud.POLL_SEC)
@@ -704,6 +760,7 @@ func _test_day_trip() -> void:
 	check(2.0 * absf(far - hq_x) / player.speed > full, "şehirdeki hedef bir güne sığmaz (%.0f)" % far)
 	var text: String = line.call(cfg.trip_open_sec - 1.0, hq_x)
 	check(not text.contains("Geceye"), "sabah gösterilir: %s" % text)
+	check(text.contains("Dönüş geceye kalabilir"), "sığmayan hedefte dönüş uyarısı: %s" % text)
 	check(line.call(cfg.trip_open_sec + 30.0, hq_x + 31.0 * player.speed) == text, "yoldaki geri çağrılmaz: %s" % hud.quest_text())
 	# Sığmayan hedefe zamanında çıkan, yolda çok oyalansa da gün boyunca hedefi görür; gece olunca dönmesi söylenir.
 	var road := hq_x + signf(far - hq_x) * 2000.0
@@ -724,7 +781,7 @@ func _test_day_trip() -> void:
 	await _stock(Const.RES_FUEL, 99)
 	check(DayTrip.path(hq_x, far, vehicle) < 0.5 * absf(far - hq_x), "araçla yol kısalır: %.0f" % DayTrip.path(hq_x, far, vehicle))
 	DayNightManager.day = 13
-	check(line.call(cfg.trip_open_sec + 1.0, hq_x) == text, "araçla hedef açık kalır: %s" % hud.quest_text())
+	check(line.call(cfg.trip_open_sec + 1.0, hq_x) == text.replace(". Dönüş geceye kalabilir", ""), "araçla hedef açık kalır: %s" % hud.quest_text())
 	vehicle.state = Vehicle.State.BROKEN
 	# Yerleşimden uzakta düşen lider aynı gün yeniden yollanmaz; yerleşimde düşen yollanır, sabah hedef geri gelir.
 	qm._active.assign([{"id": Q5, "objective": 1, "progress": 0}])
@@ -740,6 +797,7 @@ func _test_day_trip() -> void:
 	check(line.call(1.0, hq_x).contains(goal), "ertesi sabah hedef geri gelir: %s" % hud.quest_text())
 	_test_horde_day(line, goal, kemal)
 	_test_healing(line, goal, kemal)
+	_test_way_healing(line)
 	_test_settle(line, goal)
 	DayNightManager.day = day
 	DayNightManager.phase_time = clock

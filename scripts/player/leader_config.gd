@@ -36,6 +36,9 @@ extends Resource
 @export var prep_health_from_day := 10
 ## Bu günden başlayarak yıkık duvar kurulmadan ve yerdeki silahlar verilmeden yerleşimdeki lider uzağa yollanmaz.
 @export var prep_first_from_day := 10
+## Aynı günden başlayarak savaşabilecek asker (yaralı ve enfekte sayılmaz) bu sayının altındaysa satır, ödenebilen silah
+## askısını duvar onarımından ve yükseltmeden önce gösterir.
+@export var prep_min_soldiers := 6
 
 @export_group("Koşu")
 ## Koşmak için parmağın çubuğun dış halkasında (`VirtualJoystick.run_ring`) kesintisiz durması gereken süre (sn).

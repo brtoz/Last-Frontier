@@ -89,6 +89,19 @@ static func goods_source(tree: SceneTree, o: QuestObjective, from_x: float) -> I
 			best = n
 	return best
 
+## Yolda yaralanan liderin iyileşebileceği en yakın yer: yolu açık ilk yardım noktası ya da revir, yoksa Karargâh.
+## `homeward`: yalnız Karargâh yolunun üstündekiler.
+static func heal_x(tree: SceneTree, from_x: float, homeward := false) -> float:
+	var hq_x := SettlementBounds.hq_x(tree)
+	var best := hq_x
+	for n in tree.get_nodes_in_group(StoryPoint.GROUP_HEAL):
+		var p := n as StoryPoint
+		var x := p.global_position.x
+		if p.is_available() and absf(x - from_x) < absf(best - from_x) and _is_reachable(tree, x) \
+				and (not homeward or absf(x - from_x) <= p.heal_radius or (x - from_x) * (hq_x - from_x) > 0.0):
+			best = x
+	return best
+
 ## Yerleşimden x'e kadar bütün bölgeler açık mı.
 static func _is_reachable(tree: SceneTree, x: float) -> bool:
 	var hq_x := SettlementBounds.hq_x(tree)

@@ -15,23 +15,23 @@ msgstr ""
 msgid "%s %d gün sonra ölecek, ilaç gerekli"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:531
+#: scripts/ui/management_menu.gd:535
 msgid "%s (%d zombi)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:155
+#: scripts/buildings/build_site.gd:161
 msgid "%s (%s gerekli)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:149
+#: scripts/buildings/build_site.gd:155
 msgid "%s Sv.%d"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:322
+#: scripts/buildings/build_site.gd:328
 msgid "%s Sv.%d: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:325
+#: scripts/buildings/build_site.gd:331
 msgid "%s Sv.%d: %s eksik"
 msgstr ""
 
@@ -51,7 +51,7 @@ msgstr ""
 msgid "%s enfekte oldu: doktor ve ilaç gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:316
+#: scripts/buildings/build_site.gd:322
 msgid "%s geliştiriliyor (%%%d)"
 msgstr ""
 
@@ -72,7 +72,7 @@ msgid "%s yaralandı"
 msgstr ""
 
 #: scripts/ui/hud.gd:626
-msgid "%s yarın ölecek, ilaç gerekli"
+msgid "%s yarın ölebilir: doktor ve ilaç gerekli"
 msgstr ""
 
 #: scripts/ui/hud.gd:705
@@ -83,19 +83,23 @@ msgstr ""
 msgid "%s — %d yakıt"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:724
+#: scripts/ui/management_menu.gd:728
 msgid "%s, işçi %d/%d, parti %%%d"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:657
+#: scripts/quests/quest_manager.gd:25
+msgid "%s. Dönüş geceye kalabilir"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:661
 msgid "%s: %d / %s"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:610
+#: scripts/ui/management_menu.gd:614
 msgid "%s: %d gün kaldı, %s"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:583
+#: scripts/ui/management_menu.gd:587
 msgid "%s: %s (Gün %d)"
 msgstr ""
 
@@ -103,7 +107,7 @@ msgstr ""
 msgid "%s: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:116 scripts/buildings/build_site.gd:313 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:119
+#: scripts/buildings/build_site.gd:116 scripts/buildings/build_site.gd:319 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:119
 msgid "%s: %s eksik"
 msgstr ""
 
@@ -139,8 +143,8 @@ msgstr ""
 msgid "%s: uygun %s yok"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:609
-msgid "%s: yarın ölecek, %s"
+#: scripts/ui/management_menu.gd:613
+msgid "%s: yarın ölebilir, %s"
 msgstr ""
 
 #: scripts/world/obstacles/region_obstacle.gd:110
@@ -203,7 +207,7 @@ msgstr ""
 msgid "Araç: yalnız gündüz"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:147 scripts/buildings/build_site.gd:314
+#: scripts/buildings/build_site.gd:153 scripts/buildings/build_site.gd:320
 msgid "Araştır: %s"
 msgstr ""
 
@@ -231,7 +235,7 @@ msgstr ""
 msgid "Asker"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:228
+#: scripts/ui/management_menu.gd:230
 msgid "Asker eğitmek için Kışla gerekli"
 msgstr ""
 
@@ -287,31 +291,31 @@ msgstr ""
 msgid "Belgeler"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:32
+#: scripts/quests/night_prep.gd:33
 msgid "Beşinci geceye hazırlan: Karargâh'ı geliştir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:30
+#: scripts/quests/night_prep.gd:31
 msgid "Beşinci geceye hazırlan: birini silahlandır"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:27
+#: scripts/quests/night_prep.gd:28
 msgid "Beşinci geceye hazırlan: duvarları güçlendir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:28
+#: scripts/quests/night_prep.gd:29
 msgid "Beşinci geceye hazırlan: hasarlı duvarı onart"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:29
+#: scripts/quests/night_prep.gd:30
 msgid "Beşinci geceye hazırlan: kamptan birini işe al"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:33
+#: scripts/quests/night_prep.gd:34
 msgid "Beşinci geceye hazırlan: yeni bir bina kur"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:31
+#: scripts/quests/night_prep.gd:32
 msgid "Beşinci geceye hazırlan: yerdeki silahı birine ver"
 msgstr ""
 
@@ -351,7 +355,7 @@ msgstr ""
 msgid "Bu gece"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:527
+#: scripts/ui/management_menu.gd:531
 msgid "Bu gece: %s · Yarın gece: %s"
 msgstr ""
 
@@ -359,7 +363,7 @@ msgstr ""
 msgid "Bugün: %s"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:544
+#: scripts/ui/management_menu.gd:548
 msgid "Bugün: %s · Yarın: %s"
 msgstr ""
 
@@ -367,7 +371,7 @@ msgstr ""
 msgid "Bulduğun ekipman kalıcıdır. Hepsi Menü > Birlikler'de."
 msgstr ""
 
-#: scripts/ui/management_menu.gd:627
+#: scripts/ui/management_menu.gd:631
 msgid "Bulunan ekipman: %d/%d"
 msgstr ""
 
@@ -439,7 +443,7 @@ msgstr ""
 msgid "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."
 msgstr ""
 
-#: scripts/buildings/build_site.gd:305
+#: scripts/buildings/build_site.gd:311
 msgid "Duvarı onar (%s)"
 msgstr ""
 
@@ -447,7 +451,7 @@ msgstr ""
 msgid "Duvarı onar (canı %%%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:305
+#: scripts/buildings/build_site.gd:311
 msgid "Duvarı onar: %s eksik"
 msgstr ""
 
@@ -495,15 +499,15 @@ msgstr ""
 msgid "Efekt"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:597
+#: scripts/ui/management_menu.gd:601
 msgid "Enfekte birlik yok"
 msgstr ""
 
 #: scripts/ui/menu/hint_overlay.gd:44
-msgid "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."
+msgid "Enfekte birlik çalışmaz, savaşmaz. Doktor iyileştirir, ilaçla çok daha hızlı; bakılmazsa ölür."
 msgstr ""
 
-#: scripts/ui/management_menu.gd:333
+#: scripts/ui/management_menu.gd:335
 msgid "Enfekte birlikler"
 msgstr ""
 
@@ -511,11 +515,11 @@ msgstr ""
 msgid "Engel"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:570
+#: scripts/ui/management_menu.gd:574
 msgid "Etki yok"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:573
+#: scripts/ui/management_menu.gd:577
 msgid "Etki: iş ×%s, hasar ×%s"
 msgstr ""
 
@@ -539,7 +543,7 @@ msgstr ""
 msgid "Fabrika barikatı: önce Askerî kayıtları"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:537
+#: scripts/ui/management_menu.gd:541
 msgid "Gece"
 msgstr ""
 
@@ -563,51 +567,51 @@ msgstr ""
 msgid "Gece sürüsü soldan gelecek"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:23
+#: scripts/quests/night_prep.gd:24
 msgid "Geceye hazırlan: Araştırma Masası'nda araştırma başlat"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:22
+#: scripts/quests/night_prep.gd:23
 msgid "Geceye hazırlan: Karargâh'ı geliştir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:20
+#: scripts/quests/night_prep.gd:21
 msgid "Geceye hazırlan: duvarları güçlendir"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:21
+#: scripts/quests/night_prep.gd:22
 msgid "Geceye hazırlan: hasarlı duvarı onart"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:18
+#: scripts/quests/night_prep.gd:19
 msgid "Geceye hazırlan: işe almak için %s gerekli"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:15
+#: scripts/quests/night_prep.gd:16
 msgid "Geceye hazırlan: kamptan birini işe al"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:16
+#: scripts/quests/night_prep.gd:17
 msgid "Geceye hazırlan: silah askısında birini silahlandır"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:19
+#: scripts/quests/night_prep.gd:20
 msgid "Geceye hazırlan: silahlandırmak için %s gerekli"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:24
+#: scripts/quests/night_prep.gd:25
 msgid "Geceye hazırlan: yeni bir bina kur"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:17
+#: scripts/quests/night_prep.gd:18
 msgid "Geceye hazırlan: yerdeki silahı birine ver"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:25
+#: scripts/quests/night_prep.gd:26
 msgid "Geceyi duvarın arkasında bekle"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:326
+#: scripts/buildings/build_site.gd:332
 msgid "Geliştir: %s Sv.%d (%s)"
 msgstr ""
 
@@ -667,11 +671,11 @@ msgstr ""
 msgid "Gün %d"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:542
+#: scripts/ui/management_menu.gd:546
 msgid "Gün %d · %s · %s"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:540
+#: scripts/ui/management_menu.gd:544
 msgid "Gün %d · %s · %s · Bölge: %s"
 msgstr ""
 
@@ -679,7 +683,7 @@ msgstr ""
 msgid "Gün %d · Kurtarılan %d · Öldürülen zombi %d · Süre %s"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:537
+#: scripts/ui/management_menu.gd:541
 msgid "Gündüz"
 msgstr ""
 
@@ -715,7 +719,7 @@ msgstr ""
 msgid "Henüz keşfedilmedi"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:558
+#: scripts/ui/management_menu.gd:562
 msgid "Henüz olay yok"
 msgstr ""
 
@@ -727,11 +731,11 @@ msgstr ""
 msgid "Hurda araç: onarılıyor (%%%d)"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:626
+#: scripts/ui/management_menu.gd:630
 msgid "Kalanlar gizli odalarda bulunur."
 msgstr ""
 
-#: scripts/ui/management_menu.gd:157 scripts/ui/vehicle_menu.gd:58
+#: scripts/ui/management_menu.gd:159 scripts/ui/vehicle_menu.gd:58
 msgid "Kapat"
 msgstr ""
 
@@ -743,23 +747,27 @@ msgstr ""
 msgid "Kartla aç"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:728
+#: scripts/ui/management_menu.gd:733
 msgid "Kaydedildi"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:728 scripts/ui/management_menu.gd:745 scripts/ui/menu/pause_menu.gd:114
+#: scripts/ui/management_menu.gd:733 scripts/ui/management_menu.gd:754 scripts/ui/menu/pause_menu.gd:114
 msgid "Kaydedilemedi"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:268
+#: scripts/ui/management_menu.gd:747
+msgid "Kaydedilmeyen ilerleme silinir. Yüklemek için yeniden bas"
+msgstr ""
+
+#: scripts/ui/management_menu.gd:270
 msgid "Kaydet"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:272 scripts/ui/menu/pause_menu.gd:50
+#: scripts/ui/management_menu.gd:274 scripts/ui/menu/pause_menu.gd:50
 msgid "Kaydet ve Ana Menü"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:248
+#: scripts/ui/management_menu.gd:250
 msgid "Kaynaklar"
 msgstr ""
 
@@ -767,11 +775,11 @@ msgstr ""
 msgid "Kayıpsız bir gece"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:734
+#: scripts/ui/management_menu.gd:739
 msgid "Kayıt bulunamadı"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:738
+#: scripts/ui/management_menu.gd:743
 msgid "Kayıt okunamadı"
 msgstr ""
 
@@ -779,7 +787,7 @@ msgstr ""
 msgid "Kazık çak (%d/%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:308
+#: scripts/buildings/build_site.gd:314
 msgid "Kazık çak (%s)"
 msgstr ""
 
@@ -847,7 +855,7 @@ msgstr ""
 msgid "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."
 msgstr ""
 
-#: scripts/ui/management_menu.gd:548
+#: scripts/ui/management_menu.gd:552
 msgid "Moral: %d (%s)"
 msgstr ""
 
@@ -887,11 +895,11 @@ msgstr ""
 msgid "Nüfus: %d/%d"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:562
+#: scripts/ui/management_menu.gd:566
 msgid "Nüfus: %d/%d · Karargâh Sv.%d"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:562
+#: scripts/ui/management_menu.gd:566
 msgid "Nüfus: %d/%d · Karargâh yok"
 msgstr ""
 
@@ -915,6 +923,14 @@ msgstr ""
 msgid "Onar: Hurda araç (%s)"
 msgstr ""
 
+#: scripts/buildings/build_site.gd:146
+msgid "Onarılıyor (canı %%%d). %s"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:149
+msgid "Onarım için %s eksik. %s"
+msgstr ""
+
 #: scripts/ui/menu/settings_form.gd:15
 msgid "Orta"
 msgstr ""
@@ -927,7 +943,7 @@ msgstr ""
 msgid "Oyundan çıkılsın mı?"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:231
+#: scripts/ui/management_menu.gd:233
 msgid "Roller binalardan verilir: ilk silah Karargâh'ta, sonrakiler Kışla'da; alet Mühendislik Atölyesi'nde"
 msgstr ""
 
@@ -991,7 +1007,7 @@ msgstr ""
 msgid "Son işçi: önce birini işe al"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:318
+#: scripts/ui/management_menu.gd:320
 msgid "Son olaylar"
 msgstr ""
 
@@ -1083,7 +1099,7 @@ msgstr ""
 msgid "Toplam kaynak: %s"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:471
+#: scripts/ui/management_menu.gd:475
 msgid "Toplam: %d"
 msgstr ""
 
@@ -1131,8 +1147,12 @@ msgstr ""
 msgid "Yan görevler"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:498
+#: scripts/ui/management_menu.gd:502
 msgid "Yaralı: %d    Aç: %d"
+msgstr ""
+
+#: scripts/quests/quest_manager.gd:23
+msgid "Yaralısın: yakındaki ilk yardımda iyileş"
 msgstr ""
 
 #: scripts/quests/quest_manager.gd:22
@@ -1183,7 +1203,7 @@ msgstr ""
 msgid "Yer yok: Karargâh'ı geliştir"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:285
+#: scripts/ui/management_menu.gd:287
 msgid "Yerleşim"
 msgstr ""
 
@@ -1207,7 +1227,7 @@ msgstr ""
 msgid "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."
 msgstr ""
 
-#: scripts/ui/management_menu.gd:270
+#: scripts/ui/management_menu.gd:272
 msgid "Yükle"
 msgstr ""
 
@@ -1223,7 +1243,7 @@ msgstr ""
 msgid "bitti"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:530
+#: scripts/ui/management_menu.gd:534
 msgid "büyük sürü"
 msgstr ""
 
@@ -1231,15 +1251,15 @@ msgstr ""
 msgid "can"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:719
+#: scripts/ui/management_menu.gd:723
 msgid "depo dolu"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:602
+#: scripts/ui/management_menu.gd:606
 msgid "doktor bekliyor"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:722
+#: scripts/ui/management_menu.gd:726
 msgid "girdi yok"
 msgstr ""
 
@@ -1251,11 +1271,11 @@ msgstr ""
 msgid "ilaç"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:606
-msgid "ilaç yok"
+#: scripts/ui/management_menu.gd:610
+msgid "ilaçsız, yavaş iyileşiyor"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:716
+#: scripts/ui/management_menu.gd:720
 msgid "işçi bekliyor"
 msgstr ""
 
@@ -1283,11 +1303,11 @@ msgstr ""
 msgid "odun"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:705
+#: scripts/ui/management_menu.gd:709
 msgid "sağ"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:705
+#: scripts/ui/management_menu.gd:709
 msgid "sol"
 msgstr ""
 
@@ -1299,15 +1319,15 @@ msgstr ""
 msgid "sürüyor"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:657
+#: scripts/ui/management_menu.gd:661
 msgid "sınırsız"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:530
+#: scripts/ui/management_menu.gd:534
 msgid "sıradan sürü"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:604
+#: scripts/ui/management_menu.gd:608
 msgid "tedavi ediliyor"
 msgstr ""
 
@@ -1319,11 +1339,11 @@ msgstr ""
 msgid "yakıt"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:700
+#: scripts/ui/management_menu.gd:704
 msgid "yakıt yok, durdu"
 msgstr ""
 
-#: scripts/story/story_point.gd:64
+#: scripts/story/story_point.gd:74
 msgid "yetersiz"
 msgstr ""
 
@@ -1371,15 +1391,15 @@ msgstr ""
 msgid "Önce: %s"
 msgstr ""
 
-#: scripts/research/research_tree.gd:9 scripts/ui/management_menu.gd:240
+#: scripts/research/research_tree.gd:9 scripts/ui/management_menu.gd:242
 msgid "Üretim"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:714
+#: scripts/ui/management_menu.gd:718
 msgid "çalışıyor"
 msgstr ""
 
-#: scripts/ui/management_menu.gd:699
+#: scripts/ui/management_menu.gd:703
 msgid "çalışıyor, atölyeler +%%%d"
 msgstr ""
 
@@ -1391,7 +1411,7 @@ msgstr ""
 msgid "İlaç"
 msgstr ""
 
-#: scripts/story/story_point.gd:12
+#: scripts/story/story_point.gd:15
 msgid "İncele"
 msgstr ""
 
@@ -1435,7 +1455,7 @@ msgstr ""
 msgid "Şehir barikatı: önce Yer Altı kayıtları"
 msgstr ""
 
-#: scripts/quests/night_prep.gd:26
+#: scripts/quests/night_prep.gd:27
 msgid "Şimdilik iş yok: malzeme biriktir, yerleşimde kal"
 msgstr ""
 

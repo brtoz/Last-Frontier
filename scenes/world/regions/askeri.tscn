@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -19,6 +19,8 @@
 [ext_resource type="Resource" path="res://data/quests/documents/komutanlik_kayitlari.tres" id="q_doc_komutanlik_kayitlari"]
 [ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
 [ext_resource type="Resource" path="res://data/quests/documents/gizli/nobetci_defteri.tres" id="a4_doc"]
+
+[ext_resource type="PackedScene" path="res://scenes/story/first_aid.tscn" id="first_aid"]
 
 [node name="Region_askeri" type="Node2D"]
 script = ExtResource("1_region")
@@ -173,3 +175,6 @@ required_research = &"insaat_teknikleri"
 reward_equipment = &"durbun"
 reward_resources = {"ammo": 15, "metal": 5}
 document = ExtResource("a4_doc")
+
+[node name="IlkYardim" parent="StoryMarkers" instance=ExtResource("first_aid")]
+position = Vector2(2420, 0)

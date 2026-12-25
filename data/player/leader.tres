@@ -19,6 +19,7 @@ trip_healed_ratio = 0.99
 prep_health_ratio = 0.7
 prep_health_from_day = 10
 prep_first_from_day = 10
+prep_min_soldiers = 6
 run_hold_sec = 0.35
 damage = 8.0
 attack_range = 110.0

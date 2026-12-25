@@ -142,6 +142,10 @@ func _tick_refill(delta: float) -> void:
 			if total() >= config.ammo_max:
 				AudioManager.play_sfx(&"sfx_gather_ammo", _body.global_position)
 
+## Lider duruyor ve son atıştan ya da yaradan beri `calm_delay` geçti mi.
+func is_resting() -> bool:
+	return _stand_time > 0.0 and _calm_time >= config.calm_delay
+
 func is_near_hq() -> bool:
 	var hq := SettlementBounds.headquarters(get_tree())
 	return hq != null and absf(hq.global_position.x - _body.global_position.x) <= config.refill_radius

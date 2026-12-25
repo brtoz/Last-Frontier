@@ -60,6 +60,9 @@ var solo_side := 0.0
 var _loaded := false
 ## Sıradaki katılım numarası (açlıkta "en son katılanlar" seçimi için).
 var _next_join := 0
+## İlaçsız enfekte, bakım sırasında bu kadar (px) daha uzaktaymış gibi sayılır.
+const SLOW_PATIENT_PX := 100000.0
+
 ## Enfeksiyon zarı (testlerde `seed_infection` ile deterministik).
 var _infection_rng := RandomNumberGenerator.new()
 ## Enfeksiyon ve dinlenme için son işlenen gün (aynı gün doğumu iki kez sayılmasın; yüklemede kurulur).
@@ -429,7 +432,8 @@ func get_injured() -> Array:
 func get_hungry() -> Array:
 	return get_units().filter(func(u: Unit) -> bool: return u.hungry)
 
-## Doktora bakılmayan en yakın yaralıyı verir ve ona atar (yoksa null). Doktor kendine bakamaz.
+## Doktora bakılmayan en yakın hastayı verir ve ona atar (yoksa null); ilaçsız enfekte, başka hasta yoksa gelir.
+## Doktor kendine bakamaz.
 func claim_patient(doctor: Unit) -> Unit:
 	var best: Unit = null
 	var best_d := INF
@@ -440,9 +444,11 @@ func claim_patient(doctor: Unit) -> Unit:
 		var u := n as Unit
 		if u == null or not u.needs_care() or not u.is_alive():
 			continue
-		if u == doctor or is_instance_valid(u.caretaker) or not doctor.can_treat(u):
+		if u == doctor or is_instance_valid(u.caretaker):
 			continue
 		var d := absf(u.global_position.x - doctor.global_position.x)
+		if not doctor.cures_quickly(u):
+			d += SLOW_PATIENT_PX
 		if d < best_d:
 			best = u
 			best_d = d
@@ -545,11 +551,13 @@ func _on_day_started(day: int) -> void:
 		return
 	var steps := day - _last_day
 	_last_day = day
+	var deaths_left := infection_config.max_deaths_per_dawn
 	for u: Unit in get_units():
 		if u.is_holding():
 			u.clear_orders()
 		for i in steps:
-			u.advance_infection_day()
+			if u.advance_infection_day(deaths_left > 0):
+				deaths_left -= 1
 		if u.is_alive():
 			u.on_day_started()
 

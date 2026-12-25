@@ -9,6 +9,7 @@ class_name NightPrep
 ## boş bina noktasını ve kazığı gösterir (`step`); hiçbirine kaynak yoksa hedefin kendi metni kalır ve ok
 ## sönmüş olur. Kazık bir geceliktir: büyük sürünün gününden önce satır yalnız o geceyi söyler.
 ## Yerde vurulan bir askerin silahı duruyorsa (KARARLAR 109) yıkık duvardan hemen sonra o gelir: bedelsizdir; onay bekleyen onarım ondan sonradır.
+## 10. günden sonra savaşabilecek asker azaldıysa silah askısı da onarımdan ve yükseltmeden önce gelir (`_urgent_stands`).
 ## 10. günden (`ResearchTree.guide_from_day`) başlayarak duvar onarımından hemen sonra Araştırma Masası'nın önerdiği araştırma gelir.
 ## Aynı sıra, uzak hedefi yarına kalan (`DayTrip`) ya da yolu açılan görevin satırında da kullanılır (`step`).
 
@@ -39,6 +40,7 @@ const STEP_TEXTS := {
 	&"hq": [TEXT_HQ, TEXT_HORDE_HQ], &"build": [TEXT_BUILD, TEXT_HORDE_BUILD], &"stakes": [TEXT_WALLS, TEXT_HORDE],
 }
 const WAVES: WaveConfig = preload("res://data/zombies/wave_config.tres")
+const LEADER: LeaderConfig = preload("res://data/player/leader.tres")
 const HORDE_FLAG := "besinci_gece"
 ## Kamptakilerin kimliği böyle başlar (`SurvivorCamp`).
 const CAMP_ID_PREFIX := "kamp_"
@@ -111,6 +113,9 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	var loose := _loose_weapons(tree)
 	if not loose.is_empty():
 		return [&"weapon", loose]
+	var few := _urgent_stands(tree, reserve)
+	if not few.is_empty():
+		return [&"arm", few]
 	var walls := _wall_sites(tree, reserve)
 	var broken := walls.filter(func(i: Interactable) -> bool: return (i as BuildSite).repair_wall() != null)
 	if not broken.is_empty():
@@ -125,8 +130,7 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 	if not people.is_empty():
 		return [&"recruit", people]
 	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
-	# İşçi askerden az kalmasın: gelir kesilir.
-	if um != null and um.get_units(Const.ROLE_WORKER).size() > maxi(SoldierPrep.FEW_WORKERS, um.get_units(Const.ROLE_SOLDIER).size()):
+	if um != null and _has_spare_worker(um):
 		var stands := affordable(_open_stands(tree), reserve)
 		if not stands.is_empty():
 			return [&"arm", stands]
@@ -144,9 +148,26 @@ static func step(tree: SceneTree, reserve := {}) -> Array:
 		return []
 	return [&"stakes", walls]
 
-## Gecenin yıktığı şimdi giderilebilir mi: kurulabilecek yıkık duvar ya da verilebilecek yerdeki silah.
+## Gecenin yıktığı şimdi giderilebilir mi: kurulabilecek yıkık duvar, verilebilecek yerdeki silah ya da azalan
+## askerin yerine silahlandırılabilecek köylü.
 static func is_broken(tree: SceneTree) -> bool:
-	return _missing_walls(tree).any(func(i: Interactable) -> bool: return (i as BuildSite).was_destroyed) or not _loose_weapons(tree).is_empty()
+	return _missing_walls(tree).any(func(i: Interactable) -> bool: return (i as BuildSite).was_destroyed) \
+			or not _loose_weapons(tree).is_empty() or not _urgent_stands(tree).is_empty()
+
+## Savaşabilecek asker `LeaderConfig.prep_min_soldiers`'ın altındaysa (`prep_first_from_day`'den sonra) bedeli ödenebilen
+## silah askıları; değilse boş.
+static func _urgent_stands(tree: SceneTree, reserve := {}) -> Array[Interactable]:
+	var none: Array[Interactable] = []
+	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if um == null or DayNightManager.day < LEADER.prep_first_from_day or not _has_spare_worker(um):
+		return none
+	var fit := um.get_units().filter(func(u: Unit) -> bool:
+		return (u.role == Const.ROLE_SOLDIER and not u.needs_care()) or u.has_pending_role())
+	return none if fit.size() >= LEADER.prep_min_soldiers else affordable(_open_stands(tree), reserve)
+
+## İşçi askerden az kalmasın: gelir kesilir.
+static func _has_spare_worker(um: UnitManager) -> bool:
+	return um.get_units(Const.ROLE_WORKER).size() > maxi(SoldierPrep.FEW_WORKERS, um.get_units(Const.ROLE_SOLDIER).size())
 
 ## Bedeli şimdi ödenebilen kurulmamış ya da yıkılmış duvarlar.
 static func _missing_walls(tree: SceneTree, reserve := {}) -> Array[Interactable]:

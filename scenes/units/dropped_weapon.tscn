@@ -1,8 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/units/dropped_weapon.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/components/visual_component.gd" id="s_1_vis"]
 [ext_resource type="Script" path="res://scripts/visual/prop_visual.gd" id="s_2_vis"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icon_role_soldier.png" id="icon"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_weapon"]
 size = Vector2(24, 36)
@@ -20,9 +22,19 @@ shape = SubResource("RectangleShape2D_weapon")
 color = Color(0.498, 0.576, 0.627, 1)
 polygon = PackedVector2Array(-3, -34, 3, -34, 3, 0, -3, 0)
 
-[node name="Marker" type="Polygon2D" parent="."]
+[node name="Marker" type="Node2D" parent="."]
+
+[node name="Plate" type="Polygon2D" parent="Marker"]
 color = Color(0.961, 0.773, 0.259, 1)
-polygon = PackedVector2Array(-2, -50, 2, -50, 2, -40, -2, -40)
+polygon = PackedVector2Array(-9, -60, 9, -60, 9, -42, 3, -42, 0, -38, -3, -42, -9, -42)
+
+[node name="Back" type="Polygon2D" parent="Marker"]
+color = Color(0.153, 0.141, 0.169, 1)
+polygon = PackedVector2Array(-8, -59, 8, -59, 8, -43, -8, -43)
+
+[node name="Icon" type="Sprite2D" parent="Marker"]
+position = Vector2(0, -51)
+texture = ExtResource("icon")
 
 [node name="VisualComponent" type="Node2D" parent="."]
 script = ExtResource("s_1_vis")

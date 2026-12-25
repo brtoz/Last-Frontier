@@ -22,6 +22,8 @@ extends Resource
 
 @export_group("Hedefler")
 @export var objectives: Array[QuestObjective] = []
+## Bu görev sürerken doktorun harcamayacağı miktarlar (tür → miktar): sonraki bölümün istediği malzeme erimesin.
+@export var keep_goods: Dictionary = {}
 
 @export_group("Ödüller")
 ## Depoya eklenir, ör. {"wood": 20}. Kapasite doluysa fazlası kaybolur.

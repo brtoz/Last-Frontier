@@ -257,6 +257,11 @@ func _test_menu_buttons() -> void:
 	check(menu.save_label_text() == "Kayıt bulunamadı", "kayıt yokken yükle mesajı")
 	menu.save_button().pressed.emit()
 	check(menu.save_label_text() == "Kaydedildi" and sm.has_save(sm.SLOT_MANUAL) and not sm.has_save(sm.SLOT_AUTO), "kaydet mesajı, elle kayıt yuvası")
+	# Yükle ikinci basışta yükler; sekme değişince baştan sorar.
+	for i in 2:
+		menu.load_button().pressed.emit()
+		check(menu.is_open() and menu.save_label_text().begins_with("Kaydedilmeyen ilerleme silinir"), "yükle önce sorar: %s" % menu.save_label_text())
+		menu.select_tab(ManagementMenu.TAB_SETTINGS)
 	menu.close()
 	menu.free()
 	sm.delete_save()

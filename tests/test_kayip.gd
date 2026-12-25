@@ -213,6 +213,8 @@ func _test_weapon_back() -> void:
 	if taker != null:
 		taker.global_position.x = w.global_position.x
 	await _physics(4)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	check(taker != null and taker.role == S and not is_instance_valid(w), "köylü silahı alıp asker oldu")
 	# Almaya giderken vurulan köylü kampa kaçar, silah kaybolmaz ve çoğalmaz.
 	_spawn(W, 2)
@@ -222,6 +224,9 @@ func _test_weapon_back() -> void:
 		if v.has_pending_role():
 			_kill(v)
 	await _physics(3)
+	# Eski silah çizim karesinde kalkar: yük altında bir çizim karesine birkaç fizik karesi sığar.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	check(um.weapons().size() == 1 and not is_instance_valid(w2) and _refugees() == 1, "yolda vurulanın silahı yeniden yerde")
 
 func _test_weapon_rules() -> void:
@@ -431,9 +436,42 @@ func _test_guidance() -> void:
 	check(wall.was_destroyed, "yıkık olduğu kayıtta kalır")
 	wall._spawn_building(-1.0, {}, 1)
 	check(not wall.was_destroyed and not qm.is_deferred(FAR) and not wall.get_save_data().has("was_destroyed"), "kurulunca yol açılır")
+	await _test_held(qm, wall, FAR)
 	qm._active.assign(active)
 	DayNightManager.day = day
 	DayNightManager.phase_time = clock
+
+## Yıkılan duvar hikâyeyi iki gün üst üste durdurmaz; asker azalınca satır silahlandırmayı söyler; uzak hedefin bedeli
+## yıkık duvarı bekletmez.
+func _test_held(qm: QuestManager, wall: BuildSite, far: StringName) -> void:
+	DayNightManager.day = 31
+	DayNightManager.phase_time = 1.0
+	player.global_position.x = SettlementBounds.hq_x(get_tree())
+	for type: StringName in [Const.RES_WOOD, Const.RES_METAL, Const.RES_AMMO, Const.RES_FOOD]:
+		ResourceManager.spend({type: ResourceManager.get_amount(type)})
+	ResourceManager.add(Const.RES_METAL, 10)
+	ResourceManager.add(Const.RES_AMMO, 10)
+	(map.get_node("BuildSites/Barracks") as BuildSite)._spawn_building(-1.0, {}, 1)
+	_spawn(W, 9)
+	var step := NightPrep.step(get_tree())
+	check(not step.is_empty() and step[0] == &"arm" and NightPrep.is_broken(get_tree()) and qm.is_deferred(far), "asker azken önce silahlandırma: %s" % [step])
+	_spawn(S, DayTrip.CONFIG.prep_min_soldiers)
+	check(not NightPrep.is_broken(get_tree()) and not qm.is_deferred(far), "yeterince asker varken yol açık")
+	wall.building.health.take_damage(99999.0)
+	await _physics(2)
+	# Yol engelinin bedeli ayrılmaz: 6 odunla da, 12 odunla da önce duvar.
+	var cost := int(wall.pay_cost(player)[Const.RES_WOOD])
+	for wood: int in [cost, cost + 6, cost + 11]:
+		ResourceManager.spend({Const.RES_WOOD: ResourceManager.get_amount(Const.RES_WOOD)})
+		ResourceManager.add(Const.RES_WOOD, wood)
+		check(qm.is_deferred(far) and qm._reserve(far).is_empty() and qm.main_targets().has(wall), "%d odunla satır yıkık duvarı gösterir: %s" % [wood, qm.guide(far).description])
+	DayNightManager.day = 32
+	check(not qm.is_deferred(far), "ikinci gün beklemez")
+	DayNightManager.day = 33
+	check(qm.is_deferred(far), "ertesi gün yine sorar")
+	qm._trip._went_out = true
+	DayNightManager.day = 34
+	check(qm.is_deferred(far), "dün yola çıkılabildiyse bugün önce duvar")
 
 func _test_morale() -> void:
 	var me := um.get_node("MoraleEvents") as MoraleEvents

@@ -845,8 +845,8 @@ msgstr "%s will die in %d days: needs medicine"
 msgid "%s enfekte oldu: doktor ve ilaç gerekli"
 msgstr "%s is infected: needs a doctor and medicine"
 
-msgid "%s yarın ölecek, ilaç gerekli"
-msgstr "%s will die tomorrow: needs medicine"
+msgid "%s yarın ölebilir: doktor ve ilaç gerekli"
+msgstr "%s may die tomorrow: needs a doctor and medicine"
 
 msgid "%s: %d gün kaldı, %s"
 msgstr "%s: %d days left, %s"
@@ -854,8 +854,8 @@ msgstr "%s: %d days left, %s"
 msgid "%s: %s (Gün %d)"
 msgstr "%s: %s (Day %d)"
 
-msgid "%s: yarın ölecek, %s"
-msgstr "%s: dies tomorrow, %s"
+msgid "%s: yarın ölebilir, %s"
+msgstr "%s: may die tomorrow, %s"
 
 msgid "Asker eğitmek için Kışla gerekli"
 msgstr "Training soldiers needs Barracks"
@@ -881,8 +881,8 @@ msgstr "Equipment found: %d/%d"
 msgid "Enfekte birlik yok"
 msgstr "No infected units"
 
-msgid "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."
-msgstr "Infected units can't work or fight. A doctor and medicine cure them; untreated, they die."
+msgid "Enfekte birlik çalışmaz, savaşmaz. Doktor iyileştirir, ilaçla çok daha hızlı; bakılmazsa ölür."
+msgstr "Infected units cannot work or fight. A doctor cures them, much faster with medicine; untreated, they die."
 
 msgid "Enfekte birlikler"
 msgstr "Infected units"
@@ -965,8 +965,8 @@ msgstr "Not enough food"
 msgid "doktor bekliyor"
 msgstr "waiting for a doctor"
 
-msgid "ilaç yok"
-msgstr "no medicine"
+msgid "ilaçsız, yavaş iyileşiyor"
+msgstr "no medicine, healing slowly"
 
 msgid "tedavi ediliyor"
 msgstr "being treated"
@@ -1348,3 +1348,18 @@ msgstr "The hospital is making medicine: need %s"
 
 msgid "%s eksik: İlaç Üretimi'ni araştır, Hastane kur"
 msgstr "Need %s: research Medicine Production, build a Hospital"
+
+msgid "Yaralısın: yakındaki ilk yardımda iyileş"
+msgstr "You are hurt: heal at the nearby first aid box"
+
+msgid "%s. Dönüş geceye kalabilir"
+msgstr "%s. You may return after dark"
+
+msgid "Onarılıyor (canı %%%d). %s"
+msgstr "Repairing (%d%% health). %s"
+
+msgid "Onarım için %s eksik. %s"
+msgstr "Repair needs %s more. %s"
+
+msgid "Kaydedilmeyen ilerleme silinir. Yüklemek için yeniden bas"
+msgstr "Unsaved progress will be lost. Press again to load"

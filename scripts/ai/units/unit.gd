@@ -641,8 +641,6 @@ func _has_safe_hospital() -> bool:
 func _think_doctor(delta: float) -> void:
 	if patient != null and not _patient_valid(patient):
 		_release_patient()
-	if patient != null and not can_treat(patient):
-		_release_patient()
 	if patient == null and manager != null and manager.has_method("claim_patient"):
 		patient = manager.claim_patient(self)
 	if patient == null:
@@ -669,22 +667,20 @@ func _patient_valid(p: Variant) -> bool:
 func needs_care() -> bool:
 	return injured or infected
 
-## Bu doktor hastayı şu an tedavi edebilir mi? Yalnız enfekte (yaralı olmayan) hasta ilaçsız iyileşmez:
-## ilaç yoksa doktor onu bırakır, ilaç gelince yeniden üstlenir.
-func can_treat(p: Unit) -> bool:
-	if p.injured or not p.infected or p.cure_medicated:
-		return true
-	return ResourceManager.get_amount(Const.RES_MEDICINE) >= medicine_cost(_infection_cfg().medicine_per_cure)
+## Hasta şimdi hızlı iyileştirilebilir mi: yaralı, ilacı verilmiş ya da ilacı var. Ötekiler (ilaçsız enfekte) sona kalır.
+func cures_quickly(p: Unit) -> bool:
+	return p.injured or p.cure_medicated or (_has_spare_medicine(_infection_cfg().medicine_per_cure) \
+			and ResourceManager.get_amount(Const.RES_MEDICINE) >= medicine_cost(_infection_cfg().medicine_per_cure))
 
 ## Hastayı `delta` saniye tedavi eder. Enfeksiyon: ilaç harcanır (`medicine_per_cure`), tedavi `cure_time`
-## sürer (Hastane varsa hızlanır). Yara: ilk tedavide `medicine_per_treatment` ilaç harcar; ilaç yoksa
-## daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır). Görevin istediği ilaç yaraya harcanmaz, enfeksiyona harcanır.
+## sürer (Hastane varsa hızlanır); ilaçsız `cure_time_no_medicine` sürer, ilaç gelince hızlanır. Yara: ilk tedavide `medicine_per_treatment` ilaç harcar; ilaç yoksa
+## daha yavaş iyileştirir (ilaç gelince harcanıp hızlanır). Görevin istediği ilaç ikisine de harcanmaz.
 func treat(p: Unit, delta: float) -> void:
 	if p.infected:
 		_treat_infection(p, delta)
 		if not p.injured:
 			return
-	if not p.medicated and _has_spare_medicine() and _spend_medicine(stats.medicine_per_treatment):
+	if not p.medicated and _has_spare_medicine(stats.medicine_per_treatment) and _spend_medicine(stats.medicine_per_treatment):
 		p.medicated = true
 	var rate := stats.heal_rate_medicine if p.medicated else stats.heal_rate_no_medicine
 	if hungry:
@@ -698,11 +694,11 @@ func _has_hospital() -> bool:
 
 func _treat_infection(p: Unit, delta: float) -> void:
 	var cfg := _infection_cfg()
-	if not p.cure_medicated:
-		if not _spend_medicine(cfg.medicine_per_cure):
-			return
+	if not p.cure_medicated and _has_spare_medicine(cfg.medicine_per_cure) and _spend_medicine(cfg.medicine_per_cure):
 		p.cure_medicated = true
 	var rate := TechManager.modifier(&"heal_rate")
+	if not p.cure_medicated:
+		rate *= cfg.cure_time / maxf(cfg.cure_time_no_medicine, cfg.cure_time)
 	if hungry:
 		rate *= stats.hungry_work_mult
 	if _has_hospital():
@@ -716,11 +712,11 @@ func medicine_cost(base: float) -> int:
 	var need := base * TechManager.modifier(&"medicine_per_treatment")
 	return maxi(ceili(need - _medicine_credit - 0.0001), 0)
 
-## Yaraya harcanınca görevin kampa götüreceği ilaç (`QuestManager.reserved_goods`) eksilmiyor mu.
-func _has_spare_medicine() -> bool:
+## Tedaviye (`base` ilaç) harcanınca görevin kampa götüreceği ilaç (`QuestManager.reserved_goods`) eksilmiyor mu.
+func _has_spare_medicine(base: float) -> bool:
 	var qm := QuestManager.find(get_tree())
 	var kept := qm.reserved_goods(Const.RES_MEDICINE) if qm != null else 0
-	return kept == 0 or ResourceManager.get_amount(Const.RES_MEDICINE) - medicine_cost(stats.medicine_per_treatment) >= kept
+	return kept == 0 or ResourceManager.get_amount(Const.RES_MEDICINE) - medicine_cost(base) >= kept
 
 ## Tedavi ilacını harcar (`base` × teknoloji; kesir alacak olarak birikir).
 func _spend_medicine(base: float) -> bool:
@@ -844,18 +840,20 @@ func set_infected(value: bool, announce := true) -> void:
 		else:
 			EventBus.unit_cured.emit(self)
 
-## Gün doğumunda UnitManager çağırır: enfeksiyon bir gün ilerler; süre dolunca birlik ölür,
-## bir gün önce uyarı yayılır.
-func advance_infection_day() -> void:
+## Gün doğumunda UnitManager çağırır: enfeksiyon bir gün ilerler; süre dolunca birlik ölür (true döner),
+## bir gün önce uyarı yayılır. `can_die` false ise ölüm ertesi sabaha kalır.
+func advance_infection_day(can_die := true) -> bool:
 	if not infected or not is_alive():
-		return
-	infected_days += 1
+		return false
 	var cfg := _infection_cfg()
+	infected_days += 1 if can_die or infected_days + 1 < cfg.death_days else 0
 	if infected_days >= cfg.death_days:
 		_perishing = true
 		health.take_damage(health.health + 1.0)
-	elif infected_days == cfg.death_days - cfg.warning_days_before:
+		return true
+	if infected_days == cfg.death_days - cfg.warning_days_before:
 		EventBus.unit_infection_warning.emit(self, cfg.death_days - infected_days)
+	return false
 
 ## Enfeksiyondan ölüme kalan gün doğumu (enfekte değilse -1).
 func infection_days_left() -> int:

@@ -145,7 +145,7 @@ func _test_hud_and_notices() -> void:
 	EventBus.unit_infected.emit(u)
 	check(_has_notice(hud, "enfekte oldu"), "enfeksiyon bildirimi")
 	EventBus.unit_infection_warning.emit(u, 1)
-	check(_has_notice(hud, "%s yarın ölecek, ilaç gerekli" % UiStyle.unit_label(u)), "enfeksiyon uyarısı: X yarın ölecek, ilaç gerekli")
+	check(_has_notice(hud, "%s yarın ölebilir: doktor ve ilaç gerekli" % UiStyle.unit_label(u)), "enfeksiyon uyarısı: X yarın ölecek, ilaç gerekli")
 	EventBus.unit_infection_warning.emit(u, 2)
 	check(_has_notice(hud, "2 gün sonra ölecek"), "iki gün kala uyarı")
 	var before := hud.notice_count()
@@ -191,7 +191,7 @@ func _test_management() -> void:
 	check(il.size() == 1 and il[0].contains(UiStyle.unit_label(sick)) and il[0].contains("%d gün kaldı" % sick.infection_days_left()), "enfekte satırı: %s" % str(il))
 	sick.infected_days = 2
 	menu.refresh()
-	check(menu.infected_lines()[0].contains("yarın ölecek"), "son gün: %s" % str(menu.infected_lines()))
+	check(menu.infected_lines()[0].contains("yarın ölebilir"), "son gün: %s" % str(menu.infected_lines()))
 	sick.infected = false
 	sick.infected_days = 0
 	# Ekipman sayfası

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
 [ext_resource type="PackedScene" path="res://scenes/story/recording_pickup.tscn" id="b2_tape"]
 [ext_resource type="Resource" path="res://data/story/recordings/denek0_kaydi.tres" id="b2_rec_denek0_kaydi"]
+[ext_resource type="PackedScene" path="res://scenes/story/first_aid.tscn" id="first_aid"]
 
 [node name="Region_yeralti" type="Node2D"]
 script = ExtResource("1_region")
@@ -129,14 +130,17 @@ cache_id = "yeralti_laboratuvar"
 [node name="Enc1" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(2450, 0)
 encounter_id = "yeralti_1"
+gentle_first = true
 
 [node name="Enc2" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(1450, 0)
 encounter_id = "yeralti_2"
+gentle_first = true
 
 [node name="Enc3" parent="Encounters" instance=ExtResource("enc_point")]
 position = Vector2(550, 0)
 encounter_id = "yeralti_3"
+gentle_first = true
 
 [node name="StoryMarkers" type="Node2D" parent="."]
 
@@ -198,3 +202,6 @@ position = Vector2(2500, 0)
 
 [node name="Tape_denek0_kaydi" parent="StoryMarkers/TapeSpot1" instance=ExtResource("b2_tape")]
 recording = ExtResource("b2_rec_denek0_kaydi")
+
+[node name="IlkYardim" parent="StoryMarkers" instance=ExtResource("first_aid")]
+position = Vector2(1960, 0)

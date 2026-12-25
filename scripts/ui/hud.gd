@@ -623,7 +623,7 @@ func _on_unit_infected(unit: Node) -> void:
 ## A1: tedavisiz enfekte birliğin ölümüne `days_left` gün doğumu kaldı.
 func _on_infection_warning(unit: Node, days_left: int) -> void:
 	if days_left <= 1:
-		notify(tr("%s yarın ölecek, ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
+		notify(tr("%s yarın ölebilir: doktor ve ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
 	else:
 		notify(tr("%s %d gün sonra ölecek, ilaç gerekli") % [UiStyle.unit_label(unit), days_left], UiStyle.BAD)
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -22,6 +22,8 @@
 [ext_resource type="Resource" path="res://data/quests/documents/gizli/metro_bakim_kaydi.tres" id="a4_doc"]
 [ext_resource type="PackedScene" path="res://scenes/story/recording_pickup.tscn" id="b2_tape"]
 [ext_resource type="Resource" path="res://data/story/recordings/son_nobetci.tres" id="b2_rec_son_nobetci"]
+
+[ext_resource type="PackedScene" path="res://scenes/story/first_aid.tscn" id="first_aid"]
 
 [node name="Region_sehir" type="Node2D"]
 script = ExtResource("1_region")
@@ -213,3 +215,6 @@ position = Vector2(900, 0)
 
 [node name="Tape_son_nobetci" parent="StoryMarkers/TapeSpot1" instance=ExtResource("b2_tape")]
 recording = ExtResource("b2_rec_son_nobetci")
+
+[node name="IlkYardim" parent="StoryMarkers" instance=ExtResource("first_aid")]
+position = Vector2(2230, 0)

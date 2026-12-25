@@ -379,11 +379,24 @@ func _test_infected_behaviour() -> void:
 	z.queue_free()
 	check(um.get_infected().size() == 2, "get_infected")
 
-	# İlaçsız: doktor yalnız enfekte hastayı üstlenmez.
+	# İlaçsız: doktor enfekteyi üstlenir ama iyileşme çok yavaştır.
 	ResourceManager.spend({Const.RES_MEDICINE: ResourceManager.get_amount(Const.RES_MEDICINE)})
 	var d := um.spawn_unit(D, Vector2(0, 0))
 	await _frames(10)
-	check(d.patient == null and w.infected, "ilaç yokken tedavi yok")
+	var cfg := um.infection_config
+	check(d.patient != null and d.patient.infected, "ilaç yokken de bakar")
+	w.cure_progress = 0.0
+	d.treat(w, 0.1)
+	var slow_gain := w.cure_progress
+	ResourceManager.add(Const.RES_MEDICINE, 1)
+	w.cure_progress = 0.0
+	d.treat(w, 0.1)
+	check(slow_gain > 0.0 and w.cure_progress > slow_gain * 4.0 and is_equal_approx(w.cure_progress / slow_gain, cfg.cure_time_no_medicine / cfg.cure_time), "ilaçsız iyileşme yavaş (%s, %s)" % [slow_gain, w.cure_progress])
+	check(w.cure_medicated and ResourceManager.get_amount(Const.RES_MEDICINE) == 0, "ilaç gelince harcanır, hızlanır")
+	check(d.cures_quickly(w) and not d.cures_quickly(s), "ilacı verilmiş hasta öndedir")
+	w.cure_medicated = false
+	w.cure_progress = 0.0
+	s.cure_progress = 0.0
 	# İlaçla: doktor + 1 ilaç.
 	ResourceManager.add(Const.RES_MEDICINE, 5)
 	var cured := [0]
@@ -460,6 +473,15 @@ func _test_infection_death() -> void:
 	_sunrise()
 	check(not u.is_alive() and deaths[0] == 1, "3. gün doğumunda ölür")
 	check(warns.size() == 1, "uyarı bir kez")
+	# Süresi dolanlar aynı sabah topluca ölmez: ötekiler ertesi sabaha uyarılır.
+	var many: Array[Unit] = []
+	for i in 3:
+		many.append(um.spawn_unit(W, Vector2(20.0 * i, 0)))
+		many[i].set_infected(true)
+	for left: int in [3, 3, 2, 1, 0]:
+		_sunrise()
+		check(many.filter(func(m: Unit) -> bool: return is_instance_valid(m) and m.is_alive()).size() == left, "sabah en çok bir ölüm (%d kalmalı)" % left)
+	check(warns.size() >= 6, "kalanlar yeniden uyarılır (%d)" % warns.size())
 	# Tedavi edilen birlik ölmez.
 	var v := um.spawn_unit(W, Vector2(0, 0))
 	v.set_infected(true)

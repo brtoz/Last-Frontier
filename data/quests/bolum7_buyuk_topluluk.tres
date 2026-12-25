@@ -35,6 +35,9 @@ is_main = true
 chapter = 7
 prerequisite_quests = PackedStringArray("bolum6_ipuclari")
 auto_start = true
+keep_goods = {
+"medicine": 6
+}
 objectives = Array[ExtResource("2_obj")]([SubResource("Obj_1"), SubResource("Obj_2"), SubResource("Obj_3")])
 reward_flags = PackedStringArray("bolum7_karar")
 start_dialogue = ExtResource("d_bolum7_baslangic")

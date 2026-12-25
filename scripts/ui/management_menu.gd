@@ -71,6 +71,8 @@ var _close_button: Button
 var _main_menu_button: Button
 var _save_button: Button
 var _load_button: Button
+## "Yükle"ye bir kez basıldı: ikinci basış yükler. Ekran kapanınca ya da sekme değişince söner.
+var _load_armed := false
 var _save_label: Label
 var _open := false
 # B1: yerleşim bölümü ve ekipman
@@ -401,6 +403,7 @@ func open() -> void:
 	_open = true
 	visible = true
 	UiStyle.set_key(_save_label, "")
+	_load_armed = false
 	_settings_form.clear_hint()
 	_settings_form.refresh()
 	refresh()
@@ -430,6 +433,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Sekmeler ---
 func select_tab(id: StringName) -> void:
 	_tab = id
+	_load_armed = false
 	for key in _pages:
 		(_pages[key] as Control).get_parent().visible = key == id
 	# set_pressed_no_signal ButtonGroup'taki diğerlerini bırakmaz: hepsini elle ayarla.
@@ -602,11 +606,11 @@ static func infected_row_text(u: Node) -> Array:
 	var status := UiStyle.tx("doktor bekliyor")
 	if u.get("cure_medicated") == true:
 		status = UiStyle.tx("tedavi ediliyor")
-	elif ResourceManager.get_amount(Const.RES_MEDICINE) <= 0:
-		status = UiStyle.tx("ilaç yok")
+	elif is_instance_valid(u.get("caretaker")):
+		status = UiStyle.tx("ilaçsız, yavaş iyileşiyor")
 	var color := UiStyle.BAD if days <= 1 else UiStyle.WARN
 	if days == 1:
-		return [UiStyle.tx("%s: yarın ölecek, %s") % [UiStyle.unit_label(u), status], color]
+		return [UiStyle.tx("%s: yarın ölebilir, %s") % [UiStyle.unit_label(u), status], color]
 	return [UiStyle.tx("%s: %d gün kaldı, %s") % [UiStyle.unit_label(u), maxi(days, 0), status], color]
 
 # --- B1: Ekipman ---
@@ -725,6 +729,7 @@ static func production_status_text(b: ProductionBuilding) -> Array:
 
 # --- Kayıt ---
 func _on_save_pressed() -> void:
+	_load_armed = false
 	UiStyle.set_key(_save_label, "Kaydedildi" if SaveManager.save_game(SaveManager.SLOT_MANUAL) else "Kaydedilemedi")  # i18n
 
 func _on_load_pressed() -> void:
@@ -736,6 +741,10 @@ func _on_load_pressed() -> void:
 	# Başarılıysa sahne yeniden yüklenir ve bu menü silinir; yalnızca hata yazısı gösterilebilir.
 	if SaveManager.read_save(slot).is_empty():
 		UiStyle.set_key(_save_label, "Kayıt okunamadı")
+		return
+	if not _load_armed:
+		_load_armed = true
+		UiStyle.set_key(_save_label, "Kaydedilmeyen ilerleme silinir. Yüklemek için yeniden bas")
 		return
 	close()
 	SaveManager.load_game(slot)

@@ -175,6 +175,7 @@ func pick_target(candidates: Array) -> Interactable:
 		var qm := QuestManager.find(get_tree())
 		if qm != null:
 			wanted = qm.main_targets()
+	var has_work := usable.size() > 1 and usable.any(_is_payable_work)
 	var best: Interactable = null
 	var best_dist := INF
 	for it in usable:
@@ -183,6 +184,9 @@ func pick_target(candidates: Array) -> Interactable:
 		# günlerce hedef kalabilirler, yanlarındaki nesne de seçilebilsin.
 		var site := it as BuildSite
 		var is_once := it is DroppedWeapon or (site != null and site.state == BuildSite.State.EMPTY)
+		# Sandık ve yığın, dibindeki duvarın ödenebilir işini örtmesin.
+		if has_work and (it is SupplyCache or it is ResourcePickup):
+			d += gun.config.quest_target_bonus * 0.5
 		if wanted.has(it) and (is_once or d <= gun.config.quest_target_bonus * 0.5):
 			d -= gun.config.quest_target_bonus
 		if d < best_dist:
@@ -190,18 +194,30 @@ func pick_target(candidates: Array) -> Interactable:
 			best = it
 	return best
 
-## Gece dövüşünde istemler ekranı kapatmasın: yakında zombi varken inşa noktası (boş ya da kurulu) ve kaynak
-## yığını seçilmez. Kilitli yükseltme gece hiç çıkmaz.
+## Onarımı ya da kazığı şimdi ödenebilen duvar mı. İkisi de kısa sürede biter: yanındaki sandık uzun süre örtülü kalmaz.
+func _is_payable_work(it: Interactable) -> bool:
+	var site := it as BuildSite
+	if site == null or (site.repair_wall() == null and site.stake_wall() == null):
+		return false
+	var cost := it.pay_cost(self)
+	return not cost.is_empty() and ResourceManager.can_afford(cost)
+
+## Gece dövüşünde istemler ekranı kapatmasın: yakında zombi varken inşa noktası (boş ya da kurulu), kaynak yığını ve
+## sandık seçilmez. Kilitli yükseltme gece hiç çıkmaz; araştırma balonu yerleşimin hiçbir yerinde zombi kalmayınca açılır.
 func _hidden_now(it: Interactable) -> bool:
 	var site := it as BuildSite
-	if (site == null and not it is ResourcePickup) or not DayNightManager.is_night():
+	if (site == null and not it is ResourcePickup and not it is SupplyCache) or not DayNightManager.is_night():
 		return false
+	if site != null and site.desk_research() != null and _is_zombie_within(gun.config.trip_home_px * 2.0):
+		return true
 	return (site != null and site.state == BuildSite.State.BUILT and site.pay_cost(self).is_empty()) or is_in_night_fight()
 
 ## Gece ve yakında (`LeaderConfig.fight_radius`) zombi var.
 func is_in_night_fight() -> bool:
-	return DayNightManager.is_night() and not is_dead \
-		and TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, global_position, gun.config.fight_radius) != null
+	return DayNightManager.is_night() and not is_dead and _is_zombie_within(gun.config.fight_radius)
+
+func _is_zombie_within(px: float) -> bool:
+	return TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, global_position, px) != null
 
 func _set_target(t: Interactable) -> void:
 	if t == current_target:

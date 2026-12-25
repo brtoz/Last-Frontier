@@ -660,7 +660,7 @@ func _test_story_point() -> void:
 	check(camp != null and camp.heal_radius > 0.0, "Selim'in kampında revir var")
 	if camp != null:
 		_junk.append(camp)
-		StoryState.clear_flag(&"anahtar_kart")
+		StoryState.clear_flag(&"selim_tanisildi")
 		add_child(camp)
 		var leader := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
 		_junk.append(leader)
@@ -669,7 +669,7 @@ func _test_story_point() -> void:
 		leader.health.set_health(10.0)
 		camp._physics_process(0.1)
 		check(is_equal_approx(leader.health.health, 10.0), "yardımdan önce revir kapalı")
-		StoryState.set_flag(&"anahtar_kart")
+		StoryState.set_flag(&"selim_tanisildi")
 		for i in 2:
 			leader.health.set_health(10.0)
 			camp._physics_process(0.1)
@@ -677,6 +677,8 @@ func _test_story_point() -> void:
 		check(camp.visible and not camp.can_interact(leader), "revir görünür, istemi yok")
 		leader.health.set_health(10.0)
 		camp.global_position.x += 100.0
+		_test_first_aid(leader)
+		leader.health.set_health(10.0)
 		camp._physics_process(0.1)
 		check(is_equal_approx(leader.health.health, 10.0), "uzaktan iyileştirmez")
 	# Haritadaki noktalar: Selim, jeneratör, laboratuvar, Erdem, prototip, yayın odası, kule.
@@ -688,6 +690,22 @@ func _test_story_point() -> void:
 			check(flags.has(f), "%s hikâye noktası: %s" % [region, f])
 
 ## Sanayi sahnesindeki revir, sahneden ayrılmış.
+## İlk yardım noktaları: bayraksız açıktır, ancak dinlenen lideri Karargâh'ın yanındaki hızla iyileştirir.
+func _test_first_aid(leader: Player) -> void:
+	var post := (load("res://scenes/story/first_aid.tscn") as PackedScene).instantiate() as StoryPoint
+	_junk.append(post)
+	add_child(post)
+	post.global_position = leader.global_position
+	leader.health.set_health(10.0)
+	leader.gun._stand_time = 1.0
+	leader.gun._calm_time = 0.0
+	post._physics_process(1.0)
+	check(is_equal_approx(leader.health.health, 10.0), "çatışmadan yeni çıkan lider ilk yardımda iyileşmez")
+	leader.gun._calm_time = 100.0
+	post._physics_process(1.0)
+	check(is_equal_approx(leader.health.health, 10.0 + leader.gun.config.heal_per_sec), "ilk yardım yavaş iyileştirir: %s" % leader.health.health)
+	check(not post.can_interact(leader) and post.is_in_group(StoryPoint.GROUP_HEAL), "ilk yardımın istemi yok")
+
 func _infirmary() -> StoryPoint:
 	var r := (load("res://scenes/world/regions/sanayi.tscn") as PackedScene).instantiate()
 	var p := r.get_node_or_null("StoryMarkers/StorySpot2/Revir") as StoryPoint

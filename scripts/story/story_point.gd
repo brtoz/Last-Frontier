@@ -8,6 +8,9 @@ extends Interactable
 ## - Etkileşimde (varsa) `cost` harcanır, `document` arşive eklenir, `dialogue` istenir, `set_flag` konur.
 ## - Durumunu kendisi kaydetmez: `set_flag` konmuşsa yapılmış sayılır (bayrak StoryState ile kaydedilir).
 
+## Yaralı lideri iyileştiren noktalar (`heal_radius` > 0): revir ve ilk yardım noktaları.
+const GROUP_HEAL := &"heal_points"
+
 ## Etkileşim fiili (ör. "Konuş", "Çalıştır").
 @export var verb := "İncele"  # i18n
 ## Nesnenin adı (ör. "Selim", "Jeneratör").
@@ -22,6 +25,8 @@ extends Interactable
 @export var heals_leader := false
 ## Revir: dokunmadan, bu kadar (px) yakınından geçen yaralı liderin canı dolar; bitmez, istemi yoktur (0: kapalı).
 @export var heal_radius := 0.0
+## İlk yardım noktası: can geçerken değil, çatışma yokken dibinde durunca, Karargâh'ın yanındaki hızla dolar.
+@export var heals_slowly := false
 ## Etkileşimde konan bayrak (yapıldı bilgisi de budur).
 @export var set_flag := ""
 ## Etkileşimde istenen diyalog.
@@ -37,11 +42,16 @@ func _ready() -> void:
 	EventBus.load_completed.connect(func(_ok: bool) -> void: _sync())
 	_sync.call_deferred()
 	set_physics_process(heal_radius > 0.0)
+	if heal_radius > 0.0:
+		add_to_group(GROUP_HEAL)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var leader := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player
 	if leader != null and is_available() and absf(leader.global_position.x - global_position.x) <= heal_radius:
-		_heal(leader)
+		if not heals_slowly:
+			_heal(leader)
+		elif not leader.is_dead and leader.gun.is_resting():
+			leader.health.heal(leader.gun.config.heal_per_sec * delta)
 
 func _heal(leader: Player) -> void:
 	if leader.is_dead or leader.health.health >= leader.health.max_health:

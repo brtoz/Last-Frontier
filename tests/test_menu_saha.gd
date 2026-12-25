@@ -227,6 +227,17 @@ func _test_repair() -> void:
 	ResourceManager.add(Const.RES_FOOD, 5)
 	DayNightManager.phase_time = 20.0
 	check(site.repair_wall() == null and site.stake_wall() == w, "odun yokken yiyecekle kazık çakılabilir")
+	check(site.get_title().begins_with("Onarım için") and site.get_title().contains("odun eksik. Kazık çak (1/"), "eksik odun kazık isteminde de yazar: %s" % site.get_title())
+	# Duvarın dibindeki sandık, ödenebilen işin istemini örtmez; iş bitince seçilir.
+	var cache := (load("res://scenes/world/caches/supply_cache.tscn") as PackedScene).instantiate() as SupplyCache
+	map.add_child(cache)
+	cache.global_position = site.global_position + Vector2(4, 0)
+	player.global_position.x = site.global_position.x + 6.0
+	check(player.pick_target([cache, site]) == site, "önce duvarın işi")
+	ResourceManager.spend({Const.RES_FOOD: ResourceManager.get_amount(Const.RES_FOOD)})
+	check(player.pick_target([cache, site]) == cache, "ödenecek iş yokken sandık alınabilir")
+	ResourceManager.add(Const.RES_FOOD, 5)
+	cache.free()
 	ResourceManager.add(Const.RES_WOOD, 30)
 	check(site.repair_wall() == w, "odun gelince onarım öne geçer")
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
@@ -239,6 +250,7 @@ func _test_repair() -> void:
 	var j := repair.job_for(w)
 	mark.refresh_badge()
 	check(j != null and site.repair_wall() == null and mark.badge() == &"", "onarım işi açıldı")
+	check(site.stake_wall() == null or site.get_title().begins_with("Onarılıyor (canı %30). Kazık çak"), "süren onarım yazar: %s" % site.get_title())
 	# Gece yeni hasar: ödenmiş onarım yeniden bedel istemez, sabah sürer.
 	_wound(w, 0.1)
 	repair.scan()

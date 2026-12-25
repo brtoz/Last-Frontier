@@ -18,12 +18,16 @@ extends Resource
 @export var death_days := 3
 ## Ölümden bu kadar gün doğumu önce uyarı verilir (`EventBus.unit_infection_warning`).
 @export var warning_days_before := 1
+## Bir sabahta enfeksiyondan en çok bu kadar birlik ölür; süresi dolan ötekiler ertesi sabaha kalır ve yeniden uyarılır.
+@export var max_deaths_per_dawn := 1
 
 @export_group("Tedavi")
 ## Tedavi başına ilaç (`TechManager.modifier("medicine_per_treatment")` ile çarpılır).
 @export var medicine_per_cure := 1.0
 ## Doktorun tedaviyi bitirmesi için gereken süre (sn, çarpanlar 1 iken).
 @export var cure_time := 8.0
+## İlaç yokken ya da görevin götüreceği ilaca dokunulmadan aynı tedavinin süresi (sn): yavaş, ama enfekteyi ölüme bırakmaz.
+@export var cure_time_no_medicine := 60.0
 ## Yerleşimde Hastane varken tedavi hız çarpanı.
 @export var hospital_cure_mult := 2.0
 ## Enfekte birliğin rengi.

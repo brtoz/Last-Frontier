@@ -41,7 +41,7 @@ const OBJECT_HINTS: Array[StringName] = [PAY, GATHER, CAMP, STAND]
 ## B1: olaya bağlı ipuçları (kimlik, metin). Kimlikler Settings'te ilk oyun ipuçlarıyla aynı yerde tutulur.
 const CONTEXT_HINTS: Array = [
 	[&"morale", "Moral iş hızını ve savaşı etkiler. Ayrıntı: Menü > Birlikler."],  # i18n
-	[&"infection", "Enfekte birlik çalışmaz, savaşmaz. Doktor ve ilaçla iyileşir; tedavi edilmezse ölür."],  # i18n
+	[&"infection", "Enfekte birlik çalışmaz, savaşmaz. Doktor iyileştirir, ilaçla çok daha hızlı; bakılmazsa ölür."],  # i18n
 	[AMMO, "Mühimmat Atölyesi asker hasarını artırır, her sabah bir silahlık mermi hazırlar."],  # i18n
 	[&"weather", "Yağmurda iş yavaşlar, sisli gecede askerlerin menzili kısalır. Ayrıntı: Menü > Birlikler."],  # i18n
 	[&"secret", "Çatlak duvarlar ve kapaklar gizli odalara açılır. Bazıları mühendis ya da ışık ister."],  # i18n

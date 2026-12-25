@@ -12,6 +12,9 @@ extends RefCounted
 ## - Bir güne sığmayan (ya da zor sığan) hedefte `trip_open_sec`'te yola çıkanın gecikmesi hoş görülür; yoksa o
 ##   hedef hiç gösterilmezdi. Sığmayan hedefe zamanında çıkan lider yolda oyalansa da geri çağrılmaz: dönse
 ##   günü boşa gider, ertesi gün de aynısı olur. Bu izin (`FAR`) gece olunca biter.
+## - Yolda ağır yaralanan lider en yakın iyileşme yerine (ilk yardım noktası, Selim'in reviri, Karargâh) yollanır
+##   (`QuestTarget.heal_x`): eve kadar yürütülürse dönüş yolunda düşüyordu.
+## - Kötü geceden sonra uzak hedef yıkılan giderilene kadar bekler, ama iki gün üst üste değil (`holds_for_repairs`).
 ## - Yerleşimden uzakta düşen lider o gün yeniden uzağa yollanmaz (`leader_fell`).
 ## - İlk büyük geceden (5.) sonraki büyük günlerde yerleşimdeki lider uzağa yollanmaz: gün hazırlığındır.
 
@@ -28,6 +31,12 @@ var _heals := {}
 var _prep_heal := false
 ## Yeri olmayan hedefte eve çağrıldı mı; eve varınca silinir.
 var _returning := false
+## Yolda ağır yaralanıp eve dönerken önce ilk yardıma çağrıldı mı; can dolunca silinir.
+var _way_heal := false
+## Yıkılan yüzünden bekletilen son gün; o gün lider uzağa çıktı mı; bugün beklemesin mi.
+var _hold_day := 0
+var _went_out := false
+var _is_free := false
 
 ## Lider düştü. Karargâh'ta yarı canla kalkar; satır onu aynı gün aynı yola göndermesin.
 func leader_fell(tree: SceneTree, x: float) -> void:
@@ -73,6 +82,11 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 	_calls[quest_id] = [objective, today, state, goal_x]
 	return state == Call.WAIT
 
+## Hedef bugün açık ama gidiş dönüşü bir güne sığmıyor mu: satır, dönüşün geceye kalabileceğini söyler.
+func may_return_late(quest_id: StringName) -> bool:
+	var last: Array = _calls.get(quest_id, [])
+	return not last.is_empty() and last[1] == DayNightManager.day and last[2] == Call.FAR
+
 ## Hedef bugün açık (`is_deferred` false) ama lider önce iyileşmeli mi. Yerleşimdeyken can `trip_health_ratio`'nun
 ## altındaysa; yoldayken `trip_health_out_ratio`'nun altındaysa, hedef yerleşimden yakın olsa bile. Can dolana kadar sürer
 ## (titremez); yalnız hedefin dibindeki (`trip_heal_near_px`) lidere sorulmaz, sonraki hedefte yine sorulur. Düşmüş lider Karargâh'ta yarı canla kalkacağı için yaralı sayılır:
@@ -94,6 +108,36 @@ func needs_healing(tree: SceneTree, quest_id: StringName, goal_x: float) -> bool
 	elif ratio < CONFIG.trip_health_out_ratio:
 		_heals[quest_id] = true
 	return _heals.has(quest_id)
+
+## Eve dönen (hedefi yarına kalmış ya da yeri olmayan) ağır yaralı lider önce yolunun üstündeki ilk yardıma uğramalı mı.
+## `heal_x`: yolunun üstündeki en yakın iyileşme yeri (`QuestTarget.heal_x`); Karargâh'sa false. Can dolana kadar sürer.
+func needs_way_healing(tree: SceneTree, heal_x: float) -> bool:
+	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	if player == null or player.is_dead or is_home(tree, player.global_position.x) \
+			or is_home(tree, heal_x):
+		_way_heal = false
+		return false
+	var ratio := player.health.health / maxf(player.health.max_health, 1.0)
+	_way_heal = ratio < (CONFIG.trip_healed_ratio if _way_heal else CONFIG.trip_health_out_ratio)
+	return _way_heal
+
+## Yerleşimdeki lider, gecenin yıktığı (`is_broken`: `NightPrep.is_broken`) giderilene kadar uzak hedefe çıkmasın mı. Dün de bekleyip
+## hiç çıkamadıysa bugün beklemez: her gece bir duvarı yıkılan yerleşimde hikâye durmasın.
+func holds_for_repairs(tree: SceneTree, is_broken: bool) -> bool:
+	var today := DayNightManager.day
+	if today < CONFIG.prep_first_from_day or DayNightManager.is_night():
+		return false
+	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	if player == null or not is_home(tree, player.global_position.x):
+		_went_out = true
+		return false
+	if not is_broken:
+		return false
+	if _hold_day != today:
+		_is_free = _hold_day == today - 1 and not _went_out and not _is_free
+		_went_out = false
+		_hold_day = today
+	return not _is_free
 
 ## Yeri olmayan hedefte dışarıdaki lider eve dönmeli mi: dönüş yolu ve pay kalan gündüzü doldurunca, ağır yaralıyken ya
 ## da gece. Eve varana kadar sürer.

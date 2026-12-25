@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_point.gd" id="1_point"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_point"]
+size = Vector2(28, 36)
+
+[node name="FirstAid" type="Area2D"]
+script = ExtResource("1_point")
+heal_radius = 60.0
+heals_slowly = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_point")
+
+[node name="Legs" type="Polygon2D" parent="."]
+color = Color(0.239, 0.2, 0.184, 1)
+polygon = PackedVector2Array(-8, -14, -6, -14, -6, -5, 6, -5, 6, -14, 8, -14, 8, 0, 6, 0, 6, -3, -6, -3, -6, 0, -8, 0)
+
+[node name="Box" type="Polygon2D" parent="."]
+color = Color(0.153, 0.141, 0.169, 1)
+polygon = PackedVector2Array(-12, -32, 12, -32, 12, -12, -12, -12)
+
+[node name="Door" type="Polygon2D" parent="."]
+color = Color(0.78, 0.761, 0.678, 1)
+polygon = PackedVector2Array(-11, -31, 11, -31, 11, -13, -11, -13)
+
+[node name="Shade" type="Polygon2D" parent="."]
+color = Color(0.604, 0.576, 0.518, 1)
+polygon = PackedVector2Array(-11, -15, 11, -15, 11, -13, -11, -13)
+
+[node name="Cross" type="Polygon2D" parent="."]
+color = Color(0.31, 0.541, 0.325, 1)
+polygon = PackedVector2Array(-2, -29, 2, -29, 2, -25, 6, -25, 6, -21, 2, -21, 2, -17, -2, -17, -2, -21, -6, -21, -6, -25, -2, -25)

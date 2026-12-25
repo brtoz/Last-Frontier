@@ -20,6 +20,9 @@ const TEXT_GO_HOME := "Gece olmadan yerleşime dön"  # i18n
 const TEXT_NIGHT_OUT := "Yerleşime dön: gece dışarısı tehlikeli"  # i18n
 ## Uzak hedef açık ama lider yaralı.
 const TEXT_HEAL := "Yaralısın: önce Karargâh'ın yanında iyileş"  # i18n
+const TEXT_HEAL_NEAR := "Yaralısın: yakındaki ilk yardımda iyileş"  # i18n
+## Gidiş dönüşü bir güne sığmayan hedefin metnine eklenir.
+const TEXT_LATE := "%s. Dönüş geceye kalabilir"  # i18n
 const FINAL_FLAG := "final_gecesi_tamam"
 
 ## Görev verilerinin klasörü (boş: yalnızca register/quests ile eklenenler).
@@ -219,7 +222,7 @@ func _description(obj: QuestObjective) -> String:
 	if is_inside_tree() and SoldierPrep.applies(obj):
 		return SoldierPrep.text(get_tree(), obj)
 	if is_inside_tree() and QuestTarget.is_being_cleared(get_tree(), obj):
-		return NightPrep.wait_text() if DayNightManager.is_night() else UiStyle.tx(QuestTarget.TEXT_CLEARING)
+		return _night_text() if DayNightManager.is_night() else UiStyle.tx(QuestTarget.TEXT_CLEARING)
 	return NightPrep.text(get_tree(), obj) if is_inside_tree() and NightPrep.applies(obj) else obj.current_description()
 
 ## Görev satırının göstereceği durum: `progress()`, ama hedef uzaksa ve kalan gündüz gidiş dönüşe yetmiyorsa
@@ -230,10 +233,10 @@ func guide(quest_id: StringName) -> Dictionary:
 		return p
 	if is_healing(quest_id):
 		p.goal = 1
-		p.description = UiStyle.tx(TEXT_HEAL)
+		p.description = UiStyle.tx(TEXT_HEAL if DayTrip.is_home(get_tree(), _heal_x(quest_id)) else TEXT_HEAL_NEAR)
 	elif is_deferred(quest_id):
 		p.goal = 1
-		p.description = _deferred_text(_objective(quest_id))
+		p.description = _deferred_text(quest_id)
 	else:
 		var source := _source(quest_id)
 		if source != null:
@@ -242,6 +245,8 @@ func guide(quest_id: StringName) -> Dictionary:
 			var type := QuestTarget.missing_type(get_tree(), o)
 			p.goal = 1
 			p.description = UiStyle.tx(QuestTarget.TEXT_FIND) % [BuildingData.format_cost({type: QuestTarget.missing_goods(get_tree(), o)[type]}), tr(r.display_name) if r != null else ""]
+		elif _is_trip(quest_id) and _trip.may_return_late(quest_id):
+			p.description = UiStyle.tx(TEXT_LATE) % tr(p.description)
 	return p
 
 ## Hedef yarın sabaha mı kaldı; ya da oraya götürülecek malzeme eksik ve dışarıda aranacak bir yeri yok mu
@@ -253,19 +258,40 @@ func is_deferred(quest_id: StringName) -> bool:
 	if not _is_trip(quest_id):
 		return false
 	# Gecenin yıktığı (duvar, düşen silah) giderilmeden yerleşimden çıkılmaz; giderilince hedef aynı gün döner.
-	if DayNightManager.day >= DayTrip.CONFIG.prep_first_from_day and not DayNightManager.is_night() \
-			and DayTrip.is_home(get_tree(), _player_x()) and not DayTrip.is_home(get_tree(), _trip_x(quest_id)) and NightPrep.is_broken(get_tree()):
+	if _is_held(quest_id):
+		return true
+	# Eksik malzemeyi aramak bir yolculuk değil, dönüş yolundaki duraktır: dönüş vakti gelince önünden geçilir.
+	if _source(quest_id) != null and _trip.must_return(get_tree()):
 		return true
 	var is_missing := not QuestTarget.missing_goods(get_tree(), _objective(quest_id)).is_empty()
 	return (is_missing and _source(quest_id) == null) or _trip.is_deferred(get_tree(), quest_id, int(_active[_index_of(quest_id)].objective), _trip_x(quest_id))
+
+## Uzak hedef, gecenin yıktığı giderilene kadar bekliyor mu (`DayTrip.holds_for_repairs`).
+func _is_held(quest_id: StringName) -> bool:
+	return _is_trip(quest_id) and not DayTrip.is_home(get_tree(), _trip_x(quest_id)) and \
+			_trip.holds_for_repairs(get_tree(), NightPrep.is_broken(get_tree()))
+
+## Hedef yarına kalmışken hazırlıkta harcanmayacak bedel. Yıkılan giderilirken hiçbir şey ayrılmaz: önce o gelir.
+func _reserve(quest_id: StringName) -> Dictionary:
+	return {} if _is_held(quest_id) else QuestTarget.reserve(get_tree(), _objective(quest_id))
+
+## İyileşme yeri: Karargâh ya da yolda daha yakın olan ilk yardım noktası; hedefi yarına kalan lider geri çevrilmez.
+func _heal_x(quest_id: StringName) -> float:
+	return QuestTarget.heal_x(get_tree(), _player_x(), _is_homeward(quest_id))
+
+## Satır lideri eve mi çağırıyor: hedefi yarına kalmış, yolu açılıyor ya da hedefin kendisi yerleşimde ("Yerleşime dön").
+func _is_homeward(quest_id: StringName) -> bool:
+	return is_deferred(quest_id) or QuestTarget.is_being_cleared(get_tree(), _objective(quest_id)) \
+			or (_is_trip(quest_id) and DayTrip.is_home(get_tree(), _trip_x(quest_id)))
 
 ## Yaralı lider önce iyileşmeli mi: uzak hedefe çıkmadan ya da hedef yarına kalmışken, yolu açılırken geceye hazırlıktan.
 func is_healing(quest_id: StringName) -> bool:
 	var o := _objective(quest_id)
 	if o == null or not is_inside_tree():
 		return false
-	if is_deferred(quest_id) or QuestTarget.is_being_cleared(get_tree(), o):
-		return _trip.needs_prep_healing(get_tree())
+	if _is_homeward(quest_id):
+		return _trip.needs_way_healing(get_tree(), QuestTarget.heal_x(get_tree(), _player_x(), true)) \
+				or (not DayTrip.is_home(get_tree(), _trip_x(quest_id)) and _trip.needs_prep_healing(get_tree()))
 	return _is_trip(quest_id) and _trip.needs_healing(get_tree(), quest_id, _trip_x(quest_id))
 
 ## Etkin hedef yerleşimin dışında olabilen bir yer mi.
@@ -295,22 +321,30 @@ func _player_x() -> float:
 	var player := get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Node2D
 	return player.global_position.x if player != null else 0.0
 
-func _deferred_text(o: QuestObjective) -> String:
+## Gece uzağa yollanmayan liderin satırı: dışarıdaysa eve, evdeyse duvarın arkasına.
+func _night_text() -> String:
+	return NightPrep.wait_text() if DayTrip.is_home(get_tree(), _player_x()) else UiStyle.tx(TEXT_NIGHT_OUT)
+
+func _deferred_text(quest_id: StringName) -> String:
+	var o := _objective(quest_id)
 	if not DayTrip.is_home(get_tree(), _player_x()):
-		return UiStyle.tx(TEXT_NIGHT_OUT if DayNightManager.is_night() else TEXT_GO_HOME)
+		return _night_text() if DayNightManager.is_night() else UiStyle.tx(TEXT_GO_HOME)
 	if DayNightManager.is_night():
-		return NightPrep.wait_text()
-	var reserve := QuestTarget.reserve(get_tree(), o)
+		return _night_text()
+	var reserve := _reserve(quest_id)
 	var missing := QuestTarget.missing_goods(get_tree(), o)
 	if not missing.is_empty() and not NightPrep.is_evening() and NightPrep.step(get_tree(), reserve).is_empty():
 		return QuestTarget.missing_text(get_tree(), o)
 	return NightPrep.step_text(get_tree(), reserve)
 
-## Etkin görevlerin yerleşimden götürülmek üzere istediği miktar (Selim'in kampı).
+## Etkin görevlerin yerleşimden götürülmek üzere istediği miktar (Selim'in kampı) ve sonraki bölüm için saklattığı.
 func reserved_goods(type: StringName) -> int:
 	var out := 0
 	for a: Dictionary in _active:
 		out += QuestTarget.supply_cost(get_tree(), _objective(a.id)).get(type, 0)
+		var q := get_quest(a.id)
+		if q != null:
+			out += int(q.keep_goods.get(String(type), 0))
 	return out
 
 ## Etkin hedef (yoksa null).
@@ -344,7 +378,7 @@ func main_targets() -> Array:
 	var waiting := QuestTarget.is_being_cleared(get_tree(), o)
 	if waiting or is_deferred(id):
 		if not DayNightManager.is_night():
-			out.assign(NightPrep.step_places(get_tree(), {} if waiting else QuestTarget.reserve(get_tree(), o)))
+			out.assign(NightPrep.step_places(get_tree(), {} if waiting else _reserve(id)))
 	elif _source(id) != null:
 		out.append(_source(id))
 	else:
@@ -356,6 +390,8 @@ func main_targets() -> Array:
 func main_build_sites() -> Array[BuildSite]:
 	var out: Array[BuildSite] = []
 	if is_healing(_main_active()):
+		if not DayTrip.is_home(get_tree(), _heal_x(_main_active())):
+			return out
 		out.assign(get_tree().get_nodes_in_group(Const.GROUP_BUILD_SITES).filter(func(n: Node) -> bool:
 			var s := n as BuildSite
 			return s != null and s.state == BuildSite.State.BUILT and s.building_data != null and s.building_data.id == SettlementBounds.HQ_ID))
@@ -382,9 +418,9 @@ func target_x(quest_id: StringName, from_x: float) -> float:
 	if o == null or not is_inside_tree():
 		return NAN
 	if is_healing(quest_id):
-		return SettlementBounds.hq_x(get_tree())
+		return _heal_x(quest_id)
 	if is_deferred(quest_id):
-		return QuestTarget.home_x(get_tree(), from_x, QuestTarget.reserve(get_tree(), o), DayTrip.is_home(get_tree(), _player_x()) and NightPrep.is_evening())
+		return QuestTarget.home_x(get_tree(), from_x, _reserve(quest_id), DayTrip.is_home(get_tree(), _player_x()) and NightPrep.is_evening())
 	var source := QuestTarget.goods_source(get_tree(), o, from_x)
 	if source != null:
 		return source.global_position.x

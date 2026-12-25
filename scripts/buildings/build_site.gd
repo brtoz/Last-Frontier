@@ -141,7 +141,13 @@ func get_title() -> String:
 		return tr("Duvarı onar (canı %%%d)") % roundi(broken.health.health / broken.health.max_health * 100.0)
 	var w := stake_wall()
 	if w != null:
-		return tr("Kazık çak (%d/%d)") % [w.stake_rows() + 1, Wall.max_rows()]
+		var stakes := tr("Kazık çak (%d/%d)") % [w.stake_rows() + 1, Wall.max_rows()]
+		if w.repair_paid:
+			return tr("Onarılıyor (canı %%%d). %s") % [roundi(w.health.health / w.health.max_health * 100.0), stakes]
+		var rm := RepairManager.find(get_tree())
+		if rm != null and not DayNightManager.is_night() and rm.needs_approval(w):
+			return tr("Onarım için %s eksik. %s") % [BuildingData.format_cost(building_data.missing_resources(rm.big_repair_cost(w))), stakes]
+		return stakes
 	var r := desk_research()
 	if r != null:
 		return tr("Araştır: %s") % tr(r.title)

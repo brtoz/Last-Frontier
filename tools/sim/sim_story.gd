@@ -91,6 +91,13 @@ func _dialogue() -> void:
 func _qm() -> Node:
 	return get_tree().get_first_node_in_group(&"quest_manager")
 
+## Silah askısının bedeli (ilk bulunan askı).
+func _arm_cost() -> Dictionary:
+	for n in get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES):
+		if n is RoleStand and n.to_role == Const.ROLE_SOLDIER:
+			return Interactable.typed_cost(n.cost)
+	return {}
+
 func _main_obj() -> Array:
 	var qm := _qm()
 	if qm == null: return []
@@ -141,7 +148,9 @@ func _act() -> void:
 		# Ekonomi kipinde üretim için en az 3 işçi kalır; asker payı küçük yerleşimde %40, 12 kişiden sonra %50.
 		var share := 0.5 if (not economy or tot >= 12) else 0.4
 		var workers_ok := not economy or int(c2d.get(Const.ROLE_WORKER, 0)) > 3
-		if workers_ok and int(c2d.get(Const.ROLE_SOLDIER, 0)) < int(ceil(tot * share)) and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER):
+		# Askının bedelini bot da öder (KARARLAR 112).
+		if workers_ok and int(c2d.get(Const.ROLE_SOLDIER, 0)) < int(ceil(tot * share)) and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER) \
+				and (not economy or ResourceManager.spend(_arm_cost())):
 			um.change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER)
 	if um and int(um.get_counts().get(Const.ROLE_ENGINEER, 0)) == 0 and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER):
 		if um.change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER): _p("ROL işçi→mühendis")
