@@ -1,24 +1,20 @@
 class_name CostSlots
 extends Control
-## Nesnenin üstündeki bedel yuvaları (Aşama 1b): her kaynak bir satır, her birim oyunun kendi kaynak
-## simgesiyle bir yuva. Boş yuvada simge açık zeminde soluktur; basılı tuttukça tek tek dolar (`HoldPayment`). Stoğun
-## yetmediği yuvaların kenarı kırmızıdır; ödeme oraya gelince titrer. Bir satıra `MAX_SLOTS` yuvadan çoğu
-## sığmaz: büyük bedelde her yuva birkaç birim sayılır ve satırın sonunda miktar yazar.
+## Nesnenin üstündeki bedel (Aşama 1b, KARARLAR 118): her kaynak için bir halka; ortasında kaynağın simgesi, yanında
+## miktarı durur ve hepsi tek satırdadır. Basılı tuttukça halka birim birim dolar (`HoldPayment`). Stoğun yetmediği
+## pay halkada kırmızıdır, sayı da kırmızı yazar; ödeme oraya gelince o halka titrer.
+## Bir halka en çok `MAX_SLOTS` adımda dolar: büyük bedelde her adım birkaç birim sayılır.
 ## Ekran katmanında çizilir (gece kararmaz, ekran dışına taşmaz); yerini `ContextButton` verir.
 
 const MAX_SLOTS := 12
-const SLOT := 18.0
-const GAP := 1.0
-const ROW_GAP := 2.0
-const COUNT_GAP := 4.0
+## Halkanın çapı ve kalınlığı, halka ile sayının ve iki kaynağın arası.
+const RING := 26.0
+const RING_WIDTH := 3.0
+const COUNT_GAP := 3.0
+const GAP := 10.0
 ## Titremenin genliği (px) ve parmak kalktıktan sonra sürdüğü süre (sn).
 const SHAKE := 2.0
 const SHAKE_HOLD := 0.35
-## Boş yuvanın zemini açık taş: koyu simge (odun) soluk da olsa üstünde seçilir. Dolu yuva lamba sarısı zemin ve
-## kenarla, tam renkli simgeyle ayrılır.
-const EMPTY_BACK := UiStyle.STONE_MID
-const FULL_BACK := Color("8a6420")
-const EMPTY_ICON_ALPHA := 0.6
 
 var target: Interactable = null
 var cost: Dictionary = {}
@@ -54,12 +50,12 @@ func _process(delta: float) -> void:
 func slots_size() -> Vector2:
 	if cost.is_empty():
 		return Vector2.ZERO
-	var w := 0.0
+	var w := -GAP
 	for type in cost:
-		w = maxf(w, _row_width(type))
-	return Vector2(ceilf(w), cost.size() * (SLOT + ROW_GAP) - ROW_GAP)
+		w += _chip_width(type) + GAP
+	return Vector2(ceilf(w), RING)
 
-## Satırdaki yuva sayısı.
+## Halkanın adım sayısı.
 func slot_count(type: StringName) -> int:
 	return mini(int(cost.get(type, 0)), MAX_SLOTS)
 
@@ -67,63 +63,56 @@ func filled_slots(type: StringName) -> int:
 	var units := _payment.filled(target, type) if _payment != null else 0
 	return _slots_for(type, units)
 
-## Stoğun yetmediği yuvalar.
+## Stoğun yetmediği adımlar.
 func missing_slots(type: StringName) -> int:
 	return slot_count(type) - _slots_for(type, ResourceManager.get_amount(type))
 
 func is_shaking() -> bool:
 	return visible and _shake_left > 0.0
 
-## Satır sonundaki miktar yazısı (her birimin kendi yuvası varsa boş).
+## Halkanın yanındaki miktar.
 func count_text(type: StringName) -> String:
-	var n := int(cost.get(type, 0))
-	return str(n) if n > MAX_SLOTS else ""
+	return str(int(cost.get(type, 0)))
 
 ## `units` birimin tam doldurduğu yuva sayısı.
 func _slots_for(type: StringName, units: int) -> int:
 	var n := int(cost.get(type, 0))
 	return 0 if n <= 0 else floori(float(mini(units, n)) * slot_count(type) / n)
 
-func _row_width(type: StringName) -> float:
-	var w := slot_count(type) * (SLOT + GAP) - GAP
-	var text := count_text(type)
-	if text != "":
-		w += COUNT_GAP + get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE).x
-	return w
+func _chip_width(type: StringName) -> float:
+	return RING + COUNT_GAP + get_theme_default_font().get_string_size(count_text(type), HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE).x
 
 func _draw() -> void:
-	var y := 0.0
+	var x := 0.0
+	var font := get_theme_default_font()
 	for type: StringName in cost:
-		var x := roundf((size.x - _row_width(type)) * 0.5)
-		var n := slot_count(type)
-		var full := filled_slots(type)
-		var enough := n - missing_slots(type)
-		var tex := UiIcons.resource_icon(type)
-		for i in n:
-			var missing := i >= enough
-			var at := Vector2(x + i * (SLOT + GAP), y)
-			if missing and is_shaking():
-				at.x += roundf(SHAKE * sin(_time * 45.0 + i))
-			_draw_slot(Rect2(at, Vector2(SLOT, SLOT)), type, tex, i < full, missing)
+		var missing := missing_slots(type) > 0
+		var at := Vector2(x, 0.0)
+		if missing and is_shaking():
+			at.x += roundf(SHAKE * sin(_time * 45.0))
+		_draw_ring(at + Vector2.ONE * RING * 0.5, type, missing)
 		var text := count_text(type)
-		if text != "":
-			var pos := Vector2(x + n * (SLOT + GAP) - GAP + COUNT_GAP, y + SLOT * 0.5 + 4.0)
-			var font := get_theme_default_font()
-			draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE, 4, UiStyle.INK)
-			draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE, UiStyle.BAD if enough < n else UiStyle.PAPER)
-		y += SLOT + ROW_GAP
+		var pos := at + Vector2(RING + COUNT_GAP, RING * 0.5 + 5.0)
+		draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE, 4, UiStyle.INK)
+		draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE, UiStyle.BAD if missing else UiStyle.PAPER)
+		x += _chip_width(type) + GAP
 
-func _draw_slot(r: Rect2, type: StringName, tex: Texture2D, full: bool, missing: bool) -> void:
-	var back := FULL_BACK if full else EMPTY_BACK
-	if missing and is_shaking():
-		back = UiStyle.BAD.darkened(0.45)
-	draw_rect(r, Color(back, 0.95))
-	draw_rect(r.grow(-0.5), UiStyle.LAMP if full else (UiStyle.BAD if missing else UiStyle.STONE_LIGHT), false, 1.0)
-	var tint := Color(1, 1, 1, 1.0 if full else EMPTY_ICON_ALPHA)
+func _draw_ring(c: Vector2, type: StringName, missing: bool) -> void:
+	var n := maxf(slot_count(type), 1.0)
+	var r := RING * 0.5 - RING_WIDTH * 0.5
+	draw_circle(c, RING * 0.5, Color(UiStyle.BAD.darkened(0.6) if missing and is_shaking() else UiStyle.INK, 0.78))
+	draw_arc(c, r, 0.0, TAU, 32, Color(UiStyle.STONE_LIGHT, 0.45), RING_WIDTH)
+	var top := -PI * 0.5
+	if missing:
+		draw_arc(c, r, top + TAU * (n - missing_slots(type)) / n, top + TAU, 32, UiStyle.BAD, RING_WIDTH)
+	var full := filled_slots(type) / n
+	if full > 0.0:
+		draw_arc(c, r, top, top + TAU * full, 32, UiStyle.LAMP, RING_WIDTH)
+	var tex := UiIcons.resource_icon(type)
 	if tex != null:
-		draw_texture(tex, r.position + Vector2.ONE, tint)
+		draw_texture(tex, (c - tex.get_size() * 0.5).round())
 	else:
-		draw_rect(r.grow(-5.0), UiStyle.resource_color(type) * tint)
+		draw_circle(c, 5.0, UiStyle.resource_color(type))
 
 ## `block` boyutundaki kutunun sol üst köşesi: `anchor`ın üstünde ortalı, `area` içinde ve `avoid`
 ## dikdörtgenlerinin altında (HUD, bildirim, ipucu).

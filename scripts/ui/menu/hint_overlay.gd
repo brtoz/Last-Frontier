@@ -26,8 +26,8 @@ const WEAPON := &"dropped_weapon"
 const REFUGEE := &"refugee"
 const HINTS: Array = [
 	[MOVE, "Sol alttaki çubuğu sürükleyerek yürü."],  # i18n
-	[PAY, "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."],  # i18n
-	[GATHER, "Yığının yanında ekrana dokun, çantana al. Köylüler de kendiliğinden toplar."],  # i18n
+	[PAY, "Halkalar dolana kadar ekrana basılı tut; sonra köylüler kurar."],  # i18n
+	[GATHER, "Kaynağın yanında ekrana dokun, çantana al. Köylüler de kendiliğinden toplar."],  # i18n
 	[CAMP, "Basılı tut: karnını doyurduğun kişi yerleşime katılır."],  # i18n
 	[STAND, "Basılı tut: bir köylü gelip silahı alır, asker olur."],  # i18n
 	[FIRE, "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."],  # i18n
@@ -112,7 +112,7 @@ func _ready() -> void:
 	theme = UiStyle.make_theme()
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.DUSK_SHADOW, 0.92), UiStyle.LAMP, 1, 6))
+	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.INK, 0.62), Color(UiStyle.INK, 0.0), 0, 5))
 	add_child(_panel)
 	_label = UiStyle.make_label("", UiStyle.PAPER)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

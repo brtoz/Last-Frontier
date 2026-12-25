@@ -541,27 +541,26 @@ func _test_choice_and_role() -> void:
 	z.free()
 	DayNightManager.phase = DayNightManager.Phase.DAY
 
-# --- Boş yuva okunur ---
-## Kaynak simgesinin ortalama parlaklığı ile yuvanın zemini arasında yeterli fark var; dolu yuva boştan ayrılır.
+# --- Bedel halkası ---
+## Bütün kaynaklar tek satırdadır, miktar her zaman yazar; simge halkanın koyu zemininde seçilir.
 func _test_empty_slot() -> void:
-	check((CostSlots.FULL_BACK as Color).get_luminance() > 0.0 and CostSlots.EMPTY_ICON_ALPHA < 0.8, "boş yuvanın simgesi soluk")
-	var back := CostSlots.EMPTY_BACK
-	var full := CostSlots.FULL_BACK
-	check(Vector3(back.r - full.r, back.g - full.g, back.b - full.b).length() > 0.25, "dolu ile boş yuvanın zemini ayrı")
+	var s := CostSlots.new()
+	add_child(s)
+	s.show_cost(null, {Const.RES_WOOD: 10, Const.RES_METAL: 2, Const.RES_AMMO: 15}, null)
+	check(is_equal_approx(s.slots_size().y, CostSlots.RING) and s.slots_size().x < 170.0, "üç kaynak tek dar satır: %s" % s.slots_size())
+	check(s.count_text(Const.RES_METAL) == "2" and s.count_text(Const.RES_AMMO) == "15", "miktar halkanın yanında yazar")
+	s.free()
 	for type: StringName in [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD, Const.RES_AMMO]:
 		var img := UiIcons.resource_icon(type).get_image()
 		if img.is_compressed():
 			img.decompress()
-		var lo := 1.0
 		var hi := 0.0
 		for y in img.get_height():
 			for x in img.get_width():
 				var c := img.get_pixel(x, y)
 				if c.a > 0.5:
-					var l := back.lerp(Color(c, 1.0), CostSlots.EMPTY_ICON_ALPHA).get_luminance()
-					lo = minf(lo, l)
-					hi = maxf(hi, l)
-		check(hi - lo > 0.25 and back.get_luminance() - lo > 0.15, "%s simgesi boş yuvada seçilir: %.2f-%.2f, zemin %.2f" % [type, lo, hi, back.get_luminance()])
+					hi = maxf(hi, c.get_luminance())
+		check(hi - UiStyle.INK.get_luminance() > 0.35, "%s simgesi koyu halkada seçilir: %.2f" % [type, hi])
 
 # --- Süre ve yer hesabı ---
 func _test_durations() -> void:

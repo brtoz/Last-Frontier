@@ -1,7 +1,7 @@
 class_name ContextButton
 extends TouchButton
 ## Bağlama duyarlı etkileşim. Yakındaki nesnenin adı (bedelsizse `get_prompt()`, bedelliyse `get_title()`)
-## nesnenin üstünde koyu bir şeritte yazar; bedelliyse şeridin altında bedel yuvaları (`CostSlots`) durur.
+## nesnenin üstünde kutusuz, koyu çevreli yazar; bedelliyse altında bedel halkaları (`CostSlots`) durur.
 ## Bedelsiz nesne kısa dokunuşla kullanılır, bedelli nesne basılı tutarak ödenir (KARARLAR 88).
 ## Şerit ve yuvalar ekrandan taşmaz, HUD'un, ipucunun ve menü düğmesinin altına iner.
 ## Araştırma Masası'nda yuvaların yerine seçim balonu (`ResearchBalloon`), kilometre taşı panosunda bonus kartları
@@ -40,10 +40,12 @@ func _ready() -> void:
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 10)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.05, 0.04, 0.08, 0.75)
+	var bg := StyleBoxEmpty.new()
 	bg.set_content_margin_all(3)
 	_prompt.add_theme_stylebox_override("normal", bg)
+	_prompt.add_theme_color_override("font_color", UiStyle.PAPER)
+	_prompt.add_theme_color_override("font_outline_color", Color(UiStyle.INK, 0.9))
+	_prompt.add_theme_constant_override("outline_size", 4)
 	# Düğmenin değil ekranın koordinatlarında durur (nesneyi izler, düğmenin soluklaşmasından etkilenmez).
 	_prompt.top_level = true
 	add_child(_prompt)

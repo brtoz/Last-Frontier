@@ -88,3 +88,4 @@ if want icons; then
 	cp "$TMP/icons_a2_8x/icons_a2.png" "$ROOT/art/onizleme/ui/icons_a2_8x.png"
 	echo "ui/icons_a2"
 fi
+# Sonra ortamın renk ailesi (KARARLAR 118): python3 tools/art/renk_ailesi.py

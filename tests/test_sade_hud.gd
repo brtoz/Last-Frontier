@@ -130,11 +130,50 @@ func _same(a: Array[StringName], b: Array[StringName]) -> bool:
 	return a.size() == b.size() and a.all(func(k: StringName) -> bool: return b.has(k))
 
 # --- Göstergeler ---
+## KARARLAR 118: sürekli duran yalnız üç kaynak; gerisi olayla ya da dokununca gelir, sonra kaybolur.
+func _check_presence(hud: Hud) -> void:
+	var player := hud._leader()
+	player.global_position.x = -650.0
+	hud.set_process(false)
+	hud.tick_notices(100.0)
+	hud._process(100.0)
+	var three: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD]
+	check(_same(hud.indicators(), three), "sakinken yalnız üç kaynak: %s" % [hud.indicators()])
+	check(hud.quest_text() != "" and not hud.quest_rect().has_area() and hud.panel_rect().size.y <= 20.0, "görev satırı solar, tek ince satır kalır: %s" % hud.panel_rect())
+	EventBus.player_health_changed.emit(50.0, 100.0)
+	hud._process(0.1)
+	check(hud.indicators().has(&"health"), "eksik can görünür")
+	EventBus.player_health_changed.emit(100.0, 100.0)
+	EventBus.player_ammo_changed.emit(PlayerGun.CONFIG.magazine_size + 2, 18)
+	hud._process(0.1)
+	check(hud.indicators().has(&"leader_ammo") and not hud.indicators().has(&"health"), "silah kullanılınca mermi görünür, dolu can gizlenir")
+	hud._process(hud.change_show_sec)
+	check(_same(hud.indicators(), three), "kısa süre sonra yeniden üç kaynak: %s" % [hud.indicators()])
+	EventBus.player_ammo_changed.emit(2, 18)
+	hud.tick_notices(100.0)
+	hud._process(100.0)
+	check(hud.indicators().has(&"leader_ammo"), "azalan mermi görünür kalır")
+	EventBus.player_ammo_changed.emit(18, 18)
+	hud._process(100.0)
+	# Sol üste dokunmak hepsini getirir; alan en az 44 px.
+	check(hud.reveal_rect().size.x >= 44.0 and hud.reveal_rect().size.y >= 44.0, "dokunma alanı: %s" % hud.reveal_rect())
+	var ev := InputEventScreenTouch.new()
+	ev.pressed = true
+	ev.position = hud.reveal_rect().get_center()
+	hud._input(ev)
+	check(_same(hud.indicators(), BASE) and hud.is_day_shown(), "dokununca hepsi: %s" % [hud.indicators()])
+	hud._process(hud.reveal_sec + 0.1)
+	check(_same(hud.indicators(), three), "sonra yine gizlenir")
+	hud.set_process(true)
+	await _frames()
+
 func _test_first_days() -> void:
 	_reset()
 	var map := await _new_map()
 	var hud := _hud(map)
-	check(_same(hud.indicators(), BASE), "yeni oyunda yalnız 7 gösterge: %s" % [hud.indicators()])
+	await _check_presence(hud)
+	hud.reveal(1e6)
+	check(_same(hud.indicators(), BASE), "dokununca 7 gösterge: %s" % [hud.indicators()])
 	check(not (map.get_node("UI/TouchControls") as TouchControls).gauges.is_shown(), "boş çanta göstergesi durmaz")
 	# Hiçbiri anlam kazanmadan 4. gün: yine 7.
 	Weather.config = Weather.config.duplicate()
@@ -202,12 +241,14 @@ func _test_save() -> void:
 	var map := await _new_map()
 	_day(6)
 	_build(map, &"ammo_workshop")
+	_hud(map).reveal(1e6)
 	check(_hud(map).indicators().has(Const.RES_AMMO), "mermi açıldı")
 	var data: Dictionary = JSON.parse_string(JSON.stringify(SaveManager.collect()))
 	check(data.has("hud"), "HUD kayda girer")
 	await _free_maps()
 	_reset()
 	map = await _new_map()
+	_hud(map).reveal(1e6)
 	check(not _hud(map).indicators().has(Const.RES_AMMO), "yeni oyunda mermi yok")
 	data["hud"]["open"].append("morale")  # 1.3.x kaydı: moral göstergesi vardı
 	SaveManager.apply(data)
@@ -219,6 +260,7 @@ func _test_save() -> void:
 	_reset()
 	map = await _new_map()
 	SaveManager.apply(data)
+	_hud(map).reveal(1e6)
 	check(HudUnlocks.KEYS.all(func(k: StringName) -> bool: return _hud(map).indicators().has(k)), "eski kayıtta hepsi açık")
 	await _free_maps()
 
@@ -306,6 +348,8 @@ func _test_quest_one_line() -> void:
 	_reset()
 	var map := await _new_map()
 	var hud := _hud(map)
+	hud.tick_notices(100.0)
+	hud.reveal(1e6)
 	var label: Label = hud._quest_label
 	var qm := QuestManager.find(get_tree())
 	var n := 0

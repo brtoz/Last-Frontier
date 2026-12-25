@@ -21,12 +21,12 @@ class Foundation extends Node2D:
 	func _draw() -> void:
 		var half := width * 0.5
 		# taş temel (zemin çizgisinin üstünde, 10 px)
-		draw_rect(Rect2(-half, -12.0, width, 10.0), Color("433a52"))
-		draw_rect(Rect2(-half, -12.0, width, 2.0), Color("9a8f95"))
-		draw_rect(Rect2(-half, -4.0, width, 2.0), Color("2b2438"))
+		draw_rect(Rect2(-half, -12.0, width, 10.0), Color("4b413b"))
+		draw_rect(Rect2(-half, -12.0, width, 2.0), Color("998c7d"))
+		draw_rect(Rect2(-half, -4.0, width, 2.0), Color("2e2623"))
 		var x := -half + 8.0
 		while x < half - 2.0:
-			draw_rect(Rect2(x, -10.0, 1.0, 6.0), Color("6a5f72"))
+			draw_rect(Rect2(x, -10.0, 1.0, 6.0), Color("70645a"))
 			x += 10.0
 		# köşe kazıkları (lamba sarısı uçlu)
 		for cx: float in [-half, half - 3.0]:

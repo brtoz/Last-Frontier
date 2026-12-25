@@ -191,6 +191,9 @@ Vuruş karesi (hasarın uygulandığı kare): Walker/Runner/Spitter 4. kare, Bru
 - Uzak katmanlar daha açık, düşük kontrastlı ve gökyüzüne yakın tonda (atmosferik perspektif); yakın katmanlar daha koyu ve kontrastlı. Hiçbir arka katman karakterden daha keskin/detaylı olmaz.
 - Harita ±2000 px: katmanlar 512 px'de yatay tekrar eder, dikiş görünmez tasarlanır.
 
+### Başlangıç bölgesinin ortamı (KARARLAR 118, prototip)
+Güz ormanının kenarında açıklık. Tek renk ailesi: sıcak toprak, pas, kehribar; taş ve sac da griye değil bu aileye yakındır (`tools/art/renk_ailesi.py`). Uzak katman pusa gömülür, yakın katman koyulaşır; en koyu ton yalnız ön plandadır. Gece soğuk mavi, sıcaklık yalnız pencere, ateş ve fenerdedir. Bütün çizimler 1x'tir. Ağaç ve direk binaların arkasında, çalı ve hurda önünde durur.
+
 ## 9. Mobil performans sınırları (GDD 17.5-17.6)
 - **Hedef**: 60 FPS (alternatif 30); render `gl_compatibility`.
 - **Doku boyutu**: tek doku en çok **1024x1024**. Çoğu atlas 512x512 veya 1024x512. 2048 yalnızca zorunluysa.

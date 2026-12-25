@@ -15,6 +15,9 @@ extends Node2D
 ## SHELTER (Son Sığınak). Yeni stiller sona eklenir (sahnelerdeki sayısal değerler değişmesin).
 enum Style { SETTLEMENT, TOWN, FOREST, MILITARY, HOSPITAL, INDUSTRIAL, UNDERGROUND, CITY, SHELTER }
 
+## Bölgenin bütün ortamı (gökyüzü, katmanlar, zemin, ön plan, süs). Doluysa aşağıdaki siluet ve doku katmanları
+## çizilmez, yerini `RegionAmbienceView` alır.
+@export var ambience: RegionAmbience
 ## Siluet türü (bölgeye göre).
 @export var style: Style = Style.SETTLEMENT
 ## Katman renkleri, uzaktan yakına (3 renk). Boşsa stilin varsayılanı.
@@ -71,9 +74,16 @@ var _last_cam_x := INF
 var _sky_texture: Texture2D
 var _textures: Array[Texture2D] = []
 
+## `ambience`'ı çizen düğüm (yoksa null).
+var view: RegionAmbienceView
+
 func _ready() -> void:
 	_build()
 	load_textures()
+	if ambience != null:
+		view = RegionAmbienceView.create(ambience, _region_range())
+		add_child(view)
+		set_process(false)
 	_order_by_position.call_deferred()
 	if not EventBus.settings_changed.is_connected(queue_redraw):
 		EventBus.settings_changed.connect(queue_redraw)
@@ -132,6 +142,8 @@ func texture_layer_count() -> int:
 
 ## Kaliteye göre çizilen parallax katman sayısı.
 func visible_layer_count() -> int:
+	if view != null:
+		return view.visible_layer_count()
 	var total := _textures.size() if uses_textures() else _layers.size()
 	return VisualKit.parallax_layers(total)
 
@@ -163,6 +175,8 @@ func _region_range() -> Vector2:
 	return Vector2(-INF, INF)
 
 func _draw() -> void:
+	if view != null:
+		return
 	var rr := _region_range()
 	var cam_x := _last_cam_x if not is_inf(_last_cam_x) else _camera_x()
 	var half := _half_view_width()
@@ -180,7 +194,24 @@ func _draw() -> void:
 	for i in BLEND_STEPS:
 		var x0 := ramp_min + step * i
 		_draw_span(rr, cam_x, maxf(view_min, floorf(x0)), minf(view_max, floorf(x0 + step)), (float(i) + 0.5) / float(BLEND_STEPS))
-	_draw_span(rr, cam_x, maxf(view_min, floorf(ramp_max)), minf(view_max, rr.y + blend_width), 1.0)
+	if not _is_ambience_right(rr.y):
+		_draw_span(rr, cam_x, maxf(view_min, floorf(ramp_max)), minf(view_max, rr.y + blend_width), 1.0)
+		return
+	# Sağ komşu kendi ortamını arkada çiziyor, bu taşmanın üstünü örtmez: sağ sınırda da şeritlerle silinir.
+	_draw_span(rr, cam_x, maxf(view_min, floorf(ramp_max)), minf(view_max, rr.y - blend_width), 1.0)
+	for i in BLEND_STEPS:
+		var x0 := rr.y - blend_width + step * i
+		_draw_span(rr, cam_x, maxf(view_min, floorf(x0)), minf(view_max, floorf(x0 + step)), 1.0 - (float(i) + 0.5) / float(BLEND_STEPS))
+
+## Sol kenarı `x`te olan bölgenin kendi ortamı (`ambience`) var mı.
+func _is_ambience_right(x: float) -> bool:
+	var regions := get_parent().get_parent() if get_parent() != null else null
+	if regions == null:
+		return false
+	for r in regions.get_children():
+		if r is Region and absf((r as Region).x_min() - x) < 1.0:
+			return r.get_children().any(func(n: Node) -> bool: return n is RegionBackground and (n as RegionBackground).ambience != null)
+	return false
 
 ## Bölgenin katmanlarını [vmin, vmax) dünya aralığına kırparak, verilen saydamlıkla çizer.
 func _draw_span(rr: Vector2, cam_x: float, vmin: float, vmax: float, alpha: float) -> void:

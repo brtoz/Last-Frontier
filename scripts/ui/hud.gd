@@ -1,10 +1,11 @@
 class_name Hud
 extends Control
-## Ana oyun ekranı bilgileri (GDD 15.1, KARARLAR 94). Sol üstte ince iki satır ve altında görev satırı durur.
-## Sürekli görünenler: liderin canı ve mermisi, nüfus, odun, metal, yiyecek, tek satır görev. Mermi, ilaç, yakıt
-## ve hava sonradan eklenir (`HudUnlocks`); moral yalnız yönetim ekranındadır. Gün numarası yalnız sabah birkaç saniye
-## belirir; gece aynı yerde kalan zombi sayısı durur. Büyük dalganın bir gün öncesinden o geceye kadar alt satırın sonunda
-## "Yarın" ya da "Bu gece" yazısı ve büyük sürü simgesi vardır. Saat, bölge adı ve gizlenen her şey yönetim ekranındadır.
+## Ana oyun ekranı bilgileri (GDD 15.1, KARARLAR 118). Sol üstte kutusuz tek ince satır: odun, metal, yiyecek.
+## Gerisi yalnız gerektiğinde görünür: can eksikken; liderin mermisi azalınca ya da silah kullanılırken; nüfus değişince
+## ya da Karargâh'ın yanında; mermi/ilaç/yakıt stoğu değişince, azalınca ya da yanındaki iş isterken; gün ve hava sabah;
+## büyük dalga duyurusu bir gün önce sabah, büyük günde akşama kadar; kalan zombi gece. Görev satırı yazıldıktan
+## `quest_show_sec` sonra solar; bildirim varken yerini ona bırakır. Satıra dokunmak (`reveal`) hepsini birkaç saniye gösterir; aynı bilgiler yönetim
+## ekranında da durur. Sonradan açılanlar `HudUnlocks`'tadır, moral yalnız yönetim ekranındadır.
 ## Yazılı bildirim (`notify`) yalnız kayıp, görev ve oyuncunun yapabileceği bir şey olduğunda çıkar.
 ## Ekran kenarında gece dalgasının ve görev hedefinin okları (`WaveArrows`, `QuestArrow`), Karargâh alarmı (`HqAlarm`).
 
@@ -25,9 +26,20 @@ signal band_changed
 @export var quest_min_sec := 1.0
 ## Can bu orana çıkınca azalma bildirimi yeniden kurulur.
 @export_range(0.0, 1.0) var health_rearm_ratio := 0.6
-## Bildirim satırlarının ekranda kalma süresi (sn) ve en çok kaç satır görüneceği.
+## Bildirimin ekranda kalma süresi (sn).
 @export var notice_duration := 4.0
+## Sırada en çok kaç bildirim bekler; ekranda her zaman yalnız biri durur.
 @export var max_notices := 3
+## Arkasında bekleyen varsa bildirimin ekranda kaldığı süre (sn).
+@export var notice_min_sec := 1.8
+## Değişen göstergenin, dokununca açılan satırın ve görev satırının ekranda kaldığı süre (sn).
+@export var change_show_sec := 5.0
+@export var reveal_sec := 6.0
+@export var quest_show_sec := 7.0
+## Lider Karargâh'a bu kadar yakınken nüfus görünür (px).
+@export var population_near := 90.0
+## Dokunma alanının en az boyu (px).
+@export var touch_min := 44.0
 ## Güvenli alandan sonra kenar boşluğu (A'nın kontrolleriyle aynı).
 @export var edge_margin := 12.0
 ## Gün numarasının sabah ekranda kaldığı süre (sn).
@@ -82,6 +94,18 @@ var _pop_full := false
 var _status_ready := false
 ## Görünen bildirimler: {label: Label, left: float}
 var _notices: Array[Dictionary] = []
+## Göstergelerin kalan görünme süresi (sn): kaynak türü, `LEADER_AMMO`, `POPULATION`.
+var _show_left := {}
+var _reveal_left := 0.0
+var _quest_left := 0.0
+var _hp_box: HBoxContainer
+var _gun_box: HBoxContainer
+var _pop_box: HBoxContainer
+var _second_row: HBoxContainer
+var _horde_state: StringName = &""
+const LEADER_AMMO := &"leader_ammo"
+const POPULATION := &"population"
+const QUEST_FADE := 0.6
 const GROUP := &"hud"
 const POLL_SEC := 0.25
 const HP_BAR_SIZE := Vector2(48, 8)
@@ -194,9 +218,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	refresh_time()
-	if _day_left > 0.0:
-		_day_left -= delta
-		_day_box.visible = _day_left > 0.0 and not DayNightManager.is_night()
+	_day_left = maxf(_day_left - delta, 0.0)
+	_reveal_left = maxf(_reveal_left - delta, 0.0)
+	if _notices.is_empty():
+		_quest_left = maxf(_quest_left - delta, 0.0)
+	for k: StringName in _show_left.keys():
+		_show_left[k] = float(_show_left[k]) - delta
+		if _show_left[k] <= 0.0:
+			_show_left.erase(k)
+	refresh_presence()
 	tick_notices(delta)
 	_quest_age += delta
 	_quest_next_for += delta
@@ -233,7 +263,7 @@ func _build() -> void:
 	unlocks.changed.connect(refresh_unlocks)
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_theme_stylebox_override("panel", UiStyle.flat_box(Color(UiStyle.INK, 0.5), Color(UiStyle.INK, 0.0), 0, 4))
+	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_panel)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -243,7 +273,10 @@ func _build() -> void:
 	col.add_child(top)
 
 	# Liderin canı: kalp ve çubuk
+	var res_row := _row(6)
+	top.add_child(res_row)
 	var hp := _row(4)
+	_hp_box = hp
 	top.add_child(hp)
 	_hp_icon = UiIcons.make_icon(UiIcons.icon(&"health"))
 	hp.add_child(_hp_icon)
@@ -260,17 +293,21 @@ func _build() -> void:
 	_hp_back.add_child(_hp_fill)
 	# Liderin üstündeki mermi (şarjör + yedek); silah bedeli olan mermi alt satırda kendi simgesiyledir.
 	var ammo := _row(2)
+	_gun_box = ammo
 	top.add_child(ammo)
 	ammo.add_child(UiIcons.make_icon(UiIcons.icon(&"leader_gun")))
 	_ammo_label = _number(ammo, STATUS_NUM_WIDTH)
 	var pop := _row(2)
+	_pop_box = pop
 	top.add_child(pop)
 	_pop_icon = UiIcons.make_icon(UiIcons.icon(&"population"))
 	pop.add_child(_pop_icon)
 	_pop_label = _number(pop, POP_LABEL_WIDTH)
 	# Hava: bugün → yarın
+	_second_row = _row(8)
+	col.add_child(_second_row)
 	_weather_box = _row(2)
-	top.add_child(_weather_box)
+	_second_row.add_child(_weather_box)
 	_weather_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
 	_weather_box.add_child(_weather_icon)
 	_weather_box.add_child(UiStyle.make_label("→", UiStyle.STONE_LIGHT))
@@ -284,17 +321,19 @@ func _build() -> void:
 	_phase_icon = UiIcons.make_icon(UiIcons.icon(&"day"))
 	_day_box.add_child(_phase_icon)
 	_day_label = UiStyle.make_label("", UiStyle.LAMP)
+	_add_shadow(_day_label)
 	_day_box.add_child(_day_label)
 	_left_box = _row(2)
 	top.add_child(_left_box)
 	_left_icon = UiIcons.make_icon(UiIcons.icon(&"zombie"))
 	_left_box.add_child(_left_icon)
 	_left_label = UiStyle.make_label("", UiStyle.PAPER)
+	_add_shadow(_left_label)
 	_left_box.add_child(_left_label)
 
 	# Kaynaklar: ikon + miktar (ad ikonun ipucunda; resource_text() adı ve kapasiteyi de verir)
-	var res_row := _row(6)
-	col.add_child(res_row)
+	var more_row := _row(6)
+	_second_row.add_child(more_row)
 	for type in shown_resources:
 		var box := _row(2)
 		var ic := UiIcons.make_icon(UiIcons.resource_icon(type))
@@ -303,16 +342,18 @@ func _build() -> void:
 		box.add_child(ic)
 		_res_icons[type] = ic
 		_res_labels[type] = _number(box, RES_LABEL_WIDTH)
-		res_row.add_child(box)
+		(more_row if HudUnlocks.KEYS.has(type) else res_row).add_child(box)
 		_res_boxes[type] = box
-	# Büyük dalga duyurusu: hava tahmininin zinciriyle karışmasın diye alt satırın sonunda, zamanı yazıyla.
+	# Büyük dalga duyurusu: hava tahmininin zinciriyle karışmasın diye ikinci satırın sonunda, zamanı yazıyla.
 	_horde_box = _row(3)
-	res_row.add_child(_horde_box)
+	_second_row.add_child(_horde_box)
 	_horde_when = UiStyle.make_label("", UiStyle.WARN)
+	_add_shadow(_horde_when)
 	_horde_box.add_child(_horde_when)
 	_horde_icon = UiIcons.make_icon(UiIcons.icon(&"horde"))
 	_horde_box.add_child(_horde_icon)
 	_horde_label = UiStyle.make_label("", UiStyle.PAPER)
+	_add_shadow(_horde_label)
 	_horde_box.add_child(_horde_label)
 
 	# Görev satırı: panelin dışında, kutusuz, koyu gölgeli. Ekrana sığdıkça tek satırdır (`layout`).
@@ -350,23 +391,89 @@ static func _row(gap: int) -> HBoxContainer:
 
 static func _number(row: HBoxContainer, width: float) -> Label:
 	var l := UiStyle.make_label("0")
+	_add_shadow(l)
 	l.custom_minimum_size = Vector2(width, 0)
 	row.add_child(l)
 	return l
 
 ## Sonradan açılan göstergeleri `unlocks`'a göre gösterir ya da gizler.
 func refresh_unlocks() -> void:
-	_weather_box.visible = unlocks.is_shown(HudUnlocks.WEATHER)
 	# Hava göstergesinin yanında ikinci bir güneş, tahmin zincirinin devamı gibi okunuyordu.
-	_phase_icon.visible = not _weather_box.visible
+	_phase_icon.visible = not unlocks.is_shown(HudUnlocks.WEATHER)
+	refresh_presence()
+
+## Hangi göstergenin şimdi görünmesi gerektiğini yazar (sınıf açıklamasındaki kurallar).
+func refresh_presence() -> void:
+	if _quest_label == null:
+		return
+	var open := _reveal_left > 0.0
+	var night := DayNightManager.is_night()
+	var morning := _day_left > 0.0 and not night
+	_hp_box.visible = open or health_ratio() < 0.995
+	_gun_box.visible = open or _show_left.has(LEADER_AMMO) or _ammo_total <= PlayerGun.CONFIG.magazine_size
+	_pop_box.visible = open or _show_left.has(POPULATION) or _is_near_hq()
+	_day_box.visible = (morning or (open and not night)) and _left_label.text == ""
+	_weather_box.visible = unlocks.is_shown(HudUnlocks.WEATHER) and (open or morning)
+	var wanted := _wanted_resources()
 	for type: StringName in _res_boxes:
-		(_res_boxes[type] as Control).visible = not HudUnlocks.KEYS.has(type) or unlocks.is_shown(type)
+		(_res_boxes[type] as Control).visible = not HudUnlocks.KEYS.has(type) or (unlocks.is_shown(type)
+				and (open or _show_left.has(type) or wanted.has(type) or (type == Const.RES_AMMO and ResourceManager.get_amount(type) < ammo_low_threshold)))
+	_left_box.visible = _left_label.text != ""
+	_horde_box.visible = _horde_state == &"tonight" or (_horde_state != &"" and (open or morning))
+	var second := false
+	for c in _second_row.get_children():
+		if c is HBoxContainer and c.get_child_count() > 0:
+			second = second or (c.get_children().any(func(n: Node) -> bool: return (n as Control).visible) if c != _weather_box and c != _horde_box else (c as Control).visible)
+	_second_row.visible = second
+	var quest := _quest_label.text != "" and (open or (_quest_left > 0.0 and _notices.is_empty()))
+	if quest != _quest_label.visible:
+		_quest_label.visible = quest
+		band_changed.emit()
+	_quest_label.modulate.a = 1.0 if open else clampf(_quest_left / QUEST_FADE, 0.0, 1.0)
+
+## Liderin yanındaki işin istediği kaynaklar.
+func _wanted_resources() -> Dictionary:
+	var p := _leader()
+	if p == null or not is_instance_valid(p.current_target):
+		return {}
+	return p.current_target.pay_cost(p)
+
+func _leader() -> Player:
+	return get_tree().get_first_node_in_group(Const.GROUP_PLAYER) as Player if is_inside_tree() else null
+
+func _is_near_hq() -> bool:
+	var p := _leader()
+	var hq := SettlementBounds.headquarters(get_tree()) if p != null else null
+	return hq != null and absf(hq.global_position.x - p.global_position.x) <= population_near
+
+## Göstergeyi değiştiği için bir süre gösterir.
+func _touch_indicator(key: StringName) -> void:
+	if _status_ready and not SaveManager.is_loading():
+		_show_left[key] = change_show_sec
+
+## Gizlenen her göstergeyi ve görev satırını birkaç saniye gösterir (sol üste dokununca).
+func reveal(sec := -1.0) -> void:
+	_reveal_left = reveal_sec if sec < 0.0 else sec
+	refresh_presence()
+	_place_below()
+
+## Dokununca `reveal` olan alan: göstergeler ve görev satırı, en az `touch_min`.
+func reveal_rect() -> Rect2:
+	var r := panel_rect()
+	r.size = r.size.max(Vector2(touch_min, touch_min))
+	return r.merge(quest_rect()) if quest_rect().has_area() else r
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and is_visible_in_tree() \
+			and reveal_rect().has_point(get_global_transform_with_canvas().affine_inverse() * event.position):
+		reveal()
+		get_viewport().set_input_as_handled()
 
 ## Gün numarasını birkaç saniye gösterir.
 func show_day() -> void:
 	_day_left = day_show_sec
 	refresh_time()
-	_day_box.visible = true
+	refresh_presence()
 
 func layout() -> void:
 	var vp := get_viewport_rect().size
@@ -411,6 +518,10 @@ func message_spot(area: Rect2, s: Vector2) -> Vector2:
 		for r in busy:
 			if r.has_area() and r.intersects(Rect2(pos, s)):
 				pos.y = r.end.y + 4.0
+	# Sağ üstteki menü düğmesinin dokunma alanı (`TouchControls.menu_size`): oraya uzanan geniş kutu altına iner.
+	var menu := Rect2(area.end.x + edge_margin - touch_min - 1.0, area.position.y - edge_margin, touch_min, touch_min + 1.0)
+	if menu.intersects(Rect2(pos, s)):
+		pos.y = menu.end.y + 1.0
 	return pos.round()
 
 ## Y1: dil değişince kodla yazılan metinler yenilenir (bildirimler kısa ömürlü, dokunulmaz).
@@ -426,6 +537,7 @@ func refresh_time() -> void:
 	_day_label.text = tr("Gün %d") % DayNightManager.day
 
 func _on_resource_changed(type: StringName, _amount: int) -> void:
+	_touch_indicator(type)
 	_refresh_resource(type)
 	_check_store_full(type)
 	if type == Const.RES_AMMO:
@@ -486,6 +598,8 @@ func _refresh_resource(type: StringName) -> void:
 ## Liderin mermisi: son şarjörde uyarı rengi, bitince kırmızı; ikisinde de bir kez bildirim.
 func _on_ammo_changed(total: int, _capacity: int) -> void:
 	_ammo_label.text = str(total)
+	if total != _ammo_total:
+		_touch_indicator(LEADER_AMMO)
 	var c := UiStyle.BAD if total <= 0 else (UiStyle.WARN if total <= PlayerGun.CONFIG.magazine_size else UiStyle.PAPER)
 	_ammo_label.add_theme_color_override("font_color", c)
 	if total <= 0 and _ammo_total > 0:
@@ -563,6 +677,8 @@ func refresh_population() -> void:
 		return
 	var pop := Settlement.population()
 	var cap := Settlement.population_cap()
+	if _pop_label.text != "%d/%d" % [pop, cap]:
+		_touch_indicator(POPULATION)
 	_pop_label.text = "%d/%d" % [pop, cap]
 	var full := pop >= cap
 	_pop_label.add_theme_color_override("font_color", UiStyle.LAMP if full else UiStyle.PAPER)
@@ -587,22 +703,19 @@ func refresh_horde() -> void:
 	var wm := _wave_manager()
 	var night := DayNightManager.is_night()
 	var left := wm.remaining_count() if wm != null and night else 0
-	if left > 0:
-		_day_box.visible = false
-	_left_box.visible = left > 0
-	_left_label.text = str(left)
+	_left_label.text = str(left) if left > 0 else ""
 	var tonight := wm != null and wm.is_big_tonight()
 	_left_icon.texture = UiIcons.icon(&"horde" if tonight else &"zombie")
 	var tomorrow := wm != null and not tonight and wm.is_big_tomorrow()
-	_horde_box.visible = not night and (tonight or tomorrow)
+	_horde_state = &"" if night or not (tonight or tomorrow) else (&"tomorrow" if tomorrow else &"tonight")
 	_horde_when.text = tr("Yarın") if tomorrow else tr("Bu gece")
-	_horde_when.set_meta(&"when", &"tomorrow" if tomorrow else &"tonight")
 	var count := 0
-	if _horde_box.visible and Equipment.has(WaveArrows.RADIO):
+	if _horde_state != &"" and Equipment.has(WaveArrows.RADIO):
 		var tonight_counts := wm.next_wave_counts()
 		count = tonight_counts[0] + tonight_counts[1] if tonight else wm.tomorrow_count()
 	_horde_label.visible = count > 0
 	_horde_label.text = str(count)
+	refresh_presence()
 
 ## Ok akşam ilk belirdiğinde yönü bir kez yazıyla da söyler.
 func _on_wave_warned(sides: Array[int]) -> void:
@@ -692,12 +805,13 @@ func refresh_quest() -> void:
 	var text: String = String(p.get("description", ""))
 	if text != shown:
 		_quest_age = 0.0
+		_quest_left = quest_show_sec
 	_quest_desc = text
 	_quest_next = text
 	if text == "":
 		text = q.title if q != null else String(id)
 	_quest_label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))
-	_quest_label.visible = true
+	refresh_presence()
 	layout()
 
 func _on_quest_started(id: StringName) -> void:
@@ -714,7 +828,7 @@ func _quest_title(id: StringName) -> String:
 	return tr(q.title) if q != null and q.title != "" else String(id)
 
 func quest_text() -> String:
-	return _quest_label.text if _quest_label.visible else ""
+	return _quest_label.text
 
 # --- Bildirimler ---
 ## Açılan sandığın verdiği, üstünde simgeyle görünür (`GainMarker`); yazı yalnız bir kısmı depoya sığmayıp kaldıysa çıkar.
@@ -753,9 +867,18 @@ func notify(text: String, color: Color = UiStyle.PAPER) -> void:
 	var l := UiStyle.make_label(text, color)
 	_add_shadow(l)
 	_notice_box.add_child(l)
-	_notices.append({"label": l, "left": notice_duration})
+	_notices.append({"label": l, "left": notice_duration, "bad": color == UiStyle.BAD})
+	# Yer kalmadıysa en eski bekleyen düşer; kayıp bildirimi (kırmızı) en son düşer.
 	while _notices.size() > maxi(max_notices, 1):
-		_remove_notice(0)
+		var drop := 0
+		for i in range(1, _notices.size() - 1):
+			if not _notices[i].bad:
+				drop = i
+				break
+		_remove_notice(drop)
+	_show_first_notice()
+	refresh_presence()
+	_place_below()
 	band_changed.emit()
 
 ## Kutusuz yazı açık gökyüzünde de okunsun.
@@ -763,21 +886,32 @@ static func _add_shadow(l: Label) -> void:
 	l.add_theme_color_override("font_shadow_color", Color(UiStyle.INK, 0.9))
 	l.add_theme_constant_override("shadow_offset_x", 1)
 	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.add_theme_color_override("font_outline_color", Color(UiStyle.INK, 0.75))
+	l.add_theme_constant_override("outline_size", 3)
 
 ## Bildirim sürelerini ilerletir (_process çağırır; testler de doğrudan çağırabilir).
 func tick_notices(delta: float) -> void:
-	var i := _notices.size() - 1
-	while i >= 0:
-		_notices[i].left -= delta
-		if _notices[i].left <= 0.0:
-			_remove_notice(i)
-		i -= 1
+	while delta > 0.0 and not _notices.is_empty():
+		var used := minf(delta, _notices[0].left)
+		delta -= used
+		_notices[0].left -= used
+		if _notices[0].left <= 0.0:
+			_remove_notice(0)
+			_show_first_notice()
+
+## Bildirimler sırayla, birer birer görünür; arkasında bekleyen varsa ekrandaki erken çekilir.
+func _show_first_notice() -> void:
+	for i in _notices.size():
+		(_notices[i].label as Label).visible = i == 0
+	if _notices.size() > 1:
+		_notices[0].left = minf(_notices[0].left, notice_min_sec)
 
 func _remove_notice(index: int) -> void:
 	var l: Label = _notices[index].label
 	_notices.remove_at(index)
 	_notice_box.remove_child(l)
 	l.queue_free()
+	refresh_presence()
 
 ## Testler için: gösterilen metinler.
 func resource_text(type: StringName) -> String:
@@ -809,17 +943,15 @@ func health_text() -> String:
 
 ## Gece kalan zombi sayısı ("": gündüz ya da dalga bitti).
 func zombies_left_text() -> String:
-	return _left_label.text if _left_box.visible else ""
+	return _left_label.text
 
 ## Büyük dalga duyurusu: &"tonight", &"tomorrow" ya da &"" (yok; gece sayacın simgesi büyür, duyuru kalkar).
 func horde_warning() -> StringName:
-	if not _horde_box.visible:
-		return &""
-	return _horde_when.get_meta(&"when")
+	return _horde_state
 
 ## Duyurunun yanındaki sayı ("": Telsiz Yükselticisi yok).
 func horde_count_text() -> String:
-	return _horde_label.text if _horde_box.visible and _horde_label.visible else ""
+	return _horde_label.text if _horde_state != &"" and _horde_label.visible else ""
 
 ## Şu an ekranda duran kalıcı göstergeler (gün numarası ve onun yerindeki gece sayacı geçicidir, sayılmaz).
 func indicators() -> Array[StringName]:

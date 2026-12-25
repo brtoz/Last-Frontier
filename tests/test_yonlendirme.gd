@@ -377,6 +377,8 @@ func _test_fire_and_order() -> void:
 	check(HintStore.is_seen(HintOverlay.ORDER) and not hints.queued_hints().has(HintOverlay.ORDER), "Topla'ya basılınca emir ipucu düşer")
 
 func _test_hint_place() -> void:
+	hud.tick_notices(100.0)
+	hud.reveal(1000.0)  # gizlenenler de açıkken yer kalmalı
 	player.set_physics_process(true)
 	for lang in Settings.LANGUAGES:
 		TranslationServer.set_locale(lang)

@@ -518,8 +518,8 @@ msgid "Savunma"
 msgstr "Defense"
 
 #: scripts/ui/menu/hint_overlay.gd:9
-msgid "Yığının yanında ekrana dokun, çantana al. Köylüler de kendiliğinden toplar."
-msgstr "Tap next to a pile to put it in your bag. Villagers gather on their own too."
+msgid "Kaynağın yanında ekrana dokun, çantana al. Köylüler de kendiliğinden toplar."
+msgstr "Tap next to a resource to put it in your bag. Villagers gather on their own too."
 
 #: scripts/research/research_tree.gd:10
 msgid "Sağlık"
@@ -798,8 +798,8 @@ msgid "İnşa et: %s (%s)"
 msgstr "Build: %s (%s)"
 
 #: scripts/ui/menu/hint_overlay.gd:10
-msgid "Yuvalar dolana kadar ekrana basılı tut; sonra köylüler kurar."
-msgstr "Hold the screen until the slots are full; then villagers build it."
+msgid "Halkalar dolana kadar ekrana basılı tut; sonra köylüler kurar."
+msgstr "Hold the screen until the rings are full; then villagers build it."
 
 #: scripts/ui/research_page.gd:54
 msgid "İptal"

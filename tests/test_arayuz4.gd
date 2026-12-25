@@ -307,9 +307,15 @@ func _english_at(y1: Node, size: Vector2i) -> void:
 	EventBus.unit_infection_warning.emit(sick, 1)
 	EventBus.bag_deposited.emit({Const.RES_WOOD: 6, Const.RES_METAL: 2})
 	EventBus.secret_found.emit(&"orman", &"x")
+	hud.reveal(1000.0)
 	await _frames()
 	check(not hud.wave_sides_shown().is_empty(), "İngilizce HUD dolu" + tag)
-	check(y1.check_english(hud, "B1 HUD" + tag) >= 10, "HUD'da denetlenen metin var" + tag)
+	# Ekranda tek bildirim durur; sırada bekleyenlerin çevirisi de denetlensin.
+	for l: Label in hud._notice_box.get_children():
+		l.visible = true
+	var texts: int = y1.check_english(hud, "B1 HUD" + tag)
+	check(texts >= 10, "HUD'da denetlenen metin var (%d)" % texts + tag)
+	hud._show_first_notice()
 	y1.check_overflow(hud, vp, "B1 HUD" + tag)
 	menu.open()
 	await _frames(2)

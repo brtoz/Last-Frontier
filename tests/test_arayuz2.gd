@@ -133,9 +133,12 @@ func _test_hud_region_and_notices() -> void:
 	check(hud.notice_count() == hud.max_notices, "en çok max_notices satır tutulur")
 	check(hud.notice_text(hud.notice_count() - 1) == "3 metal eksik", "en yeni bildirim en altta: '%s'" % hud.notice_text(hud.notice_count() - 1))
 	# Kendiliğinden kaybolma
-	hud.tick_notices(hud.notice_duration * 0.5)
+	check(hud._notice_box.get_children().filter(func(l: Label) -> bool: return l.visible).size() == 1, "aynı anda tek bildirim görünür")
+	hud.tick_notices(hud.notice_min_sec * 0.5)
 	check(hud.notice_count() == 3, "süre dolmadan kalır")
-	hud.tick_notices(hud.notice_duration)
+	hud.tick_notices(hud.notice_min_sec * 0.6)
+	check(hud.notice_count() == 2 and (hud._notices[0].label as Label).visible, "sıradaki bildirim onun yerine geçer")
+	hud.tick_notices(hud.notice_min_sec + hud.notice_duration)
 	check(hud.notice_count() == 0, "süre dolunca kaybolur")
 	# Engel, yaralı, ölü
 	var obs := Node.new()

@@ -62,8 +62,7 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	health.max_health = Balance.PLAYER_MAX_HEALTH
 	health.set_health(Balance.PLAYER_MAX_HEALTH)
-	camera.position = Vector2(0, camera_offset_y)
-	camera.limit_bottom = int(-camera_offset_y + 180.0)
+	set_view_offset(NAN)
 	camera.position_smoothing_enabled = camera_smoothing > 0.0
 	camera.position_smoothing_speed = camera_smoothing
 	camera.limit_left = int(bounds_left)
@@ -225,6 +224,12 @@ func is_in_night_fight() -> bool:
 
 func _is_zombie_within(px: float) -> bool:
 	return TargetIndex.nearest_in_groups(get_tree(), ZOMBIES, global_position, px) != null
+
+## Kameranın lidere göre yüksekliği (bölge ortamı belirler, `RegionAmbience.camera_offset_y`); NAN: harita geneli.
+func set_view_offset(y: float) -> void:
+	var o := camera_offset_y if is_nan(y) else y
+	camera.position = Vector2(0, o)
+	camera.limit_bottom = int(-o + 180.0)
 
 func _set_target(t: Interactable) -> void:
 	if t == current_target:

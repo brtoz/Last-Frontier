@@ -8,6 +8,8 @@ const RALLY_TEXT := "Topla"  # i18n
 const HOLD_TEXT := "Burada tut"  # i18n
 const RELEASE_TEXT := "Bırak"  # i18n
 const LABEL_INSET := 7.0
+## Yazının simgesi (düğmede yalnız simge durur).
+const ICONS := {RALLY_TEXT: &"order_rally", HOLD_TEXT: &"order_hold", RELEASE_TEXT: &"order_release"}
 
 func _ready() -> void:
 	super._ready()
@@ -37,7 +39,9 @@ func refresh() -> void:
 	var um := _manager()
 	visible = um != null and um.can_order()
 	var villagers := follow_ratio() > 0.0
-	set_label_text(tr(HOLD_TEXT) if is_following() else (tr(RELEASE_TEXT) if villagers else tr(RALLY_TEXT)))
+	var text := HOLD_TEXT if is_following() else (RELEASE_TEXT if villagers else RALLY_TEXT)
+	set_label_text(tr(text))
+	icon_name = ICONS[text]
 	set_process(villagers)
 	queue_redraw()
 
@@ -85,6 +89,6 @@ func _draw() -> void:
 	super._draw()
 	var left := follow_ratio()
 	if left > 0.0:
-		draw_arc(size * 0.5, minf(size.x, size.y) * 0.5 - 4.0, -PI * 0.5, -PI * 0.5 + TAU * left, 32, UiStyle.GOOD, 3.0)
+		draw_arc(size * 0.5, look_radius() - 3.0, -PI * 0.5, -PI * 0.5 + TAU * left, 32, UiStyle.GOOD, 3.0)
 	if is_following():
-		draw_arc(size * 0.5, minf(size.x, size.y) * 0.5 - 1.0, 0.0, TAU, 32, UiStyle.LAMP, 3.0)
+		draw_arc(size * 0.5, look_radius() - 1.0, 0.0, TAU, 32, UiStyle.LAMP, 2.0)

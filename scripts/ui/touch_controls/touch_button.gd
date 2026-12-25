@@ -5,6 +5,16 @@ extends Control
 
 @export var action: StringName = &""
 @export var label_text := ""
+## Yazı yerine çizilen simge (`UiIcons`); doluysa `label_text` yalnız ad olarak kalır.
+@export var icon_name: StringName = &"":
+	set(v):
+		icon_name = v
+		if _label != null:
+			_label.visible = v == &""
+			_update_look()
+		queue_redraw()
+## Çizilen dairenin yarıçapı (0: düğme kadar). Dokunma alanı her zaman `size`dır.
+@export var draw_radius := 0.0
 @export var enabled := true:
 	set(v):
 		enabled = v
@@ -24,6 +34,7 @@ func _ready() -> void:
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.add_theme_font_size_override("font_size", 10)
 	_label.text = label_text
+	_label.visible = icon_name == &""
 	add_child(_label)
 	_update_look()
 
@@ -63,16 +74,24 @@ func _set_pressed(value: bool) -> void:
 	_update_look()
 
 func _update_look() -> void:
-	modulate.a = 0.85 if (enabled and is_pressed) else (0.6 if enabled else 0.25)
+	modulate.a = 1.0 if (enabled and is_pressed) else ((0.85 if icon_name != &"" else 0.6) if enabled else 0.25)
 	queue_redraw()
 
 func _draw() -> void:
-	var r := minf(size.x, size.y) * 0.5
+	var r := look_radius()
 	var c := size * 0.5
-	draw_circle(c, r, Color(0.1, 0.1, 0.12, 0.7))
-	draw_arc(c, r - 1.0, 0.0, TAU, 32, Color(1, 1, 1, 0.8), 2.0)
+	draw_circle(c, r, Color(UiStyle.INK, 0.6))
+	var tex := UiIcons.icon(icon_name) if icon_name != &"" else null
+	if tex == null:
+		draw_arc(c, r - 1.0, 0.0, TAU, 32, Color(1, 1, 1, 0.8), 2.0)
+	else:
+		draw_arc(c, r - 0.5, 0.0, TAU, 32, Color(UiStyle.PAPER, 0.45), 1.0)
+		draw_texture(tex, (c - tex.get_size() * 0.5).round())
 	if is_pressed:
 		draw_circle(c, r - 4.0, Color(1, 1, 1, 0.25))
+
+func look_radius() -> float:
+	return draw_radius if draw_radius > 0.0 else minf(size.x, size.y) * 0.5
 
 func _exit_tree() -> void:
 	if is_pressed:

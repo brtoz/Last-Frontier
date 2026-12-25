@@ -5,7 +5,10 @@ extends Control
 @export var margin := 12.0
 @export var joystick_size := Vector2(130, 110)
 @export var interact_size := Vector2(64, 64)
-@export var menu_size := Vector2(36, 36)
+@export var menu_size := Vector2(44, 44)
+## Çizilen daireler dokunma alanından küçüktür (px yarıçap).
+@export var menu_radius := 13.0
+@export var order_radius := 19.0
 ## Topla / Burada tut düğmesi (KARARLAR 89: en az 48 px).
 @export var order_size := Vector2(52, 52)
 ## A3: dayanıklılık halkası + çanta göstergesi (joystick'in sağında, alt kenara hizalı).
@@ -38,6 +41,9 @@ var _holding := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_button.action = &"open_menu"
+	menu_button.icon_name = &"menu"
+	menu_button.draw_radius = menu_radius
+	order_button.draw_radius = order_radius
 	menu_button.set_label_text(tr("Menü"))
 	EventBus.interaction_target_changed.connect(func(_t: Node) -> void: _tap_target = 0)
 	get_viewport().size_changed.connect(layout)
@@ -144,7 +150,8 @@ func layout() -> void:
 	order_button.position = Vector2(vp.x - ins.z - margin - order_size.x, vp.y - ins.w - margin - order_size.y
 			- (0.0 if interact_button.tap_anywhere else interact_size.y + margin))
 	menu_button.size = menu_size
-	menu_button.position = Vector2(vp.x - ins.z - margin - menu_size.x, ins.y + margin)
+	# Dokunma alanı köşeye kadar uzanır, çizilen küçük daire ortasındadır.
+	menu_button.position = Vector2(vp.x - ins.z - menu_size.x - 1.0, ins.y + 1.0)
 
 func current_insets(vp: Vector2) -> Vector4:
 	var screen := DisplayServer.window_get_current_screen()

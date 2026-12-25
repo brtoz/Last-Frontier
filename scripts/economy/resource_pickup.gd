@@ -9,6 +9,7 @@ extends Interactable
 ##   ölçektedir; toplanamıyorsa (boş, uzak, tehlikeli, depo dolu, akşam) negatiftir. Yükü köylü (Unit) taşır.
 ## - Gün doğumunda tam miktarın `refill_ratio` kadarı geri gelir; köylülerin menzilindeki yığın gün içinde de
 ##   her `regrow_sec` saniyede `regrow_ratio` kadar dolar. İkisi de nüfusla büyür.
+## `source` atanmışsa yığın yerine kaynağın geldiği yer (ağaç, hurda, çalı) çizilir ve boşalınca da yerinde durur.
 
 const CONFIG: GatherConfig = preload("res://data/economy/gather.tres")
 
@@ -21,6 +22,9 @@ const CONFIG: GatherConfig = preload("res://data/economy/gather.tres")
 @export var pickup_id := ""
 ## Köylüler toplar ve sabah yenilenir. Karşılaşma ödüllerinde kapalı.
 @export var renews := true
+## Yığının yerine geçen çevre nesnesi (boşsa eski yığın çizimi) ve aynalanması.
+@export var source: HarvestSource
+@export var source_mirrored := false
 
 ## Kalan kullanım; sonuncusundan `taken` kadarı alınmıştır (0..amount-1).
 var remaining := 0
@@ -36,6 +40,8 @@ func _ready() -> void:
 	super._ready()
 	add_to_group(Const.GROUP_SAVEABLE)
 	remaining = uses
+	if source != null:
+		_add_harvest()
 	_last_day = DayNightManager.day
 	if is_gatherable():
 		job = Job.new(Job.Type.GATHER, self, INF)
@@ -46,6 +52,34 @@ func _ready() -> void:
 	_regrow_step = _current_regrow_step()
 	set_process(job != null and CONFIG.regrow_sec > 0.0)
 	_refresh()
+
+var _harvest: HarvestVisual
+
+## Eski yığın çizimi gizlenir (düğümler kalır), yerine `source` gelir.
+func _add_harvest() -> void:
+	for c in get_children():
+		if c is CanvasItem and not c is CollisionShape2D:
+			(c as CanvasItem).visible = false
+	_harvest = HarvestVisual.new()
+	_harvest.name = "Harvest"
+	_harvest.source = source
+	_harvest.mirrored = source_mirrored
+	add_child(_harvest)
+	_place_harvest.call_deferred()
+
+func _place_harvest() -> void:
+	if is_inside_tree() and is_instance_valid(_harvest):
+		_harvest.attach_to_world(self)
+
+func harvest_visual() -> HarvestVisual:
+	return _harvest
+
+func top_y() -> float:
+	return source.label_y if source != null else super.top_y()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_harvest) and _harvest.get_parent() != self:
+		_harvest.queue_free()
 
 func _exit_tree() -> void:
 	if job != null:
@@ -181,7 +215,9 @@ func is_depleted() -> bool:
 	return remaining <= 0
 
 func _refresh() -> void:
-	visible = remaining > 0
+	visible = remaining > 0 or source != null
+	if _harvest != null:
+		_harvest.show_ratio(float(units_left()) / maxi(units_max(), 1))
 	if job != null:
 		job.max_workers = clampi(ceili(float(units_left()) / CONFIG.carry_amount), 1, CONFIG.max_gatherers)
 	set_deferred("monitorable", remaining > 0)

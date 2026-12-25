@@ -68,7 +68,10 @@ func _apply() -> void:
 		(w as WindowLight).set_darkness(darkness)
 
 func _hours() -> float:
-	# Gece tutma (KARARLAR 38): saat şafaktan önce bekler ama hava gece kalır.
+	return visual_hours()
+
+## Çizimin saati. Gece tutma (KARARLAR 38): saat şafaktan önce bekler ama hava gece kalır.
+static func visual_hours() -> float:
 	if DayNightManager.is_night() and DayNightManager.night_hold:
 		return 2.0
 	return DayNightManager.clock_hours()
