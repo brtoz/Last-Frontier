@@ -5,6 +5,8 @@ uniform vec4 haze_color : source_color = vec4(1.0);
 uniform vec4 light_color : source_color = vec4(1.0);
 uniform float haze = 0.3;
 uniform float alpha = 1.0;
+// Lamba pikselleri (açık ve doygun sıcak renk) saatin ışığından ve pustan bu kadar korunur.
+uniform float glow = 0.0;
 // Dikey pus: katmanın dibine doğru artar (yerden yükselen sis), doku yüksekliği px.
 uniform float low_haze = 0.25;
 // Bölgenin dünya x aralığı ve kenarda belirme genişliği.
@@ -35,5 +37,6 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	float h = clamp(haze + low_haze * smoothstep(0.35, 0.95, UV.y) * (1.0 - haze), 0.0, 1.0);
-	COLOR = vec4(mix(c.rgb * light_color.rgb, haze_color.rgb, h), c.a * alpha * edge_at(wp));
+	float lamp = glow * step(0.84, c.r) * step(0.34, c.r - c.b);
+	COLOR = vec4(mix(mix(c.rgb * light_color.rgb, haze_color.rgb, h), c.rgb, lamp), c.a * alpha * edge_at(wp));
 }

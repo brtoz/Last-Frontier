@@ -172,6 +172,7 @@ func _ready() -> void:
 		if not l.front:
 			m.set_shader_parameter(&"haze", l.haze)
 			m.set_shader_parameter(&"alpha", l.alpha)
+			m.set_shader_parameter(&"glow", l.glow)
 			m.set_shader_parameter(&"low_haze", 0.0 if l.pin_top else 0.22)
 			if l.alpha < 1.0:
 				m.set_shader_parameter(&"soft", true)

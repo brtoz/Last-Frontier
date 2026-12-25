@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -19,6 +19,15 @@
 [ext_resource type="PackedScene" path="res://scenes/world/secrets/secret_room.tscn" id="a4_secret"]
 [ext_resource type="PackedScene" path="res://scenes/story/recording_pickup.tscn" id="b2_tape"]
 [ext_resource type="Resource" path="res://data/story/recordings/siginak_kurucusu.tres" id="b2_rec_siginak_kurucusu"]
+[ext_resource type="Resource" path="res://data/ambience/siginak/ortam.tres" id="amb"]
+[ext_resource type="Resource" path="res://data/ambience/siginak/kaynak/ilac_a.tres" id="k_ilac_a"]
+[ext_resource type="Resource" path="res://data/ambience/siginak/kaynak/ilac_b.tres" id="k_ilac_b"]
+[ext_resource type="Resource" path="res://data/ambience/siginak/kaynak/mermi_a.tres" id="k_mermi_a"]
+[ext_resource type="Resource" path="res://data/ambience/siginak/kaynak/mermi_b.tres" id="k_mermi_b"]
+[ext_resource type="Resource" path="res://data/ambience/siginak/kaynak/yiyecek_a.tres" id="k_yiyecek_a"]
+[ext_resource type="Resource" path="res://data/ambience/siginak/kaynak/yiyecek_b.tres" id="k_yiyecek_b"]
+[ext_resource type="Script" path="res://scripts/visual/night_light.gd" id="g_isik"]
+[ext_resource type="PackedScene" path="res://scenes/effects/lamp_post.tscn" id="g_fener"]
 
 [node name="Region_siginak" type="Node2D"]
 script = ExtResource("1_region")
@@ -30,41 +39,50 @@ unlocked_by_default = false
 [node name="Background" type="Node2D" parent="."]
 z_index = -50
 script = ExtResource("2_bg")
+ambience = ExtResource("amb")
 style = 8
 seed_value = 75
 
 [node name="Pickups" type="Node2D" parent="."]
+z_index = 1
 script = ExtResource("3_pickups")
 
 [node name="Food1" parent="Pickups" instance=ExtResource("p_food")]
-position = Vector2(250, 0)
+position = Vector2(238, 0)
 amount = 3
 pickup_id = "siginak_food_1"
+source = ExtResource("k_yiyecek_a")
 
 [node name="Medicine1" parent="Pickups" instance=ExtResource("p_medicine")]
-position = Vector2(500, 0)
+position = Vector2(530, 0)
 amount = 3
 pickup_id = "siginak_medicine_1"
+source = ExtResource("k_ilac_b")
 
 [node name="Ammo1" parent="Pickups" instance=ExtResource("p_ammo")]
-position = Vector2(750, 0)
+position = Vector2(768, 0)
 amount = 3
 pickup_id = "siginak_ammo_1"
+source = ExtResource("k_mermi_a")
 
 [node name="Food2" parent="Pickups" instance=ExtResource("p_food")]
-position = Vector2(1050, 0)
+position = Vector2(1078, 0)
 amount = 4
 pickup_id = "siginak_food_2"
+source = ExtResource("k_yiyecek_b")
 
 [node name="Medicine2" parent="Pickups" instance=ExtResource("p_medicine")]
-position = Vector2(1350, 0)
+position = Vector2(1382, 0)
 amount = 4
 pickup_id = "siginak_medicine_2"
+source = ExtResource("k_ilac_a")
 
 [node name="Ammo2" parent="Pickups" instance=ExtResource("p_ammo")]
-position = Vector2(1600, 0)
+position = Vector2(1592, 0)
 amount = 4
 pickup_id = "siginak_ammo_2"
+source = ExtResource("k_mermi_b")
+source_mirrored = true
 
 [node name="Survivors" type="Node2D" parent="."]
 
@@ -152,3 +170,38 @@ position = Vector2(500, 0)
 
 [node name="Tape_siginak_kurucusu" parent="StoryMarkers/TapeSpot1" instance=ExtResource("b2_tape")]
 recording = ExtResource("b2_rec_siginak_kurucusu")
+
+[node name="Lights" type="Node2D" parent="."]
+
+[node name="Isik1" type="PointLight2D" parent="Lights"]
+position = Vector2(1826, -26)
+color = Color(1, 0.78, 0.45, 1)
+script = ExtResource("g_isik")
+max_energy = 1.0
+radius = 80.0
+
+[node name="Isik2" type="PointLight2D" parent="Lights"]
+position = Vector2(1180, -36)
+color = Color(1, 0.78, 0.45, 1)
+script = ExtResource("g_isik")
+max_energy = 0.8
+radius = 60.0
+
+[node name="Isik3" type="PointLight2D" parent="Lights"]
+position = Vector2(889, -14)
+color = Color(1, 0.78, 0.45, 1)
+script = ExtResource("g_isik")
+max_energy = 0.6
+radius = 40.0
+
+[node name="Fener1" parent="Lights" instance=ExtResource("g_fener")]
+position = Vector2(130, 0)
+
+[node name="Fener2" parent="Lights" instance=ExtResource("g_fener")]
+position = Vector2(622, 0)
+
+[node name="Fener3" parent="Lights" instance=ExtResource("g_fener")]
+position = Vector2(1300, 0)
+
+[node name="Fener4" parent="Lights" instance=ExtResource("g_fener")]
+position = Vector2(1528, 0)

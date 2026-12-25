@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/encounters/encounter_point.tscn" id="enc_point"]
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_region"]
@@ -22,6 +22,14 @@
 [ext_resource type="PackedScene" path="res://scenes/story/recording_pickup.tscn" id="b2_tape"]
 [ext_resource type="Resource" path="res://data/story/recordings/denek0_kaydi.tres" id="b2_rec_denek0_kaydi"]
 [ext_resource type="PackedScene" path="res://scenes/story/first_aid.tscn" id="first_aid"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/ortam.tres" id="amb"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/ilac_a.tres" id="k_ilac_a"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/ilac_b.tres" id="k_ilac_b"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/mermi_a.tres" id="k_mermi_a"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/mermi_b.tres" id="k_mermi_b"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/metal_a.tres" id="k_metal_a"]
+[ext_resource type="Resource" path="res://data/ambience/yeralti/kaynak/metal_b.tres" id="k_metal_b"]
+[ext_resource type="Script" path="res://scripts/visual/night_light.gd" id="g_isik"]
 
 [node name="Region_yeralti" type="Node2D"]
 script = ExtResource("1_region")
@@ -33,56 +41,70 @@ unlocked_by_default = false
 [node name="Background" type="Node2D" parent="."]
 z_index = -50
 script = ExtResource("2_bg")
+ambience = ExtResource("amb")
 style = 6
 seed_value = 71
 
 [node name="Pickups" type="Node2D" parent="."]
+z_index = 1
 script = ExtResource("3_pickups")
 
 [node name="Metal1" parent="Pickups" instance=ExtResource("p_metal")]
-position = Vector2(2750, 0)
+position = Vector2(2650, 0)
 amount = 3
 pickup_id = "yeralti_metal_1"
+source = ExtResource("k_metal_a")
 
 [node name="Ammo1" parent="Pickups" instance=ExtResource("p_ammo")]
-position = Vector2(2500, 0)
+position = Vector2(2562, 0)
 amount = 3
 pickup_id = "yeralti_ammo_1"
+source = ExtResource("k_mermi_b")
 
 [node name="Medicine1" parent="Pickups" instance=ExtResource("p_medicine")]
-position = Vector2(2200, 0)
+position = Vector2(2238, 0)
 amount = 3
 pickup_id = "yeralti_medicine_1"
+source = ExtResource("k_ilac_a")
 
 [node name="Metal2" parent="Pickups" instance=ExtResource("p_metal")]
-position = Vector2(1900, 0)
+position = Vector2(1850, 0)
 amount = 4
 pickup_id = "yeralti_metal_2"
+source = ExtResource("k_metal_b")
 
 [node name="Ammo2" parent="Pickups" instance=ExtResource("p_ammo")]
-position = Vector2(1550, 0)
+position = Vector2(1540, 0)
 amount = 4
 pickup_id = "yeralti_ammo_2"
+source = ExtResource("k_mermi_a")
 
 [node name="Medicine2" parent="Pickups" instance=ExtResource("p_medicine")]
 position = Vector2(1250, 0)
 amount = 4
 pickup_id = "yeralti_medicine_2"
+source = ExtResource("k_ilac_b")
 
 [node name="Metal3" parent="Pickups" instance=ExtResource("p_metal")]
-position = Vector2(900, 0)
+position = Vector2(938, 0)
 amount = 5
 pickup_id = "yeralti_metal_3"
+source = ExtResource("k_metal_a")
+source_mirrored = true
 
 [node name="Ammo3" parent="Pickups" instance=ExtResource("p_ammo")]
-position = Vector2(600, 0)
+position = Vector2(640, 0)
 amount = 5
 pickup_id = "yeralti_ammo_3"
+source = ExtResource("k_mermi_b")
+source_mirrored = true
 
 [node name="Medicine3" parent="Pickups" instance=ExtResource("p_medicine")]
-position = Vector2(300, 0)
+position = Vector2(232, 0)
 amount = 6
 pickup_id = "yeralti_medicine_3"
+source = ExtResource("k_ilac_a")
+source_mirrored = true
 
 [node name="Survivors" type="Node2D" parent="."]
 
@@ -205,3 +227,54 @@ recording = ExtResource("b2_rec_denek0_kaydi")
 
 [node name="IlkYardim" parent="StoryMarkers" instance=ExtResource("first_aid")]
 position = Vector2(1960, 0)
+
+[node name="Lights" type="Node2D" parent="."]
+
+[node name="Isik1" type="PointLight2D" parent="Lights"]
+position = Vector2(2899, -146)
+color = Color(1, 0.36, 0.22, 1)
+script = ExtResource("g_isik")
+max_energy = 0.8
+radius = 60.0
+
+[node name="Isik2" type="PointLight2D" parent="Lights"]
+position = Vector2(3049, -146)
+color = Color(1, 0.36, 0.22, 1)
+script = ExtResource("g_isik")
+max_energy = 0.8
+radius = 60.0
+
+[node name="Isik3" type="PointLight2D" parent="Lights"]
+position = Vector2(2120, -34)
+color = Color(1, 0.78, 0.45, 1)
+script = ExtResource("g_isik")
+max_energy = 0.7
+radius = 70.0
+
+[node name="Isik4" type="PointLight2D" parent="Lights"]
+position = Vector2(1770, -36)
+color = Color(1, 0.78, 0.45, 1)
+script = ExtResource("g_isik")
+max_energy = 0.6
+radius = 60.0
+
+[node name="Isik5" type="PointLight2D" parent="Lights"]
+position = Vector2(830, -44)
+color = Color(0.72, 0.86, 0.66, 1)
+script = ExtResource("g_isik")
+max_energy = 0.7
+radius = 80.0
+
+[node name="Isik6" type="PointLight2D" parent="Lights"]
+position = Vector2(415, -44)
+color = Color(0.72, 0.86, 0.66, 1)
+script = ExtResource("g_isik")
+max_energy = 0.7
+radius = 80.0
+
+[node name="Isik7" type="PointLight2D" parent="Lights"]
+position = Vector2(1250, -40)
+color = Color(0.72, 0.86, 0.66, 1)
+script = ExtResource("g_isik")
+max_energy = 0.5
+radius = 46.0
