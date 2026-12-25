@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="RegionAmbience" load_steps=47 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ambience/region_ambience.gd" id="1_amb"]
+[ext_resource type="Resource" path="res://data/ambience/ortak/saatler.tres" id="pal"]
+[ext_resource type="Script" path="res://scripts/world/ambience/ambience_layer.gd" id="2_layer"]
+[ext_resource type="Script" path="res://scripts/world/ambience/ambience_prop.gd" id="3_prop"]
+[ext_resource type="Texture2D" path="res://assets/environment/ortak/ortam/bulut.png" id="t_bulut"]
+[ext_resource type="Texture2D" path="res://assets/environment/ortak/ortam/bulut_alcak.png" id="t_bulut_alcak"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/uzak.png" id="t_uzak"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/ordugah.png" id="t_ordugah"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/karargah.png" id="t_karargah"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/cit.png" id="t_cit"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/on_plan.png" id="t_on_plan"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/sus_kulube.png" id="t_sus_kulube"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/sus_uyari.png" id="t_sus_uyari"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/sus_beton.png" id="t_sus_beton"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/sus_kum.png" id="t_sus_kum"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/sus_tel.png" id="t_sus_tel"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/sus_cadir.png" id="t_sus_cadir"]
+[ext_resource type="Texture2D" path="res://assets/environment/baslangic/ortam/sus_cali_a.png" id="t_b_sus_cali_a"]
+[ext_resource type="Texture2D" path="res://assets/environment/baslangic/ortam/sus_cali_c.png" id="t_b_sus_cali_c"]
+[ext_resource type="Texture2D" path="res://assets/environment/baslangic/ortam/sus_ot.png" id="t_b_sus_ot"]
+[ext_resource type="Texture2D" path="res://assets/environment/baslangic/ortam/sus_taslar.png" id="t_b_sus_taslar"]
+[ext_resource type="Resource" path="res://data/ambience/askeri/kaynak/mermi_a.tres" id="k_mermi_a"]
+[ext_resource type="Resource" path="res://data/ambience/askeri/kaynak/yakit_a.tres" id="k_yakit_a"]
+[ext_resource type="Resource" path="res://data/ambience/askeri/kaynak/metal_b.tres" id="k_metal_b"]
+[ext_resource type="Resource" path="res://data/ambience/baslangic/kaynak/odun_c.tres" id="k_odun_c_b"]
+[ext_resource type="Resource" path="res://data/ambience/baslangic/kaynak/yiyecek_a.tres" id="k_yiyecek_a_b"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/zemin.png" id="t_zemin"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/zemin_ot.png" id="t_zemin_ot"]
+[ext_resource type="Texture2D" path="res://assets/environment/askeri/ortam/gecis.png" id="t_gecis"]
+
+[sub_resource type="Resource" id="l_bulut"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_bulut")
+speed = 0.04
+bottom = -150.0
+drift = 1.5
+day_shift = 211.0
+haze = 0.35
+alpha = 0.85
+
+[sub_resource type="Resource" id="l_bulut_alcak"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_bulut_alcak")
+speed = 0.09
+bottom = -106.0
+drift = 2.6
+day_shift = 337.0
+haze = 0.5
+alpha = 0.75
+
+[sub_resource type="Resource" id="l_uzak"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_uzak")
+speed = 0.1
+bottom = 4.0
+haze = 0.74
+
+[sub_resource type="Resource" id="l_ordugah"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_ordugah")
+speed = 0.28
+bottom = 4.0
+haze = 0.58
+
+[sub_resource type="Resource" id="l_karargah"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_karargah")
+speed = 0.55
+bottom = 14.0
+haze = 0.46
+
+[sub_resource type="Resource" id="l_cit"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_cit")
+speed = 0.82
+bottom = 6.0
+haze = 0.3
+
+[sub_resource type="Resource" id="l_on_plan"]
+script = ExtResource("2_layer")
+texture = ExtResource("t_on_plan")
+speed = 1.25
+bottom = 80.0
+front = true
+
+[sub_resource type="Resource" id="p_sus_kulube"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_kulube")
+at = PackedFloat32Array(158)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_uyari"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_uyari")
+at = PackedFloat32Array(92)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_beton"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_beton")
+at = PackedFloat32Array(252)
+mirrored_at = PackedFloat32Array(1966)
+
+[sub_resource type="Resource" id="p_sus_kum"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_kum")
+at = PackedFloat32Array(880)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_tel"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_tel")
+at = PackedFloat32Array(510, 1700)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_cadir"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_sus_cadir")
+at = PackedFloat32Array(1108)
+mirrored_at = PackedFloat32Array(2052)
+
+[sub_resource type="Resource" id="p_sus_cali_a"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_b_sus_cali_a")
+at = PackedFloat32Array(120, 860, 1590)
+mirrored_at = PackedFloat32Array(2230)
+
+[sub_resource type="Resource" id="p_sus_cali_c"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_b_sus_cali_c")
+at = PackedFloat32Array(640, 1900)
+mirrored_at = PackedFloat32Array(2470)
+
+[sub_resource type="Resource" id="p_sus_ot"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_b_sus_ot")
+at = PackedFloat32Array(200, 380, 560, 780, 910, 1290, 1450, 1560, 1720, 2090, 2260, 2400)
+mirrored_at = PackedFloat32Array()
+
+[sub_resource type="Resource" id="p_sus_taslar"]
+script = ExtResource("3_prop")
+texture = ExtResource("t_b_sus_taslar")
+at = PackedFloat32Array(820)
+mirrored_at = PackedFloat32Array(1700)
+
+[resource]
+script = ExtResource("1_amb")
+palette = ExtResource("pal")
+layers = Array[ExtResource("2_layer")]([SubResource("l_bulut"), SubResource("l_bulut_alcak"), SubResource("l_uzak"), SubResource("l_ordugah"), SubResource("l_karargah"), SubResource("l_cit"), SubResource("l_on_plan")])
+props = Array[ExtResource("3_prop")]([SubResource("p_sus_kulube"), SubResource("p_sus_uyari"), SubResource("p_sus_beton"), SubResource("p_sus_kum"), SubResource("p_sus_tel"), SubResource("p_sus_cadir"), SubResource("p_sus_cali_a"), SubResource("p_sus_cali_c"), SubResource("p_sus_ot"), SubResource("p_sus_taslar")])
+sky_tint = Color(0.99, 1, 0.97, 1)
+haze_tint = Color(0.98, 1, 0.95, 1)
+light_tint = Color(0.98, 1, 0.96, 1)
+ground = ExtResource("t_zemin")
+ground_front = ExtResource("t_zemin_ot")
+border = ExtResource("t_gecis")
+border_sources = {
+"ammo": ExtResource("k_mermi_a"),
+"fuel": ExtResource("k_yakit_a"),
+"metal": ExtResource("k_metal_b"),
+"wood": ExtResource("k_odun_c_b"),
+"food": ExtResource("k_yiyecek_a_b")
+}

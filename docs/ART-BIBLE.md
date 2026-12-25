@@ -198,10 +198,11 @@ Güz ormanının kenarında açıklık. Tek renk ailesi: sıcak toprak, pas, keh
 **Tek dünya.** Aynı sonbahar, aynı gökyüzü, aynı ışık. Bölgeyi değiştiren şey ağaç, yapı ve kaynak nesnesinin türüdür; renk yalnız hafifçe kayar. Oyuncu yürürken başka bir oyuna girmiş gibi olmaz.
 
 **Dosyalar** (yeni bölge ortak dosyaya dokunmaz; `<b>` bölgenin sahne adıdır):
-1. `tools/art/ortam/<b>.py`: çizimler. `from ortam_cizim import ...`; sonunda `calistir('<b>', URET)`. Başka bölgenin çizimi `from baslangic import sus_cali` gibi alınabilir. Çalıştır: `python3 tools/art/ortam/<b>.py [ad ...]`. Aynı kod aynı baytları verir (tohumlu).
+1. `tools/art/ortam/<b>.py`: çizimler. `from ortam_cizim import ...`; sonunda `calistir('<b>', URET)`. Başka bölgenin çizimi `from baslangic import sus_cali` gibi alınabilir; yapı ve araç parçaları (sac, silindir, duvar, tel örgü, tekerlek, varil, kum torbası, zemin kaplaması) `yapi_cizim.py`'dedir. Çalıştır: `python3 tools/art/ortam/<b>.py [ad ...]`. Aynı kod aynı baytları verir (tohumlu).
 2. `assets/environment/<b>/ortam/*.png`: betiğin çıktısı. Bulut ve ışık lekesi `assets/environment/ortak/ortam/`dadır, yeniden çizilmez.
 3. `data/ambience/<b>/ortam.tres` (`RegionAmbience`) ve `data/ambience/<b>/kaynak/*.tres` (`HarvestSource`). `baslangic` klasörünü örnek al.
 4. `scenes/world/regions/<b>.tscn`: `Background.ambience`; odun, metal ve yiyecek toplama noktalarına `source`. İlaç, mermi ve yakıt sandık/dolap olarak kalabilir ya da `source` alır. Nokta en çok 120 px oynar; kimlik, miktar ve kullanım değişmez.
+   Karşılaşma noktasının ödülü de yerde yığın durmaz: `border_sources`'taki aynı türün nesnesini giyer (`EncounterPoint`); bölgenin öne çıkan bütün türlerini oraya yaz.
 5. `tests/test_ortam_bolge.gd` yeni bölgeyi kendiliğinden denetler (değiştirilmez): `ptest.sh <ağaç> ortam_bolge`.
 
 **Katmanlar** (uzaktan yakına bu sırayla; hepsi 1024 px geniş, yatayda dikişsiz, 1x, alfa 0/255):
