@@ -7,6 +7,7 @@
 #       tools/sim/run_sim.sh zorla_s1 days=30 force surrender seed=1
 #       tools/sim/run_sim.sh yardim12_s1 days=30 final_day=12 seed=1
 #       tools/sim/run_sim.sh eko_s1 days=30 economy=1 seed=1
+#       tools/sim/run_sim.sh eko_ikmalsiz_s1 days=30 economy=1 seed=1 ikmal=0   (bot ikmal ödemez, bonus seçmez; bonus=0 / destek=0 ayrı ayrı)
 # Çıktı: ${SIM_OUT:-/tmp/son-sinir-sim}/<ad>.log  (DENGE_SONUC, GECE_OZET, GUN_OZET satırları)
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

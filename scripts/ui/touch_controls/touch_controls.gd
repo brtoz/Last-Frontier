@@ -64,7 +64,7 @@ func _input(event: InputEvent) -> void:
 
 ## Ekrana dokunuş etkileşimdir (sağdaki düğmenin yerine): bedelsiz nesnede dokunuş (uzun basış da
 ## sayılır, parmak kalkınca bir kez), bedelli nesnede basılı tutma. Yalnız ilk parmak sayılır; joystick'i tutan parmak ve joystick, gösterge, menü ve emir
-## düğmesinin üstünde başlayan dokunuşlar sayılmaz. Araştırma balonunda karta basmak o araştırmayı seçer. Emir düğmesine ikinci parmakla basmak ödemeyi kesmez. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
+## düğmesinin üstünde başlayan dokunuşlar sayılmaz. Araştırma balonunda karta basmak o araştırmayı seçer; bonus kartına dokunmak seçer, yeniden dokunmak onaylar. Emir düğmesine ikinci parmakla basmak ödemeyi kesmez. Menü, diyalog gibi arayüzler dokunuşu kendileri tüketir.
 func _unhandled_input(event: InputEvent) -> void:
 	if not interact_button.tap_anywhere:
 		return
@@ -73,6 +73,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.index == _tap_finger:
 				_end_touch()  # kalktığı duyulmamış parmak yeniden bastı
 			if _tap_finger == -1 and not _on_control(event.position) and not _on_order(event.position):
+				# Bonus kartına dokunuş orada biter: seçer ya da onaylar, etkileşim yollamaz.
+				if interact_button.bonus.tap_at(event.position):
+					return
 				_tap_finger = event.index
 				_tap_start = event.position
 				_tap_time = Time.get_ticks_msec() / 1000.0

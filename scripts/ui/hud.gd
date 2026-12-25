@@ -127,6 +127,14 @@ func _ready() -> void:
 	EventBus.unit_disarmed.connect(func(_u: Node) -> void: notify(tr("Asker silahını düşürdü, içeri kaçıyor"), UiStyle.BAD))
 	EventBus.unit_fled.connect(func(u: Node) -> void: notify(tr("%s kampa kaçtı") % _unit_name(u), UiStyle.BAD))
 	EventBus.interaction_denied.connect(func(_t: Node, reason: String) -> void: notify(reason, UiStyle.WARN))
+	EventBus.supply_arrived.connect(func(big: bool) -> void:
+		notify(tr("Büyük ikmal geldi: Karargâh'ın yanında bekliyor") if big else tr("Telsiz ikmali geldi: Karargâh'ın yanında bekliyor"), UiStyle.GOOD))
+	EventBus.supply_left.connect(func() -> void: notify(tr("İkmal beklemedi, gitti"), UiStyle.WARN))
+	EventBus.supply_delivered.connect(_on_supply_delivered)
+	EventBus.milestone_bonus_chosen.connect(_on_bonus_chosen)
+	EventBus.milestone_reached.connect(func(m: StringName) -> void:
+		notify(tr("Dış duvarlar tamam: Karargâh'ın yanındaki panodan bir bonus seç") if m == MilestoneManager.OUTER
+				else tr("Karargâh büyüdü: yanındaki panodan bir bonus seç"), UiStyle.GOOD))
 	EventBus.quest_started.connect(_on_quest_started)
 	EventBus.quest_progressed.connect(func(_q: StringName, _p: int, _g: int) -> void: refresh_quest())
 	EventBus.quest_completed.connect(_on_quest_completed)
@@ -611,6 +619,21 @@ func _on_wall_alarm(side: int) -> void:
 func _on_hq_alarm() -> void:
 	AudioManager.play_sfx(&"sfx_wave_warning")
 	notify(tr("Karargâh saldırıda!"), UiStyle.BAD)
+
+func _on_bonus_chosen(id: StringName) -> void:
+	var m := MilestoneManager.find(get_tree())
+	var b := m.data.find(id) if m != null else null
+	if b != null:
+		notify(tr("Bonus: %s (%s)") % [tr(b.title), tr(b.short_effect)], UiStyle.GOOD)
+
+func _on_supply_delivered(reward: Dictionary, person: bool, big: bool) -> void:
+	if big:
+		var sm := SupplyManager.find(get_tree())
+		notify(tr("Büyük ikmal: bu gece asker hasarı +%%%d") % (sm.support_percent() if sm != null else 0), UiStyle.GOOD)
+	elif person:
+		notify(tr("İkmal: %s ve bir kişi katıldı") % BuildingData.format_cost(reward), UiStyle.GOOD)
+	else:
+		notify(tr("İkmal: %s") % BuildingData.format_cost(reward), UiStyle.GOOD)
 
 func _on_player_revived(bag_lost: bool) -> void:
 	_health_warned = false

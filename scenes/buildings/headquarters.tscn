@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/headquarters.gd" id="1_bld"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_hc"]
@@ -6,6 +6,16 @@
 [ext_resource type="Script" path="res://scripts/visual/building_visual.gd" id="s_2_vis"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/stands/role_stand.tscn" id="role_stand"]
 [ext_resource type="Script" path="res://scripts/visual/building_health_bar.gd" id="hp_bar"]
+
+[ext_resource type="Script" path="res://scripts/economy/supply_drop.gd" id="a4_supply"]
+[ext_resource type="Script" path="res://scripts/economy/milestone_point.gd" id="a4_milestone"]
+[ext_resource type="Script" path="res://scripts/visual/prop_visual.gd" id="a4_prop"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_supply"]
+size = Vector2(40, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_milestone"]
+size = Vector2(24, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hq"]
 size = Vector2(66, 54)
@@ -69,3 +79,51 @@ cost = {
 "ammo": 5,
 "metal": 2
 }
+
+[node name="SupplyDrop" type="Area2D" parent="."]
+position = Vector2(34, 0)
+script = ExtResource("a4_supply")
+prompt = "Telsiz ikmali"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SupplyDrop"]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_supply")
+
+[node name="Placeholder" type="Node2D" parent="SupplyDrop"]
+visible = false
+
+[node name="Box" type="Polygon2D" parent="SupplyDrop/Placeholder"]
+color = Color(0.29, 0.208, 0.149, 1)
+polygon = PackedVector2Array(-16, -20, 16, -20, 16, 0, -16, 0)
+
+[node name="Band" type="Polygon2D" parent="SupplyDrop/Placeholder"]
+color = Color(0.961, 0.773, 0.259, 1)
+polygon = PackedVector2Array(-16, -12, 16, -12, 16, -9, -16, -9)
+
+[node name="Crate" type="Sprite2D" parent="SupplyDrop"]
+visible = false
+
+[node name="MilestonePoint" type="Area2D" parent="."]
+visible = false
+position = Vector2(-50, 0)
+script = ExtResource("a4_milestone")
+prompt = "Bonus seç"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MilestonePoint"]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_milestone")
+
+[node name="Post" type="Polygon2D" parent="MilestonePoint"]
+color = Color(0.31, 0.29, 0.26, 1)
+polygon = PackedVector2Array(-2, -28, 2, -28, 2, 0, -2, 0)
+
+[node name="Sign" type="Polygon2D" parent="MilestonePoint"]
+color = Color(0.961, 0.773, 0.259, 1)
+polygon = PackedVector2Array(-9, -38, 9, -38, 9, -27, -9, -27)
+
+[node name="VisualComponent" type="Node2D" parent="MilestonePoint"]
+script = ExtResource("s_1_vis")
+frames_path = "res://assets/environment/story_point/story_point_frames.tres"
+
+[node name="PropVisual" type="Node" parent="MilestonePoint"]
+script = ExtResource("a4_prop")
