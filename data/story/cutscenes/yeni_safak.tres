@@ -1,15 +1,11 @@
-[gd_resource type="Resource" script_class="CutsceneData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="CutsceneData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/story/cutscene_data.gd" id="1_cs"]
 [ext_resource type="Script" path="res://scripts/story/cutscene_panel.gd" id="2_panel"]
-[ext_resource type="Texture2D" path="res://assets/story/cutscenes/yeni_safak_1.png" id="t1"]
-[ext_resource type="Texture2D" path="res://assets/story/cutscenes/yeni_safak_2.png" id="t2"]
-[ext_resource type="Texture2D" path="res://assets/story/cutscenes/yeni_safak_3.png" id="t3"]
-[ext_resource type="Texture2D" path="res://assets/story/cutscenes/yeni_safak_4.png" id="t4"]
 
 [sub_resource type="Resource" id="Panel_1"]
 script = ExtResource("2_panel")
-texture = ExtResource("t1")
+texture_path = "res://assets/story/cutscenes/yeni_safak_1.png"
 text = "Tedavi verisi bütün frekanslara yayıldı. Sürü sesi duydu; biz de onların ayak seslerini."
 duration = 7.0
 pan_from = Vector2(0, 1)
@@ -19,7 +15,7 @@ zoom_to = 1.0
 
 [sub_resource type="Resource" id="Panel_2"]
 script = ExtResource("2_panel")
-texture = ExtResource("t2")
+texture_path = "res://assets/story/cutscenes/yeni_safak_2.png"
 text = "Son gece en uzun geceydi. Sabaha karşı sesler yavaş yavaş azaldı."
 duration = 7.0
 pan_from = Vector2(1, 0)
@@ -29,7 +25,7 @@ zoom_to = 1.0
 
 [sub_resource type="Resource" id="Panel_3"]
 script = ExtResource("2_panel")
-texture = ExtResource("t3")
+texture_path = "res://assets/story/cutscenes/yeni_safak_3.png"
 text = "Güneş doğarken telsizde yeni sesler vardı: kuzeyden, limandan, dağlardan."
 duration = 7.0
 pan_from = Vector2(-1, 1)
@@ -39,7 +35,7 @@ zoom_to = 1.0
 
 [sub_resource type="Resource" id="Panel_4"]
 script = ExtResource("2_panel")
-texture = ExtResource("t4")
+texture_path = "res://assets/story/cutscenes/yeni_safak_4.png"
 text = "Yerleşim büyüdü, duvarların ardında tarlalar yeşerdi. Dünya bitmemişti; yeniden başlıyordu."
 duration = 7.0
 pan_from = Vector2(-1, 0)

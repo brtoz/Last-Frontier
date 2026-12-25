@@ -184,7 +184,7 @@ func _set_panel(i: int) -> void:
 	_t = 0.0
 	var p := data.panels[i]
 	_image.texture = p.texture
-	_image.visible = p.texture != null
+	_image.visible = _image.texture != null
 	_show_text(false)
 	_hold = maxf(p.duration, float(_text.get_total_character_count()) / maxf(read_chars_per_sec, 1.0) + 1.5)
 	_dots.text = "%d/%d" % [i + 1, data.panels.size()]
@@ -269,6 +269,7 @@ func _end(emit: bool) -> void:
 	_fading = false
 	visible = false
 	_index = -1
+	_image.texture = null  # pano bellekten düşsün
 	_fade.color.a = 0.0
 	if data != null and data.restore_music and data.music != &"" and _prev_music != &"":
 		AudioManager.set_music(_prev_music)

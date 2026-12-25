@@ -51,13 +51,12 @@ still() {
 	$PB render "$1" --out "$TMP/$name" --plain >/dev/null
 	cp "$TMP/$name/$name.png" "$2"
 }
-still "$SRC/menu_bg.json" "$ROOT/assets/ui/menu_bg.png"
+# menu_bg.png ve ara sahne panoları: tools/art/ortam/panolar.py
 still "$SRC/title.json" "$ROOT/assets/ui/title.png"
 still "$SRC/panel.json" "$ROOT/assets/ui/panel_frame.png"
 still "$SRC/app_icon_192.json" "$ROOT/assets/ui/app_icon/icon_192.png"
 still "$SRC/app_icon_fg_432.json" "$ROOT/assets/ui/app_icon/icon_fg_432.png"
 still "$SRC/app_icon_bg_432.json" "$ROOT/assets/ui/app_icon/icon_bg_432.png"
-[ -f "$ROOT/assets/ui/menu_bg.png" ] && big "$ROOT/assets/ui/menu_bg.png" 2 "$PREV/menu_bg_2x.png"
 [ -f "$ROOT/assets/ui/title.png" ] && big "$ROOT/assets/ui/title.png" 4 "$PREV/title_4x.png"
 [ -f "$ROOT/assets/ui/app_icon/icon_192.png" ] && big "$ROOT/assets/ui/app_icon/icon_192.png" 2 "$PREV/app_icon_192_2x.png"
 echo "tamam: arayüz görselleri üretildi"

@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 ## Ana menü (GDD 15.1): başlık, Devam (kayıt varsa), Yeni Oyun (kayıt varsa onay sorar ve kaydı siler),
-## Ayarlar, Çıkış (onaylı). X1: arka plan Pixelbolt menü sahnesi (`assets/ui/menu_bg.png`, 640x360, 1x;
+## Ayarlar, Çıkış (onaylı). Arka plan dünyanın kendi çizimlerinden kurulu gece sahnesi (`assets/ui/menu_bg.png`, 1024x360, 1x, ortalanır;
 ## geniş ekranda yatay döşenir, uzun ekranda üst gökyüzü/alt zemin rengiyle doldurulur), başlık piksel yazı
 ## (`assets/ui/title.png`, 2x). Dosyalar yoksa eski yer tutucu atmosfer çizilir. Oyuna geçişi `App` yapar.
 
@@ -9,11 +9,12 @@ const GROUP := &"main_menu"
 const FLICKER_PERIOD := 1.7
 const BG_PATH := "res://assets/ui/menu_bg.png"
 const TITLE_PATH := "res://assets/ui/title.png"
-const BG_SIZE := Vector2(640, 360)
+const BG_SIZE := Vector2(1024, 360)
 ## Menü sahnesinde kamp ateşinin yeri (görsel koordinatı) ve kenar dolgu renkleri.
-const FIRE_POS := Vector2(320, 314)
-const SKY_FILL := Color("0f1530")
-const GROUND_FILL := Color("150f12")
+const FIRE_POS := Vector2(512, 314)
+const FIRE_LIGHT := "res://assets/environment/ortak/ortam/isik_yer.png"
+const SKY_FILL := Color("081020")
+const GROUND_FILL := Color("080408")
 const TITLE_SCALE := 2
 
 @export var edge_margin := MenuLayout.DEFAULT_MARGIN
@@ -25,7 +26,7 @@ var _bg_tex: TextureRect
 var _bg_ground: ColorRect
 var _title_tex: TextureRect
 var _bg_origin := Vector2.ZERO
-var _lamp: ColorRect
+var _lamp: Control
 var _fog: Array[ColorRect] = []
 var _panel: VBoxContainer
 var _continue_button: Button
@@ -153,9 +154,15 @@ func _build_background() -> void:
 	_bg_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg.add_child(_bg_tex)
 	# Kamp ateşinin titreyen ışığı (yarı saydamlık kodda, modulate ile)
-	_lamp = ColorRect.new()
-	_lamp.color = Color(1.0, 0.55, 0.2, 0.18)
-	_lamp.size = Vector2(56, 20)
+	var pool := TextureRect.new()
+	pool.texture = load(FIRE_LIGHT)
+	pool.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pool.self_modulate = Color(0.79, 0.47, 0.18, 0.8)
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	pool.material = add
+	pool.size = pool.texture.get_size()
+	_lamp = pool
 	_lamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg.add_child(_lamp)
 	_layout_background()
@@ -211,9 +218,10 @@ func _build_placeholder_background() -> void:
 	ground.position = Vector2(-300, 300)
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg.add_child(ground)
-	_lamp = ColorRect.new()
-	_lamp.color = UiStyle.LAMP
-	_lamp.size = Vector2(6, 6)
+	var lamp := ColorRect.new()
+	lamp.color = UiStyle.LAMP
+	lamp.size = Vector2(6, 6)
+	_lamp = lamp
 	_lamp.position = Vector2(96, 276)
 	_lamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg.add_child(_lamp)

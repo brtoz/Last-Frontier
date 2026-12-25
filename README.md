@@ -57,6 +57,7 @@ Projeyi Godot editöründe açmak için `project.godot` dosyasını seç. Oyun s
   - Aşama 4: telsiz ikmali (Karargâh'ın üstünde dolan halka, yiyecek karşılığı metal ve bir kişi; 10. günden sonra büyük ikmal) ve kilometre taşı bonusu (Karargâh seviyesi ve dış duvar halkasında üç bonustan biri) (115).
   - Aşama 4: üç dal birleştirildi; görev satırı ikmali ve bonusu söyler, sonraki bölümlerin hedef ve diyalogları sayıldı, son denge ölçümleri `docs/KARARLAR.md` 116 ve `docs/bolumler/B3-RAPOR.md` içinde.
   - Aşama 4: bağımsız doğrulamanın düzeltmeleri: yolda sabahlayan lider hasarlı yerleşime çağrılır, bir şey bırakmayacak ikmal ödetilmez, final liderin evde karşıladığı ilk gecedir (117).
+  - Görünüş (Yön A "Orman kenarı"): dokuz bölge tek sonbahar dünyası gibi çizilir, kaynaklar yığın değil ağaç, araç, raf gibi nesnelerdir, arayüz sadeleşti; menü ve ara sahneler aynı çizimlerden kurulur (118, 119).
 
 Gerçek Android cihaz testleri henüz yapılmadı.
 

@@ -195,6 +195,8 @@ Vuruş karesi (hasarın uygulandığı kare): Walker/Runner/Spitter 4. kare, Bru
 Güz ormanının kenarında açıklık. Tek renk ailesi: sıcak toprak, pas, kehribar; taş ve sac da griye değil bu aileye yakındır (`tools/art/renk_ailesi.py`). Uzak katman pusa gömülür, yakın katman koyulaşır; en koyu ton yalnız ön plandadır. Gece soğuk mavi, sıcaklık yalnız pencere, ateş ve fenerdedir. Bütün çizimler 1x'tir. Ağaç ve direk binaların arkasında, çalı ve hurda önünde durur. Dal ya da yaprak karenin kenarında kesilmez (üretici denetler). Seçili kaynak 1 px sıcak kontur alır. Komşu bölgeye geçişi sık çalılık kapatır; katman kenarı saydamlaşmaz, noktalanarak biter (bulut yumuşak söner). Gece karakter ortamdan az kararır; pencere, ateş ve fener yere basamaklı kehribar ışık düşürür. Ön plan bel hizasını geçmez, 600-900 px arayla yükselir. Yön ve hedef işaretleri pas/kehribardır; parlak lamba sarısı üçgen kullanılmaz.
 
 ### Bölge ortamı: her bölge için kural (KARARLAR 119)
+**Durum:** dokuz bölgenin hepsi bu kuralla çizildi (KARARLAR 118: onaylandı, bütün bölgeler). Yürüyüş sırası: yer altı, hastane, orman, başlangıç, kasaba, askeri, sanayi, şehir, sığınak.
+
 **Tek dünya.** Aynı sonbahar, aynı gökyüzü, aynı ışık. Bölgeyi değiştiren şey ağaç, yapı ve kaynak nesnesinin türüdür; renk yalnız hafifçe kayar. Oyuncu yürürken başka bir oyuna girmiş gibi olmaz.
 
 **Dosyalar** (yeni bölge ortak dosyaya dokunmaz; `<b>` bölgenin sahne adıdır):
@@ -230,10 +232,15 @@ Arka katman en çok yedidir, doku en çok 1024 px'tir. Kamera yüksekliği her b
 
 **Sınır.** Elle ayar gerekmez:
 - Komşunun da ortamı varsa geçiş tam sınır çizgisindedir. Katmanlar 160 px içinde noktalanarak değişir, gökyüzü yaklaşık 700 px içinde yumuşar. Araya tek bir sınır çizimi konur; sahne ağacında sonra gelen bölgenin `border`'ı kullanılır.
+- Hızı 0,4 ve üstü olan yarı saydam uzun katman (gövde, direk) 60 px içinde, tam sınırda ve korunun arkasında söner; komşunun göğünde hayalet gövde görünmez.
 - Komşunun ortamı yoksa ortam 480 px taşar, sonuna `border` konur ve oradaki eski yığınlar `border_sources` ile giydirilir. Komşu ortam alınca bu kendiliğinden kalkar.
 - Karşılaşma ödülü de bölgenin `border_sources` çizimiyle görünür; bölge, karşılaşmasındaki her ödül türü için bir çizim verir.
 - Katmanın `glow` değeri (0-1) o katmandaki lamba tonlarını (`#f5c542`, `#ffe9a0`, `#d9973c`) pus ve gece boyasından korur; uzaktaki pencere ve kapı ışığı bununla yanar. Bu katmanda aynı tonlar yaprak için kullanılmaz.
 - `border`: 420 px genişe kadar, 226 px'e kadar boy, iki yana alçalan, dibi kapalı tek parça (koru, çöken duvar, konteyner yığını). Kapı ve engel sahneleri onun önünde durur.
+
+**Menü ve panolar.** Ana menü sahnesi (`assets/ui/menu_bg.png`, 1024x360, yatayda dikişsiz) ve ara sahne panoları (704x396) ayrı çizilmez: `tools/art/ortam/panolar.py [ad ...]` oyunun katmanlarını, binalarını ve karakterlerini birleştirir. Bölge ya da bina çizimi değişince yeniden çalıştır. Arayüz renkleri `UiStyle` sabitlerindedir; mor ve saf siyah yoktur.
+
+**Eski çizimler.** `tools/art/renk_ailesi.py` bina, araç, sandık, kamp, belge, portre fonu, başlık ve duman tonlarını aileye çeker; ikinci çalıştırma bir şey değiştirmez. Pixelbolt betikleri (`tools/art/build_*.sh`) bu dosyaları yeniden üretirse ardından çalıştırılır.
 
 **Karakter.** Geceleyin kenar ışığı ay yönündendir (sağ üst): lider sıcak, birlik mavi, zombi soluk yeşil (`RimLight`). Bölge ışığı bu üç rengi bastıracak kadar doygun olmaz.
 
@@ -241,7 +248,7 @@ Arka katman en çok yedidir, doku en çok 1024 px'tir. Kamera yüksekliği her b
 - **Hedef**: 60 FPS (alternatif 30); render `gl_compatibility`.
 - **Doku boyutu**: tek doku en çok **1024x1024**. Çoğu atlas 512x512 veya 1024x512. 2048 yalnızca zorunluysa.
 - **Atlas**: ekranda birlikte çizilen küçük varlıklar kategori başına bir atlasta toplanır (`characters`, `zombies`, `units`, `buildings`, `environment`, `ui`). Üretimde şeritler ayrı PNG kalır; entegrasyonda atlas paketlenir (`AtlasTexture`/`SpriteFrames`).
-- **Bellek bütçesi**: toplam doku belleği ≤ **48 MB** (RGBA8 hesabı; 1024x1024 = 4 MB). Parallax, karakter atlasları ve UI dahil.
+- **Bellek bütçesi**: toplam doku belleği ≤ **48 MB** (RGBA8 hesabı; 1024x1024 = 4 MB). Parallax, karakter atlasları ve UI dahil. **Bu bütçe tutmuyor:** oyunun ölçülen değeri 1.5.0'da 80 MB, dokuz bölge ortamıyla 109-111 MB'tır (bütün bölgeler birlikte yüklüdür; ortamların payı yaklaşık 50 MB). Bir sonraki kazanç uzaktaki bölgenin dokularını bırakmaktır. Yalnız ara sırada görünen büyük resim (pano) yolla tutulur ve gösterilirken yüklenir.
 - **Sıkıştırma**: sanat varlıklarında VRAM sıkıştırması kapalı (lossless).
 - **Çizim yükü**: ekranda aynı anda ≤ ~150 çizim; gece ışığı `CanvasModulate` + additive parıltı sprite'larıyla; gerçek zamanlı `Light2D` yalnızca az sayıda ve ayardan kapatılabilir.
 - **Animasyon bütçesi**: karakter başına en çok 8 animasyon × 8 kare; zombi/birlik varyantları palet kaydırmayla türetilir.

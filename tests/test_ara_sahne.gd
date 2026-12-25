@@ -77,7 +77,7 @@ func _test_data() -> void:
 			check(p.text.strip_edges() != "" and p.text.length() <= 140, "%s pano %d metni kısa ve dolu" % [id, i + 1])
 			check(p.duration > 0.0, "%s pano %d süresi" % [id, i + 1])
 			check(absf(p.pan_from.x) <= 1.0 and absf(p.pan_to.y) <= 1.0, "%s pano %d kaydırma -1..1" % [id, i + 1])
-			check(FileAccess.file_exists("res://art/pixelbolt/cutscenes/%s_%d.json" % [id, i + 1]), "%s pano %d Pixelbolt tarifi" % [id, i + 1])
+			check(FileAccess.get_file_as_string("res://tools/art/ortam/panolar.py").contains("def %s_%d()" % [id, 3 if id == &"acilis" else i + 1]), "%s pano %d üreticisi" % [id, i + 1])
 	# Tetikler.
 	check(lib.get_cutscene(&"acilis").trigger_chapter == 1, "açılış: yeni oyunda bölüm 1")
 	check(lib.get_cutscene(&"buyuk_saldiri").trigger_flag == &"bolum3_tamam", "ilk büyük saldırı: bolum3_tamam")

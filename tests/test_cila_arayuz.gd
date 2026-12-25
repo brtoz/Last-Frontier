@@ -186,7 +186,7 @@ func _test_hud_aspects() -> void:
 func _test_menu_art() -> void:
 	check(ResourceLoader.exists(MainMenu.BG_PATH), "menü arka planı dosyası")
 	var bg: Texture2D = load(MainMenu.BG_PATH)
-	check(bg != null and bg.get_size() == Vector2(640, 360), "menü arka planı 640x360")
+	check(bg != null and bg.get_size() == Vector2(1024, 360), "menü arka planı 1024x360 (geniş telefonda döşenmeden kaplar)")
 	check(ResourceLoader.exists(MainMenu.TITLE_PATH), "başlık görseli")
 	check(ResourceLoader.exists(UiStyle.FRAME_PATH) and UiStyle.frame_box() is StyleBoxTexture, "panel çerçevesi dokulu")
 	for vp_size in ASPECTS:

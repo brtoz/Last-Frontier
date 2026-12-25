@@ -79,8 +79,9 @@ var view: RegionAmbienceView
 
 func _ready() -> void:
 	_build()
-	load_textures()
-	if ambience != null:
+	if ambience == null:
+		load_textures()
+	else:
 		view = RegionAmbienceView.create(ambience, _region_range())
 		add_child(view)
 		set_process(false)

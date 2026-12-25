@@ -13,6 +13,10 @@ extends Node2D
 const BORDER_HAZE := 0.2
 ## Bulutların bölge kenarında sönme yarı genişliği ve komşu yığınların çevre nesnesi olduğu taşma payı (px).
 const CLOUD_FADE := 260.0
+## Uzun gövde ve direk gibi ekranın üstünden çıkan yumuşak kenarlı katman: sınır korusunun arkasında, kısa mesafede
+## söner; komşunun göğünde yarı saydam gövde kalmaz.
+const TALL_FADE := 60.0
+const TALL_SPEED := 0.4
 const DRESS_REACH := 125.0
 const LAYER_SHADER := preload("res://shaders/ambience_layer.gdshader")
 const EDGE_SHADER := preload("res://shaders/ambience_edge.gdshader")
@@ -176,7 +180,7 @@ func _ready() -> void:
 			m.set_shader_parameter(&"low_haze", 0.0 if l.pin_top else 0.22)
 			if l.alpha < 1.0:
 				m.set_shader_parameter(&"soft", true)
-				m.set_shader_parameter(&"span", Vector3(area.x, area.y, CLOUD_FADE))
+				m.set_shader_parameter(&"span", soft_span(l))
 		_add(s, m, Z_FRONT if l.front else Z_SKY + 1 + i)
 		_layers.append([s, l, m, 0.0])
 	if ambience.ground != null:
@@ -224,6 +228,12 @@ func _dress_border() -> void:
 			if s != null and p.source == null and x > area.x - DRESS_REACH and x < area.y + DRESS_REACH:
 				p.dress(s, i % 2 == 1)
 				i += 1
+
+## Yumuşak kenarlı katmanın görünür aralığı ve sönme yarı genişliği.
+func soft_span(l: AmbienceLayer) -> Vector3:
+	if l.speed < TALL_SPEED:
+		return Vector3(area.x, area.y, CLOUD_FADE)
+	return Vector3(area.x if sides[0] == Edge.OPEN else span.x, area.y if sides[1] == Edge.OPEN else span.y, TALL_FADE)
 
 func _add(n: Node2D, m: Material, z: int) -> void:
 	n.z_as_relative = false

@@ -154,6 +154,19 @@ static func frame_box(pad := 8) -> StyleBox:
 	sb.set_content_margin_all(maxf(pad, 4.0))
 	return sb
 
+static var _knob: ImageTexture
+
+## Kaydırıcı tutamağı: 10x16, koyu kenarlı kemik rengi (düğmelerle aynı köşeli dil).
+static func _slider_knob() -> ImageTexture:
+	if _knob == null:
+		var img := Image.create(10, 16, false, Image.FORMAT_RGBA8)
+		img.fill(INK)
+		img.fill_rect(Rect2i(1, 1, 8, 14), STONE_LIGHT)
+		img.fill_rect(Rect2i(1, 1, 8, 1), BONE)
+		img.fill_rect(Rect2i(1, 14, 8, 1), STONE_MID)
+		_knob = ImageTexture.create_from_image(img)
+	return _knob
+
 static func make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = FONT_SIZE
@@ -174,6 +187,8 @@ static func make_theme() -> Theme:
 	t.set_stylebox("slider", "HSlider", flat_box(NIGHT_SHADOW, INK, 1, 3))
 	for k: String in ["grabber_area", "grabber_area_highlight"]:
 		t.set_stylebox(k, "HSlider", flat_box(STONE_MID, INK, 1, 3))
+	for k: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		t.set_icon(k, "HSlider", _slider_knob())
 	t.set_stylebox("scroll", "VScrollBar", flat_box(NIGHT_SHADOW, INK, 0, 4))
 	t.set_stylebox("panel", "PanelContainer", flat_box(Color(DUSK_SHADOW, 0.94), STONE_DARK, 1, 6))
 	return t
