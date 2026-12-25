@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SupplyConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/supply_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+unlock_day = 4
+interval_sec = 150.0
+first_progress = 0.4
+wait_sec = 60.0
+quick_sec = 20.0
+quick_interval_mult = 0.7
+cost = {
+&"food": 6
+}
+reward = {
+&"metal": 8
+}
+people_per_day = 1
+big_from_day = 10
+big_cost = {
+&"food": 25,
+&"metal": 40,
+&"wood": 80
+}
+support_effects = {
+&"soldier_damage": 1.05
+}

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="MilestoneSet" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/milestone_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/economy/milestone_bonus.gd" id="2_bonus"]
+
+[sub_resource type="Resource" id="b_hizli_toplama"]
+script = ExtResource("2_bonus")
+id = &"hizli_toplama"
+title = "Hızlı eller"
+short_effect = "Toplama ve üretim +%10"
+effects = {
+&"production_speed": 1.1
+}
+
+[sub_resource type="Resource" id="b_ucuz_silah"]
+script = ExtResource("2_bonus")
+id = &"ucuz_silah"
+title = "Ucuz silah"
+short_effect = "Silah bedeli %40 düşer"
+effects = {
+&"weapon_cost": 0.6
+}
+
+[sub_resource type="Resource" id="b_usta_isi"]
+script = ExtResource("2_bonus")
+id = &"usta_isi"
+title = "Usta işi"
+short_effect = "İnşa ve onarım +%25"
+effects = {
+&"build_speed": 1.25,
+&"repair_speed": 1.25
+}
+
+[sub_resource type="Resource" id="b_genis_ambar"]
+script = ExtResource("2_bonus")
+id = &"genis_ambar"
+title = "Geniş ambar"
+short_effect = "Depo kapasitesi +%15"
+effects = {
+&"storage_capacity": 1.15
+}
+
+[sub_resource type="Resource" id="b_sahra_bakimi"]
+script = ExtResource("2_bonus")
+id = &"sahra_bakimi"
+title = "Sahra bakımı"
+short_effect = "İyileşme hızı +%25"
+effects = {
+&"heal_rate": 1.25
+}
+
+[resource]
+script = ExtResource("1_set")
+bonuses = Array[ExtResource("2_bonus")]([SubResource("b_hizli_toplama"), SubResource("b_ucuz_silah"), SubResource("b_usta_isi"), SubResource("b_genis_ambar"), SubResource("b_sahra_bakimi")])
+offer_count = 3
+from_day = 4
+hq_levels = Array[int]([2, 3])
+outer_ring = true

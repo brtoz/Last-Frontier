@@ -399,6 +399,10 @@ msgstr ""
 msgid "Depo"
 msgstr ""
 
+#: data/milestones/bonuses.tres
+msgid "Depo kapasitesi +%15"
+msgstr ""
+
 #: data/research/genis_depolar.tres
 msgid "Depo kapasitesi +%30"
 msgstr ""
@@ -659,6 +663,10 @@ msgstr ""
 msgid "Geniş Depolar"
 msgstr ""
 
+#: data/milestones/bonuses.tres
+msgid "Geniş ambar"
+msgstr ""
+
 #: data/story/recordings/son_nobetci.tres
 msgid "Genç asker"
 msgstr ""
@@ -865,6 +873,10 @@ msgstr ""
 
 #: data/dialogues/bolum6_bitis.tres
 msgid "Hücreler durmadan yenilenmeye başladı. Beyin de. Gördüğünüz her zombi, bir zamanlar iyileşmeye çalışan biri."
+msgstr ""
+
+#: data/milestones/bonuses.tres
+msgid "Hızlı eller"
 msgstr ""
 
 #: data/story/recordings/son_sinir_yayini.tres
@@ -1387,6 +1399,10 @@ msgstr ""
 msgid "Sabah olduğunda yerleşim hâlâ ayaktaydı. Ama herkes biliyordu: bu yalnızca başlangıçtı."
 msgstr ""
 
+#: data/milestones/bonuses.tres
+msgid "Sahra bakımı"
+msgstr ""
+
 #: data/equipment/sahra_cantasi.tres
 msgid "Sahra Çantası"
 msgstr ""
@@ -1493,6 +1509,10 @@ msgstr ""
 
 #: data/quests/bolum1_ilk_siginak.tres
 msgid "Silah askısında bir köylüyü silahlandır"
+msgstr ""
+
+#: data/milestones/bonuses.tres
+msgid "Silah bedeli %40 düşer"
 msgstr ""
 
 #: scenes/world/regions/askeri.tscn
@@ -1679,12 +1699,20 @@ msgstr ""
 msgid "Tesisten kaçalı iki gün oldu. Ormanda, eski kulenin dibinde saklanıyorum. Yanımda kimlik kartım ve bir şişe su var.\nDr. Kaya'nın uyarısını dinlemediler. Hiçbirimiz dinlemedik. Ücret iyiydi, soru sormadık."
 msgstr ""
 
+#: data/milestones/bonuses.tres
+msgid "Toplama ve üretim +%10"
+msgstr ""
+
 #: scenes/world/regions/sanayi.tscn
 msgid "Topluluk kampı"
 msgstr ""
 
 #: data/quests/bolum7_yardim.tres
 msgid "Topluluğu koru: 15 zombi etkisiz hâle getir"
+msgstr ""
+
+#: data/milestones/bonuses.tres
+msgid "Ucuz silah"
 msgstr ""
 
 #: data/quests/yan_kemal_arac.tres
@@ -1701,6 +1729,10 @@ msgstr ""
 
 #: data/story/epilogue.tres
 msgid "Usta Kemal'in alet çantası atölyenin duvarında asılı. Kimse ona dokunmuyor; o hiçbir işi yarım bırakmazdı."
+msgstr ""
+
+#: data/milestones/bonuses.tres
+msgid "Usta işi"
 msgstr ""
 
 #: data/research/insaat_teknikleri.tres
@@ -1935,6 +1967,10 @@ msgstr ""
 msgid "İlk geceyi duvarın arkasında geçir"
 msgstr ""
 
+#: data/milestones/bonuses.tres
+msgid "İnşa ve onarım +%25"
+msgstr ""
+
 #: data/research/insaat_teknikleri.tres
 msgid "İnşaat Teknikleri"
 msgstr ""
@@ -1953,6 +1989,10 @@ msgstr ""
 
 #: data/research/ilk_yardim.tres
 msgid "İyileşme +%30"
+msgstr ""
+
+#: data/milestones/bonuses.tres
+msgid "İyileşme hızı +%25"
 msgstr ""
 
 #: data/research/verimli_uretim.tres

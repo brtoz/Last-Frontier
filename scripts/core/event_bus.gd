@@ -157,6 +157,18 @@ signal secret_found(region_id: StringName, secret_id: StringName)
 signal cutscene_started(cutscene_id: StringName)
 signal cutscene_finished(cutscene_id: StringName)
 
+# --- Aşama 4: telsiz ikmali ve kilometre taşı bonusu (KARARLAR 115) ---
+## İkmal sandığı Karargâh'ın yanına geldi (`big`: büyük ikmal).
+signal supply_arrived(big: bool)
+## Ödenmeyen ikmal gitti.
+signal supply_left
+## İkmal ödendi: bıraktığı kaynak ({StringName: int}, depoya sığan), kişi geldi mi, büyük ikmal mi.
+signal supply_delivered(reward: Dictionary, person: bool, big: bool)
+## Kilometre taşına ulaşıldı (&"hq2", &"hq3", &"outer"): seçilecek bir bonus bekliyor.
+signal milestone_reached(milestone: StringName)
+## Bonus seçildi (`MilestoneBonus.id`).
+signal milestone_bonus_chosen(bonus_id: StringName)
+
 # --- E. Arayüz ---
 
 # --- F. Kayıt ---

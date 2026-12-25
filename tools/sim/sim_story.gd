@@ -24,6 +24,13 @@ var travel_speed := 140.0
 ## Çanta bu oranda dolunca eve dönülür.
 var bag_return_ratio := 0.8
 var _skipped_full := 0
+## `ikmal=0`: bot telsiz ikmalini ödemez, kilometre taşı bonusu seçmez (eşli ölçüm için).
+var use_supply := true
+## `bonus=0`: yalnız bonus seçilmez; `destek=0`: yalnız büyük ikmal ödenmez (hangisinin ne kattığını ayırmak için).
+var use_bonus := true
+var use_big := true
+## Ekonomi kipinde olağan ikmal ödendikten sonra elde kalması gereken yiyecek.
+var supply_food_reserve := 10
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -33,6 +40,9 @@ func _ready() -> void:
 		if a.begins_with("days="): max_day = int(a.substr(5))
 		if a.begins_with("final_day="): final_day = int(a.substr(10))
 		if a == "economy=1" or a == "economy": economy = true
+		if a == "ikmal=0": use_supply = false
+		if a == "bonus=0": use_bonus = false
+		if a == "destek=0": use_big = false
 	if economy: print("SIM_STORY ekonomi kipi")
 	Engine.time_scale = 8.0
 	EventBus.quest_started.connect(func(q): _p("GÖREV BAŞLADI %s" % q))
@@ -47,6 +57,11 @@ func _ready() -> void:
 	EventBus.region_unlocked.connect(func(id): _p("BÖLGE AÇILDI %s" % id.name))
 	EventBus.unit_died.connect(func(u): _p("ÖLDÜ %s %s" % [u.name, u.get("role")]))
 	EventBus.game_over.connect(func(_a = null): _p("OYUN BİTTİ"); _end())
+	EventBus.supply_arrived.connect(func(big): _p("İKMAL GELDİ büyük=%s" % big))
+	EventBus.supply_left.connect(func(): _p("İKMAL GİTTİ"))
+	EventBus.supply_delivered.connect(func(r, person, big): _p("İKMAL ÖDENDİ büyük=%s kişi=%s %s" % [big, person, r]))
+	EventBus.milestone_reached.connect(func(m): _p("KİLOMETRE TAŞI %s" % m))
+	EventBus.milestone_bonus_chosen.connect(func(b): _p("BONUS %s" % b))
 
 func _p(s: String) -> void:
 	print("[%7.1f d%d] %s" % [t, DayNightManager.day, s])
@@ -95,7 +110,7 @@ func _qm() -> Node:
 func _arm_cost() -> Dictionary:
 	for n in get_tree().get_nodes_in_group(Const.GROUP_INTERACTABLES):
 		if n is RoleStand and n.to_role == Const.ROLE_SOLDIER:
-			return Interactable.typed_cost(n.cost)
+			return Interactable.typed_cost(n.current_cost())
 	return {}
 
 func _main_obj() -> Array:
@@ -154,6 +169,8 @@ func _act() -> void:
 			um.change_role(Const.ROLE_WORKER, Const.ROLE_SOLDIER)
 	if um and int(um.get_counts().get(Const.ROLE_ENGINEER, 0)) == 0 and um.can_change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER):
 		if um.change_role(Const.ROLE_WORKER, Const.ROLE_ENGINEER): _p("ROL işçi→mühendis")
+	if use_supply:
+		_supply_and_bonus()
 	var rm := get_tree().get_first_node_in_group(&"research_manager")
 	if rm and rm.active() == &"" and (not economy or _core_built(sites)):
 		var avail: Array = rm.available()
@@ -254,6 +271,26 @@ const DEFENSE_UPGRADES: Array[String] = ["Headquarters", "WallNearLeft", "WallNe
 func _research_rank(id: StringName) -> int:
 	var i := RESEARCH_ORDER.find(id)
 	return i if i >= 0 else RESEARCH_ORDER.size()
+
+## Kilometre taşı bonusu ve telsiz ikmali (KARARLAR 115): oyuncu gibi bot da seçer ve öder. Bonuslardan ilk önerileni
+## alır. Olağan ikmali, ödedikten sonra elde `supply_food_reserve` yiyecek kalıyorsa öder (kişi gelmiyorsa ve metal
+## deposu doluysa almaz); büyük ikmali stok yetince.
+func _supply_and_bonus() -> void:
+	var ms := MilestoneManager.find(get_tree())
+	if use_bonus and ms != null and ms.has_pending():
+		ms.choose(ms.offer()[0].id)
+	var sm := SupplyManager.find(get_tree())
+	if sm == null or not sm.is_waiting() or (sm.is_big() and not use_big):
+		return
+	# Kişi getirmeyen olağan ikmal, metal deposu doluyken boşa gider: oyuncu gibi bot da almaz.
+	if not sm.is_big() and not sm.brings_person() and ResourceManager.free_space(Const.RES_METAL) == 0:
+		return
+	var cost := sm.cost()
+	if economy and not sm.is_big():
+		cost = cost.duplicate()
+		cost[Const.RES_FOOD] = int(cost.get(Const.RES_FOOD, 0)) + supply_food_reserve
+	if ResourceManager.can_afford(cost):
+		sm.pay(SettlementBounds.hq_x(get_tree()))
 
 func _economy_build(sites: Node, pl: Node2D) -> void:
 	# Yakın halkada yıkılan duvar her şeyden önce yeniden kurulur (dış duvar sıradaki yerinde).

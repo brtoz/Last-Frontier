@@ -51,10 +51,22 @@ func block_reason() -> StringName:
 		return um.call(&"role_change_block", from_role, to_role)
 	return &"" if has_candidate() else &"no_unit"
 
-func missing_resources() -> Dictionary:
+## Şimdi ödenecek bedel. Silah askısında `weapon_cost` çarpanı (kilometre taşı bonusu, KARARLAR 115) uygulanır;
+## her kaynak en az 1 kalır.
+func current_cost() -> Dictionary:
+	var mult := TechManager.modifier(&"weapon_cost") if to_role == Const.ROLE_SOLDIER else 1.0
+	if is_equal_approx(mult, 1.0):
+		return cost
 	var out := {}
 	for type in cost:
-		var lack := int(cost[type]) - ResourceManager.get_amount(StringName(type))
+		out[type] = maxi(roundi(int(cost[type]) * mult), 1)
+	return out
+
+func missing_resources() -> Dictionary:
+	var out := {}
+	var now := current_cost()
+	for type in now:
+		var lack := int(now[type]) - ResourceManager.get_amount(StringName(type))
 		if lack > 0:
 			out[type] = lack
 	return out
@@ -75,10 +87,10 @@ func get_prompt() -> String:
 		return tr("%s: %s eksik") % [n, BuildingData.format_cost(missing)]
 	if cost.is_empty():
 		return get_title()
-	return "%s (%s)" % [get_title(), BuildingData.format_cost(cost)]
+	return "%s (%s)" % [get_title(), BuildingData.format_cost(current_cost())]
 
 func pay_cost(_actor: Node) -> Dictionary:
-	return typed_cost(cost) if block_reason() == &"" else {}
+	return typed_cost(current_cost()) if block_reason() == &"" else {}
 
 ## Bedelinde mermi varsa eldeki mermi de yazar: mermi göstergesi HUD'da ilk günlerde yoktur (`HudUnlocks`).
 func get_title() -> String:
@@ -91,7 +103,7 @@ func _on_interact(_actor: Node) -> void:
 	if not has_candidate():
 		deny()
 		return
-	var typed := typed_cost(cost)
+	var typed := typed_cost(current_cost())
 	if not typed.is_empty() and not ResourceManager.spend(typed):
 		deny()
 		return

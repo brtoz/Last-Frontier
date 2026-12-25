@@ -34,6 +34,12 @@ func research_modifier(key: StringName) -> float:
 
 ## Çarpan kaynağı kaydeder (`source_modifier(key) -> float` olmalı).
 func register_source(src: Object) -> void:
+	# Sahne yeniden yüklenince silinen kaynaklar (sahnedeki yöneticiler) listede birikmesin.
+	var alive: Array[Object] = []
+	for s in _sources:
+		if is_instance_valid(s):
+			alive.append(s)
+	_sources = alive
 	if src != null and not _sources.has(src) and src.has_method(&"source_modifier"):
 		_sources.append(src)
 

@@ -1408,3 +1408,48 @@ msgstr "No room: send to camp"
 #: scripts/ai/units/survivor.gd
 msgid "İşe al: %s"
 msgstr "Recruit: %s"
+
+msgid "Telsiz ikmali"
+msgstr "Radio supply"
+
+msgid "İkmal: %s ve bir kişi"
+msgstr "Supply: %s and one person"
+
+msgid "İkmal: %s"
+msgstr "Supply: %s"
+
+msgid "Büyük ikmal: bu gece asker hasarı +%%%d"
+msgstr "Big supply: soldier damage +%d%% tonight"
+
+msgid "Telsiz ikmali geldi: Karargâh'ın yanında bekliyor"
+msgstr "Radio supply arrived: waiting by the Headquarters"
+
+msgid "Büyük ikmal geldi: Karargâh'ın yanında bekliyor"
+msgstr "Big supply arrived: waiting by the Headquarters"
+
+msgid "İkmal beklemedi, gitti"
+msgstr "The supply did not wait and left"
+
+msgid "İkmal: %s ve bir kişi katıldı"
+msgstr "Supply: %s and one person joined"
+
+msgid "Bonus seç"
+msgstr "Pick a bonus"
+
+msgid "Bonus seç: karta dokun, onaylamak için yeniden dokun"
+msgstr "Pick a bonus: tap a card, tap again to confirm"
+
+msgid "Seç: dokun"
+msgstr "Tap to select"
+
+msgid "Onayla: yeniden dokun"
+msgstr "Tap again to confirm"
+
+msgid "Bonus: %s (%s)"
+msgstr "Bonus: %s (%s)"
+
+msgid "Karargâh büyüdü: yanındaki panodan bir bonus seç"
+msgstr "Headquarters grew: pick a bonus at the board beside it"
+
+msgid "Dış duvarlar tamam: Karargâh'ın yanındaki panodan bir bonus seç"
+msgstr "Outer walls complete: pick a bonus at the board by the Headquarters"

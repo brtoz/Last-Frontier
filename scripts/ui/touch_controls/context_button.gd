@@ -4,7 +4,8 @@ extends TouchButton
 ## nesnenin üstünde koyu bir şeritte yazar; bedelliyse şeridin altında bedel yuvaları (`CostSlots`) durur.
 ## Bedelsiz nesne kısa dokunuşla kullanılır, bedelli nesne basılı tutarak ödenir (KARARLAR 88).
 ## Şerit ve yuvalar ekrandan taşmaz, HUD'un, ipucunun ve menü düğmesinin altına iner.
-## Araştırma Masası'nda yuvaların yerine seçim balonu (`ResearchBalloon`) durur.
+## Araştırma Masası'nda yuvaların yerine seçim balonu (`ResearchBalloon`), kilometre taşı panosunda bonus kartları
+## (`BonusBalloon`) durur.
 ## `tap_anywhere` false ise eski görünür düğme de çizilir (dairede kısa "Kullan" yazar).
 
 const BUTTON_TEXT := "Kullan"  # i18n
@@ -28,6 +29,8 @@ const HINT_GAP := 4.0
 var target: Node = null
 var slots: CostSlots
 var balloon: ResearchBalloon
+## Kilometre taşı panosunun bonus kartları (KARARLAR 115).
+var bonus: BonusBalloon
 var _prompt: Label
 
 func _ready() -> void:
@@ -53,6 +56,10 @@ func _ready() -> void:
 	balloon.name = "ResearchBalloon"
 	balloon.top_level = true
 	add_child(balloon)
+	bonus = BonusBalloon.new()
+	bonus.name = "BonusBalloon"
+	bonus.top_level = true
+	add_child(bonus)
 	if tap_anywhere and _label != null:
 		_label.visible = false
 	EventBus.interaction_target_changed.connect(set_target)
@@ -120,6 +127,7 @@ func _refresh() -> void:
 	if balloon.show_for(target as BuildSite, payment):
 		_prompt.text = tr("Araştırma seç, basılı tut")
 		cost = {}
+	bonus.show_for(target as MilestonePoint)
 	slots.show_cost(target as Interactable, cost, payment)
 	if has_target:
 		_place()
@@ -130,8 +138,8 @@ func _player() -> Player:
 ## Şeridi ve yuvaları nesnenin üstüne dizer.
 func _place() -> void:
 	_prompt.size = _prompt.get_minimum_size()
-	var body: Control = balloon if balloon.visible else slots
-	var slot_size := balloon.size if balloon.visible else slots.slots_size()
+	var body: Control = balloon if balloon.visible else (bonus if bonus.visible else slots)
+	var slot_size := body.size if body != slots else slots.slots_size()
 	var block := _prompt.size
 	if body.visible:
 		block = Vector2(maxf(block.x, slot_size.x), block.y + BLOCK_GAP + slot_size.y)
@@ -166,7 +174,7 @@ func block_rect() -> Rect2:
 	if _prompt == null or not _prompt.visible:
 		return Rect2()
 	var r := Rect2(_prompt.position, _prompt.size)
-	for body: Control in [slots, balloon]:
+	for body: Control in [slots, balloon, bonus]:
 		if body.visible:
 			r = r.merge(Rect2(body.position, body.size))
 	return r

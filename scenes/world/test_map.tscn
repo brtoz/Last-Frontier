@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3]
+[gd_scene load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/build_site.tscn" id="b_site"]
@@ -20,6 +20,8 @@
 [ext_resource type="Resource" path="res://data/buildings/generator.tres" id="a2_generator"]
 [ext_resource type="Resource" path="res://data/buildings/headquarters.tres" id="a2_headquarters"]
 [ext_resource type="PackedScene" path="res://scenes/systems/research_manager.tscn" id="n_research"]
+[ext_resource type="Script" path="res://scripts/economy/supply_manager.gd" id="a4_supply"]
+[ext_resource type="Script" path="res://scripts/economy/milestone_manager.gd" id="a4_milestone"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="3_touch"]
@@ -246,6 +248,12 @@ requires_hq = true
 [node name="QuestManager" parent="Systems" instance=ExtResource("m_quest")]
 
 [node name="ResearchManager" parent="Systems" instance=ExtResource("n_research")]
+
+[node name="SupplyManager" type="Node" parent="Systems"]
+script = ExtResource("a4_supply")
+
+[node name="MilestoneManager" type="Node" parent="Systems"]
+script = ExtResource("a4_milestone")
 
 [node name="StoryDirector" parent="Systems" instance=ExtResource("q_story")]
 

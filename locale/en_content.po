@@ -1488,3 +1488,33 @@ msgstr "Building and repair +30%"
 
 msgid "İyileşme +%30"
 msgstr "Healing +30%"
+
+msgid "Hızlı eller"
+msgstr "Quick hands"
+
+msgid "Toplama ve üretim +%10"
+msgstr "Gather & produce +10%"
+
+msgid "Ucuz silah"
+msgstr "Cheap weapons"
+
+msgid "Silah bedeli %40 düşer"
+msgstr "Weapons cost 40% less"
+
+msgid "Usta işi"
+msgstr "Master craft"
+
+msgid "İnşa ve onarım +%25"
+msgstr "Building and repair +25%"
+
+msgid "Sahra bakımı"
+msgstr "Field care"
+
+msgid "İyileşme hızı +%25"
+msgstr "Healing speed +25%"
+
+msgid "Geniş ambar"
+msgstr "Wide stores"
+
+msgid "Depo kapasitesi +%15"
+msgstr "Depot capacity +15%"

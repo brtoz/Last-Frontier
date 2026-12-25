@@ -2,7 +2,8 @@ class_name SurvivorCamp
 extends Node2D
 ## Hayatta kalan kampı: bir çadır. Sıradan işçiler burada 1-2 kişi olarak, rastgele belirir ve oyuncunun
 ## gelip onları yerleşime almasını bekler (Survivor: "Kurtar"). Her sabah, bekleyen sayısı sınırın
-## altındaysa `spawn_chance` olasılıkla yeni kişiler gelir. Kurtarılan kişi kamptan ayrılır.
+## altındaysa `spawn_chance` olasılıkla yeni kişiler gelir (bir gün önce telsiz ikmaliyle kişi geldiyse gelmez,
+## `SupplyManager`). Kurtarılan kişi kamptan ayrılır.
 ## Yerleşimden kaçanlar (KARARLAR 109): vurulan köylü, mühendis ve doktor kampın sırasına yazılır (`take_in`), gün
 ## doğunca boş yere oturur ve eski rolüyle geri çağrılır. Kamp doluysa sırada bekler: yer açılan ilk sabah çıkar,
 ## kimse yitmez, `max_waiting` aşılmaz. Kaçan geldiği sabah o kampa yabancı gelmez.
@@ -153,9 +154,13 @@ func _shelter(s: Survivor, inside: bool, walk := true) -> void:
 		visual.play(&"idle")
 		s.visible = not inside)
 
-func _on_day_started(_day: int) -> void:
+func _on_day_started(day: int) -> void:
 	_shelter_all(false)
 	if _seat_refugees() > 0:
+		return
+	# Dün telsiz ikmaliyle biri geldiyse bu sabah kampa yeni kimse gelmez (KARARLAR 115): iki kaynak üst üste binmesin.
+	var supply := SupplyManager.find(get_tree())
+	if supply != null and supply.brought_person_on(day - 1):
 		return
 	if waiting_count() >= max_waiting or _rng.randf() > spawn_chance:
 		return
