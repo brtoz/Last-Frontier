@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3gwfprcexa6i"
-path="res://.godot/imported/sus_barikat.png-30e14afb56be3738e622e1a025631b22.ctex"
+uid="uid://difxwjm0exao4"
+path="res://.godot/imported/asker.png-89570bd5d4f416d6504c62d207a935f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/kasaba/ortam/sus_barikat.png"
-dest_files=["res://.godot/imported/sus_barikat.png-30e14afb56be3738e622e1a025631b22.ctex"]
+source_file="res://assets/environment/supply_cache/asker.png"
+dest_files=["res://.godot/imported/asker.png-89570bd5d4f416d6504c62d207a935f4.ctex"]
 
 [params]
 

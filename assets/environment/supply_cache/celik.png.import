@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7anff6ks7n23"
-path="res://.godot/imported/sus_ilan.png-ec5214e8967434a83db8834a6743f42f.ctex"
+uid="uid://dy4hv05te56xx"
+path="res://.godot/imported/celik.png-5154b3ff805e541cb4965cb827d98217.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/kasaba/ortam/sus_ilan.png"
-dest_files=["res://.godot/imported/sus_ilan.png-ec5214e8967434a83db8834a6743f42f.ctex"]
+source_file="res://assets/environment/supply_cache/celik.png"
+dest_files=["res://.godot/imported/celik.png-5154b3ff805e541cb4965cb827d98217.ctex"]
 
 [params]
 

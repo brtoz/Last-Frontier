@@ -160,7 +160,8 @@ keep_worker = true
 [node name="Caches" type="Node2D" parent="."]
 
 [node name="sehir_supermarket" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(1050, 0)
+position = Vector2(996, 0)
+look = &"kasa"
 contents = {
 &"food": 12,
 &"medicine": 4
@@ -169,7 +170,8 @@ display_name = "Süpermarket"
 cache_id = "sehir_supermarket"
 
 [node name="sehir_karakol" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(2150, 0)
+position = Vector2(2100, 0)
+look = &"celik"
 contents = {
 &"ammo": 12,
 &"fuel": 4

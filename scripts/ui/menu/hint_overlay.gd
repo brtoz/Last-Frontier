@@ -25,6 +25,7 @@ const HORDE := &"horde"
 const AMMO := &"ammo_workshop"
 const WEAPON := &"dropped_weapon"
 const REFUGEE := &"refugee"
+const GOAL := &"goal"
 const HINTS: Array = [
 	[MOVE, "Soldaki çubukla yürü."],  # i18n
 	[PAY, "Halkalar dolana kadar basılı tut; köylüler kurar."],  # i18n
@@ -50,6 +51,7 @@ const CONTEXT_HINTS: Array = [
 	[WEAPON, "Yerdeki silaha dokun: bir köylü alır, yeniden asker olur."],  # i18n
 	[REFUGEE, "Köylün kampa kaçtı: yiyecek verip geri çağır."],  # i18n
 	[HORDE, "Yarın gece büyük sürü: duvarı güçlendir, asker topla."],  # i18n
+	[GOAL, "Hedefi görmek için sol üste dokun."],  # i18n
 	[&"population", "Nüfus doldu: yeni insanlar için Karargâh'ı geliştir."],  # i18n
 ]
 ## B1: olay ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
@@ -116,6 +118,7 @@ func _ready() -> void:
 	add_child(_panel)
 	_label = UiStyle.make_label("", UiStyle.PAPER)
 	Hud.add_shadow(_label)
+	Hud.add_plate(_label)
 	_panel.add_child(_label)
 	_panel.visible = false
 	_wait = first_delay
@@ -239,6 +242,8 @@ func _sync() -> void:
 	if hud != null:
 		hud.unlocks.changed.connect(_check_gauges)
 		hud.band_changed.connect(_on_band_changed)
+		hud.quest_line_reminded.connect(func() -> void: request_hint(GOAL))
+		hud.revealed.connect(func() -> void: mark_done(GOAL))
 	_check_gauges()
 	_check_horde()
 

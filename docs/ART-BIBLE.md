@@ -222,17 +222,19 @@ Güz ormanının kenarında açıklık. Tek renk ailesi: sıcak toprak, pas, keh
 Arka katman en çok yedidir, doku en çok 1024 px'tir. Kamera yüksekliği her bölgede `-114` (varsayılan; yazma). Oyun düzleminin arkasında kalan yerde kontrast karakterden az olur.
 
 **Renk.** `ortam_cizim.AILE` bütün dünyanın ailesidir. Bölge bu aileden ağırlık seçer ve en çok iki kısa dizi (4-6 ton) ekler; ekledikleri de aileye yakın doygunlukta kalır. Mor gölge, saf gri ve saf siyah yoktur. Gökyüzü saatleri ortaktır (`data/ambience/ortak/saatler.tres`); bölge onu yalnız `sky_tint`, `haze_tint`, `light_tint` ile iter: her kanal 0,80-1,15 arası, önerilen fark en çok 0,08 (0,14 yeşil/mavi denemesi gözle hemen fark edildi). Kayma yönü yürüyüş sırasıyla artar:
-- Orman: `ot` ve koyu çam; kızıl az. Hastane: soluk `tas`, kuru ot; ışık biraz soğuk. Yer altı: `metal`, `pas`; kendi `palette` dosyası ve `open_sky = false`.
+- Orman: `ot` ve koyu çam; kızıl az. Hastane: soluk `tas`, kuru ot; ışık biraz soğuk. Yer altı: `metal`, `pas`; kendi `palette` dosyası ve `open_sky = false`: gün ışığı girmez, gece gündüz aynı loş sıcak ışıktadır (`DayNightVisual.INDOOR_COLOR`), aydınlık lambalardan gelir.
 - Kasaba: `kizil` ve `amber` ağaç arasında tuğla ve sıva. Askeri: haki `kumas`, `ot`. Sanayi: `pas`, `metal`; pus daha sıcak. Şehir: `tas`; pus daha yoğun, ağaç az. Sığınak: çam ve `tas`; ışık en soğuk.
 - Komşu iki bölge en az bir ağaç ya da çalı türünü paylaşır.
 
 **Kaynak nesnesi.** Yan yana üç kare: dolu, yarı, boş (`uc_kare(w, h, çizen, tohum)`; kare kenarı boş kalır, betik denetler). Boş karede gövde durur (kütük, iskelet, kök), hiçbir hâlde kaybolmaz. Üç hâl arasındaki fark uzaktan görünür: dolu kare türün rengini taşır (odun açık kesit, metal parlak sac, yiyecek kırmızı/turuncu), boş kare söner. Tür başına en az iki farklı nesne. Uzun nesne (ağaç, direk) `behind` ile binaların arkasındadır ve `label_y` gövdeye yakındır (-44..-60). Kontur çizime konmaz: seçilince 1 px sıcak konturu `HarvestVisual` ekler. İstemde cümle yok, simge ve kalan sayı vardır.
 
-**Süs.** Etkileşimsizdir, kaynağa benzemez (parlak kesit, parlak sac kullanma) ve ondan küçüktür. Kümeler hâlinde durur; 100 px'e ortalama en çok bir süs. Her süs dokusu bir kez yüklenir, `at` ve `mirrored_at` ile çoğaltılır.
+**Süs.** Etkileşimsizdir, kaynağa benzemez (parlak kesit, parlak sac kullanma) ve ondan küçüktür. Kümeler hâlinde durur; 100 px'e ortalama en çok bir süs. Süs, kaynak ve sandık öne çıksın diye `props_tint` ile bir kademe geride durur. Her süs dokusu bir kez yüklenir, `at` ve `mirrored_at` ile çoğaltılır.
+
+**Sandık.** `SupplyCache.look` bulunduğu yerin kılıfını seçer (`tools/art/ortam/sandik.py`): `tahta`, `kasa` (market), `ecza`, `celik` (karakol, güvenlik), `lab`, `asker`, `pas`. Sarı kilit hepsinde "aranabilir" demektir; aranınca açık ve boş kare görünür.
 
 **Sınır.** Elle ayar gerekmez:
-- Komşunun da ortamı varsa geçiş tam sınır çizgisindedir. Katmanlar 160 px içinde noktalanarak değişir, gökyüzü yaklaşık 700 px içinde yumuşar. Araya tek bir sınır çizimi konur; sahne ağacında sonra gelen bölgenin `border`'ı kullanılır.
-- Hızı 0,4 ve üstü olan yarı saydam uzun katman (gövde, direk) 60 px içinde, tam sınırda ve korunun arkasında söner; komşunun göğünde hayalet gövde görünmez.
+- Komşunun da ortamı varsa geçiş tam sınır çizgisindedir. Hiçbir nesne saydamlaşmaz, noktalanmaz, yarım kalmaz: yakın katman (hız 0,2 ve üstü) nesnelerin arasındaki alçak bir sütunda biter, komşunun aynı hızdaki katmanı orada başlar ve ikisi tek manzara gibi kayar; uzak katman (0,1) sınıra 460 px kala parça parça ufka iner. Yalnız gökyüzü, bulut ve sis yumuşak karışır, zemin noktalanarak değişir. Kapalı mekân kendi cephesinin arkasında düz kesilir. Araya tek bir sınır çizimi konur; sahne ağacında sonra gelen bölgenin `border`'ı kullanılır.
+- Kesik yerleri, uzak parçalar ve dolu karolar dokudan ölçülür: **katman çizimi değişince `python3 tools/art/ortam/birlesim.py` çalıştır** (`cuts_start`, `cuts_end`, `cells`, `tiles` alanlarını yazar). Teli olan katmanda kesik direğin dibindedir (betikteki `TELLI`).
 - Komşunun ortamı yoksa ortam 480 px taşar, sonuna `border` konur ve oradaki eski yığınlar `border_sources` ile giydirilir. Komşu ortam alınca bu kendiliğinden kalkar.
 - Karşılaşma ödülü de bölgenin `border_sources` çizimiyle görünür; bölge, karşılaşmasındaki her ödül türü için bir çizim verir.
 - Katmanın `glow` değeri (0-1) o katmandaki lamba tonlarını (`#f5c542`, `#ffe9a0`, `#d9973c`) pus ve gece boyasından korur; uzaktaki pencere ve kapı ışığı bununla yanar. Bu katmanda aynı tonlar yaprak için kullanılmaz.
@@ -248,7 +250,7 @@ Arka katman en çok yedidir, doku en çok 1024 px'tir. Kamera yüksekliği her b
 - **Hedef**: 60 FPS (alternatif 30); render `gl_compatibility`.
 - **Doku boyutu**: tek doku en çok **1024x1024**. Çoğu atlas 512x512 veya 1024x512. 2048 yalnızca zorunluysa.
 - **Atlas**: ekranda birlikte çizilen küçük varlıklar kategori başına bir atlasta toplanır (`characters`, `zombies`, `units`, `buildings`, `environment`, `ui`). Üretimde şeritler ayrı PNG kalır; entegrasyonda atlas paketlenir (`AtlasTexture`/`SpriteFrames`).
-- **Bellek bütçesi**: toplam doku belleği ≤ **48 MB** (RGBA8 hesabı; 1024x1024 = 4 MB). Parallax, karakter atlasları ve UI dahil. **Bu bütçe tutmuyor:** oyunun ölçülen değeri 1.5.0'da 80 MB, dokuz bölge ortamıyla 109-111 MB'tır (bütün bölgeler birlikte yüklüdür; ortamların payı yaklaşık 50 MB). Bir sonraki kazanç uzaktaki bölgenin dokularını bırakmaktır. Yalnız ara sırada görünen büyük resim (pano) yolla tutulur ve gösterilirken yüklenir.
+- **Bellek bütçesi**: toplam doku belleği ≤ **48 MB** (RGBA8 hesabı; 1024x1024 = 4 MB). Parallax, karakter atlasları ve UI dahil. **Bu bütçe tutmuyor:** oyunun ölçülen değeri 1.5.0'da 80 MB, dokuz bölge ortamıyla 62-75 MB'tır. Uzak bölge ortam dokularını bırakır, yaklaşınca arka planda geri okur (`RegionBackground.sleep`, `wake`); bırakılmasa 109-111 MB olurdu. Kalanın çoğu karakter, bina ve arayüz atlaslarıdır. Yalnız ara sırada görünen büyük resim (pano) yolla tutulur ve gösterilirken yüklenir.
 - **Sıkıştırma**: sanat varlıklarında VRAM sıkıştırması kapalı (lossless).
 - **Çizim yükü**: ekranda aynı anda ≤ ~150 çizim; gece ışığı `CanvasModulate` + additive parıltı sprite'larıyla; gerçek zamanlı `Light2D` yalnızca az sayıda ve ayardan kapatılabilir.
 - **Animasyon bütçesi**: karakter başına en çok 8 animasyon × 8 kare; zombi/birlik varyantları palet kaydırmayla türetilir.

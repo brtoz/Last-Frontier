@@ -31,10 +31,14 @@ const NIGHT_COLOR := Color("#5f73b5")
 static var darkness := 0.0
 ## Karakterlerin gece karartmasından kurtulan payı ve onun çarpanı (`CharacterAnimator` çizime yazar): lider, asker ve
 ## zombi koyu duvarın ve ormanın önünde seçilir. Gündüz beyazdır, etkisi yoktur.
-const FIGURE_LIFT := 0.30
+const FIGURE_LIFT := 0.36
 static var figure_tint := Color.WHITE
 ## Kenar ışığının en son yazıldığı karartma.
 var _rim_for := Color.BLACK
+
+## Kapalı mekân (yer altı): gün ışığı girmez, hep aynı loş sıcak renk ve yanan lambalar.
+const INDOOR_COLOR := Color("#c4b6a2")
+const INDOOR_DARKNESS := 0.6
 
 @export var modulate_path: NodePath = ^"../../CanvasModulate"
 @export var sky_path: NodePath = ^"../../Sky"
@@ -62,12 +66,15 @@ func _process(_delta: float) -> void:
 	_apply()
 
 func _apply() -> void:
-	var c := current_color()
+	var indoor := RegionAmbienceView.indoor_at(_camera_x())
+	var c := current_color().lerp(INDOOR_COLOR, indoor)
 	if _modulate:
 		_modulate.color = c
 	if _sky is ColorRect:
 		(_sky as ColorRect).color = sky_color()
-	darkness = darkness_of(color_at(_hours()))
+		var half := _sky.get_viewport_rect().size.x * 0.5 + 8.0
+		_sky.visible = not RegionAmbienceView.covers(_camera_x() - half, _camera_x() + half)
+	darkness = lerpf(darkness_of(color_at(_hours())), INDOOR_DARKNESS, indoor)
 	figure_tint = figure_tint_for(c)
 	if c != _rim_for:
 		_rim_for = c
@@ -76,6 +83,10 @@ func _apply() -> void:
 		(l as NightLight).set_darkness(darkness)
 	for w in get_tree().get_nodes_in_group(WindowLight.GROUP):
 		(w as WindowLight).set_darkness(darkness)
+
+func _camera_x() -> float:
+	var cam := get_viewport().get_camera_2d() if is_inside_tree() else null
+	return cam.get_screen_center_position().x if cam != null else 0.0
 
 ## `c` karartmasında karakter çiziminin çarpanı: karartmanın `FIGURE_LIFT` payını geri alır.
 static func figure_tint_for(c: Color) -> Color:

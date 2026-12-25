@@ -160,15 +160,17 @@ def orman():
     # projektör kulesi (kapının önünü kapatmayacak yerde, seyrek)
     x0 = 648
     for s in (-1, 1):
-        t.cizgi(x0 + s * 15, tb + 4, x0 + s * 8, tb - 92, M[1], 2)
+        t.cizgi(x0 + s * 15, tb + 4, x0 + s * 10, tb - 92, GO[1], 3)
     for k in range(6):
-        t.cizgi(x0 - 14 + k, tb - k * 16, x0 + 13 - k, tb - 14 - k * 16, M[1])
-        t.cizgi(x0 + 14 - k, tb - k * 16, x0 - 13 + k, tb - 14 - k * 16, M[1])
+        t.cizgi(x0 - 14 + k, tb - k * 16, x0 + 13 - k, tb - 14 - k * 16, G[0])
+        t.cizgi(x0 + 14 - k, tb - k * 16, x0 - 13 + k, tb - 14 - k * 16, G[0])
     kutu3(t, x0 - 15, tb - 112, 31, 21, G, 1)
     t.kutu(x0 - 11, tb - 108, 22, 9, GO[0])
     t.kutu(x0 - 18, tb - 116, 37, 4, G[3])
-    t.kutu(x0 - 24, tb - 106, 8, 7, M[2])
-    t.kutu(x0 - 26, tb - 106, 3, 7, L_[3])
+    t.kutu(x0 - 23, tb - 108, 8, 8, M[1])                                  # projektör kulübenin yanına bağlı
+    t.kutu(x0 - 22, tb - 107, 7, 2, M[2])
+    t.cizgi(x0 - 19, tb - 100, x0 - 14, tb - 95, M[1], 2)
+    t.kutu(x0 - 24, tb - 107, 1, 6, L_[1])
     # direkli dikenli tel
     for x in range(0, W, 46):
         e = 2 * math.sin(x)
@@ -348,6 +350,29 @@ def on_plan():
     return t
 
 
+def kaya(t, x, taban, w, h, r):
+    """Köşeli kaya: düz yüzler, çatlak, tepesinde yosun; dibi otun içinde kaybolur."""
+    n = 7
+    ust = [(x - w / 2, 0.0)] + [(x - w / 2 + w * (i + r.uniform(0.2, 0.7)) / n, h * (1 - abs((i + 0.5) / n - 0.45) ** 1.6 * 2.6) * r.uniform(0.82, 1.0)) for i in range(n)] + [(x + w / 2, 0.0)]
+    for (x0, h0), (x1, h1) in zip(ust, ust[1:]):
+        yuz = 3 if h1 > h0 + 3 else (2 if h1 > h0 - 6 else 1)              # sola bakan yüz ışıkta
+        for xx in range(round(x0), round(x1)):
+            b = h0 + (h1 - h0) * (xx - x0) / max(1, x1 - x0)
+            for y in range(int(b)):
+                f = y / max(1, h)
+                k = yuz - (1 if f < 0.42 + 0.10 * math.sin(xx * 0.21 + x) else 0) - (1 if f < 0.16 else 0)
+                if y >= b - 2:
+                    k = min(4, yuz + 1)
+                t.nokta(xx, taban - y, S_[max(0, k)])
+    for _ in range(3):                                                     # çatlak
+        cx, cy = x + r.uniform(-0.28, 0.28) * w, h * r.uniform(0.45, 0.72)
+        for _ in range(int(h * 0.38)):
+            if t.dolu(cx, taban - cy):
+                t.nokta(cx, taban - cy, S_[0])
+            cx += r.choice((-1, 0, 0, 1))
+            cy -= 1
+
+
 def gecis():
     """Bölge sınırı: dağın eteği; kaya kütleleri, sık çam."""
     r = random.Random(909)
@@ -361,17 +386,12 @@ def gecis():
     r.shuffle(xs)
     for x in xs:
         cam(t, x, tb, (118 + 84 * r.random()) * (0.40 + 0.60 * zarf(x)), [C[0], C[0], C[1]], r, 0.2)
-    n = gurultu(w, h, 18, r)
-    for x in range(24, w - 24):                                            # kaya omuz
-        b = 116 * zarf(x) ** 0.9 * (0.74 + 0.26 * math.sin(x * 0.045 + 1)) + 5 * n[3, x]
-        for y in range(int(b)):
-            v = n[h - 1 - y, x] + (0.12 if math.sin(x * 0.045 + 1.8) > 0 else -0.10) + (BAYER[y % 4, x % 4] - 0.5) * 0.14
-            c = S_[4] if y > b - 3 else (S_[3] if v > 0.66 else (S_[2] if v > 0.38 else S_[1]))
-            t.nokta(x, tb - y, c)
-    xs = list(range(30, w - 30, 19))
+    for x, w_, hh in ((118, 92, 74), (176, 60, 48), (282, 104, 68), (236, 54, 40), (344, 58, 38), (66, 54, 32)):  # kırıklı kaya öbeği
+        kaya(t, x, tb, w_, hh, r)
+    xs = list(range(30, w - 30, 31))
     r.shuffle(xs)
     for x in xs:
-        cam(t, x + r.randint(-5, 5), tb, (52 + 66 * r.random()) * (0.45 + 0.55 * zarf(x)), [C[0], C[1], C[2]], r, 0.23)
+        cam(t, x + r.randint(-5, 5), tb, (34 + 58 * r.random()) * (0.45 + 0.55 * zarf(x)), [C[0], C[1], C[2]], r, 0.23)
     for x in range(18, w - 16, 10):
         z = r.random()
         pal = [C[0], C[1], C[2], C[3]] if z < 0.6 else (K[:4] if z < 0.76 else O[:4])

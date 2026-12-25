@@ -11,6 +11,10 @@ extends Control
 
 ## Görev satırının ya da bildirimlerin yeri değişti; aynı şeritteki ipucu hemen yer değiştirir (`HintOverlay`).
 signal band_changed
+## Kaçırılan hedef satırı yeniden gösterilip söndü (`HintOverlay` satırın nasıl açılacağını bir kez söyler); oyuncu
+## göstergeleri kendi açtı.
+signal quest_line_reminded
+signal revealed
 
 ## Gösterilecek kaynaklar, sırasıyla. `HudUnlocks.KEYS` içindekiler ancak açılınca görünür.
 @export var shown_resources: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD,
@@ -43,6 +47,8 @@ signal band_changed
 @export var quest_talk_days := 3
 @export var quest_repeat_sec := 20.0
 @export var quest_read_sec := 3.0
+## İlk `quest_talk_days` günün gündüzünde hedef değişmeden bu kadar geçince satır kendiliğinden yeniden belirir (sn).
+@export var quest_remind_sec := 22.0
 ## Lider Karargâh'a bu kadar yakınken nüfus görünür (px).
 @export var population_near := 90.0
 ## Dokunma alanının en az boyu (px).
@@ -87,6 +93,7 @@ var _weather_box: HBoxContainer
 ## Son okunan moral kademesi (&"": daha okunmadı).
 var _morale_tier: StringName = &""
 var _weather_icon: TextureRect
+var _forecast_arrow: Label
 var _forecast_icon: TextureRect
 var _pop_icon: TextureRect
 var _pop_label: Label
@@ -108,6 +115,11 @@ var _show_left := {}
 var _reveal_left := 0.0
 var _quest_left := 0.0
 var _quest_quiet := 0.0
+## Bekleme süresinde değişen yönlendirme: süre dolunca gösterilir.
+var _quest_pending := false
+## Satırın görünmediği süre ve şu anki gösterimin hatırlatma olup olmadığı.
+var _quest_idle := 0.0
+var _quest_reminding := false
 var _quest_night := false
 var _line_gap := 0.0
 var _hp_box: HBoxContainer
@@ -249,6 +261,7 @@ func _process(delta: float) -> void:
 		if _show_left[k] <= 0.0:
 			_show_left.erase(k)
 	refresh_presence()
+	_track_quest_line(delta)
 	tick_notices(delta)
 	_quest_age += delta
 	_quest_next_for += delta
@@ -257,6 +270,32 @@ func _process(delta: float) -> void:
 		_poll = POLL_SEC
 		_poll_changes()
 	_place_below()
+
+## Satır oyuncunun önünden kaçmasın: beklerken değişen metin süre dolunca, ilk günlerde değişmeyen hedef de arada bir
+## yeniden yazılır. Gece ve satır zaten okunurken işlemez.
+func _track_quest_line(delta: float) -> void:
+	if _quest_pending and _quest_quiet <= 0.0:
+		_show_quest_line()
+	if _quest_label.visible or _quest_left > 0.0:
+		_quest_idle = 0.0
+		return
+	if _quest_reminding:
+		_quest_reminding = false
+		quest_line_reminded.emit()
+	if _quest_label.text == "" or DayNightManager.is_night() or DayNightManager.day > quest_talk_days:
+		_quest_idle = 0.0
+		return
+	_quest_idle += delta
+	if _quest_idle >= quest_remind_sec:
+		_show_quest_line()
+		_quest_reminding = true
+
+func _show_quest_line() -> void:
+	_quest_left = quest_show_sec
+	_quest_quiet = quest_repeat_sec
+	_quest_pending = false
+	_quest_reminding = false
+	_quest_idle = 0.0
 
 ## Sinyali olmayan değişiklikler: gece dalgaya eklenen baskın, saate ya da kurulan binaya bağlı görev metni.
 func _poll_changes() -> void:
@@ -333,7 +372,8 @@ func _build() -> void:
 	_second_row.add_child(_weather_box)
 	_weather_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
 	_weather_box.add_child(_weather_icon)
-	_weather_box.add_child(UiStyle.make_label("→", UiStyle.STONE_LIGHT))
+	_forecast_arrow = UiStyle.make_label("→", UiStyle.STONE_LIGHT)
+	_weather_box.add_child(_forecast_arrow)
 	_forecast_icon = UiIcons.make_icon(UiIcons.icon(&"weather_clear"))
 	_forecast_icon.modulate = Color(1, 1, 1, 0.8)
 	_weather_box.add_child(_forecast_icon)
@@ -384,6 +424,7 @@ func _build() -> void:
 	_quest_label = UiStyle.make_label("", UiStyle.LAMP)
 	_quest_label.visible = false
 	add_shadow(_quest_label)
+	add_plate(_quest_label)
 	add_child(_quest_label)
 
 	# Bildirim satırları (panelin altında, kendiliğinden kaybolur)
@@ -510,6 +551,8 @@ func _touch_indicator(key: StringName) -> void:
 ## Gizlenen her göstergeyi ve görev satırını birkaç saniye gösterir (sol üste dokununca).
 func reveal(sec := -1.0) -> void:
 	_reveal_left = reveal_sec if sec < 0.0 else sec
+	_quest_pending = false
+	revealed.emit()
 	refresh_presence()
 	_place_below()
 
@@ -727,6 +770,9 @@ func refresh_weather() -> void:
 	_forecast_icon.texture = UiIcons.icon(WEATHER_ICONS.get(Weather.forecast, &"weather_clear"))
 	_forecast_icon.set_meta(&"kind", Weather.forecast)
 	_forecast_icon.tooltip_text = tr("Yarın: %s") % weather_name(Weather.forecast)
+	# Yarın da aynıysa tek simge: yan yana iki güneş bir şey anlatmıyordu.
+	_forecast_icon.visible = Weather.forecast != Weather.current
+	_forecast_arrow.visible = _forecast_icon.visible
 
 func refresh_population() -> void:
 	if not is_inside_tree():
@@ -865,8 +911,9 @@ func refresh_quest() -> void:
 	if text != shown:
 		_quest_age = 0.0
 		if is_new or DayNightManager.day <= quest_talk_days or _quest_quiet <= 0.0:
-			_quest_left = quest_show_sec
-			_quest_quiet = quest_repeat_sec
+			_show_quest_line()
+		else:
+			_quest_pending = true
 	_quest_desc = text
 	_quest_next = text
 	if text == "":
@@ -877,7 +924,7 @@ func refresh_quest() -> void:
 
 func _on_quest_started(_id: StringName) -> void:
 	refresh_quest()
-	_quest_left = quest_show_sec
+	_show_quest_line()
 
 func _on_quest_completed(id: StringName) -> void:
 	refresh_quest()
@@ -928,6 +975,8 @@ func notify(text: String, color: Color = UiStyle.PAPER) -> void:
 			return
 	var l := UiStyle.make_label(text, color)
 	add_shadow(l)
+	add_plate(l)
+	l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # zemin yazının eni kadar; önceki uzun satırınki kalmaz
 	_notice_box.add_child(l)
 	_notices.append({"label": l, "left": notice_duration, "bad": color == UiStyle.BAD})
 	# Yer kalmadıysa en eski bekleyen düşer; kayıp bildirimi (kırmızı) en son düşer.
@@ -950,6 +999,16 @@ static func add_shadow(l: Label) -> void:
 	l.add_theme_constant_override("shadow_offset_y", 1)
 	l.add_theme_color_override("font_outline_color", Color(UiStyle.INK, 0.75))
 	l.add_theme_constant_override("outline_size", 3)
+
+## Yazı satırının arkasındaki yarı saydam koyu hap (toplanan kaynağın sayısındaki gibi): açık gökyüzünde renkli yazı da
+## okunur. Taşma payıyla çizilir, yazının yeri ve boyu değişmez.
+static func add_plate(l: Label) -> void:
+	var pill := UiStyle.flat_box(Color(UiStyle.INK, 0.6), Color.TRANSPARENT, 0, 0)
+	pill.set_corner_radius_all(7)
+	pill.set_expand_margin_all(1.0)
+	pill.expand_margin_left = 6.0
+	pill.expand_margin_right = 6.0
+	l.add_theme_stylebox_override("normal", pill)
 
 ## Bildirim sürelerini ilerletir (_process çağırır; testler de doğrudan çağırabilir).
 func tick_notices(delta: float) -> void:

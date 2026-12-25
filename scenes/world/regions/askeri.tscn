@@ -139,7 +139,8 @@ obstacle_id = "askeri_kopru"
 [node name="Caches" type="Node2D" parent="."]
 
 [node name="askeri_silah_deposu" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(1100, 0)
+position = Vector2(1142, 0)
+look = &"asker"
 contents = {
 &"ammo": 8,
 &"metal": 4
@@ -148,7 +149,8 @@ display_name = "Silah deposu"
 cache_id = "askeri_silah_deposu"
 
 [node name="askeri_yakit_tanki" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(2050, 0)
+position = Vector2(2090, 0)
+look = &"pas"
 contents = {
 &"fuel": 6,
 &"ammo": 4,

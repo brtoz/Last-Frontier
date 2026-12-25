@@ -173,6 +173,7 @@ obstacle_id = "orman_enkaz"
 
 [node name="orman_avci_kulubesi" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(750, 0)
+look = &"tahta"
 contents = {
 &"wood": 8,
 &"food": 8

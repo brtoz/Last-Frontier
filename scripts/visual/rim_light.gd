@@ -9,8 +9,8 @@ const UNIT := &"unit"
 ## Tür -> [gece ekranda görünecek renk, en büyük güç].
 const KINDS := {
 	LEADER: [Color("e09a55"), 0.85],
-	UNIT: [Color("7f9dc4"), 0.7],
-	ZOMBIE: [Color("8fae7c"), 0.6],
+	UNIT: [Color("8babd2"), 0.72],
+	ZOMBIE: [Color("a6c48f"), 0.75],
 }
 
 static var _materials := {}

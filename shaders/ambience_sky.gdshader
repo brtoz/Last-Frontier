@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+// Küçük dokuya çizilir (RegionAmbienceView); bölge kenarındaki sönme o doku ekrana basılırken yapılır.
 // Dereceli gökyüzü: tepe, orta, ufuk; 4x4 düzenli geçiş. Ufukta güneş ışıması, gece yıldız ve ay.
 uniform vec4 top : source_color = vec4(0.5, 0.6, 0.7, 1.0);
 uniform vec4 mid : source_color = vec4(0.7, 0.7, 0.7, 1.0);
@@ -10,12 +11,6 @@ uniform float stars = 0.0;
 // 0: güneş, ay ve yıldız yok (kapalı mekân).
 uniform float celestial = 1.0;
 uniform vec2 size = vec2(640.0, 300.0);
-uniform vec3 span = vec3(-1e6, 1e6, 1.0);
-varying float wx;
-
-void vertex() {
-	wx = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).x;
-}
 
 float bayer2(vec2 a) {
 	a = floor(a);
@@ -54,5 +49,5 @@ void fragment() {
 			c += vec3(0.16, 0.19, 0.24) * h * h * stars;
 		}
 	}
-	COLOR = vec4(c, smoothstep(span.x - span.z, span.x + span.z, wx) * (1.0 - smoothstep(span.y - span.z, span.y + span.z, wx)));
+	COLOR = vec4(c, 1.0);
 }

@@ -790,47 +790,6 @@ def sus_telefon(t, r):
     dip(t, r, 5)
 
 
-def sus_ilan(t, r):
-    """Belediye ilan panosu: üst üste yapıştırılmış, kenarı kalkmış kâğıtlar (yazısız)."""
-    w, tb = t.w, t.h - 1
-    for x in (5, w - 9):
-        t.kutu(x, tb - 40, 4, 41, G[2]); t.kutu(x, tb - 40, 1, 41, G[3]); t.kutu(x + 3, tb - 40, 1, 41, G[0])
-    t.kutu(2, tb - 42, w - 4, 26, G[1]); t.kutu(4, tb - 40, w - 8, 22, SV[1])
-    t.kutu(0, tb - 45, w, 4, G[2]); t.kutu(0, tb - 45, w, 1, G[4])
-    for x, y, a, b, c in ((6, 38, 11, 14, 4), (18, 36, 9, 12, 3), (29, 39, 10, 13, 4), (12, 26, 10, 7, 3), (26, 25, 12, 6, 4)):
-        for yy in range(b):
-            for xx in range(a):
-                if xx > a - 3 and yy > b - 3 + (a - xx):
-                    continue
-                t.nokta(x + xx, tb - y + yy, SV[c] if yy % 3 or xx in (0, 1, a - 1) or yy < 2 else SV[c - 2])
-    t.kutu(31, tb - 37, 6, 2, K[2])
-    dip(t, r, 5, (4, 10))
-
-
-def sus_barikat(t, r):
-    """Karantinadan kalma beton engel: soluk kırmızı-krem çizgili tahta ve kopuk şerit."""
-    w, tb = t.w, t.h - 1
-    for y in range(22):
-        g = 8 if y > 12 else (8 - (12 - y) * 0.45 if y > 5 else 3)
-        a, b = 8 - (8 - g), w - 16 + (8 - g)
-        for x in range(int(8 + g * 0.5 - 4), int(w - 8 - g * 0.5 + 4)):
-            c = ton(S_[1:5], 0.75 - 0.35 * (22 - y) / 22 - 0.2 * x / w, x, y)
-            if y == 21:
-                c = S_[4]
-            t.nokta(x, tb - y, c)
-    for q in range(2):
-        t.kutu(16 + q * 32, tb - 36, 3, 18, G[2]); t.kutu(16 + q * 32, tb - 36, 1, 18, G[3])
-    for x in range(8, w - 7):
-        for y in range(8):
-            c = (K[2] if y else K[3]) if ((x + y) // 8) % 2 else (KM[3] if y < 6 else KM[2])
-            t.nokta(x, tb - 36 + y + (x - 8) * 0.05, c)
-    for k in range(18):
-        t.nokta(w - 8 + k * 0.4, tb - 31 + k * 1.4, L[1] if k % 5 < 3 else GO[1])
-        t.nokta(w - 7 + k * 0.4, tb - 31 + k * 1.4, L[1] if k % 5 < 3 else GO[1])
-    kume(t, 11, tb - 3, 7, 4, YESIL, r)
-    dip(t, r, 7, (3, 9))
-
-
 def sus_saksi(t, r):
     """Belediye saksısı: çatlak beton, taşan ot ve kuru çiçek."""
     w, tb = t.w, t.h - 1
@@ -1349,8 +1308,8 @@ URET = {
     'sus_market': lambda: cephe(168, 98, sus_market, 501), 'sus_eczane': lambda: cephe(126, 112, sus_eczane, 502),
     'sus_ev': lambda: cephe(132, 108, sus_ev, 503), 'sus_harabe': lambda: cephe(132, 88, sus_harabe, 504),
     'sus_lamba': lambda: tek(38, 92, sus_lamba, 505), 'sus_konteyner': lambda: tek(68, 38, sus_konteyner, 506),
-    'sus_telefon': lambda: tek(28, 60, sus_telefon, 507), 'sus_ilan': lambda: tek(44, 48, sus_ilan, 508),
-    'sus_barikat': lambda: tek(70, 38, sus_barikat, 509), 'sus_saksi': lambda: tek(46, 28, sus_saksi, 510),
+    'sus_telefon': lambda: tek(28, 60, sus_telefon, 507),
+    'sus_saksi': lambda: tek(46, 28, sus_saksi, 510),
     'kaynak_odun_a': lambda: uc_kare(96, 64, odun_sundurma, 521, 8), 'kaynak_odun_b': lambda: uc_kare(86, 50, odun_esya, 522, 6),
     'kaynak_metal_a': lambda: uc_kare(108, 42, metal_kamyonet, 523, 9), 'kaynak_metal_b': lambda: uc_kare(176, 64, metal_otobus, 524, 9),
     'kaynak_metal_c': lambda: uc_kare(62, 47, metal_pano, 525, 6),

@@ -135,6 +135,7 @@ func _check_presence(hud: Hud) -> void:
 	var player := hud._leader()
 	player.global_position.x = -650.0
 	hud.set_process(false)
+	hud.quest_remind_sec = INF  # hatırlatma `_test_goal_line`dedir; burada zaman 100 sn adımlarla akar
 	hud.tick_notices(100.0)
 	hud._process(100.0)
 	var three: Array[StringName] = [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD]
@@ -467,6 +468,46 @@ func _test_one_line() -> void:
 	await _free_maps()
 	HintStore.reset()
 
+## İlk günlerde değişmeyen hedef arada bir yeniden yazılır, sonra nasıl açılacağı bir kez söylenir; bekleme süresinde
+## değişen yönlendirme kaybolmaz, süre dolunca yazılır.
+func _test_goal_line() -> void:
+	_reset()
+	HintStore.reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	var hints := map.get_node("UI/HintOverlay") as HintOverlay
+	hud.set_process(false)
+	hints.set_process(false)
+	hints._queue.clear()
+	hud.tick_notices(1000.0)
+	hud.set_hint_on(false)
+	var seen := 0.0
+	for i in 180:
+		hud.tick_notices(1000.0)
+		hud._process(0.5)
+		if hud.quest_rect().has_area():
+			seen += 0.5
+	check(seen >= 18.0 and seen <= 45.0, "90 sn bekleyen oyuncu hedefi yeniden görür: %.1f sn" % seen)
+	check(hints.queued_hints().has(HintOverlay.GOAL), "satırın nasıl açılacağı söylenir")
+	hud.reveal()
+	check(HintStore.is_seen(HintOverlay.GOAL) and not hints.queued_hints().has(HintOverlay.GOAL), "oyuncu kendisi açınca ipucu gerekmez")
+	_day(12)
+	hud.tick_notices(1000.0)
+	hud.refresh_quest()
+	hud._reveal_left = 0.0
+	hud._quest_left = 0.0
+	hud._quest_quiet = 15.0
+	hud._quest_desc = "Önceki yönlendirme"
+	hud.refresh_quest()
+	hud._process(2.0)
+	check(not hud.quest_rect().has_area(), "bekleme süresinde satır sık sık belirmez")
+	for i in 32:
+		hud.tick_notices(1000.0)
+		hud._process(0.5)
+	check(hud.quest_rect().has_area(), "beklerken değişen hedef süre dolunca yazılır")
+	await _free_maps()
+	HintStore.reset()
+
 ## Dünyada kısa ad; kilitli yükseltmede yalnız araştırmanın adı. Tam metin yönetim ekranında. Seçili kaynağın konturu.
 func _test_short_titles() -> void:
 	_reset()
@@ -516,6 +557,7 @@ func run() -> int:
 	await _test_notices()
 	await _test_management()
 	await _test_quest_one_line()
+	await _test_goal_line()
 	await _test_hints()
 	await _test_one_line()
 	await _test_short_titles()

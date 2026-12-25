@@ -181,7 +181,8 @@ role = &"doctor"
 [node name="Caches" type="Node2D" parent="."]
 
 [node name="kasaba_market" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(1100, 0)
+position = Vector2(1052, 0)
+look = &"kasa"
 contents = {
 &"food": 6,
 &"medicine": 1
@@ -190,7 +191,8 @@ display_name = "Terk edilmiş market"
 cache_id = "kasaba_market"
 
 [node name="kasaba_eczane" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(2000, 0)
+position = Vector2(1976, 0)
+look = &"ecza"
 contents = {
 &"medicine": 4,
 &"food": 2
@@ -199,7 +201,8 @@ display_name = "Eczane deposu"
 cache_id = "kasaba_eczane"
 
 [node name="kasaba_kiler" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(2750, 0)
+position = Vector2(2706, 0)
+look = &"tahta"
 contents = {
 &"food": 4,
 &"metal": 4,

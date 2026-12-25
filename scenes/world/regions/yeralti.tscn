@@ -130,7 +130,8 @@ required_role = &""
 [node name="Caches" type="Node2D" parent="."]
 
 [node name="yeralti_guvenlik_odasi" parent="Caches" instance=ExtResource("5_cache")]
-position = Vector2(2150, 0)
+position = Vector2(2100, 0)
+look = &"celik"
 contents = {
 &"ammo": 10,
 &"metal": 4
@@ -140,6 +141,7 @@ cache_id = "yeralti_guvenlik_odasi"
 
 [node name="yeralti_laboratuvar" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(850, 0)
+look = &"lab"
 contents = {
 &"medicine": 10,
 &"ammo": 4

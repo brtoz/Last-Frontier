@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RegionAmbience" load_steps=56 format=3]
+[gd_resource type="Resource" script_class="RegionAmbience" load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/ambience/region_ambience.gd" id="1_amb"]
 [ext_resource type="Resource" path="res://data/ambience/ortak/saatler.tres" id="pal"]
@@ -15,8 +15,6 @@
 [ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_eczane.png" id="t_sus_eczane"]
 [ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_ev.png" id="t_sus_ev"]
 [ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_harabe.png" id="t_sus_harabe"]
-[ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_ilan.png" id="t_sus_ilan"]
-[ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_barikat.png" id="t_sus_barikat"]
 [ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_telefon.png" id="t_sus_telefon"]
 [ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_konteyner.png" id="t_sus_konteyner"]
 [ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/sus_saksi.png" id="t_sus_saksi"]
@@ -38,6 +36,7 @@
 script = ExtResource("2_layer")
 texture = ExtResource("t_ortak_bulut")
 speed = 0.04
+tiles = PackedInt32Array(480, 16, 320, 16, 64, 32, 160, 16, 448, 32, 384, 16, 0, 48, 320, 16, 960, 48, 64, 16, 32, 64, 96, 16, 832, 64, 192, 32)
 bottom = -150.0
 drift = 1.5
 day_shift = 211.0
@@ -48,6 +47,7 @@ alpha = 0.85
 script = ExtResource("2_layer")
 texture = ExtResource("t_ortak_bulut_alcak")
 speed = 0.09
+tiles = PackedInt32Array(352, 16, 256, 16, 0, 32, 256, 16, 672, 32, 224, 16, 160, 48, 96, 16)
 bottom = -106.0
 drift = 2.6
 day_shift = 337.0
@@ -58,6 +58,8 @@ alpha = 0.75
 script = ExtResource("2_layer")
 texture = ExtResource("t_uzak")
 speed = 0.1
+tiles = PackedInt32Array(608, 32, 192, 16, 256, 48, 224, 16, 576, 48, 256, 16, 32, 64, 832, 16, 0, 80, 1024, 90)
+cells = PackedInt32Array(0, 81, 4, 82, 8, 83, 12, 83, 16, 84, 20, 85, 24, 86, 28, 87, 32, 88, 36, 89, 40, 90, 44, 91, 48, 92, 52, 93, 56, 94, 60, 95, 64, 95, 68, 96, 72, 96, 76, 97, 80, 97, 84, 97, 88, 97, 92, 97, 96, 97, 100, 97, 104, 97, 108, 97, 112, 97, 116, 97, 120, 97, 124, 97, 128, 97, 132, 97, 136, 97, 140, 97, 144, 97, 148, 97, 152, 97, 156, 98, 160, 98, 164, 98, 168, 98, 172, 98, 176, 98, 180, 99, 184, 99, 188, 99, 192, 100, 196, 100, 200, 101, 204, 102, 208, 102, 212, 103, 216, 103, 220, 104, 224, 104, 228, 104, 232, 105, 236, 105, 240, 105, 244, 105, 248, 105, 252, 105, 256, 105, 260, 105, 264, 105, 268, 105, 272, 106, 276, 106, 280, 107, 284, 107, 288, 108, 292, 108, 296, 109, 300, 109, 304, 110, 308, 111, 312, 111, 316, 112, 320, 112, 324, 113, 328, 113, 332, 114, 336, 114, 340, 115, 344, 115, 348, 116, 352, 116, 356, 117, 360, 117, 364, 117, 368, 117, 372, 118, 376, 118, 380, 117, 384, 117, 388, 117, 392, 116, 396, 115, 400, 115, 404, 114, 408, 113, 412, 112, 416, 112, 420, 111, 424, 110, 428, 110, 432, 109, 436, 109, 440, 108, 444, 108, 448, 108, 452, 107, 456, 107, 460, 107, 464, 106, 468, 106, 472, 106, 476, 105, 480, 105, 484, 105, 488, 105, 492, 104, 496, 104, 500, 104, 504, 104, 508, 104, 512, 104, 516, 104, 520, 104, 524, 104, 528, 104, 532, 104, 536, 104, 540, 104, 544, 104, 548, 104, 552, 104, 556, 104, 560, 104, 564, 104, 568, 104, 572, 105, 576, 105, 580, 106, 584, 106, 588, 107, 592, 108, 596, 109, 600, 110, 604, 112, 608, 113, 612, 114, 616, 116, 620, 117, 624, 118, 628, 120, 632, 121, 636, 122, 640, 123, 644, 124, 648, 125, 652, 126, 656, 127, 660, 128, 664, 129, 668, 129, 672, 130, 676, 131, 680, 131, 684, 132, 688, 132, 692, 133, 696, 133, 700, 133, 704, 133, 708, 132, 712, 132, 716, 132, 720, 131, 724, 131, 728, 130, 732, 130, 736, 129, 740, 129, 744, 129, 748, 128, 752, 128, 756, 127, 760, 127, 764, 126, 768, 126, 772, 125, 776, 124, 780, 123, 784, 122, 788, 121, 792, 120, 796, 118, 800, 117, 804, 115, 808, 114, 812, 112, 816, 110, 820, 108, 824, 107, 828, 105, 832, 103, 836, 102, 840, 100, 844, 98, 848, 97, 852, 95, 856, 93, 860, 91, 864, 90, 868, 88, 872, 86, 876, 85, 880, 83, 884, 82, 888, 81, 892, 80, 896, 79, 900, 78, 904, 78, 908, 77, 912, 77, 916, 77, 920, 77, 924, 77, 928, 77, 932, 76, 936, 76, 940, 76, 944, 76, 948, 76, 952, 76, 956, 76, 960, 76, 964, 76, 968, 76, 972, 76, 976, 76, 980, 76, 984, 77, 988, 77, 992, 77, 996, 78, 1000, 78, 1004, 79, 1008, 79, 1012, 80, 1016, 80, 1020, 81)
 bottom = 4.0
 haze = 0.74
 
@@ -65,6 +67,9 @@ haze = 0.74
 script = ExtResource("2_layer")
 texture = ExtResource("t_kasaba_uzak")
 speed = 0.28
+tiles = PackedInt32Array(800, 32, 64, 16, 0, 48, 224, 16, 416, 48, 128, 16, 704, 48, 256, 16, 0, 64, 96, 16, 128, 64, 640, 16, 800, 64, 64, 16, 896, 64, 128, 16, 0, 80, 224, 16, 288, 80, 192, 16, 544, 80, 96, 16, 672, 80, 32, 16, 736, 80, 288, 16, 0, 96, 480, 16, 544, 96, 480, 16, 0, 112, 1024, 58)
+cuts_start = PackedInt32Array(117, 56, 456, 64, 805, 64)
+cuts_end = PackedInt32Array(153, 27, 492, 57, 841, 64)
 bottom = 4.0
 haze = 0.6
 
@@ -72,22 +77,29 @@ haze = 0.6
 script = ExtResource("2_layer")
 texture = ExtResource("t_kasaba_orta")
 speed = 0.55
+tiles = PackedInt32Array(448, 32, 64, 16, 128, 48, 64, 16, 448, 48, 96, 16, 96, 64, 160, 16, 448, 64, 128, 16, 0, 80, 256, 16, 352, 80, 256, 16, 800, 80, 32, 16, 960, 64, 64, 32, 352, 96, 96, 16, 480, 96, 128, 16, 640, 96, 64, 16, 928, 96, 96, 16, 0, 96, 288, 32, 352, 112, 352, 16, 768, 96, 64, 32, 896, 112, 128, 16, 160, 128, 160, 16, 352, 128, 480, 16, 864, 128, 160, 32, 0, 128, 128, 48, 160, 144, 32, 32, 224, 144, 96, 32, 352, 144, 160, 32, 544, 144, 288, 32, 864, 160, 128, 16, 0, 176, 1024, 54)
+cuts_start = PackedInt32Array(325, 37, 370, 44, 726, 37, 830, 37)
+cuts_end = PackedInt32Array(325, 37, 370, 44, 726, 37, 830, 37)
 bottom = 14.0
 haze = 0.48
-alpha = 0.99
 
 [sub_resource type="Resource" id="l_kasaba_yakin"]
 script = ExtResource("2_layer")
 texture = ExtResource("t_kasaba_yakin")
 speed = 0.82
+tiles = PackedInt32Array(224, 32, 32, 16, 448, 32, 32, 16, 64, 48, 224, 16, 352, 48, 192, 16, 0, 64, 672, 16, 704, 64, 224, 16, 992, 64, 32, 16, 0, 80, 32, 16, 96, 80, 320, 16, 608, 80, 160, 16, 800, 80, 224, 16, 96, 96, 256, 16, 96, 112, 224, 16, 640, 112, 64, 32, 96, 128, 192, 32, 640, 144, 96, 16, 160, 160, 128, 16, 608, 160, 128, 16, 224, 176, 64, 16, 800, 96, 64, 96, 96, 160, 32, 48, 224, 192, 32, 16, 448, 80, 32, 128, 608, 176, 96, 32, 800, 192, 96, 16, 0, 208, 32, 16, 96, 208, 96, 16, 224, 208, 256, 16, 512, 208, 64, 16, 608, 208, 224, 16, 864, 208, 160, 16, 0, 224, 1024, 26)
+cuts_start = PackedInt32Array(89, 17, 447, 21, 805, 43)
+cuts_end = PackedInt32Array(127, 28, 485, 17, 843, 22)
 bottom = 6.0
 haze = 0.3
-alpha = 0.99
 
 [sub_resource type="Resource" id="l_on_plan"]
 script = ExtResource("2_layer")
 texture = ExtResource("t_on_plan")
 speed = 1.25
+tiles = PackedInt32Array(224, 48, 128, 16, 832, 48, 64, 16, 32, 64, 64, 16, 224, 64, 192, 16, 768, 64, 160, 16, 0, 80, 576, 16, 608, 80, 416, 16, 0, 96, 1024, 32)
+cuts_start = PackedInt32Array(0, 39, 123, 44, 166, 39, 223, 38, 449, 39, 490, 38, 532, 35, 578, 30, 619, 31, 672, 37, 727, 36, 768, 39, 920, 40, 965, 36)
+cuts_end = PackedInt32Array(0, 39, 123, 44, 166, 39, 223, 38, 449, 39, 490, 38, 532, 35, 578, 30, 619, 31, 672, 37, 727, 36, 768, 39, 920, 40, 965, 36)
 bottom = 80.0
 front = true
 
@@ -112,16 +124,6 @@ script = ExtResource("3_prop")
 texture = ExtResource("t_sus_harabe")
 at = PackedFloat32Array(1775)
 
-[sub_resource type="Resource" id="p_sus_ilan"]
-script = ExtResource("3_prop")
-texture = ExtResource("t_sus_ilan")
-at = PackedFloat32Array(2078)
-
-[sub_resource type="Resource" id="p_sus_barikat"]
-script = ExtResource("3_prop")
-texture = ExtResource("t_sus_barikat")
-at = PackedFloat32Array(2226)
-
 [sub_resource type="Resource" id="p_sus_telefon"]
 script = ExtResource("3_prop")
 texture = ExtResource("t_sus_telefon")
@@ -135,7 +137,7 @@ at = PackedFloat32Array(1548)
 [sub_resource type="Resource" id="p_sus_saksi"]
 script = ExtResource("3_prop")
 texture = ExtResource("t_sus_saksi")
-at = PackedFloat32Array(2345)
+at = PackedFloat32Array()
 mirrored_at = PackedFloat32Array(1345)
 
 [sub_resource type="Resource" id="p_sus_lamba"]
@@ -165,7 +167,7 @@ mirrored_at = PackedFloat32Array(790)
 [sub_resource type="Resource" id="p_sus_taslar"]
 script = ExtResource("3_prop")
 texture = ExtResource("t_baslangic_sus_taslar")
-at = PackedFloat32Array(700, 2130)
+at = PackedFloat32Array(700)
 mirrored_at = PackedFloat32Array(1700)
 
 [sub_resource type="Resource" id="p_sus_ot"]
@@ -176,7 +178,7 @@ at = PackedFloat32Array(130, 250, 430, 560, 690, 810, 930, 1330, 1580, 1880, 212
 [resource]
 script = ExtResource("1_amb")
 layers = Array[ExtResource("2_layer")]([SubResource("l_bulut"), SubResource("l_bulut_alcak"), SubResource("l_uzak"), SubResource("l_kasaba_uzak"), SubResource("l_kasaba_orta"), SubResource("l_kasaba_yakin"), SubResource("l_on_plan")])
-props = Array[ExtResource("3_prop")]([SubResource("p_sus_market"), SubResource("p_sus_eczane"), SubResource("p_sus_ev"), SubResource("p_sus_harabe"), SubResource("p_sus_ilan"), SubResource("p_sus_barikat"), SubResource("p_sus_telefon"), SubResource("p_sus_konteyner"), SubResource("p_sus_saksi"), SubResource("p_sus_lamba"), SubResource("p_sus_cali_a"), SubResource("p_sus_cali_b"), SubResource("p_sus_cali_c"), SubResource("p_sus_taslar"), SubResource("p_sus_ot")])
+props = Array[ExtResource("3_prop")]([SubResource("p_sus_market"), SubResource("p_sus_eczane"), SubResource("p_sus_ev"), SubResource("p_sus_harabe"), SubResource("p_sus_telefon"), SubResource("p_sus_konteyner"), SubResource("p_sus_saksi"), SubResource("p_sus_lamba"), SubResource("p_sus_cali_a"), SubResource("p_sus_cali_b"), SubResource("p_sus_cali_c"), SubResource("p_sus_taslar"), SubResource("p_sus_ot")])
 palette = ExtResource("pal")
 haze_tint = Color(1.01, 0.99, 0.98, 1)
 ground = ExtResource("t_zemin")

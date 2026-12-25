@@ -74,17 +74,20 @@ var _last_cam_x := INF
 var _sky_texture: Texture2D
 var _textures: Array[Texture2D] = []
 
-## `ambience`'ı çizen düğüm (yoksa null).
+## `ambience`'ı çizen düğüm (ortamı yoksa ya da bölge uzaktaysa null).
 var view: RegionAmbienceView
+## Kamera bölgeye bu kadar yakınsa dokular beklenerek yüklenir (ışınlanma, kayıt açılışı); uzaksa arka planda.
+const LOAD_NOW := 700.0
 
 func _ready() -> void:
 	_build()
 	if ambience == null:
 		load_textures()
 	else:
-		view = RegionAmbienceView.create(ambience, _region_range())
-		add_child(view)
-		set_process(false)
+		wake()
+		var region := get_parent() as Region
+		if region != null:
+			region.active_changed.connect(_on_region_active)
 	_order_by_position.call_deferred()
 	if not EventBus.settings_changed.is_connected(queue_redraw):
 		EventBus.settings_changed.connect(queue_redraw)
@@ -96,7 +99,36 @@ func _order_by_position() -> void:
 		return
 	z_index += clampi(roundi((rr.x + rr.y) * 0.5 / maxf(rr.y - rr.x, 1.0)), -20, 20)
 
+## Ortam düğümünü kurar; dokuları bırakılmışsa geri alır (bekler).
+func wake() -> void:
+	set_process(false)
+	ambience.restore()
+	if view == null:
+		view = RegionAmbienceView.create(ambience, _region_range())
+		add_child(view)
+
+## Uzak bölgenin ortamı bellekten çıkar (kalan bölgeler: liderin çevresi ve yerleşim).
+func sleep() -> void:
+	set_process(false)
+	if view != null:
+		view.free()
+		view = null
+	ambience.release()
+
+func _on_region_active(active: bool) -> void:
+	if not active:
+		sleep()
+	elif view == null:
+		ambience.request()
+		set_process(true)
+
 func _process(_delta: float) -> void:
+	if ambience != null:
+		var rr := _region_range()
+		var x := _camera_x()
+		if maxf(rr.x - x, x - rr.y) < LOAD_NOW or ambience.ready_to_restore():
+			wake()
+		return
 	var cx := _camera_x()
 	if absf(cx - _last_cam_x) >= 0.5:
 		_last_cam_x = cx

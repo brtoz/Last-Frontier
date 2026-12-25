@@ -104,6 +104,7 @@ locked_hint = "Kontrol noktası: Erdem'in telsiz kodu gerekli"
 
 [node name="siginak_ambar" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(1200, 0)
+look = &"kasa"
 contents = {
 &"food": 10,
 &"medicine": 6,

@@ -1309,6 +1309,9 @@ msgstr "Tap the dropped weapon: a villager becomes a soldier again."
 msgid "Köylün kampa kaçtı: yiyecek verip geri çağır."
 msgstr "Your villager fled to the camp: call them back with food."
 
+msgid "Hedefi görmek için sol üste dokun."
+msgstr "Tap the top left corner to see your goal."
+
 msgid "Araştırma seç, basılı tut"
 msgstr "Pick a research, hold to pay"
 

@@ -142,6 +142,7 @@ frames_path = "res://assets/environment/hastane/ortam/nesne_kapi_frames.tres"
 
 [node name="hastane_acil_servis" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(2300, 0)
+look = &"ecza"
 contents = {
 &"medicine": 6,
 &"food": 2
@@ -151,6 +152,7 @@ cache_id = "hastane_acil_servis"
 
 [node name="hastane_eczane" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(900, 0)
+look = &"ecza"
 contents = {
 &"medicine": 8,
 &"metal": 3

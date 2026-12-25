@@ -11,23 +11,16 @@ uniform float glow = 0.0;
 uniform float low_haze = 0.25;
 // Bölgenin dünya x aralığı ve kenarda belirme genişliği.
 uniform vec3 span = vec3(-1e6, 1e6, 1.0);
-// Bulut gibi yarı saydam katman kenarda noktalanmaz, yumuşak söner.
+// Yalnız bulut ve sis yumuşak söner.
 uniform bool soft = false;
 varying vec2 wp;
 
-float bayer2(vec2 a) {
-	a = floor(a);
-	return fract(a.x * 0.5 + a.y * a.y * 0.75);
-}
-
-// Kenarda saydamlık yerine düzenli nokta: iki bölgenin çizimi birbirinin içinden görünmez.
+// Bölge sınırında katman zaten nesne aralarında biter (RegionAmbienceView); burada yalnız düz kesik ya da yumuşak sönme.
 float edge_at(vec2 p) {
-	float e = smoothstep(span.x - span.z, span.x + span.z, p.x) * (1.0 - smoothstep(span.y - span.z, span.y + span.z, p.x));
 	if (soft) {
-		return e;
+		return smoothstep(span.x - span.z, span.x + span.z, p.x) * (1.0 - smoothstep(span.y - span.z, span.y + span.z, p.x));
 	}
-	p = floor(p);
-	return step(bayer2(p * 0.5) * 0.25 + bayer2(p) + 0.03, e);
+	return step(span.x, p.x) * step(p.x, span.y);
 }
 
 void vertex() {

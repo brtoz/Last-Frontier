@@ -14,12 +14,21 @@ extends Interactable
 ## Kayıt kimliği; boşsa düğüm adı kullanılır. Haritada benzersiz olmalı.
 @export var cache_id := ""
 
+## Bulunduğu yere uyan kılıf (`tools/art/ortam/sandik.py`: tahta, kasa, ecza, celik, lab, asker, pas); boş: eski sandık.
+@export var look := &""
+
 var opened := false
 ## Bir kez aranmış ama depoya sığmayanlar içinde kalmış sandıkta kalanlar ({tür: miktar}); aranmamışta boş.
 var left: Dictionary = {}
 
 @onready var _full: Node2D = get_node_or_null("Full") as Node2D
 @onready var _empty: Node2D = get_node_or_null("Empty") as Node2D
+
+## Kılıf, çizim bileşeni kendi karesini yüklemeden önce seçilir.
+func _enter_tree() -> void:
+	var vis := get_node_or_null("VisualComponent") as VisualComponent
+	if look != &"" and vis != null and not vis.has_frames():
+		vis.frames_path = "res://assets/environment/supply_cache/%s_frames.tres" % look
 
 func _ready() -> void:
 	super._ready()

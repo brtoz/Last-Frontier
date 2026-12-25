@@ -31,6 +31,7 @@ func _ready() -> void:
 	_bag_label = UiStyle.make_label("", UiStyle.PAPER)
 	_bag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Hud.add_shadow(_bag_label)
 	add_child(_bag_label)
 	_notice = UiStyle.make_label("", UiStyle.PAPER)
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -30,6 +30,7 @@
 script = ExtResource("2_layer")
 texture = ExtResource("t_salon")
 speed = 0.1
+tiles = PackedInt32Array(0, 0, 1024, 300)
 bottom = 4.0
 haze = 0.58
 glow = 0.5
@@ -38,6 +39,7 @@ glow = 0.5
 script = ExtResource("2_layer")
 texture = ExtResource("t_borular")
 speed = 0.28
+tiles = PackedInt32Array(32, 0, 64, 32, 544, 0, 32, 32, 0, 32, 96, 16, 128, 0, 32, 48, 192, 32, 32, 16, 256, 32, 32, 16, 320, 0, 32, 48, 384, 32, 32, 16, 448, 0, 32, 48, 512, 32, 96, 16, 640, 0, 32, 48, 704, 32, 32, 16, 768, 0, 32, 48, 832, 0, 32, 48, 896, 32, 32, 16, 960, 0, 32, 48, 0, 48, 1024, 80, 608, 128, 96, 16, 608, 144, 128, 16, 768, 128, 96, 32, 608, 160, 96, 16, 736, 160, 128, 16, 32, 128, 224, 64, 320, 128, 32, 64, 544, 128, 32, 64, 608, 176, 256, 16, 896, 128, 128, 64, 0, 192, 512, 32, 544, 192, 480, 32, 0, 224, 1024, 16, 544, 240, 480, 16, 0, 240, 352, 60, 384, 240, 32, 60, 480, 240, 32, 60, 544, 256, 64, 44, 640, 256, 160, 44, 832, 256, 160, 44)
 bottom = 4.0
 haze = 0.44
 glow = 0.8
@@ -46,6 +48,7 @@ glow = 0.8
 script = ExtResource("2_layer")
 texture = ExtResource("t_makine")
 speed = 0.55
+tiles = PackedInt32Array(320, 0, 64, 16, 256, 0, 32, 32, 320, 16, 32, 16, 384, 80, 256, 16, 384, 96, 288, 48, 736, 64, 64, 80, 832, 64, 64, 80, 256, 32, 96, 128, 384, 144, 320, 16, 32, 64, 160, 112, 256, 160, 448, 16, 736, 144, 192, 32, 0, 176, 1024, 54)
 bottom = 14.0
 haze = 0.34
 glow = 0.8
@@ -54,6 +57,7 @@ glow = 0.8
 script = ExtResource("2_layer")
 texture = ExtResource("t_kolon")
 speed = 0.82
+tiles = PackedInt32Array(128, 0, 128, 48, 288, 0, 32, 48, 640, 0, 96, 48, 768, 0, 32, 48, 832, 0, 32, 48, 896, 0, 32, 48, 128, 48, 288, 16, 640, 48, 352, 16, 288, 64, 128, 16, 736, 64, 96, 16, 864, 64, 32, 16, 928, 64, 64, 16, 736, 80, 64, 16, 928, 80, 96, 16, 352, 80, 64, 32, 960, 96, 64, 16, 960, 112, 32, 16, 640, 64, 64, 176, 128, 64, 96, 192, 384, 176, 96, 80, 608, 240, 128, 16, 0, 256, 1024, 44)
 bottom = 6.0
 haze = 0.2
 glow = 0.9
@@ -62,6 +66,7 @@ glow = 0.9
 script = ExtResource("2_layer")
 texture = ExtResource("t_tavan")
 speed = 0.9
+tiles = PackedInt32Array(0, 0, 1024, 16, 0, 16, 928, 16, 960, 16, 64, 16, 0, 32, 992, 16, 0, 48, 32, 16, 416, 48, 32, 16, 480, 48, 64, 16, 512, 64, 32, 16, 896, 48, 32, 32)
 pin_top = true
 haze = 0.12
 
@@ -69,6 +74,9 @@ haze = 0.12
 script = ExtResource("2_layer")
 texture = ExtResource("t_on_plan")
 speed = 1.25
+tiles = PackedInt32Array(192, 48, 64, 16, 736, 48, 64, 16, 160, 64, 128, 16, 128, 80, 192, 16, 448, 80, 160, 16, 704, 64, 128, 32, 0, 96, 1024, 32)
+cuts_start = PackedInt32Array(0, 26, 41, 29, 93, 26, 134, 29, 320, 26, 383, 23, 424, 26, 465, 26, 595, 26, 636, 26, 678, 26, 825, 29, 885, 26, 926, 29, 967, 29)
+cuts_end = PackedInt32Array(0, 26, 41, 29, 93, 26, 134, 29, 320, 26, 383, 23, 424, 26, 465, 26, 595, 26, 636, 26, 678, 26, 825, 29, 885, 26, 926, 29, 967, 29)
 bottom = 80.0
 front = true
 
@@ -99,7 +107,7 @@ mirrored_at = PackedFloat32Array()
 [sub_resource type="Resource" id="p_sus_raf"]
 script = ExtResource("3_prop")
 texture = ExtResource("t_sus_raf")
-at = PackedFloat32Array(2050, 712)
+at = PackedFloat32Array()
 mirrored_at = PackedFloat32Array(1330)
 
 [sub_resource type="Resource" id="p_sus_masa"]
@@ -117,14 +125,14 @@ mirrored_at = PackedFloat32Array(158)
 [sub_resource type="Resource" id="p_sus_varil"]
 script = ExtResource("3_prop")
 texture = ExtResource("t_sus_varil")
-at = PackedFloat32Array(2408, 1640)
-mirrored_at = PackedFloat32Array(1050)
+at = PackedFloat32Array(1640)
+mirrored_at = PackedFloat32Array()
 
 [sub_resource type="Resource" id="p_sus_moloz"]
 script = ExtResource("3_prop")
 texture = ExtResource("t_sus_moloz")
-at = PackedFloat32Array(2368, 1410, 505, 90)
-mirrored_at = PackedFloat32Array(1950, 980)
+at = PackedFloat32Array(1410, 505, 90)
+mirrored_at = PackedFloat32Array()
 
 [resource]
 script = ExtResource("1_amb")

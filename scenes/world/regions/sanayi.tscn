@@ -147,6 +147,7 @@ keep_worker = true
 
 [node name="sanayi_fabrika_deposu" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(1150, 0)
+look = &"pas"
 contents = {
 &"metal": 8,
 &"wood": 6
@@ -156,6 +157,7 @@ cache_id = "sanayi_fabrika_deposu"
 
 [node name="sanayi_akaryakit" parent="Caches" instance=ExtResource("5_cache")]
 position = Vector2(2350, 0)
+look = &"pas"
 contents = {
 &"fuel": 10,
 &"metal": 2

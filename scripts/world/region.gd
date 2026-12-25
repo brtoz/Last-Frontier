@@ -12,6 +12,9 @@ extends Node2D
 ## Oyun başında açık mı? Kilitli bölgeler bir engel (Obstacles) temizlenince açılır.
 @export var unlocked_by_default := true
 
+## Uzaklaşınca (false) ve yaklaşınca (true): ortam çizimi dokularını bununla bırakır ve geri alır.
+signal active_changed(value: bool)
+
 var is_unlocked := true
 var is_active := true
 ## Bölge etkinken uzak içerik parçalarını da uyutmak için taranan kapsayıcılar (B3, GDD 17.6).
@@ -42,6 +45,7 @@ func set_active(value: bool) -> void:
 	is_active = value
 	process_mode = Node.PROCESS_MODE_INHERIT if value else Node.PROCESS_MODE_DISABLED
 	visible = value
+	active_changed.emit(value)
 
 ## Etkin bölgede, odaktan `margin` pikselden uzak içerik parçalarının (kapsayıcıların doğrudan
 ## çocukları: karşılaşma noktası, pickup, sandık, engel...) işlemini durdurur, yakındakileri uyandırır.

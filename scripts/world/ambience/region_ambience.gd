@@ -7,6 +7,8 @@ extends Resource
 
 @export var layers: Array[AmbienceLayer] = []
 @export var props: Array[AmbienceProp] = []
+## Süslerin tonu: kaynak, sandık ve belge öne çıksın diye etkileşimsiz süs bir kademe geride durur.
+@export var props_tint := Color(0.90, 0.89, 0.88)
 
 @export_group("Renk")
 ## Saate göre gökyüzü, pus ve ışık: bütün açık hava bölgelerinde `data/ambience/ortak/saatler.tres`.
@@ -49,6 +51,44 @@ extends Resource
 @export var light_pool: Texture2D
 ## Fener ipinin direk yüksekliği (0: ip yok).
 @export var rope_height := 70.0
+
+## Uzak bölgenin bırakılmış dokuları: [nesne, alan, dosya yolu]; nesne null ise kaynağın kendisi (kendini tutarsa bellekten hiç çıkmaz). Kaynak bellekte kalır, yalnız dokuları gider.
+var _dropped: Array = []
+
+func is_loaded() -> bool:
+	return _dropped.is_empty()
+
+## Bölge uzaktayken dokuları bırakır (yalnız dosyası olanları; başka yerde kullanılan doku bellekte kalır).
+func release() -> void:
+	var owners: Array[Resource] = [self]
+	owners.append_array(layers)
+	owners.append_array(props)
+	for o in owners:
+		if o == null:
+			continue
+		for field: StringName in ([&"ground", &"ground_front", &"border"] if o == self else [&"texture"]):
+			var t := o.get(field) as Texture2D
+			if t != null and t.resource_path.begins_with("res://") and not t.resource_path.contains("::"):
+				_dropped.append([null if o == self else o, field, t.resource_path])
+				o.set(field, null)
+
+## Dokuları arka planda okumaya başlar; `ready_to_restore` olunca `restore` beklemeden döner.
+func request() -> void:
+	for d: Array in _dropped:
+		ResourceLoader.load_threaded_request(d[2])
+
+func ready_to_restore() -> bool:
+	for d: Array in _dropped:
+		if ResourceLoader.load_threaded_get_status(d[2]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+	return true
+
+func restore() -> void:
+	for d: Array in _dropped:
+		var asked := ResourceLoader.load_threaded_get_status(d[2]) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+		var o: Resource = d[0] if d[0] != null else self
+		o.set(d[1], ResourceLoader.load_threaded_get(d[2]) if asked else load(d[2]))
+	_dropped.clear()
 
 const TINT_MIN := 0.8
 const TINT_MAX := 1.15

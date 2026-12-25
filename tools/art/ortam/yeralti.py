@@ -109,6 +109,8 @@ def borular():
         t.kutu(x + 9, y + 3, 3, UST - y, B[1])
     for x in (130, 450, 640, 790, 985):
         kablo(t, x, 0, x, 118, 0, B[1])
+        if x != 450:                                                       # lambanın altında, arkadaki duvara düşen sıcak ışık
+            isik(t, x, 123, 58, 0, A_[2], 0.62, False, 130)
         lamba(t, x, 118, x == 450, 40, 112)
     return t
 

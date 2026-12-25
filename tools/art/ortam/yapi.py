@@ -2,7 +2,9 @@
 `ortam_cizim`in üstüne kurulur; renkler `AILE`'dendir. Belirlenimci (tohumlu)."""
 import math
 
-from ortam_cizim import AILE, BAYER, gurultu, kume, ot, rgb, tas
+import numpy as np
+
+from ortam_cizim import AILE, BAYER, Tuval, gurultu, kume, ot, rgb, tas
 
 G, K, A_, O, T, S_, M, P, GO, L_ = (AILE[k] for k in ('govde', 'kizil', 'amber', 'ot', 'toprak', 'tas', 'metal', 'pas', 'golge', 'lamba'))
 KM = AILE['kumas']
@@ -212,9 +214,10 @@ def pus_direk(t, x, y0, y1, g0, g1, c, r, kay=0.35):
                 t.nokta(X, Y, c[1] if xx < -g * 0.25 else c[0])
 
 
-def kule(t, x, tb, w, h, renk, r, pen=(7, 9), egik=0.0, yara=1, isikli=0):
+def kule(hedef, x, tb, w, h, renk, r, pen=(7, 9), egik=0.0, yara=1, isikli=0):
     """Yıkık yüksek bina: kırık tepe, pencere ızgarası, açılmış katlar. `renk`: koyudan açığa 5 ton (0 pencere, 4 kenar ışığı)."""
     kat = pen[1]
+    t = Tuval(hedef.w, hedef.h, hedef.sar)                                  # ayrı tuval: kopuk parça sonunda ayıklanır
     ust, y = [], r.uniform(0, kat * 2)
     for _ in range(w):                                                     # basamaklı kırık tepe
         if r.random() < 0.16:
@@ -224,7 +227,9 @@ def kule(t, x, tb, w, h, renk, r, pen=(7, 9), egik=0.0, yara=1, isikli=0):
     if yara:
         delik.append((r.choice((0, w)), r.uniform(0.02, 0.2) * h, w * r.uniform(0.35, 0.6), kat * r.uniform(2, 3.4)))
     n = gurultu(w, h, 9, r)
-    lamba_ = {(r.randrange(1, max(2, w // pen[0] - 1)), r.randrange(2, max(3, h // kat - 3))) for _ in range(isikli)}
+    iskelet = set()
+    for _ in range(isikli):                                                # eski ışıklı pencere: çizilmez, sıra bozulmasın
+        r.randrange(1, max(2, w // pen[0] - 1)), r.randrange(2, max(3, h // kat - 3))
     for yy in range(h):
         s = egik * (h - yy)
         for xx in range(w):
@@ -234,9 +239,6 @@ def kule(t, x, tb, w, h, renk, r, pen=(7, 9), egik=0.0, yara=1, isikli=0):
             k = 4 if xx == 0 or yy < ust[xx] + 1 else (3 if xx < w * 0.12 else (2 if xx < w * 0.74 else 1))
             if 1 < a < pen[0] - 1 and 2 < b < kat - 2 and 1 < xx < w - 2:
                 k = 0
-                if (xx // pen[0], yy // kat) in lamba_:
-                    t.nokta(x + xx + s, tb - h + yy, L_[2])
-                    continue
             elif b == 0 and k in (2, 3):
                 k -= 1
             ic = False
@@ -244,6 +246,8 @@ def kule(t, x, tb, w, h, renk, r, pen=(7, 9), egik=0.0, yara=1, isikli=0):
                 if ((xx - dx) / rx) ** 2 + ((yy // 3 * 3 - dy) / ry) ** 2 < 0.35 + 1.5 * n[yy // 3 * 3, xx]:
                     ic = True
             if ic:                                                         # açık katlar: döşeme çizgisi, içi boş
+                if yy < h * 0.22:
+                    iskelet.add((int(x + xx + s) % t.w if t.sar else int(x + xx + s), tb - h + yy))
                 if b < 2:
                     k = 4 if b == 0 else 1
                 elif a == 0 and yy > h * 0.1 and xx % (pen[0] * 2) == 0:
@@ -255,8 +259,46 @@ def kule(t, x, tb, w, h, renk, r, pen=(7, 9), egik=0.0, yara=1, isikli=0):
             t.nokta(x + xx + s, tb - h + yy, renk[k])
     for _ in range(max(2, w // 11)):                                       # tepeden çıkan demir
         px = r.randrange(w)
+        bos = not t.dolu(x + px + egik * h, tb - h + ust[px] + 2)              # altı boşluksa demir de yok
         for i in range(r.randint(3, 9)):
-            t.nokta(x + px + egik * h + i * r.choice((0, 0.3, -0.3)), tb - h + ust[px] - i, renk[1])
+            bos or t.nokta(x + px + egik * h + i * r.choice((0, 0.3, -0.3)), tb - h + ust[px] - i, renk[1])
+    hepsi = t.a[..., 3] > 0
+    dolu = hepsi.copy()
+    for a, b in iskelet:                                                   # ince döşeme ve demir taşıyıcı sayılmaz
+        if 0 <= b < t.h and 0 <= a < t.w:
+            dolu[b, a] = False
+    u = max(0, int(tb - h * 0.75))                                          # tepede 5 px'ten ince boyunla duran parça da düşer
+    acik = np.logical_and.reduce([np.roll(dolu[:u], k, 1) for k in range(5)])
+    genis = dolu.copy()
+    genis[:u] = np.logical_or.reduce([np.roll(acik, -k, 1) for k in range(5)])
+    kalan = bagli(genis, tb - 2)
+    for i in range(1, 7):                                                  # tırtık ve ince demir geri gelir
+        ek = np.zeros_like(kalan)
+        ek[:-1] = kalan[1:]
+        kalan |= ek & dolu
+    yakin = kalan.copy()
+    for i in range(1, kat + 3):                                            # iskelet çatının üstüne en çok bir kat çıkar
+        yakin[:-i] |= kalan[i:]
+    m = bagli(kalan | (hepsi & ~dolu & yakin), tb - 2)
+    hedef.a[m] = t.a[m]
+
+
+def bagli(dolu, satir):
+    """Yatayda saran maskede `satir`a değen parçalar (sekiz komşulu): havada asılı kırıntı kalmaz."""
+    satir = min(satir, dolu.shape[0] - 1)
+    m = np.zeros_like(dolu)
+    m[satir:] = dolu[satir:]
+    while True:
+        y = m.copy()
+        for s in (-1, 0, 1):
+            z = np.roll(m, s, 1)
+            y |= z
+            y[1:] |= z[:-1]
+            y[:-1] |= z[1:]
+        y &= dolu
+        if (y == m).all():
+            return m
+        m = y
 
 
 def araba_govde(t, x0, tb, w, renk, r, cam_=None, camsiz=False, bagaj=False, kapisiz=False):
