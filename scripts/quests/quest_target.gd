@@ -102,6 +102,24 @@ static func heal_x(tree: SceneTree, from_x: float, homeward := false) -> float:
 			best = x
 	return best
 
+## Geceyi dışarıda geçirecek liderin bekleyeceği ilk yardım noktası: eve doğru `reach_px` içinde kalanların eve en
+## yakını; öylesi yoksa en yakın nokta. Karargâh hepsinden yakınsa NAN.
+## `home_px`: Karargâh'a bundan yakın nokta yerleşim sayılır (`LeaderConfig.trip_home_px`).
+static func shelter_x(tree: SceneTree, from_x: float, reach_px: float, home_px: float) -> float:
+	var hq_x := SettlementBounds.hq_x(tree)
+	var best := NAN
+	for n in tree.get_nodes_in_group(StoryPoint.GROUP_HEAL):
+		var p := n as StoryPoint
+		var x := p.global_position.x
+		if not p.is_available() or not _is_reachable(tree, x) or absf(x - hq_x) <= home_px:
+			continue
+		if (x - from_x) * (hq_x - from_x) >= 0.0 and absf(x - from_x) <= reach_px and absf(x - hq_x) <= absf(from_x - hq_x) \
+				and (is_nan(best) or absf(x - hq_x) < absf(best - hq_x)):
+			best = x
+	if is_nan(best):
+		best = heal_x(tree, from_x)
+	return NAN if absf(best - hq_x) <= home_px else best
+
 ## Yerleşimden x'e kadar bütün bölgeler açık mı.
 static func _is_reachable(tree: SceneTree, x: float) -> bool:
 	var hq_x := SettlementBounds.hq_x(tree)

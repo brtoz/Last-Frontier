@@ -190,6 +190,7 @@ Lider dövüşür, ama sınırlı biçimde (KARARLAR 80; başlangıç sayıları
 - Hasarı askerinkinden düşüktür.
 - Mermisi ve canı kurulu Karargâh'ın yanında, çatışma yokken bedava dolar.
 - Aynı kural gece savunmasında ve gündüz keşifte geçerlidir.
+- Uzak yoldan dönerken duvara gece olmadan yetişemeyecek ya da geceyi dışarıda karşılayan lidere görev satırı ve ok en yakın ilk yardım noktasını gösterir; lider sabahı orada bekler (KARARLAR 113). O gece yerleşim lidersiz savunur.
 
 Oyuncunun asıl gücü karar vermek, konumunu seçmek ve topluluğu yönetmektir.
 
@@ -299,7 +300,7 @@ Birliklerin davranışları verilen görevlere göre değişmelidir.
 ## 6.6. Birlik Kaybı
 
 Birlikler saldırılarda yaralanabilir. Canı biten birlik çoğunlukla ölmez, bir basamak düşer (KARARLAR 109):
-- Asker silahını düşürür ve yaralı köylü olarak içeri kaçar. Silah sabah bedelsiz geri verilir.
+- Asker silahını düşürür ve yaralı köylü olarak içeri kaçar. Silah sabah bedelsiz geri verilir; tek dokunuş yerdeki öteki silahları da uygun köylülere dağıtır, köylü sayısı ikinin altına inmedikçe (KARARLAR 113).
 - Köylü, mühendis ve doktor (aynı gece ikinci kez vurulan asker de) kampa kaçar. Ertesi sabahtan sonra kamptan yiyecekle geri çağrılır.
 - Hikâye karakterleri, final gecesindeki herkes ve tedavi edilmeyen enfekteler gerçekten ölür.
 

@@ -636,6 +636,31 @@ func take_weapon(w: DroppedWeapon) -> bool:
 	w.take(u)
 	return true
 
+## Tek dokunuşta kaç silah verilir (`take_weapons`): dokunulan silah ve, köylü sayısı `UnitSetup.weapon_batch_workers`'ın
+## üstünde kaldıkça, sağlam köylüsü olan öteki silahlar. Dokunulan silah verilemiyorsa 0.
+func weapon_batch() -> int:
+	if weapon_block() != &"":
+		return 0
+	var fit := get_units(Const.ROLE_WORKER).filter(func(u: Unit) -> bool: return not u.has_pending_role() and not u.needs_care()).size()
+	var spare := _count_expected(Const.ROLE_WORKER) - 1 - setup.weapon_batch_workers
+	return 1 + maxi(mini(mini(weapons().size(), fit) - 1, spare), 0)
+
+## Dokunulan silahı ve yerdeki öteki silahları (yakından uzağa) birer sağlam köylüye verir (`weapon_batch` kadar).
+## Kaç silah verildiğini döndürür. Kurallar `take_weapon`'ınkidir: bedelsiz, yalnız sağlam köylü, son işçi kalır.
+func take_weapons(w: DroppedWeapon) -> int:
+	var left := weapon_batch()
+	if w == null or left == 0 or not take_weapon(w):
+		return 0
+	var others := weapons()
+	others.sort_custom(func(a: DroppedWeapon, b: DroppedWeapon) -> bool:
+		return absf(a.global_position.x - w.global_position.x) < absf(b.global_position.x - w.global_position.x))
+	var given := 1
+	for o in others:
+		if given >= left or not take_weapon(o):
+			break
+		given += 1
+	return given
+
 # --- Emir: Topla / Burada tut / Bırak (KARARLAR 89, 96) ---
 ## Tek düğme: peşinde kimse yoksa yakındakileri toplar; asker varsa liderin durduğu yerde (`x`) mevzilendirir
 ## (peşindeki köylüler işine döner), yalnız köylü varsa onları bırakır.

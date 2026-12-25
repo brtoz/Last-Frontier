@@ -80,8 +80,12 @@ func get_prompt() -> String:
 func pay_cost(_actor: Node) -> Dictionary:
 	return typed_cost(cost) if block_reason() == &"" else {}
 
+## Bedelinde mermi varsa eldeki mermi de yazar: mermi göstergesi HUD'da ilk günlerde yoktur (`HudUnlocks`).
 func get_title() -> String:
-	return "%s: %s → %s" % [tr(action_verb), UiStyle.role_name(from_role), UiStyle.role_name(to_role)]
+	var title := "%s: %s → %s" % [tr(action_verb), UiStyle.role_name(from_role), UiStyle.role_name(to_role)]
+	if typed_cost(cost).has(Const.RES_AMMO):
+		title = tr("%s (elde %d mermi)") % [title, ResourceManager.get_amount(Const.RES_AMMO)]
+	return title
 
 func _on_interact(_actor: Node) -> void:
 	if not has_candidate():

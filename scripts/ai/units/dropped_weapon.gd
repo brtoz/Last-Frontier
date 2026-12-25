@@ -1,7 +1,7 @@
 class_name DroppedWeapon
 extends Interactable
 ## Vurulan askerin düşürdüğü silah (KARARLAR 109). Yerde, duvarın içinde durur; gündüz lider dokununca (bedelsiz)
-## sağlam bir köylü gelip alır ve asker olur. Gece alınamaz: aynı gece asker geri kazanılmaz. Kurallar ve kayıt
+## sağlam bir köylü gelip alır ve asker olur; tek dokunuş yerdeki öteki silahları da uygun köylülere dağıtır. Gece alınamaz: aynı gece asker geri kazanılmaz. Kurallar ve kayıt
 ## UnitManager'dadır (`drop_weapon`, `take_weapon`, `weapon_block`).
 
 const GROUP := &"dropped_weapons"
@@ -45,11 +45,14 @@ func get_prompt() -> String:
 			return tr("Silahı alacak sağlam köylü yok")
 	return get_title()
 
+## Birden çok silah verilecekse sayısı da yazar: tek dokunuş hepsini dağıtır (`UnitManager.take_weapons`).
 func get_title() -> String:
-	return "%s: %s → %s" % [tr("Silahı geri ver"), UiStyle.role_name(Const.ROLE_WORKER), UiStyle.role_name(Const.ROLE_SOLDIER)]
+	var n := _manager().weapon_batch() if _manager() != null else 1
+	var verb := tr("Silahı geri ver") if n < 2 else tr("Silahları geri ver (%d)") % n
+	return "%s: %s → %s" % [verb, UiStyle.role_name(Const.ROLE_WORKER), UiStyle.role_name(Const.ROLE_SOLDIER)]
 
 func _on_interact(_actor: Node) -> void:
-	if not _manager().take_weapon(self):
+	if _manager().take_weapons(self) == 0:
 		deny()
 
 func _manager() -> UnitManager:

@@ -18,6 +18,8 @@ const OBJECT_GAP := 5.0
 const EDGE := 28.0
 ## Alçak nesnede (yığın, duvar iskelesi) şerit en az bu yükseklikte durur: yanındaki liderin yüzünü kapatmaz.
 const MIN_TOP := -52.0
+## İpucu kutusuyla şerit arasında kalan ek boşluk: iki koyu kutu birbirine değip tek kutu gibi okunmasın.
+const HINT_GAP := 4.0
 
 ## Ekrana dokununca etkileşim (TouchControls dokunuşu yakalar): daire çizilmez ve düğmenin kendisi
 ## dokunuş almaz. false: eski görünür düğme.
@@ -187,7 +189,7 @@ func _busy_rects() -> Array[Rect2]:
 			out.append(hud.hq_alarm.bar_rect().grow_side(SIDE_TOP, 16.0))
 	var hints := ui.get_node_or_null("HintOverlay") as HintOverlay
 	if hints != null and hints.is_showing():
-		out.append(hints.panel_rect())
+		out.append(hints.panel_rect().grow(HINT_GAP))
 	var rec := get_tree().get_first_node_in_group(RecordingPlayer.GROUP) as RecordingPlayer
 	if rec != null and rec.is_playing():
 		out.append(rec.panel_rect())

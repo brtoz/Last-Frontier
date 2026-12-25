@@ -45,6 +45,10 @@ const HORDE_FLAG := "besinci_gece"
 ## Kamptakilerin kimliği böyle başlar (`SurvivorCamp`).
 const CAMP_ID_PREFIX := "kamp_"
 
+## Şu an önerilen boş bina noktaları (ayrılan bedelin özeti → {düğüm kimliği → true}): `_open_plots`'un eşik payı için.
+## Ayrılan bedelle ve bedelsiz sorular ayrı tutulur: biri ötekinin önerisini silmesin.
+static var _offered_plots := {}
+
 static func applies(o: QuestObjective) -> bool:
 	return o != null and not DayNightManager.is_night() \
 		and (_is_horde(o) or (StringName(o.type) == QuestObjective.SURVIVE_NIGHTS and o.day_description != ""))
@@ -154,6 +158,27 @@ static func is_broken(tree: SceneTree) -> bool:
 	return _missing_walls(tree).any(func(i: Interactable) -> bool: return (i as BuildSite).was_destroyed) \
 			or not _loose_weapons(tree).is_empty() or not _urgent_stands(tree).is_empty()
 
+## Yerleşim ayakta mı: iki yanın en içteki duvarı kurulu ve savaşabilecek asker `prep_min_soldiers` ya da fazla.
+## Yıkılanı gidermeden uzağa çıkma muafiyeti yalnız böyle yerleşime tanınır (`DayTrip.holds_for_repairs`).
+static func is_stable(tree: SceneTree) -> bool:
+	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
+	if um == null or _fit_soldiers(um) < LEADER.prep_min_soldiers:
+		return false
+	var inner := {}  # yan (-1, 1) → merkeze en yakın duvar noktası
+	for n in tree.get_nodes_in_group(Const.GROUP_BUILD_SITES):
+		var s := n as BuildSite
+		if s == null or s.building_data == null or s.building_data.id != SettlementBounds.WALL_ID or not s.revealed:
+			continue
+		var side := signf(s.global_position.x - SettlementBounds.CENTER_X)
+		if not inner.has(side) or absf(s.global_position.x) < absf((inner[side] as BuildSite).global_position.x):
+			inner[side] = s
+	return inner.values().all(func(s: BuildSite) -> bool: return s.state == BuildSite.State.BUILT)
+
+## Savaşabilecek asker sayısı: bakım istemeyen askerler ve silaha yürüyen köylüler.
+static func _fit_soldiers(um: UnitManager) -> int:
+	return um.get_units().filter(func(u: Unit) -> bool:
+		return (u.role == Const.ROLE_SOLDIER and not u.needs_care()) or u.has_pending_role()).size()
+
 ## Savaşabilecek asker `LeaderConfig.prep_min_soldiers`'ın altındaysa (`prep_first_from_day`'den sonra) bedeli ödenebilen
 ## silah askıları; değilse boş.
 static func _urgent_stands(tree: SceneTree, reserve := {}) -> Array[Interactable]:
@@ -161,9 +186,7 @@ static func _urgent_stands(tree: SceneTree, reserve := {}) -> Array[Interactable
 	var um := tree.get_first_node_in_group(Const.GROUP_UNIT_MANAGER) as UnitManager
 	if um == null or DayNightManager.day < LEADER.prep_first_from_day or not _has_spare_worker(um):
 		return none
-	var fit := um.get_units().filter(func(u: Unit) -> bool:
-		return (u.role == Const.ROLE_SOLDIER and not u.needs_care()) or u.has_pending_role())
-	return none if fit.size() >= LEADER.prep_min_soldiers else affordable(_open_stands(tree), reserve)
+	return none if _fit_soldiers(um) >= LEADER.prep_min_soldiers else affordable(_open_stands(tree), reserve)
 
 ## İşçi askerden az kalmasın: gelir kesilir.
 static func _has_spare_worker(um: UnitManager) -> bool:
@@ -191,7 +214,22 @@ static func _open_plots(tree: SceneTree, reserve := {}) -> Array[Interactable]:
 				return []
 		elif is_empty and not s.is_locked() and not s.is_gated() and not s.missing_builder():
 			out.append(s)
-	return affordable(out, reserve)
+	# Eşik payı: nokta ancak bedelinden `prep_build_margin` fazlası varken önerilir, önerildikten sonra bedeli ödenebildikçe
+	# kalır. Stok bedelin çevresinde oynarken satır "bina kur" ile "duvarları güçlendir" arasında gidip gelmesin.
+	var margin := {}
+	for type: StringName in reserve:
+		margin[type] = int(reserve[type])
+	for type: StringName in [Const.RES_WOOD, Const.RES_METAL, Const.RES_FOOD]:
+		margin[type] = int(margin.get(type, 0)) + LEADER.prep_build_margin
+	var offered: Dictionary = _offered_plots.get(reserve.hash(), {})
+	var kept: Array[Interactable] = []
+	var ids := {}
+	for s: BuildSite in affordable(out, reserve):
+		if offered.has(s.get_instance_id()) or ResourceManager.can_afford(_with_reserve(s.pay_cost(null), margin)):
+			kept.append(s)
+			ids[s.get_instance_id()] = true
+	_offered_plots[reserve.hash()] = ids
+	return kept
 
 ## Önerilen araştırması (`ResearchManager.suggested`) başlatılabilen masa.
 static func _research_desks(tree: SceneTree, reserve := {}) -> Array[Interactable]:

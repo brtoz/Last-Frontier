@@ -559,7 +559,7 @@ func refresh_population() -> void:
 	_pop_icon.tooltip_text = tr("Nüfus: %d/%d") % [pop, cap]
 	# Sınıra ulaşıldığı an bir kez bildirilir (sınır artınca ya da biri ölünce sıfırlanır).
 	if full and not _pop_full and _status_ready:
-		notify(tr("Nüfus sınırı doldu (%d/%d): Karargâhı geliştir") % [pop, cap], UiStyle.WARN)
+		notify(tr("Nüfus sınırı doldu (%d/%d): Karargâh'ı geliştir") % [pop, cap], UiStyle.WARN)
 	_pop_full = full
 
 ## Dalga yönü oklarını (`WaveArrows`), kalan zombi sayısını ve büyük dalga duyurusunu yeniler.
@@ -618,14 +618,14 @@ func _on_player_revived(bag_lost: bool) -> void:
 		notify(tr("Çantandakiler kayboldu"), UiStyle.WARN)
 
 func _on_unit_infected(unit: Node) -> void:
-	notify(tr("%s enfekte oldu: doktor ve ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
+	notify(tr("%s enfekte oldu: doktor iyileştirir, ilaç hızlandırır") % UiStyle.unit_label(unit), UiStyle.BAD)
 
 ## A1: tedavisiz enfekte birliğin ölümüne `days_left` gün doğumu kaldı.
 func _on_infection_warning(unit: Node, days_left: int) -> void:
 	if days_left <= 1:
-		notify(tr("%s yarın ölebilir: doktor ve ilaç gerekli") % UiStyle.unit_label(unit), UiStyle.BAD)
+		notify(tr("%s yarın ölebilir: doktor gerekli, ilaç hızlandırır") % UiStyle.unit_label(unit), UiStyle.BAD)
 	else:
-		notify(tr("%s %d gün sonra ölecek, ilaç gerekli") % [UiStyle.unit_label(unit), days_left], UiStyle.BAD)
+		notify(tr("%s %d gün sonra ölebilir: doktor gerekli, ilaç hızlandırır") % [UiStyle.unit_label(unit), days_left], UiStyle.BAD)
 
 # --- Görev ---
 ## Etkin ana görev (yoksa ilk etkin görev); QuestManager yoksa null.
@@ -701,8 +701,11 @@ func _on_food_distributed(_fed: int, hungry: int) -> void:
 func _on_unit_injured(unit: Node) -> void:
 	notify(tr("%s yaralandı") % _unit_name(unit), UiStyle.WARN)
 
+## Hikâye karakteri (Kemal, Leyla) adıyla anılır: kimin öldüğü anlaşılır.
 func _on_unit_died(unit: Node) -> void:
-	notify(tr("%s öldü") % _unit_name(unit), UiStyle.BAD)
+	var sd := StoryDirector.find(get_tree())
+	var who := sd.character_name(unit) if sd != null else ""
+	notify(tr("%s öldü") % (who if who != "" else _unit_name(unit)), UiStyle.BAD)
 
 static func _unit_name(unit: Node) -> String:
 	var role = unit.get("role") if unit != null else null

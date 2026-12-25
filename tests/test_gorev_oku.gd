@@ -308,6 +308,9 @@ func _test_horde_day(line: Callable, goal: String, kemal: float) -> void:
 	DayNightManager.day = 10
 	check(line.call(1.0, hq_x) == "Görev: Geceye hazırlan: duvarları güçlendir" and DayTrip.is_home(get_tree(), qm.target_x(&"bolum5_askeri_bolge", hq_x)), "10. gün hazırlık: %s" % hud.quest_text())
 	check(line.call(60.0, hq_x + 300.0) == "Görev: Geceye hazırlan: duvarları güçlendir", "gün boyu değişmez: %s" % hud.quest_text())
+	# Büyük günün sabahını yolda karşılayan (gecelemiş) lider de eve çağrılır.
+	qm._trip = DayTrip.new()
+	check(line.call(2.0, kemal - 1500.0) == "Görev: Gece olmadan yerleşime dön", "büyük günde yoldaki lider eve çağrılır: %s" % hud.quest_text())
 	check(line.call(90.0, kemal - 50.0).contains(goal), "yine de giden, hedefin dibinde geri çağrılmaz")
 	DayNightManager.day = 11
 	check(line.call(1.0, hq_x).contains(goal), "ertesi sabah hedef: %s" % hud.quest_text())
@@ -575,7 +578,8 @@ func _test_goods() -> void:
 	# Eve dönen lider, vakit dolmuşken yolunun üstündeki ilacın dibinden geçse de oraya çevrilmez; gece de aranmaz.
 	player.global_position.x = found[0].global_position.x + 60.0
 	DayNightManager.phase_time = DayNightManager.day_length - 5.0
-	check(qm.is_deferred(Q7) and qm.guide(Q7).description == "Gece olmadan yerleşime dön", "akşam ilacın yanında da eve: %s" % qm.guide(Q7).description)
+	check(qm.is_deferred(Q7) and (qm.guide(Q7).description == "Gece olmadan yerleşime dön" or qm.is_sheltering(Q7)) \
+			and not is_equal_approx(qm.target_x(Q7, player.global_position.x), found[0].global_position.x), "akşam ilacın yanında da eve ya da gecelemeye: %s" % qm.guide(Q7).description)
 	player.global_position.x = hq_x
 	check(qm.is_deferred(Q7), "evde akşam ilaç aranmaz")
 	DayNightManager.phase_time = 5.0
@@ -661,7 +665,7 @@ func _test_paid_obstacle() -> void:
 	check(hud.quest_text() == "Görev: Geceyi duvarın arkasında bekle", "gece köylüler sığınakta: %s" % hud.quest_text())
 	player.global_position.x = x - 60.0
 	hud._process(Hud.POLL_SEC)
-	check(hud.quest_text() == "Görev: Yerleşime dön: gece dışarısı tehlikeli", "engeli ödeyip geceye kalan lider eve çağrılır: %s" % hud.quest_text())
+	check(hud.quest_text().contains("ilk yardım noktasında"), "engeli ödeyip geceye kalan lider yakındaki ilk yardımda geceler: %s" % hud.quest_text())
 	player.global_position.x = _site("Headquarters").global_position.x
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	JobBoard.cancel(bridge.job)
@@ -713,7 +717,8 @@ func _test_day_trip() -> void:
 	check(not line.call(full - 3.0, hq_x).contains(goal), "yerleşime dönünce izin biter: %s" % hud.quest_text())
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
 	check(line.call(1.0, hq_x) == "Görev: Geceyi duvarın arkasında bekle", "gece uzak hedefe yollanmaz: %s" % hud.quest_text())
-	check(line.call(1.0, 3000.0) == "Görev: Yerleşime dön: gece dışarısı tehlikeli", "gece dışarıda: %s" % hud.quest_text())
+	check(line.call(1.0, hq_x + cfg.trip_home_px + 200.0) == "Görev: Yerleşime dön: gece dışarısı tehlikeli", "gece yerleşimin yakınında: %s" % hud.quest_text())
+	check(line.call(1.0, 3000.0) == "Görev: Yerleşime yetişemezsin: geceyi ilk yardım noktasında geçir", "gece uzakta: %s" % hud.quest_text())
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	DayNightManager.day = 8
 	check(line.call(1.0, hq_x).contains(goal) and is_equal_approx(qm.target_x(Q5, hq_x), kemal), "sabah hedef geri gelir: %s" % hud.quest_text())
@@ -743,7 +748,8 @@ func _test_day_trip() -> void:
 	# Yerleşimin bölgesindeki hedef akşam da durur; ödenmemiş köprünün bedeli hazırlığa harcatılmaz.
 	DayNightManager.day = 16
 	qm._active.assign([{"id": QH, "objective": 3, "progress": 0}])
-	check(line.call(full - 5.0, 3000.0) == "Görev: Yerleşime dön", "yerleşimdeki hedef bırakılmaz: %s" % hud.quest_text())
+	check(line.call(full - 60.0, 3000.0) == "Görev: Yerleşime dön", "yerleşimdeki hedef bırakılmaz: %s" % hud.quest_text())
+	check(line.call(full - 5.0, 3000.0) == "Görev: Yerleşime yetişemezsin: geceyi ilk yardım noktasında geçir", "duvara yetişemeyecek lider yolda geceler: %s" % hud.quest_text())
 	qm._active.assign([{"id": Q5, "objective": 0, "progress": 0}])
 	line.call(1.0, hq_x)
 	var bridge: RegionObstacle = qm.main_targets()[0]
@@ -760,13 +766,13 @@ func _test_day_trip() -> void:
 	check(2.0 * absf(far - hq_x) / player.speed > full, "şehirdeki hedef bir güne sığmaz (%.0f)" % far)
 	var text: String = line.call(cfg.trip_open_sec - 1.0, hq_x)
 	check(not text.contains("Geceye"), "sabah gösterilir: %s" % text)
-	check(text.contains("Dönüş geceye kalabilir"), "sığmayan hedefte dönüş uyarısı: %s" % text)
+	check(text.contains("Dönüş geceye kalır, yolda gecelersin"), "sığmayan hedefte dönüş uyarısı: %s" % text)
 	check(line.call(cfg.trip_open_sec + 30.0, hq_x + 31.0 * player.speed) == text, "yoldaki geri çağrılmaz: %s" % hud.quest_text())
 	# Sığmayan hedefe zamanında çıkan, yolda çok oyalansa da gün boyunca hedefi görür; gece olunca dönmesi söylenir.
 	var road := hq_x + signf(far - hq_x) * 2000.0
 	check(line.call(full - 20.0, road) == text, "sığmayan hedefin yolunda oyalanan geri çağrılmaz: %s" % hud.quest_text())
 	DayNightManager.phase = DayNightManager.Phase.NIGHT
-	check(line.call(1.0, road) == "Görev: Yerleşime dön: gece dışarısı tehlikeli", "sığmayan hedefin yolunda gece: %s" % hud.quest_text())
+	check(line.call(1.0, road) == "Görev: Yerleşime yetişemezsin: geceyi ilk yardım noktasında geçir", "sığmayan hedefin yolunda gece: %s" % hud.quest_text())
 	DayNightManager.phase = DayNightManager.Phase.DAY
 	DayNightManager.day = 12
 	line.call(1.0, hq_x)
@@ -781,7 +787,7 @@ func _test_day_trip() -> void:
 	await _stock(Const.RES_FUEL, 99)
 	check(DayTrip.path(hq_x, far, vehicle) < 0.5 * absf(far - hq_x), "araçla yol kısalır: %.0f" % DayTrip.path(hq_x, far, vehicle))
 	DayNightManager.day = 13
-	check(line.call(cfg.trip_open_sec + 1.0, hq_x) == text.replace(". Dönüş geceye kalabilir", ""), "araçla hedef açık kalır: %s" % hud.quest_text())
+	check(line.call(cfg.trip_open_sec + 1.0, hq_x) == text.replace(". Dönüş geceye kalır, yolda gecelersin", ""), "araçla hedef açık kalır: %s" % hud.quest_text())
 	vehicle.state = Vehicle.State.BROKEN
 	# Yerleşimden uzakta düşen lider aynı gün yeniden yollanmaz; yerleşimde düşen yollanır, sabah hedef geri gelir.
 	qm._active.assign([{"id": Q5, "objective": 1, "progress": 0}])
@@ -799,11 +805,70 @@ func _test_day_trip() -> void:
 	_test_healing(line, goal, kemal)
 	_test_way_healing(line)
 	_test_settle(line, goal)
+	_test_shelter(line)
 	DayNightManager.day = day
 	DayNightManager.phase_time = clock
 	DayNightManager.running = was_running
 	qm._active.assign(active)
 	hud.refresh_quest()
+
+## Eve yetişemeyen ya da geceyi dışarıda karşılayan lider en yakın ilk yardım noktasında sabahı bekler (KARARLAR 113).
+func _test_shelter(line: Callable) -> void:
+	const FAR := &"bolum9_gercek"
+	const GO := "Görev: Yerleşime yetişemezsin: geceyi ilk yardım noktasında geçir"
+	const STAY := "Görev: Sabahı ilk yardım noktasında bekle"
+	var hq_x := _site("Headquarters").global_position.x
+	var full := DayNightManager.day_length
+	var speed := player.speed
+	var wall := SettlementBounds.edge_x(get_tree(), 1.0)
+	var aid := {}
+	for nm: String in ["Kasaba", "Askeri", "Sanayi"]:
+		aid[nm] = (map.get_node("Regions/%s/StoryMarkers/IlkYardim" % nm) as Node2D).global_position.x
+	for id: StringName in [&"kasaba", &"askeri", &"sanayi", &"sehir"]:
+		RegionManager.unlock(id)
+	player.health.set_health(player.health.max_health)
+	# Uzak hedefi yarına kalmış lider eve dönüyor: süre duvara yetiyorsa eve, yetmiyorsa yolundaki noktaya.
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	DayNightManager.day = 41
+	qm._active.assign([{"id": FAR, "objective": 1, "progress": 0}])
+	line.call(full - 30.0, hq_x)
+	var from: float = float(aid["Sanayi"]) - 300.0
+	var need := (from - wall) / speed
+	DayNightManager.day_length = need + 200.0
+	check(line.call(190.0, from) == "Görev: Gece olmadan yerleşime dön" and not qm.is_sheltering(FAR), "duvara yetişen eve çağrılır: %s" % hud.quest_text())
+	# Yetişemiyor: gece olmadan varabileceği, eve en yakın nokta.
+	var left := (from - float(aid["Askeri"])) / speed + 3.0
+	check(line.call(DayNightManager.day_length - left, from) == GO, "yetişemeyen geceler: %s" % hud.quest_text())
+	check(is_equal_approx(qm.target_x(FAR, from), aid["Askeri"]), "gece olmadan varılan, eve en yakın nokta: %.0f" % qm.target_x(FAR, from))
+	check(qm.main_targets().is_empty() and qm.main_build_sites().is_empty(), "gecelerken başka hedef gösterilmez")
+	left = (from - float(aid["Kasaba"])) / speed + 3.0
+	line.call(DayNightManager.day_length - left, from)
+	check(is_equal_approx(qm.target_x(FAR, from), aid["Kasaba"]), "süre yetiyorsa daha yakındaki nokta: %.0f" % qm.target_x(FAR, from))
+	DayNightManager.day_length = full
+	# Noktaya varınca satır beklemeyi söyler; gece seçilen yer sabaha kadar değişmez.
+	check(line.call(full - 2.0, float(aid["Kasaba"]) + 20.0) == STAY, "noktada: %s" % hud.quest_text())
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	check(line.call(5.0, float(aid["Kasaba"]) + 20.0) == STAY, "gece noktada bekler: %s" % hud.quest_text())
+	check(line.call(6.0, float(aid["Kasaba"]) - 700.0) == GO and is_equal_approx(qm.target_x(FAR, 0.0), aid["Kasaba"]), "gece seçilen yer değişmez: %s" % hud.quest_text())
+	check(line.call(8.0, hq_x) == "Görev: Geceyi duvarın arkasında bekle" and not qm.is_sheltering(FAR), "eve varınca biter: %s" % hud.quest_text())
+	# Yerleşimin yakınında gece: en yakın yer Karargâh, lider eve çağrılır.
+	check(line.call(9.0, hq_x + DayTrip.CONFIG.trip_home_px + 100.0) == "Görev: Yerleşime dön: gece dışarısı tehlikeli", "yakındaki eve çağrılır: %s" % hud.quest_text())
+	line.call(10.0, float(aid["Askeri"]) + 200.0)
+	check(qm.is_sheltering(FAR) and is_equal_approx(qm.target_x(FAR, 0.0), aid["Askeri"]), "gece uzakta en yakın nokta")
+	# Sabah nokta bırakılır.
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	DayNightManager.day = 42
+	check(not line.call(1.0, float(aid["Askeri"])).contains("ilk yardım noktasında"), "sabah yola devam: %s" % hud.quest_text())
+	# Yolunun gerisinde kalan noktaya yalnız duvara çok geç kalacak lider çevrilir.
+	var near := wall + (DayTrip.CONFIG.shelter_late_sec + 9.0) * speed
+	check(near < float(aid["Kasaba"]) and line.call(full - 10.0, near) == "Görev: Gece olmadan yerleşime dön", "az farkla geç kalan eve yürür: %s" % hud.quest_text())
+	check(line.call(full - 2.0, near).contains("ilk yardım noktasında") and is_equal_approx(qm.target_x(FAR, near), aid["Kasaba"]), "çok geç kalan gerideki noktaya döner: %s" % hud.quest_text())
+	# Yolu kapalı bölgedeki nokta seçilmez.
+	var sanayi := RegionManager.get_region(&"sanayi")
+	var was_open := sanayi.is_unlocked
+	sanayi.is_unlocked = false
+	check(not is_equal_approx(QuestTarget.shelter_x(get_tree(), float(aid["Sanayi"]) - 100.0, 0.0, DayTrip.CONFIG.trip_home_px), aid["Sanayi"]), "kapalı bölgenin noktası seçilmez")
+	sanayi.is_unlocked = was_open
 
 ## "Dört askere ulaş": önce Kışla, köylü azsa kamp, sonra silah askısı.
 func _test_four_soldiers() -> void:

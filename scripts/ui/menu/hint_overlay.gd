@@ -49,7 +49,7 @@ const CONTEXT_HINTS: Array = [
 	[WEAPON, "Vurulan asker köylü oldu, silahı duvarın içinde yerde. Silaha dokun: bir köylü alır, yeniden asker olur."],  # i18n
 	[REFUGEE, "Vurulan köylü kampa kaçtı. Orada yiyecek verip geri çağırabilirsin."],  # i18n
 	[HORDE, "Yarın gece büyük sürü geliyor: duvarları güçlendir, asker topla."],  # i18n
-	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."],  # i18n
+	[&"population", "Nüfus sınırı doldu. Yeni insanlar için Karargâh'ı geliştir."],  # i18n
 ]
 ## B1: olay ipucu istendikten sonra ve iki ipucu arasında bekleme (oyun saniyesi).
 @export var context_delay := 1.0
@@ -69,6 +69,8 @@ const CONTEXT_HINTS: Array = [
 @export var run_after := 700.0
 ## Ateş ipucu için zombinin uzaklığı (px): görünür ama henüz menzilde değil.
 @export var fire_range := 280.0
+## Moral ipucu bu günden önce yalnız moral düşük kademeye inerse çıkar.
+@export var morale_from_day := 4
 ## Hareket ipucu yalnız bu bölüme kadar (StoryState.chapter <= bu değer) gösterilir.
 @export var max_chapter := 1
 @export var edge_margin := MenuLayout.DEFAULT_MARGIN
@@ -101,6 +103,8 @@ var _refused: Node = null
 ## B1: gösterilmeyi bekleyen ipuçları.
 var _queue: Array[StringName] = []
 var _ctx_wait := 0.0
+## Son bilinen moral; kayıt yüklenirken gelen değişim düşüş sayılmaz.
+var _morale := 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -126,6 +130,7 @@ func _ready() -> void:
 	EventBus.building_completed.connect(_on_building_completed)
 	_sync.call_deferred()
 	# B1: olay ipuçlarının tetikleri
+	_morale = Settlement.morale
 	EventBus.morale_changed.connect(_on_morale_changed)
 	EventBus.unit_infected.connect(func(_u: Node) -> void: request_hint(&"infection"))
 	EventBus.day_started.connect(func(_d: int) -> void:
@@ -358,8 +363,12 @@ func request_hint(id: StringName) -> bool:
 func queued_hints() -> Array[StringName]:
 	return _queue.duplicate()
 
-func _on_morale_changed(_value: float, tier: StringName) -> void:
-	if tier != Settlement.TIER_NORMAL:
+## Moral ipucu ilk düşüşte çıkar (kademe değişmesini beklemez, yükselişte çıkmaz): oyuncu nedenini o an merak eder.
+## İlk günlerde yalnız düşük kademeye inerse: o günler sade kalır.
+func _on_morale_changed(value: float, tier: StringName) -> void:
+	var is_drop := value < _morale - 0.01 and not SaveManager.is_loading()
+	_morale = value
+	if is_drop and (DayNightManager.day >= morale_from_day or tier == Settlement.TIER_LOW):
 		request_hint(&"morale")
 
 func _on_building_completed(b: Node) -> void:

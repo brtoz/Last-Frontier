@@ -155,6 +155,9 @@ func get_title() -> String:
 		title = tr("%s Sv.%d") % [title, level() + 1]
 		var ld := next_level_data()
 		var effect := ld.effect_text() if ld != null else ""
+		# Karargâh'ın asıl getirisi nüfus sınırıdır: oyuncu neden geliştireceğini istemde görür.
+		if ld != null and building_data.id == SettlementBounds.HQ_ID:
+			effect = tr("nüfus %d") % Settlement.cap_at(level() + 1) + ("" if effect == "" else ", " + effect)
 		if effect != "":
 			title += ": " + effect
 	if missing_builder():

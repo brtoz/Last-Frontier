@@ -21,8 +21,13 @@ const TEXT_NIGHT_OUT := "Yerleşime dön: gece dışarısı tehlikeli"  # i18n
 ## Uzak hedef açık ama lider yaralı.
 const TEXT_HEAL := "Yaralısın: önce Karargâh'ın yanında iyileş"  # i18n
 const TEXT_HEAL_NEAR := "Yaralısın: yakındaki ilk yardımda iyileş"  # i18n
+## Lider eve gece olmadan yetişemiyor ya da gece dışarıda: ilk yardım noktasında sabahı bekler.
+const TEXT_SHELTER := "Yerleşime yetişemezsin: geceyi ilk yardım noktasında geçir"  # i18n
+const TEXT_SHELTER_WAIT := "Sabahı ilk yardım noktasında bekle"  # i18n
 ## Gidiş dönüşü bir güne sığmayan hedefin metnine eklenir.
-const TEXT_LATE := "%s. Dönüş geceye kalabilir"  # i18n
+const TEXT_LATE := "%s. Dönüş geceye kalır, yolda gecelersin"  # i18n
+## Bu kadar (px) yakınındaki lider ilk yardım noktasına varmış sayılır (noktanın iyileştirme yarıçapı).
+const SHELTER_NEAR_PX := 60.0
 const FINAL_FLAG := "final_gecesi_tamam"
 
 ## Görev verilerinin klasörü (boş: yalnızca register/quests ile eklenenler).
@@ -234,6 +239,9 @@ func guide(quest_id: StringName) -> Dictionary:
 	if is_healing(quest_id):
 		p.goal = 1
 		p.description = UiStyle.tx(TEXT_HEAL if DayTrip.is_home(get_tree(), _heal_x(quest_id)) else TEXT_HEAL_NEAR)
+	elif is_sheltering(quest_id):
+		p.goal = 1
+		p.description = UiStyle.tx(TEXT_SHELTER_WAIT if absf(_shelter_x(quest_id) - _player_x()) <= SHELTER_NEAR_PX else TEXT_SHELTER)
 	elif is_deferred(quest_id):
 		p.goal = 1
 		p.description = _deferred_text(quest_id)
@@ -269,7 +277,7 @@ func is_deferred(quest_id: StringName) -> bool:
 ## Uzak hedef, gecenin yıktığı giderilene kadar bekliyor mu (`DayTrip.holds_for_repairs`).
 func _is_held(quest_id: StringName) -> bool:
 	return _is_trip(quest_id) and not DayTrip.is_home(get_tree(), _trip_x(quest_id)) and \
-			_trip.holds_for_repairs(get_tree(), NightPrep.is_broken(get_tree()))
+			_trip.holds_for_repairs(get_tree(), NightPrep.is_broken(get_tree()), NightPrep.is_stable(get_tree()))
 
 ## Hedef yarına kalmışken hazırlıkta harcanmayacak bedel. Yıkılan giderilirken hiçbir şey ayrılmaz: önce o gelir.
 func _reserve(quest_id: StringName) -> Dictionary:
@@ -293,6 +301,17 @@ func is_healing(quest_id: StringName) -> bool:
 		return _trip.needs_way_healing(get_tree(), QuestTarget.heal_x(get_tree(), _player_x(), true)) \
 				or (not DayTrip.is_home(get_tree(), _trip_x(quest_id)) and _trip.needs_prep_healing(get_tree()))
 	return _is_trip(quest_id) and _trip.needs_healing(get_tree(), quest_id, _trip_x(quest_id))
+
+## Lider geceyi dışarıda, ilk yardım noktasında mı geçirmeli (`DayTrip.shelter_x`): eve çağrılmış ama gece olmadan
+## yetişemiyor ya da gece dışarıda kalmış.
+func is_sheltering(quest_id: StringName) -> bool:
+	return not is_nan(_shelter_x(quest_id))
+
+func _shelter_x(quest_id: StringName) -> float:
+	if _objective(quest_id) == null or not is_inside_tree():
+		return NAN
+	return _trip.shelter_x(get_tree(), _is_homeward(quest_id), func(x: float, reach: float) -> float:
+		return QuestTarget.shelter_x(get_tree(), x, reach, DayTrip.CONFIG.trip_home_px))
 
 ## Etkin hedef yerleşimin dışında olabilen bir yer mi.
 func _is_trip(quest_id: StringName) -> bool:
@@ -373,7 +392,7 @@ func main_targets() -> Array:
 	var out: Array = []  # türsüz: `has()` başka türden nesneyle de sorulur
 	if o == null or not is_inside_tree():
 		return out
-	if is_healing(id):
+	if is_healing(id) or is_sheltering(id):
 		return out
 	var waiting := QuestTarget.is_being_cleared(get_tree(), o)
 	if waiting or is_deferred(id):
@@ -419,6 +438,8 @@ func target_x(quest_id: StringName, from_x: float) -> float:
 		return NAN
 	if is_healing(quest_id):
 		return _heal_x(quest_id)
+	if is_sheltering(quest_id):
+		return _shelter_x(quest_id)
 	if is_deferred(quest_id):
 		return QuestTarget.home_x(get_tree(), from_x, _reserve(quest_id), DayTrip.is_home(get_tree(), _player_x()) and NightPrep.is_evening())
 	var source := QuestTarget.goods_source(get_tree(), o, from_x)

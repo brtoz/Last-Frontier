@@ -465,12 +465,55 @@ func _test_held(qm: QuestManager, wall: BuildSite, far: StringName) -> void:
 		ResourceManager.spend({Const.RES_WOOD: ResourceManager.get_amount(Const.RES_WOOD)})
 		ResourceManager.add(Const.RES_WOOD, wood)
 		check(qm.is_deferred(far) and qm._reserve(far).is_empty() and qm.main_targets().has(wall), "%d odunla satır yıkık duvarı gösterir: %s" % [wood, qm.guide(far).description])
-	DayNightManager.day = 32
-	check(not qm.is_deferred(far), "ikinci gün beklemez")
-	DayNightManager.day = 33
-	check(qm.is_deferred(far), "ertesi gün yine sorar")
+	# İç duvar yıkıkken muafiyet yok (KARARLAR 113): art arda günlerde de bekler, ama en çok `prep_hold_max_days` gün.
+	check(not NightPrep.is_stable(get_tree()), "iç duvarı yıkık yerleşim ayakta sayılmaz")
+	for d in range(1, DayTrip.CONFIG.prep_hold_max_days):
+		DayNightManager.day = 31 + d
+		check(qm.is_deferred(far), "iç duvar yıkıkken %d. gün de bekler" % (d + 1))
+	# Gidermek geç bitti: sıradan günde hedef yarına kalır.
+	var late := DayNightManager.day_length * 0.6
+	DayNightManager.phase_time = late
+	wall._spawn_building(-1.0, {}, 1)
+	check(not NightPrep.is_broken(get_tree()) and qm.is_deferred(far), "geç biten onarımdan sonra hedef yarına kalır")
+	wall.building.health.take_damage(99999.0)
+	await _physics(2)
+	# Sınırdan sonraki gün: yıkılan yine önce giderilir, ama giderilince hedef saate bakılmadan açılır (hikâye durmaz).
+	DayNightManager.day = 31 + DayTrip.CONFIG.prep_hold_max_days
+	DayNightManager.phase_time = 1.0
+	check(qm.is_deferred(far) and qm.main_targets().has(wall), "sınırdan sonra da önce yıkık duvar")
+	DayNightManager.phase_time = late
+	check(qm.is_deferred(far), "geç saatte de önce duvar")
+	wall._spawn_building(-1.0, {}, 1)
+	check(not qm.is_deferred(far) and qm.guide(far).description.contains("gecelersin"), "giderilince geç de olsa yol açılır: %s" % qm.guide(far).description)
+	DayNightManager.phase = DayNightManager.Phase.NIGHT
+	check(qm.is_deferred(far), "gece yola çıkılmaz")
+	DayNightManager.phase = DayNightManager.Phase.DAY
+	DayNightManager.phase_time = 1.0
+	# Yalnız dış duvarı yıkılan, askeri yeten yerleşimde ikinci gün beklenmez.
+	var outer := map.get_node("BuildSites/WallLeft") as BuildSite
+	outer.set_revealed(true)
+	outer._spawn_building(-1.0, {}, 1)
+	await _physics(2)
+	outer.building.health.take_damage(99999.0)
+	await _physics(2)
+	ResourceManager.add(Const.RES_WOOD, 60)
+	ResourceManager.add(Const.RES_METAL, 60)
+	qm._trip = DayTrip.new()
+	DayNightManager.day = 40
+	check(outer.was_destroyed and NightPrep.is_broken(get_tree()) and NightPrep.is_stable(get_tree()), "dış duvar yıkık, yerleşim ayakta")
+	check(qm.is_deferred(far), "ilk gün önce duvar")
+	DayNightManager.day = 41
+	check(not qm.is_deferred(far), "ayaktaki yerleşimde ikinci gün beklemez")
+	# Aynı durumda asker azsa muafiyet yok.
+	var soldiers := um.get_units(S)
+	for u: Unit in soldiers:
+		u.injured = true
+	check(not NightPrep.is_stable(get_tree()) and qm.is_deferred(far), "sağlam asker azken ikinci gün de bekler")
+	for u: Unit in soldiers:
+		u.injured = false
+	check(not qm.is_deferred(far), "askerler iyileşince yol açılır")
 	qm._trip._went_out = true
-	DayNightManager.day = 34
+	DayNightManager.day = 42
 	check(qm.is_deferred(far), "dün yola çıkılabildiyse bugün önce duvar")
 
 func _test_morale() -> void:

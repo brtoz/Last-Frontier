@@ -26,6 +26,8 @@ const QUEST_BRUTE := &"yan_brute"
 const QUEST_WALL_REPAIR := &"yan_duvar_onarimi"
 
 const SPECIAL_CHARACTERS: Array[String] = ["kemal", "leyla"]
+## Bildirimlerde yazılan adları (ölüm bildirimi rol yerine adı söyler).
+const CHARACTER_NAMES := {&"kemal": "Usta Kemal", &"leyla": "Dr. Leyla"}  # i18n
 const NOTES_SPEAKER := "Leyla'nın Notları"  # i18n
 const FLAG_NOTES_INTRO := &"leyla_notlari_anildi"
 
@@ -60,6 +62,8 @@ var ending_id: StringName = &""
 var last_epilogue := ""
 
 var _tracked: Dictionary = {}          # survivor_id -> Unit
+## Ölen karakterler: birliğin düğüm kimliği → survivor_id (kayda girmez; yalnız ölüm anındaki bildirim için).
+var _fallen: Dictionary = {}
 var _night_running := false
 var _night_building_lost := false
 var _night_wall_lost := false
@@ -134,6 +138,14 @@ func character_status(survivor_id: String) -> StringName:
 func is_character(unit: Node) -> bool:
 	return _tracked.values().has(unit)
 
+## Hikâye karakterinin adı (çevrilmiş); sıradan birlikte boş. Ölen karakter de adıyla anılır: ölüm bildirimi bu
+## düğümden önce ya da sonra işlenebilir.
+func character_name(unit: Node) -> String:
+	if unit == null:
+		return ""
+	var id := StringName(String(_tracked.find_key(unit)) if _tracked.values().has(unit) else String(_fallen.get(unit.get_instance_id(), "")))
+	return tr(CHARACTER_NAMES[id]) if CHARACTER_NAMES.has(id) else ""
+
 func tracked_unit(survivor_id: String) -> Node:
 	var u: Variant = _tracked.get(survivor_id)
 	return u if u != null and is_instance_valid(u) else null
@@ -152,6 +164,7 @@ func _on_unit_died(unit: Node) -> void:
 	for id in _tracked.keys():
 		if _tracked[id] == unit:
 			_tracked.erase(id)
+			_fallen[unit.get_instance_id()] = id
 			StoryState.set_flag(StringName(String(id) + "_oldu"))
 
 func _on_population_changed(counts: Dictionary) -> void:

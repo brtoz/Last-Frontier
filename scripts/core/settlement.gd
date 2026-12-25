@@ -74,9 +74,13 @@ func population() -> int:
 	return n
 
 func population_cap() -> int:
-	if hq_level <= 0 or config.hq_caps.is_empty():
+	return cap_at(hq_level)
+
+## Karargâh `level` seviyesindeyken nüfus sınırı (0: Karargâh yok).
+func cap_at(level: int) -> int:
+	if level <= 0 or config.hq_caps.is_empty():
 		return config.no_hq_cap
-	return config.hq_caps[mini(hq_level, config.hq_caps.size()) - 1]
+	return config.hq_caps[mini(level, config.hq_caps.size()) - 1]
 
 func set_hq_level(level: int) -> void:
 	if level == hq_level:

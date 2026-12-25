@@ -39,6 +39,16 @@ extends Resource
 ## Aynı günden başlayarak savaşabilecek asker (yaralı ve enfekte sayılmaz) bu sayının altındaysa satır, ödenebilen silah
 ## askısını duvar onarımından ve yükseltmeden önce gösterir.
 @export var prep_min_soldiers := 6
+## Yıkılanı gidermek yüzünden lider bu kadar gün üst üste uzağa çıkamadıysa, sonraki gün giderdikten sonra hedef günün
+## saatine bakılmadan açılır.
+@export var prep_hold_max_days := 3
+## Hazırlık satırı boş bina noktasını ancak bedelinin her kaynağından bu kadar fazlası varken önerir; önerdikten sonra
+## bedel ödenebildikçe öneri kalır (eşik payı).
+@export var prep_build_margin := 4
+## Eve dönen lider gece olmadan duvara bu kadar saniye payla yetişemeyecekse yolundaki ilk yardım noktasında geceler.
+@export var shelter_margin_sec := 5.0
+## Duvara gece olduktan en çok bu kadar saniye sonra varacak lider, yolunun gerisinde kalan noktaya çevrilmez, eve yürür.
+@export var shelter_late_sec := 5.0
 
 @export_group("Koşu")
 ## Koşmak için parmağın çubuğun dış halkasında (`VirtualJoystick.run_ring`) kesintisiz durması gereken süre (sn).

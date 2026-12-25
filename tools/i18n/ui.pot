@@ -12,26 +12,30 @@ msgid "%s %d"
 msgstr ""
 
 #: scripts/ui/hud.gd:628
-msgid "%s %d gün sonra ölecek, ilaç gerekli"
+msgid "%s %d gün sonra ölebilir: doktor gerekli, ilaç hızlandırır"
 msgstr ""
 
 #: scripts/ui/management_menu.gd:535
 msgid "%s (%d zombi)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:161
+#: scripts/buildings/build_site.gd:164
 msgid "%s (%s gerekli)"
+msgstr ""
+
+#: scripts/buildings/stands/role_stand.gd:87
+msgid "%s (elde %d mermi)"
 msgstr ""
 
 #: scripts/buildings/build_site.gd:155
 msgid "%s Sv.%d"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:328
+#: scripts/buildings/build_site.gd:331
 msgid "%s Sv.%d: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:331
+#: scripts/buildings/build_site.gd:334
 msgid "%s Sv.%d: %s eksik"
 msgstr ""
 
@@ -48,10 +52,10 @@ msgid "%s eksik: İlaç Üretimi'ni araştır, Hastane kur"
 msgstr ""
 
 #: scripts/ui/hud.gd:621
-msgid "%s enfekte oldu: doktor ve ilaç gerekli"
+msgid "%s enfekte oldu: doktor iyileştirir, ilaç hızlandırır"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:322
+#: scripts/buildings/build_site.gd:325
 msgid "%s geliştiriliyor (%%%d)"
 msgstr ""
 
@@ -72,10 +76,10 @@ msgid "%s yaralandı"
 msgstr ""
 
 #: scripts/ui/hud.gd:626
-msgid "%s yarın ölebilir: doktor ve ilaç gerekli"
+msgid "%s yarın ölebilir: doktor gerekli, ilaç hızlandırır"
 msgstr ""
 
-#: scripts/ui/hud.gd:705
+#: scripts/ui/hud.gd:708
 msgid "%s öldü"
 msgstr ""
 
@@ -87,8 +91,8 @@ msgstr ""
 msgid "%s, işçi %d/%d, parti %%%d"
 msgstr ""
 
-#: scripts/quests/quest_manager.gd:25
-msgid "%s. Dönüş geceye kalabilir"
+#: scripts/quests/quest_manager.gd:28
+msgid "%s. Dönüş geceye kalır, yolda gecelersin"
 msgstr ""
 
 #: scripts/ui/management_menu.gd:661
@@ -107,7 +111,7 @@ msgstr ""
 msgid "%s: %s araştırması gerekli"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:116 scripts/buildings/build_site.gd:319 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:119
+#: scripts/buildings/build_site.gd:116 scripts/buildings/build_site.gd:322 scripts/buildings/stands/role_stand.gd:75 scripts/world/obstacles/region_obstacle.gd:119
 msgid "%s: %s eksik"
 msgstr ""
 
@@ -207,7 +211,7 @@ msgstr ""
 msgid "Araç: yalnız gündüz"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:153 scripts/buildings/build_site.gd:320
+#: scripts/buildings/build_site.gd:153 scripts/buildings/build_site.gd:323
 msgid "Araştır: %s"
 msgstr ""
 
@@ -223,7 +227,7 @@ msgstr ""
 msgid "Araştırma Masası yok: araştırma ilerlemez"
 msgstr ""
 
-#: scripts/ui/touch_controls/context_button.gd:119
+#: scripts/ui/touch_controls/context_button.gd:121
 msgid "Araştırma seç, basılı tut"
 msgstr ""
 
@@ -343,7 +347,7 @@ msgstr ""
 msgid "Bir hayatta kalan öldü"
 msgstr ""
 
-#: scripts/ui/hud.gd:709 scripts/ui/ui_style.gd:61 scripts/ui/ui_style.gd:64
+#: scripts/ui/hud.gd:712 scripts/ui/ui_style.gd:61 scripts/ui/ui_style.gd:64
 msgid "Birlik"
 msgstr ""
 
@@ -435,6 +439,10 @@ msgstr ""
 msgid "Doktor"
 msgstr ""
 
+#: scripts/story/story_director.gd:30
+msgid "Dr. Leyla"
+msgstr ""
+
 #: scripts/ui/menu/pause_menu.gd:45
 msgid "Duraklatıldı"
 msgstr ""
@@ -443,7 +451,7 @@ msgstr ""
 msgid "Dururken yakındaki zombiye kendiliğinden ateş edersin, yürürken edemezsin."
 msgstr ""
 
-#: scripts/buildings/build_site.gd:311
+#: scripts/buildings/build_site.gd:314
 msgid "Duvarı onar (%s)"
 msgstr ""
 
@@ -451,7 +459,7 @@ msgstr ""
 msgid "Duvarı onar (canı %%%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:311
+#: scripts/buildings/build_site.gd:314
 msgid "Duvarı onar: %s eksik"
 msgstr ""
 
@@ -611,7 +619,7 @@ msgstr ""
 msgid "Geceyi duvarın arkasında bekle"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:332
+#: scripts/buildings/build_site.gd:335
 msgid "Geliştir: %s Sv.%d (%s)"
 msgstr ""
 
@@ -787,7 +795,7 @@ msgstr ""
 msgid "Kazık çak (%d/%d)"
 msgstr ""
 
-#: scripts/buildings/build_site.gd:314
+#: scripts/buildings/build_site.gd:317
 msgid "Kazık çak (%s)"
 msgstr ""
 
@@ -819,11 +827,11 @@ msgstr ""
 msgid "Köylüler yolu açıyor: bu arada yerleşimi güçlendir"
 msgstr ""
 
-#: scripts/story/story_director.gd:53
+#: scripts/story/story_director.gd:55
 msgid "Leyla artık aramızda değil. Ama notları bizimle; aradığımız cevaplar onlarda."
 msgstr ""
 
-#: scripts/story/story_director.gd:29
+#: scripts/story/story_director.gd:31
 msgid "Leyla'nın Notları"
 msgstr ""
 
@@ -884,11 +892,11 @@ msgid "Normal"
 msgstr ""
 
 #: scripts/ui/hud.gd:562
-msgid "Nüfus sınırı doldu (%d/%d): Karargâhı geliştir"
+msgid "Nüfus sınırı doldu (%d/%d): Karargâh'ı geliştir"
 msgstr ""
 
 #: scripts/ui/menu/hint_overlay.gd:52
-msgid "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."
+msgid "Nüfus sınırı doldu. Yeni insanlar için Karargâh'ı geliştir."
 msgstr ""
 
 #: scripts/ui/hud.gd:559
@@ -951,6 +959,10 @@ msgstr ""
 msgid "Sabah kaydından sürdür"
 msgstr ""
 
+#: scripts/quests/quest_manager.gd:26
+msgid "Sabahı ilk yardım noktasında bekle"
+msgstr ""
+
 #: scripts/research/research_tree.gd:8
 msgid "Savunma"
 msgstr ""
@@ -979,6 +991,10 @@ msgstr ""
 msgid "Silahlar için mermi azaldı: atölye her sabah biraz hazırlar"
 msgstr ""
 
+#: scripts/ai/units/dropped_weapon.gd:51
+msgid "Silahları geri ver (%d)"
+msgstr ""
+
 #: scripts/ai/units/dropped_weapon.gd:45
 msgid "Silahı alacak sağlam köylü yok"
 msgstr ""
@@ -987,7 +1003,7 @@ msgstr ""
 msgid "Silahı bıraktır"
 msgstr ""
 
-#: scripts/ai/units/dropped_weapon.gd:49
+#: scripts/ai/units/dropped_weapon.gd:51
 msgid "Silahı geri ver"
 msgstr ""
 
@@ -1115,6 +1131,10 @@ msgstr ""
 msgid "Ulaşılan gün: %d"
 msgstr ""
 
+#: scripts/story/story_director.gd:30
+msgid "Usta Kemal"
+msgstr ""
+
 #: scripts/ui/menu/main_menu.gd:110
 msgid "Vazgeç"
 msgstr ""
@@ -1211,6 +1231,10 @@ msgstr ""
 msgid "Yerleşime dön: gece dışarısı tehlikeli"
 msgstr ""
 
+#: scripts/quests/quest_manager.gd:25
+msgid "Yerleşime yetişemezsin: geceyi ilk yardım noktasında geçir"
+msgstr ""
+
 #: scripts/ui/ui_style.gd:29
 msgid "Yiyecek"
 msgstr ""
@@ -1297,6 +1321,10 @@ msgstr ""
 
 #: scripts/buildings/building_data.gd:10
 msgid "mühimmat"
+msgstr ""
+
+#: scripts/buildings/build_site.gd:160
+msgid "nüfus %d"
 msgstr ""
 
 #: scripts/buildings/building_data.gd:7

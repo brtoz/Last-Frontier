@@ -839,14 +839,14 @@ msgstr "Cracked wall"
 msgid "%s %d"
 msgstr "%s %d"
 
-msgid "%s %d gün sonra ölecek, ilaç gerekli"
-msgstr "%s will die in %d days: needs medicine"
+msgid "%s %d gün sonra ölebilir: doktor gerekli, ilaç hızlandırır"
+msgstr "%s may die in %d days: needs a doctor, medicine speeds it up"
 
-msgid "%s enfekte oldu: doktor ve ilaç gerekli"
-msgstr "%s is infected: needs a doctor and medicine"
+msgid "%s enfekte oldu: doktor iyileştirir, ilaç hızlandırır"
+msgstr "%s is infected: a doctor cures it, medicine speeds it up"
 
-msgid "%s yarın ölebilir: doktor ve ilaç gerekli"
-msgstr "%s may die tomorrow: needs a doctor and medicine"
+msgid "%s yarın ölebilir: doktor gerekli, ilaç hızlandırır"
+msgstr "%s may die tomorrow: needs a doctor, medicine speeds it up"
 
 msgid "%s: %d gün kaldı, %s"
 msgstr "%s: %d days left, %s"
@@ -920,10 +920,10 @@ msgstr "Morale: %d (%s)"
 msgid "Normal"
 msgstr "Normal"
 
-msgid "Nüfus sınırı doldu (%d/%d): Karargâhı geliştir"
+msgid "Nüfus sınırı doldu (%d/%d): Karargâh'ı geliştir"
 msgstr "Population limit reached (%d/%d): upgrade the HQ"
 
-msgid "Nüfus sınırı doldu. Yeni insanlar için Karargâhı geliştir."
+msgid "Nüfus sınırı doldu. Yeni insanlar için Karargâh'ı geliştir."
 msgstr "Population limit reached. Upgrade the Headquarters to take in new people."
 
 msgid "Nüfus: %d/%d"
@@ -1352,8 +1352,8 @@ msgstr "Need %s: research Medicine Production, build a Hospital"
 msgid "Yaralısın: yakındaki ilk yardımda iyileş"
 msgstr "You are hurt: heal at the nearby first aid box"
 
-msgid "%s. Dönüş geceye kalabilir"
-msgstr "%s. You may return after dark"
+msgid "%s. Dönüş geceye kalır, yolda gecelersin"
+msgstr "%s. Overnight trip"
 
 msgid "Onarılıyor (canı %%%d). %s"
 msgstr "Repairing (%d%% health). %s"
@@ -1363,3 +1363,24 @@ msgstr "Repair needs %s more. %s"
 
 msgid "Kaydedilmeyen ilerleme silinir. Yüklemek için yeniden bas"
 msgstr "Unsaved progress will be lost. Press again to load"
+
+msgid "Yerleşime yetişemezsin: geceyi ilk yardım noktasında geçir"
+msgstr "You won't make it home: spend the night at the first aid box"
+
+msgid "Sabahı ilk yardım noktasında bekle"
+msgstr "Wait for morning at the first aid box"
+
+msgid "Silahları geri ver (%d)"
+msgstr "Hand the weapons back (%d)"
+
+msgid "Usta Kemal"
+msgstr "Master Kemal"
+
+msgid "Dr. Leyla"
+msgstr "Dr. Leyla"
+
+msgid "nüfus %d"
+msgstr "population %d"
+
+msgid "%s (elde %d mermi)"
+msgstr "%s (%d ammo in stock)"

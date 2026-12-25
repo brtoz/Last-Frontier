@@ -330,8 +330,13 @@ func _test_crowd_spread() -> void:
 	list[1].velocity.x = 0.0
 	for i in 5:
 		list[i].position.x = 300.0
-	for o: Vector2 in CrowdSpread.compute(list, 0.0).values():
+	var piled := CrowdSpread.compute(list, 0.0)
+	for o: Vector2 in piled.values():
 		check(absf(o.x) <= CrowdSpread.MAX_SHIFT, "yığılan askerde kayma sınırı aşılmaz: %.0f" % o.x)
+	var drawn := {}
+	for o: Vector2 in piled.values():
+		drawn[o.x] = true
+	check(drawn.size() == 5, "aynı noktadaki beş asker ayrı ayrı çizilir: %s" % [drawn.keys()])
 	for u in list:
 		u.free()
 	await _wait(1)

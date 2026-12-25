@@ -14,9 +14,13 @@ extends RefCounted
 ##   günü boşa gider, ertesi gün de aynısı olur. Bu izin (`FAR`) gece olunca biter.
 ## - Yolda ağır yaralanan lider en yakın iyileşme yerine (ilk yardım noktası, Selim'in reviri, Karargâh) yollanır
 ##   (`QuestTarget.heal_x`): eve kadar yürütülürse dönüş yolunda düşüyordu.
-## - Kötü geceden sonra uzak hedef yıkılan giderilene kadar bekler, ama iki gün üst üste değil (`holds_for_repairs`).
+## - Kötü geceden sonra uzak hedef yıkılan giderilene kadar bekler. Dün de bekleyen lider, yerleşim ayaktaysa (iç duvarlar
+##   ve yeterli sağlam asker) bugün beklemez; değilse yine önce giderir. `prep_hold_max_days` gün üst üste çıkamadıysa
+##   sonraki gün giderdikten sonra saate bakılmadan yola çıkar (`holds_for_repairs`).
+## - Eve yetişemeyecek ya da geceyi dışarıda karşılayan lider en yakın ilk yardım noktasında sabahı bekler (`shelter_x`).
 ## - Yerleşimden uzakta düşen lider o gün yeniden uzağa yollanmaz (`leader_fell`).
-## - İlk büyük geceden (5.) sonraki büyük günlerde yerleşimdeki lider uzağa yollanmaz: gün hazırlığındır.
+## - İlk büyük geceden (5.) sonraki büyük günlerde lider uzağa yollanmaz: gün hazırlığındır. Sabahı yolda (ilk yardım
+##   noktasında) karşılayan lider de eve çağrılır; yalnız hedefin dibine varmış olan geri çevrilmez.
 
 const CONFIG: LeaderConfig = preload("res://data/player/leader.tres")
 enum Call { NONE, GO, WAIT, FAR }
@@ -33,10 +37,15 @@ var _prep_heal := false
 var _returning := false
 ## Yolda ağır yaralanıp eve dönerken önce ilk yardıma çağrıldı mı; can dolunca silinir.
 var _way_heal := false
-## Yıkılan yüzünden bekletilen son gün; o gün lider uzağa çıktı mı; bugün beklemesin mi.
+## Yıkılan yüzünden bekletilen son gün; o gün lider uzağa çıktı mı; çıkamadan üst üste beklenen gün sayısı.
 var _hold_day := 0
 var _went_out := false
-var _is_free := false
+var _held_days := 0
+## Çıkamadan beklenen günlerin sınırı aşıldı: bu gün hedefe saat sorulmaz.
+var _overdue_day := 0
+## Geceyi geçireceği yer (x) ve seçildiği gün; yoksa NAN.
+var _shelter := NAN
+var _shelter_day := 0
 
 ## Lider düştü. Karargâh'ta yarı canla kalkar; satır onu aynı gün aynı yola göndermesin.
 func leader_fell(tree: SceneTree, x: float) -> void:
@@ -63,7 +72,7 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 	var there := path(x, goal_x, vehicle)
 	if there <= maxf(CONFIG.trip_near_px, path(x, hq_x, vehicle) * CONFIG.trip_near_ratio):
 		state = Call.GO
-	elif (_fall_day == today and (home or state != Call.GO)) or (home and _is_horde_day(tree)):
+	elif (home or state != Call.GO) and (_fall_day == today or _is_horde_day(tree)):
 		state = Call.WAIT
 	elif state == Call.NONE or (home and state != Call.WAIT) or (state == Call.FAR and DayNightManager.is_night()):
 		var back := path(goal_x, hq_x, vehicle)
@@ -75,10 +84,12 @@ func is_deferred(tree: SceneTree, quest_id: StringName, objective: int, goal_x: 
 		if home and is_first:
 			need += CONFIG.trip_first_sec
 		var left := 0.0 if DayNightManager.is_night() else day - DayNightManager.phase_time
-		if left + late < need:
+		# Günlerdir yıkılanı gidermekle geçen sabahlar yüzünden çıkamayan lidere bugün saat sorulmaz (`holds_for_repairs`).
+		var is_overdue := home and _overdue_day == today and not DayNightManager.is_night()
+		if left + late < need and not is_overdue:
 			state = Call.WAIT
 		else:
-			state = Call.FAR if home and over > 0.0 else Call.NONE
+			state = Call.FAR if home and (over > 0.0 or left + late < need) else Call.NONE
 	_calls[quest_id] = [objective, today, state, goal_x]
 	return state == Call.WAIT
 
@@ -121,9 +132,12 @@ func needs_way_healing(tree: SceneTree, heal_x: float) -> bool:
 	_way_heal = ratio < (CONFIG.trip_healed_ratio if _way_heal else CONFIG.trip_health_out_ratio)
 	return _way_heal
 
-## Yerleşimdeki lider, gecenin yıktığı (`is_broken`: `NightPrep.is_broken`) giderilene kadar uzak hedefe çıkmasın mı. Dün de bekleyip
-## hiç çıkamadıysa bugün beklemez: her gece bir duvarı yıkılan yerleşimde hikâye durmasın.
-func holds_for_repairs(tree: SceneTree, is_broken: bool) -> bool:
+## Yerleşimdeki lider, gecenin yıktığı (`is_broken`: `NightPrep.is_broken`) giderilene kadar uzak hedefe çıkmasın mı.
+## Dün de bekleyip hiç çıkamadıysa ve yerleşim ayaktaysa (`is_stable`: `NightPrep.is_stable`) bugün beklemez: her gece bir
+## dış duvarı yıkılan yerleşimde hikâye durmasın. Yerleşim yıkıkken her gün önce yıkılanı giderir. Gidermek sabahı yiyip
+## hedefi üst üste `prep_hold_max_days` gün yarına bıraktıysa, sonraki gün yıkılan giderilir giderilmez hedef saate
+## bakılmadan açılır (dönüş geceye kalırsa lider yolda geceler): hikâye sonsuza dek durmaz, lider de yıkık yerleşimden yollanmaz.
+func holds_for_repairs(tree: SceneTree, is_broken: bool, is_stable: bool) -> bool:
 	var today := DayNightManager.day
 	if today < CONFIG.prep_first_from_day or DayNightManager.is_night():
 		return false
@@ -134,10 +148,47 @@ func holds_for_repairs(tree: SceneTree, is_broken: bool) -> bool:
 	if not is_broken:
 		return false
 	if _hold_day != today:
-		_is_free = _hold_day == today - 1 and not _went_out and not _is_free
+		_held_days = _held_days + 1 if _hold_day == today - 1 and not _went_out else 1
 		_went_out = false
 		_hold_day = today
-	return not _is_free
+	# Sınır aşıldı: yıkılan yine önce giderilir, ama giderildikten sonra hedef günün saatine bakılmadan açılır (`is_deferred`).
+	if _held_days > CONFIG.prep_hold_max_days:
+		_overdue_day = today
+	return _held_days < 2 or not is_stable
+
+## Yerleşimin dışındaki lider geceyi nerede geçirsin: ilk yardım noktasının x'i; eve yetişiyorsa ya da Karargâh daha
+## yakınsa NAN. `homeward`: satır onu eve çağırıyor. Gündüz, kalan süre o yandaki duvara varmaya (`shelter_margin_sec` payla) yetmiyorsa
+## yolunun üstünde gece olmadan varabileceği, eve en yakın nokta seçilir; gece en yakın nokta. Geride kalan noktaya
+## yalnız duvara `shelter_late_sec`'ten çok geç kalacak lider çevrilir. Gece seçilen yer sabaha kadar değişmez. Yerleşimin önü gece sürünün doğduğu yerdir: oraya gece varan lider düşüyordu.
+## `pick`: (x, gece olmadan yürünebilecek yol) → nokta (`QuestTarget.shelter_x`; betikler arası döngü olmasın diye dışarıdan verilir).
+func shelter_x(tree: SceneTree, homeward: bool, pick: Callable) -> float:
+	var player := tree.get_first_node_in_group(Const.GROUP_PLAYER) as Player
+	var today := DayNightManager.day
+	if player == null or player.is_dead or is_home(tree, player.global_position.x):
+		_shelter = NAN
+		return NAN
+	if not is_nan(_shelter) and _shelter_day == today and DayNightManager.is_night():
+		return _shelter
+	_shelter = NAN
+	if not homeward:
+		return NAN
+	var x := player.global_position.x
+	var speed := maxf(player.speed, 1.0)
+	var wall := SettlementBounds.edge_x(tree, signf(x - SettlementBounds.hq_x(tree)))
+	var left := 0.0 if DayNightManager.is_night() else DayNightManager.day_length - DayNightManager.phase_time
+	# Duvara gece olduktan kaç saniye sonra varır (eksi: gece olmadan).
+	var late := path(x, wall, Vehicle.find(tree)) / speed - left
+	if late <= -CONFIG.shelter_margin_sec:
+		return NAN
+	var reach := left * speed
+	var out: float = pick.call(x, reach)
+	# Yolunun üstünde nokta yoksa ve duvara az farkla geç kalacaksa geri çevrilmez: sürü o an arkasında doğar.
+	if not is_nan(out) and (out - x) * (wall - x) < 0.0 and late <= CONFIG.shelter_late_sec:
+		out = NAN
+	if DayNightManager.is_night():
+		_shelter = out
+		_shelter_day = today
+	return out
 
 ## Yeri olmayan hedefte dışarıdaki lider eve dönmeli mi: dönüş yolu ve pay kalan gündüzü doldurunca, ağır yaralıyken ya
 ## da gece. Eve varana kadar sürer.

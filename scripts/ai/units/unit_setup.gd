@@ -48,3 +48,6 @@ extends Resource
 @export var hold_hq_margin := 80.0
 ## "Topla" ile gelen köylü en çok bu kadar (sn) liderin peşinde kalır, sonra kendi işine döner.
 @export var villager_follow_sec := 20.0
+## Tek dokunuşla dağıtılan yerdeki silahlar (`UnitManager.take_weapons`) köylü sayısını bunun altına indirmez; ilk silah
+## hariç (o, son işçi kalmadıkça verilir). `SoldierPrep.FEW_WORKERS` ile aynı tutulur.
+@export var weapon_batch_workers := 2
