@@ -7,6 +7,8 @@ uniform vec4 horizon : source_color = vec4(0.9, 0.8, 0.7, 1.0);
 uniform vec4 sun_color : source_color = vec4(1.0, 0.82, 0.5, 1.0);
 uniform float sun = 0.0;
 uniform float stars = 0.0;
+// 0: güneş, ay ve yıldız yok (kapalı mekân).
+uniform float celestial = 1.0;
 uniform vec2 size = vec2(640.0, 300.0);
 uniform vec3 span = vec3(-1e6, 1e6, 1.0);
 varying float wx;
@@ -36,8 +38,8 @@ void fragment() {
 	vec3 c = mix(mix(top.rgb, mid.rgb, smoothstep(0.0, 0.55, f)), horizon.rgb, smoothstep(0.45, 0.92, f));
 	vec2 s = (p - vec2(size.x * 0.70, size.y * 0.80)) / vec2(size.x * 0.42, size.y * 0.55);
 	float g = floor((1.0 - clamp(length(s), 0.0, 1.0)) * 12.0 + bayer(p)) / 12.0;
-	c = mix(c, sun_color.rgb, g * g * 0.75 * sun);
-	if (stars > 0.01) {
+	c = mix(c, sun_color.rgb, g * g * 0.75 * sun * celestial);
+	if (stars * celestial > 0.01) {
 		float r = hash(p);
 		if (r > 0.9982 && f < 0.75) {
 			c = mix(c, vec3(0.80, 0.86, 0.95), stars * (0.35 + 0.65 * hash(p + 7.0)) * (1.0 - f));

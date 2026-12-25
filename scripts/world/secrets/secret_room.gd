@@ -152,6 +152,9 @@ func get_prompt() -> String:
 			return tr("%s: mühendis gerekli") % n
 	return "%s: %s" % [tr(action_verb), n]
 
+func locked_research() -> String:
+	return ResearchManager.title_of(get_tree(), required_research) if block_reason() == BLOCK_RESEARCH else ""
+
 func _on_interact(_actor: Node) -> void:
 	try_open()
 

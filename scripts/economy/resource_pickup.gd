@@ -103,10 +103,20 @@ func can_interact(_actor: Node) -> bool:
 	return remaining > 0
 
 func get_prompt() -> String:
-	var bag := _player_bag()
-	if bag != null and bag.is_full():
+	if _is_bag_full():
 		return tr("Çanta dolu")
 	return tr("Topla: %d %s") % [units_left(), tr(BuildingData.RESOURCE_NAMES.get(StringName(resource_type), resource_type))]
+
+## Dünyada kaynağın simgesi ve kalan miktarı; çanta doluysa yalnız o.
+func get_short_prompt() -> String:
+	return get_prompt() if _is_bag_full() else str(units_left())
+
+func prompt_icon() -> StringName:
+	return &"" if _is_bag_full() else StringName(resource_type)
+
+func _is_bag_full() -> bool:
+	var bag := _player_bag()
+	return bag != null and bag.is_full()
 
 func units_max() -> int:
 	return amount * uses

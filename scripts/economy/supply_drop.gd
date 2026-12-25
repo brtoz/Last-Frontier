@@ -1,18 +1,20 @@
 class_name SupplyDrop
 extends Interactable
 ## Telsiz ikmalinin sahadaki yüzü (KARARLAR 115); Karargâh sahnesinin çocuğudur, durum `SupplyManager`'dadır.
-## Karargâh'ın çatısının üstünde halka dolar (HUD'da gösterge yoktur). Dolunca bu noktada ikmal sandığı belirir ve
-## basılı tutarak ödenir; halka o sırada kalan bekleme süresini gösterir ve boşalınca sandık gider.
+## Karargâh'ın çatısındaki telsiz direğinin lambaları sırayla yanar (HUD'da gösterge yoktur). Dolunca bu noktada ikmal
+## sandığı belirir ve basılı tutarak ödenir; lambalar o sırada kalan bekleme süresini gösterir, sönünce sandık gider.
 ## Yönetici yokken (tek başına kurulan Karargâh, testler) nokta gizlidir.
 
-## Halkanın merkezi (yerel; Karargâh'ın çatısının üstü) ve ölçüleri.
-@export var ring_offset := Vector2(-34.0, -106.0)
-@export var ring_radius := 9.0
-@export var ring_width := 3.0
+## Telsiz direğinin dibi (yerel; Karargâh'ın çatısı).
+@export var mast_foot := Vector2(-10.0, -82.0)
 ## Gelen kişi sandığın bu kadar (px) yanında belirir: kazanç işaretleri (kaynak ve kişi) üst üste binmesin.
 @export var person_offset := 18.0
 
-const RING_BACK := Color(UiStyle.INK, 0.75)
+const MAST_HEIGHT := 40.0
+const LAMPS := 4
+const MAST_DARK := Color("2b1f1b")
+const MAST_LIGHT := Color("877b70")
+const LAMP_OFF := Color("5f473a")
 ## Sandık çizimi (terk edilmiş deponun karesi); dosya yoksa yer tutucu çokgenler görünür.
 const CRATE_TEXTURE := "res://assets/environment/supply_cache/supply_cache.png"
 const CRATE_REGION := Rect2(0, 0, 48, 48)
@@ -63,7 +65,7 @@ func _refresh() -> void:
 		_support = support
 		queue_redraw()
 	var ratio := _manager.ring_ratio() if _manager != null and _manager.is_unlocked() else 0.0
-	# Halka yalnız gözle seçilecek kadar değişince yeniden çizilir.
+	# Direk yalnız gözle seçilecek kadar değişince yeniden çizilir.
 	if waiting or absf(ratio - _shown) >= 0.01 or (ratio == 0.0) != (_shown == 0.0):
 		_shown = ratio
 		queue_redraw()
@@ -71,32 +73,45 @@ func _refresh() -> void:
 func is_ring_visible() -> bool:
 	return _manager != null and _manager.is_unlocked()
 
-## Büyük ikmalin gece desteği sürerken halkanın çevresinde ikinci, ince bir halka durur (KARARLAR 117).
+## Büyük ikmalin gece desteği sürerken direğin tepesinden sinyal yayılır (KARARLAR 117).
 func is_support_shown() -> bool:
 	return _support and is_ring_visible()
 
+## Çatıdaki telsiz direği: dört lamba ikmal yaklaştıkça alttan yukarı yanar (beklerken kalan süreyle söner), tepe
+## lambası sandık beklerken yanıp söner. Halka gibi ayrı bir gösterge değil, binanın parçasıdır.
 func _draw() -> void:
 	if not is_ring_visible():
 		return
 	var waiting := _manager.is_waiting()
-	if not _support:
-		draw_circle(ring_offset, ring_radius + ring_width * 0.5 + 1.0, RING_BACK)
-	if _support:
-		draw_circle(ring_offset, ring_radius + ring_width * 0.5 + 4.0, RING_BACK)
-		draw_arc(ring_offset, ring_radius + ring_width * 0.5 + 2.5, 0.0, TAU, 32, UiStyle.WARN, 1.5)
-	draw_arc(ring_offset, ring_radius, 0.0, TAU, 32, UiStyle.STONE_MID, ring_width)
 	var color := (UiStyle.WARN if _manager.is_big() else UiStyle.GOOD) if waiting else UiStyle.LAMP
-	if _shown > 0.0:
-		draw_arc(ring_offset, ring_radius, -PI * 0.5, -PI * 0.5 + TAU * _shown, 32, color, ring_width)
-	var icon := UiIcons.resource_icon(Const.RES_WOOD if waiting and _manager.is_big() else Const.RES_METAL)
-	if icon != null:
-		var s := Vector2(10, 10)
-		draw_texture_rect(icon, Rect2(ring_offset - s * 0.5, s), false, Color(1, 1, 1, 1.0 if waiting else 0.6))
+	var foot := mast_foot
+	var top := foot - Vector2(0.0, MAST_HEIGHT)
+	draw_rect(Rect2(foot.x - 3.0, foot.y - 3.0, 8.0, 3.0), MAST_DARK)
+	draw_rect(Rect2(top.x, top.y, 2.0, MAST_HEIGHT), MAST_DARK)
+	draw_rect(Rect2(top.x, top.y, 1.0, MAST_HEIGHT), MAST_LIGHT)
+	draw_rect(Rect2(top.x - 4.0, top.y + 4.0, 10.0, 1.0), MAST_DARK)
+	draw_rect(Rect2(top.x - 3.0, top.y + 7.0, 8.0, 1.0), MAST_DARK)
+	var lit := lamps_lit()
+	for i in LAMPS:
+		var at := foot + Vector2(-1.0, -7.0 - i * 5.0)
+		draw_rect(Rect2(at - Vector2.ONE, Vector2(6, 5)), MAST_DARK)
+		draw_rect(Rect2(at, Vector2(4, 3)), color if i < lit else LAMP_OFF)
+	if _support:
+		# Gece desteği sürüyor: tepeden iki yana yayılan sinyal.
+		for s: float in [-1.0, 1.0]:
+			for k in 2:
+				var r := 5.0 + k * 4.0
+				draw_arc(top + Vector2(1, 1), r, -0.6 if s > 0.0 else PI - 0.6, 0.6 if s > 0.0 else PI + 0.6, 6, UiStyle.WARN, 1.5)
 	if waiting:
+		if fmod(Time.get_ticks_msec() / 1000.0, 0.9) < 0.55:
+			draw_rect(Rect2(top - Vector2(1, 2), Vector2(4, 4)), color)
 		var y := MARK_Y + roundf(sin(Time.get_ticks_msec() / 250.0) * MARK_BOB)
-		var mark := PackedVector2Array([Vector2(-6, y - 7), Vector2(6, y - 7), Vector2(0, y)])
-		draw_colored_polygon(PackedVector2Array([Vector2(-8, y - 8), Vector2(8, y - 8), Vector2(0, y + 2)]), UiStyle.INK)
-		draw_colored_polygon(mark, color)
+		draw_colored_polygon(PackedVector2Array([Vector2(-6, y - 9), Vector2(6, y - 9), Vector2(0, y + 2)]), MAST_DARK)
+		draw_colored_polygon(PackedVector2Array([Vector2(-4, y - 8), Vector2(4, y - 8), Vector2(0, y)]), color)
+
+## Yanan lamba sayısı (0..4).
+func lamps_lit() -> int:
+	return clampi(ceili(_shown * LAMPS - 0.05), 0, LAMPS)
 
 # --- Etkileşim ---
 ## Gece dövüşünde (yakında zombi) sandık seçilmez: istemi ekranı kapatmasın.
@@ -122,6 +137,10 @@ func get_title() -> String:
 		return tr("İkmal: bir kişi") if _manager.brings_person() else tr("İkmal: depo dolu, yer açılınca öde")
 	var what := BuildingData.format_cost(gain)
 	return (tr("İkmal: %s ve bir kişi") if _manager.brings_person() else tr("İkmal: %s")) % what
+
+## Dünyada büyük ikmalin yalnız adı; ne kazandıracağı basılı tutunca yazar.
+func get_short_title(paying := false) -> String:
+	return tr("Büyük ikmal") if _manager != null and _manager.is_waiting() and _manager.is_big() and not paying else get_title()
 
 func get_prompt() -> String:
 	var missing := {}

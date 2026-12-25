@@ -191,8 +191,48 @@ Vuruş karesi (hasarın uygulandığı kare): Walker/Runner/Spitter 4. kare, Bru
 - Uzak katmanlar daha açık, düşük kontrastlı ve gökyüzüne yakın tonda (atmosferik perspektif); yakın katmanlar daha koyu ve kontrastlı. Hiçbir arka katman karakterden daha keskin/detaylı olmaz.
 - Harita ±2000 px: katmanlar 512 px'de yatay tekrar eder, dikiş görünmez tasarlanır.
 
-### Başlangıç bölgesinin ortamı (KARARLAR 118, prototip)
+### Başlangıç bölgesinin ortamı (KARARLAR 118, onaylı yön)
 Güz ormanının kenarında açıklık. Tek renk ailesi: sıcak toprak, pas, kehribar; taş ve sac da griye değil bu aileye yakındır (`tools/art/renk_ailesi.py`). Uzak katman pusa gömülür, yakın katman koyulaşır; en koyu ton yalnız ön plandadır. Gece soğuk mavi, sıcaklık yalnız pencere, ateş ve fenerdedir. Bütün çizimler 1x'tir. Ağaç ve direk binaların arkasında, çalı ve hurda önünde durur. Dal ya da yaprak karenin kenarında kesilmez (üretici denetler). Seçili kaynak 1 px sıcak kontur alır. Komşu bölgeye geçişi sık çalılık kapatır; katman kenarı saydamlaşmaz, noktalanarak biter (bulut yumuşak söner). Gece karakter ortamdan az kararır; pencere, ateş ve fener yere basamaklı kehribar ışık düşürür. Ön plan bel hizasını geçmez, 600-900 px arayla yükselir. Yön ve hedef işaretleri pas/kehribardır; parlak lamba sarısı üçgen kullanılmaz.
+
+### Bölge ortamı: her bölge için kural (KARARLAR 119)
+**Tek dünya.** Aynı sonbahar, aynı gökyüzü, aynı ışık. Bölgeyi değiştiren şey ağaç, yapı ve kaynak nesnesinin türüdür; renk yalnız hafifçe kayar. Oyuncu yürürken başka bir oyuna girmiş gibi olmaz.
+
+**Dosyalar** (yeni bölge ortak dosyaya dokunmaz; `<b>` bölgenin sahne adıdır):
+1. `tools/art/ortam/<b>.py`: çizimler. `from ortam_cizim import ...`; sonunda `calistir('<b>', URET)`. Başka bölgenin çizimi `from baslangic import sus_cali` gibi alınabilir. Çalıştır: `python3 tools/art/ortam/<b>.py [ad ...]`. Aynı kod aynı baytları verir (tohumlu).
+2. `assets/environment/<b>/ortam/*.png`: betiğin çıktısı. Bulut ve ışık lekesi `assets/environment/ortak/ortam/`dadır, yeniden çizilmez.
+3. `data/ambience/<b>/ortam.tres` (`RegionAmbience`) ve `data/ambience/<b>/kaynak/*.tres` (`HarvestSource`). `baslangic` klasörünü örnek al.
+4. `scenes/world/regions/<b>.tscn`: `Background.ambience`; odun, metal ve yiyecek toplama noktalarına `source`. İlaç, mermi ve yakıt sandık/dolap olarak kalabilir ya da `source` alır. Nokta en çok 120 px oynar; kimlik, miktar ve kullanım değişmez.
+5. `tests/test_ortam_bolge.gd` yeni bölgeyi kendiliğinden denetler (değiştirilmez): `ptest.sh <ağaç> ortam_bolge`.
+
+**Katmanlar** (uzaktan yakına bu sırayla; hepsi 1024 px geniş, yatayda dikişsiz, 1x, alfa 0/255):
+| Katman | Boy (px) | Hız | `bottom` | `haze` | İçerik |
+|---|---|---|---|---|---|
+| bulut, bulut_alcak (ortak) | 110, 70 | 0,04 ve 0,09 | -150, -106 | 0,35 ve 0,50 | aynen kullan |
+| uzak | 170 | 0,10 | 4 | 0,74 | yalnız siluet, iki ton |
+| orta uzak | 170 | 0,28 | 4 | 0,58 | siluet ve iki üç ayrıntı |
+| orta | 230 | 0,55 | 14 | 0,46 | bölgenin karakteri |
+| yakın | 250 | 0,82 | 6 | 0,30 | seyrek, aralıklı; arkasındaki görünsün |
+| zemin | 120 | 1 | `ground_rise` 3 | yok | çiğnenmiş yol, altı koyulaşır |
+| zemin_ot | 16 | 1 | `ground_front_bottom` 5 | yok | ayak önünde seyrek ot, moloz |
+| ön plan (`front`) | 128 | 1,25 | 80 | yok | `golge` tonları; bel hizasını geçmez, 600-900 px arayla yükselir |
+
+Arka katman en çok yedidir, doku en çok 1024 px'tir. Kamera yüksekliği her bölgede `-114` (varsayılan; yazma). Oyun düzleminin arkasında kalan yerde kontrast karakterden az olur.
+
+**Renk.** `ortam_cizim.AILE` bütün dünyanın ailesidir. Bölge bu aileden ağırlık seçer ve en çok iki kısa dizi (4-6 ton) ekler; ekledikleri de aileye yakın doygunlukta kalır. Mor gölge, saf gri ve saf siyah yoktur. Gökyüzü saatleri ortaktır (`data/ambience/ortak/saatler.tres`); bölge onu yalnız `sky_tint`, `haze_tint`, `light_tint` ile iter: her kanal 0,80-1,15 arası, önerilen fark en çok 0,08 (0,14 yeşil/mavi denemesi gözle hemen fark edildi). Kayma yönü yürüyüş sırasıyla artar:
+- Orman: `ot` ve koyu çam; kızıl az. Hastane: soluk `tas`, kuru ot; ışık biraz soğuk. Yer altı: `metal`, `pas`; kendi `palette` dosyası ve `open_sky = false`.
+- Kasaba: `kizil` ve `amber` ağaç arasında tuğla ve sıva. Askeri: haki `kumas`, `ot`. Sanayi: `pas`, `metal`; pus daha sıcak. Şehir: `tas`; pus daha yoğun, ağaç az. Sığınak: çam ve `tas`; ışık en soğuk.
+- Komşu iki bölge en az bir ağaç ya da çalı türünü paylaşır.
+
+**Kaynak nesnesi.** Yan yana üç kare: dolu, yarı, boş (`uc_kare(w, h, çizen, tohum)`; kare kenarı boş kalır, betik denetler). Boş karede gövde durur (kütük, iskelet, kök), hiçbir hâlde kaybolmaz. Üç hâl arasındaki fark uzaktan görünür: dolu kare türün rengini taşır (odun açık kesit, metal parlak sac, yiyecek kırmızı/turuncu), boş kare söner. Tür başına en az iki farklı nesne. Uzun nesne (ağaç, direk) `behind` ile binaların arkasındadır ve `label_y` gövdeye yakındır (-44..-60). Kontur çizime konmaz: seçilince 1 px sıcak konturu `HarvestVisual` ekler. İstemde cümle yok, simge ve kalan sayı vardır.
+
+**Süs.** Etkileşimsizdir, kaynağa benzemez (parlak kesit, parlak sac kullanma) ve ondan küçüktür. Kümeler hâlinde durur; 100 px'e ortalama en çok bir süs. Her süs dokusu bir kez yüklenir, `at` ve `mirrored_at` ile çoğaltılır.
+
+**Sınır.** Elle ayar gerekmez:
+- Komşunun da ortamı varsa geçiş tam sınır çizgisindedir. Katmanlar 160 px içinde noktalanarak değişir, gökyüzü yaklaşık 700 px içinde yumuşar. Araya tek bir sınır çizimi konur; sahne ağacında sonra gelen bölgenin `border`'ı kullanılır.
+- Komşunun ortamı yoksa ortam 480 px taşar, sonuna `border` konur ve oradaki eski yığınlar `border_sources` ile giydirilir. Komşu ortam alınca bu kendiliğinden kalkar.
+- `border`: 420 px genişe kadar, 226 px'e kadar boy, iki yana alçalan, dibi kapalı tek parça (koru, çöken duvar, konteyner yığını). Kapı ve engel sahneleri onun önünde durur.
+
+**Karakter.** Geceleyin kenar ışığı ay yönündendir (sağ üst): lider sıcak, birlik mavi, zombi soluk yeşil (`RimLight`). Bölge ışığı bu üç rengi bastıracak kadar doygun olmaz.
 
 ## 9. Mobil performans sınırları (GDD 17.5-17.6)
 - **Hedef**: 60 FPS (alternatif 30); render `gl_compatibility`.

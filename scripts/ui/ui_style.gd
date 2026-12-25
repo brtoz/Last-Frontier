@@ -2,16 +2,17 @@ class_name UiStyle
 extends RefCounted
 ## E. Arayüz: ortak renkler (ART-BIBLE paleti), yazı boyutları, tema ve yardımcılar.
 
-const INK := Color("0d0b14")
-const NIGHT_SHADOW := Color("1a1626")
-const DUSK_SHADOW := Color("2b2438")
-const STONE_DARK := Color("433a52")
-const STONE_MID := Color("6a5f72")
-const STONE_LIGHT := Color("9a8f95")
-const BONE := Color("cfc4b8")
-const PAPER := Color("f2ead8")
-const LAMP := Color("f5c542")
-const MOON := Color("c8d8f0")
+## Dünyanın renk ailesinden (`tools/art/ortam/ortam_cizim.py` AILE): koyu toprak, ahşap kahvesi, kemik ve kehribar.
+const INK := Color("120d0b")
+const NIGHT_SHADOW := Color("1e1613")
+const DUSK_SHADOW := Color("2f231d")
+const STONE_DARK := Color("4a382d")
+const STONE_MID := Color("7a6151")
+const STONE_LIGHT := Color("a8947f")
+const BONE := Color("cfc0a8")
+const PAPER := Color("f2e8d2")
+const LAMP := Color("eebc4e")
+const MOON := Color("c9cdbb")
 const GOOD := Color("6fbf73")
 const WARN := Color("e8b84a")
 const BAD := Color("d6453d")
@@ -168,7 +169,13 @@ static func make_theme() -> Theme:
 	t.set_stylebox("pressed", "Button", flat_box(DUSK_SHADOW, LAMP, 1, 6))
 	t.set_stylebox("disabled", "Button", flat_box(NIGHT_SHADOW, INK, 1, 6))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	t.set_stylebox("panel", "PanelContainer", flat_box(Color(DUSK_SHADOW, 0.92), INK, 1, 6))
+	for k: Array in [["grabber", STONE_DARK], ["grabber_highlight", STONE_MID], ["grabber_pressed", STONE_MID]]:
+		t.set_stylebox(k[0], "VScrollBar", flat_box(k[1], INK, 1, 3))
+	t.set_stylebox("slider", "HSlider", flat_box(NIGHT_SHADOW, INK, 1, 3))
+	for k: String in ["grabber_area", "grabber_area_highlight"]:
+		t.set_stylebox(k, "HSlider", flat_box(STONE_MID, INK, 1, 3))
+	t.set_stylebox("scroll", "VScrollBar", flat_box(NIGHT_SHADOW, INK, 0, 4))
+	t.set_stylebox("panel", "PanelContainer", flat_box(Color(DUSK_SHADOW, 0.94), STONE_DARK, 1, 6))
 	return t
 
 static func make_label(text := "", color := PAPER, size := FONT_SIZE) -> Label:

@@ -633,10 +633,6 @@ msgstr "Injured: %d    Hungry: %d"
 msgid "Yeni Oyun"
 msgstr "New Game"
 
-#: scripts/ui/hud.gd:268
-msgid "Yeni görev: %s"
-msgstr "New quest: %s"
-
 #: scripts/ui/game_over.gd:50
 msgid "Yeniden Başla"
 msgstr "Restart"
@@ -1426,6 +1422,9 @@ msgstr "Supply: one person"
 
 msgid "İkmal: depo dolu, yer açılınca öde"
 msgstr "Supply: storage full, pay once there is room"
+
+msgid "Büyük ikmal"
+msgstr "Big supply"
 
 msgid "Büyük ikmal: bu gece asker hasarı +%%%d"
 msgstr "Big supply: soldier damage +%d%% tonight"

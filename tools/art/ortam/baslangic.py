@@ -1,25 +1,14 @@
 #!/usr/bin/env python3
-"""Bölge ortamının özgün çizimleri (bugün yalnız `baslangic`: "Orman kenarı").
-Kullanım: python3 tools/art/gen_ortam.py [ad ...]     (adsız: hepsi)
-Yazdığı yer: assets/environment/baslangic/ortam/*.png. Belirlenimci: aynı kod aynı baytları verir.
-Katman adları `data/ambience/baslangic.tres` ile eşleşir. Renkler `ortam_cizim.AILE`."""
+"""Başlangıç bölgesinin ("Orman kenarı") özgün çizimleri.
+Kullanım: python3 tools/art/ortam/baslangic.py [ad ...]     (adsız: hepsi)
+Yazdığı yer: assets/environment/baslangic/ortam/*.png; adlar `data/ambience/baslangic/ortam.tres` ile eşleşir."""
 import math
-import os
 import random
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ortam_cizim import AILE, BAYER, Tuval, agac, cali, cam, dal, gurultu, kume, ot, tas  # noqa: E402
+from ortam_cizim import (AILE, BAYER, W, Tuval, agac, cali, calistir, cam, dal, gur, gurultu, kume, ot,
+                         sirt_cizgisi, tas, tek, uc_kare)
 
-KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-CIKTI = os.path.join(KOK, 'assets', 'environment', 'baslangic', 'ortam')
-W = 1024
 G, K, A_, O, T, S_, M, P = (AILE[k] for k in ('govde', 'kizil', 'amber', 'ot', 'toprak', 'tas', 'metal', 'pas'))
-
-
-def sirt_cizgisi(w, taban, genlik, r, dalgalar):
-    f = [(k, r.uniform(0, math.tau), g) for k, g in dalgalar]
-    return [taban + genlik * sum(g * math.sin(math.tau * k * x / w + p) for k, p, g in f) for x in range(w)]
 
 
 # --- Arka plan katmanları (yatayda dikişsiz) ---
@@ -174,35 +163,6 @@ def orman_yakin():
         for y in range(taban + 1, h):
             t.nokta(x, y, O[0])
     return t
-
-
-def bulut_serit(tohum, h, liste):
-    """Yatık bulut bantları (iki ton); alt kenar düzenli noktalarla seyrelir, saydamlığı gölgelendirici verir."""
-    r = random.Random(tohum)
-    t = Tuval(W, h, True)
-    for cx, cy, w_, hh in liste:
-        ust = gurultu(w_ * 2, 2, 17, r)[0]
-        alt = gurultu(w_ * 2, 2, 23, r)[0]
-        for x in range(-w_, w_):
-            f = 1 - (x / w_) ** 2
-            u = hh * f * (0.35 + 0.9 * ust[x + w_])
-            a = hh * f * (0.18 + 0.55 * alt[x + w_])
-            for y in range(int(-u), int(a) + 1):
-                d = y / max(a, 1)
-                if d > 0.15 and (d - 0.15) / 0.85 > BAYER[(cy + y) % 4, (cx + x) % 4]:
-                    continue
-                t.nokta(cx + x, cy + y, S_[4] if d > -0.1 else S_[5])
-    return t
-
-
-def bulut():
-    """Yüksek, seyrek bulutlar."""
-    return bulut_serit(5, 110, ((120, 58, 170, 15), (640, 34, 190, 13), (930, 80, 80, 7)))
-
-
-def bulut_alcak():
-    """Ufka yakın küçük parçalar; öbür katmandan ayrı hızda kayar, dizilişi hep değişir."""
-    return bulut_serit(9, 70, ((90, 40, 70, 6), (210, 48, 34, 4), (470, 26, 110, 8), (760, 44, 58, 5), (842, 38, 26, 3)))
 
 
 # --- Zemin ---
@@ -369,19 +329,6 @@ def gecis():
     return t
 
 
-def isik_yer():
-    """Kapı, fener ve pencere önünde yere düşen ışık: beyaz, dört basamaklı saydamlık (rengi oyun verir)."""
-    w, h = 112, 20
-    t = Tuval(w, h)
-    for y in range(h):
-        for x in range(w):
-            d = math.hypot((x - w / 2 + 0.5) / (w / 2), (y + 0.5) / h)
-            k = int((1 - d) * 4 + BAYER[y % 4, x % 4])
-            if k > 0:
-                t.a[y, x] = (255, 255, 255, min(k, 4) * 34)
-    return t
-
-
 # --- Oyun düzlemi süsleri ---
 def sus_cit():
     """Yerleşimin arkasını bağlayan yama işi çit: kalas, sac levha, çuval bezi (dikişsiz 256 px)."""
@@ -429,16 +376,6 @@ def sus_cit():
         for xx in range(w):
             t.nokta(xx, h - y, G[3] if r.random() < 0.9 else G[2])
             t.nokta(xx, h - y + 1, G[1])
-    return t
-
-
-def gur(_r):
-    return True
-
-
-def tek(w, h, f, tohum):
-    t = Tuval(w, h)
-    f(t, random.Random(tohum))
     return t
 
 
@@ -558,32 +495,6 @@ def sus_yer():
 
 
 # --- Kaynak yerleri: yan yana üç kare (dolu, yarı, boş) ---
-def uc_kare(w, h, f, tohum, pay=5):
-    """`pay`: iki yanda taşan ot ve yaprak için boşluk; çizimler `w` genişliğe göre yerleşir."""
-    en = w + pay * 2
-    t = Tuval(en * 3, h)
-    for i in range(3):
-        k = Kaydir(w, h, pay)
-        f(k, random.Random(tohum), i)
-        for y, x in zip(*k.g.a[..., 3].nonzero()):
-            t.a[y, i * en + x] = k.g.a[y, x]
-    return t
-
-
-class Kaydir(Tuval):
-    """Çizimi `pay` px içeriden yazan tuval: w dışına taşan ot kesilmez."""
-
-    def __init__(self, w, h, pay):
-        super().__init__(w, h)
-        self.pay = pay
-        self.g = Tuval(w + pay * 2, h)
-        self.a = self.g.a[:, pay:pay + w]                                  # doğrudan erişim aynı belleği görür
-
-    def nokta(self, x, y, c):
-        self.g.nokta(int(x) + self.pay, y, c)
-
-    def dolu(self, x, y):
-        return self.g.dolu(int(x) + self.pay, y)
 
 
 def kesik(t, x, y, w):
@@ -939,8 +850,8 @@ def bostan(t, r, i):
 
 
 URET = {
-    'uzak': uzak, 'orman_uzak': orman_uzak, 'orman_orta': orman_orta, 'orman_yakin': orman_yakin, 'bulut': bulut,
-    'bulut_alcak': bulut_alcak, 'gecis': gecis, 'isik_yer': isik_yer,
+    'uzak': uzak, 'orman_uzak': orman_uzak, 'orman_orta': orman_orta, 'orman_yakin': orman_yakin,
+    'gecis': gecis,
     'zemin': zemin, 'zemin_ot': zemin_ot, 'on_plan': on_plan,
     'sus_cit': sus_cit, 'sus_yer': sus_yer,
     'sus_cali_a': lambda: sus_cali(O[:5], 46, 28, 3), 'sus_cali_b': lambda: sus_cali(K[:5], 38, 26, 4),
@@ -959,14 +870,4 @@ URET = {
 }
 
 if __name__ == '__main__':
-    os.makedirs(CIKTI, exist_ok=True)
-    for ad in (sys.argv[1:] or URET):
-        cizim = URET[ad]()
-        if ad.startswith('kaynak_'):                                       # kare sınırında kesilen dal, yaprak olmasın
-            en = cizim.w // 3
-            for k in range(3):
-                for x in (k * en, (k + 1) * en - 1):
-                    dolu = int((cizim.a[:, x, 3] > 0).sum())
-                    assert dolu == 0, f'{ad}: kare {k}, sütun {x - k * en} dolu ({dolu} px); kareyi genişlet'
-        cizim.yaz(os.path.join(CIKTI, ad + '.png'))
-        print(ad)
+    calistir('baslangic', URET)

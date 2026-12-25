@@ -33,6 +33,10 @@ enum Kind { PLAYER, UNIT, ZOMBIE }
 
 ## Oyuncunun atışta kolunu uzatma süresi (sn).
 const SHOOT_POSE_SEC := 0.3
+## Lider asker ve köylülerin önünde çizilir: kalabalıkta kaybolmaz.
+const LEADER_Z := 2
+## Kalabalığın arka sırasındakinin tonu: öndekinden ayrılır.
+const BACK_TINT := Color(0.78, 0.8, 0.84)
 const FLASH_COLOR := Color(1.0, 0.55, 0.55)
 ## Zombi/birlik durum sabitleri (Zombie.State, Unit.State ile aynı sıra).
 const Z_ATTACK := 2
@@ -52,6 +56,8 @@ var _transient_left := 0.0
 var _flash_left := 0.0
 var _dead := false
 var _on_screen := true
+## Kalabalığın arka sırasında olma payı (0..1; yumuşak geçer).
+var _back := 0.0
 
 func _ready() -> void:
 	body = get_parent() as Node2D
@@ -81,6 +87,9 @@ func _ready() -> void:
 	notifier.screen_exited.connect(_set_on_screen.bind(false))
 	sync_frames()
 	VisualKit.fit_feet(visual)
+	if kind == Kind.PLAYER:
+		visual.z_index = LEADER_Z
+	_light_rim()
 	update_animation()
 
 func _process(delta: float) -> void:
@@ -96,12 +105,21 @@ func _process(delta: float) -> void:
 		return
 	sync_frames()
 	update_animation()
-	if visual.sprite != null and visual.sprite.self_modulate != DayNightVisual.figure_tint:
-		visual.sprite.self_modulate = DayNightVisual.figure_tint
+	var tint := DayNightVisual.figure_tint
 	if kind == Kind.UNIT:
 		_spread(delta)
+		_back = move_toward(_back, float(CrowdSpread.is_back(body)), delta * 4.0)
+		if _back > 0.0:
+			tint *= Color.WHITE.lerp(BACK_TINT, _back)
+	if visual.sprite != null and visual.sprite.self_modulate != tint:
+		visual.sprite.self_modulate = tint
 
-## Sıkışık duran askerin çizimini yana ve derinliğe açar (`CrowdSpread`); gövdesi yerinde kalır.
+## Türün ortak gece kenar ışığı.
+func _light_rim() -> void:
+	if visual.sprite != null and visual.sprite.material == null:
+		visual.sprite.material = RimLight.shared([RimLight.LEADER, RimLight.UNIT, RimLight.ZOMBIE][kind])
+
+## Sıkışan birliğin çizimini yana ve derinliğe açar (`CrowdSpread`); gövdesi yerinde kalır.
 func _spread(delta: float) -> void:
 	var goal := CrowdSpread.offset_of(body)
 	if visual.position != goal:
@@ -123,6 +141,7 @@ func sync_frames() -> void:
 	if path == visual.frames_path and visual.has_frames():
 		return
 	VisualKit.apply_frames(visual, VisualKit.load_frames(path))
+	_light_rim()
 
 ## Kare dosyasını belirleyen değer (rol ya da zombi verisi); değişmedikçe yol yeniden kurulmaz.
 func _token() -> Variant:

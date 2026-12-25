@@ -85,5 +85,5 @@ Araç: Pixelbolt 0.26.0 (`npx -y pixelbolt@0.26.0`, `PIXELBOLT` ile değiştiril
 | Başlık | ui/title.png | 146x30 (oyunda 2x) | art/pixelbolt/ui/title.json | yok | final (onay bekliyor) | Pixelbolt yerleşik piksel yazı, 3x |
 | Panel çerçevesi | ui/panel_frame.png | 24x24, 9 dilim (köşe 8) | art/pixelbolt/ui/panel.json | yok | final (onay bekliyor) | |
 | Uygulama simgesi | ui/app_icon/icon_192.png, icon_fg_432.png, icon_bg_432.png | 192; 432 (ön plan 256 px, 264 güvenli alanda) | art/pixelbolt/ui/app_icon_*.json | yok | final (onay bekliyor) | 32x32 tasarım (duvar + kamp ateşi), grid ölçeği 6x/8x |
-| Başlangıç ortamı (katman, zemin, süs, kaynak nesneleri) | environment/baslangic/ortam/*.png | katmanlar 1024 geniş; nesneler 3 kare | tools/art/gen_ortam.py | yok | prototip (onay bekliyor) | Python/PIL, tohumlu; Pixelbolt kullanılmadı |
+| Başlangıç ortamı (katman, zemin, süs, kaynak nesneleri) | environment/baslangic/ortam/*.png | katmanlar 1024 geniş; nesneler 3 kare | tools/art/ortam/baslangic.py (bulut ve ışık lekesi: tools/art/ortam/ortak.py, environment/ortak/ortam/) | yok | onaylı yön (KARARLAR 118) | Python/PIL, tohumlu; Pixelbolt kullanılmadı |
 | Düğme simgeleri | ui/icon_menu.png, icon_order_*.png | 16x16 | yok (elle piksel) | yok | prototip (onay bekliyor) | |

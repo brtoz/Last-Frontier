@@ -16,7 +16,7 @@ signal idle
 
 const GROUP := &"dialogue_box"
 const PORTRAIT_SIZE := 48.0
-const PORTRAIT_COLORS: Array[Color] = [Color("c9a46a"), Color("7f93a0"), Color("b9cf7a"), Color("e8923a"), Color("9a8f95"), Color("c8d8f0")]
+const PORTRAIT_COLORS: Array[Color] = [Color("c9a46a"), Color("7f93a0"), Color("b9cf7a"), Color("e8923a"), Color("a8947f"), Color("c9cdbb")]
 ## Bu eylemler açıkken bırakılır (dokunmatik kontrollerin bastığı).
 const RELEASED_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"interact"]
 

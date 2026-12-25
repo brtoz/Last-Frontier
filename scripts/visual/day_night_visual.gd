@@ -33,6 +33,8 @@ static var darkness := 0.0
 ## zombi koyu duvarın ve ormanın önünde seçilir. Gündüz beyazdır, etkisi yoktur.
 const FIGURE_LIFT := 0.30
 static var figure_tint := Color.WHITE
+## Kenar ışığının en son yazıldığı karartma.
+var _rim_for := Color.BLACK
 
 @export var modulate_path: NodePath = ^"../../CanvasModulate"
 @export var sky_path: NodePath = ^"../../Sky"
@@ -67,6 +69,9 @@ func _apply() -> void:
 		(_sky as ColorRect).color = sky_color()
 	darkness = darkness_of(color_at(_hours()))
 	figure_tint = figure_tint_for(c)
+	if c != _rim_for:
+		_rim_for = c
+		RimLight.set_darkness(darkness, c * figure_tint)
 	for l in get_tree().get_nodes_in_group(NightLight.GROUP):
 		(l as NightLight).set_darkness(darkness)
 	for w in get_tree().get_nodes_in_group(WindowLight.GROUP):

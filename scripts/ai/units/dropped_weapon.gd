@@ -51,6 +51,9 @@ func get_title() -> String:
 	var verb := tr("Silahı geri ver") if n < 2 else tr("Silahları geri ver (%d)") % n
 	return "%s: %s → %s" % [verb, UiStyle.role_name(Const.ROLE_WORKER), UiStyle.role_name(Const.ROLE_SOLDIER)]
 
+func get_short_prompt() -> String:
+	return "%s → %s" % [UiStyle.role_name(Const.ROLE_WORKER), UiStyle.role_name(Const.ROLE_SOLDIER)] if get_prompt() == get_title() else get_prompt()
+
 func _on_interact(_actor: Node) -> void:
 	if _manager().take_weapons(self) == 0:
 		deny()

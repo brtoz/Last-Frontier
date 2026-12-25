@@ -48,7 +48,7 @@ class NoWorkerSign extends Node2D:
 				role = value
 				queue_redraw()
 	func _draw() -> void:
-		draw_rect(Rect2(-11, -11, 22, 22), Color("2b2438"))
+		draw_rect(Rect2(-11, -11, 22, 22), Color("2f231d"))
 		draw_rect(Rect2(-10, -10, 20, 20), Color("f2ead8"))
 		var tex := UiIcons.role_icon(role)
 		if tex != null:
@@ -67,7 +67,7 @@ class SiteBadge extends Node2D:
 				queue_redraw()
 	func _draw() -> void:
 		# Bedel halkalarıyla aynı koyu daire: açık renkli kutu resmin içinde sırıtıyordu.
-		draw_circle(Vector2.ZERO, 12.0, Color("0d0b14", 0.72))
+		draw_circle(Vector2.ZERO, 12.0, Color("120d0b", 0.72))
 		draw_arc(Vector2.ZERO, 11.0, 0.0, TAU, 28, Color("a68566", 0.7), 1.5)
 		if role != &"":
 			var tex := UiIcons.icon(&"build") if role == REPAIR else UiIcons.role_icon(role)
@@ -75,9 +75,9 @@ class SiteBadge extends Node2D:
 				draw_texture(tex, Vector2(-8, -8))
 			return
 		draw_rect(Rect2(-4, -7, 8, 8), Color("ab9e8f"), false, 2.0)
-		draw_rect(Rect2(-6, -1, 12, 8), Color("2b2438"))
+		draw_rect(Rect2(-6, -1, 12, 8), Color("2f231d"))
 		draw_rect(Rect2(-5, 0, 10, 6), Color("d9973c"))
-		draw_rect(Rect2(-1, 1, 2, 4), Color("2b2438"))
+		draw_rect(Rect2(-1, 1, 2, 4), Color("2f231d"))
 
 ## Görev hedefi işareti: ana görevin istediği (gizliyse onu açacak) boş noktanın ya da güçlendirilecek kurulu binanın
 ## üstünde inip kalkan lamba sarısı ok.

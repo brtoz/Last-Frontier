@@ -2,7 +2,7 @@ class_name HarvestSource
 extends Resource
 ## Kaynağın geldiği yer (kuru ağaç, hurda araba, böğürtlen çalısı): `ResourcePickup.source`. Doku yan yana üç karedir:
 ## dolu, yarı, boş. Toplandıkça kare değişir, sabah yenilenince geri döner; nesne hiçbir hâlde kaybolmaz.
-## Çizimler: `tools/art/gen_ortam.py` (`kaynak_*`), ayarlar `data/ambience/kaynak/*.tres`.
+## Çizimler: `tools/art/ortam/<bölge>.py` (`kaynak_*`), ayarlar `data/ambience/<bölge>/kaynak/*.tres`.
 
 enum Look { FULL, HALF, EMPTY }
 

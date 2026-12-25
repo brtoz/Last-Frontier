@@ -455,7 +455,9 @@ func _test_one_line() -> void:
 	check(hints.current_id() == &"equipment", "bildirim bitince geri gelir")
 	hints._process(hints.show_time)
 	hud._process(0.01)
-	check(not hints.is_showing() and hud.quest_rect().has_area(), "ipucu bitince görev satırı döner")
+	check(not hints.is_showing() and not hud.quest_rect().has_area(), "ipucunun hemen ardından görev satırı yazılmaz")
+	hud._process(hud.line_gap_sec)
+	check(hud.quest_rect().has_area(), "biraz sonra döner")
 	for lang in ["tr", "en"]:
 		TranslationServer.set_locale(lang)
 		for h: Array in HintOverlay.HINTS + HintOverlay.CONTEXT_HINTS:
@@ -500,9 +502,8 @@ func _test_short_titles() -> void:
 		check(v != null and v.is_highlighted(), "seçilen kaynağın konturu: %s" % p.name)
 		EventBus.interaction_target_changed.emit(null)
 		check(not v.is_highlighted(), "seçim kalkınca söner: %s" % p.name)
-	# Taşma alanındaki komşu yığınlar da çevre nesnesidir; dışarıdakiler eski hâliyle durur.
-	check((map.get_node("Regions/Kasaba/Pickups/Wood1") as ResourcePickup).source != null and (map.get_node("Regions/Kasaba/Pickups/Food1") as ResourcePickup).source == null,
-			"sınırdaki yığın çevre nesnesi olur")
+	# Taşma alanındaki komşu yığınlar da çevre nesnesidir.
+	check((map.get_node("Regions/Kasaba/Pickups/Wood1") as ResourcePickup).source != null, "sınırdaki yığın çevre nesnesi olur")
 	await _free_maps()
 
 func run() -> int:

@@ -202,7 +202,7 @@ func _test_quests_hud_and_documents() -> void:
 	check(hud.quest_text() == "", "görev yokken HUD satırı boş/gizli")
 	check(qm.start(&"t_ana"), "ana görev başladı")
 	check(hud.quest_text() == "Görev: Geceleri geç 0/3", "HUD hedef + ilerleme: '%s'" % hud.quest_text())
-	check(hud.notice_count() >= 1 and hud.notice_text(hud.notice_count() - 1) == "Yeni görev: Kasaba Kurtarma", "görev başlayınca bildirim: '%s'" % hud.notice_text(hud.notice_count() - 1))
+	check(hud.notice_count() == 0 and hud.quest_rect().has_area(), "görev başlayınca ayrıca bildirim yok, satır hemen yazar")
 	EventBus.day_started.emit(2)
 	check(hud.quest_text() == "Görev: Geceleri geç 1/3", "ilerleme sinyali satırı günceller: '%s'" % hud.quest_text())
 	EventBus.day_started.emit(3)

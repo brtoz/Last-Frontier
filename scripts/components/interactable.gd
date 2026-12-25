@@ -5,6 +5,9 @@ extends Area2D
 
 signal interacted(actor: Node)
 
+## `prompt_icon`: asma kilit.
+const LOCK := &"lock"
+
 ## Etkileşim butonunda gösterilecek kısa metin (ör. "Topla", "İnşa et: 5 odun").
 @export var prompt := "Etkileşim"
 
@@ -34,6 +37,14 @@ func get_title() -> String:
 ## Dünyada nesnenin üstünde yazan kısa ad (`paying`: oyuncu basılı tutuyor). Tam metin `get_title`'dadır.
 func get_short_title(_paying := false) -> String:
 	return get_title()
+
+## Bedelsiz nesnenin üstünde duran kısa istem. Tam cümle (`get_prompt`) reddedilen dokunuşun bildiriminde çıkar.
+func get_short_prompt() -> String:
+	return get_prompt()
+
+## Kısa istemin önündeki simge: kaynak türü ya da `LOCK`; yoksa boş.
+func prompt_icon() -> StringName:
+	return &""
 
 ## Nesnenin kilidini açacak araştırmanın adı (yoksa boş): dünyada cümle yerine kilit simgesiyle yazılır.
 func locked_research() -> String:

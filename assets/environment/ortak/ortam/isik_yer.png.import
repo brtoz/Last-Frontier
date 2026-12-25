@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c60wdokbc2ayi"
-path="res://.godot/imported/bulut_alcak.png-6abc98bf89c94a68ade6ec383d1187e5.ctex"
+uid="uid://mgcc6jx7x57g"
+path="res://.godot/imported/isik_yer.png-5ed004757d17f93123ea37ecf7d49029.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/baslangic/ortam/bulut_alcak.png"
-dest_files=["res://.godot/imported/bulut_alcak.png-6abc98bf89c94a68ade6ec383d1187e5.ctex"]
+source_file="res://assets/environment/ortak/ortam/isik_yer.png"
+dest_files=["res://.godot/imported/isik_yer.png-5ed004757d17f93123ea37ecf7d49029.ctex"]
 
 [params]
 

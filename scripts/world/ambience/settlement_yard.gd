@@ -30,10 +30,12 @@ class Bulbs extends Node2D:
 	var at: PackedVector2Array = PackedVector2Array()
 	var glow := 0.0
 	func _draw() -> void:
+		# Önce bütün hâleler, sonra bütün ampuller: ikişer çizim çağrısı.
+		if glow > 0.02:
+			var tex := LampGlow.halo([9.0, 5.0], [0.10, 0.28])
+			for p in at:
+				draw_texture(tex, p - Vector2(9, 9), Color(HALO, glow))
 		for p in at:
-			if glow > 0.02:
-				draw_circle(p, 9.0, Color(HALO, 0.10 * glow))
-				draw_circle(p, 5.0, Color(HALO, 0.20 * glow))
 			draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 3)), Color(BULB_OFF * DayNightVisual.color_at(DayNightVisual.visual_hours()), 1.0).lerp(BULB_ON, glow))
 
 ## Pencereli binaların önünde yere düşen basamaklı ışık; akşam belirir.
@@ -166,7 +168,15 @@ func _draw() -> void:
 	for i in range(1, poles.size()):
 		if poles[i] - poles[i - 1] > 190.0:
 			continue
-		var pts := PackedVector2Array()
-		for k in 13:
-			pts.append(_rope(poles[i - 1], poles[i], k / 12.0))
-		draw_polyline(pts, ROPE, 1.0)
+		_draw_rope(poles[i - 1], poles[i])
+
+## İp: aynı yükseklikteki pikseller tek dörtgen (bütün ipler ve direkler tek çizimde toplanır).
+func _draw_rope(a: float, b: float) -> void:
+	var x0 := a
+	var y0 := _rope(a, b, 0.0).y
+	for x in range(int(a) + 1, int(b) + 1):
+		var y := _rope(a, b, (x - a) / (b - a)).y
+		if y != y0 or x == int(b):
+			draw_rect(Rect2(x0, y0, x - x0, 1.0), ROPE)
+			x0 = x
+			y0 = y

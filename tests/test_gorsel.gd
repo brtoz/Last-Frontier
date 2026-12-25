@@ -325,7 +325,19 @@ func _test_crowd_spread() -> void:
 	check(not out.has(list[5].get_instance_id()), "köylü sayılmaz")
 	check(out == CrowdSpread.compute(list, 0.0), "dizilim kararlı")
 	list[1].velocity.x = 60.0
-	check(not CrowdSpread.compute(list, 0.0).has(list[1].get_instance_id()), "yürüyen asker dizilmez")
+	check(not CrowdSpread.compute(list, 0.0).has(list[1].get_instance_id()), "tek başına yürüyen açılmaz")
+	list[5].position.x = 494.0
+	list[5].velocity.x = 60.0
+	var walk := CrowdSpread.compute(list, 0.0)
+	var gap := absf(list[1].position.x + (walk[list[1].get_instance_id()] as Vector2).x - list[5].position.x - (walk[list[5].get_instance_id()] as Vector2).x)
+	check(gap >= CrowdSpread.OTHERS_GAP - 1.0, "aynı yöne yan yana yürüyen iki kişi açılır: %.0f" % gap)
+	list[5].position.x = 498.0
+	var after := CrowdSpread.compute(list, 0.0, NAN, walk)
+	check(signf((after[list[5].get_instance_id()] as Vector2).x) == signf((walk[list[5].get_instance_id()] as Vector2).x), "öne geçince yer değiştirmez")
+	var led := CrowdSpread.compute(list, 0.0, 500.0)
+	check(led[list[0].get_instance_id()].y == 0.0 and CrowdSpread.is_back(list[0]), "liderin üstündeki asker arka sırada")
+	list[5].velocity.x = 0.0
+	list[5].position.x = 700.0
 	check(is_equal_approx(list[2].global_position.x, 484.0), "gerçek konum değişmez")
 	list[1].velocity.x = 0.0
 	for i in 5:

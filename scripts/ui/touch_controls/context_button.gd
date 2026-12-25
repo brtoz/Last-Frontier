@@ -1,11 +1,13 @@
 class_name ContextButton
 extends TouchButton
-## Bağlama duyarlı etkileşim. Yakındaki nesnenin adı (bedelsizse `get_prompt()`, bedelliyse `get_short_title()`)
+## Bağlama duyarlı etkileşim. Yakındaki nesnenin adı (bedelsizse `get_short_prompt()`, bedelliyse `get_short_title()`)
 ## nesnenin üstünde kutusuz, koyu çevreli yazar; bedelliyse altında bedel halkaları (`CostSlots`) durur.
 ## Bedelsiz nesne kısa dokunuşla kullanılır, bedelli nesne basılı tutarak ödenir (KARARLAR 88).
 ## Şerit ve yuvalar ekrandan taşmaz, HUD'un, ipucunun ve menü düğmesinin altına iner.
 ## Araştırma Masası'nda yuvaların yerine seçim balonu (`ResearchBalloon`), kilometre taşı panosunda bonus kartları
 ## (`BonusBalloon`) durur.
+## Bedelsiz nesnede cümle yerine simge ve kısa metin durur (`Interactable.prompt_icon`, `get_short_prompt`): kaynakta tür ve
+## miktar, kilitli noktada kilit ve eksik olan. Tam cümle reddedilen dokunuşun bildirimindedir.
 ## Araştırma bekleyen yükseltmede cümle yerine kilit ve araştırma simgesi ile araştırmanın adı durur.
 ## `tap_anywhere` false ise eski görünür düğme de çizilir (dairede kısa "Kullan" yazar).
 
@@ -34,9 +36,21 @@ var balloon: ResearchBalloon
 var bonus: BonusBalloon
 var _prompt: Label
 var _lock: LockIcons
+## Kısa istemin önündeki kaynak simgesi (yazıyla tek satır).
+var _icon: TextureRect
+## Simgeyle sayının arkasındaki koyu hap: bedel halkalarının diliyle aynı.
+var _plate: Panel
+const PLATE_PAD := Vector2(5.0, 1.0)
 
 ## Asma kilit ve araştırma masasının simgesi: "önce araştır".
 class LockIcons extends Control:
+	## Yanında araştırma masası da dursun mu.
+	var research := true:
+		set(value):
+			if research != value:
+				research = value
+				size.x = 32.0 if value else 14.0
+				queue_redraw()
 	func _init() -> void:
 		size = Vector2(32, 16)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -47,12 +61,20 @@ class LockIcons extends Control:
 		draw_rect(Rect2(1, 7, 12, 8), Color("d9973c"))
 		draw_rect(Rect2(6, 9, 2, 4), UiStyle.INK)
 		var tex := UiIcons.building_icon("research_desk")
-		if tex != null:
+		if research and tex != null:
 			draw_texture(tex, Vector2(16, 0))
 
 func _ready() -> void:
 	action = &"interact"
 	super._ready()
+	_plate = Panel.new()
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate.top_level = true
+	_plate.visible = false
+	var pill := UiStyle.flat_box(Color(UiStyle.INK, 0.6), Color.TRANSPARENT, 0, 0)
+	pill.set_corner_radius_all(9)
+	_plate.add_theme_stylebox_override("panel", pill)
+	add_child(_plate)
 	_prompt = Label.new()
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -70,6 +92,10 @@ func _ready() -> void:
 	_lock.top_level = true
 	_lock.visible = false
 	add_child(_lock)
+	_icon = UiIcons.make_icon(null)
+	_icon.top_level = true
+	_icon.visible = false
+	add_child(_icon)
 	slots = CostSlots.new()
 	slots.name = "CostSlots"
 	slots.top_level = true
@@ -147,13 +173,18 @@ func _refresh() -> void:
 	var p := _player()
 	var payment := p.payment if p != null else null
 	var lock := (target as Interactable).locked_research() if target is Interactable and cost.is_empty() else ""
-	_lock.visible = has_target and lock != ""
+	var icon := (target as Interactable).prompt_icon() if target is Interactable and cost.is_empty() and lock == "" else &""
+	_lock.visible = has_target and (lock != "" or icon == Interactable.LOCK)
+	_lock.research = lock != ""
+	_icon.texture = UiIcons.resource_icon(icon) if icon != &"" and icon != Interactable.LOCK else null
+	_icon.visible = _icon.texture != null
+	_plate.visible = _icon.visible
 	if not has_target:
 		_prompt.text = ""
 	elif lock != "":
 		_prompt.text = lock
 	elif cost.is_empty():
-		_prompt.text = tr(target.get_prompt())
+		_prompt.text = tr((target as Interactable).get_short_prompt() if target is Interactable else target.get_prompt())
 	else:
 		_prompt.text = tr((target as Interactable).get_short_title(payment != null and payment.is_holding(target)))
 	if balloon.show_for(target as BuildSite, payment):
@@ -170,9 +201,10 @@ func _player() -> Player:
 ## Şeridi ve yuvaları nesnenin üstüne dizer.
 func _place() -> void:
 	_prompt.size = _prompt.get_minimum_size()
+	var lead := _icon.size.x if _icon.visible else 0.0
 	var body: Control = balloon if balloon.visible else (bonus if bonus.visible else slots)
 	var slot_size := body.size if body != slots else slots.slots_size()
-	var block := _prompt.size
+	var block := _prompt.size + Vector2(lead, 0.0)
 	if body.visible:
 		block = Vector2(maxf(block.x, slot_size.x), block.y + BLOCK_GAP + slot_size.y)
 	var at := Vector2.ZERO
@@ -185,7 +217,11 @@ func _place() -> void:
 	var pos := CostSlots.place(block, _above_marks(block, at - Vector2(0.0, OBJECT_GAP)), area, _busy_rects())
 	if _lock.visible:
 		_lock.position = Vector2(pos.x + roundf((block.x - _lock.size.x) * 0.5), pos.y - _lock.size.y)
-	_prompt.position = Vector2(pos.x + roundf((block.x - _prompt.size.x) * 0.5), pos.y)
+	_prompt.position = Vector2(pos.x + roundf((block.x - _prompt.size.x - lead) * 0.5) + lead, pos.y)
+	_icon.position = Vector2(_prompt.position.x - lead, pos.y + roundf((_prompt.size.y - _icon.size.y) * 0.5))
+	if _plate.visible:
+		_plate.position = Vector2(_icon.position.x, pos.y) - PLATE_PAD
+		_plate.size = Vector2(lead + _prompt.size.x, _prompt.size.y) + PLATE_PAD * 2.0
 	body.position = Vector2(pos.x + roundf((block.x - slot_size.x) * 0.5), pos.y + _prompt.size.y + BLOCK_GAP)
 
 ## Komşu noktanın ilerleme çubuğunu ya da görev işaretini örtecekse şerit onun üstüne çıkar. `at`: bloğun alt orta noktası.

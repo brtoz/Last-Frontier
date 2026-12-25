@@ -90,11 +90,11 @@ func _draw() -> void:
 	var c := size * 0.5
 	if _finger == -1 and is_zero_approx(value):
 		var r := radius * idle_scale
-		draw_circle(c, r, Color(0.1, 0.1, 0.12, 0.45 * idle_alpha))
+		draw_circle(c, r, Color(0.12, 0.1, 0.09, 0.45 * idle_alpha))
 		draw_arc(c, r, 0.0, TAU, 40, Color(1, 1, 1, idle_alpha), 1.0)
 		draw_circle(c, r * 0.4, Color(1, 1, 1, idle_alpha * 0.8))
 		return
-	draw_circle(c, radius, Color(0.1, 0.1, 0.12, 0.45))
+	draw_circle(c, radius, Color(0.12, 0.1, 0.09, 0.45))
 	draw_arc(c, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.5), 2.0)
 	# Koşu halkası: iki yanda soluk yay; parmak halkadayken o yanınki dolar, koşarken tam parlar.
 	for side: float in [-1.0, 1.0]:

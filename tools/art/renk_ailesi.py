@@ -17,7 +17,8 @@ ESLEME = {
     'f5c542': 'dca23f', 'ffe9a0': 'f0cf85',
 }
 YOLLAR = [p for p in glob.glob(os.path.join(KOK, 'assets/buildings/*/*.png')) if not p.endswith('_light.png')] \
-    + [os.path.join(KOK, 'assets/environment', n, n + '.png') for n in ('stand_weapon', 'stand_tool', 'stand_apron')]
+    + [os.path.join(KOK, 'assets/environment', n, n + '.png') for n in ('stand_weapon', 'stand_tool', 'stand_apron')] \
+    + [os.path.join(KOK, 'assets/ui/panel_frame.png')]
 
 
 def sayi(h):

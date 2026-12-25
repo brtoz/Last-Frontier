@@ -121,6 +121,11 @@ func get_prompt() -> String:
 		return get_title()
 	return "%s (%s)" % [get_title(), BuildingData.format_cost(cost)]
 
+func locked_research() -> String:
+	if state != State.INTACT or not needs_research() or (required_flag != &"" and not StoryState.has_flag(required_flag)):
+		return ""
+	return ResearchManager.title_of(get_tree(), required_research)
+
 func missing_resources() -> Dictionary:
 	var out := {}
 	for type in cost:

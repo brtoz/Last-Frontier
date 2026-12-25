@@ -1,7 +1,10 @@
-"""Ortam çizimlerinin ortak araçları: palet dizinli tuval, ağaç, yaprak kümesi, çalı, ot, dal, taş.
+"""Ortam çizimlerinin ortak araçları: palet dizinli tuval, ağaç, yaprak kümesi, çalı, ot, dal, taş, üç kareli kaynak.
+Bölge betikleri (`<bölge>.py`) bunu kullanır ve değiştirmez; yalnız kendine gereken çizimi kendi dosyasında tutar.
 Her şey 1 sanat pikseli = 1 sanal piksel; alfa yalnız 0/255; kenar yumuşatma yok. Belirlenimci (tohumlu)."""
 import math
+import os
 import random
+import sys
 
 import numpy as np
 from PIL import Image
@@ -12,7 +15,7 @@ def rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-# Orman kenarı renk ailesi (koyudan açığa). Üretilen her piksel buradandır.
+# Dünyanın renk ailesi (koyudan açığa). Bölge en çok iki kısa dizi ekler (docs/ART-BIBLE.md, "Bölge ortamı").
 AILE = {
     'golge': ['#17110f', '#241915', '#33241d'],
     'govde': ['#2b1f1b', '#43312a', '#5f473a', '#80634d', '#a68566'],
@@ -234,3 +237,68 @@ def tas(t, x, taban, w, h, r, renk=None):
             if r.random() < 0.06:
                 k = max(0, k - 1)
             t.nokta(x - ww / 2 + xx, taban - h + yy, renk[k])
+
+
+# --- Bölge betiklerinin ortak iskeleti ---
+W = 1024                                                                    # katman dokularının genişliği
+
+
+def sirt_cizgisi(w, taban, genlik, r, dalgalar):
+    f = [(k, r.uniform(0, math.tau), g) for k, g in dalgalar]
+    return [taban + genlik * sum(g * math.sin(math.tau * k * x / w + p) for k, p, g in f) for x in range(w)]
+
+
+def gur(_r):
+    return True
+
+
+def tek(w, h, f, tohum):
+    t = Tuval(w, h)
+    f(t, random.Random(tohum))
+    return t
+
+
+def uc_kare(w, h, f, tohum, pay=5):
+    """`pay`: iki yanda taşan ot ve yaprak için boşluk; çizimler `w` genişliğe göre yerleşir."""
+    en = w + pay * 2
+    t = Tuval(en * 3, h)
+    for i in range(3):
+        k = Kaydir(w, h, pay)
+        f(k, random.Random(tohum), i)
+        for y, x in zip(*k.g.a[..., 3].nonzero()):
+            t.a[y, i * en + x] = k.g.a[y, x]
+    return t
+
+
+class Kaydir(Tuval):
+    """Çizimi `pay` px içeriden yazan tuval: w dışına taşan ot kesilmez."""
+
+    def __init__(self, w, h, pay):
+        super().__init__(w, h)
+        self.pay = pay
+        self.g = Tuval(w + pay * 2, h)
+        self.a = self.g.a[:, pay:pay + w]                                  # doğrudan erişim aynı belleği görür
+
+    def nokta(self, x, y, c):
+        self.g.nokta(int(x) + self.pay, y, c)
+
+    def dolu(self, x, y):
+        return self.g.dolu(int(x) + self.pay, y)
+
+
+def calistir(bolge, uret):
+    """`uret`: ad -> çizen işlev. PNG'leri assets/environment/<bolge>/ortam/ altına yazar (komut satırında ad: yalnız o)."""
+    kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
+    cikti = os.path.join(kok, 'assets', 'environment', bolge, 'ortam')
+    os.makedirs(cikti, exist_ok=True)
+    for ad in (sys.argv[1:] or uret):
+        cizim = uret[ad]()
+        assert max(cizim.w, cizim.h) <= 1024, f'{ad}: {cizim.w}x{cizim.h}, doku en çok 1024 px'
+        if ad.startswith('kaynak_'):                                       # kare sınırında kesilen dal, yaprak olmasın
+            en = cizim.w // 3
+            for k in range(3):
+                for x in (k * en, (k + 1) * en - 1):
+                    dolu = int((cizim.a[:, x, 3] > 0).sum())
+                    assert dolu == 0, f'{ad}: kare {k}, sütun {x - k * en} dolu ({dolu} px); kareyi genişlet'
+        cizim.yaz(os.path.join(cikti, ad + '.png'))
+        print(ad)

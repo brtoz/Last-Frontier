@@ -172,10 +172,36 @@ func next_level_effect() -> String:
 
 ## Yükseltmede yalnız ad ve seviye; basılı tutunca yerine getirisi yazar. Hepsi yönetim ekranında da durur.
 func get_short_title(paying := false) -> String:
+	var w := stake_wall() if repair_wall() == null else null
+	if w != null:
+		return tr("Kazık çak (%d/%d)") % [w.stake_rows() + 1, Wall.max_rows()]
 	if state != State.BUILT or repair_wall() != null or stake_wall() != null or desk_research() != null or next_level_data() == null:
 		return get_title()
 	var effect := next_level_effect()
 	return effect if paying and effect != "" else tr("%s Sv.%d") % [tr(building_data.display_name), level() + 1]
+
+## Çevirisi içerik dosyasındadır (`en_content.po`).
+const HQ_NAME := "Karargâh"
+
+## Bedel istenmeyen noktada kısa istem: kurulurken yalnız adı (ilerlemeyi çubuk gösterir), kilitliyse kilit simgesinin
+## yanında yalnız eksik olan.
+func get_short_prompt() -> String:
+	if building_data == null or not revealed:
+		return get_prompt()
+	if state == State.BUILDING:
+		return tr(building_data.display_name)
+	if state != State.EMPTY:
+		return tr(building_data.display_name) if is_upgrading() else get_prompt()
+	if needs_hq():
+		return tr(HQ_NAME)
+	if is_locked():
+		return tr(locked_reason) if locked_reason != "" else tr("hikâyede ilerle")
+	if not building_data.prerequisite_met(get_tree()):
+		return tr(building_data.prerequisite.display_name)
+	return get_prompt()
+
+func prompt_icon() -> StringName:
+	return LOCK if building_data != null and revealed and state == State.EMPTY and (needs_hq() or is_locked() or is_gated()) else &""
 
 func locked_research() -> String:
 	if building_data == null or not revealed or not is_inside_tree():

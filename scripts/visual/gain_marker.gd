@@ -76,7 +76,10 @@ func _draw() -> void:
 	for it in items:
 		w += _item_width(it, font) + ITEM_GAP
 	var x := -roundf(w * 0.5)
-	draw_rect(Rect2(x - PAD, -PAD, w + PAD * 2.0, ICON + PAD * 2.0), Color(UiStyle.INK, 0.72))
+	# Kaynak istemindeki koyu hapla aynı biçim (`ContextButton`).
+	var pill := UiStyle.flat_box(Color(UiStyle.INK, 0.6), Color.TRANSPARENT, 0, 0)
+	pill.set_corner_radius_all(9)
+	draw_style_box(pill, Rect2(x - PAD - 3.0, -PAD, w + PAD * 2.0 + 6.0, ICON + PAD * 2.0))
 	for it in items:
 		var tex := it.icon as Texture2D
 		if tex != null:

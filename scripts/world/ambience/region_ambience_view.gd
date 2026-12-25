@@ -2,9 +2,12 @@ class_name RegionAmbienceView
 extends Node2D
 ## `RegionAmbience`'ı çizen düğüm; `RegionBackground` ekler. Her katman tek dörtgendir ve bir kez çizilir: kamera
 ## kıpırdayınca yalnız düğümün x'i kayar (tam sayı). Gökyüzü ve arka katmanlar CanvasModulate'ten etkilenmez,
-## rengini saatten alır; zemin, süs ve ön plan dünyanın ışığındadır. Ortam komşu bölgeye `RegionAmbience.overlap` kadar
-## taşar ve onun arka planını örter; bittiği yerde sık bir koru (`border`) durur, gökyüzü ondan sonra da sis gibi
-## `SKY_FADE` boyunca incelir. Böylece iki ayrı düzen aynı karede yan yana görünmez.
+## rengini saatten alır; zemin, süs ve ön plan dünyanın ışığındadır.
+## Bölge sınırı, her yan ayrı:
+## - Komşunun da ortamı varsa geçiş sınır çizgisindedir. Ağaçta önce gelen bölge çizgiyi biraz aşarak altta kalır, sonra
+##   gelen onun üstünde noktalanarak belirir; sınır çizimini (`border`) yalnız sonraki koyar, gökleri yumuşak karışır.
+## - Komşu eski arka planlıysa ya da yoksa ortam `RegionAmbience.overlap` kadar taşar ve onu örter; bittiği yerde
+##   `border` durur, gökyüzü ondan sonra da sis gibi `SKY_FADE` boyunca incelir.
 
 ## Sınır çalılığı uzak ormanla oyun düzlemi arasındadır: hafif pus alır.
 const BORDER_HAZE := 0.2
@@ -19,7 +22,7 @@ const Z_SKY := -48  # komşu bölgelerin arka planının (-51..-49) önünde, si
 const Z_BORDER := -3
 const Z_YARD := -2
 const Z_GROUND := 0
-const Z_GROUND_FRONT := 2
+const Z_GROUND_FRONT := 3  # karakterlerin (lider: 2) önünde
 const Z_FRONT := 16
 ## Gökyüzü dörtgeni: ekrandan biraz geniş, ufku zeminin az altında.
 const SKY_SIZE := Vector2(720, 320)
@@ -69,8 +72,10 @@ class Border extends Node2D:
 	var at := Vector2.ZERO
 	func _draw() -> void:
 		var s := tex.get_size()
-		draw_texture_rect(tex, Rect2(roundf(at.y - s.x * 0.5), 3.0 - s.y, s.x, s.y), false)
-		draw_texture_rect(tex, Rect2(roundf(at.x - s.x * 0.5), 3.0 - s.y, -s.x, s.y), false)
+		if not is_nan(at.y):
+			draw_texture_rect(tex, Rect2(roundf(at.y - s.x * 0.5), 3.0 - s.y, s.x, s.y), false)
+		if not is_nan(at.x):
+			draw_texture_rect(tex, Rect2(roundf(at.x - s.x * 0.5), 3.0 - s.y, -s.x, s.y), false)
 
 var ambience: RegionAmbience
 ## Bölgenin dünya x aralığı; `area` taşmasıyla birlikte ortamın çizildiği aralık (uçları silinmenin ortası).
@@ -84,22 +89,75 @@ var _sky_mat: ShaderMaterial
 var _layers: Array = []
 var _border_mat: ShaderMaterial
 var _hour := -1.0
-var _camera_set := false
+## İki yanın komşu durumu (`Edge`) ve sınır çizimlerinin yeri (NAN: yok).
+var sides: Array[Edge] = [Edge.OPEN, Edge.OPEN]
+var _border_at: Array[float] = [NAN, NAN]
+## Gökyüzünün görünür aralığı.
+var _sky_span := Vector2.ZERO
+## Kamera yüksekliğini en son veren ortam: sınırı geçince çıkan bölge girenin değerini silmesin.
+static var _camera_owner: RegionAmbienceView
+
+## OPEN: komşu yok ya da eski arka planlı. UNDER: komşu benden sonra gelir, üstüme çizilir. OVER: komşu benden önce.
+enum Edge { OPEN, UNDER, OVER }
 
 static func create(a: RegionAmbience, range_x: Vector2) -> RegionAmbienceView:
 	var v := RegionAmbienceView.new()
 	v.name = "Ambience"
 	v.ambience = a
 	v.span = range_x
-	v.area = Vector2(range_x.x - a.overlap, range_x.y + a.overlap)
 	return v
 
+## Sınırın iki yanını komşuya göre kurar.
+func _find_sides() -> void:
+	var half := SKY_FADE * 0.5 + ambience.border_fade
+	area = Vector2.ZERO
+	for i in 2:
+		var dir := -1.0 if i == 0 else 1.0
+		var edge := span[i]
+		sides[i] = _side_of(edge + dir * 8.0)
+		match sides[i]:
+			Edge.OPEN:
+				area[i] = edge + dir * ambience.overlap
+				_sky_span[i] = area[i] + dir * SKY_FADE * 0.5
+				_border_at[i] = area[i] if ambience.overlap > 0.0 else NAN
+			Edge.UNDER:
+				area[i] = edge + dir * ambience.border_fade * 2.0
+				_sky_span[i] = edge + dir * half * 2.0
+				_border_at[i] = NAN
+			Edge.OVER:
+				area[i] = edge
+				_sky_span[i] = edge
+				_border_at[i] = edge
+
+## Sınır çiziminin x'i (0 sol, 1 sağ); o yanda yoksa NAN.
+func border_at(side: int) -> float:
+	return _border_at[side]
+
+func _side_of(x: float) -> Edge:
+	var region := get_parent().get_parent() as Region if get_parent() != null else null
+	if region == null or region.get_parent() == null:
+		return Edge.OPEN
+	for r in region.get_parent().get_children():
+		var other := r as Region
+		if other == null or other == region or x < other.position.x or x >= other.position.x + other.width:
+			continue
+		for c in other.get_children():
+			if c is RegionBackground and (c as RegionBackground).ambience != null:
+				return Edge.UNDER if other.get_index() > region.get_index() else Edge.OVER
+	return Edge.OPEN
+
+func _exit_tree() -> void:
+	if _camera_owner == self:
+		_camera_owner = null
+
 func _ready() -> void:
+	_find_sides()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	top_level = true  # dünya koordinatı: bölgenin konumundan ve z'sinden bağımsız
 	_sky = SkyQuad.new()
 	_sky_mat = _material(SKY_SHADER)
-	_sky_mat.set_shader_parameter(&"span", Vector3(area.x - SKY_FADE * 0.5, area.y + SKY_FADE * 0.5, SKY_FADE * 0.5 + ambience.border_fade))
+	_sky_mat.set_shader_parameter(&"span", Vector3(_sky_span.x, _sky_span.y, SKY_FADE * 0.5 + ambience.border_fade))
+	_sky_mat.set_shader_parameter(&"celestial", 1.0 if ambience.open_sky else 0.0)
 	_sky_mat.set_shader_parameter(&"size", SKY_SIZE)
 	_add(_sky, _sky_mat, Z_SKY)
 	for i in ambience.layers.size():
@@ -133,10 +191,10 @@ func _ready() -> void:
 		yard.ambience = ambience
 		yard.span = span
 		_add(yard, null, Z_YARD)
-	if ambience.border != null and ambience.overlap > 0.0:
+	if ambience.border != null and not (is_nan(_border_at[0]) and is_nan(_border_at[1])):
 		var b := Border.new()
 		b.tex = ambience.border
-		b.at = area
+		b.at = Vector2(_border_at[0], _border_at[1])
 		_border_mat = _material(LAYER_SHADER)
 		_border_mat.set_shader_parameter(&"span", Vector3(-1e6, 1e6, 1.0))
 		_border_mat.set_shader_parameter(&"haze", BORDER_HAZE)
@@ -156,7 +214,7 @@ func _dress_border() -> void:
 		return
 	var i := 0
 	for r in region.get_parent().get_children():
-		if r == region or not r is Region:
+		if r == region or not r is Region or r.find_children("*", "RegionAmbienceView", true, false).size() > 0:
 			continue
 		for n in r.find_children("*", "ResourcePickup", true, false):
 			var p := n as ResourcePickup
@@ -198,8 +256,9 @@ func _follow(delta: float) -> void:
 	var at := cam.get_screen_center_position() if cam != null else Vector2.ZERO
 	var half := get_viewport_rect().size * 0.5
 	# Görünen alan bölgeye hiç değmiyorsa iş yok.
-	visible = at.x + half.x > area.x - SKY_FADE - ambience.border_fade and at.x - half.x < area.y + SKY_FADE + ambience.border_fade
-	_set_camera(cam, at.x > area.x and at.x < area.y)
+	var fade := SKY_FADE * 0.5 + ambience.border_fade
+	visible = at.x + half.x > _sky_span.x - fade and at.x - half.x < _sky_span.y + fade
+	_set_camera(cam, at.x > (area.x if sides[0] == Edge.OPEN else span.x) and at.x < (area.y if sides[1] == Edge.OPEN else span.y))
 	if not visible:
 		return
 	_sky.position = Vector2(roundf(at.x), 4.0)
@@ -214,23 +273,26 @@ func _follow(delta: float) -> void:
 
 ## Bölgedeyken kamera ambiyansın yüksekliğine iner; çıkınca harita geneline döner. Geçişi kameranın yumuşatması yapar.
 func _set_camera(cam: Camera2D, inside: bool) -> void:
-	if inside == _camera_set or cam == null or not cam.get_parent() is Player or not cam.get_parent().is_node_ready():
+	if inside == (_camera_owner == self) or cam == null or not cam.get_parent() is Player or not cam.get_parent().is_node_ready():
 		return
-	_camera_set = inside
+	_camera_owner = self if inside else null
 	(cam.get_parent() as Player).set_view_offset(ambience.camera_offset_y if inside else NAN)
 
 ## Saatin renklerini katmanlara yazar.
 func refresh_colors(force := false) -> void:
 	var h := DayNightVisual.visual_hours()
+	var p := ambience.palette
+	if p == null:
+		return
 	if not force and absf(h - _hour) < 0.01:
 		return
 	_hour = h
-	for k: Array in [[&"top", ambience.sky_top], [&"mid", ambience.sky_mid], [&"horizon", ambience.sky_horizon]]:
-		_sky_mat.set_shader_parameter(k[0], ambience.color_at(k[1], h))
-	_sky_mat.set_shader_parameter(&"sun", ambience.value_at(ambience.sun, h))
-	_sky_mat.set_shader_parameter(&"stars", ambience.value_at(ambience.stars, h))
-	var hz := ambience.color_at(ambience.haze_color, h)
-	var lt := ambience.color_at(ambience.light_color, h)
+	for k: Array in [[&"top", p.sky_top], [&"mid", p.sky_mid], [&"horizon", p.sky_horizon]]:
+		_sky_mat.set_shader_parameter(k[0], p.color_at(k[1], h) * ambience.sky_tint)
+	_sky_mat.set_shader_parameter(&"sun", p.value_at(p.sun, h))
+	_sky_mat.set_shader_parameter(&"stars", p.value_at(p.stars, h))
+	var hz := p.color_at(p.haze_color, h) * ambience.haze_tint
+	var lt := p.color_at(p.light_color, h) * ambience.light_tint
 	for e: Array in _layers:
 		if not (e[1] as AmbienceLayer).front:
 			(e[2] as ShaderMaterial).set_shader_parameter(&"haze_color", hz)

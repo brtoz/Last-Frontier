@@ -29,7 +29,7 @@ class Stakes extends Node2D:
 			var body := PackedVector2Array([Vector2(x, 0), Vector2(x + 4, 0), Vector2(x + 11, -17), Vector2(x + 7, -14)])
 			draw_colored_polygon(body, Color("6e4e34"))
 			draw_line(Vector2(x + 1, 0), Vector2(x + 11, -17), Color("c9a46a"), 1.0)
-			draw_line(Vector2(x + 4, 0), Vector2(x + 11, -17), Color("2b2438"), 1.0)
+			draw_line(Vector2(x + 4, 0), Vector2(x + 11, -17), Color("2f231d"), 1.0)
 
 func _ready() -> void:
 	super._ready()

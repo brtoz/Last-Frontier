@@ -36,6 +36,13 @@ signal band_changed
 @export var change_show_sec := 5.0
 @export var reveal_sec := 6.0
 @export var quest_show_sec := 7.0
+## Yazılar arka arkaya dizilmesin: bildirim ya da ipucu bitince görev satırı bu kadar bekler; ilk `quest_talk_days`
+## günden sonra aynı görevin değişen yönlendirmesi ancak bu kadar sonra yeniden belirir (ok ve dokununca açılan satır
+## her zaman günceldir); araya giren yazıdan önce bu kadar okunmuşsa geri gelmez (sn).
+@export var line_gap_sec := 1.5
+@export var quest_talk_days := 3
+@export var quest_repeat_sec := 20.0
+@export var quest_read_sec := 3.0
 ## Lider Karargâh'a bu kadar yakınken nüfus görünür (px).
 @export var population_near := 90.0
 ## Dokunma alanının en az boyu (px).
@@ -100,6 +107,9 @@ var _notices: Array[Dictionary] = []
 var _show_left := {}
 var _reveal_left := 0.0
 var _quest_left := 0.0
+var _quest_quiet := 0.0
+var _quest_night := false
+var _line_gap := 0.0
 var _hp_box: HBoxContainer
 var _gun_box: HBoxContainer
 var _pop_box: HBoxContainer
@@ -225,8 +235,15 @@ func _process(delta: float) -> void:
 	refresh_time()
 	_day_left = maxf(_day_left - delta, 0.0)
 	_reveal_left = maxf(_reveal_left - delta, 0.0)
-	if _notices.is_empty() and not _hint_on:
-		_quest_left = maxf(_quest_left - delta, 0.0)
+	_quest_quiet = maxf(_quest_quiet - delta, 0.0)
+	if not _notices.is_empty() or _hint_on:
+		_line_gap = line_gap_sec
+		if quest_show_sec - _quest_left >= quest_read_sec:
+			_quest_left = 0.0
+	else:
+		_line_gap = maxf(_line_gap - delta, 0.0)
+		if _line_gap <= 0.0:
+			_quest_left = maxf(_quest_left - delta, 0.0)
 	for k: StringName in _show_left.keys():
 		_show_left[k] = float(_show_left[k]) - delta
 		if _show_left[k] <= 0.0:
@@ -437,7 +454,7 @@ func refresh_presence() -> void:
 		if c is HBoxContainer and c.get_child_count() > 0:
 			second = second or (c.get_children().any(func(n: Node) -> bool: return (n as Control).visible) if c != _weather_box and c != _horde_box else (c as Control).visible)
 	_second_row.visible = second and open
-	var quest := _quest_label.text != "" and (open or (_quest_left > 0.0 and _notices.is_empty() and not _hint_on))
+	var quest := _quest_label.text != "" and (open or (_quest_left > 0.0 and _line_gap <= 0.0 and _notices.is_empty() and not _hint_on))
 	if quest != _quest_label.visible:
 		_quest_label.visible = quest
 		band_changed.emit()
@@ -458,6 +475,7 @@ func _place_extras(open: bool) -> void:
 func set_hint_on(on: bool) -> void:
 	if on != _hint_on:
 		_hint_on = on
+		_line_gap = line_gap_sec
 		refresh_presence()
 		_place_below()
 
@@ -826,10 +844,13 @@ func _queue_quest_refresh() -> void:
 		_quest_dirty = false
 		_settle_quest()).call_deferred()
 
+## Yeni görevin adı ayrıca bildirilmez: ne yapılacağını hemen görev satırı yazar, adı yönetim ekranındadır.
 ## Görev satırını günceller: "<hedef> p/g" (hedef tek adımlıksa yalnız hedef); görev yoksa gizlenir.
 func refresh_quest() -> void:
 	var qm := QuestManager.find(get_tree()) if is_inside_tree() else null
 	var id: StringName = _tracked_quest(qm) if qm != null else &""
+	var is_new := id != quest_arrow.quest_id or _quest_desc == "" or _quest_night != DayNightManager.is_night()
+	_quest_night = DayNightManager.is_night()
 	quest_arrow.quest_id = id
 	quest_arrow.refresh()
 	var shown := _quest_desc
@@ -843,18 +864,20 @@ func refresh_quest() -> void:
 	var text: String = String(p.get("description", ""))
 	if text != shown:
 		_quest_age = 0.0
-		_quest_left = quest_show_sec
+		if is_new or DayNightManager.day <= quest_talk_days or _quest_quiet <= 0.0:
+			_quest_left = quest_show_sec
+			_quest_quiet = quest_repeat_sec
 	_quest_desc = text
 	_quest_next = text
 	if text == "":
 		text = q.title if q != null else String(id)
-	_quest_label.text = tr("Görev: %s") % QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))
+	_quest_label.text = QuestPage.objective_progress_text(tr(text), int(p.get("progress", 0)), int(p.get("goal", 1)))
 	refresh_presence()
 	layout()
 
-func _on_quest_started(id: StringName) -> void:
+func _on_quest_started(_id: StringName) -> void:
 	refresh_quest()
-	notify(tr("Yeni görev: %s") % _quest_title(id), UiStyle.LAMP)
+	_quest_left = quest_show_sec
 
 func _on_quest_completed(id: StringName) -> void:
 	refresh_quest()
@@ -865,8 +888,9 @@ func _quest_title(id: StringName) -> String:
 	var q := qm.get_quest(id) if qm != null else null
 	return tr(q.title) if q != null and q.title != "" else String(id)
 
+## Satırın tam metni. Ekranda "Görev: " yazmaz: kehribar rengi ve ok yeter.
 func quest_text() -> String:
-	return _quest_label.text
+	return tr("Görev: %s") % _quest_label.text if _quest_label.text != "" else ""
 
 # --- Bildirimler ---
 ## Açılan sandığın verdiği, üstünde simgeyle görünür (`GainMarker`); yazı yalnız bir kısmı depoya sığmayıp kaldıysa çıkar.
