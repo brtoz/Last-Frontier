@@ -573,8 +573,9 @@ func _test_quality_nodes() -> void:
 	check(not l.enabled, "gündüz ışık sönük")
 	# Parallax katmanları kaliteye uyar.
 	var region := (load("res://scenes/world/regions/orman.tscn") as PackedScene).instantiate()
-	add_child(region)
 	var bg := region.get_node("Background") as RegionBackground
+	bg.ambience = null  # Ortamı olmayan bölgenin üç katmanlı yolu sınanır; ortamlı yol test_ortam*.gd'de.
+	add_child(region)
 	check(bg.texture_region_id() == "orman", "arka plan doku klasörü bölge kimliği")
 	check(RegionBackground.texture_path("orman", 1) == "res://assets/environment/orman/layer_1.png", "katman dosya yolu")
 	check(bg.uses_textures(), "orman dokuları (V3) yüklü: dokular çiziliyor")

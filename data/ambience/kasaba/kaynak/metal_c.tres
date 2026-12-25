@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HarvestSource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/harvest_source.gd" id="1_src"]
+[ext_resource type="Texture2D" path="res://assets/environment/kasaba/ortam/kaynak_metal_c.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_src")
+texture = ExtResource("2_tex")
+note = "Sokak elektrik kutusu"
+label_y = -56.0

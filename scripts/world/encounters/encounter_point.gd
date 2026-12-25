@@ -195,6 +195,18 @@ func _spawn_reward() -> void:
 	p.remove_from_group(Const.GROUP_SAVEABLE)
 	p.interacted.connect(_on_reward_interacted)
 	reward = p
+	p.dress(_reward_source(), absi(hash(get_save_id())) % 2 == 1)
+
+## Ödül yerde yığın durmasın: bölgenin ortamı varsa o türün çevre nesnesi olur (`RegionAmbience.border_sources`; yalnız görünüş).
+func _reward_source() -> HarvestSource:
+	var n: Node = get_parent()
+	while n != null and not n is Region:
+		n = n.get_parent()
+	if n != null:
+		for c in n.get_children():
+			if c is RegionBackground and (c as RegionBackground).ambience != null:
+				return (c as RegionBackground).ambience.border_sources.get(String(_reward_type)) as HarvestSource
+	return null
 
 func _on_reward_interacted(_actor: Node) -> void:
 	if is_instance_valid(reward) and reward.is_depleted():
