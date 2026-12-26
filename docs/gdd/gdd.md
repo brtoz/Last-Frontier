@@ -709,7 +709,7 @@ Ekranda gösterilecek bilgiler:
 - Odun miktarı.
 - Metal miktarı.
 - Yiyecek miktarı.
-- Mühimmat, ilaç ve yakıt miktarı (ilgili bina kurulunca).
+- Mühimmat, ilaç ve yakıt miktarı (ilgili bina kurulunca ya da o kaynak gerekince; ilaç, yerleşime doktor katılınca da).
 - Oyuncu sağlığı.
 - Aktif görev.
 

@@ -142,7 +142,7 @@ Yerleşim genişletildikten ve görseller yenilendikten sonra yapılan bot koşu
 | Yalnız lider (asker ve ödeme yok) | 2 | ikisi de 5. gece kaybetti |
 | Lider ve asker | 2 | 11 gece, Karargâh hasarsız, lider birer kez düştü (10. gece) |
 
-### Karışım önerisi (uygulanmadı)
+### Karışım önerisi (ölçüm sırasında uygulanmadı; 0,18 tavanı karar 121 ile alındı)
 Ayrı kopyada, aynı sabah kayıtlarından tek gecelik koşular. Lider o gün hazırlık yapmadığı için mutlak değerler gerçek oyundan ağır; kollar arasındaki fark okunmalı.
 
 | Gece | Kol | Acemi: bina can kaybı | Lideri düşen koşu | Temizlenen gece | Süre | Bot: bina can kaybı |

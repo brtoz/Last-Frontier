@@ -2,7 +2,8 @@ class_name Hud
 extends Control
 ## Ana oyun ekranı bilgileri (GDD 15.1, KARARLAR 118). Sol üstte kutusuz tek ince satır: odun, metal, yiyecek.
 ## Gerisi yalnız gerektiğinde görünür: can eksikken; liderin mermisi azalınca ya da silah kullanılırken; nüfus değişince
-## ya da Karargâh'ın yanında; mermi/ilaç/yakıt stoğu değişince, azalınca ya da yanındaki iş isterken; gün ve hava sabah;
+## ya da Karargâh'ın yanında; mermi/ilaç/yakıt göstergesi ilk açılınca, stoğu değişince, azalınca ya da
+## yanındaki iş isterken; gün ve hava sabah;
 ## büyük dalga duyurusu bir gün önce sabah, büyük günde akşama kadar; kalan zombi gece. Görev satırı yazıldıktan
 ## `quest_show_sec` sonra solar; bildirim varken yerini ona bırakır. Satıra dokunmak (`reveal`) hepsini birkaç saniye gösterir; aynı bilgiler yönetim
 ## ekranında da durur. Sonradan açılanlar `HudUnlocks`'tadır, moral yalnız yönetim ekranındadır.
@@ -112,6 +113,8 @@ var _status_ready := false
 var _notices: Array[Dictionary] = []
 ## Göstergelerin kalan görünme süresi (sn): kaynak türü, `LEADER_AMMO`, `POPULATION`.
 var _show_left := {}
+## Yeni açılan, daha gösterilmemiş göstergeler (küme).
+var _new_gauges := {}
 var _reveal_left := 0.0
 var _quest_left := 0.0
 var _quest_quiet := 0.0
@@ -260,6 +263,7 @@ func _process(delta: float) -> void:
 		_show_left[k] = float(_show_left[k]) - delta
 		if _show_left[k] <= 0.0:
 			_show_left.erase(k)
+	_show_new_gauges()
 	refresh_presence()
 	_track_quest_line(delta)
 	tick_notices(delta)
@@ -322,6 +326,7 @@ func _build() -> void:
 	unlocks = HudUnlocks.new()
 	unlocks.name = "Unlocks"
 	unlocks.changed.connect(refresh_unlocks)
+	unlocks.appeared.connect(func(key: StringName) -> void: _new_gauges[key] = true)
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -547,6 +552,15 @@ func _is_near_hq() -> bool:
 func _touch_indicator(key: StringName) -> void:
 	if _status_ready and not SaveManager.is_loading():
 		_show_left[key] = change_show_sec
+
+## Yeni açılan stok göstergesi bir süre görünür. Sabah stok göstergeleri gizli olduğundan (`refresh_presence`) gün ve
+## havanın bitmesini bekler.
+func _show_new_gauges() -> void:
+	if _new_gauges.is_empty() or (_day_left > 0.0 and not DayNightManager.is_night()):
+		return
+	for key: StringName in _new_gauges:
+		_touch_indicator(key)
+	_new_gauges.clear()
 
 ## Gizlenen her göstergeyi ve görev satırını birkaç saniye gösterir (sol üste dokununca).
 func reveal(sec := -1.0) -> void:

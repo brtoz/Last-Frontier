@@ -189,8 +189,7 @@ func _test_first_days() -> void:
 	_day(1)
 	var um := map.get_node("Systems/UnitManager") as UnitManager
 	um.spawn_unit(Const.ROLE_SOLDIER, Vector2(100, 0), 1.0)
-	um.spawn_unit(Const.ROLE_DOCTOR, Vector2(100, 0), 1.0)
-	check(HudUnlocks.KEYS.all(func(k: StringName) -> bool: return not hud.unlocks.is_open(k)), "asker ve doktor gösterge açmaz")
+	check(HudUnlocks.KEYS.all(func(k: StringName) -> bool: return not hud.unlocks.is_open(k)), "asker gösterge açmaz")
 	_build(map, &"ammo_workshop")
 	check(hud.unlocks.is_open(Const.RES_AMMO), "Mühimmat Atölyesi mermiyi açar")
 	_check_health_notice(hud)
@@ -235,6 +234,117 @@ func _test_other_triggers() -> void:
 	_check_ammo_notice(hud)
 	check(hud.unlocks.is_open(Const.RES_AMMO), "silaha yetmeyecek kadar azalan mermi görünür")
 	await _free_maps()
+
+func _survivor(map: Node, role: StringName) -> Survivor:
+	var s: Survivor = preload("res://scenes/units/survivor.tscn").instantiate()
+	s.role = role
+	map.add_child(s)
+	s.global_position = Vector2(150, 0)
+	return s
+
+## Göstergenin kendiliğinden (dokunmadan) göründüğü süre (sn).
+func _seen_for(hud: Hud, key: StringName, sec: float) -> float:
+	var seen := 0.0
+	for i in roundi(sec / 0.25):
+		hud._process(0.25)
+		seen += 0.25 if hud.indicators().has(key) else 0.0
+	return seen
+
+## KARARLAR 121: yerleşime katılan her doktor ilaç göstergesini açar.
+func _test_doctor() -> void:
+	const MED := Const.RES_MEDICINE
+	for way: String in ["kurtarma", "rol değişimi"]:
+		_reset()
+		var map := await _new_map()
+		var hud := _hud(map)
+		hud.set_process(false)
+		var um := map.get_node("Systems/UnitManager") as UnitManager
+		_day(5)
+		var s := _survivor(map, Const.ROLE_DOCTOR)
+		await _frames()
+		EventBus.population_changed.emit(um.get_counts())
+		hud.unlocks.scan()
+		check(not hud.unlocks.is_open(MED), "kurtarılmayı bekleyen doktor saymaz")
+		um.spawn_unit(Const.ROLE_WORKER, Vector2(100, 0))
+		check(not hud.unlocks.is_open(MED), "köylü ilacı açmaz")
+		hud._process(100.0)
+		if way == "kurtarma":
+			um.rescue(s)
+		else:
+			(um.get_units(Const.ROLE_WORKER)[0] as Unit).set_role(Const.ROLE_DOCTOR)
+		check(hud.unlocks.is_shown(MED), "%s: doktor ilacı açar" % way)
+		check(not hud.unlocks.is_open(Const.RES_FUEL) and not hud.unlocks.is_open(Const.RES_AMMO), "%s: yalnız ilaç açılır" % way)
+		var seen := _seen_for(hud, MED, hud.change_show_sec * 3.0)
+		check(absf(seen - hud.change_show_sec) <= 0.5, "%s: gösterge bir süre görünür, sonra gizlenir: %.2f sn" % [way, seen])
+		for u: Unit in um.get_units(Const.ROLE_DOCTOR):
+			u.remove_silently()
+		EventBus.population_changed.emit(um.get_counts())
+		check(hud.unlocks.is_shown(MED), "%s: doktor gitse de açık kalır" % way)
+		um.spawn_unit(Const.ROLE_DOCTOR, Vector2(100, 0))
+		check(_seen_for(hud, MED, 3.0) == 0.0, "%s: ikinci doktor yeniden göstermez" % way)
+		await _free_maps()
+	# Yerleşimde yer yokken kampa yollanan doktor daha katılmadı; kamptan işe alınınca açılır.
+	_reset()
+	var map := await _new_map()
+	var hud := _hud(map)
+	hud.set_process(false)
+	var um := map.get_node("Systems/UnitManager") as UnitManager
+	_day(5)
+	var camp := SurvivorCamp.refuge_for(get_tree(), 0.0)
+	camp.load_save_data({"waiting": 0, "next": 10})  # başta kampta rastgele bir iki kişi vardır
+	camp.take_found(Const.ROLE_DOCTOR)
+	hud.unlocks.scan()
+	var seats := camp.waiting().filter(func(x: Survivor) -> bool: return x.role == Const.ROLE_DOCTOR)
+	check(seats.size() == 1 and not hud.unlocks.is_open(MED), "kampta bekleyen doktor saymaz")
+	if not seats.is_empty():
+		um.rescue(seats[0])
+	check(hud.unlocks.is_shown(MED), "kamptan işe alınan doktor ilacı açar")
+	await _free_maps()
+	# 4. günden önce katılırsa o sabah, gün ve hava yazısından sonra görünür.
+	_reset()
+	map = await _new_map()
+	hud = _hud(map)
+	hud.set_process(false)
+	um = map.get_node("Systems/UnitManager") as UnitManager
+	_day(2)
+	um.spawn_unit(Const.ROLE_DOCTOR, Vector2(100, 0))
+	check(hud.unlocks.is_open(MED) and not hud.unlocks.is_shown(MED), "2. gün katılan doktor: gösterge sırasını bekler")
+	check(_seen_for(hud, MED, 12.0) == 0.0, "4. günden önce görünmez")
+	_day(4)
+	check(hud.unlocks.is_shown(MED), "4. gün çıkabilir")
+	hud._process(0.25)
+	check(hud.is_day_shown() and not hud.indicators().has(MED), "sabah önce gün yazılır")
+	check(_seen_for(hud, MED, hud.day_show_sec + hud.change_show_sec * 2.0) >= hud.change_show_sec - 0.5, "4. sabah gösterge bir süre görünür")
+	await _free_maps()
+
+## Doktorlu eski kayıt (ilaç göstergesi kapalı kaydedilmiş) yüklenince açılır; açık kaydedilmişse yeniden gösterilmez.
+func _test_doctor_load() -> void:
+	const MED := Const.RES_MEDICINE
+	_reset()
+	var map := await _new_map()
+	_day(6)
+	(map.get_node("Systems/UnitManager") as UnitManager).spawn_unit(Const.ROLE_DOCTOR, Vector2(100, 0))
+	var data: Dictionary = JSON.parse_string(JSON.stringify(SaveManager.collect()))
+	check((data["hud"]["open"] as Array).has("medicine"), "açılan ilaç kayda girer")
+	await _free_maps()
+	for was_open: bool in [false, true]:
+		if not was_open:
+			(data["hud"]["open"] as Array).erase("medicine")
+		else:
+			(data["hud"]["open"] as Array).append("medicine")
+		_reset()
+		map = await _new_map()
+		var hud := _hud(map)
+		hud.set_process(false)
+		SaveManager._loading = true
+		SaveManager.apply(data)
+		check(hud.unlocks.is_open(MED) == was_open, "yükleme sürerken karar verilmez")
+		SaveManager._loading = false
+		EventBus.load_completed.emit(true)
+		check(hud.unlocks.is_shown(MED), "doktorlu kayıtta ilaç açık")
+		var seen := _seen_for(hud, MED, hud.day_show_sec + hud.change_show_sec * 2.0)
+		check((seen > 0.0) != was_open, "yalnız yeni açılan gösterge gösterilir (önceden açık: %s): %.2f sn" % [was_open, seen])
+		await _free_maps()
 
 # --- Kayıt ---
 func _test_save() -> void:
@@ -552,6 +662,8 @@ func run() -> int:
 	await _test_first_days()
 	Weather.config = old_weather
 	await _test_other_triggers()
+	await _test_doctor()
+	await _test_doctor_load()
 	await _test_save()
 	await _test_day_label()
 	await _test_notices()

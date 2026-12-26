@@ -27,7 +27,8 @@ extends Resource
 @export var brute_ratio_base := 0.08
 @export var brute_ratio_per_day := 0.015
 @export var brute_ratio_per_chapter := 0.01
-@export var brute_ratio_max := 0.25
+## Olağan ve büyük gecelerin üst sınırı (kullanıcı kararı, KARARLAR 121). Final buna bakmaz: `final_brute_ratio`.
+@export var brute_ratio_max := 0.18
 ## Spitter: bu günden ya da bu bölümden itibaren.
 @export var spitter_start_day := 8
 @export var spitter_start_chapter := 5

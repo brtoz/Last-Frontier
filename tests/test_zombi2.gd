@@ -123,6 +123,14 @@ func _test_scaling() -> void:
 	check(cfg.composition(2, 5)["spitter"] > 0, "bölüm 5: erken günde bile Spitter")
 	check(cfg.composition(2, 0)["brute"] == 0, "bölüm 0, gün 2: Brute yok")
 	check(cfg.brute_ratio(12, 6) > cfg.brute_ratio(5, 3), "Brute oranı artar")
+	# Üst sınır kullanıcının onayladığı 0,18'dir (KARARLAR 121); finalin oranı ayrıdır.
+	check(is_equal_approx(cfg.brute_ratio_max, 0.18), "Brute üst sınırı 0,18")
+	for d in range(5, 31):
+		for ch in range(0, 11):
+			check(cfg.brute_ratio(d, ch) <= 0.18 + 0.0001, "gün %d bölüm %d: Brute payı sınırı aşmaz" % [d, ch])
+	check(cfg.composition(5, 3)["brute"] == roundi(cfg.wave_size(5, 3) * 0.08), "5. gece sınırdan etkilenmez")
+	for d in range(16, 20):
+		check(cfg.composition(d, 7)["brute"] == roundi(cfg.wave_size(d, 7) * 0.18), "%d. gece Brute payı 0,18" % d)
 	for d in [1, 3, 5, 8, 10, 15, 25]:
 		for ch in [0, 3, 6, 10]:
 			var c := cfg.composition(d, ch)
