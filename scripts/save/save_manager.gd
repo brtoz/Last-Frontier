@@ -11,7 +11,7 @@ extends Node
 ## Yuva verilmeden okuma/yükleme (ana menüdeki Devam) en yeni kaydı seçer.
 
 const FORMAT_VERSION := 1
-const GAME_VERSION := "1.6.0"
+const GAME_VERSION := "1.6.1"
 ## Yükleme sırası: önce autoload'lar, sonra inşa noktaları ve toplanabilirler, birlikler, oyuncu, kalanı.
 const LOAD_ORDER: Array[String] = ["resources", "game_state", "day_night", "story", "research", "settlement", "weather", "equipment", "regions", "obstacle:", "cache:", "secret:", "encounter:", "build_site:", "pickup:", "economy", "unit_manager", "vehicle", "player", "story_director", "quests"]
 
