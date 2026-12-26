@@ -36,6 +36,10 @@ func _ready() -> void:
 	if visual and visual.has_frames():
 		VisualKit.set_placeholders_visible(_root, false, keep)
 		VisualKit.fit_feet(visual)
+	if frames_category == "units" and visual and visual.sprite:  # bekleyen kişi de gece birlikler gibi seçilir
+		visual.sprite.material = RimLight.shared(RimLight.UNIT)
+		visual.sprite.self_modulate = DayNightVisual.figure_tint
+		visual.sprite.add_to_group(DayNightVisual.GROUP_FIGURE)
 	set_process(visual != null and state_property != &"")
 	refresh()
 

@@ -16,6 +16,8 @@ const MOON := Color("c9cdbb")
 const GOOD := Color("6fbf73")
 const WARN := Color("e8b84a")
 const BAD := Color("d6453d")
+## Kötü haberin yazısı: gündüz göğünün önündeki koyu hapta `BAD` okunmaz.
+const BAD_TEXT := Color("f58a7c")
 
 ## 640x360 görüntüde okunur en küçük yazı; başlıklar bir adım büyük.
 const FONT_SIZE := 10

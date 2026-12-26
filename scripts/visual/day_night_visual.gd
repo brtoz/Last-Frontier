@@ -33,6 +33,8 @@ static var darkness := 0.0
 ## zombi koyu duvarın ve ormanın önünde seçilir. Gündüz beyazdır, etkisi yoktur.
 const FIGURE_LIFT := 0.36
 static var figure_tint := Color.WHITE
+## `CharacterAnimator`ı olmayan kişi çizimleri (kurtarılacaklar): çarpanı buradan alır.
+const GROUP_FIGURE := &"night_figures"
 ## Kenar ışığının en son yazıldığı karartma.
 var _rim_for := Color.BLACK
 
@@ -79,6 +81,8 @@ func _apply() -> void:
 	if c != _rim_for:
 		_rim_for = c
 		RimLight.set_darkness(darkness, c * figure_tint)
+		for s in get_tree().get_nodes_in_group(GROUP_FIGURE):
+			(s as CanvasItem).self_modulate = figure_tint
 	for l in get_tree().get_nodes_in_group(NightLight.GROUP):
 		(l as NightLight).set_darkness(darkness)
 	for w in get_tree().get_nodes_in_group(WindowLight.GROUP):

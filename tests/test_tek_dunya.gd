@@ -26,6 +26,7 @@ func run() -> int:
 	for r in regions:  # uzak bölgelerin ortamı uykudadır; kurallar hepsinde sınanır
 		r.set_active(true)
 		_background(r).wake()
+	_test_no_placeholder(regions)
 	_test_ambience(regions)
 	_test_no_piles(map)
 	_test_borders(regions)
@@ -64,6 +65,15 @@ func _test_sleep(regions: Array[Region]) -> void:
 	var x := regions[3].position.x
 	check(RegionAmbienceView.covers(x - 330.0, x + 330.0) and RegionAmbienceView.covers(x + 900.0, x + 1500.0), "gökyüzü sınırda da kesintisiz")
 	check(not RegionAmbienceView.covers(-14000.0, -13300.0), "haritanın dışını düz zemin örter")
+
+## Uykudaki bölge etkinleşirken eski renk blokları bir an bile çizilmez (uzak bölgede açılan kayıt).
+func _test_no_placeholder(regions: Array[Region]) -> void:
+	for r in regions:
+		var bg := _background(r)
+		bg.sleep()
+		check(not bg.draws_placeholder(), "%s uyurken yer tutucu çizmez" % r.id)
+		bg.wake()
+		check(not bg.draws_placeholder(), "%s uyanınca yer tutucu çizmez" % r.id)
 
 func _test_ambience(regions: Array[Region]) -> void:
 	for r in regions:

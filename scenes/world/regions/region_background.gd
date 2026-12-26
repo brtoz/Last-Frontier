@@ -207,8 +207,12 @@ func _region_range() -> Vector2:
 		return Vector2(r.x_min(), r.x_max())
 	return Vector2(-INF, INF)
 
+## Ortamı olan bölge hiçbir an yer tutucu çizmez: uykuda ve uyanırken `view` henüz yokken de.
+func draws_placeholder() -> bool:
+	return ambience == null
+
 func _draw() -> void:
-	if view != null:
+	if not draws_placeholder():
 		return
 	var rr := _region_range()
 	var cam_x := _last_cam_x if not is_inf(_last_cam_x) else _camera_x()

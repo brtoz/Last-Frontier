@@ -41,7 +41,7 @@ Projeyi Godot editöründe açmak için `project.godot` dosyasını seç. Oyun s
 
 ## Durum
 - Sürüm 1.0.0 tamam: Android AAB hazır, Google Play yüklemesi bekliyor.
-- 1.5.0 geliştiriliyor (1.1.0 ve 1.2.0 ile gelenler dahil):
+- 1.6.0 geliştiriliyor (1.1.0 ve 1.2.0 ile gelenler dahil):
   - Moral ve enfeksiyon.
   - Hava koşulları.
   - Gizli alanlar ve ekipman.

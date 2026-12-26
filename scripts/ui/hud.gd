@@ -973,7 +973,7 @@ func notify(text: String, color: Color = UiStyle.PAPER) -> void:
 		if (n.label as Label).text == text:
 			n.left = notice_duration
 			return
-	var l := UiStyle.make_label(text, color)
+	var l := UiStyle.make_label(text, UiStyle.BAD_TEXT if color == UiStyle.BAD else color)
 	add_shadow(l)
 	add_plate(l)
 	l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # zemin yazının eni kadar; önceki uzun satırınki kalmaz
@@ -1003,7 +1003,7 @@ static func add_shadow(l: Label) -> void:
 ## Yazı satırının arkasındaki yarı saydam koyu hap (toplanan kaynağın sayısındaki gibi): açık gökyüzünde renkli yazı da
 ## okunur. Taşma payıyla çizilir, yazının yeri ve boyu değişmez.
 static func add_plate(l: Label) -> void:
-	var pill := UiStyle.flat_box(Color(UiStyle.INK, 0.6), Color.TRANSPARENT, 0, 0)
+	var pill := UiStyle.flat_box(Color(UiStyle.INK, 0.72), Color.TRANSPARENT, 0, 0)
 	pill.set_corner_radius_all(7)
 	pill.set_expand_margin_all(1.0)
 	pill.expand_margin_left = 6.0
