@@ -1,0 +1,293 @@
+extends Node
+## Oyunun belli anlarını kurup ekran görüntüsü alır; görünüşe bakmak ve kare süresini ölçmek içindir.
+## Kullanım (pencereli): godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=ad,ad] [olc=1]
+
+var cikti := "user://"
+var secili: PackedStringArray = []
+var olc := false
+var ana: Ana
+var o: Oyun
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		var p := a.split("=")
+		match p[0]:
+			"cikti": cikti = p[1]
+			"sahne": secili = p[1].split(",")
+			"olc": olc = true
+	Kayit.yol = "user://foto.json"
+	Kayit.sil()
+	ana = Ana.new()
+	ana.tohum = 3
+	add_child(ana)
+	if _var("00_acilis"):
+		await _bekle(1.2)
+		await _cek("00_acilis")
+	var i := 0
+	for m in get_method_list():
+		var ad: String = m.name
+		if ad.begins_with("s_"):
+			i += 1
+			var tam := "%02d_%s" % [i, ad.trim_prefix("s_")]
+			if _var(tam):
+				_yeni()
+				await call(ad)
+				await _cek(tam)
+	Kayit.sil()
+	get_tree().quit()
+
+
+func _var(ad: String) -> bool:
+	return secili.is_empty() or Array(secili).any(func(s: String) -> bool: return ad.contains(s))
+
+
+func _bekle(sn: float) -> void:
+	await get_tree().create_timer(sn).timeout
+
+
+func _yeni() -> void:
+	ana.basla(false)
+	o = ana.oyun
+	ana.arayuz._perde.visible = false
+
+
+func _cek(ad: String) -> void:
+	ana.arayuz._perde.visible = true
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [cikti, ad])
+	if olc:
+		var en := INF                                       # üç ölçümün en iyisi: başka yük karışmasın
+		for k in 3:
+			var t := Time.get_ticks_usec()
+			for i in 40:
+				await RenderingServer.frame_post_draw
+			en = minf(en, (Time.get_ticks_usec() - t) / 40000.0)
+		print("%s: kare %.1f ms, çizim çağrısı %d" % [ad, en, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+
+
+func _lider(x: float, canta: int, yon := 1) -> void:
+	o.lider.position.x = x
+	o.lider.canta = canta
+	o.lider.bak(yon)
+	o.kamera_atla()
+
+
+func _kur(adlar: Array) -> void:
+	for ad: StringName in adlar:
+		var y := o.yapilar[ad]
+		y.seviye += 1
+		if y.duvar_mi():
+			y.can = o.A.duvar_can[ad]
+	for y: Yapi in o.yapilar.values():
+		y.tazele()
+
+
+func _kisi(rol: StringName, x: float, yan := 1) -> void:
+	o._kisi_yap(x, rol).yan = yan
+
+
+func _ece(x: float, sira: int) -> void:
+	o.ece.position.x = x
+	o.ece.sira = sira
+	o.ece.soylenen.append(&"acilis")
+
+
+## Günün saatine atlar (gün 2: 0 sabah .. 1 akşam).
+func _saat(g: int, oran: float) -> void:
+	o.gun = g
+	o._gezen = 9
+	o.t = o.A.gun_uzunlugu(g) * oran
+
+
+func _gece(g: int, sn: float) -> void:
+	o.gun = g
+	o._gece_basla()
+	o.t = sn
+	while o._dalga < o._dalga_listesi.size() and float(o._dalga_listesi[o._dalga][0]) < sn:
+		o._dalga += 1
+
+
+func _ode(basili: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = 1
+	e.position = get_window().get_final_transform() * ana.girdi.ode_yeri
+	e.pressed = basili
+	Input.parse_input_event(e)
+
+
+# --- Sahneler ---
+
+func s_yol() -> void:
+	await _bekle(1.6)
+
+
+func s_sabah_kamp() -> void:
+	_lider(-150, 4)
+	_ece(-34, 0)
+	await _bekle(0.8)
+
+
+func s_ilk_odeme() -> void:
+	_lider(0, 5)
+	_ece(-34, 0)
+	await _bekle(0.5)
+	_ode(true)
+	await _bekle(0.5)
+
+
+func s_ilk_kisi() -> void:
+	_kur([&"K", &"CT"])
+	_lider(1095, 3)
+	_ece(1060, 2)
+	_saat(1, 0.3)
+	await _bekle(0.9)
+
+
+func s_kulube() -> void:
+	_kur([&"K", &"CT", &"ST"])
+	_kisi(Kisi.CEKIC, 100)
+	_lider(60, 6)
+	_ece(-128, 6)
+	_saat(1, 0.5)
+	await _bekle(2.5)
+
+
+func s_insaat() -> void:
+	_kur([&"K", &"CT", &"ST"])
+	_kisi(Kisi.CEKIC, 262)
+	_kisi(Kisi.CEKIC, 296)
+	o.yapilar[&"DE"].kalan = 8.0
+	_lider(215, 6)
+	_ece(-128, 6)
+	_saat(1, 0.6)
+	await _bekle(1.3)
+
+
+func s_karargah() -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"KE"])
+	for i in 4:
+		_kisi([Kisi.CEKIC, Kisi.SILAH, Kisi.CEKIC, Kisi.SILAH][i], 40.0 * i)
+	_lider(30, 12)
+	_ece(-128, 6)
+	_saat(2, 0.35)
+	await _bekle(3.0)
+
+
+func s_dis_duvar() -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"KE", &"AE1", &"AE2", &"XE"])
+	for i in 3:
+		_kisi(Kisi.SILAH, 380.0 + 20.0 * i)
+	_lider(390, 12)
+	_ece(-128, 6)
+	_saat(3, 0.5)
+	await _bekle(2.0)
+
+
+func s_bosluk() -> void:
+	_lider(-1180, 6)
+	_ece(-128, 6)
+	_saat(2, 0.3)
+	await _bekle(1.0)
+
+
+func s_araba() -> void:
+	_kur([&"K", &"CT"])
+	_kisi(Kisi.CEKIC, -780)
+	_lider(-815, 6)
+	_ece(-770, 4)
+	_saat(1, 0.45)
+	await _bekle(0.6)
+
+
+func s_yuva() -> void:
+	_lider(2540, 6)
+	o.lider.mermi = 0
+	_ece(-128, 6)
+	_saat(2, 0.4)
+	o.zombi_yap(2640, &"bekci")
+	o.zombi_yap(2690, &"bekci").sira = 1
+	await _bekle(0.5)
+
+
+func s_arac() -> void:
+	_lider(-2250, 6, -1)
+	_ece(-128, 6)
+	_saat(2, 0.55)
+	await _bekle(1.6)
+
+
+func s_aksam() -> void:
+	_kur([&"K", &"CT", &"ST", &"DE"])
+	_kisi(Kisi.CEKIC, 100)
+	_kisi(Kisi.SILAH, 250)
+	_lider(110, 6)
+	_ece(-128, 6)
+	_saat(1, 0.94)
+	await _bekle(2.0)
+
+
+func s_gece() -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"KE"])
+	for i in 3:
+		_kisi(Kisi.SILAH, 235.0 - 20.0 * i)
+	_lider(190, 9)
+	_gece(3, 20.0)
+	for i in 4:
+		o.zombi_yap(300.0 + 55.0 * i, &"yuruyen" if i != 2 else &"kosan")
+	await _bekle(2.4)
+
+
+func s_gece_orman() -> void:
+	_lider(-700, 9)
+	_kur([&"K"])
+	_gece(2, 2.0)
+	o.zombi_yap(-500, &"yuruyen")
+	await _bekle(1.5)
+
+
+func s_dusme() -> void:
+	_kur([&"K", &"CT"])
+	_lider(330, 0)
+	o.lider.mermi = 0
+	_gece(2, 20.0)
+	o.zombi_yap(345, &"yuruyen")
+	await _bekle(1.6)
+
+
+func s_gun_dogumu() -> void:
+	_kur([&"K", &"CT", &"ST", &"DE"])
+	_kisi(Kisi.CEKIC, 100)
+	_lider(-20, 9)
+	_ece(-128, 6)
+	_gece(1, 74.0)
+	await _bekle(4.5)
+
+
+func s_kapanis() -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW"])
+	_lider(-60, 9)
+	_ece(-128, 6)
+	_gece(3, 119.5)
+	await _bekle(14.0)
+
+
+func s_kapanis_yazi() -> void:
+	await s_kapanis()
+	await _bekle(1.6)
+
+
+func s_duraklat() -> void:
+	_lider(-300, 9)
+	await _bekle(0.5)
+	ana._duraklat()
+	await _bekle(0.8)
+
+
+func s_kayip() -> void:
+	_kur([&"K"])
+	_lider(80, 2)
+	_gece(2, 20.0)
+	o.yapilar[&"K"].can = 1
+	o.yapilar[&"K"].vurul()
+	await _bekle(4.0)

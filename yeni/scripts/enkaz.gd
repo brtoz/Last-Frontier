@@ -38,6 +38,7 @@ func bitir(kisi: Kisi) -> void:
 	kisi.cep += oyun.A.enkaz_verir
 	oyun.ses.cal(&"cache_open", global_position.x, 0.8)
 	oyun.toz(position.x)
+	oyun.kirinti(Vector2(position.x, -24), [Color("b3602f"), Color("8c8c7e")], 14, 90.0)
 	oyun.olay.emit(&"sokuldu", &"enkaz")
 	tazele()
 

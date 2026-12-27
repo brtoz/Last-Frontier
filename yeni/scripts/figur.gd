@@ -7,13 +7,21 @@ var cizim := AnimatedSprite2D.new()
 var yon := 1
 ## Tek seferlik animasyon bu süre boyunca yürüyüşün üstüne yazar.
 var _kilit := 0.0
+## Yan yana duranlar üst üste binmesin diye çizimin kayması; kurallar `position`ı kullanır, bunu değil.
+var kayma := 0.0
+var _golge := Sprite2D.new()
 
 
 func kur(o: Oyun, tur: StringName) -> void:
 	oyun = o
 	cizim.offset = Vector2(0, -36)
 	cizim.material = o.manzara.kenar(tur)
+	_golge.texture = Resim.golge()
+	_golge.position.y = 1
+	_golge.show_behind_parent = true
+	add_child(_golge)
 	add_child(cizim)
+	cizim.speed_scale = o.zar.randf_range(0.92, 1.08)
 
 
 func oynat(anim: StringName) -> void:
@@ -48,8 +56,15 @@ func git(hedef: float, hiz: float, dt: float) -> bool:
 
 func _physics_process(dt: float) -> void:
 	_kilit = maxf(0.0, _kilit - dt)
+	cizim.position.x = move_toward(cizim.position.x, kayma, dt * 40.0)
+	_golge.position.x = cizim.position.x
 	adim(dt)
 
 
 func adim(_dt: float) -> void:
 	pass
+
+
+## Yerinde duruyor mu (dağıtmaya girer).
+func durgun() -> bool:
+	return visible and String(cizim.animation) in ["idle", "sit", "work", "attack", "point"]

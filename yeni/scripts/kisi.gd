@@ -7,6 +7,11 @@ const BASIBOS := &"basibos"
 const BOS := &"bos"
 const CEKIC := &"cekic"
 const SILAH := &"silah"
+## Ateşin iki yanındaki oturma yerleri (Ece -152'de oturur).
+const ATES_YERI: Array[float] = [-76.0, -126.0, -50.0, -24.0, 2.0]
+
+## Kampta sönük ateşin çevresi.
+const KAMP_YERI: Array[float] = [-26.0, 30.0, 54.0]
 
 var rol := BOS
 ## Başıboşken ait olduğu kampın yeri ve oradaki sırası.
@@ -125,10 +130,10 @@ func _basibos(dt: float) -> void:
 	if oturuyor:
 		oynat(&"sit")
 		return
-	if _yuru(kamp + [-26.0, 30.0, -52.0][mini(kamp_sira, 2)], dt, oyun.A.kacis_hiz if kaciyor else 0.0):
+	if _yuru(kamp + KAMP_YERI[mini(kamp_sira, 2)], dt, oyun.A.kacis_hiz if kaciyor else 0.0):
 		oturuyor = true
 		kaciyor = false
-		bak(-1 if kamp_sira == 1 else 1)
+		bak(-1 if kamp_sira > 0 else 1)
 
 
 func _calisan(dt: float, eve: bool) -> void:
@@ -147,12 +152,15 @@ func _calisan(dt: float, eve: bool) -> void:
 		_ates_basi(dt)
 		return
 	var sira := oyun.is_sirasi(self)
-	if not _yuru(isim.position.x + (-16.0 if sira == 0 else 16.0), dt):
+	if not _yuru(isim.position.x + (-20.0 if sira == 0 else 20.0), dt):
 		return
 	bak(1 if sira == 0 else -1)
+	if cizim.animation != &"work":
+		_vurus = 0.45                                       # ses ve toz aletin indiği karede
 	oynat(&"work")
 	if _vurus <= 0.0:
-		_vurus = 0.75
+		_vurus = 0.75 / cizim.speed_scale
+		oyun.vurus_izi(isim, position.x + yon * 14.0)
 		oyun.ses.cal(&"cekic_a" if oyun.zar.randf() < 0.5 else &"cekic_b", position.x, oyun.zar.randf_range(0.9, 1.1))
 	isim.calis((oyun.A.cekic_gucu if rol == CEKIC else 1.0) * dt, self)
 
@@ -180,12 +188,10 @@ func _alet_ara(dt: float) -> bool:
 
 func _ates_basi(dt: float) -> void:
 	var i := oyun.rol_sirasi(self)
-	var yer := -76.0 + 26.0 * i if rol == BOS else 96.0 + 24.0 * i
-	if rol == BOS and i % 2 == 1:
-		yer = oyun.A.yer[&"K"] - 126.0 - 13.0 * (i - 1)
+	var yer: float = ATES_YERI[mini(i, ATES_YERI.size() - 1)] if rol == BOS else 92.0 - 26.0 * i
 	if _yuru(yer, dt):
 		if rol == BOS:
-			bak(-1 if yer > -100.0 else 1)
+			bak(-1 if yer > Oyun.ATES_X else 1)
 			oynat(&"sit")
 		else:
 			oynat(&"idle")
@@ -242,6 +248,6 @@ func _kuleye(k: bool) -> void:
 func otur(yer: float, sira: int) -> void:
 	kamp = yer
 	kamp_sira = sira
-	position.x = yer + [-26.0, 30.0, -52.0][mini(sira, 2)]
+	position.x = yer + KAMP_YERI[mini(sira, 2)]
 	oturuyor = true
-	bak(-1 if sira == 1 else 1)
+	bak(-1 if sira > 0 else 1)

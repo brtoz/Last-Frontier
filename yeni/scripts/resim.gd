@@ -53,14 +53,26 @@ static func dur(yol: String, kare := 1) -> Sprite2D:
 	return s
 
 
+## Ayak altındaki ince gölge.
+static func golge() -> Texture2D:
+	if not _isiklar.has("golge"):
+		var img := Image.create(24, 3, false, Image.FORMAT_RGBA8)
+		for y in 3:
+			for x in range(1 + absi(y - 1) * 4, 23 - absi(y - 1) * 4):
+				img.set_pixel(x, y, Color(0.06, 0.04, 0.04, 0.42))
+		_isiklar["golge"] = ImageTexture.create_from_image(img)
+	return _isiklar["golge"]
+
+
 ## Basamaklı yuvarlak ışık dokusu (yumuşak geçiş yerine halkalar: piksel dili).
 static func isik(r: int) -> Texture2D:
 	if not _isiklar.has(r):
 		var img := Image.create(r * 2, r * 2, false, Image.FORMAT_RGBA8)
+		var kat := 7.0 if r < 60 else 14.0                  # büyük ışıkta halka çizgisi belirmesin
 		for y in r * 2:
 			for x in r * 2:
 				var d := Vector2(x - r + 0.5, y - r + 0.5).length() / r
-				var k := floorf(clampf(1.0 - d, 0.0, 1.0) * 7.0 + (0.5 if (x + y) % 2 == 0 else 0.0)) / 7.0
+				var k := floorf(clampf(1.0 - d, 0.0, 1.0) * kat + (0.5 if (x + y) % 2 == 0 else 0.0)) / kat
 				img.set_pixel(x, y, Color(1, 1, 1, k * k))
 		_isiklar[r] = ImageTexture.create_from_image(img)
 	return _isiklar[r]

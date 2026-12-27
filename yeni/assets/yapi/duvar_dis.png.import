@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://whv5xst8sxjh"
-path="res://.godot/imported/bulut_alcak.png-d6f6223234d29dd39b6b69336576fba9.ctex"
+uid="uid://c688vslm6lwb0"
+path="res://.godot/imported/duvar_dis.png-e4e86cb0965cd73f3a6eb95d95259081.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ortam/bulut_alcak.png"
-dest_files=["res://.godot/imported/bulut_alcak.png-d6f6223234d29dd39b6b69336576fba9.ctex"]
+source_file="res://assets/yapi/duvar_dis.png"
+dest_files=["res://.godot/imported/duvar_dis.png-e4e86cb0965cd73f3a6eb95d95259081.ctex"]
 
 [params]
 

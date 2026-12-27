@@ -10,8 +10,14 @@ var raf := 0
 var odeme: Odeme
 var _ana: Sprite2D
 var _kazik: Sprite2D
+var _iskelet: Sprite2D
 var _kulube: Sprite2D
 var _isiklar: Array[Sprite2D] = []
+## Karargâhın aşama başına kapı feneri, kulenin ve duvarın feneri.
+var _fenerler: Array[Sprite2D] = []
+var _iskele: Array[Sprite2D] = []
+## Bu duvar yıkıldı: yenisi yapılana dek kırıkları durur.
+var yikik := false
 var _cadirlar: Array[Sprite2D] = []
 var _duman: CPUParticles2D
 var _titre := 0.0
@@ -32,18 +38,23 @@ func kur(o: Oyun, ad: StringName) -> void:
 		&"K":
 			_karargah_kur()
 			can = o.A.karargah_can
-			y = -74.0
+			y = -62.0
 		&"CT": _ana = Resim.dur("yapi/tezgah_cekic", 4)
 		&"ST": _ana = Resim.dur("yapi/tezgah_silah", 4)
-		&"KE", &"KW": _ana = Resim.dur("yapi/kule", 4)
+		&"KE", &"KW":
+			_ana = Resim.dur("yapi/kule", 4)
+			_fenerler.append(o.manzara.lamba(self, Vector2(0, -118), 56, Color("f5a942"), 0.9))
 		&"AE1", &"AW2": _ana = Resim.dur("dunya/agac_a", 2)
 		&"AE2", &"AW1": _ana = Resim.dur("dunya/agac_b", 2)
-		_: _ana = Resim.dur("yapi/duvar", 7)
+		_:
+			_ana = Resim.dur("yapi/duvar_ic" if ad.begins_with("D") else "yapi/duvar_dis", 6)
+			_ana.flip_h = position.x < 0.0
+			_fenerler.append(o.manzara.lamba(self, Vector2(-signf(position.x) * 18.0, -34), 34, Color("f5a942"), 0.7))
 	if duvar_mi():
-		z_index = 1
-		y = -84.0
+		z_index = -1
+		y = -76.0
 	elif tezgah_mi():
-		y = -64.0
+		y = -70.0
 	if _ana.get_parent() == null:
 		add_child(_ana)
 	odeme = Odeme.yap(ad, 0, y, _acik, _odendi)
@@ -58,19 +69,28 @@ func _karargah_kur() -> void:
 		c.flip_h = x > 0
 		add_child(c)
 		_cadirlar.append(c)
+	_iskelet = Resim.dur("yapi/iskelet")
+	_iskelet.position.y = 1
+	add_child(_iskelet)
 	_kulube = Resim.dur("yapi/kulube")
 	_kulube.position.y = 2
 	add_child(_kulube)
-	_ana = Resim.dur("yapi/karargah", 4)
+	_ana = Resim.dur("yapi/konak")
+	_ana.position.y = 2
 	add_child(_ana)
-	for yol: String in ["yapi/kulube_isik", "yapi/karargah_isik"]:
+	for yol: String in ["yapi/kulube_isik", "yapi/konak_isik"]:
 		var s := Resim.dur(yol)
-		s.position.y = 2 if _isiklar.is_empty() else 0
+		s.position.y = 2
 		oyun.manzara.pencere(s)
 		add_child(s)
 		_isiklar.append(s)
+	for yer: Array in [[Vector2(29, -36), 62], [Vector2(0, -36), 96]]:
+		_fenerler.append(oyun.manzara.lamba(self, yer[0], yer[1], Color("f5a942"), 1.0))
+	for i in 2:
+		var s := Resim.dur("yapi/iskele")
+		add_child(s)
+		_iskele.append(s)
 	_duman = CPUParticles2D.new()
-	_duman.position = Vector2(38, -98)
 	_duman.amount = 14
 	_duman.lifetime = 4.0
 	_duman.direction = Vector2(0.4, -1)
@@ -81,6 +101,7 @@ func _karargah_kur() -> void:
 	_duman.scale_amount_min = 2.0
 	_duman.scale_amount_max = 4.0
 	_duman.color = Color(0.72, 0.68, 0.62, 0.35)
+	_duman.show_behind_parent = true
 	add_child(_duman)
 
 
@@ -159,10 +180,14 @@ func calis(is_miktari: float, kisi: Kisi) -> void:
 func bitir(_kisi: Kisi) -> void:
 	var ad := is_adi()
 	seviye += 1
+	yikik = false
+	_titre = 0.12
 	if duvar_mi():
 		can = oyun.A.duvar_can[kimlik]
-	oyun.toz(position.x - 20.0)
-	oyun.toz(position.x + 20.0)
+	if agac_mi():                                           # devrilen ağacın yaprakları savrulur
+		oyun.kirinti(Vector2(position.x, -80), [Color("c4652d"), Color("d59a3c")], 26, 50.0)
+	for i in ([-66.0, -22.0, 22.0, 66.0] if karargah_mi() else [-14.0, 14.0]):
+		oyun.toz(position.x + i)
 	oyun.ses.cal(&"build_done", position.x)
 	tazele()
 	oyun.olay.emit(&"bitti", ad)
@@ -181,15 +206,23 @@ func vurul() -> void:
 			oyun.kaybet()
 		else:
 			seviye = 0
+			yikik = true
+			oyun.kirinti(Vector2(position.x, -30), [Color("5f473a"), Color("80634d")], 18, 80.0)
 			oyun.olay.emit(&"yikildi", kimlik)
 	tazele()
 
 
 func _yikil() -> void:
-	_kulube.visible = false
-	_ana.texture = preload("res://assets/yapi/karargah_yikik.png")
-	_ana.hframes = 5
-	create_tween().tween_property(_ana, "frame", 4, 1.0).from(0)
+	for s: Sprite2D in [_kulube, _iskelet] + _isiklar + _iskele + _fenerler:
+		s.visible = false
+	for i in 5:
+		oyun.toz(position.x - 60.0 + 30.0 * i)
+	_ana.texture = preload("res://assets/yapi/yikinti.png")
+	_ana.region_enabled = false
+	_ana.offset.y = -31
+	_ana.visible = true
+	_duman.position = Vector2(-10, -24)
+	_duman.emitting = true
 	set_physics_process(false)
 
 
@@ -199,12 +232,14 @@ func _physics_process(dt: float) -> void:
 		_ana.position.x = 0.0 if _titre <= 0.0 else roundf(sin(_titre * 70.0))
 
 
-## Alttan yukarı `oran` kadarını gösterir.
-func _kes(s: Sprite2D, oran: float) -> void:
+## Alttan yukarı `oran` kadarını gösterir. Çok kareli çizimde kare `kare` ile seçilir.
+func _kes(s: Sprite2D, oran: float, kare := 0, kareler := 1) -> void:
 	var t := s.texture.get_size()
+	var w := t.x / kareler
 	var h := roundf(t.y * clampf(oran, 0.0, 1.0))
+	s.hframes = 1
 	s.region_enabled = true
-	s.region_rect = Rect2(0, t.y - h, t.x, h)
+	s.region_rect = Rect2(w * kare, t.y - h, w, h)
 	s.offset.y = -h * 0.5
 
 
@@ -215,18 +250,21 @@ func tazele() -> void:
 	var ilerleme := 1.0 - kalan / oyun.A.is_yuku[is_adi()] if kalan > 0.0 else 0.0
 	var kuruluyor := kalan > 0.0
 	if karargah_mi():
-		odeme.position.y = -74.0 if seviye == 0 else -112.0
+		odeme.position.y = -62.0 if seviye == 0 else -112.0
 		_duman.emitting = seviye >= 1
 		for c in _cadirlar:
 			c.visible = seviye < 2
-		_kulube.visible = (seviye == 1 and ilerleme < 0.34) or (seviye == 0 and kuruluyor)
+		_duman.position = Vector2(38, -98) if seviye == 1 else Vector2(43, -128)
+		_iskelet.visible = seviye == 0
+		_kulube.visible = (seviye == 1 and ilerleme < 0.7) or (seviye == 0 and kuruluyor)
 		_kes(_kulube, 1.0 if seviye == 1 else ilerleme)
-		_ana.visible = seviye != 1 or kuruluyor
-		_ana.frame = 0 if seviye == 0 or ilerleme < 0.34 else (1 if ilerleme < 0.67 else 2)
-		if seviye >= 2:
-			_ana.frame = 3
-		_isiklar[0].visible = seviye == 1 and not kuruluyor
-		_isiklar[1].visible = seviye == 2
+		_ana.visible = seviye >= 2 or (seviye == 1 and kuruluyor)
+		_kes(_ana, 1.0 if seviye >= 2 else ilerleme)
+		for i in 2:
+			_iskele[i].visible = kuruluyor
+			_iskele[i].position.x = (i * 2 - 1) * (62 if seviye == 0 else 84)
+			_isiklar[i].visible = seviye == i + 1 and not kuruluyor
+			_fenerler[i].visible = seviye == i + 1 and not kuruluyor
 		return
 	if agac_mi():
 		_ana.frame = 0 if seviye == 0 else 1
@@ -234,13 +272,16 @@ func tazele() -> void:
 	_kazik.visible = seviye == 0 and (kuruluyor or oyun.yapi_acik(self))
 	_ana.visible = seviye > 0 or kuruluyor
 	if tezgah_mi():
-		_ana.frame = mini(raf, 3)
 		_kazik.visible = _kazik.visible and not kuruluyor
-		if kuruluyor:
-			_ana.visible = ilerleme > 0.5
+		_kes(_ana, ilerleme if kuruluyor else 1.0, mini(raf, 3), 4)
 	elif duvar_mi():
-		_ana.frame = mini(int(ilerleme * 3.0), 2) if kuruluyor else (3 if kimlik.begins_with("D") else 4)
+		_ana.frame = mini(int(ilerleme * 3.0), 2) if kuruluyor else 3
 		if seviye > 0 and can * 2 < oyun.A.duvar_can[kimlik]:
+			_ana.frame = 4
+		elif yikik and not kuruluyor:
+			_ana.visible = true
 			_ana.frame = 5
+		_fenerler[0].visible = seviye > 0
 	else:
+		_fenerler[0].visible = seviye > 0
 		_ana.frame = mini(int(ilerleme * 3.0), 2) if kuruluyor else 3

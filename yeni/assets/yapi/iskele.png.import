@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://44wfe7fjouai"
-path="res://.godot/imported/karargah.png-33e79bd5a4810417353ad605e2ab45f3.ctex"
+uid="uid://jjh7j35qsviq"
+path="res://.godot/imported/iskele.png-2c18cd6cd32d6e5a08999c7d0f89a478.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/yapi/karargah.png"
-dest_files=["res://.godot/imported/karargah.png-33e79bd5a4810417353ad605e2ab45f3.ctex"]
+source_file="res://assets/yapi/iskele.png"
+dest_files=["res://.godot/imported/iskele.png-2c18cd6cd32d6e5a08999c7d0f89a478.ctex"]
 
 [params]
 

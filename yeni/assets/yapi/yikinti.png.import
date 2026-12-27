@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ym1r6gen15ry"
-path="res://.godot/imported/karargah_isik.png-ac94ce110e5c376df8e4dc5355e3bd99.ctex"
+uid="uid://utuchcgkidar"
+path="res://.godot/imported/yikinti.png-d86f0eb5d4c228a88e754810ea78bcd4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/yapi/karargah_isik.png"
-dest_files=["res://.godot/imported/karargah_isik.png-ac94ce110e5c376df8e4dc5355e3bd99.ctex"]
+source_file="res://assets/yapi/yikinti.png"
+dest_files=["res://.godot/imported/yikinti.png-d86f0eb5d4c228a88e754810ea78bcd4.ctex"]
 
 [params]
 

@@ -28,7 +28,7 @@ Toplam genişlik: -2650 ile +2950. Bir ekran 640 px, yani 6,4 sn yürüyüş. Ö
 
 | x | Ne var | Merkezden yürüyüş | Açıklama |
 |---|---|---|---|
-| -2300 | **Bozuk araç** ve yanında sandık 2 (6 hurda) | 23 sn | Ön kaputu açık kamyonet. Kapısında yarısı kazınmış Atlas amblemi (yazı değil, çizim). Bu dilimde ödenmez. |
+| -2300 | **Bozuk araç** ve yanında sandık 2 (6 hurda) | 23 sn | Burnu açık, ön tekeri inik eski minibüs. Kapısında yarısı kazınmış Atlas amblemi (yazı değil, çizim). Bu dilimde ödenmez. |
 | -1550 | **Kamp 2**, 1 başıboş | 15,5 sn | Tek çadır, sönük ateş |
 | -800 | **Enkaz 1**, 3 katman. Oyun burada başlar | 8 sn | Pas renkli araba; her sökmede bir parçası eksilir |
 | -700, -610, -520, -420, -310 | Yolda tek tek 5 hurda | | Oyuncuyu ateşe götüren iz |
@@ -47,15 +47,15 @@ Bir yer ancak sırası gelince görünür: yerde iki kazık ve ip. Ödeme yuvala
 
 | Yapı | x | Yuva | Ne zaman açılır | Kim, kaç sn | Ne sağlar, nasıl görünür |
 |---|---|---|---|---|---|
-| **Karargâh 0** | 0 | | Baştan var | | Kaba iskele, önünde ateş (x=-100), iki çadır |
+| **Karargâh 0** | 0 | | Baştan var | | Dikmeler, yarım çatı makası, üç sıra tomruk; önünde ateş (x=-100), iki çadır |
 | **Karargâh 1** | 0 | 3 | Baştan | 2 köylü elle, 10 sn | Kütük kulübe, bacası tüter. İki tezgâh yeri açılır. Sabah geliri 3 |
 | **Çekiç tezgâhı** | +140 | 2 | Karargâh 1 | elle, 4 sn | Çekiç satar. Doğu duvarının yerini açar |
 | **Silah tezgâhı** | -170 | 3 | Karargâh 1 | elle, 4 sn | Silah satar. Batı duvarının yerini açar |
-| **İç duvar** | ±280 | 3 | Kendi yanındaki tezgâh ve bir çekiçli | çekiçli, 8 sn | Kazık duvar, dayanım 20 |
-| **Karargâh 2** | 0 | 7 | İki tezgâh ve en az bir duvar | çekiçli, 20 sn | Taş temelli iki pencereli bina, çadırlar kalkar, ışık artar. Sabah geliri 5. Kule ve ağaç işini açar |
+| **İç duvar** | ±280 | 3 | Kendi yanındaki tezgâh ve bir çekiçli | çekiçli, 8 sn | Halatla bağlı kazık duvar, dayanım 20 |
+| **Karargâh 2** | 0 | 7 | İki tezgâh ve en az bir duvar | çekiçli, 20 sn | Aynı tomruk evin büyümüşü: taş alt kat, dik çatı, taş baca, Ece'nin anteni; çadırlar kalkar, kapıda iki fener yanar. Sabah geliri 5. Kule ve ağaç işini açar |
 | **Nöbet kulesi** | ±215 | 5 | Karargâh 2 | çekiçli, 12 sn | Bir silahlı kendiliğinden çıkar: menzil 190 yerine 260, vurulamaz |
 | **Ağaç kesimi** | ±350, ±410 | 1 | Karargâh 2 | çekiçli, 5 sn | Alan açılır, orman gerçekten geri çekilir |
-| **Dış duvar** | ±470 | 6 | O yandaki iki ağaç kesilince | çekiçli, 14 sn | Taş ve kazık, dayanım 40 |
+| **Dış duvar** | ±470 | 6 | O yandaki iki ağaç kesilince | çekiçli, 14 sn | Taş ayaklı, demir kuşaklı yüksek kazık duvar, dayanım 40 |
 
 - Karargâh ve iki tezgâhı eli boş köylüler de kurar. Böylece "çekiç almak için çekiçli gerekir" kilidi oluşmaz.
 - Çekiçli yokken çekiç isteyen yerler (duvar, sökme, ağaç) hiç yuva göstermez. Oyuncu işe yaramayacak yere para gömemez.
@@ -229,7 +229,7 @@ Haritadaki tüm işlerin toplamı (yapı 47, 7 kişilik nüfus ve aletleri 24, e
 | An | Gökyüzü ve ışık | Ses (eldeki dosya) |
 |---|---|---|
 | Gündüz | Soluk altın, alçak güneş, ince sis | `amb_forest`, seyrek `music_day` |
-| Alacakaranlık (30 sn) | Turuncudan mora; ilk 10 sn'de fenerler tek tek yanar | Kuşlar susar, karga (yeni ses), müzik söner |
+| Alacakaranlık (30 sn) | Turuncudan mora; ilk 10 sn'de fenerler tek tek yanar | Kuş sürüsü geçer, kuşlar susar, rüzgâr kalır, müzik söner |
 | Gece başı | Lacivert, ay; ışık yalnız ateş, pencere, fener | `sfx_nightfall`, sonra 3 sn sessizlik, `amb_night`, `music_night` |
 | Zombi geliyor | Ağaç arasında iki soluk göz, 300 px kala siluet | O yandan gelen hışırtı ve inilti (sağ/sol ayrı duyulur) |
 | Duvara vuruş | Toz, tahta titrer; dayanım yarının altında çatlak kare | `sfx_melee_hit` |
@@ -239,7 +239,7 @@ Haritadaki tüm işlerin toplamı (yapı 47, 7 kişilik nüfus ve aletleri 24, e
 | İş bitişi | Kısa toz, yapı bir kez esner | `sfx_hammer_a/b`, sonunda `sfx_build_done` |
 | Adım | | `sfx_step`, `sfx_step_b` |
 
-Kamera lideri yumuşak izler, gidilen yöne 70 px bakar; dönüşte 0,6 sn'de yer değiştirir. Ödeme sırasında durur.
+Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüşte yaklaşık 0,6 sn'de yer değiştirir. Lidere göre tam piksel durur, çizim titremez. Ödeme sırasında durur.
 
 ## 13. Kaybetme, kapanış, kayıt
 - **Kaybetme:** karargâh yıkılınca oyun biter (kullanıcının eski kararı). Fenerler söner, ekran kararır, "Işık söndü." yazar; tek seçenek **Yeni**. Kayıt silinir.
@@ -280,3 +280,16 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px bakar; dönüşte 0,6 sn'de ye
 Komutlar:
 - `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri ve iki sürücü (yaklaşık 40 sn).
 - `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.
+
+## 17. Görünüş dili
+Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (21 an; `olc=1` kare süresini de yazar).
+
+- **Boşluk:** ön ağaçlar ikili üçlü kümelerdir, kümeler arası 380-640 px. Arkadaki orman sırası 2048 px'te bir ağaçlık, bir açıklıktır; açıklık yerleşimin, aracın ve yuvanın arkasına düşer. Elektrik hattı, direk, tel, çit ve ön plandaki tümsek yoktur. Ön plan otları zemin çizgisini aşmaz.
+- **Tek ahşap dili:** kulübe, büyük ev, tezgâh ve duvar aynı yuvarlak tomruk ve sivri kazıktır.
+- **Işık:** lamba sarısı yalnız yanan yerde ve gece görünür; gündüz camlar koyudur. Büyük ışıklar (ateş, kapı feneri, Ece'nin feneri) zemini de aydınlatır, küçükler yalnız kişileri.
+- **Hava:** yer sisi sabah kalın, öğlen incedir. Yuvaya yaklaştıkça pus soğur, kuş sesi yerini rüzgâra bırakır.
+- **Hurda:** dişli, somun, bükük boru. Yerde ara ara parlar, sekerken ses çıkarır. Çanta ağzı açık bir torbadır, hurda ağzından yığılır.
+- **Yaşam:** düşen yaprak, eşinen ve ürküp kalkan kuşlar, akşam geçen sürü, ateşin kıvılcımı. Hiçbiri kurala karışmaz.
+- **Üst üste binme:** yan yana duranların yalnız çizimi 17 px'e kadar aralanır; kurallar gerçek yeri kullanır.
+- **Ses:** gündüz müziği bir kez çalar, 38 sn susar. Zombi yola çıkınca o yandan çalı hışırtısı gelir.
+- **Kare süresi:** yazılım çizicide (llvmpipe, 2 iş parçacığı) eski 1.6.1 24-41 ms, yeni oyun 26-42 ms; ortalamalar aynı (yaklaşık 31 ms). En ağır an gece çatışmasıdır. Duvar fenerleri bu yüzden nokta ışık değil, yalnız hâledir. Telefonda ölçülmedi.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djnmmvsauyrkx"
-path="res://.godot/imported/duvar.png-098a4900c942bd13c14b541c23f45031.ctex"
+uid="uid://cx1wsgum4uimo"
+path="res://.godot/imported/konak.png-dee805731ef607b9c0afaa0579ddf29a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/yapi/duvar.png"
-dest_files=["res://.godot/imported/duvar.png-098a4900c942bd13c14b541c23f45031.ctex"]
+source_file="res://assets/yapi/konak.png"
+dest_files=["res://.godot/imported/konak.png-dee805731ef607b9c0afaa0579ddf29a.ctex"]
 
 [params]
 

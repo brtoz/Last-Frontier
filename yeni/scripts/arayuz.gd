@@ -6,6 +6,8 @@ signal secildi(ne: StringName)
 
 const HURDA := preload("res://assets/arayuz/hurda.png")
 const KREM := Color("d8cba8")
+## Çantadaki sıraların parça sayısı, alttan yukarı.
+const YIGIN: Array[int] = [6, 5, 4, 3, 2]
 
 var girdi: Girdi
 var oyun: Oyun:
@@ -29,6 +31,9 @@ var _konusan: Node2D
 var _balon_sure := 0.0
 var _telsiz := false
 var _goster := 0
+## Son parçanın düşüşü ve çantanın esnemesi için kalan süre.
+var _dusen := 0.0
+var _esne := 0.0
 var _zaman := 0.0
 ## Çentikli ekranlarda kenar payı (görünüm pikseli).
 var _pay := Vector2(0, 0)
@@ -53,6 +58,7 @@ func _ready() -> void:
 	_perde.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kok.add_child(_perde)
 	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu.offset_bottom = -84                               # yazı gökyüzünde kalsın, sahneyi örtmesin
 	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu.add_theme_constant_override("separation", 6)
@@ -68,7 +74,7 @@ func _balon_kur() -> void:
 	s.content_margin_left = 8
 	s.content_margin_right = 8
 	_balon.add_theme_stylebox_override("panel", s)
-	_soz.add_theme_font_size_override("font_size", 13)
+	_soz.add_theme_font_size_override("font_size", 14)
 	_soz.add_theme_color_override("font_color", KREM)
 	_balon.add_child(_soz)
 	_balon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -104,12 +110,17 @@ func _process(dt: float) -> void:
 	girdi.dur_yeri = Vector2(g.x - 26 - _pay.y, 24)
 	_ode.position = girdi.ode_yeri
 	_dur.position = girdi.dur_yeri
-	_dur.modulate.a = 0.55
+	_dur.modulate.a = 0.4
 	if oyunda:
 		var h := oyun.lider.odeme_hedefi()
 		_ode.frame = 1 if girdi.ode else 0
-		_ode.modulate = Color(1, 1, 1, 0.35) if h == null else Color(1, 1, 1, 1).lerp(Color(1.35, 1.25, 1.05), 0.5 + 0.5 * sin(_zaman * 4.0))
+		_ode.modulate = Color(1, 1, 1, 0.22) if h == null else Color(1, 1, 1, 1).lerp(Color(1.25, 1.18, 1.05), 0.5 + 0.5 * sin(_zaman * 4.0))
+		_dusen -= dt
+		_esne -= dt
 		if _goster != oyun.lider.canta:
+			if oyun.lider.canta > _goster:
+				_dusen = 0.18
+				_esne = 0.24
 			_goster = oyun.lider.canta
 		_cizim.queue_redraw()
 	_balon_sure -= dt * (0.0 if get_tree().paused else 1.0)
@@ -117,7 +128,7 @@ func _process(dt: float) -> void:
 		if _balon_sure <= 0.0 or not is_instance_valid(_konusan):
 			_balon.visible = false
 			return
-		var p := _konusan.get_global_transform_with_canvas().origin + Vector2(0, -62)
+		var p := _konusan.get_global_transform_with_canvas().origin + Vector2(0, -78)
 		_balon.position = Vector2(clampf(p.x - _balon.size.x * 0.5, 4.0, g.x - _balon.size.x - 4.0), p.y - _balon.size.y).round()
 		_balon.modulate.a = clampf(_balon_sure * 4.0, 0.0, 1.0)
 
@@ -129,16 +140,22 @@ func _kenar_payi(g: Vector2) -> void:
 		_pay = Vector2(maxf(0.0, alan.position.x), maxf(0.0, pencere.x - alan.end.x)) * g.x / pencere.x
 
 
-## Çanta: içindeki hurda sayısı kadar parça, alttan yukarı yığılır.
+## Çanta: ağzından yığılan hurda. İlk parça ortada; her yenisi yukarıdan düşüp oturur, çanta hafif esner.
 func _canta_ciz() -> void:
-	var o := Vector2(10 + _pay.x, 6)
-	_cizim.draw_texture(preload("res://assets/arayuz/canta_arka.png"), o)
-	for i in _goster:
-		var satir := i / 5
-		var x := 9.0 + (i % 5) * 8.4 + (1.0 if satir % 2 == 1 else -0.5)
-		var y := 35.0 - satir * 7.4 - float((i * 7) % 3)
-		_cizim.draw_texture_rect_region(HURDA, Rect2((o + Vector2(x, y)).round(), Vector2(10, 10)), Rect2(10 * ((i * 5 + satir) % 3), 0, 10, 10))
-	_cizim.draw_texture(preload("res://assets/arayuz/canta_on.png"), o)
+	var o := Vector2(10 + _pay.x, 2)
+	var esne := Vector2(0, 1 if _esne > 0.1 else 0)
+	_cizim.draw_texture(preload("res://assets/arayuz/canta_arka.png"), o + esne)
+	var i := 0
+	for satir in YIGIN.size():
+		for n: int in YIGIN[satir]:
+			if i >= _goster:
+				break
+			var sut := (n + 1) / 2 * (1 if n % 2 == 1 else -1)
+			var x := 37.0 + sut * 9.0 - (4.5 if YIGIN[satir] % 2 == 0 else 0.0) - 6.0
+			var dus := -22.0 * (_dusen / 0.18) if i == _goster - 1 and _dusen > 0.0 else 0.0
+			_cizim.draw_texture_rect_region(HURDA, Rect2((o + esne + Vector2(x, 32.0 - satir * 6.0 + (i * 7) % 2 + dus)).round(), Vector2(12, 12)), Rect2(12 * ((i * 5) % 3), 0, 12, 12))
+			i += 1
+	_cizim.draw_texture(preload("res://assets/arayuz/canta_on.png"), o + esne)
 
 
 # --- Perde yazıları (açılış, duraklat, kapanış, kaybetme) ---

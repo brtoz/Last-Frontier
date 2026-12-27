@@ -10,7 +10,9 @@ uniform float sun = 0.0;
 uniform float stars = 0.0;
 // 0: güneş, ay ve yıldız yok (kapalı mekân).
 uniform float celestial = 1.0;
-uniform vec2 size = vec2(640.0, 300.0);
+uniform vec2 size = vec2(640.0, 360.0);
+// Ufuk çizgisinin y'si; gök oranları buna göredir.
+uniform float ufuk = 300.0;
 
 float bayer2(vec2 a) {
 	a = floor(a);
@@ -27,19 +29,19 @@ float hash(vec2 p) {
 
 void fragment() {
 	vec2 p = floor(UV * size);
-	float f = p.y / size.y;
+	float f = min(p.y / ufuk, 1.0);
 	// 40 basamak: yumuşak ama piksel; sınırlar düzenli noktalarla kırılır.
 	f = floor(f * 40.0 + bayer(p)) / 40.0;
 	vec3 c = mix(mix(top.rgb, mid.rgb, smoothstep(0.0, 0.55, f)), horizon.rgb, smoothstep(0.45, 0.92, f));
-	vec2 s = (p - vec2(size.x * 0.70, size.y * 0.80)) / vec2(size.x * 0.42, size.y * 0.55);
+	vec2 s = (p - vec2(size.x * 0.70, ufuk * 0.80)) / vec2(size.x * 0.42, ufuk * 0.55);
 	float g = floor((1.0 - clamp(length(s), 0.0, 1.0)) * 12.0 + bayer(p)) / 12.0;
 	c = mix(c, sun_color.rgb, g * g * 0.75 * sun * celestial);
 	if (stars * celestial > 0.01) {
 		float r = hash(p);
-		if (r > 0.9982 && f < 0.75) {
+		if (r > 0.9988 && f < 0.75) {
 			c = mix(c, vec3(0.80, 0.86, 0.95), stars * (0.35 + 0.65 * hash(p + 7.0)) * (1.0 - f));
 		}
-		vec2 m = p - vec2(size.x * 0.70, size.y * 0.24);
+		vec2 m = p - vec2(size.x * 0.70, ufuk * 0.24);
 		float d = length(m);
 		if (d < 10.5) {
 			float crater = length(m - vec2(-3.0, -2.0)) < 2.6 || length(m - vec2(3.0, 4.0)) < 2.1 ? 0.88 : 1.0;

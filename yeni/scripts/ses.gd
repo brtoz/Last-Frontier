@@ -5,7 +5,8 @@ extends Node
 const YOL := "res://assets/ses/%s.ogg"
 ## Kısa seslerin ses düzeyi (dB); yazılmayan -6.
 const DUZEY := {hurda = -9.0, step = -20.0, step_b = -20.0, rifle_shot = -9.0, cekic_a = -10.0, cekic_b = -10.0, zombie_attack = -8.0,
-	nightfall = -3.0, dawn = -3.0, build_done = -8.0, dialogue_open = -14.0}
+	nightfall = -3.0, dawn = -3.0, build_done = -8.0, dialogue_open = -14.0,
+	hisirti = -6.0, kanat = -14.0, melee_hit = -9.0, game_over = -6.0, rescue = -9.0, upgrade = -9.0}
 
 static var kapali := false
 
@@ -15,11 +16,18 @@ var _muzik := AudioStreamPlayer.new()
 var _ortam := AudioStreamPlayer.new()
 var _muzik_ad := ""
 var _ortam_ad := ""
+## Gündüz müziği bittiğinden beri geçen süre.
+var _sus := 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	AudioServer.set_bus_mute(0, kapali)
+	if AudioServer.get_bus_effect_count(0) == 0:            # telefon hoparlörü için genel düzey; tepe sınırlı
+		var s := AudioEffectHardLimiter.new()
+		s.pre_gain_db = 6.0
+		s.ceiling_db = -1.0
+		AudioServer.add_bus_effect(0, s)
 	add_child(_muzik)
 	add_child(_ortam)
 	for i in 14:
@@ -49,6 +57,7 @@ func cal(ad: StringName, x: float, perde := 1.0) -> void:
 func muzik(ad: String, db := -8.0) -> void:
 	if ad != _muzik_ad:
 		_muzik_ad = ad
+		_sus = 0.0
 		_gec(_muzik, ad, db, 2.5)
 
 
@@ -58,15 +67,32 @@ func ortam(ad: String, db := -8.0) -> void:
 		_gec(_ortam, ad, db, 2.0)
 
 
+func ortam_ad() -> String:
+	return _ortam_ad
+
+
+## Gündüz müziği seyrektir: bir kez çalar, bir süre yalnız orman duyulur.
+func _process(dt: float) -> void:
+	if _muzik_ad != "music_day" or _muzik.playing or get_tree().paused:
+		return
+	_sus += dt
+	if _sus > 38.0:
+		_sus = 0.0
+		_muzik.play()
+
+
 func _gec(p: AudioStreamPlayer, ad: String, db: float, sure: float) -> void:
+	if p.has_meta(&"gecis"):                                # hızlı değişimde eski geçiş kesilir
+		(p.get_meta(&"gecis") as Tween).kill()
 	var t := create_tween()
+	p.set_meta(&"gecis", t)
 	if p.playing:
 		t.tween_property(p, "volume_db", -50.0, sure)
 	t.tween_callback(func() -> void:
 		p.stop()
 		if ad != "":
 			var a: AudioStreamOggVorbis = load(YOL % ad)
-			a.loop = true
+			a.loop = ad != "music_day"
 			p.stream = a
 			p.volume_db = -50.0
 			p.play())

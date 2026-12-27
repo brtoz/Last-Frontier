@@ -4,6 +4,9 @@ extends Figur
 
 const ADIMLAR: Array[StringName] = [&"iskele", &"cekic_yeri", &"kamp", &"cekic", &"enkaz", &"duvar", &"bitti"]
 
+## Ateş başındaki yeri.
+const OCAK := -152.0
+
 const SOZ := {
 	&"acilis": "Ateş yakmışlar. Gel.",
 	&"iskele": "Üç parça yeter, bırak.",
@@ -23,7 +26,7 @@ func _ready() -> void:
 	kur(oyun, &"kisi")
 	cizim.sprite_frames = Resim.karakter("ece", Resim.ECE)
 	cizim.play(&"idle")
-	_fener = oyun.manzara.lamba(self, Vector2(6, -16), 46, Color("f5a942"), 0.8)
+	_fener = oyun.manzara.lamba(self, Vector2(6, -16), 58, Color("f5a942"), 1.0)
 
 
 func soyle(ad: StringName, kim: Node2D = null) -> void:
@@ -54,13 +57,16 @@ func _hedef() -> float:
 	match adim_adi():
 		&"iskele": return -34.0
 		&"cekic_yeri", &"cekic": return 176.0
-		&"kamp": return 1060.0
+		&"kamp": return 1042.0
 		&"enkaz": return -770.0
 		&"duvar": return 246.0
-	return -128.0
+	return OCAK
 
 
 func adim(dt: float) -> void:
+	var elde := cizim.animation == &"point"                # fener elle birlikte kalkar
+	_fener.position = Vector2(yon * (18 if elde else 6), -38 if elde else -16)
+	oyun.manzara.lamba_gucu(_fener, 0.3 if oyun.gece and absf(position.x) < 60.0 else 1.0)   # kapı ışığında yanıp beyazlamasın
 	var l := oyun.lider
 	if oyun.gun == 1 and not oyun.gece and oyun.gecen > 0.6:
 		soyle(&"acilis")
@@ -70,14 +76,14 @@ func adim(dt: float) -> void:
 	if oyun.gece or oyun.gun_kalan() < oyun.A.alaca:
 		if oyun.gun == 1 and not oyun.gece:
 			soyle(&"aksam")
-		if git(34.0 if oyun.gece and oyun.yapilar[&"K"].seviye > 0 else -128.0, 105.0, dt):
+		if git(34.0 if oyun.gece and oyun.yapilar[&"K"].seviye > 0 else OCAK, 105.0, dt):
 			bak(1)
 			oynat(&"idle" if oyun.gece else &"sit")
 		else:
 			oynat(&"walk")
 		return
 	if oyun.gun > 1 or adim_adi() == &"bitti":
-		if git(-128.0, 80.0, dt):
+		if git(OCAK, 80.0, dt):
 			bak(1)
 			oynat(&"sit")
 		else:
@@ -101,8 +107,8 @@ func _yol_goster(l: Lider, dt: float) -> void:
 		return
 	if geride > 220.0:
 		_bekledi += dt
-		if _bekledi > 20.0 and absf(position.x + 128.0) > 200.0:
-			git(-128.0, 80.0, dt)
+		if _bekledi > 20.0 and absf(position.x - OCAK) > 200.0:
+			git(OCAK, 80.0, dt)
 			oynat(&"walk")
 		else:
 			bak(int(signf(l.position.x - position.x)))

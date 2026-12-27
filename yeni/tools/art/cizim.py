@@ -16,10 +16,11 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 KOK = os.path.normpath(os.path.join(BURASI, '../../..'))
 CIKTI = os.path.join(KOK, 'yeni/assets')
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(KOK, 'tools/art/ortam'))
+sys.path[:0] = [BURASI, os.path.join(KOK, 'tools/art/ortam')]
 import baslangic  # noqa: E402
 import orman  # noqa: E402
-from ortam_cizim import AILE, Tuval, gurultu, kume, ot, tek  # noqa: E402
+import yerlesim as ye  # noqa: E402
+from ortam_cizim import AILE, Tuval, ot, tek  # noqa: E402
 
 G, K, A_, O, T, S_, M, P, GO, LA, KU = (AILE[k] for k in (
     'govde', 'kizil', 'amber', 'ot', 'toprak', 'tas', 'metal', 'pas', 'golge', 'lamba', 'kumas'))
@@ -48,122 +49,80 @@ def desen(satirlar, renk):
     return t
 
 
-# --- hurda: tek para birimi. Dişli, somun, kırık sac; koyu kontur, tek parlak nokta ---
+# --- hurda: tek para birimi. Dişli, somun, bükük boru; koyu kontur, tek parlak nokta ---
 HURDA = [
-    ["...kk.....", "..kPPk.kk.", ".kkPQPkPk.", "kPPQRQPPk.", "kPQkkQQPkk", ".kQkkQPQPk", "kPPQQQPPPk", "kPkPPPkkk.", ".k.kPk....", "....k....."],
-    ["..........", "...kkkk...", "..kSTTSk..", ".kSTSSSRk.", ".kTSkkSRk.", ".kSSkkSRk.", ".kRSSSRRk.", "..kRRRRk..", "...kkkk...", ".........."],
-    ["..........", ".kk.......", ".kTkkkk...", ".kSTSSTkk.", "..kPSSSSTk", "..kPPSSSSk", ".kPQPPSSRk", ".kkkPQPRk.", "....kkkk..", ".........."],
+    ["....kkkk....", ".kkkTRRkkkk.", ".kRTQQQQRPk.", ".kTQQQQQQPk.", "kkQQQkkQQPkk", "kTQQk..kQPPk", "kRQQk..kQPPk", "kkQQQkkQPPkk", ".kQQQQQPPPk.", ".kPPQQPPPPk.",
+     ".kkkkPPkkkk.", "....kkkk...."],
+    ["............", "...kkkkkk...", "..kZZYYYSk..", ".kZYYYYYYSk.", ".kYYkkkkYSk.", "kYYk....kYSk", "kYYk....kSSk", ".kYYkkkkSSk.", ".kSYYYYSSXk.", "..kSSSSXXk..",
+     "...kkkkkk...", "............"],
+    ["............", ".kkkkk......", "kZYYYSk.....", "kYSkSXkk....", "kSk.kYYXk...", ".k...kYYXk..", "......kYYXk.", ".......kYYk.", "...kkkkkYSk.", "..kTRQQQSXk.",
+     "..kQPPPPXk..", "...kkkkkk..."],
 ]
-HR = {'k': (30, 20, 17), 'P': P[2], 'Q': P[4], 'R': M[1], 'S': M[2], 'T': M[5]}
+HR = {'k': (30, 20, 17), 'P': P[2], 'Q': P[3], 'R': P[4], 'T': A_[5], 'X': M[1], 'S': M[2], 'Y': M[3], 'Z': M[5]}
 
 
 def yuva():
-    """Boş ödeme yuvası: hurdanın kaba silueti, içi koyu, kenarı açık."""
-    s = ["...oooooo...", "..o......o..", ".o........o.", "o..........o", "o..........o", "o..........o", "o..........o",
-         "o..........o", "o..........o", ".o........o.", "..o......o..", "...oooooo..."]
-    t = desen(s, {'o': AILE['amber'][5]})
-    for y in range(1, 11):
-        xs = [x for x in range(12) if s[y][x] == 'o']
-        for x in range(xs[0] + 1, xs[-1]):
-            t.a[y, x] = (*GO[0], 215)
-    return t
+    """Boş ödeme yuvası 16x16: iki kare. Koyu göz, açık halka; dolunca hurdanın kendisi oturur."""
+    kareler = []
+    for parlak in (0, 1):
+        t = Tuval(16, 16)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d < 8.1:
+                    t.nokta(x, y, GO[0] if d > 7.1 or d < 5.7 else (A_[5] if parlak else KU[3]))
+        kareler.append(t)
+    return yan(kareler)
 
 
-# --- çanta (gösterge): içi görünen bez sırt çantası ---
+# --- çanta (gösterge): ağzı açık bez çanta; hurda ağzından yığılır ---
 C1 = [(46, 36, 24), (79, 62, 42), (125, 100, 66), (168, 138, 92), (196, 168, 120)]
 
 
 def canta():
-    w, h = 60, 52
+    w, h = 74, 78
     arka, on = Tuval(w, h), Tuval(w, h)
-    for y in range(8, h - 1):
-        e = 3 if y < 12 else (2 if y > h - 5 else 1)
-        for x in range(e + 2, w - e - 2):
-            arka.nokta(x, y, GO[0] if 12 <= y < h - 6 and 8 <= x < w - 8 else C1[1])
-    for x in range(8, w - 8):                                              # içerinin üst gölgesi
-        arka.nokta(x, 12, (12, 9, 8))
-    # ön çerçeve: kenar dikişi, alt cep, askı
-    for y in range(8, h):
+    cx, ag = (w - 1) / 2, 38                                               # ağız çizgisi
+    for y in range(h):                                                     # arka: iç karanlık ve arka dudak
         for x in range(w):
-            d = min(x - 2, w - 3 - x, h - 1 - y)
-            if d < 0 or (y < 11 and d < 2 - (y - 8)):
+            d = math.hypot((x - cx) / 31, (y - ag) / 8)
+            if d < 1:
+                arka.nokta(x, y, C1[0] if d > 0.93 else (C1[2] if y < ag - 4 and d > 0.76 else GO[0]))
+    for y in range(ag, h):                                                 # ön yüz: ağızda büzülen, dibe doğru sarkan torba
+        f = (y - ag) / (h - 1 - ag)
+        yar = 31 + 5.5 * math.sin(f * 2.3) ** 1.2 - 16 * max(0, f - 0.7) ** 1.7 * 4
+        for x in range(w):
+            u = (x - cx) / yar
+            if abs(u) > 1:
                 continue
-            ic = 8 <= x < w - 8 and 13 <= y < h - 7
-            if ic:
+            ust = ag + 8 * math.sqrt(max(0, 1 - ((x - cx) / 31.2) ** 2)) if abs(x - cx) < 31 else ag + 1
+            if y < ust:
                 continue
-            c = C1[0] if d == 0 or y == 8 else (C1[4] if x < 5 or y == 9 else (C1[3] if x < w * 0.55 else C1[2]))
-            if (y == 12 or y == h - 7) and 7 < x < w - 8:
-                c = C1[0]
-            if x in (7, w - 8) and 12 < y < h - 6:
-                c = C1[0]
-            on.nokta(x, y, c)
-    for x in range(10, w - 10, 4):                                         # dikiş
-        on.nokta(x, h - 4, C1[1])
-        on.nokta(x + 1, h - 4, C1[1])
-    for i in range(22):                                                    # sap
-        a = math.pi * i / 21
-        x, y = w / 2 - math.cos(a) * 11, 9 - math.sin(a) * 8
-        on.kutu(round(x), round(y), 2, 2, C1[0])
-        on.nokta(round(x), round(y), C1[2])
-    for x in (12, w - 16):                                                 # kayış ve toka
-        on.kutu(x, 7, 4, 7, C1[0])
-        on.kutu(x + 1, 7, 2, 6, C1[2])
-        on.kutu(x, 12, 4, 3, M[1])
-        on.kutu(x + 1, 13, 2, 1, M[4])
+            kenar = abs(u) > 0.965 or y == h - 1
+            kat = math.sin(x * 0.55 + y * 0.09) * max(0.0, 1 - f * 1.8)    # ağızdaki büzgü kıvrımı
+            isik = 3.1 - 1.9 * max(0, u + 0.2) + 0.7 * kat - 1.0 * max(0, f - 0.75) * 4
+            c = 0 if kenar else (4 if y < ust + 1 else max(1, min(4, round(isik))))
+            on.nokta(x, y, C1[c])
+    for x in range(8, w - 8):                                              # ağzı çevreleyen ip
+        y = ag + 13 + round(5 * math.sqrt(max(0, 1 - ((x - cx) / 33) ** 2))) - 4
+        on.nokta(x, y, KU[3] if x % 4 else KU[0])
+        on.nokta(x, y + 1, C1[0])
+    for i in range(9):                                                     # sarkan iki ip ucu
+        on.nokta(round(cx + 6 + i * 0.3), 56 + i, KU[3])
+        on.nokta(round(cx + 9 + i * 0.55), 56 + i - 1, KU[2])
+    on.kutu(cx + 5, 54, 5, 3, KU[2])
+    for x in range(17, 29):                                                # yama: turuncu atkının kumaşı
+        for y in range(59, 69):
+            on.nokta(x, y, K[1] if x in (17, 28) or y in (59, 68) else K[3 if (x + y) % 5 else 4])
     return arka, on
 
 
-# --- zombi yuvası: devrilmiş kökün altında açılmış çukur ---
-def yuva_zombi(faz):
-    r = random.Random(77)
-    w, h = 190, 104
-    t = Tuval(w, h)
-    n = gurultu(w, h, 9, r)
-    cx = w / 2
-    def ust(x):
-        f = abs(x - cx) / (w / 2)
-        return h - 1 - (74 - 6 * faz) * max(0, 1 - f ** 2.1) - 5 * math.sin(x * 0.21) * (1 - f)
-    for x in range(w):
-        for y in range(max(0, int(ust(x))), h):
-            d = y - ust(x)
-            v = 4.2 - d / 15 + (n[y, x] - 0.5) * 2.4 - (x - cx) / w
-            t.nokta(x, y, T[max(0, min(5, int(v)))])
-    rx, ry = 33, 45 - 2 * faz                                              # ağız
-    for x in range(w):
-        for y in range(h):
-            e = math.hypot((x - cx + 4) / (rx + 5 * n[y, x]), (y - h + 1) / (ry + 5 * n[y, x]))
-            if e < 1.0:
-                t.nokta(x, y, GO[0] if e < 0.8 else (GO[1] if e < 0.92 else T[1]))
-    for i in range(17):                                                    # kökler: ağızdan dışa saçılır
-        a = math.pi * (0.06 + 0.88 * i / 16) + r.uniform(-0.06, 0.06)
-        x, y = cx - 4 + math.cos(a) * (rx - 2), h - 1 - math.sin(a) * (ry - 1)
-        kal, yon = r.choice((3, 4, 5)), a
-        for j in range(r.randint(16, 40)):
-            k = max(1, round(kal * (1 - j / 42)))
-            t.kutu(round(x), round(y), k, k, G[1])
-            t.nokta(round(x), round(y), G[3])
-            yon += r.uniform(-0.16, 0.16) - (0.02 if a < math.pi / 2 else -0.02)
-            x, y = x + math.cos(yon), y - math.sin(yon)
-        if i % 3 == 1:                                                     # ağza sarkan ince kök
-            x, y = cx - 4 + math.cos(a) * (rx - 1), h - 1 - math.sin(a) * (ry - 1)
-            for j in range(r.randint(5, 13)):
-                t.nokta(round(x + math.sin(j * 0.6)), round(y + j), G[2])
-    for _ in range(9):                                                     # kumaş paçavrası ve kurumuş leke
-        x = round(r.gauss(cx, 46))
-        y = min(h - 2, int(ust(min(w - 1, max(0, x)))) + r.randint(6, 26))
-        t.kutu(x, y, r.randint(2, 5), 1, r.choice((K[0], K[1], KU[0], KU[1])))
-    for x in range(4, w - 4, 9):
-        if abs(x - cx) > rx + 6:
-            ot(t, x, h - 1, r.uniform(5, 11), [O[0], O[1], O[1], O[2]], r, 4, 3)
-    return t
-
-
-def yuva_goz():
-    t = Tuval(190, 104)
-    for x, y in ((82, 78), (87, 78), (98, 86), (102, 86)):
-        t.nokta(x, y, LA[2])
-        t.nokta(x + 1, y, LA[1])
-    return t
+# --- küçük kuş: 0-1 yerde, 2-4 uçuş ---
+KUS = [["............", "............", "............", "............", "........kk..", "......kkkkA.", "...kkkkkkk..", "..kkkGGkk...", "kkkkGGkk....", "......k....."],
+       ["............", "............", "............", "............", "............", "............", "...kkkkkk...", "..kkkGGkkk..", "kkkkGGkkkk..", "......k..A.."],
+       ["....kk......", "....kkk.....", ".....kkk....", ".....kGk....", ".kkkkkkkkk..", "...kkkkkkkA.", "............", "............", "............", "............"],
+       ["............", "............", "............", "............", ".kkkkkkkkk..", "..kkGGGkkkA.", "............", "............", "............", "............"],
+       ["............", "............", "............", "............", ".kkkkkkkkk..", "...kkkkkkkA.", "....kGGk....", "....kGk.....", "...kkk......", "...kk......."]]
 
 
 # --- onarılmış kulübe: çakma pencere yerine cam, kapı kapalı, boynuz yok ---
@@ -175,19 +134,7 @@ def kulube():
     exec(s, d)
     t = tek(130, 100, d['sus_kulube'], 309)
     isik = Tuval(130, 100)
-    def pencere(x, y, w, h):
-        t.kutu(x - 3, y - 3, w + 6, h + 6, G[1])
-        t.kutu(x - 2, y - 2, w + 4, 1, G[4])
-        t.kutu(x, y, w, h, LA[1])
-        t.kutu(x, y, w, h // 2, LA[2])
-        t.kutu(x + w // 2, y, 1, h, G[1])
-        t.kutu(x, y + h // 2, w, 1, G[1])
-        t.kutu(x - 3, y + h + 3, w + 6, 2, G[3])
-        for yy in range(y, y + h):
-            for xx in range(x, x + w):
-                if xx != x + w // 2 and yy != y + h // 2:
-                    isik.nokta(xx, yy, LA[2])
-    pencere(29, 60, 16, 12)
+    ye.pencere(t, isik, 29, 60, 16, 12)
     kx, tb = 66, 99
     t.kutu(kx - 2, 56, 24, tb - 59, G[0])
     for x in range(20):
@@ -200,8 +147,8 @@ def kulube():
     t.kutu(kx - 4, tb - 4, 28, 2, S_[3])
     t.kutu(kx - 6, tb - 2, 32, 2, S_[2])
     t.kutu(kx + 25, 60, 4, 1, G[0])
-    t.kutu(kx + 27, 61, 3, 5, LA[1])
-    t.nokta(kx + 28, 63, LA[3])
+    t.kutu(kx + 27, 61, 3, 5, KU[2])
+    t.nokta(kx + 28, 63, KU[3])
     isik.kutu(kx + 27, 61, 3, 5, LA[2])
     return t, isik
 
@@ -216,47 +163,7 @@ def kopya_kare(yol, kutular):
     return c
 
 
-def tezgahlar():
-    """Tezgâh: 0 boş raf, 1..3 asılı alet. Alet sayısı çizimden okunur."""
-    kap = np.array(Image.open(os.path.join(KOK, 'assets/environment/stand_tool/stand_tool.png')).convert('RGBA'))
-    kap2 = kap.copy()
-    kap2[6:23, 7:42] = (*GO[1], 255)
-    kap2[6:7, 7:42] = (*GO[0], 255)
-    cekic = np.array(Image.fromarray(desen(CEKIC_DIK, CR).a, 'RGBA'))
-    kareler = []
-    for n in range(4):
-        k = kap2.copy()
-        for i in range(n):
-            x = 9 + i * 11
-            m = cekic[..., 3] > 0
-            k[7:7 + cekic.shape[0], x:x + cekic.shape[1]][m] = cekic[m]
-        kareler.append(k)
-    yaz(Image.fromarray(np.concatenate(kareler, 1), 'RGBA'), 'yapi/tezgah_cekic.png')
-    sil = np.array(Image.open(os.path.join(KOK, 'assets/environment/stand_weapon/stand_weapon.png')).convert('RGBA'))
-    # tüfekler x=11, 18.., 26.., 33..: bir tüfeğin sütunlarını silip arkadaki tezgâhı yeniden çizer
-    bos = sil.copy()
-    bos[0:41, 11:38] = 0
-    bos[0:12, 0:12] = sil[0:12, 0:12]
-    for y in range(11, 16):
-        bos[y, 9:42] = sil[y, 8]
-    for y in range(30, 33):
-        bos[y, 9:41] = (*G[1], 255)
-    bos[36:46, 14:33] = sil[36:46, 14:33]
-    kareler = []
-    for n in range(4):
-        k = bos.copy()
-        for i in range(n):
-            a, b = (11, 15) if i == 0 else ((18, 23) if i == 1 else (26, 31))
-            p = sil[0:36, a:b]
-            m = p[..., 3] > 0
-            k[0:36, a:b][m] = p[m]
-        kareler.append(k)
-    yaz(Image.fromarray(np.concatenate(kareler, 1), 'RGBA'), 'yapi/tezgah_silah.png')
-
-
 CR = {'k': (30, 20, 17), 'm': M[2], 'M': M[4], 'w': G[4], 'W': G[3]}
-CEKIC_DIK = [".kkkkkkk.", "kMMMMMMmk", "kmmmmmmmk", ".kkkWwkk.", "...kWwk..", "...kWwk..", "...kWwk..", "...kWwk..", "...kWwk..", "...kWwk..",
-             "...kWwk..", "....kk..."]
 CEKIC_YER = ["..........kkk.", ".........kMMmk", ".kkkkkkkkkMMmk", "kwwwwwwwwwMMmk", "kWWWWWWWWWMmmk", ".kkkkkkkkkMmmk", ".........kMmmk", "..........kkk."]
 
 
@@ -286,22 +193,6 @@ def cadir_bayraksiz():
     return Image.fromarray(a, 'RGBA')
 
 
-def kamyonet():
-    """Bozuk araç; kapısında yarısı kazınmış Atlas amblemi (daire içinde dağ)."""
-    im = kopya_kare('environment/kasaba/ortam/kaynak_metal_a.png', [(0, 0, 126, 42)])
-    a = np.array(im)
-    for x, y in ((62, 20), (63, 19), (64, 19), (65, 20), (61, 21), (61, 22), (62, 23), (63, 22), (64, 21), (63, 24), (65, 22)):
-        a[y, x] = (*S_[5], 255)
-    return Image.fromarray(a, 'RGBA')
-
-
-def orman_yakin():
-    s = inspect.getsource(baslangic.orman_yakin).replace('((210, 330), (505, 585), (842, 900))', '()')
-    d = dict(vars(baslangic))
-    exec(s, d)
-    return d['orman_yakin']()
-
-
 def agaclar():
     baslangic.kertik = lambda *a: None
     baslangic.yigin = lambda *a: None
@@ -325,10 +216,10 @@ def dugmeler():
     kareler = []
     for basili in (False, True):
         t = disk(64, basili)
-        d = (np.array(Image.fromarray(desen(HURDA[0], HR).a, 'RGBA')).repeat(3, 0).repeat(3, 1))
-        y0 = 18 if basili else 16
+        d = desen(HURDA[0], HR).a.repeat(3, 0).repeat(3, 1)
+        y0 = 16 if basili else 13
         m = d[..., 3] > 0
-        t.a[y0:y0 + 30, 17:47][m] = d[m]
+        t.a[y0:y0 + 36, 14:50][m] = d[m]
         kareler.append(t)
     yaz(yan(kareler), 'arayuz/ode.png')
     t = disk(28, False)
@@ -344,8 +235,8 @@ def kopyalar():
         + ['units/soldier/soldier_%s' % a for a in ('idle', 'walk', 'attack', 'injured')]
         + ['zombies/walker/walker_%s' % a for a in ('idle', 'walk', 'attack', 'hit', 'death')]
         + ['zombies/runner/runner_%s' % a for a in ('run', 'walk', 'attack', 'hit', 'death')],
-        'ortam': ['environment/baslangic/ortam/%s' % a for a in ('uzak', 'orman_uzak', 'orman_orta', 'zemin', 'zemin_ot', 'on_plan')]
-        + ['environment/ortak/ortam/%s' % a for a in ('bulut', 'bulut_alcak')] + ['environment/orman/ortam/sis'],
+        'ortam': ['environment/baslangic/ortam/%s' % a for a in ('uzak', 'zemin', 'zemin_ot')]
+        + ['environment/ortak/ortam/%s' % a for a in ('bulut',)] + ['environment/orman/ortam/sis'],
         'dunya': ['environment/baslangic/ortam/%s' % a for a in ('gecis', 'sus_cali_a', 'sus_cali_b', 'sus_cali_c', 'sus_ot', 'sus_kutuk', 'sus_taslar', 'sus_yer')]
         + ['environment/orman/ortam/%s' % a for a in ('sus_egrelti_a', 'sus_egrelti_b', 'sus_fidan_b', 'sus_kaya', 'sus_ates')]
         + ['environment/supply_cache/tahta'],
@@ -364,26 +255,33 @@ def main():
     a, o = canta()
     yaz(a, 'arayuz/canta_arka.png')
     yaz(o, 'arayuz/canta_on.png')
-    yaz(yan([yuva_zombi(0), yuva_zombi(1)]), 'dunya/yuva.png')
-    yaz(yuva_goz(), 'dunya/yuva_goz.png')
+    yaz(yan([desen(s, {'k': GO[0], 'G': S_[1], 'A': A_[2]}) for s in KUS]), 'dunya/kus.png')
+    yaz(yan([ye.yuva_zombi(0), ye.yuva_zombi(1)]), 'dunya/yuva.png')
+    yaz(ye.yuva_goz(), 'dunya/yuva_goz.png')
+    a, i = ye.arac()
+    yaz(a, 'dunya/arac.png')
+    yaz(i, 'dunya/arac_isik.png')
     k, i = kulube()
     yaz(k, 'yapi/kulube.png')
     yaz(i, 'yapi/kulube_isik.png')
-    tezgahlar()
+    k, i = ye.konak()
+    yaz(k, 'yapi/konak.png')
+    yaz(i, 'yapi/konak_isik.png')
+    yaz(ye.iskelet(), 'yapi/iskelet.png')
+    yaz(ye.iskele(), 'yapi/iskele.png')
+    yaz(ye.yikinti(), 'yapi/yikinti.png')
+    for ad, dis in (('duvar_ic', 0), ('duvar_dis', 1)):
+        yaz(yan([ye.duvar(k, dis) for k in range(5)] + [ye.duvar_yikik(dis)]), 'yapi/%s.png' % ad)
+    for ad, silah in (('cekic', 0), ('silah', 1)):
+        yaz(yan([ye.tezgah(silah, n) for n in range(4)]), 'yapi/tezgah_%s.png' % ad)
     yaz(desen(CEKIC_YER, CR), 'dunya/yer_cekic.png')
     yaz(kopya_kare('environment/dropped_weapon/dropped_weapon.png', [(0, 0, 24, 36)]), 'dunya/yer_silah.png')
     yaz(kaziklar(), 'yapi/kaziklar.png')
     yaz(cadir_bayraksiz(), 'dunya/kamp_cadir.png')
-    yaz(kamyonet(), 'dunya/kamyonet.png')
-    yaz(orman_yakin(), 'ortam/orman_yakin.png')
+    for ad in ('orman_uzak', 'orman_orta', 'orman_yakin', 'on_plan'):
+        yaz(getattr(ye, ad)(), 'ortam/%s.png' % ad)
     agaclar()
     # yapılar: her dosya yan yana kareler
-    yaz(kopya_kare('buildings/headquarters/headquarters.png', [(144 * i, 0, 144, 108) for i in range(3)] + [(0, 108, 144, 108)]), 'yapi/karargah.png')
-    yaz(kopya_kare('buildings/headquarters/headquarters_light.png', [(0, 0, 144, 108)]), 'yapi/karargah_isik.png')
-    yaz(kopya_kare('buildings/headquarters/headquarters.png', [(144 * i, 540, 144, 108) for i in range(1, 6)]), 'yapi/karargah_yikik.png')
-    D = 'buildings/wall/wall.png'
-    # duvar: inşaat 0-2, kazık, taş dipli, hasarlı kazık, yıkık
-    yaz(kopya_kare(D, [(0, 0, 24, 72), (24, 0, 24, 72), (48, 0, 24, 72), (0, 72, 24, 72), (0, 144, 24, 72), (0, 288, 24, 72), (96, 360, 24, 72)]), 'yapi/duvar.png')
     yaz(kopya_kare('buildings/watchtower/watchtower.png', [(48 * i, 0, 48, 168) for i in range(3)] + [(0, 168, 48, 168)]), 'yapi/kule.png')
     yaz(kopya_kare('environment/baslangic/ortam/kaynak_metal_a.png', [(110 * i, 0, 110, 42) for i in range(3)]), 'dunya/enkaz_a.png')
     yaz(kopya_kare('environment/orman/ortam/kaynak_metal_a.png', [(124 * i, 0, 124, 56) for i in range(3)]), 'dunya/enkaz_b.png')

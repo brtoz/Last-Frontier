@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sux7qmgnk7qs"
-path="res://.godot/imported/kamyonet.png-e94aac83890a51a5549cb9285db575ce.ctex"
+uid="uid://t2mfhucx1g8g"
+path="res://.godot/imported/arac_isik.png-01b457af689376ba8e1f80254b41e6fb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/dunya/kamyonet.png"
-dest_files=["res://.godot/imported/kamyonet.png-e94aac83890a51a5549cb9285db575ce.ctex"]
+source_file="res://assets/dunya/arac_isik.png"
+dest_files=["res://.godot/imported/arac_isik.png-01b457af689376ba8e1f80254b41e6fb.ctex"]
 
 [params]
 

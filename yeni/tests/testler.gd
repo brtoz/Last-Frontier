@@ -304,6 +304,27 @@ func test_koylu_gece_iceride() -> void:
 	dogru(o.kisiler.slice(0, 2).all(func(k: Kisi) -> bool: return not k.icerde), "sabah çıktılar")
 
 
+func test_duranlar_ust_uste_binmez() -> void:
+	kur([&"K"])
+	o.lider.position.x = -800.0
+	for i in 3:
+		kisi(Kisi.CEKIC, 700.0).oynat(&"idle")
+	o._dagit()
+	var yer: Array = o.kisiler.filter(func(k: Kisi) -> bool: return k.position.x == 700.0).map(func(k: Kisi) -> float: return k.position.x + k.kayma)
+	esit(yer.size(), 3, "üç kişi aynı yerde")
+	yer.sort()
+	for i in yer.size() - 1:
+		dogru(yer[i + 1] - yer[i] >= 15.0, "aralandı: %.1f" % (yer[i + 1] - yer[i]))
+
+
+func test_yikilan_duvarin_kirigi_kalir() -> void:
+	kur([&"K", &"CT", &"DE"])
+	var d := o.yapilar[&"DE"]
+	d.can = 1
+	d.vurul()
+	dogru(d.seviye == 0 and d.yikik and d._ana.visible, "kırık duvar görünür")
+
+
 # --- Ece, sabah, kapanış, kayıt ---
 
 func test_ece_yol_gosterir() -> void:

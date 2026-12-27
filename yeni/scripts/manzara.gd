@@ -5,26 +5,38 @@ extends Node2D
 const SAATLER: Saatler = preload("res://data/saatler.tres")
 const KATMAN := preload("res://shaders/katman.gdshader")
 const KENAR := preload("res://shaders/kenar.gdshader")
-const EN := 1024
 ## [çizim, yanal hız, alt kenarın y'si, pus, z, rüzgâr px/sn, saydamlık]
 const KATMANLAR := [
-	["bulut", 0.04, -150, 0.35, -60, 1.5, 1.0],
-	["bulut_alcak", 0.09, -106, 0.5, -59, 2.6, 1.0],
+	["bulut", 0.04, -156, 0.45, -60, 1.5, 0.8],
 	["uzak", 0.10, 4, 0.76, -58, 0.0, 1.0],
-	["orman_uzak", 0.28, 4, 0.60, -57, 0.0, 1.0],
-	["orman_orta", 0.55, 14, 0.48, -56, 0.0, 1.0],
-	["sis", 0.68, 2, 0.85, -55, 4.0, 0.42],
+	["orman_uzak", 0.28, 4, 0.66, -57, 0.0, 1.0],
+	["orman_orta", 0.55, 14, 0.52, -56, 0.0, 1.0],
+	["sis", 0.68, 2, 0.85, -55, 4.0, 1.0],
 	["orman_yakin", 0.82, 6, 0.32, -54, 0.0, 1.0],
 	["zemin", 1.0, 117, 0.0, -53, 0.0, 1.0],
 	["zemin_ot", 1.0, 5, 0.0, 8, 0.0, 1.0],
-	["on_plan", 1.25, 80, 0.0, 20, 0.0, 1.0],
+	["on_plan", 1.25, 70, 0.0, 20, 0.0, 1.0],
 ]
 ## Saat -> dünyanın karartması.
-const KARARTMA := [[5.4, Color("5f73b5")], [6.0, Color("c8d2e8")], [7.2, Color("ffffff")], [17.4, Color("ffffff")], [19.2, Color("ffc9a0")], [20.6, Color("5f73b5")], [29.4, Color("5f73b5")]]
-const KENAR_RENK := {&"lider": [Color("e09a55"), 0.65], &"kisi": [Color("8babd2"), 0.5], &"zombi": [Color("a6c48f"), 0.6]}
+const KARARTMA := [[5.4, Color("5f73b5")], [6.0, Color("c8d2e8")], [7.2, Color("ffffff")], [13.0, Color("ffffff")], [16.6, Color("fff0d6")], [19.2, Color("ffc9a0")], [20.6, Color("5f73b5")], [29.4, Color("5f73b5")]]
+const KENAR_RENK := {&"lider": [Color("e09a55"), 0.45], &"kisi": [Color("8babd2"), 0.3], &"zombi": [Color("8fae86"), 0.32]}
+## Saat -> yer sisinin yoğunluğu: sabah kalın, öğlen ince, gece ayın altında soluk.
+const SIS := [[5.4, 0.62], [6.8, 0.9], [9.5, 0.4], [13.0, 0.2], [17.0, 0.28], [19.0, 0.55], [20.6, 0.62], [29.4, 0.62]]
+## Zeminin görünen boyu; altı ön plan otlarının arkasındadır, boşuna çizilmez.
+const ZEMIN_BOY := 56
+## Yalnız büyük ışıklar (yarıçapı `YER_R` ve üstü) zemine vurur; küçükler kişileri aydınlatır. Kare süresi için.
+const YER_ISIGI := 2
+const YER_R := 58
+## Bundan küçük fener (duvardaki) yalnız hâledir, çevresini aydınlatmaz.
+const NOKTA_R := 40
+## Yuvaya yaklaştıkça pus soğur ve kalınlaşır: [başlangıç x, tam x].
+const KASVET := [1750.0, 2550.0]
+const KASVET_RENK := Color("5d6a60")
 
 ## 0 gündüz .. 1 gece.
 var karanlik := 0.0
+## Yuvanın çevresindeki soğuk hava, 0..1 (kameranın yerinden).
+var kasvet := 0.0
 var _katmanlar: Array[Sprite2D] = []
 var _gok: ShaderMaterial
 var _gok_kutu: ColorRect
@@ -68,6 +80,11 @@ func _ready() -> void:
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		s.z_index = k[4]
 		s.position.y = k[2] - s.texture.get_height()
+		add_child(s)
+		_katmanlar.append(s)
+		if k[0] == "zemin":                                 # zemin dünyanın ışığını alır: ateş ve kapı feneri yeri aydınlatır
+			s.light_mask = YER_ISIGI
+			continue
 		var m := ShaderMaterial.new()
 		m.shader = KATMAN
 		m.set_shader_parameter("pus", k[3])
@@ -75,8 +92,6 @@ func _ready() -> void:
 		m.set_shader_parameter("dip_pus", 0.25 if float(k[3]) > 0.0 else 0.0)
 		m.set_shader_parameter("boy", s.texture.get_height())
 		s.material = m
-		add_child(s)
-		_katmanlar.append(s)
 
 
 func kenar(tur: StringName) -> ShaderMaterial:
@@ -105,7 +120,9 @@ func lamba(kime: Node2D, yer: Vector2, r: int, renk: Color, guc: float) -> Sprit
 	s.set_meta(&"guc", guc * 0.55)
 	kime.add_child(s)
 	var p := PointLight2D.new()
-	p.texture = Resim.isik(r * 2)
+	p.texture = Resim.isik(r)
+	p.texture_scale = 2.0
+	p.range_item_cull_mask = 1 | YER_ISIGI if r >= YER_R else 1
 	p.color = renk
 	p.energy = 0.0
 	p.set_meta(&"guc", guc)
@@ -114,12 +131,26 @@ func lamba(kime: Node2D, yer: Vector2, r: int, renk: Color, guc: float) -> Sprit
 	return s
 
 
+## Lambayı kısar ya da açar (0..1).
+func lamba_gucu(l: Sprite2D, g: float) -> void:
+	l.set_meta(&"guc", g * 0.55)
+	l.get_child(0).set_meta(&"guc", g)
+
+
 func _ara(saat: float) -> Color:
 	var h := saat if saat >= 5.4 else saat + 24.0
 	for i in KARARTMA.size() - 1:
 		if h <= KARARTMA[i + 1][0]:
 			return (KARARTMA[i][1] as Color).lerp(KARARTMA[i + 1][1], (h - KARARTMA[i][0]) / (KARARTMA[i + 1][0] - KARARTMA[i][0]))
 	return KARARTMA[0][1]
+
+
+func _egri(tablo: Array, saat: float) -> float:
+	var h := saat if saat >= 5.4 else saat + 24.0
+	for i in tablo.size() - 1:
+		if h <= tablo[i + 1][0]:
+			return lerpf(tablo[i][1], tablo[i + 1][1], (h - tablo[i][0]) / (tablo[i + 1][0] - tablo[i][0]))
+	return tablo[0][1]
 
 
 func saat_ver(saat: float) -> void:
@@ -131,11 +162,16 @@ func saat_ver(saat: float) -> void:
 	_gok.set_shader_parameter("horizon", SAATLER.color_at(SAATLER.sky_horizon, saat))
 	_gok.set_shader_parameter("sun", SAATLER.value_at(SAATLER.sun, saat))
 	_gok.set_shader_parameter("stars", SAATLER.value_at(SAATLER.stars, saat))
-	var pus := SAATLER.color_at(SAATLER.haze_color, saat)
 	var isik := SAATLER.color_at(SAATLER.light_color, saat)
-	for s in _katmanlar:
-		(s.material as ShaderMaterial).set_shader_parameter("pus_rengi", pus)
-		(s.material as ShaderMaterial).set_shader_parameter("isik", isik)
+	var pus := SAATLER.color_at(SAATLER.haze_color, saat).lerp(KASVET_RENK * isik, kasvet * 0.75)
+	for i in _katmanlar.size():
+		var m := _katmanlar[i].material as ShaderMaterial
+		if m == null:
+			continue
+		m.set_shader_parameter("pus_rengi", pus)
+		m.set_shader_parameter("isik", isik)
+		if KATMANLAR[i][0] == "sis":
+			m.set_shader_parameter("alfa", minf(1.0, _egri(SIS, saat) + kasvet * 0.4))
 	for t: StringName in _kenarlar:
 		var r: Color = KENAR_RENK[t][0]
 		var m: ShaderMaterial = _kenarlar[t]
@@ -150,19 +186,22 @@ func _process(dt: float) -> void:
 	if kam == null:
 		return
 	var sol := roundf(kam.global_position.x + kam.offset.x - gorunum.x * 0.5) - 8.0
+	kasvet = smoothstep(KASVET[0], KASVET[1], sol + gorunum.x * 0.5)
 	for i in _katmanlar.size():
 		var s := _katmanlar[i]
 		s.position.x = sol
-		s.region_rect = Rect2(fposmod(roundf(sol * KATMANLAR[i][1] + _ruzgar * KATMANLAR[i][5]), EN), 0, gorunum.x + 16.0, s.texture.get_height())
-	_gok_kutu.size = Vector2(gorunum.x, gorunum.y)
-	_gok.set_shader_parameter("size", Vector2(gorunum.x, gorunum.y - 60.0))
+		s.region_rect = Rect2(fposmod(roundf(sol * KATMANLAR[i][1] + _ruzgar * KATMANLAR[i][5]), s.texture.get_width()), 0, gorunum.x + 16.0, ZEMIN_BOY if KATMANLAR[i][0] == "zemin" else s.texture.get_height())
+	_gok_kutu.size = Vector2(gorunum.x, gorunum.y - 60.0)   # altını zemin kapatır
+	_gok.set_shader_parameter("size", _gok_kutu.size)
+	_gok.set_shader_parameter("ufuk", gorunum.y - 60.0)
 	_pencereler = _pencereler.filter(func(n: Variant) -> bool: return is_instance_valid(n))
 	for n in _pencereler:
 		n.modulate.a = karanlik * yanik
 	_lambalar = _lambalar.filter(func(n: Variant) -> bool: return is_instance_valid(n))
-	var titre := 0.92 + 0.08 * sin(_ruzgar * 9.0) * sin(_ruzgar * 5.3)
-	for l in _lambalar:
+	for i in _lambalar.size():                              # her alev kendi başına titrer
+		var l := _lambalar[i]
+		var titre := 0.93 + 0.07 * sin(_ruzgar * 9.0 + i * 2.1) * sin(_ruzgar * 5.3 + i)
 		l.modulate.a = karanlik * yanik * float(l.get_meta(&"guc")) * titre
 		var p := l.get_child(0) as PointLight2D
 		p.energy = karanlik * yanik * float(p.get_meta(&"guc")) * titre
-		p.enabled = karanlik > 0.02
+		p.enabled = karanlik > 0.02 and p.texture.get_width() >= NOKTA_R * 2

@@ -76,6 +76,8 @@ func adim(dt: float) -> void:
 		if _adim <= 0.0:
 			_adim = 0.24 if kosuyor else 0.32
 			oyun.ses.cal(&"step" if oyun.zar.randf() < 0.5 else &"step_b", position.x, oyun.zar.randf_range(0.85, 1.15))
+			if kosuyor:
+				oyun.kirinti(Vector2(position.x - yon * 6, -1), [Color("87664a"), Color("6b4e38")], 3, 26.0)
 	else:
 		oynat(&"idle")
 		_silah(dt)
@@ -141,7 +143,8 @@ func _hedef_birak() -> void:
 func _geri_dok() -> void:
 	if _hedef.dolu > 0:
 		for i in _hedef.dolu:
-			oyun.hurda_koy(_hedef.yuva_yeri(i), Vector2(oyun.zar.randf_range(-25, 25), -20), 0.5)
+			var yer := _hedef.yuva_yeri(i)                    # liderin ayağına doğru düşer, uzağa saçılmaz
+			oyun.hurda_koy(yer, Vector2((position.x - yer.x) * 1.5 + oyun.zar.randf_range(-14, 14), -20), 0.5)
 		oyun.ses.cal(&"hurda", position.x, 0.7)
 		_hedef.dolu = 0
 		_hedef.queue_redraw()
@@ -179,7 +182,7 @@ func _odeme(dt: float, basili: bool) -> void:
 	h.z_index = 31
 	h.uc(func() -> Vector2: return o.yuva_yeri(i) if is_instance_valid(o) else h.position, func() -> void:
 		oyun.hurdalar.erase(h)
-		oyun.ses.cal(&"hurda", position.x, 0.9 + 0.08 * i)
+		oyun.ses.cal(&"hurda", position.x, 0.92 + 0.07 * i)
 		if is_instance_valid(o):
 			o.otur())
 
