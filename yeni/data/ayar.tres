@@ -4,13 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-gun_suresi = Array[float]([225.0, 180.0, 165.0])
-gece_suresi = Array[float]([75.0, 95.0, 105.0])
 alaca = 30.0
 erken_tan = 8.0
 gece_en_az = 45.0
-dilim_gunu = 3
-baslangic_x = -800.0
 yuru = 100.0
 kos = 165.0
 soluk = 4.0
@@ -33,62 +29,6 @@ cep_menzili = 45.0
 odeme_menzili = 48.0
 odeme_ilk = 0.35
 odeme_ara = 0.18
-bedel = Dictionary[StringName, int]({
-&"K1": 3,
-&"K2": 7,
-&"CT": 2,
-&"ST": 3,
-&"DE": 3,
-&"DW": 3,
-&"DE2": 6,
-&"DW2": 6,
-&"KE": 5,
-&"KW": 5,
-&"AE1": 1,
-&"AE2": 1,
-&"AW1": 1,
-&"AW2": 1,
-&"XE": 6,
-&"XW": 6,
-&"enkaz": 1,
-&"kisi": 1,
-&"cekic": 2,
-&"silah": 3
-})
-yer = Dictionary[StringName, float]({
-&"K": 0.0,
-&"CT": 140.0,
-&"ST": -170.0,
-&"DE": 280.0,
-&"DW": -280.0,
-&"KE": 215.0,
-&"KW": -215.0,
-&"AE1": 350.0,
-&"AE2": 410.0,
-&"AW1": -350.0,
-&"AW2": -410.0,
-&"XE": 470.0,
-&"XW": -470.0
-})
-is_yuku = Dictionary[StringName, float]({
-&"K1": 20.0,
-&"K2": 40.0,
-&"CT": 8.0,
-&"ST": 8.0,
-&"DE": 16.0,
-&"DW": 16.0,
-&"DE2": 24.0,
-&"DW2": 24.0,
-&"KE": 24.0,
-&"KW": 24.0,
-&"AE1": 10.0,
-&"AE2": 10.0,
-&"AW1": 10.0,
-&"AW2": 10.0,
-&"XE": 28.0,
-&"XW": 28.0,
-&"enkaz": 16.0
-})
 cekic_gucu = 2.0
 ayni_iste = 2
 duvar_can = Dictionary[StringName, int]({
@@ -103,28 +43,12 @@ karargah_can = Array[int]([60, 60, 90])
 karargah_sabah = 25
 onarim_hizi = 2.5
 sabah_geliri = Array[int]([3, 3, 5])
-harita = Vector2(-2500, 2860)
-yol_hurdasi = Array[float]([-700.0, -610.0, -520.0, -420.0, -310.0])
-sandik = Dictionary[float, int]({
-1160.0: 5,
--2200.0: 6
-})
-enkaz = Dictionary[float, int]({
--800.0: 3,
-1900.0: 4
-})
 enkaz_verir = 4
-kamp = Dictionary[float, int]({
-1100.0: 2,
--1550.0: 1
-})
 kamp_en_cok = 2
+nufus_az = 5
 nufus_hedef = 7
 nufus_en_cok = 10
-arac_x = -2300.0
-yuva_x = 2700.0
 gunluk_hurda = 3
-gunluk_yerler = Array[float]([-1250.0, -1050.0, -600.0, -480.0, 500.0, 620.0, 760.0, 1450.0])
 koylu_hiz = 70.0
 kacis_hiz = 110.0
 kacis_menzili = 140.0
@@ -150,13 +74,32 @@ ganimet = Dictionary[StringName, int]({
 &"yuruyen": 1,
 &"kosan": 1,
 &"gezen": 2,
-&"bekci": 2
+&"bekci": 2,
+&"yuva": 2
 })
 vurus_ara = 1.2
 vurus_hazirlik = 0.5
 dogus = 1200.0
 liderden_uzak = 500.0
-yuva_bekcisi = 2
 yuva_ipi = 200.0
-gezenler = Array[Array]([[[110, 1], [165, -1]], [[20, 1], [60, -1], [100, 1], [140, -1]], [[15, 1], [45, -1], [85, 1], [120, -1]]])
-dalgalar = Array[Array]([[[4, 1, &"yuruyen"], [24, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [10, 1, &"yuruyen"], [16, -1, &"yuruyen"], [24, 1, &"yuruyen"], [30, -1, &"yuruyen"], [36, 1, &"yuruyen"], [42, 1, &"yuruyen"], [46, -1, &"yuruyen"]], [[3, 1, &"yuruyen"], [11, -1, &"yuruyen"], [16, 1, &"yuruyen"], [20, 1, &"kosan"], [24, -1, &"yuruyen"], [30, -1, &"yuruyen"], [35, -1, &"kosan"], [38, 1, &"yuruyen"], [45, 1, &"kosan"], [48, -1, &"yuruyen"], [53, 1, &"yuruyen"], [58, -1, &"yuruyen"], [66, -1, &"kosan"]]])
+zombi_en_cok = 30
+cekicli_en_cok = 3
+koltuk = 4
+arac_hiz = 90.0
+baskin_en_az = 3
+baskin_kalan = 90.0
+baskin_toplanma = 10.0
+araba_hizi = 60.0
+baskin_hizi = 80.0
+araba_engel = 130.0
+lider_geride = 250.0
+lider_bekle = 25.0
+yuva_uyanma = 440.0
+yuva_ara = 1.3
+kovalama = Vector2(800, 800)
+fitil_engel = 60.0
+fitil_kendi = 12.0
+fitil_suresi = 5.0
+patlama = 260.0
+patlama_insan = 160.0
+yuva_odul = 8

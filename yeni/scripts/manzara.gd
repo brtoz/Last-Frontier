@@ -29,14 +29,17 @@ const YER_ISIGI := 2
 const YER_R := 58
 ## Bundan küçük fener (duvardaki) yalnız hâledir, çevresini aydınlatmaz.
 const NOKTA_R := 40
-## Yuvaya yaklaştıkça pus soğur ve kalınlaşır: [başlangıç x, tam x].
-const KASVET := [1750.0, 2550.0]
+## Yuvaya yaklaştıkça pus soğur ve kalınlaşır: yuvaya [başlangıç, tam] uzaklık.
+const KASVET := [950.0, 150.0]
 const KASVET_RENK := Color("5d6a60")
 
 ## 0 gündüz .. 1 gece.
 var karanlik := 0.0
 ## Yuvanın çevresindeki soğuk hava, 0..1 (kameranın yerinden).
 var kasvet := 0.0
+var yuva_x := 0.0
+## Yuva yok olunca 0'a iner: hava açılır.
+var kasvet_gucu := 1.0
 var _katmanlar: Array[Sprite2D] = []
 var _gok: ShaderMaterial
 var _gok_kutu: ColorRect
@@ -186,7 +189,7 @@ func _process(dt: float) -> void:
 	if kam == null:
 		return
 	var sol := roundf(kam.global_position.x + kam.offset.x - gorunum.x * 0.5) - 8.0
-	kasvet = smoothstep(KASVET[0], KASVET[1], sol + gorunum.x * 0.5)
+	kasvet = kasvet_gucu * smoothstep(yuva_x - KASVET[0], yuva_x - KASVET[1], sol + gorunum.x * 0.5)
 	for i in _katmanlar.size():
 		var s := _katmanlar[i]
 		s.position.x = sol

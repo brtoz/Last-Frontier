@@ -1,18 +1,15 @@
 class_name Ayar
 extends Resource
-## Oyunun bütün sayıları. Değerler yalnız `data/ayar.tres` içindedir; burada tür ve anlam durur.
+## Bütün bölgelerde geçerli kuralların sayıları. Değerler yalnız `data/ayar.tres` içindedir; burada tür ve anlam durur.
+## Bir bölgeye özgü olanlar (harita, bedel, dalga, söz) `Bolge`dedir.
 ## Uzunluk piksel, süre saniye, x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
 
 @export_group("Zaman")
-@export var gun_suresi: Array[float]          ## gündüz, son `alaca` saniyesi alacakaranlık; sonuncusu sürer
-@export var gece_suresi: Array[float]         ## gecenin en uzun hâli
 @export var alaca: float
 @export var erken_tan: float                  ## son zombiden bu kadar sonra gün doğar
 @export var gece_en_az: float
-@export var dilim_gunu: int                   ## bu günün gecesinden sonra kapanış gelir
 
 @export_group("Lider")
-@export var baslangic_x: float
 @export var yuru: float
 @export var kos: float
 @export var soluk: float
@@ -37,13 +34,8 @@ extends Resource
 @export var odeme_menzili: float
 @export var odeme_ilk: float
 @export var odeme_ara: float
-## Hurda bedelleri: yapı kimliği, `cekic`, `silah`, `kisi`, `enkaz`.
-@export var bedel: Dictionary[StringName, int]
 
 @export_group("Yapılar")
-@export var yer: Dictionary[StringName, float]
-## Kişi-saniye; çekiçli saniyede `cekic_gucu`, eli boş köylü 1 iş yapar.
-@export var is_yuku: Dictionary[StringName, float]
 @export var cekic_gucu: float
 @export var ayni_iste: int
 @export var duvar_can: Dictionary[StringName, int]
@@ -53,19 +45,12 @@ extends Resource
 @export var sabah_geliri: Array[int]          ## karargâh aşamasına göre
 
 @export_group("Harita")
-@export var harita: Vector2
-@export var yol_hurdasi: Array[float]
-@export var sandik: Dictionary[float, int]
-@export var enkaz: Dictionary[float, int]     ## x -> katman
 @export var enkaz_verir: int
-@export var kamp: Dictionary[float, int]      ## x -> başlangıçtaki başıboş
 @export var kamp_en_cok: int
+@export var nufus_az: int                     ## bundan az köylü varsa kamptakilerden biri kapının dışına gelir
 @export var nufus_hedef: int
 @export var nufus_en_cok: int
-@export var arac_x: float
-@export var yuva_x: float
 @export var gunluk_hurda: int
-@export var gunluk_yerler: Array[float]
 
 @export_group("İnsanlar")
 @export var koylu_hiz: float
@@ -86,25 +71,29 @@ extends Resource
 @export var vurus_hazirlik: float
 @export var dogus: float
 @export var liderden_uzak: float
-@export var yuva_bekcisi: int
 @export var yuva_ipi: float
-## Gün başına gündüz gezenleri: [saniye, yan].
-@export var gezenler: Array[Array]
-## Gece başına dalga: [saniye, yan, tür].
-@export var dalgalar: Array[Array]
+@export var zombi_en_cok: int                 ## sahnede aynı anda; fazlası sırada bekler
 
+@export_group("Baskın")
+@export var baskin_en_az: int                 ## bayrak için gereken silahlı
+@export var baskin_kalan: float               ## bayrak için akşama kalması gereken süre
+@export var baskin_toplanma: float
+@export var araba_hizi: float
+@export var baskin_hizi: float                ## takımın yürüyüşü
+@export var araba_engel: float                ## bu yakınlıkta zombi varken araba durur
+@export var lider_geride: float               ## lider bu kadar geride kalırsa takım bekler
+@export var lider_bekle: float                ## bu kadar beklenir, sonra eve dönülür
+@export var yuva_uyanma: float                ## araba yuvaya bu kadar yaklaşınca
+@export var yuva_ara: float                   ## yuvadan çıkan zombilerin arası
+@export var kovalama: Vector2                 ## yuva zombisinin (görme menzili, yuvadan en çok uzaklığı)
+@export var fitil_engel: float                ## bu yakınlıkta zombi varken fitil ödenmez
+@export var fitil_kendi: float                ## liderin hurdası yoksa bir silahlı bu kadar sonra yakar
+@export var fitil_suresi: float
+@export var patlama: float                    ## zombileri öldüren yarıçap
+@export var patlama_insan: float              ## lideri ve insanları vuran yarıçap
+@export var yuva_odul: int
 
-func gun_uzunlugu(gun: int) -> float:
-	return gun_suresi[mini(gun, gun_suresi.size()) - 1]
-
-
-func gece_uzunlugu(gun: int) -> float:
-	return gece_suresi[mini(gun, gece_suresi.size()) - 1]
-
-
-func gezen(gun: int) -> Array:
-	return gezenler[mini(gun, gezenler.size()) - 1]
-
-
-func dalga(gun: int) -> Array:
-	return dalgalar[mini(gun, dalgalar.size()) - 1]
+@export_group("Araç")
+@export var koltuk: int                       ## lider ve Ece dışındaki yer
+@export var arac_hiz: float
+@export var cekicli_en_cok: int               ## bu kadar çekiçli varken çekiç satılmaz

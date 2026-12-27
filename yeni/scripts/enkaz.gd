@@ -18,7 +18,7 @@ func kur(o: Oyun, x: float, kac: int, cizim: String) -> void:
 	_cizim = Resim.dur(cizim, 3)
 	_cizim.position.y = 2
 	add_child(_cizim)
-	odeme = Odeme.yap(&"enkaz", o.A.bedel[&"enkaz"], -62, _acik, _odendi)
+	odeme = Odeme.yap(&"enkaz", o.B.bedel[&"enkaz"], -62, _acik, _odendi)
 	odeme.z_as_relative = false
 	add_child(odeme)
 	tazele()
@@ -29,7 +29,7 @@ func _acik() -> bool:
 
 
 func _odendi() -> void:
-	kalan = oyun.A.is_yuku[&"enkaz"]
+	kalan = oyun.B.is_yuku[&"enkaz"]
 	oyun.olay.emit(&"odendi", &"enkaz")
 
 

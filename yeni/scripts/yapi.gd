@@ -1,7 +1,7 @@
 class_name Yapi
 extends IsYeri
 ## Yerleşimdeki yapı ya da kesilecek ağaç. Ödenir, kişiler yapar, bitince `seviye` artar.
-## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar.
+## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar; FI direk ve dibindeki fıçı.
 
 const DUVAR := preload("res://assets/yapi/duvar_ic.png")
 const DUVAR_TAS := preload("res://assets/yapi/duvar_dis.png")
@@ -30,7 +30,7 @@ var _onarim := 0.0
 func kur(o: Oyun, ad: StringName) -> void:
 	oyun = o
 	kimlik = ad
-	position.x = o.A.yer[ad]
+	position.x = o.B.yer[ad]
 	z_index = -5
 	if not karargah_mi():
 		_kazik = Resim.dur("yapi/kaziklar")
@@ -47,6 +47,9 @@ func kur(o: Oyun, ad: StringName) -> void:
 		&"KE", &"KW":
 			_ana = Resim.dur("yapi/kule", 4)
 			_fenerler.append(o.manzara.lamba(self, Vector2(0, -118), 56, Color("f5a942"), 0.9))
+		&"FI":
+			_ana = Resim.dur("yapi/direk", 3)
+			_ana.offset.x = 14
 		&"AE1", &"AW2": _ana = Resim.dur("dunya/agac_a", 2)
 		&"AE2", &"AW1": _ana = Resim.dur("dunya/agac_b", 2)
 		_:
@@ -128,6 +131,13 @@ func alet() -> StringName:
 	return Kisi.CEKIC if kimlik == &"CT" else Kisi.SILAH
 
 
+## Bittikten sonra burada ayrıca ödenen: tezgâhta alet, direkte baskının bayrağı.
+func satar() -> StringName:
+	if seviye == 0:
+		return &""
+	return alet() if tezgah_mi() else (&"BA" if kimlik == &"FI" else &"")
+
+
 func ic_duvar_mi() -> bool:
 	return kimlik in [&"DE", &"DW"]
 
@@ -158,17 +168,20 @@ func _acik() -> bool:
 func bedel_yenile() -> void:
 	if odeme.dolu + odeme.yolda > 0:
 		return
-	odeme.bedel = oyun.A.bedel[alet() if tezgah_mi() and seviye > 0 else is_adi()] if not (karargah_mi() and seviye >= 2) else 0
-	odeme.ad = alet() if tezgah_mi() and seviye > 0 else is_adi()
+	odeme.ad = is_adi() if satar() == &"" else satar()
+	odeme.bedel = oyun.B.bedel[odeme.ad] if not (karargah_mi() and seviye >= 2) else 0
 
 
 func _odendi() -> void:
-	if tezgah_mi() and seviye > 0:
+	if satar() == &"BA":
+		oyun.olay.emit(&"odendi", &"BA")
+		oyun.baskin.basla()
+	elif satar() != &"":
 		raf += 1
 		oyun.ses.cal(&"upgrade", position.x, 1.2)
 		oyun.olay.emit(&"odendi", alet())
 	else:
-		kalan = oyun.A.is_yuku[is_adi()]
+		kalan = oyun.B.is_yuku[is_adi()]
 		oyun.olay.emit(&"odendi", is_adi())
 	tazele()
 
@@ -225,7 +238,7 @@ func vurul() -> void:
 			oyun.kaybet()
 		else:
 			seviye = 0
-			kalan = minf(kalan, oyun.A.is_yuku[kimlik])     # güçlendirmesi ödenmişse o hurda yeniden yapımına sayılır
+			kalan = minf(kalan, oyun.B.is_yuku[kimlik])     # güçlendirmesi ödenmişse o hurda yeniden yapımına sayılır
 			yikik = true
 			oyun.kirinti(Vector2(position.x, -30), [Color("5f473a"), Color("80634d")], 18, 80.0)
 			oyun.olay.emit(&"yikildi", kimlik)
@@ -267,7 +280,7 @@ func tazele() -> void:
 	if can <= 0 and karargah_mi():
 		return
 	bedel_yenile()
-	var ilerleme := 1.0 - kalan / oyun.A.is_yuku[is_adi()] if kalan > 0.0 else 0.0
+	var ilerleme := 1.0 - kalan / oyun.B.is_yuku[is_adi()] if kalan > 0.0 else 0.0
 	var kuruluyor := kalan > 0.0
 	if karargah_mi():
 		odeme.position.y = -62.0 if seviye == 0 else -112.0
@@ -291,6 +304,8 @@ func tazele() -> void:
 		_ana.frame = 0 if seviye == 0 else 1
 		return
 	_ana.visible = seviye > 0 or kuruluyor
+	if kimlik == &"FI":
+		return
 	if tezgah_mi():
 		_kazik.visible = _kazik.visible and not kuruluyor
 		_kes(_ana, ilerleme if kuruluyor else 1.0, mini(raf, 3), 4)

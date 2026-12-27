@@ -13,3 +13,11 @@ kes sfx_gather_metal 0 0.2 hurda
 # Gürültüden iki ses: çalı hışırtısı ve kanat çırpması
 ffmpeg -v error -y -f lavfi -i "anoisesrc=d=1.1:c=pink:s=7:a=0.9" -af "highpass=f=900,lowpass=f=5200,volume='(0.15+0.85*pow(abs(sin(9*t)*sin(23*t+1)),1.5))*sin(PI*t/1.1)':eval=frame,loudnorm=I=-20:TP=-3" -ar 44100 -ac 1 -c:a libvorbis -q:a 4 "$C/hisirti.ogg"
 ffmpeg -v error -y -f lavfi -i "anoisesrc=d=0.7:c=brown:s=3:a=0.9" -af "highpass=f=250,lowpass=f=2600,volume='pow(abs(sin(38*t)),3)*(1-t/0.7)':eval=frame,loudnorm=I=-20:TP=-3" -ar 44100 -ac 1 -c:a libvorbis -q:a 4 "$C/kanat.ogg"
+# Baskın ve araç: düdük, fitil, patlama, motorun rölantisi (döngü) ve kalkışı
+uret() { ffmpeg -v error -y -f lavfi -i "$2" ${4:+$4} -af "$3" -ar 44100 -ac 1 -c:a libvorbis -q:a 4 "$C/$1.ogg"; }
+uret duduk "aevalsrc='0.5*sin(2*PI*2150*t+3*sin(2*PI*34*t))*min(1,t*40)*min(1,max(0,0.55-t)*14)':d=0.6" "loudnorm=I=-22:TP=-4"
+uret fitil "anoisesrc=d=1.2:c=white:s=5:a=0.8" "highpass=f=2600,lowpass=f=9000,volume='(0.35+0.65*pow(abs(sin(31*t)*sin(47*t+1)),2))*min(1,t*20)*min(1,(1.2-t)*20)':eval=frame,loudnorm=I=-24:TP=-5"
+ffmpeg -v error -y -f lavfi -i "anoisesrc=d=2.6:c=brown:s=9:a=1" -f lavfi -i "aevalsrc='0.9*sin(2*PI*(34*t+14*(1-exp(-3*t))))*exp(-2.1*t)':d=2.6" -i "$G/sfx/sfx_building_collapse.ogg" \
+	-filter_complex "[0]lowpass=f=1400,volume='min(1,t*200)*exp(-2.3*t)*2.2':eval=frame[a];[2]volume=0.8[c];[a][1][c]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.9,afade=t=out:st=2.2:d=0.4" -ar 44100 -ac 1 -c:a libvorbis -q:a 5 "$C/patlama.ogg"
+uret motor "aevalsrc='0.35*(1+0.25*sin(2*PI*2*t))*(sin(2*PI*46*t)+0.6*sin(2*PI*92*t+0.4)+0.35*sin(2*PI*138*t+1)+0.2*sin(2*PI*230*t))*(0.55+0.45*sin(2*PI*23*t))':d=2" "lowpass=f=900,volume=0.55"
+cp "$G/sfx/sfx_vehicle_travel.ogg" "$C/arac_kalkis.ogg"

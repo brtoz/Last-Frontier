@@ -2,14 +2,16 @@ extends Node
 ## Oyuncu gibi oynayan sürücü: dünyaya bakar ama yalnız dokunarak oynar (yürüme parmağı ve öde parmağı).
 ## Kullanım: godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=iyi tohum=1
 ##   tip=iyi     haritayı bilir, koşar, sıraya göre harcar
-##   tip=acemi   gördüğüne ve parası yettiğine rastgele harcar, bazen boş gezer, geç döner
+##   tip=acemi   gördüğüne ve parası yettiğine rastgele harcar, bazen boş gezer, geç döner; 2. günden sonra Ece'nin çağrılarının yarısına uyar
 ##   tip=hic     hiçbir şey yapmaz (kaybetme yolu)
 ##   tip=merkez  eve yürür, hiç ödemez, kapıda durup ateş eder
 ##   tip=k1      yalnız karargâhı kurar, sonra kapıda durur
 ##   tip=izci    haritayı bilmez: 1. gün Ece'nin 24 px arkasında durur, yuva çıkınca öder, dibindeki hurdayı alır
+##   gun=14      bu günün sabahında durur
 ##   iz=1        her kararı ve olayı yazar
 ##   foto=<klasör> her=<sn>   aralıklı ekran görüntüsü (başsız değilken)
-## Çıkış kodu: 0 üç gün bitti, 1 karargâh yıkıldı, 2 takıldı.
+## Bölgeyi sonuna kadar oynar: yerleşim, baskın, araç, yolcular, kontak.
+## Çıkış kodu: 0 yola çıktı ve kapanış göründü, 1 karargâh yıkıldı, 2 takıldı, 3 `gun` (14) gün içinde bitiremedi.
 
 const YURU := 0
 const ODE := 1
@@ -19,6 +21,7 @@ var tohum := 1
 var foto := ""
 var her := 10.0
 var iz := false
+var son_gun := 14
 var ana: Ana
 var zar := RandomNumberGenerator.new()
 
@@ -40,6 +43,8 @@ var _say := {}
 var _en_az_can := 99
 var _bos := 0.0
 var _basladi := false
+var _baskin := 0
+var _uydu := {}
 
 
 func _ready() -> void:
@@ -50,6 +55,7 @@ func _ready() -> void:
 			"tohum": tohum = int(p[1])
 			"foto": foto = p[1]
 			"her": her = float(p[1])
+			"gun": son_gun = int(p[1])
 			"iz": iz = p[1] == "1"
 	zar.seed = tohum * 977 + 5
 	Kayit.yol = "user://surucu_%s_%d.json" % [tip, tohum]
@@ -64,9 +70,24 @@ func _ready() -> void:
 		_bitir("TAKILDI: Yeni düğmesi açılmadı", 2)
 		return
 	ana.oyun.olay.connect(_olay)
-	ana.oyun.kapandi.connect(func() -> void: _bitir("KAPANIŞ", 0))
+	ana.oyun.kapandi.connect(_gitti)
 	ana.oyun.kaybedildi.connect(func() -> void: _bitir("KAYBETTİ", 1))
 	_basladi = true
+
+
+## Araç yolun ucuna vardı: kapanış sahnesi ve giriş kaydı da yerinde mi.
+func _gitti() -> void:
+	_basladi = false
+	_rapor("SON")
+	var g := ana.oyun.giris
+	var gun := ana.oyun.gun
+	var soz := ana.oyun.ece.soylenen
+	await get_tree().create_timer(3.0).timeout
+	var d := Kayit.oku()
+	var tamam: bool = ana.oyun.mola.get("canta") == float(g.canta) and ana.arayuz.secenek(&"yeni") != null and d.get("bolge") == 2.0 and (d.giris.yolcular as Array).size() == (g.yolcular as Array).size()
+	print("SONUÇ %s tohum=%d: %s, gün %d, %d sn, yolcular %s, çanta %d, baskın %d, ilkler %s, sözler %s" % [tip, tohum, "GİTTİ" if tamam else "KAPANIŞ EKSİK",
+		gun, roundi(_sure), g.yolcular, g.canta, _baskin, _ilk, soz])
+	_kapat(0 if tamam else 2)
 
 
 # --- Parmaklar ---
@@ -148,13 +169,16 @@ func _physics_process(dt: float) -> void:
 	_sure += dt
 	_en_az_can = mini(_en_az_can, o.yapilar[&"K"].can)
 	_fotograf(dt)
-	if _sure > 1500.0:
+	if o.gun > son_gun:
+		_bitir("BİTİREMEDİ", 3)
+		return
+	if _sure > 4000.0:
 		_bitir("TAKILDI", 2)
 		return
 	if not ana.girdi.acik or tip == "hic":
 		_yuru(0, false)
 		return
-	for x: float in o.A.kamp.keys() + o.A.enkaz.keys() + o.A.sandik.keys():
+	for x: float in o.B.kamp.keys() + o.B.enkaz.keys() + o.B.sandik.keys() + [o.B.arac_x]:
 		if absf(x - o.lider.position.x) < 330.0:
 			_gorulen[x] = true
 	if tip == "izci" and o.gun == 1 and o.gun_kalan() > o.A.alaca and _basili <= 0.0 and _dur <= 0.0:
@@ -183,14 +207,17 @@ func _physics_process(dt: float) -> void:
 		_dur -= dt
 		_yuru(0, false)
 		return
+	if o.baskin.evre in [Baskin.TOPLAN, Baskin.YURU, Baskin.AGIZ, Baskin.FITIL]:
+		_baskinda()
+		return
 	var x := o.lider.position.x
 	if not o.gece and o.lider.mermi > 0 and o.zombi_yakin(x, 150.0) != null:
 		_yuru(0, false)
 		return
-	if o.gece or o.gun_kalan() < (5.0 if tip == "acemi" else 14.0) + maxf(0.0, absf(x) - 200.0) / o.A.yuru:
+	if o.gece or o.akin_var() or o.gun_kalan() < (5.0 if tip == "acemi" else 14.0) + maxf(0.0, absf(x) - 200.0) / o.A.yuru:
 		_gece(dt)
 		return
-	if _hedef.is_empty() or (_hedef.ne == "al" and fmod(_sure, 1.5) < dt):
+	if _hedef.is_empty() or ((_hedef.ne == "al" or _hedef.get("ad") == &"yolcu") and fmod(_sure, 1.5) < dt):
 		_hedef = _sec()
 		if _hedef.is_empty():
 			_bos += dt
@@ -200,7 +227,11 @@ func _physics_process(dt: float) -> void:
 			print("%6.1f x=%d çanta=%d -> %s" % [_sure, o.lider.position.x, o.lider.canta, _hedef])
 		if tip == "acemi":
 			_dur = zar.randf_range(0.6, 3.0)
-	if _git(_hedef.x, tip == "iyi"):
+	if _hedef.get("ad") == &"yolcu" and o.lider.odeme_hedefi() != null and o.lider.odeme_hedefi().ad == &"yolcu":
+		_yuru(0, false)                                     # yürüyen kişiye yetişti
+		_ode_bas()
+		_hedef = {}
+	elif _git(_hedef.x, tip == "iyi"):
 		if _hedef.ne == "ode":
 			_ode_bas()
 		_hedef = {}
@@ -220,6 +251,30 @@ func _odemeyi_surdur(dt: float) -> void:
 			_say["olmayan_odeme"] = _say.get("olmayan_odeme", 0) + 1
 		_basili = 0.0
 		_dur = 0.25
+
+
+## Baskında: arabanın yanında yürür, zombi yaklaşınca durup ateş eder, dibine girerse çekilir, ağız boşalınca fitili öder.
+func _baskinda() -> void:
+	var o := ana.oyun
+	var b := o.baskin
+	var x := o.lider.position.x
+	_hedef = {}
+	if b.evre == Baskin.FITIL:
+		_git(o.B.yuva_x - 400.0, tip != "izci")
+		return
+	var z := o.zombi_yakin(x, 150.0)
+	if z != null and z.position.x > 1500.0:
+		if absf(z.position.x - x) < (20.0 if tip == "acemi" else 42.0):
+			_git(x - 60.0, true)
+			return
+		if o.lider.mermi > 0:
+			_yuru(0, false)
+			return
+	if b.evre == Baskin.AGIZ and absf(b.position.x - x) < 30.0 and o.lider.odeme_hedefi() == b.odeme and o.lider.canta > 0:
+		_yuru(0, false)
+		_ode_bas()
+		return
+	_git(b.position.x - 12.0, tip == "iyi")
 
 
 func _gece(_dt: float) -> void:
@@ -310,13 +365,28 @@ func _sec() -> Dictionary:
 		sira.append("silah")
 	if cekic < 2:
 		sira.append("cekic")
-	sira.append_array(["KE", "silah", "AE1", "AE2", "XE", "DE2", "KW", "AW1", "AW2", "XW", "DW2"])
+	if not o.arac.calisir() and o.arac.kalan > 0.0 and o.arac.asama < 2 and absf(o.lider.position.x - o.B.arac_x) < 400.0 \
+		and o.lider.canta >= o.B.bedel[Arac.PARCA[o.arac.asama + 1]] and _guvenli(o.B.arac_x - 200.0):
+		return {ne = "gez", x = o.B.arac_x + 40.0}          # sonraki parçanın parası varsa başında bekler
+	if o.arac.kapida() and o.yuva_yok:
+		return _yolcu_sec(s, g)
+	if o.yuva_yok:
+		sira.append_array(["AR1", "AR2", "AR3", "kisi", "silah", "KW", "AW1", "AW2", "XW", "DW2"])
+	else:
+		if o.gun >= 3:
+			sira.append("FI")
+			if o.baskin.gidecekler().size() >= 4 or o.gun >= 5:
+				sira.append("BA")
+			sira.append("silah")
+		sira.append_array(["KE", "silah", "AE1", "AE2", "XE", "DE2", "KW", "AW1", "AW2", "XW", "DW2"])
+		if o.gun >= 4:
+			sira.append_array(["AR1", "AR2", "AR3"])
 	for ad: String in sira:
 		var a := s.filter(func(q: Dictionary) -> bool: return String(q.ad) == ad)
 		if a.is_empty():
 			continue
 		a.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return absf(p.x - o.lider.position.x) < absf(q.x - o.lider.position.x))
-		if o.lider.canta >= a[0].bedel:
+		if o.lider.canta >= a[0].bedel + int(ad == "BA"):   # fitile bir hurda kalsın
 			return a[0]
 		if not g.is_empty():
 			return {ne = "al", x = _yakin(g)}
@@ -325,11 +395,31 @@ func _sec() -> Dictionary:
 	return {ne = "al", x = _yakin(g)} if not g.is_empty() else {}
 
 
+## Araç kapıda: önce silahlılar ve bir çekiçli, sonra kim varsa; dolunca kontak.
+func _yolcu_sec(s: Array, g: Array) -> Dictionary:
+	var o := ana.oyun
+	if o.lider.canta < 3:
+		return {ne = "al", x = _yakin(g)} if not g.is_empty() else {}
+	for ad: StringName in [&"yolcu", &"kontak"]:
+		var a := s.filter(func(q: Dictionary) -> bool: return q.ad == ad)
+		if not a.is_empty():
+			a.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return absf(p.x - o.lider.position.x) < absf(q.x - o.lider.position.x))
+			return a[0]
+	return {ne = "gez", x = o.B.kapi_x + 60.0}
+
+
 func _sec_acemi(s: Array, g: Array) -> Dictionary:
 	var o := ana.oyun
 	var x := o.lider.position.x
-	s = s.filter(func(q: Dictionary) -> bool: return q.bedel <= o.lider.canta and (absf(q.x) < 500.0 or _gorulen.has(q.x) or absf(q.x - x) < 330.0))
+	s = s.filter(func(q: Dictionary) -> bool: return q.bedel <= o.lider.canta and (absf(q.x) < 620.0 or _gorulen.has(q.x) or q.ad in [&"kontak", &"yolcu"] or absf(q.x - x) < 330.0))
 	g = g.filter(func(q: float) -> bool: return absf(q - x) < 420.0 or absf(q) < 350.0)
+	var cagri := o.ece._cagri + str(o.gun)                  # Ece'nin her çağrısına yarı yarıya uyar
+	if o.ece._cagri != &"" and not _uydu.has(cagri):
+		_uydu[cagri] = zar.randf() < 0.5
+	if _uydu.get(cagri, false):
+		var a := s.filter(func(q: Dictionary) -> bool: return absf(q.x - o.ece._cagri_x) < 90.0)
+		_uydu[cagri] = absf(o.ece._cagri_x - x) > 60.0
+		return {ne = "gez", x = o.ece._cagri_x - 24.0 * signf(o.ece._cagri_x)} if a.is_empty() else a[0]
 	var z := zar.randf()
 	if not g.is_empty() and z < 0.5:
 		return {ne = "al", x = _yakin(g)}
@@ -349,13 +439,17 @@ func _olay(ad: StringName, ne: StringName) -> void:
 		&"hurda": _gelir += 1
 		&"odendi":
 			_odendi = true
-			_gider[ne] = _gider.get(ne, 0) + ana.oyun.A.bedel[ne]
+			_gider[ne] = _gider.get(ne, 0) + ana.oyun.B.bedel[ne]
 			_ilk_kez("ilk ödeme")
 			if ne == &"kisi":
 				_ilk_kez("ilk kişi")
 		&"bitti":
 			if ne in [&"DE", &"DW"]:
 				_ilk_kez("ilk duvar")
+		&"baskin":
+			_baskin += 1
+			_ilk_kez("ilk baskın")
+		&"patladi", &"kapida": _ilk_kez(String(ad))
 		&"alet": _ilk_kez("ilk " + ne)
 		&"gece", &"sabah": _rapor("GECE" if ad == &"gece" else "SABAH")
 		_: _say[ad] = _say.get(ad, 0) + 1
@@ -389,7 +483,17 @@ func _bitir(son: String, kod: int) -> void:
 	set_physics_process(false)
 	_rapor("SON")
 	print("SONUÇ %s tohum=%d: %s, %d sn, ilkler %s, sözler %s" % [tip, tohum, son, roundi(_sure), _ilk, ana.oyun.ece.soylenen])
+	_kapat(kod)
+
+
+## Oyunu silip sesin bitmesini bekler: motorun çalma listesinde açık ses kalmasın.
+func _kapat(kod: int) -> void:
 	Kayit.sil()
+	ana.queue_free()
+	for i in 4:
+		await get_tree().process_frame
+		if i == 1:
+			OS.delay_msec(100)
 	get_tree().quit(kod)
 
 

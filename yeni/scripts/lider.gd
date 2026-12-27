@@ -70,7 +70,7 @@ func adim(dt: float) -> void:
 			g.kos = false
 		bak(yurume)
 		var x := position.x + yurume * (oyun.A.kos if kosuyor else oyun.A.yuru) * dt
-		position.x = clampf(x, oyun.A.harita.x, oyun.A.harita.y)
+		position.x = clampf(x, oyun.B.harita.x, oyun.B.harita.y)
 		oynat(&"run" if kosuyor else &"walk")
 		_adim -= dt
 		if _adim <= 0.0:
@@ -84,7 +84,7 @@ func adim(dt: float) -> void:
 	if yurume == 0 or not g.kos:
 		soluk = minf(oyun.A.soluk, soluk + dt * oyun.A.soluk / oyun.A.soluk_dolma)
 	_ates -= dt
-	if mermi < oyun.A.mermi and absf(position.x) < oyun.A.karargah_yakin:
+	if mermi < oyun.A.mermi and (absf(position.x) < oyun.A.karargah_yakin or oyun.baskin.yakin(position.x)):
 		var sakin := oyun.zombi_yakin(position.x, oyun.A.sicak_menzil) == null
 		_dolum += dt * oyun.A.mermi / (oyun.A.mermi_dolma if sakin else oyun.A.mermi_dolma_sicak)
 		while _dolum >= 1.0:

@@ -1,6 +1,10 @@
 class_name Kayit
 ## Tek kayıt dosyası. Önce geçici dosyaya yazılır ki yarım kalan yazma eski kaydı bozmasın.
 
+## 1: 2.0.0 denemesi (3 günlük dilim, bölge alanı yok). 2: bölge, baskın ve araç; yola çıkınca `giris` (sonraki bölgeye giriş durumu).
+const SURUM := 2
+const SURUMLER: Array[float] = [1.0, 2.0]
+
 static var yol := "user://kayit.json"
 
 
@@ -21,7 +25,7 @@ static func oku() -> Dictionary:
 	if not FileAccess.file_exists(yol):
 		return {}
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(yol))
-	return d if d is Dictionary and d.get("surum") == 1.0 else {}
+	return d if d is Dictionary and d.get("surum") in SURUMLER else {}
 
 
 static func sil() -> void:

@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="Bolge" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/bolge.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+no = 1
+gun_suresi = Array[float]([225.0, 180.0, 165.0])
+gece_suresi = Array[float]([75.0, 95.0, 105.0, 105.0, 105.0, 105.0, 105.0, 105.0, 105.0, 130.0])
+baslangic_x = -800.0
+bedel = Dictionary[StringName, int]({
+&"K1": 3,
+&"K2": 7,
+&"CT": 2,
+&"ST": 3,
+&"DE": 3,
+&"DW": 3,
+&"DE2": 6,
+&"DW2": 6,
+&"KE": 5,
+&"KW": 5,
+&"AE1": 1,
+&"AE2": 1,
+&"AW1": 1,
+&"AW2": 1,
+&"XE": 6,
+&"XW": 6,
+&"enkaz": 1,
+&"kisi": 1,
+&"cekic": 2,
+&"silah": 3,
+&"FI": 8,
+&"BA": 4,
+&"fitil": 1,
+&"AR1": 5,
+&"AR2": 8,
+&"AR3": 7,
+&"yolcu": 1,
+&"kontak": 2
+})
+yer = Dictionary[StringName, float]({
+&"K": 0.0,
+&"CT": 140.0,
+&"ST": -170.0,
+&"DE": 280.0,
+&"DW": -280.0,
+&"KE": 215.0,
+&"KW": -215.0,
+&"AE1": 350.0,
+&"AE2": 410.0,
+&"AW1": -350.0,
+&"AW2": -410.0,
+&"XE": 470.0,
+&"XW": -470.0,
+&"FI": 84.0
+})
+is_yuku = Dictionary[StringName, float]({
+&"K1": 20.0,
+&"K2": 40.0,
+&"CT": 8.0,
+&"ST": 8.0,
+&"DE": 16.0,
+&"DW": 16.0,
+&"DE2": 24.0,
+&"DW2": 24.0,
+&"KE": 24.0,
+&"KW": 24.0,
+&"AE1": 10.0,
+&"AE2": 10.0,
+&"AW1": 10.0,
+&"AW2": 10.0,
+&"XE": 28.0,
+&"XW": 28.0,
+&"enkaz": 16.0,
+&"FI": 24.0,
+&"AR1": 32.0,
+&"AR2": 48.0,
+&"AR3": 24.0
+})
+harita = Vector2(-2500, 2860)
+yol_hurdasi = Array[float]([-700.0, -610.0, -520.0, -420.0, -310.0])
+sandik = Dictionary[float, int]({
+1160.0: 5,
+-2200.0: 6
+})
+enkaz = Dictionary[float, int]({
+-800.0: 3,
+1900.0: 4
+})
+kamp = Dictionary[float, int]({
+1100.0: 2,
+-1550.0: 1
+})
+arac_x = -2300.0
+yuva_x = 2700.0
+gunluk_yerler = Array[float]([-1250.0, -1050.0, -600.0, -480.0, 500.0, 620.0, 760.0, 1450.0])
+gezenler = Array[Array]([[[110, 1], [165, -1]], [[20, 1], [60, -1], [100, 1], [140, -1]], [[15, 1], [45, -1], [85, 1], [120, -1]]])
+dalgalar = Array[Array]([[[4, 1, &"yuruyen"], [24, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [10, 1, &"yuruyen"], [16, -1, &"yuruyen"], [24, 1, &"yuruyen"], [30, -1, &"yuruyen"], [36, 1, &"yuruyen"], [42, 1, &"yuruyen"], [46, -1, &"yuruyen"]], [[3, 1, &"yuruyen"], [11, -1, &"yuruyen"], [16, 1, &"yuruyen"], [20, 1, &"kosan"], [24, -1, &"yuruyen"], [30, -1, &"yuruyen"], [35, -1, &"kosan"], [38, 1, &"yuruyen"], [45, 1, &"kosan"], [48, -1, &"yuruyen"], [53, 1, &"yuruyen"], [58, -1, &"yuruyen"], [66, -1, &"kosan"]]])
+yuva_bekcisi = 2
+kapi_x = -620.0
+kapi_dibi = 580.0
+cikis_x = 3150.0
+kuslar = Array[float]([-1890.0, -1130.0, 690.0, 1420.0, 1700.0])
+rehber = Dictionary[StringName, float]({
+&"iskele": 0.0,
+&"cekic_yeri": 140.0,
+&"kamp": 1146.0,
+&"cekic": 140.0,
+&"enkaz": -800.0,
+&"duvar": 280.0
+})
+sozler = Dictionary[StringName, String]({
+&"acilis": "Ateş yakmışlar. Gel.",
+&"iskele": "Üç parça yeter, bırak.",
+&"kamp": "Aç bunlar. Biri bile gelse yeter.",
+&"aksam": "Hava kararıyor. Ateşten ayrılma.",
+&"arac": "Bu yürürse buradan çıkarız.",
+&"telsiz": "Duydun mu? Yolun sonunda biri var.",
+&"direk": "Hepsi o delikten geliyor. Yol da altında.",
+&"yol": "Yol açıldı.",
+&"koltuk": "Dört kişilik yer var.",
+&"veda": "Ateşi söndürmezler, değil mi?"
+})
+telsiz_gunu = 4
+yuva_dalga = 8
+yuva_dalga_artis = 0.5
+akin = 2
+sonraki_dogu = 7
+sonraki_bati = 6
+gece_artis = 1
+sert_gun = 7
+sert_artis = 5
+sert_en_cok = 25
+kosan_payi = Vector2(0.3, 0.5)
+kosan_artis = 0.04
+dalga_suresi = 68.0
+yuvasiz_ek = 3
+motor_ek = 4
+motor_ara = 18.0

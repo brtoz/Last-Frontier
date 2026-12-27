@@ -30,13 +30,16 @@ func acilis() -> void:
 	arayuz.menu_ac("Son Sınır", s, 0.25, 34)
 
 
-func _oyun_kur(vitrin: bool) -> void:
+func _oyun_kur(vitrin: bool, bolge := 1, mola := {}) -> void:
 	get_tree().paused = false
 	if oyun != null:
 		remove_child(oyun)
 		oyun.queue_free()
 	oyun = Oyun.new()
+	if Bolge.var_mi(bolge):
+		oyun.B = load(Bolge.YOL % bolge)
 	oyun.vitrin = vitrin
+	oyun.mola = mola
 	oyun.girdi = girdi
 	oyun.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if tohum != 0:
@@ -44,28 +47,49 @@ func _oyun_kur(vitrin: bool) -> void:
 	add_child(oyun)
 	arayuz.oyun = oyun
 	oyun.kaybedildi.connect(_kaybedildi)
-	oyun.kapandi.connect(func() -> void: arayuz.menu_ac("Devamı gelecek.", [["Burada kal", &"kal"], ["Baştan", &"yeni"]], 0.38))
+	oyun.yola_cikti.connect(_kaydet)
+	oyun.kapandi.connect(_bolge_bitti)
 	oyun.sabah_oldu.connect(_kaydet)
 
 
 func basla(kayittan: bool) -> void:
 	var d := Kayit.oku() if kayittan else {}
-	_oyun_kur(false)
+	var no := int(d.get("bolge", 1))
+	if not Bolge.var_mi(no):                                # sonraki bölge henüz yapılmadı
+		_mola(d.get("giris", {}))
+		return
+	_oyun_kur(false, no)
 	if d.is_empty():
 		Kayit.sil()
 		oyun.yeni()
+	elif d.has("giris"):
+		oyun.yeni(d.giris)
 	else:
 		oyun.yukle(d)
 	arayuz.karart()
 	arayuz.menu_kapat()
-	girdi.acik = not oyun.kapanista
-	if girdi.acik:
-		oyun.muzik_baslat()
+	girdi.acik = true
+	oyun.muzik_baslat()
 
 
 func _kaydet() -> void:
 	if oyun != null and not oyun.vitrin and not oyun.bitti:
 		Kayit.yaz(oyun.durum())
+
+
+## Araç yolun ucunda kayboldu: karart, sonraki bölge varsa oraya geç, yoksa mola sahnesi.
+func _bolge_bitti() -> void:
+	arayuz.perde_gec(1.0, 0.9)
+	await get_tree().create_timer(1.1, false).timeout
+	basla(true)
+
+
+## Kısa kapanış: gelenler yol kenarında ateşin başında.
+func _mola(giris: Dictionary) -> void:
+	_oyun_kur(true, 1, giris)
+	oyun.ses.muzik("music_story", -10.0)
+	arayuz.karart()
+	arayuz.menu_ac("Devamı gelecek.", [["Baştan", &"yeni"]], 0.12)
 
 
 func _kaybedildi() -> void:
@@ -95,11 +119,6 @@ func _secildi(ne: StringName) -> void:
 			else:
 				basla(false)
 		&"devam": basla(true)
-		&"kal":
-			arayuz.menu_kapat()
-			oyun.burada_kal()
-			girdi.acik = true
-			_kaydet()
 		&"surdur":
 			get_tree().paused = false
 			arayuz.menu_kapat()

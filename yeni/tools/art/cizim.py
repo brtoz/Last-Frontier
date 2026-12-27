@@ -187,6 +187,31 @@ def kaziklar():
     return t
 
 
+def el_salla():
+    """Araç giderken kalanlar: duruşun ilk karesine, gövdenin arkasından kalkan kol; iki kare."""
+    for ad in ('villager', 'worker', 'soldier'):
+        a = Image.open(os.path.join(CIKTI, 'karakter/%s_idle.png' % ad)).convert('RGBA').crop((0, 0, 72, 72))
+        renk = [tuple(a.getpixel(p)[:3]) for p in ((31, 48), (29, 50), (35, 58))]
+        kareler = []
+        for ux, uy in ((45, 29), (49, 33)):
+            t = Tuval(72, 72)
+            for k in range(13):
+                f = k / 12
+                x, y = round(39 + (ux - 39) * f), round(47 + (uy - 47) * f)
+                t.kutu(x - 2, y - 1, 5, 3, GO[1])
+            for k in range(13):
+                f = k / 12
+                x, y = round(39 + (ux - 39) * f), round(47 + (uy - 47) * f)
+                t.kutu(x - 1, y - 1, 3, 2, renk[0] if k % 3 else renk[1])
+            t.kutu(ux - 2, uy - 5, 5, 5, GO[1])
+            t.kutu(ux - 1, uy - 4, 3, 4, renk[2])
+            kareler.append(Image.alpha_composite(Image.fromarray(t.a, 'RGBA'), a))
+        o = Image.new('RGBA', (144, 72))
+        for i, k in enumerate(kareler):
+            o.paste(k, (72 * i, 0))
+        yaz(o, 'karakter/%s_el.png' % ad)
+
+
 def cadir_bayraksiz():
     a = np.array(Image.open(os.path.join(KOK, 'assets/environment/survivor_camp/survivor_camp.png')).convert('RGBA'))
     a[0:9, 37:48] = 0
@@ -241,7 +266,7 @@ def kopyalar():
         'dunya': ['environment/baslangic/ortam/%s' % a for a in ('gecis', 'sus_cali_a', 'sus_cali_b', 'sus_cali_c', 'sus_ot', 'sus_kutuk', 'sus_taslar', 'sus_yer')]
         + ['environment/orman/ortam/%s' % a for a in ('sus_egrelti_a', 'sus_egrelti_b', 'sus_fidan_b', 'sus_kaya', 'sus_ates')]
         + ['environment/supply_cache/tahta'],
-        'efekt': ['effects/%s/%s' % (a, a) for a in ('campfire', 'muzzle_flash', 'hit_spark', 'blood_zombie', 'dust')],
+        'efekt': ['effects/%s/%s' % (a, a) for a in ('campfire', 'muzzle_flash', 'hit_spark', 'blood_zombie', 'dust', 'explosion')],
     }.items():
         os.makedirs(os.path.join(CIKTI, hedef), exist_ok=True)
         for a in adlar:
@@ -259,8 +284,13 @@ def main():
     yaz(yan([desen(s, {'k': GO[0], 'G': S_[1], 'A': A_[2]}) for s in KUS]), 'dunya/kus.png')
     yaz(yan([ye.yuva_zombi(0), ye.yuva_zombi(1)]), 'dunya/yuva.png')
     yaz(ye.yuva_goz(), 'dunya/yuva_goz.png')
-    a, i = ye.arac()
-    yaz(a, 'dunya/arac.png')
+    yaz(ye.yuva_acik(), 'dunya/yuva_acik.png')
+    yaz(yan([ye.arac(a, t)[0] for a, t in ((0, 0), (1, 0), (2, 0), (3, 0), (3, 1))]), 'dunya/arac.png')
+    i = ye.arac()[1]
+    yaz(ye.arac_ic(), 'dunya/arac_ic.png')
+    yaz(yan([ye.direk_bayrak(k) for k in range(3)]), 'yapi/direk.png')
+    yaz(ye.fici_araba(), 'dunya/fici_araba.png')
+    el_salla()
     yaz(i, 'dunya/arac_isik.png')
     k, i = kulube()
     yaz(k, 'yapi/kulube.png')

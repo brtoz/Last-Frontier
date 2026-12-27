@@ -398,8 +398,13 @@ def tezgah(silah, n):
     return t
 
 
-# --- bozuk araç: burnu açık, tekeri inik eski minibüs; kapısında yarısı kazınmış Atlas amblemi ---
-def arac():
+# --- araç: burnu açık, tekeri inik eski minibüs; kapısında yarısı kazınmış Atlas amblemi ---
+CAMLAR = (13, 31, 49, 67)
+
+
+def arac(asama=0, tur=0):
+    """asama 0 bozuk, 1 tekeri takılmış, 2 kaputu kapanmış, 3 camlı ve yürür (camı saydam: içi ve başlar arkadan görünür).
+    `tur` yürürken jantın iki karesi."""
     r = random.Random(21)
     w, h = 150, 70
     t = Tuval(w, h)
@@ -413,7 +418,7 @@ def arac():
             return y >= 14 + max(0, 6 - (x - 12)) * 0.8
         if 104 < x <= 116:
             return y >= 14 + (x - 104) * 1.6                               # ön cam eğimi
-        return 116 < x <= 138 and y >= 38 + (x - 116) * 0.12               # burun
+        return 116 < x <= 138 and y >= (38 if asama < 2 else 35) + (x - 116) * 0.12    # burun
     for x in range(w):
         for y in range(h):
             if not govde(x, y):
@@ -429,16 +434,18 @@ def arac():
     for x in range(13, 138):
         if n[38, x] > 0.6:
             t.kutu(x, 37, 1, 3, G1[2])
-    for x, g in ((20, 18), (42, 18), (64, 17)):                            # yan camlar: biri kırık, biri tahtalı
-        t.kutu(x - 1, 19, g + 2, 15, GO[1])
-        t.kutu(x, 20, g, 13, (52, 60, 58))
+    for x in CAMLAR:                                                       # yan camlar: biri kırık, biri tahtalı
+        t.kutu(x - 1, 19, 18, 15, GO[1])
+        t.kutu(x, 20, 16, 13, (52, 60, 58))
         for i in range(6):
             t.nokta(x + 3 + i, 30 - i, (104, 116, 108))
             t.nokta(x + 4 + i, 30 - i, (84, 94, 88))
-    t.kutu(42, 20, 18, 13, GO[0])
-    for a, b in ((42, 27), (52, 24), (47, 33)):
-        t.cizgi(a, b, a + 4, 33 if b < 30 else 27, (84, 94, 88))
-    kiris(t, 62, 22, 83, 28, 3)
+    if asama < 3:
+        x = CAMLAR[1]
+        t.kutu(x, 20, 16, 13, GO[0])
+        for p, q in ((0, 27), (9, 24), (5, 33)):
+            t.cizgi(x + p, q, x + p + 4, 33 if q < 30 else 27, (84, 94, 88))
+        kiris(t, 65, 22, 84, 28, 3)
     for y in range(17, 36):                                                # sürücü kapısı camı ve ön cam
         a, b = 88, int(101 + (y - 17) * 0.5)
         t.kutu(a, y, b - a, 1, (52, 60, 58) if y not in (17, 35) else GO[1])
@@ -454,19 +461,25 @@ def arac():
     for x, y in ((93, 51), (94, 50), (95, 48), (96, 46), (97, 45), (97, 48), (96, 50), (98, 47), (95, 51), (99, 49)):
         t.nokta(x, y, S_[1])
     # açık burun: içi karanlık, motor, kalkık kaput
-    t.kutu(118, 38, 19, 9, GO[0])
-    for x, y, a, b in ((120, 42, 7, 5), (128, 40, 6, 7), (124, 39, 3, 3)):
-        t.kutu(x, y, a, b, M[1])
-        t.kutu(x, y, a, 1, M[3])
-    for j in range(3):
-        t.cizgi(117, 37 - j, 134, 17 - j, (G1[1], G1[3], GO[1])[j])
-    t.cizgi(130, 21, 131, 38, M[1])
+    if asama >= 2:
+        t.kutu(117, 40, 20, 1, G1[1])
+        t.kutu(119, 43, 16, 4, M[0])
+        for x in range(120, 135, 3):
+            t.kutu(x, 43, 1, 4, M[2])
+    else:
+        t.kutu(118, 38, 19, 9, GO[0])
+        for x, y, a, b in ((120, 42, 7, 5), (128, 40, 6, 7), (124, 39, 3, 3)):
+            t.kutu(x, y, a, b, M[1])
+            t.kutu(x, y, a, 1, M[3])
+        for j in range(3):
+            t.cizgi(117, 37 - j, 134, 17 - j, (G1[1], G1[3], GO[1])[j])
+        t.cizgi(130, 21, 131, 38, M[1])
     t.kutu(136, 47, 4, 5, LA[0])
     t.kutu(136, 47, 4, 1, KU[3])
     t.kutu(108, tb - 13, 33, 3, M[1])                                      # tampon
     t.kutu(108, tb - 13, 33, 1, M[3])
     # tekerler: arkadaki sağlam, öndeki inik
-    for cx, inik in ((34, 0), (120, 1)):
+    for cx, inik in ((34, 0), (120, int(asama == 0))):
         for y in range(-13, 13):
             for x in range(-13, 14):
                 d = math.hypot(x, y)
@@ -478,12 +491,23 @@ def arac():
                 d = math.hypot(x, y)
                 yy = tb - 10 + y + inik * 3
                 if d < 10.3 and yy <= tb:
-                    t.nokta(cx + x, yy, GO[1] if d > 6 else (M[1] if d > 5 else (P[2] if d > 2 else M[3])))
-    t.kutu(108, tb - 1, 25, 2, GO[1])
+                    kol = asama == 3 and 2 < d <= 5 and (abs(x) < 1 or abs(y) < 1 if tur == 0 else abs(abs(x) - abs(y)) < 1)
+                    t.nokta(cx + x, yy, GO[1] if d > 6 else (M[1] if d > 5 or kol else (P[2] if d > 2 else M[3])))
+    if asama == 0:
+        t.kutu(108, tb - 1, 25, 2, GO[1])
     for y in range(6, 15):                                                 # tavanda bağlı denk
         for x in range(26, 62):
             if y > 8 - 3 * math.sin((x - 26) / 36 * math.pi):
                 t.nokta(x, y, KU[2 if y < 9 else 1] if (x + 2) % 13 else G[0])
+    if asama == 3:                                                         # camlar saydam; yalnız parıltısı kalır
+        for x0, x1, y1 in [(x, x + 16, 33) for x in CAMLAR] + [(88, 111, 35)]:
+            for y in range(18 if x0 == 88 else 20, y1):
+                for x in range(x0, min(x1, int(101 + (y - 17) * 0.5)) if x0 == 88 else x1):
+                    c = tuple(int(v) for v in t.a[y, x, :3])
+                    t.a[y, x] = (150, 165, 155, 70) if c in ((104, 116, 108), (84, 94, 88)) else (0, 0, 0, 0)
+        isik = Tuval(w, h)
+        isik.kutu(136, 48, 4, 4, LA[3])
+        return t, isik
     # üstüne düşmüş yaprak, dibinden tırmanan ot
     for _ in range(40):
         x = r.randint(14, 104)
@@ -493,6 +517,76 @@ def arac():
     isik = Tuval(w, h)
     isik.kutu(136, 48, 4, 4, LA[3])
     return t, isik
+
+
+def arac_ic():
+    """Camların ardı: ılık iç ışık ve dört boş koltuğun başlığı."""
+    t = Tuval(150, 70)
+    t.kutu(13, 18, 98, 18, (84, 62, 40))
+    t.kutu(13, 18, 98, 4, (112, 82, 50))
+    for x in CAMLAR:
+        t.kutu(x + 2, 25, 8, 9, GO[1])
+        t.kutu(x + 3, 25, 6, 1, KU[1])
+    for y in range(18, 36):                                                # ön camın dışına taşmasın
+        for x in range(int(101 + (y - 17) * 0.5), 150):
+            t.a[y, x] = 0
+    return t
+
+
+# --- direk, bayrak, fıçı arabası ---
+def direk_bayrak(kare):
+    """0 çıplak direk, 1-2 dalgalanan düz turuncu bez (arma yok)."""
+    r = random.Random(9)
+    w, h = 44, 112
+    t = Tuval(w, h)
+    direk(t, 6, 4, h - 1, 3)
+    t.kutu(5, 2, 5, 3, G[4])
+    t.kutu(5, 4, 5, 1, G[1])
+    kiris(t, 2, h - 2, 7, h - 14, 2)
+    kiris(t, 13, h - 2, 8, h - 14, 2)
+    for y in range(10, h - 16):                                            # ip
+        if y % 3:
+            t.nokta(10, y, KU[2])
+    if kare:
+        for x in range(30):
+            for y in range(18):
+                yy = 8 + y + round(1.6 * math.sin(x * 0.32 + kare * 2.6) * x / 14)
+                if x > 26 and (y // 3 + kare) % 2:
+                    continue
+                g = math.sin(x * 0.32 + kare * 2.6 + 0.9)
+                t.nokta(10 + x, yy, K[2] if y == 17 or g < -0.5 else (A_[2] if g > 0.75 and y > 1 else K[4 if y < 2 else 3]))
+    for x in (3, 9, 14):
+        ot(t, x, h - 1, 6, O[1:5], r, 4, 4)
+    return t
+
+
+def fici_araba():
+    """El arabasında yakıt fıçısı. Sap solda: iten arkadan tutar."""
+    t = Tuval(48, 40)
+    tb = 39
+    kiris(t, 0, tb - 15, 20, tb - 10, 3)
+    kiris(t, 12, tb - 1, 15, tb - 10, 2)
+    t.kutu(12, tb - 12, 30, 3, G[3])
+    t.kutu(12, tb - 12, 30, 1, G[4])
+    t.kutu(12, tb - 10, 30, 1, G[0])
+    for y in range(-6, 7):                                                 # tek teker
+        for x in range(-6, 7):
+            q = math.hypot(x, y)
+            if q < 6.4:
+                t.nokta(36 + x, tb - 6 + y, GO[1] if q > 4.4 else (M[3] if q < 1.5 or x == 0 or y == 0 else GO[0]))
+    for y in range(24):                                                    # fıçı: iki çember, solgun turuncu
+        for x in range(17):
+            if y in (0, 23) and x in (0, 16):
+                continue
+            c = [2, 3, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 0][x]
+            if y in (7, 8, 15, 16):
+                c = min(4, c + 1) if y in (7, 15) else max(0, c - 1)
+            t.nokta(19 + x, tb - 36 + y, P[c] if y not in (0, 23) else P[max(0, c - 1)])
+    t.kutu(30, tb - 38, 4, 2, M[3])
+    t.kutu(25, tb - 26, 5, 4, KU[3])
+    t.kutu(27, tb - 25, 1, 2, K[2])
+    t.cizgi(19, tb - 20, 35, tb - 20, KU[1])
+    return t
 
 
 # --- zombi yuvası: çökmüş menfez ağzı, üstüne devrilmiş kök ---
@@ -573,6 +667,41 @@ def yuva_goz():
     t = Tuval(YUVA_W, YUVA_H)
     for x, y in ((-20, 30), (-13, 30), (3, 44), (9, 44), (16, 22), (22, 22)):
         t.kutu(YUVA_CX + x, YUVA_H - y, 2, 1, LA[2])
+    return t
+
+
+def yuva_acik():
+    """Patlamadan sonra: ağız boydan boya yarık, ardından yol ve gökyüzü görünür. Kalan betonda Atlas amblemi."""
+    t = yuva_zombi(0)
+    r = random.Random(13)
+    w, h, cx = YUVA_W, YUVA_H, YUVA_CX
+    n = gurultu(w, h, 7, r)
+    for y in range(h):
+        if y < h - 72:                                                     # ağaçlar yerinde kalır
+            continue
+        aci = 44 + (h - y) * 0.2 + 9 * (n[y, 30] - 0.5) + 4 * math.sin(y * 0.4)
+        sag = 50 + (h - y) * 0.22 + 9 * (n[y, 90] - 0.5) + 4 * math.sin(y * 0.33 + 1)
+        for x in range(w):
+            if cx - aci < x < cx + sag:
+                t.a[y, x] = 0
+        for i in range(4):                                                 # kopan kenar yanık
+            for x in (int(cx - aci) - i, int(cx + sag) + i):
+                if 0 <= x < w and t.dolu(x, y):
+                    t.nokta(x, y, GO[min(2, i)] if i < 3 or r.random() < 0.5 else T[0])
+    for x0, x1, kat in ((cx - 58, cx - 44, 5), (cx + 47, cx + 64, 4)):     # iki yanda duran beton parçası
+        for i in range(kat):
+            for y in range(h - 9 * (i + 1), h - 9 * i):
+                for x in range(x0 + (i * 2 if x0 > cx else 0), x1 - (0 if x0 > cx else i * 2)):
+                    t.nokta(x, y, S_[3 if y == h - 9 * (i + 1) else (1 if x in (x0, x1 - 1) or n[y, x] > 0.62 else 2)])
+    for a in range(0, 360, 20):                                            # amblem: halka ve dağ, yarısı is altında
+        x, y = cx + 56 + 5 * math.cos(math.radians(a)), h - 15 + 5 * math.sin(math.radians(a))
+        t.nokta(round(x), round(y), KU[3] if x < cx + 59 else S_[1])
+    for x, y in ((-3, 2), (-2, 1), (-1, 0), (0, -1), (1, 0), (2, 1)):
+        t.nokta(cx + 56 + x, h - 15 + y, KU[3])
+    for _ in range(22):                                                    # savrulmuş toprak ve taş
+        x = r.randint(20, w - 20)
+        if abs(x - cx) > 30:
+            t.kutu(x, h - r.randint(1, 4), r.randint(2, 5), 3, r.choice((T[1], T[2], S_[1], S_[2])))
     return t
 
 

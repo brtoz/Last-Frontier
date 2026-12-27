@@ -2,12 +2,17 @@ class_name Resim
 ## Yan yana kareli şeritlerden animasyon ve basamaklı ışık dokusu üretir; sonuçlar saklanır.
 
 const LIDER := {idle = [4, 5, true], walk = [6, 10, true], run = [6, 14, true], interact = [4, 8, false], injured = [2, 6, false], death = [6, 10, false]}
-const KOYLU := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], injured = [2, 6, false], sit = [2, 2, true]}
-const CEKICLI := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], injured = [2, 6, false]}
-const SILAHLI := {idle = [4, 5, true], walk = [6, 10, true], attack = [6, 12, false], injured = [2, 6, false]}
+const KOYLU := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], injured = [2, 6, false], sit = [2, 2, true], el = EL}
+const CEKICLI := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], injured = [2, 6, false], el = EL}
+const SILAHLI := {idle = [4, 5, true], walk = [6, 10, true], attack = [6, 12, false], injured = [2, 6, false], el = EL}
 const ECE := {idle = [4, 5, true], walk = [6, 10, true], point = [4, 6, false], sit = [2, 2, true]}
 const YURUYEN := {idle = [4, 5, true], walk = [6, 6, true], attack = [6, 10, false], hit = [2, 10, false], death = [6, 10, false]}
 const KOSAN := {run = [6, 14, true], walk = [6, 8, true], attack = [6, 14, false], hit = [2, 12, false], death = [6, 12, false]}
+
+## El sallama: araç giderken kalanlar.
+const EL := [2, 3, true]
+## Rolün çizim adı.
+const ROL := {&"basibos": "villager", &"bos": "villager", &"cekic": "worker", &"silah": "soldier"}
 
 static var _kareler := {}
 static var _isiklar := {}

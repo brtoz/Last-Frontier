@@ -9,24 +9,19 @@ const OCAK := -152.0
 ## Çantada bu kadar hurda varken kampı hatırlatır.
 const CAGRI_CANTA := 10
 
-const SOZ := {
-	&"acilis": "Ateş yakmışlar. Gel.",
-	&"iskele": "Üç parça yeter, bırak.",
-	&"kamp": "Aç bunlar. Biri bile gelse yeter.",
-	&"aksam": "Hava kararıyor. Ateşten ayrılma.",
-	&"arac": "Bu yürürse buradan çıkarız.",
-	&"kapanis": "Duydun mu? Yolun sonunda biri var.",
-}
-
+## Ön koltukta oturuyor.
+var bindi := false
 var sira := 0
 var soylenen: Array[StringName] = []
 var _hedef_sira := -1
 var _hedef_x := 0.0
 var _bekledi := 0.0
-## Götürdüğü kamp (0 ise yok), son çağırdığı gün ve o anki köylü sayısı.
-var _cagri := 0.0
-var _cagri_gun := 0
+## Sözsüz çağrı: neye götürdüğü (boşsa yok), nerede duracağı, o anki köylü sayısı ve her çağrının son günü.
+var _cagri := &""
+var _cagri_x := 0.0
+var _cagri_kamp := 0.0
 var _cagri_kisi := 0
+var _cagri_gun := {}
 var _fener: Sprite2D
 
 
@@ -43,7 +38,7 @@ func soyle(ad: StringName, kim: Node2D = null) -> void:
 	soylenen.append(ad)
 	if kim == null and not oyun.gorunur_mu(position.x):     # uzaktaysa telsizden duyulur
 		kim = oyun.lider
-	oyun.konus.emit(SOZ[ad], kim if kim != null else self, kim != null)
+	oyun.konus.emit(oyun.B.sozler[ad], kim if kim != null else self, kim != null)
 	oyun.ses.cal(&"dialogue_open", position.x)
 
 
@@ -56,11 +51,11 @@ func _tamam(ad: StringName) -> bool:
 	match ad:
 		&"iskele": return o.yapilar[&"K"].seviye > 0 or o.yapilar[&"K"].kalan > 0.0
 		&"cekic_yeri": return o.yapilar[&"CT"].seviye > 0 or o.yapilar[&"CT"].kalan > 0.0 or (o.lider.canta < 2 and o.yapilar[&"K"].seviye > 0)
-		&"kamp": return o.koylu_sayisi() > 2 or o.kampta(1100.0) == 0
+		&"kamp": return o.koylu_sayisi() > 2 or o.kampta(o.kamp_yeri(o.B.rehber[&"kamp"])[0]) == 0
 		&"cekic": return o.rol_var(Kisi.CEKIC) or o.yapilar[&"CT"].raf > 0
 		&"enkaz":                                         # sökülen hurda lidere geçene dek bekler, yoksa duvara parasız gidilir
 			var sokuldu := o.enkazlar[0].katman < o.enkazlar[0].tam and not o.kisiler.any(func(k: Kisi) -> bool: return k.cep > 0)
-			return sokuldu or ((o.enkazlar[0].kalan > 0.0 or o.enkazlar[0].katman < o.enkazlar[0].tam) and o.lider.canta >= o.A.bedel[&"DE"])
+			return sokuldu or ((o.enkazlar[0].kalan > 0.0 or o.enkazlar[0].katman < o.enkazlar[0].tam) and o.lider.canta >= o.B.bedel[&"DE"])
 		&"duvar": return o.yapilar[&"DE"].seviye > 0 or o.yapilar[&"DE"].kalan > 0.0
 	return false
 
@@ -70,7 +65,7 @@ func _tamam(ad: StringName) -> bool:
 func _hedef() -> float:
 	if _hedef_sira != sira:
 		_hedef_sira = sira
-		var yer: float = {&"iskele": 0.0, &"cekic_yeri": 140.0, &"kamp": 1146.0, &"cekic": 140.0, &"enkaz": -800.0, &"duvar": 280.0}[adim_adi()]
+		var yer: float = oyun.B.rehber[adim_adi()]
 		_hedef_x = yer + (26.0 if position.x < yer else -26.0)
 	return _hedef_x
 
@@ -85,17 +80,29 @@ func adim(dt: float) -> void:
 	while adim_adi() != &"bitti" and _tamam(adim_adi()):
 		sira += 1
 		_bekledi = 0.0
-	if oyun.gece or oyun.gun_kalan() < oyun.A.alaca:
-		if oyun.gun == 1 and not oyun.gece:
-			soyle(&"aksam")
-		if git(34.0 if oyun.gece and oyun.yapilar[&"K"].seviye > 0 else OCAK, 105.0, dt):
-			bak(1)
-			oynat(&"idle" if oyun.gece else &"sit")
+	if bindi:
+		position.x = oyun.arac.position.x + 20.0
+		return
+	if oyun.arac.kapida() and oyun.yuva_yok and not oyun.gece:  # gitme vakti: ön koltuğa oturur
+		if git(oyun.arac.position.x + 20.0, 105.0, dt):
+			bindi = true
+			visible = false
+			oyun.arac.tazele()
+			soyle(&"koltuk")
 		else:
 			oynat(&"walk")
 		return
-	if _kampa_cagir(l):
-		_yol_goster(l, _cagri + (52.0 if _cagri > 0.0 else -52.0), dt)
+	if oyun.gece or oyun.gun_kalan() < oyun.A.alaca or oyun.akin_var():
+		if oyun.gun == 1 and not oyun.gece:
+			soyle(&"aksam")
+		if git(34.0 if (oyun.gece or oyun.akin_var()) and oyun.yapilar[&"K"].seviye > 0 else OCAK, 105.0, dt):
+			bak(1)
+			oynat(&"idle" if oyun.gece or position.x > 0.0 else &"sit")
+		else:
+			oynat(&"walk")
+		return
+	if _cagir(l):
+		_yol_goster(l, _cagri_x, dt)
 		return
 	if oyun.gun > 1 or adim_adi() == &"bitti":
 		if git(OCAK, 80.0, dt):
@@ -107,20 +114,56 @@ func adim(dt: float) -> void:
 	_yol_goster(l, _hedef(), dt)
 
 
-## Sonraki günlerde çanta doluyken kampta bekleyen varsa günde bir kez sözsüz oraya yürür.
-func _kampa_cagir(l: Lider) -> bool:
-	if oyun.gun == 1:
+## Sonraki günlerde para yetiyorsa her biri için günde bir kez, sözsüz oraya yürür: kampta bekleyen, direk, araç.
+func _cagir(l: Lider) -> bool:
+	if oyun.gun == 1 or oyun.baskin.surer():
+		_cagri = &""
 		return false
-	if _cagri != 0.0 and (oyun.kampta(_cagri) == 0 or oyun.koylu_sayisi() > _cagri_kisi):
-		_cagri = 0.0
-	elif _cagri_gun != oyun.gun and l.canta >= CAGRI_CANTA and absf(l.position.x) < 400.0 and oyun.gun_kalan() > 90.0 and oyun.koylu_sayisi() < oyun.A.nufus_hedef:
-		for x: float in oyun.A.kamp:
-			if oyun.kampta(x) > 0 and (_cagri == 0.0 or absf(x) < absf(_cagri)):
-				_cagri = x
-		_cagri_gun = oyun.gun
-		_cagri_kisi = oyun.koylu_sayisi()
-		_bekledi = 0.0
-	return _cagri != 0.0
+	match _cagri:
+		&"kamp":
+			if oyun.kampta(_cagri_kamp) == 0 or oyun.koylu_sayisi() > _cagri_kisi:
+				_cagri = &""
+		&"direk":
+			if oyun.yapilar[&"FI"].kalan > 0.0 or not oyun.yapi_acik(oyun.yapilar[&"FI"]):
+				_cagri = &""
+		&"arac":
+			if not oyun.arac.odeme.acik.call():
+				_cagri = &""
+	if _cagri != &"" or absf(l.position.x) > 400.0:
+		return _cagri != &""
+	for ad: StringName in [&"kamp", &"direk", &"arac"]:
+		if _cagri_gun.get(ad, 0) == oyun.gun:
+			continue
+		var x := _cagri_yeri(ad, l)
+		if x != 0.0:
+			_cagri = ad
+			_cagri_x = x
+			_cagri_gun[ad] = oyun.gun
+			_cagri_kisi = oyun.koylu_sayisi()
+			_bekledi = 0.0
+			break
+	return _cagri != &""
+
+
+## Şimdi oraya çağırmaya değer mi: değerse duracağı yer, değmezse 0.
+func _cagri_yeri(ad: StringName, l: Lider) -> float:
+	var kalan := oyun.gun_kalan()
+	match ad:
+		&"kamp":
+			var en := INF
+			if l.canta >= CAGRI_CANTA and kalan > 90.0 and oyun.koylu_sayisi() < oyun.A.nufus_hedef:
+				for x: float in oyun.B.kamp.keys() + [oyun.B.kapi_dibi]:
+					if oyun.kampta(x) > 0 and absf(x) < absf(en):
+						en = x
+						_cagri_kamp = x
+			return 0.0 if is_inf(en) else en + 52.0 * signf(en)
+		&"direk":
+			var y := oyun.yapilar[&"FI"]
+			return y.position.x + 26.0 if y.kalan <= 0.0 and oyun.yapi_acik(y) and (l.canta >= y.odeme.bedel or oyun.arac.kapida()) else 0.0
+		&"arac":
+			if not oyun.arac.calisir() and kalan > 100.0 and oyun.arac.odeme.acik.call() and l.canta >= oyun.arac.odeme.bedel:
+				return oyun.B.arac_x - 60.0
+	return 0.0
 
 
 ## Hedefe önden yürür; lider geride kalırsa durup fenerini kaldırır, gelmezse ateşe döner.

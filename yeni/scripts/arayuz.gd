@@ -164,7 +164,7 @@ func _canta_ciz() -> void:
 func menu_ac(baslik: String, secenekler: Array, koyuluk: float, buyuk := 26) -> void:
 	menu_kapat()
 	girdi.acik = false
-	_perde_gec(koyuluk, 0.5)
+	perde_gec(koyuluk, 0.5)
 	if baslik != "":
 		var b := Label.new()
 		b.text = baslik
@@ -193,7 +193,7 @@ func menu_ac(baslik: String, secenekler: Array, koyuluk: float, buyuk := 26) -> 
 
 
 ## Tek geçiş yürür: yenisi başlayınca eskisi durur.
-func _perde_gec(koyuluk: float, sure: float) -> void:
+func perde_gec(koyuluk: float, sure: float) -> void:
 	if _perde_tw != null:
 		_perde_tw.kill()
 	_perde_tw = create_tween()
@@ -204,7 +204,7 @@ func menu_kapat() -> void:
 	for c in _menu.get_children():
 		_menu.remove_child(c)
 		c.queue_free()
-	_perde_gec(0.0, 0.6)
+	perde_gec(0.0, 0.6)
 
 
 ## Açık seçeneklerin düğmesi (sürücü ve testler dokunacağı yeri buradan görür).

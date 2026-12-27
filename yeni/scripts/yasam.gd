@@ -4,8 +4,7 @@ extends Node2D
 ## Oyunun kuralına karışmaz.
 
 const KUS := preload("res://assets/dunya/kus.png")
-## Kuşların konduğu yerler ve kaçar kaçmaz ne kadar uzak durdukları (sn).
-const YERLER: Array[float] = [-1890.0, -1130.0, 690.0, 1420.0, 1700.0]
+## Kaçan kuş bu kadar sonra döner (sn).
 const DONUS := 55.0
 
 var oyun: Oyun
@@ -21,7 +20,7 @@ var _zar := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_zar.seed = 11
-	for x in YERLER:
+	for x in oyun.B.kuslar:
 		for i in _zar.randi_range(2, 4):
 			var s := _kus(-3)
 			s.position = Vector2(x + _zar.randf_range(-34, 34), -4)

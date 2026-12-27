@@ -6,6 +6,7 @@ const YOL := "res://assets/ses/%s.ogg"
 ## Kısa seslerin ses düzeyi (dB); yazılmayan -6.
 const DUZEY := {hurda = -9.0, step = -20.0, step_b = -20.0, rifle_shot = -9.0, cekic_a = -10.0, cekic_b = -10.0, zombie_attack = -8.0,
 	nightfall = -3.0, dawn = -3.0, build_done = -8.0, dialogue_open = -14.0,
+	duduk = -6.0, fitil = -8.0, patlama = 0.0, arac_kalkis = -8.0,
 	hisirti = -6.0, kanat = -14.0, melee_hit = -9.0, game_over = -6.0, rescue = -9.0, upgrade = -9.0}
 
 ## Oyun kaydından ayrı durur: "Yeni" silmez.
@@ -79,12 +80,23 @@ func ortam(ad: String, db := -8.0) -> void:
 		_gec(_ortam, ad, db, 2.0)
 
 
+## Patlamadan sonraki sessizlik: müzik ve ortam `sure` boyunca susar.
+func sessizlik(sure: float) -> void:
+	for p: AudioStreamPlayer in [_muzik, _ortam]:
+		p.stream_paused = true
+		create_tween().tween_callback(p.set_stream_paused.bind(false)).set_delay(sure)
+
+
 func ortam_ad() -> String:
 	return _ortam_ad
 
 
 ## Gündüz müziği seyrektir: bir kez çalar, bir süre yalnız orman duyulur.
 func _process(dt: float) -> void:
+	# Motor hatası (Godot #124217): çalan sesin düzeyi değişince eski kayıt, ses iş parçacığı okurken silinebiliyor ve oyun
+	# çöküyor. Her karede süren karışımın bitmesi beklenir. Bu satırlar duraklamada da çalışmalı, erken dönüşün üstünde kalmalı.
+	AudioServer.lock()
+	AudioServer.unlock()
 	if _muzik_ad != "music_day" or _muzik.playing or get_tree().paused:
 		return
 	_sus += dt

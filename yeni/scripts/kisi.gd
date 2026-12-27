@@ -27,6 +27,8 @@ var isim: IsYeri
 ## Silahlının tuttuğu yan.
 var yan := 1
 var odeme: Odeme
+## Yer verildi: aletiyle araca yürüyor.
+var yolcu := false
 var _bekle := 0.0
 var _ver := 0.0
 var _vurus := 0.0
@@ -35,7 +37,7 @@ var _vurus := 0.0
 func dogur(o: Oyun, x: float, r: StringName) -> void:
 	kur(o, &"kisi")
 	position.x = x
-	odeme = Odeme.yap(&"kisi", o.A.bedel[&"kisi"], -58, _alinabilir, katil)
+	odeme = Odeme.yap(&"kisi", o.B.bedel[&"kisi"], -58, _alinabilir, _odendi)
 	odeme.z_as_relative = false
 	add_child(odeme)
 	rol_ver(r)
@@ -56,7 +58,19 @@ func rol_ver(r: StringName) -> void:
 
 
 func _alinabilir() -> bool:
-	return rol == BASIBOS and oturuyor and not oyun.gece
+	if rol == BASIBOS:
+		return oturuyor and not oyun.gece
+	return not yolcu and not icerde and not kulede and oyun.arac.yolcu_alir()
+
+
+func _odendi() -> void:
+	if rol == BASIBOS:
+		katil()
+		return
+	yolcu = true
+	isim = null
+	oyun.ses.cal(&"rescue", position.x)
+	oyun.olay.emit(&"odendi", &"yolcu")
 
 
 func katil() -> void:
@@ -74,6 +88,7 @@ func vurul() -> void:
 	cep = 0
 	oyun.ses.cal(&"unit_hurt", position.x)
 	oyun.olay.emit(&"kisi_kayip", rol)
+	yolcu = false
 	rol_ver(BASIBOS)
 	kampa_yolla()
 
@@ -92,8 +107,23 @@ func dokunulur() -> bool:
 
 func adim(dt: float) -> void:
 	_vurus -= dt
+	_bekle -= dt
+	if oyun.arac.gidiyor:                                   # kalanlar geçen araca el sallar
+		_vedalas()
+		return
 	_cep_ver(dt)
-	var eve := oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.7 + maxf(0.0, absf(position.x) - 250.0) / oyun.A.koylu_hiz
+	odeme.ad = &"kisi" if rol == BASIBOS else &"yolcu"
+	if yolcu:
+		if not (rol == SILAH and vur()) and _yuru(oyun.arac.position.x - 20.0, dt):
+			oyun.arac.bin(self)
+		return
+	if oyun.baskin.yonet(self, dt):
+		return
+	if rol != BASIBOS and odeme.gorunur and oyun.zombi_yakin(position.x, oyun.A.kacis_menzili) == null:
+		bak(int(signf(oyun.lider.position.x - position.x)))  # lider yanındayken durup ona bakar: yer verilecek kişi kaçmaz
+		oynat(&"idle")
+		return
+	var eve := oyun.akin_var() or oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.7 + maxf(0.0, absf(position.x) - 250.0) / oyun.A.koylu_hiz
 	if icerde:
 		if not eve:
 			icerde = false
@@ -103,8 +133,19 @@ func adim(dt: float) -> void:
 			return
 	match rol:
 		BASIBOS: _basibos(dt)
-		SILAH: _silahli(dt, eve)
+		SILAH: _silahli(dt, eve or oyun.baskin.surer())
 		_: _calisan(dt, eve)
+
+
+func _vedalas() -> void:
+	var fark := oyun.arac.position.x - position.x
+	if rol == BASIBOS:
+		oynat(&"sit" if oturuyor else &"idle")
+	elif absf(fark) < 330.0:
+		bak(int(signf(fark)))
+		oynat(&"el")
+	else:
+		oynat(&"idle")
 
 
 func _cep_ver(dt: float) -> void:
@@ -121,6 +162,15 @@ func _yuru(hedef: float, dt: float, hiz := 0.0) -> bool:
 	if rol != SILAH and oyun.zombi_yakin(position.x, oyun.A.kacis_menzili) != null:
 		h = oyun.A.kacis_hiz
 	if git(hedef, h, dt):
+		return true
+	oynat(&"walk")
+	return false
+
+
+## Baskındaki yürüyüş: verilen hızla gider, varınca durur.
+func yola(hedef: float, dt: float, hiz: float) -> bool:
+	if git(hedef, hiz, dt):
+		oynat(&"idle")
 		return true
 	oynat(&"walk")
 	return false
@@ -197,17 +247,23 @@ func _ates_basi(dt: float) -> void:
 			oynat(&"idle")
 
 
-func _silahli(dt: float, eve: bool) -> void:
-	_bekle -= dt
+## Menzildeki zombiye ateş eder; menzil boşsa false.
+func vur() -> bool:
 	var menzil := oyun.A.kule_menzil if kulede else oyun.A.silahli_menzil
 	var z := oyun.zombi_yakin(position.x, menzil)
-	if z != null:
-		bak(signi(int(z.position.x - position.x)))
-		if _bekle <= 0.0:
-			_bekle = oyun.A.silahli_aralik
-			bir_kez(&"attack", 0.5)
-			oyun.ates(position + Vector2(yon * 24, -31), z, oyun.A.silahli_isabet, self)
-		oynat(&"idle")
+	if z == null:
+		return false
+	bak(signi(int(z.position.x - position.x)))
+	if _bekle <= 0.0:
+		_bekle = oyun.A.silahli_aralik
+		bir_kez(&"attack", 0.5)
+		oyun.ates(position + Vector2(yon * 24, -31), z, oyun.A.silahli_isabet, self)
+	oynat(&"idle")
+	return true
+
+
+func _silahli(dt: float, eve: bool) -> void:
+	if vur():
 		return
 	var hedef: float
 	var sira := oyun.rol_sirasi(self)

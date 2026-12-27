@@ -15,6 +15,12 @@ var _goz: Node2D
 var _hedef_yapi: Yapi
 ## Yuva bekçisinin yeri.
 var sira := 0
+## Baskında yuvanın ağzından çıktı: oradan uzaklaşmaz.
+var yuvadan := false
+## Baskın sırasında gündüz yerleşime yürüyen.
+var akin := false
+## Fıçıyla birlikte gitti: hurdası kalmaz.
+var patladi := false
 
 
 func dogur(o: Oyun, x: float, t: StringName) -> void:
@@ -36,7 +42,7 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 
 
 func gececi() -> bool:
-	return tur in [&"yuruyen", &"kosan"]
+	return tur in [&"yuruyen", &"kosan"] and not yuvadan
 
 
 func vuruldu(kim: Kisi) -> void:
@@ -49,7 +55,9 @@ func vuruldu(kim: Kisi) -> void:
 	oldu = true
 	oyun.zombiler.erase(self)
 	oyun.ses.cal(&"zombie_death", position.x, oyun.zar.randf_range(0.9, 1.1))
-	var n: int = oyun.A.ganimet[tur]
+	var n: int = 0 if patladi else oyun.A.ganimet[&"yuva" if yuvadan else tur]
+	if yuvadan:
+		oyun.baskin.olen += 1
 	if kim != null and not gececi():
 		kim.cep += n
 	else:
@@ -116,9 +124,12 @@ func _gece_hedef() -> float:
 
 func _gunduz_hedef() -> float:
 	_hedef_yapi = null
+	if yuvadan:
+		var hedef := _yakin_av(oyun.A.kovalama.x, NAN)
+		return oyun.B.yuva_x if is_nan(hedef) or hedef < oyun.B.yuva_x - oyun.A.kovalama.y else hedef
 	var av := _yakin_av(110.0, NAN)
 	if tur == &"bekci":
-		var y := oyun.A.yuva_x - 60.0
+		var y := oyun.B.yuva_x - 60.0
 		if not is_nan(av) and absf(av - y) < oyun.A.yuva_ipi:
 			return av
 		return y - 26.0 + 52.0 * sira

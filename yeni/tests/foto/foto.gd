@@ -97,7 +97,7 @@ func _ece(x: float, sira: int) -> void:
 func _saat(g: int, oran: float) -> void:
 	o.gun = g
 	o._gezen = 9
-	o.t = o.A.gun_uzunlugu(g) * oran
+	o.t = o.B.gun_uzunlugu(g) * oran
 
 
 func _gece(g: int, sn: float) -> void:
@@ -295,17 +295,107 @@ func s_gun_dogumu() -> void:
 	await _bekle(4.5)
 
 
-func s_kapanis() -> void:
-	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW"])
-	_lider(-60, 9)
+## Baskın sahnelerinin takımı: beş silahlı, bir çekiçli, araba `x`te.
+func _baskin(x: float) -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"FI"])
+	for k: Kisi in o.kisiler.duplicate():
+		o.kisiler.erase(k)
+		k.queue_free()
+	for z: Zombi in o.zombiler.duplicate():
+		o.zombiler.erase(z)
+		z.queue_free()
+	for i in 5:
+		_kisi(Kisi.SILAH, x + 34.0 + 20.0 * i)
+	_kisi(Kisi.CEKIC, x - 24.0)
+	_saat(4, 0.25)
 	_ece(-128, 6)
-	_gece(3, 119.5)
-	await _bekle(14.0)
+	if x > 100.0:
+		o.baskin.basla()
+		o.baskin.evre = Baskin.YURU
+		o.baskin.position.x = x
+	_lider(x - 60.0, 8)
 
 
-func s_kapanis_yazi() -> void:
-	await s_kapanis()
+func s_direk() -> void:
+	_baskin(84.0)
+	await _bekle(1.0)
+
+
+func s_baskin_yuruyus() -> void:
+	_baskin(1500.0)
 	await _bekle(1.6)
+
+
+func s_baskin_agiz() -> void:
+	_baskin(2500.0)
+	await _bekle(4.0)
+
+
+func s_patlama() -> void:
+	_baskin(2630.0)
+	o.lider.position.x = 2330.0
+	o.kamera_atla()
+	for k in o.kisiler:
+		k.position.x = 2280.0
+	o.baskin.evre = Baskin.FITIL
+	o.baskin._yak()
+	await _bekle(5.45)
+
+
+func s_yol_acik() -> void:
+	_baskin(84.0)
+	o.yuvayi_yik(2640.0)
+	_lider(2560, 8)
+	await _bekle(5.0)
+
+
+func s_arac_yarim() -> void:
+	_kur([&"K", &"K", &"CT"])
+	o.arac.asama = 1
+	o.arac.tazele()
+	_lider(-2320, 12, -1)
+	_saat(4, 0.4)
+	_kisi(Kisi.CEKIC, -2260)
+	await _bekle(1.0)
+
+
+func _kapida() -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"KW", &"AW1", &"AW2", &"XW"])
+	o.yuva_yok = true
+	o.arac.asama = 3
+	o.arac.position.x = o.B.kapi_x
+	o.arac.tazele()
+	_saat(6, 0.4)
+
+
+func s_binme() -> void:
+	_kapida()
+	o.arac.yolcular.assign([Kisi.CEKIC, Kisi.SILAH])
+	o.arac.tazele()
+	_kisi(Kisi.SILAH, -480, -1)
+	_kisi(Kisi.BOS, -430, -1)
+	_ece(-600, 6)
+	_lider(-490, 8, -1)
+	await _bekle(0.8)
+
+
+func s_gidis() -> void:
+	_kapida()
+	for i in 4:
+		_kisi([Kisi.SILAH, Kisi.BOS, Kisi.CEKIC, Kisi.SILAH][i], 60.0 + 45.0 * i)
+	o.arac.yolcular.assign([Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH, Kisi.BOS])
+	o.ece.bindi = true
+	o.ece.visible = false
+	_lider(-560, 8)
+	o.yola_cik()
+	await _bekle(5.6)
+
+
+func s_mola() -> void:
+	ana._mola({yolcular = ["cekic", "silah", "silah", "bos"], canta = 9.0})
+	o = ana.oyun
+	ana.arayuz._perde.visible = false
+	await _bekle(1.5)
 
 
 func s_duraklat() -> void:
