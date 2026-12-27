@@ -2,6 +2,8 @@ class_name Ana
 extends Node
 ## Açılış, oyun, duraklatma ve kapanış arasındaki geçiş; kayıt anları.
 
+const EMIN := "Emin misin?"
+
 var girdi := Girdi.new()
 var arayuz := Arayuz.new()
 var oyun: Oyun
@@ -10,6 +12,7 @@ var tohum := 0
 
 
 func _ready() -> void:
+	Ses.ayar_oku()
 	arayuz.girdi = girdi
 	add_child(girdi)
 	add_child(arayuz)
@@ -53,10 +56,11 @@ func basla(kayittan: bool) -> void:
 		oyun.yeni()
 	else:
 		oyun.yukle(d)
-	oyun.muzik_baslat()
 	arayuz.karart()
 	arayuz.menu_kapat()
-	girdi.acik = true
+	girdi.acik = not oyun.kapanista
+	if girdi.acik:
+		oyun.muzik_baslat()
 
 
 func _kaydet() -> void:
@@ -84,7 +88,12 @@ func _duraklat() -> void:
 
 func _secildi(ne: StringName) -> void:
 	match ne:
-		&"yeni": basla(false)
+		&"yeni":                                            # tek kayıt var: silmeden önce ikinci dokunuş ister
+			var d := arayuz.secenek(&"yeni")
+			if Kayit.var_mi() and d.text != EMIN:
+				d.text = EMIN
+			else:
+				basla(false)
 		&"devam": basla(true)
 		&"kal":
 			arayuz.menu_kapat()
@@ -105,7 +114,7 @@ func _notification(ne: int) -> void:
 	match ne:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
 			_kaydet()
-			if ne == NOTIFICATION_APPLICATION_PAUSED:
+			if ne == NOTIFICATION_APPLICATION_PAUSED and not get_tree().paused:
 				_duraklat()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if oyun != null and oyun.vitrin:

@@ -4,6 +4,9 @@ extends Node
 ##   tip=iyi     haritayı bilir, koşar, sıraya göre harcar
 ##   tip=acemi   gördüğüne ve parası yettiğine rastgele harcar, bazen boş gezer, geç döner
 ##   tip=hic     hiçbir şey yapmaz (kaybetme yolu)
+##   tip=merkez  eve yürür, hiç ödemez, kapıda durup ateş eder
+##   tip=k1      yalnız karargâhı kurar, sonra kapıda durur
+##   tip=izci    haritayı bilmez: 1. gün Ece'nin 24 px arkasında durur, yuva çıkınca öder, dibindeki hurdayı alır
 ##   iz=1        her kararı ve olayı yazar
 ##   foto=<klasör> her=<sn>   aralıklı ekran görüntüsü (başsız değilken)
 ## Çıkış kodu: 0 üç gün bitti, 1 karargâh yıkıldı, 2 takıldı.
@@ -154,6 +157,21 @@ func _physics_process(dt: float) -> void:
 	for x: float in o.A.kamp.keys() + o.A.enkaz.keys() + o.A.sandik.keys():
 		if absf(x - o.lider.position.x) < 330.0:
 			_gorulen[x] = true
+	if tip == "izci" and o.gun == 1 and o.gun_kalan() > o.A.alaca and _basili <= 0.0 and _dur <= 0.0:
+		var h := o.lider.odeme_hedefi()
+		if h != null and h.acik.call() and o.lider.canta >= h.bedel and absf(o.lider.position.x - o.ece.position.x) < 80.0:
+			_yuru(0, false)
+			_ode_bas()
+		elif _gelirler().any(func(g: float) -> bool: return absf(g - o.lider.position.x) < 90.0):
+			_git(_yakin(_gelirler()))
+		else:
+			_git(o.ece.position.x - 24.0 * signf(o.ece.position.x - o.lider.position.x))
+		return
+	if tip in ["merkez", "k1"] and _basili <= 0.0:
+		var k := o.yapilar[&"K"]
+		if _git(0.0) and tip == "k1" and k.seviye == 0 and k.kalan <= 0.0 and o.lider.canta >= 3 and o.lider.odeme_hedefi() != null:
+			_ode_bas()
+		return
 	if not o.lider.ayakta():
 		_hedef = {}
 		_yuru(0, false)
@@ -292,7 +310,7 @@ func _sec() -> Dictionary:
 		sira.append("silah")
 	if cekic < 2:
 		sira.append("cekic")
-	sira.append_array(["KE", "silah", "AE1", "AE2", "XE", "KW", "AW1", "AW2", "XW"])
+	sira.append_array(["KE", "silah", "AE1", "AE2", "XE", "DE2", "KW", "AW1", "AW2", "XW", "DW2"])
 	for ad: String in sira:
 		var a := s.filter(func(q: Dictionary) -> bool: return String(q.ad) == ad)
 		if a.is_empty():

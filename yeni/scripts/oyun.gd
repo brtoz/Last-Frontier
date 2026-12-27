@@ -24,6 +24,8 @@ var gece := false
 ## Oyun başından beri geçen süre.
 var gecen := 0.0
 var kapanis_yapildi := false
+## Kapanış ya da yıkılış oynuyor: kamera liderden ayrı, ödeme kapalı.
+var kapanista := false
 var bitti := false
 var sarsinti := 0.0
 
@@ -47,7 +49,6 @@ var _dalga := 0
 var _tan := INF
 var _dalga_listesi: Array = []
 var _sayac := 0.0
-var _kapanista := false
 var _kamera_x := 0.0
 ## Kameranın lidere göre kayması; bakılan yöne yavaşça geçer.
 var _bakis := 70.0
@@ -169,19 +170,22 @@ func _susle() -> void:
 		if absf(x) > 520.0 and uzak:
 			_sus("dunya/" + kucuk[r.randi() % kucuk.size()], x, -7).flip_h = r.randf() < 0.5
 	x = A.harita.x - 200.0
+	var tur := 0
 	var kume := 0                                           # ağaçlar ikili üçlü durur, aralarında açıklık kalır
 	while x < A.harita.y + 200.0:
 		kume = r.randi_range(1, 3) if kume == 0 else kume - 1
 		x += r.randf_range(62, 104) if kume > 0 else r.randf_range(380, 640)
 		if absf(x) > 540.0 and dolu.all(func(d: float) -> bool: return absf(d - x) > 170.0):
-			var s := Resim.dur("dunya/agac_%s" % "abc"[r.randi() % 3], 2)
+			tur = (tur + r.randi_range(1, 5)) % 6               # yan yana iki aynı ağaç durmaz
+			var s := Resim.dur("dunya/agac_%s" % "abcdef"[tur], 2)
 			s.position = Vector2(roundf(x), 1)
 			s.z_index = -8
 			s.flip_h = r.randf() < 0.5
 			s.modulate = Color(0.82, 0.8, 0.8)
 			add_child(s)
-	for u: float in [A.harita.x - 250.0, A.harita.y + 260.0]:
-		_sus("dunya/gecis", u, 7)
+	for i in 3:                                             # sık orman haritanın iki ucunu geniş ekranda da kapatır
+		_sus("dunya/gecis", A.harita.x - 250.0 - 330.0 * i, 7 - i).flip_h = i % 2 == 1
+		_sus("dunya/gecis", A.harita.y + 260.0 + 330.0 * i, 7 - i).flip_h = i % 2 == 1
 	for i in 5:
 		_sus("dunya/sus_yer", -256.0 + 128.0 * i, -9).position.y = 13
 
@@ -226,8 +230,8 @@ func _physics_process(dt: float) -> void:
 			y.tazele()
 		if not ece.soylenen.has(&"arac") and absf(lider.position.x - A.arac_x) < 170.0 and absf(_kamera_x - A.arac_x) < 200.0:
 			ece.soyle(&"arac", lider)
-	if _kapanista:                                          # kapanışta yalnız gün ağarır
-		t += dt
+	if kapanista:                                          # kapanışta yalnız gün ağarır
+		t = minf(t + dt, 15.0)
 		return
 	t += dt
 	if gece:
@@ -302,7 +306,7 @@ func _sabah() -> void:
 		if z.gececi():
 			z.kac()
 	var k := yapilar[&"K"]
-	k.can = A.karargah_can
+	k.can = mini(k.can + A.karargah_sabah, k.en_cok_can())
 	dusur(24.0, A.sabah_geliri[k.seviye], 0.5, -40.0)
 	var yerler := A.gunluk_yerler.duplicate()
 	for i in A.gunluk_hurda:
@@ -336,7 +340,7 @@ func _yeni_gelen() -> void:
 func saat() -> float:
 	if vitrin or gece:
 		return 1.0
-	if _kapanista:                                          # kapanış altın şafakta geçer
+	if kapanista:                                          # kapanış altın şafakta geçer
 		return lerpf(5.4, 6.5, minf(t / 15.0, 1.0))
 	var kalan := gun_kalan()
 	if kalan < A.alaca:
@@ -371,7 +375,7 @@ func _process(dt: float) -> void:
 	if vitrin:
 		_kamera_koy(0.0)
 		return
-	if not _kapanista:
+	if not kapanista:
 		if girdi == null or not girdi.ode:                  # öderken durur; koşarken biraz daha ileri bakar
 			var ileri := (96.0 if girdi != null and girdi.kos else 70.0) * lider.yon
 			_bakis = lerpf(_bakis, ileri, 1.0 - exp(-dt * 2.6))
@@ -382,6 +386,10 @@ func _process(dt: float) -> void:
 
 
 # --- Ortak sorular ---
+
+func gorunur_mu(x: float) -> bool:
+	return absf(x - kamera.position.x) < get_viewport_rect().size.x * 0.5 - 12.0
+
 
 func seviye(ad: StringName) -> int:
 	return yapilar[ad].seviye if yapilar.has(ad) else 0
@@ -432,8 +440,10 @@ func yapi_acik(y: Yapi) -> bool:
 				var bekleyen := aletler.size() + yapilar[&"CT"].raf + yapilar[&"ST"].raf
 				return y.raf < 3 and rol_sayisi(Kisi.BOS) > bekleyen
 			return seviye(&"K") >= 1
-		&"DE": return y.seviye == 0 and seviye(&"CT") > 0 and cekic
-		&"DW": return y.seviye == 0 and seviye(&"ST") > 0 and cekic
+		&"DE", &"DW":
+			if y.seviye > 0:
+				return y.seviye == 1 and seviye(&"K") >= 2 and cekic
+			return seviye(&"CT" if y.kimlik == &"DE" else &"ST") > 0 and cekic
 		&"XE": return y.seviye == 0 and seviye(&"AE1") > 0 and seviye(&"AE2") > 0 and cekic
 		&"XW": return y.seviye == 0 and seviye(&"AW1") > 0 and seviye(&"AW2") > 0 and cekic
 	return y.seviye == 0 and seviye(&"K") >= 2 and cekic
@@ -596,7 +606,7 @@ func ates(namlu: Vector2, z: Zombi, isabet: float, kim: Kisi) -> void:
 	var iz := Line2D.new()
 	iz.width = 1.0
 	iz.default_color = Color("ffe9a0", 0.7)
-	iz.points = PackedVector2Array([namlu, Vector2(z.position.x, -30)])
+	iz.points = PackedVector2Array([namlu, Vector2(z.position.x + z.cizim.position.x, -30)])
 	manzara.isiksiz(iz)
 	add_child(iz)
 	create_tween().tween_property(iz, "modulate:a", 0.0, 0.1).finished.connect(iz.queue_free)
@@ -681,8 +691,8 @@ func _dagit() -> void:
 		var z := zombiler.filter(func(q: Zombi) -> bool: return q.yan == yan and not q.kaciyor)
 		z.sort_custom(func(a: Zombi, b: Zombi) -> bool: return absf(a.position.x) < absf(b.position.x))
 		for q: Zombi in z:
-			var x := maxf(absf(q.position.x), son + 13.0)
-			q.kayma = yan * minf(x - absf(q.position.x), 30.0)
+			var x := maxf(absf(q.position.x), son + 18.0)
+			q.kayma = yan * minf(x - absf(q.position.x), 54.0)
 			son = absf(q.position.x) + absf(q.kayma)
 
 
@@ -694,7 +704,8 @@ func kaybet() -> void:
 	for n: Node in get_children():
 		if n is Figur:
 			n.set_physics_process(false)
-	_kapanista = true                                   # kamera sönen karargâha kayar
+	lider.hedef_birak()
+	kapanista = true                                   # kamera sönen karargâha kayar
 	create_tween().tween_property(self, "_kamera_x", 0.0, 1.4).set_trans(Tween.TRANS_SINE)
 	var isik := create_tween()
 	isik.tween_property(manzara, "yanik", 0.0, 1.8)
@@ -708,7 +719,8 @@ func kaybet() -> void:
 
 ## 3. gecenin sabahı: Ece'nin telsizi cızırdar, kamera batıdaki bozuk araca kayar.
 func _kapanis() -> void:
-	_kapanista = true
+	kapanista = true
+	lider.hedef_birak()
 	if girdi != null:
 		girdi.acik = false
 	ses.muzik("music_story", -8.0)
@@ -726,7 +738,8 @@ func _kapanis() -> void:
 
 func burada_kal() -> void:
 	kapanis_yapildi = true
-	_kapanista = false
+	kapanista = false
+	t = minf(t, 6.0)                                        # menüde ne kadar beklenirse beklensin gün baştan sürer
 	_arac_feneri.visible = false
 	kamera_atla()
 	ses.muzik("music_day", -11.0)
@@ -737,8 +750,8 @@ func burada_kal() -> void:
 func durum() -> Dictionary:
 	var d := {
 		surum = 1, gun = gun, t = t, gece = gece, gecen = gecen, gezen = _gezen, dalga = _dalga,
-		kapanis = kapanis_yapildi or _kapanista,
-		lider = {x = lider.position.x, mermi = lider.mermi, canta = lider.canta + lider.yolda + (lider.odeme_hedefi().dolu + lider.odeme_hedefi().yolda if lider.odeme_hedefi() != null else 0)},
+		kapanis = kapanis_yapildi,
+		lider = {x = lider.position.x if lider.ayakta() else 0.0, mermi = lider.mermi if lider.ayakta() else A.mermi, canta = lider.canta + lider.yolda + (lider.odeme_hedefi().dolu + lider.odeme_hedefi().yolda if lider.odeme_hedefi() != null else 0)},
 		ece = {x = ece.position.x, sira = ece.sira, soz = ece.soylenen.map(func(s: StringName) -> String: return s)},
 		yapilar = {}, kisiler = [], zombiler = [],
 		enkaz = enkazlar.map(func(e: Enkaz) -> Array: return [e.katman, e.kalan]),
@@ -805,6 +818,10 @@ func yukle(d: Dictionary) -> void:
 		_dalga_listesi = _dalga_sec()
 		_dalga = int(d.dalga)
 	kamera_atla()
+	if gun > A.dilim_gunu and not kapanis_yapildi and not gece:   # kapanış görülmeden kapatılmış: baştan oynar
+		t = 0.0
+		ece.soylenen.erase(&"kapanis")
+		_kapanis()
 
 
 func muzik_baslat() -> void:

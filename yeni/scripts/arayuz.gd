@@ -113,6 +113,7 @@ func _process(dt: float) -> void:
 	_dur.modulate.a = 0.4
 	if oyunda:
 		var h := oyun.lider.odeme_hedefi()
+		girdi.ode_acik = h != null
 		_ode.frame = 1 if girdi.ode else 0
 		_ode.modulate = Color(1, 1, 1, 0.22) if h == null else Color(1, 1, 1, 1).lerp(Color(1.25, 1.18, 1.05), 0.5 + 0.5 * sin(_zaman * 4.0))
 		_dusen -= dt

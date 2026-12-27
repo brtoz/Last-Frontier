@@ -11,6 +11,7 @@ var _ad := ""
 
 func _ready() -> void:
 	Kayit.yol = "user://test_kayit.json"
+	Ses.ayar_yolu = "user://test_ayar.cfg"
 	var suz := OS.get_cmdline_user_args()
 	for m in get_method_list():
 		_ad = m.name
@@ -185,7 +186,7 @@ func test_enkaz_sokulur() -> void:
 	ode(-800.0, 1)
 	dogru(await olana_dek(func() -> bool: return o.enkazlar[0].katman == 2, 15.0), "bir katman söküldü")
 	bas(girdi.ode_yeri, false, 1)
-	dogru(await olana_dek(func() -> bool: return o.lider.canta == 5 and k.cep == 0, 6.0), "çekiçli hurdayı lidere verdi")
+	dogru(await olana_dek(func() -> bool: return o.lider.canta == o.A.enkaz_verir and k.cep == 0, 6.0), "çekiçli hurdayı lidere verdi")
 
 
 # --- Gece ve zombi ---
@@ -273,7 +274,7 @@ func test_duvar_tutar_ve_yikilir() -> void:
 	o._dalga_listesi = [[999, 1, &"yuruyen"]]
 	o.zombi_yap(310.0, &"yuruyen")
 	dogru(await olana_dek(func() -> bool: return d.seviye == 0, 6.0), "duvar yıkıldı")
-	dogru(await olana_dek(func() -> bool: return o.yapilar[&"K"].can < o.A.karargah_can, 15.0), "sıra karargâha geldi")
+	dogru(await olana_dek(func() -> bool: return o.yapilar[&"K"].can < o.A.karargah_can[1], 15.0), "sıra karargâha geldi")
 
 
 func test_karargah_yikilinca_biter() -> void:
@@ -335,6 +336,80 @@ func test_ece_yol_gosterir() -> void:
 	dogru(o.ece.position.x > x and o.ece.position.x - o.lider.position.x < 235.0, "önden yürüdü, lideri bekledi")
 
 
+## Ece'nin arkasında duran oyuncu, her adımda ödenecek yerin yuvalarını görür.
+func test_ece_yaninda_yuva_cikar() -> void:
+	o.kisiler.map(func(k: Kisi) -> void: k.set_physics_process(false))
+	o.ece.set_physics_process(false)
+	for a: Array in [[&"iskele", -700.0, &"K1"], [&"cekic_yeri", 26.0, &"CT"], [&"kamp", 166.0, &"kisi"], [&"cekic", 1150.0, &"cekic"], [&"enkaz", 114.0, &"enkaz"], [&"duvar", -826.0, &"DE"]]:
+		if a[0] == &"cekic_yeri":
+			kur([&"K"])
+		elif a[0] == &"cekic":
+			kur([&"CT"])
+		elif a[0] == &"enkaz":
+			kisi(Kisi.CEKIC, -300.0).set_physics_process(false)
+		o.ece.position.x = a[1]
+		o.ece.sira = Ece.ADIMLAR.find(a[0])
+		var x := o.ece._hedef()
+		for geri: float in [6.0, 20.0, 30.0]:
+			o.lider.position.x = x - geri * signf(x - float(a[1]))
+			await bekle(0.3)
+			var h := o.lider.odeme_hedefi()
+			dogru(h != null and h.ad == a[2], "%s, %d px geride" % [a[0], geri])
+
+
+func test_uzaktan_aksam_sozu_telsizden() -> void:
+	var kimden: Array[Node2D] = []
+	o.konus.connect(func(_s: String, kim: Node2D, _t: bool) -> void: kimden.append(kim))
+	o.ece.soylenen.append(&"acilis")
+	o.ece.position.x = -152.0
+	o.lider.position.x = -1500.0
+	o.kamera_atla()
+	o.t = o.A.gun_uzunlugu(1) - o.A.alaca
+	await bekle(0.3)
+	dogru(kimden == [o.lider], "uzaktayken söz liderin yanında çıkar")
+
+
+func test_ece_dolu_cantaya_kampi_gosterir() -> void:
+	o.gun = 2
+	o.t = 10.0
+	o.ece.position.x = Ece.OCAK
+	o.lider.position.x = 0.0
+	o.lider.canta = 14
+	await bekle(2.0)
+	dogru(absf(o.ece.position.x - Ece.OCAK) > 80.0, "kampa doğru yürüdü")
+
+
+func test_ic_duvar_guclenir() -> void:
+	kur([&"K", &"CT", &"ST", &"DE", &"K"])
+	kisi(Kisi.CEKIC, 260.0)
+	var d := o.yapilar[&"DE"]
+	ode(280.0, 6)
+	dogru(await olana_dek(func() -> bool: return d.seviye == 2, 30.0), "ikinci ödeme duvarı güçlendirdi")
+	esit(d.can, o.A.duvar_can[&"DE2"], "dayanımı arttı")
+	dogru(not o.yapi_acik(d), "üçüncüsü yok")
+	d.seviye = 1
+	d.can = 1
+	d.kalan = o.A.is_yuku[&"DE2"]
+	d.vurul()
+	dogru(d.seviye == 0 and d.kalan <= o.A.is_yuku[&"DE"], "yarım güçlendirme yıkılınca yeniden yapıma döner")
+
+
+func test_kalabalikta_goz_bedenle_kayar() -> void:
+	o.gece = true
+	o._dalga_listesi = [[999, 1, &"yuruyen"]]
+	for i in 4:
+		o.zombi_yap(700.0, &"yuruyen")
+	await bekle(1.5)
+	dogru(o.zombiler.any(func(z: Zombi) -> bool: return absf(z.cizim.position.x) > 10.0), "çizimler aralandı")
+	dogru(o.zombiler.all(func(z: Zombi) -> bool: return is_equal_approx(z._goz.position.x, z.cizim.position.x)), "göz bedenle birlikte")
+
+
+func test_dusukken_kaydedilen_karargahta_kalkar() -> void:
+	o.lider.position.x = 930.0
+	o.lider.vurul(1)
+	esit(o.durum().lider.x, 0.0, "kayıtta karargâhta")
+
+
 func test_sozler_kisa() -> void:
 	dogru(Ece.SOZ.size() <= 6, "en çok altı söz")
 	for s: String in Ece.SOZ.values():
@@ -361,14 +436,23 @@ func test_kapanis_ve_devam() -> void:
 	o.gun = o.A.dilim_gunu
 	o._gece_basla()
 	o._sabah()
-	dogru(o.durum().kapanis, "kapanışta kaydedilen oyun yeniden kapanmaz")
+	dogru(o.lider.odeme_hedefi() == null, "kapanışta yuva görünmez")
+	var kayit: Dictionary = JSON.parse_string(JSON.stringify(o.durum(), "", false, true))
 	dogru(await olana_dek(func() -> bool: return bitis[0], 16.0), "kapanış bitti")
 	dogru(o.ece.soylenen.has(&"kapanis"), "son söz")
+	await bekle(200.0)
 	o.burada_kal()
-	var t := o.t
-	await bekle(0.5)
-	dogru(o.t > t, "aynı yerleşimle sürer")
+	await bekle(1.0)
+	dogru(not o.gece and o.t < 8.0, "menüde beklemek günü yemez")
+	dogru(o.durum().kapanis, "kapanış bir kez oynar")
 	esit(o.A.dalga(9).size(), o.A.dalgalar[-1].size(), "sonraki geceler son dalgayı kullanır")
+	o.queue_free()
+	o = Oyun.new()
+	add_child(o)
+	o.yukle(kayit)
+	bitis[0] = false
+	o.kapandi.connect(func() -> void: bitis[0] = true)
+	dogru(o.kapanista and await olana_dek(func() -> bool: return bitis[0], 16.0), "kapanışta kapatılan oyun kapanışı yeniden gösterir")
 
 
 func test_kayit_gidis_donus() -> void:
@@ -418,12 +502,34 @@ func test_menuler() -> void:
 	bas(a.girdi.dur_yeri, false, 2)
 	await bekle(0.8)
 	dogru(get_tree().paused and a.arayuz._perde.color.a > 0.5, "duraklatıldı, perde indi")
+	a.notification(NOTIFICATION_APPLICATION_PAUSED)
+	dogru(get_tree().paused, "duraklıyken arka plana atılınca duraklı kalır")
 	a.arayuz.secenek(&"surdur").pressed.emit()
 	await bekle(0.1)
 	dogru(not get_tree().paused and a.girdi.acik, "sürdü")
-	a._duraklat()
+	a.oyun.lider.position.x = -1200.0                       # ödenecek yer yok: köşe de yürütür
+	await bekle(0.1)
+	bas(a.girdi.ode_yeri, true, 1)
+	await bekle(0.2)
+	dogru(a.girdi.yon == 1 and not a.girdi.ode, "boş düğmenin yeri sağa yürütür")
+	a.oyun.lider.position.x = -800.0
+	a.oyun.kisiler[0].rol_ver(Kisi.CEKIC)
+	a.oyun.yapilar[&"K"].seviye = 1
+	await bekle(0.2)
+	dogru(a.girdi.yon == 1 and not a.girdi.ode, "yürüyen parmak yuvanın önünde ödemeye dönmez")
+	bas(a.girdi.ode_yeri, false, 1)
+	a.oyun.lider.canta = 6
+	a.notification(NOTIFICATION_APPLICATION_PAUSED)
+	dogru(get_tree().paused, "arka plana atılınca duraklar")
+	Ses.sustur(true)
+	Ses.kapali = false
+	Ses.ayar_oku()
+	dogru(Ses.kapali, "ses seçimi dosyada kalır")
+	Ses.sustur(false)
 	a.arayuz.secenek(&"cikis").pressed.emit()
 	await bekle(0.1)
+	a.arayuz.secenek(&"yeni").pressed.emit()
+	dogru(Kayit.var_mi() and a.oyun.vitrin, "kayıt varken Yeni önce sorar")
 	a.arayuz.secenek(&"devam").pressed.emit()
 	await bekle(0.1)
 	esit(a.oyun.lider.canta, 6, "kaldığı yerden sürdü")

@@ -3,6 +3,9 @@ extends IsYeri
 ## Yerleşimdeki yapı ya da kesilecek ağaç. Ödenir, kişiler yapar, bitince `seviye` artar.
 ## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar.
 
+const DUVAR := preload("res://assets/yapi/duvar_ic.png")
+const DUVAR_TAS := preload("res://assets/yapi/duvar_dis.png")
+
 var seviye := 0
 var can := 0
 ## Tezgâhta asılı, henüz alınmamış alet.
@@ -29,7 +32,7 @@ func kur(o: Oyun, ad: StringName) -> void:
 	kimlik = ad
 	position.x = o.A.yer[ad]
 	z_index = -5
-	if not agac_mi() and not karargah_mi():
+	if not karargah_mi():
 		_kazik = Resim.dur("yapi/kaziklar")
 		_kazik.position.y = 1
 		add_child(_kazik)
@@ -37,7 +40,7 @@ func kur(o: Oyun, ad: StringName) -> void:
 	match ad:
 		&"K":
 			_karargah_kur()
-			can = o.A.karargah_can
+			can = en_cok_can()
 			y = -62.0
 		&"CT": _ana = Resim.dur("yapi/tezgah_cekic", 4)
 		&"ST": _ana = Resim.dur("yapi/tezgah_silah", 4)
@@ -49,7 +52,7 @@ func kur(o: Oyun, ad: StringName) -> void:
 		_:
 			_ana = Resim.dur("yapi/duvar_ic" if ad.begins_with("D") else "yapi/duvar_dis", 6)
 			_ana.flip_h = position.x < 0.0
-			_fenerler.append(o.manzara.lamba(self, Vector2(-signf(position.x) * 18.0, -34), 34, Color("f5a942"), 0.7))
+			_fenerler.append(o.manzara.lamba(self, Vector2(signf(position.x) * 26.0, -30), 39, Color("f5a942"), 0.7))
 	if duvar_mi():
 		z_index = -1
 		y = -76.0
@@ -125,9 +128,22 @@ func alet() -> StringName:
 	return Kisi.CEKIC if kimlik == &"CT" else Kisi.SILAH
 
 
-## Şu an yapılan işin ayar adı (karargâhta aşamaya göre).
+func ic_duvar_mi() -> bool:
+	return kimlik in [&"DE", &"DW"]
+
+
+## İç duvar ikinci kez ödenince taş temelli olur (DE2, DW2) ve dış duvar kadar dayanır.
+func en_cok_can() -> int:
+	if karargah_mi():
+		return oyun.A.karargah_can[seviye]
+	return oyun.A.duvar_can[StringName(kimlik + "2") if ic_duvar_mi() and seviye > 1 else kimlik]
+
+
+## Şu an yapılan işin ayar adı (karargâhta ve iç duvarda aşamaya göre).
 func is_adi() -> StringName:
-	return StringName("K%d" % (seviye + 1)) if karargah_mi() else kimlik
+	if karargah_mi():
+		return StringName("K%d" % (seviye + 1))
+	return StringName(kimlik + "2") if ic_duvar_mi() and seviye > 0 else kimlik
 
 
 func elle_olur() -> bool:
@@ -162,7 +178,7 @@ func is_var() -> bool:
 
 
 func hasarli() -> bool:
-	return duvar_mi() and seviye > 0 and can < oyun.A.duvar_can[kimlik]
+	return duvar_mi() and seviye > 0 and can < en_cok_can()
 
 
 func calis(is_miktari: float, kisi: Kisi) -> void:
@@ -173,17 +189,20 @@ func calis(is_miktari: float, kisi: Kisi) -> void:
 		_onarim += is_miktari / oyun.A.cekic_gucu * oyun.A.onarim_hizi
 		while _onarim >= 1.0:
 			_onarim -= 1.0
-			can = mini(can + 1, oyun.A.duvar_can[kimlik])
+			can = mini(can + 1, en_cok_can())
 		tazele()
 
 
 func bitir(_kisi: Kisi) -> void:
 	var ad := is_adi()
+	var once := en_cok_can() if karargah_mi() else 0
 	seviye += 1
 	yikik = false
 	_titre = 0.12
 	if duvar_mi():
-		can = oyun.A.duvar_can[kimlik]
+		can = en_cok_can()
+	elif karargah_mi():
+		can += en_cok_can() - once
 	if agac_mi():                                           # devrilen ağacın yaprakları savrulur
 		oyun.kirinti(Vector2(position.x, -80), [Color("c4652d"), Color("d59a3c")], 26, 50.0)
 	for i in ([-66.0, -22.0, 22.0, 66.0] if karargah_mi() else [-14.0, 14.0]):
@@ -206,6 +225,7 @@ func vurul() -> void:
 			oyun.kaybet()
 		else:
 			seviye = 0
+			kalan = minf(kalan, oyun.A.is_yuku[kimlik])     # güçlendirmesi ödenmişse o hurda yeniden yapımına sayılır
 			yikik = true
 			oyun.kirinti(Vector2(position.x, -30), [Color("5f473a"), Color("80634d")], 18, 80.0)
 			oyun.olay.emit(&"yikildi", kimlik)
@@ -266,17 +286,19 @@ func tazele() -> void:
 			_isiklar[i].visible = seviye == i + 1 and not kuruluyor
 			_fenerler[i].visible = seviye == i + 1 and not kuruluyor
 		return
-	if agac_mi():
+	_kazik.visible = seviye == 0 and (kuruluyor or oyun.yapi_acik(self))
+	if agac_mi():                                           # ipli kazık: bu ağaç kesilebilir
 		_ana.frame = 0 if seviye == 0 else 1
 		return
-	_kazik.visible = seviye == 0 and (kuruluyor or oyun.yapi_acik(self))
 	_ana.visible = seviye > 0 or kuruluyor
 	if tezgah_mi():
 		_kazik.visible = _kazik.visible and not kuruluyor
 		_kes(_ana, ilerleme if kuruluyor else 1.0, mini(raf, 3), 4)
 	elif duvar_mi():
-		_ana.frame = mini(int(ilerleme * 3.0), 2) if kuruluyor else 3
-		if seviye > 0 and can * 2 < oyun.A.duvar_can[kimlik]:
+		if ic_duvar_mi():
+			_ana.texture = DUVAR_TAS if seviye > 1 else DUVAR
+		_ana.frame = mini(int(ilerleme * 3.0), 2) if kuruluyor and seviye == 0 else 3
+		if seviye > 0 and can * 2 < en_cok_can():
 			_ana.frame = 4
 		elif yikik and not kuruluyor:
 			_ana.visible = true

@@ -17,7 +17,7 @@ Dilimin bütün parçaları:
 |---|---|---|---|
 | 1 | 225 sn | 75 sn | 57 sn |
 | 2 | 180 sn | 95 sn | 73 sn |
-| 3 | 165 sn | 120 sn | 93 sn |
+| 3 | 165 sn | 105 sn | 90 sn |
 
 - **Erken tan:** son zombi ölünce 8 sn sonra gün doğar (gece en az 45 sn sürer). Böylece boş beklenen gece kalmaz.
 - Gündüzler kısalır, çünkü 1. gün öğrenme, sonraki günler karar günüdür. 210 sn'lik 2. ve 3. günde iyi oyuncunun 1-2 dakikası boş geçiyordu.
@@ -43,7 +43,7 @@ Kurallar:
 - Harita ucu duvar değildir: orman sıklaşır, sis kapanır, lider yavaşlayıp durur.
 
 ## 3. Yerleşim ve yapı zinciri
-Bir yer ancak sırası gelince görünür: yerde iki kazık ve ip. Ödeme yuvaları yalnız lider 28 px yaklaşınca belirir. Yapılar arası en az 60 px olduğundan iki yuva hiç çakışmaz.
+Bir yer ancak sırası gelince görünür: yerde iki kazık ve ip. Ödeme yuvaları yalnız lider 48 px yaklaşınca belirir. Yakında iki yer varsa en yakını seçilir, iki yuva hiç birlikte görünmez.
 
 | Yapı | x | Yuva | Ne zaman açılır | Kim, kaç sn | Ne sağlar, nasıl görünür |
 |---|---|---|---|---|---|
@@ -51,20 +51,21 @@ Bir yer ancak sırası gelince görünür: yerde iki kazık ve ip. Ödeme yuvala
 | **Karargâh 1** | 0 | 3 | Baştan | 2 köylü elle, 10 sn | Kütük kulübe, bacası tüter. İki tezgâh yeri açılır. Sabah geliri 3 |
 | **Çekiç tezgâhı** | +140 | 2 | Karargâh 1 | elle, 4 sn | Çekiç satar. Doğu duvarının yerini açar |
 | **Silah tezgâhı** | -170 | 3 | Karargâh 1 | elle, 4 sn | Silah satar. Batı duvarının yerini açar |
-| **İç duvar** | ±280 | 3 | Kendi yanındaki tezgâh ve bir çekiçli | çekiçli, 8 sn | Halatla bağlı kazık duvar, dayanım 20 |
+| **İç duvar** | ±280 | 3 | Kendi yanındaki tezgâh ve bir çekiçli | çekiçli, 8 sn | Halatla bağlı kazık duvar, dayanım 30. Karargâh 2 varken 6 hurdayla taş temelli olur (çekiçli, 12 sn), dayanım 60 |
 | **Karargâh 2** | 0 | 7 | İki tezgâh ve en az bir duvar | çekiçli, 20 sn | Aynı tomruk evin büyümüşü: taş alt kat, dik çatı, taş baca, Ece'nin anteni; çadırlar kalkar, kapıda iki fener yanar. Sabah geliri 5. Kule ve ağaç işini açar |
 | **Nöbet kulesi** | ±215 | 5 | Karargâh 2 | çekiçli, 12 sn | Bir silahlı kendiliğinden çıkar: menzil 190 yerine 260, vurulamaz |
 | **Ağaç kesimi** | ±350, ±410 | 1 | Karargâh 2 | çekiçli, 5 sn | Alan açılır, orman gerçekten geri çekilir |
-| **Dış duvar** | ±470 | 6 | O yandaki iki ağaç kesilince | çekiçli, 14 sn | Taş ayaklı, demir kuşaklı yüksek kazık duvar, dayanım 40 |
+| **Dış duvar** | ±470 | 6 | O yandaki iki ağaç kesilince | çekiçli, 14 sn | Taş ayaklı, demir kuşaklı yüksek kazık duvar, dayanım 60 |
 
 - Karargâh ve iki tezgâhı eli boş köylüler de kurar. Böylece "çekiç almak için çekiçli gerekir" kilidi oluşmaz.
 - Çekiçli yokken çekiç isteyen yerler (duvar, sökme, ağaç) hiç yuva göstermez. Oyuncu işe yaramayacak yere para gömemez.
 - Enkazın bir katmanı 8 sn'de sökülür. Bir enkazda aynı anda bir katman ödenebilir.
 - İki çekiçli aynı işte çalışırsa süre yarıya iner.
 - Hasarlı duvarı çekiçliler sabah parasız onarır. Yıkılan duvarın yeri yeniden açılır, bedel yine tamdır.
-- Karargâh dayanımı 60, her sabah dolar.
+- Karargâh dayanımı 60, Karargâh 2 ile 90. Her sabah yalnız 25 toparlar: kötü geçen gecenin izi kalır.
+- Kesilebilecek ağacın önünde de kazık ve ip durur; süs ağacından böyle ayrılır.
 
-**Diğer bedeller:** başıboş 1, çekiç 2, silah 3, enkaz katmanı 1 (karşılığı 5 hurda).
+**Diğer bedeller:** başıboş 1, çekiç 2, silah 3, enkaz katmanı 1 (karşılığı 4 hurda).
 
 **Çizimler:** eski oyundan gelenler ve yeni üretilenler `yeni/tools/art/cizim.py` içinde listelidir; köylü ve Ece `karakter.sh` ile üretilir. Kök `assets/` değişmez.
 
@@ -86,7 +87,7 @@ Zombi vuruşundan önce 0,5 sn hazırlanır. Yanından geçen kişi vurulmaz, du
 
 ## 5. Lider, silah, çanta
 - **Çanta:** 20 hurda. Üst sol köşede çizili bez çanta; parça parça dolar. Taşan ayak ucuna düşer.
-- **Silah:** yalnız dururken ateş eder. 18 mermi, 1 sn'de bir atış, isabet %80, menzil 170. Karargâha 90 px yakınken 3 sn'de dolar.
+- **Silah:** yalnız dururken ateş eder. 18 mermi, 1 sn'de bir atış, isabet %80, menzil 170. Karargâha 90 px yakınken 8 sn'de dolar; 220 px içinde zombi varken dolma 80 sn'ye uzar. Böylece kapıda durup sınırsız ateş edilemez.
 - **Mermi işareti:** 5 ve altında liderin belindeki şarjör ışığı söner; bitince lider boş tetik sesi çıkarır ve silahı omzuna asar.
 - **Vurulunca:** 5 hurda saçılır (azsa hepsi), 1,5 sn dokunulmaz. Saçılan hurda ertesi akşama kadar yerde kalır.
 - **Çanta boşken vurulursa** düşer, 4 sn sonra karargâhta kalkar.
@@ -100,8 +101,8 @@ Zombi vuruşundan önce 0,5 sn hazırlanır. Yanından geçen kişi vurulmaz, du
 | Aşağı kaydırma | Basılı duran yürüyüş parmağı kayınca yanlış ödeme olur. Oyunun bunu yazıyla öğretmesi gerekir. |
 | Yere dokunma | Yürüyüş alanıyla çakışır. |
 
-- Düğme alanı yürüyüşe sayılmaz. Düğmeye basılıyken lider durur (ödeme yürüyüşten önce gelir).
-- Önünde ödenecek yer yokken düğme soluktur ve hiçbir şey yapmaz.
+- Önünde ödenecek yer varken düğme alanı yürüyüşe sayılmaz. Parmağın işi basıldığı an belirlenir, yürüyen parmak ödemeye dönmez. Düğmeye basılıyken lider durur (ödeme yürüyüşten önce gelir).
+- Önünde ödenecek yer yokken düğme soluktur; orası da ekranın sağ yarısı gibi sağa yürütür.
 - Lider, yuva sayısını dolduramıyorsa da deneyebilir; hurdalar düşer, geri alınır. Kayıp olmaz.
 - **Ödeme hızı:** ilk hurda 0,35 sn, sonrakiler 0,18 sn arayla. 3 yuva 0,7 sn, 7 yuva 1,4 sn.
 - **Yürüme:** ekranın sol ya da sağ yarısına basılı tut. **Koşu:** aynı yana 0,3 sn içinde iki kez dokunup tut.
@@ -141,11 +142,12 @@ Dakikalar benzetimdeki örnek koşudan yuvarlandı. Oyuncu koşmuyor, haritayı 
 | 3 | Kamp 1'e ilk varış | "Aç bunlar. Biri bile gelse yeter." |
 | 4 | 1. günün alacakaranlığı | "Hava kararıyor. Ateşten ayrılma." |
 | 5 | Bozuk araca ilk varış | "Bu yürürse buradan çıkarız." |
-| 6 | 3. gecenin sabahı, elinde telsiz | "Duydun mu? Doğuda biri var." |
+| 6 | 3. gecenin sabahı, elinde telsiz | "Duydun mu? Yolun sonunda biri var." |
 
+- Ece ekranda değilse söz liderin üstünde, telsiz işaretiyle çıkar.
 - Balon Ece'nin üstünde 3 sn durur, oyun sürer. Koşul oluşmazsa cümle hiç söylenmez. İş zaten yapıldıysa atlanır (2 ve 3 için).
-- **Yol gösterme:** Ece 90 px önde yürür. Lider 220 px'ten fazla geride kalırsa durur, döner, fenerini kaldırır. Lider başka yere giderse peşine düşmez, son hedefte bekler; 20 sn sonra ateşe döner.
-- **Sıra:** iskele, kamp 1, enkaz 1, doğu duvarı yeri, ateş. 2. günden sonra ateş başında oturur, gece karargâhın kapısında fener tutar. Vurulmaz, dövüşmez, alet almaz.
+- **Yol gösterme:** Ece 90 px önde yürür. Lider 220 px'ten fazla geride kalırsa durur, döner, fenerini kaldırır. Lider başka yere giderse peşine düşmez, son hedefte bekler; 20 sn sonra ateşe döner. Durduğu yer ödenecek yerin 26 px ötesidir: arkasından gelen lider yuvaların tam önünde kalır. Enkazda, sökülen hurda lidere geçene dek bekler.
+- **Sıra:** iskele, kamp 1, enkaz 1, doğu duvarı yeri, ateş. 2. günden sonra ateş başında oturur; çantada 10 hurda varken kampta bekleyen varsa günde bir kez sözsüz oraya yürür, gece karargâhın kapısında fener tutar. Vurulmaz, dövüşmez, alet almaz.
 
 ## 9. Geceler
 Zombiler ±1200'den, ağaçların arasından çıkar (lider oradaysa ondan en az 500 px uzaktan). Duvara varış 24 sn, koşan 12 sn sürer.
@@ -153,13 +155,13 @@ Zombiler ±1200'den, ağaçların arasından çıkar (lider oradaysa ondan en az
 | Gece | Doğu | Batı | Toplam | Fark |
 |---|---|---|---|---|
 | 1 | 2 | 0 | **2** | Ne duvar ne silahlı varsa yalnız 1 |
-| 2 | 4 | 2 | **6** | İlk kez iki yan |
-| 3 | 9 (2'si koşan) | 4 (1'i koşan) | **13** | Koşan ilk kez gelir; dalga 64 sn'ye yayılır |
+| 2 | 5 | 3 | **8** | İlk kez iki yan |
+| 3 | 7 (2'si koşan) | 6 (2'si koşan) | **13** | Koşan ilk kez gelir; dalga 66 sn'ye yayılır |
 
 Çıkış saniyeleri (D doğu, B batı, k koşan):
 - 1: D4, D24
-- 2: D3, D12, B18, D28, B34, D42
-- 3: D3, D8, B12, Dk20, D26, B30, Bk36, D42, D46, Dk52, B56, D62, D64
+- 2: D3, D10, B16, D24, B30, D36, D42, B46
+- 3: D3, B11, D16, Dk20, B24, B30, Bk35, D38, Dk45, B48, D53, B58, Bk66
 
 | | Dayanım (isabet) | Hız | Vuruş |
 |---|---|---|---|
@@ -245,8 +247,8 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüş
 - **Kaybetme:** karargâh yıkılınca oyun biter (kullanıcının eski kararı). Fenerler söner, ekran kararır, "Işık söndü." yazar; tek seçenek **Yeni**. Kayıt silinir.
 - **Kapanış:** 3. gecenin sabahı. Ece telsizle ateşin yanından kalkar, cızırtı içinden yayından bir parça duyulur, 6. cümleyi söyler. Kamera batıya, bozuk araca kadar kayar (6 sn). Kaputun üstünde Ece'nin feneri yanıyordur. Kararır: "Devamı gelecek." İki seçenek: **Burada kal** ve **Baştan**.
 - **Burada kal:** aynı yerleşimle sürer. Her gece 3. gecenin dalgası gelir, günler 165 sn'dir. Yeni içerik yoktur. Enkaz bitse de günlük gelir (sabah 5, yerde 3, gezen 8, gece 13) sürer.
-- **Kayıt:** her sabah ve uygulama arka plana alınınca. Tek kayıt dosyası.
-- **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**.
+- **Kayıt:** her sabah ve uygulama arka plana alınınca. Tek kayıt dosyası. Kapanış görülmeden kapatılırsa Devam deyince baştan oynar. Lider düşmüşken kaydedilirse karargâhta kalkar. Ses seçimi ayrı dosyadadır.
+- **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**. Kayıt varken Yeni ilk dokunuşta "Emin misin?" olur.
 
 ## 14. Yapım kuralları
 - Yazılar yalnız: 6 cümle, açılış, duraklat, kaybetme, kapanış. Başka hiçbir yerde yazı, sayı, ok yok.
@@ -259,30 +261,38 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüş
 - Vurulan kişi ölmez: aletini düşürür, kampa kaçar, 1 hurdayla geri alınır. Daha sert sonuç istenirse 3. geceden sonra denenir (kullanıcı kararı bekler).
 
 ## 16. Oyunun kendi ölçümü
-Ölçen: `tests/surucu`. Sürücü dünyaya bakar ama yalnız dokunarak oynar (bir yürüme parmağı, bir öde parmağı). Üç gün başsız modda 10-15 saniyede biter. Sayılar oyunun kendisinden, 101-130 arası tohumlardandır (30 iyi, 30 acemi, 12 hiç).
+Ölçen: `tests/surucu`. Sürücü dünyaya bakar ama yalnız dokunarak oynar (bir yürüme parmağı, bir öde parmağı). Sayılar oyunun kendisindendir: acemi 60 koşu (tohum 101-130, 201-230), ötekiler 12'şer (101-112). 10. ve 11. bölümün tabloları bundan öncesinindir.
 
-| | iyi (haritayı bilir, koşar) | acemi (rastgele harcar, bazen durur, geç döner) |
+| Sürücü | Ne yapar | Üç günü bitiren |
 |---|---|---|
-| Üç günü bitiren | 30/30 | 30/30 |
-| Süre | 13 dk 20 sn | 13 dk 20 sn ile 14 dk arası |
-| İlk ödeme (ortanca / en geç) | 6 / 6 sn | 53 / 121 sn |
-| İlk kişi | 16 / 16 sn | 168 / 674 sn (25/30 koşuda) |
-| İlk duvar | 171 / 173 sn | 329 / 803 sn |
-| Duvarı 1. geceden önce biten | hepsi | 3/30 |
-| Karargâhın en az canı (60 üstünden), 1. / 2. / 3. gece | 60 / 60 / 60 | 57 / 53 / 27 |
-| Gündüz harcayacak yer bulamadığı süre, 1. / 2. / 3. gün | 19 / 35 / 57 sn | 13 / 1 / 0 sn (en çok 33) |
+| iyi | haritayı bilir, koşar, sırayla harcar | 12/12 |
+| izci | haritayı bilmez, 1. gün Ece'nin arkasında durur, yuva çıkınca öder | 12/12 |
+| acemi | Ece'ye bakmaz, rastgele harcar, bazen durur, geç döner | 53/60 |
+| k1 | yalnız karargâhı kurar, kapıda durur | 0/12 |
+| merkez | hiç harcamaz, kapıda durup ateş eder | 3/12 |
+| hic | hiçbir şeye dokunmaz | 0/12 |
 
-- Hiçbir şey yapmayan sürücü (`tip=hic`) 12 koşunun 6'sında 2. gece karargâhı kaybetti, kalan 6'sında üç geceyi de geçti. 1. geceyi hepsi geçti (karargâh 60'tan 25'e indi).
-- İyi oyuncu üç gecede de hasar almıyor: 3. gece ona kolay. Telefonda da kolay gelirse ilk ayar yeri `ayar.tres` içindeki `dalgalar`.
-- Acemi sürücü Ece'yi izlemez, bu yüzden bazı koşularda ilk ödeme 60 sn'yi geçer.
-- Sürücü ekranı görmez, dünyanın verisini okur. "Oyuncu ne yapacağını anlıyor mu?" sorusunu bu ölçüm cevaplamaz; onu telefondaki deneme cevaplar.
+| | iyi | izci | acemi (ortanca / en geç) |
+|---|---|---|---|
+| İlk ödeme | 6 sn | 9 sn | 51 / 121 sn |
+| İlk kişi | 16 sn | 33 sn | 141 / 660 sn (49/60 koşuda) |
+| İlk duvar | 171 sn | 109 sn | 306 / 649 sn (56/60 koşuda) |
+| Gece başında çanta, 1. / 2. / 3. gece (ortanca) | 1 / 0 / 2 | 2 / 7 / 4 | 1 / 9 / 10 |
+| Gündüz harcayacak yer bulamadığı süre, 1. / 2. / 3. gün | 21 / 33 / 53 sn | 8 / 0 / 4 sn | 7 / 0 / 0 sn |
+
+- Birinci geceyi herkes atlatır. Harcamayan oyuncu üçüncü gece kaybeder: hurda harcamanın karşılığı vardır.
+- Aceminin kayıpları üçüncü gecedir. Ortak yanları: herkesi çekiçli yapmış, hiç silahlı almamıştır.
+- İyi oyuncu üç gecede de karargâhına hasar aldırmaz. Telefonda da kolay gelirse ilk ayar yeri `ayar.tres` içindeki `dalgalar`.
+- Sürücü ekranı görmez, dünyanın verisini okur. "Oyuncu ne yapacağını anlıyor mu?" sorusunu telefondaki deneme cevaplar.
 
 Komutlar:
-- `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri ve iki sürücü (yaklaşık 40 sn).
+- `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri ve üç sürücü (yaklaşık 1 dakika).
 - `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.
 
+- `yeni/tools/export_apk.sh [çıktı.apk]`: telefonda denemek için debug imzalı APK. Paket adı `com.sonsinir.yeni`, eski oyunun yanına kurulur.
+
 ## 17. Görünüş dili
-Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (21 an; `olc=1` kare süresini de yazar).
+Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (25 an; `olc=1` kare süresini de yazar).
 
 - **Boşluk:** ön ağaçlar ikili üçlü kümelerdir, kümeler arası 380-640 px. Arkadaki orman sırası 2048 px'te bir ağaçlık, bir açıklıktır; açıklık yerleşimin, aracın ve yuvanın arkasına düşer. Elektrik hattı, direk, tel, çit ve ön plandaki tümsek yoktur. Ön plan otları zemin çizgisini aşmaz.
 - **Tek ahşap dili:** kulübe, büyük ev, tezgâh ve duvar aynı yuvarlak tomruk ve sivri kazıktır.
@@ -290,6 +300,6 @@ Komutlar:
 - **Hava:** yer sisi sabah kalın, öğlen incedir. Yuvaya yaklaştıkça pus soğur, kuş sesi yerini rüzgâra bırakır.
 - **Hurda:** dişli, somun, bükük boru. Yerde ara ara parlar, sekerken ses çıkarır. Çanta ağzı açık bir torbadır, hurda ağzından yığılır.
 - **Yaşam:** düşen yaprak, eşinen ve ürküp kalkan kuşlar, akşam geçen sürü, ateşin kıvılcımı. Hiçbiri kurala karışmaz.
-- **Üst üste binme:** yan yana duranların yalnız çizimi 17 px'e kadar aralanır; kurallar gerçek yeri kullanır.
+- **Üst üste binme:** yan yana duranların yalnız çizimi 17 px (zombiler 18 px) aralanır; kurallar gerçek yeri kullanır.
 - **Ses:** gündüz müziği bir kez çalar, 38 sn susar. Zombi yola çıkınca o yandan çalı hışırtısı gelir.
 - **Kare süresi:** yazılım çizicide (llvmpipe, 2 iş parçacığı) eski 1.6.1 24-41 ms, yeni oyun 26-42 ms; ortalamalar aynı (yaklaşık 31 ms). En ağır an gece çatışmasıdır. Duvar fenerleri bu yüzden nokta ışık değil, yalnız hâledir. Telefonda ölçülmedi.

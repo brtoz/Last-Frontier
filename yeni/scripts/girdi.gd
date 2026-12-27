@@ -21,6 +21,8 @@ var acik := false:
 		ode = false
 ## Arayüz bildirir (görünüm pikseli).
 var ode_yeri := Vector2(588, 310)
+## Önünde ödenecek yer var mı; yoksa düğmenin yeri de sağa yürütür. Parmağın işi basıldığı an belirlenir, sonra değişmez.
+var ode_acik := true
 var dur_yeri := Vector2(616, 24)
 
 var _dokunus := {}
@@ -68,7 +70,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			duraklat.emit()
 			return
 		_sira.append(d.index)
-		if d.position.distance_to(ode_yeri) < ODE_YARICAP:
+		if ode_acik and d.position.distance_to(ode_yeri) < ODE_YARICAP:
 			_dokunus[d.index] = 0
 			return
 		var yan := _yan(d.position)

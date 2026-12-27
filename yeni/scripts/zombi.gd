@@ -41,7 +41,7 @@ func gececi() -> bool:
 
 func vuruldu(kim: Kisi) -> void:
 	can -= 1
-	oyun.efekt(&"blood_zombie", position + Vector2(0, -30), 4, 14)
+	oyun.efekt(&"blood_zombie", position + Vector2(cizim.position.x, -30), 4, 14)
 	if can > 0:
 		if cizim.sprite_frames.has_animation(&"hit"):
 			bir_kez(&"hit", 0.2)
@@ -70,6 +70,7 @@ func kac() -> void:
 func adim(dt: float) -> void:
 	if oldu:
 		return
+	_goz.position.x = cizim.position.x                      # çizim kalabalıkta aralanınca göz de kayar
 	_goz.queue_redraw()
 	_ara -= dt
 	_inle -= dt

@@ -196,7 +196,8 @@ def cadir_bayraksiz():
 def agaclar():
     baslangic.kertik = lambda *a: None
     baslangic.yigin = lambda *a: None
-    for ad, w, h, y, tohum in (('a', 148, 150, K[1:6], 101), ('b', 148, 138, A_[1:6], 131), ('c', 116, 128, None, 105)):
+    for ad, w, h, y, tohum in (('a', 148, 150, K[1:6], 101), ('b', 148, 138, A_[1:6], 131), ('c', 116, 128, None, 105),
+                              ('d', 132, 122, K[1:6], 217), ('e', 124, 150, None, 233), ('f', 184, 156, A_[1:6], 251)):
         f = baslangic.odun_kuru(3 if y else 4, y)
         yaz(yan([tek(w, h, lambda t, r, i=i: f(t, r, i), tohum + i) for i in (0, 2)]), f'dunya/agac_{ad}.png')
 

@@ -124,13 +124,13 @@ func s_yol() -> void:
 
 func s_sabah_kamp() -> void:
 	_lider(-150, 4)
-	_ece(-34, 0)
+	_ece(26, 0)
 	await _bekle(0.8)
 
 
 func s_ilk_odeme() -> void:
 	_lider(0, 5)
-	_ece(-34, 0)
+	_ece(26, 0)
 	await _bekle(0.5)
 	_ode(true)
 	await _bekle(0.5)
@@ -139,7 +139,7 @@ func s_ilk_odeme() -> void:
 func s_ilk_kisi() -> void:
 	_kur([&"K", &"CT"])
 	_lider(1095, 3)
-	_ece(1060, 2)
+	_ece(1172, 2)
 	_saat(1, 0.3)
 	await _bekle(0.9)
 
@@ -195,7 +195,7 @@ func s_araba() -> void:
 	_kur([&"K", &"CT"])
 	_kisi(Kisi.CEKIC, -780)
 	_lider(-815, 6)
-	_ece(-770, 4)
+	_ece(-826, 4)
 	_saat(1, 0.45)
 	await _bekle(0.6)
 
@@ -208,6 +208,37 @@ func s_yuva() -> void:
 	o.zombi_yap(2640, &"bekci")
 	o.zombi_yap(2690, &"bekci").sira = 1
 	await _bekle(0.5)
+
+
+func s_bati_ucu() -> void:
+	_lider(-2500, 6, -1)
+	_saat(2, 0.55)
+	await _bekle(1.6)
+
+
+func s_dogu_ucu() -> void:
+	_lider(2860, 6)
+	o.lider.mermi = 0
+	_saat(2, 0.55)
+	for z: Zombi in o.zombiler.duplicate():
+		o.zombiler.erase(z)
+		z.queue_free()
+	await _bekle(1.6)
+
+
+func s_agac_kes() -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DE"])
+	_kisi(Kisi.CEKIC, 100)
+	_lider(380, 6)
+	_saat(2, 0.4)
+	await _bekle(1.0)
+
+
+func s_uzak_aksam() -> void:
+	_lider(-1500, 6)
+	_ece(-152, 6)
+	_saat(1, 0.87)
+	await _bekle(1.5)
 
 
 func s_arac() -> void:

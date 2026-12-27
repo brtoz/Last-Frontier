@@ -8,6 +8,8 @@ const DUZEY := {hurda = -9.0, step = -20.0, step_b = -20.0, rifle_shot = -9.0, c
 	nightfall = -3.0, dawn = -3.0, build_done = -8.0, dialogue_open = -14.0,
 	hisirti = -6.0, kanat = -14.0, melee_hit = -9.0, game_over = -6.0, rescue = -9.0, upgrade = -9.0}
 
+## Oyun kaydından ayrı durur: "Yeni" silmez.
+static var ayar_yolu := "user://ayar.cfg"
 static var kapali := false
 
 var _havuz: Array[AudioStreamPlayer2D] = []
@@ -42,6 +44,16 @@ func _ready() -> void:
 static func sustur(k: bool) -> void:
 	kapali = k
 	AudioServer.set_bus_mute(0, k)
+	var c := ConfigFile.new()
+	c.set_value("ses", "kapali", k)
+	c.save(ayar_yolu)
+
+
+static func ayar_oku() -> void:
+	var c := ConfigFile.new()
+	if c.load(ayar_yolu) == OK:
+		kapali = c.get_value("ses", "kapali", false)
+		AudioServer.set_bus_mute(0, kapali)
 
 
 func cal(ad: StringName, x: float, perde := 1.0) -> void:

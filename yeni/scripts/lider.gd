@@ -48,7 +48,7 @@ func adim(dt: float) -> void:
 	_isaret.queue_redraw()
 	if dusuk > 0.0:
 		dusuk -= dt
-		_hedef_birak()
+		hedef_birak()
 		if dusuk <= 0.0:
 			position.x = 0.0
 			_kilit = 0.0
@@ -85,7 +85,8 @@ func adim(dt: float) -> void:
 		soluk = minf(oyun.A.soluk, soluk + dt * oyun.A.soluk / oyun.A.soluk_dolma)
 	_ates -= dt
 	if mermi < oyun.A.mermi and absf(position.x) < oyun.A.karargah_yakin:
-		_dolum += dt * oyun.A.mermi / oyun.A.mermi_dolma
+		var sakin := oyun.zombi_yakin(position.x, oyun.A.sicak_menzil) == null
+		_dolum += dt * oyun.A.mermi / (oyun.A.mermi_dolma if sakin else oyun.A.mermi_dolma_sicak)
 		while _dolum >= 1.0:
 			_dolum -= 1.0
 			mermi = mini(mermi + 1, oyun.A.mermi)
@@ -116,23 +117,23 @@ func _topla() -> void:
 
 ## Lidere en yakın açık ödeme yeri; ödeme sürerken değişmez.
 func _hedef_sec() -> void:
-	if _hedef != null and is_instance_valid(_hedef) and _hedef.dolu + _hedef.yolda > 0 and absf(_hedef.global_position.x - position.x) < 40.0:
+	if _hedef != null and is_instance_valid(_hedef) and _hedef.dolu + _hedef.yolda > 0 and absf(_hedef.global_position.x - position.x) < oyun.A.odeme_menzili + 12.0:
 		return
 	var iyi: Odeme = null
 	var en := oyun.A.odeme_menzili
-	for o in oyun.odemeler():
+	for o in oyun.odemeler() if not oyun.kapanista else []:
 		var m := absf(o.global_position.x - position.x)
 		if m < en and o.acik.call():
 			en = m
 			iyi = o
 	if iyi != _hedef:
-		_hedef_birak()
+		hedef_birak()
 		_hedef = iyi
 		if iyi != null:
 			iyi.gorunur = true
 
 
-func _hedef_birak() -> void:
+func hedef_birak() -> void:
 	if _hedef != null and is_instance_valid(_hedef):
 		_hedef.gorunur = false
 		_geri_dok()
@@ -192,7 +193,7 @@ func vurul(it: int) -> void:
 		return
 	_dokunulmaz = oyun.A.dokunulmaz
 	position.x += it * 30.0
-	_hedef_birak()
+	hedef_birak()
 	oyun.efekt(&"hit_spark", position + Vector2(0, -28), 3, 14)
 	oyun.sarsinti = 0.25
 	if canta > 0:

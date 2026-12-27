@@ -19,7 +19,9 @@ extends Resource
 @export var soluk_dolma: float
 @export var canta: int
 @export var mermi: int
-@export var mermi_dolma: float                ## boş silahın dolma süresi
+@export var mermi_dolma: float                ## boş silahın dolma süresi, ortalık sakinken
+@export var mermi_dolma_sicak: float          ## aynı süre, `sicak_menzil` içinde zombi varken
+@export var sicak_menzil: float
 @export var mermi_az: int                     ## bu sayıda beldeki ışık yanıp söner
 @export var karargah_yakin: float
 @export var lider_menzil: float
@@ -45,7 +47,8 @@ extends Resource
 @export var cekic_gucu: float
 @export var ayni_iste: int
 @export var duvar_can: Dictionary[StringName, int]
-@export var karargah_can: int
+@export var karargah_can: Array[int]          ## karargâh aşamasına göre
+@export var karargah_sabah: int               ## karargâhın her sabah kendiliğinden toparladığı dayanım
 @export var onarim_hizi: float                ## çekiçli başına saniyede dayanım
 @export var sabah_geliri: Array[int]          ## karargâh aşamasına göre
 
