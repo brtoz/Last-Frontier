@@ -12,7 +12,9 @@ func kur(o: Oyun, x: float, kac: int) -> void:
 	position.x = x
 	hurda = kac
 	z_index = -3
-	_cizim = Resim.dur("dunya/tahta", 2)
+	_cizim = Resim.dur("dunya/tahta")
+	_cizim.vframes = 2
+	_cizim.offset.y = -24
 	add_child(_cizim)
 	tazele()
 

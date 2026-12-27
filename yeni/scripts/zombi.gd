@@ -29,8 +29,8 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 	_inle = o.zar.randf_range(1.0, 6.0)
 	_goz = Node2D.new()
 	_goz.draw.connect(func() -> void:
-		_goz.draw_rect(Rect2(yon * 3 - 1, -40, 1, 1), Color("ffe9a0"))
-		_goz.draw_rect(Rect2(yon * 6 - 1, -40, 1, 1), Color("f5c542")))
+		if String(cizim.animation) in ["walk", "run", "idle"]:
+			_goz.draw_rect(Rect2(9 if yon > 0 else -11, -33 if tur == &"kosan" else -38, 2, 1), Color("ffcf6a")))
 	o.manzara.pencere(_goz)
 	add_child(_goz)
 
@@ -70,6 +70,7 @@ func kac() -> void:
 func adim(dt: float) -> void:
 	if oldu:
 		return
+	_goz.queue_redraw()
 	_ara -= dt
 	_inle -= dt
 	if _inle <= 0.0:

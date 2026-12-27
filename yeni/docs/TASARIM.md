@@ -257,3 +257,26 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px bakar; dönüşte 0,6 sn'de ye
 ## 15. Kararlar ve bekleyenler
 - Karargâh yıkılınca oyun biter; benzetim taslağındaki "Son sabah" seçeneği konmadı.
 - Vurulan kişi ölmez: aletini düşürür, kampa kaçar, 1 hurdayla geri alınır. Daha sert sonuç istenirse 3. geceden sonra denenir (kullanıcı kararı bekler).
+
+## 16. Oyunun kendi ölçümü
+Ölçen: `tests/surucu`. Sürücü dünyaya bakar ama yalnız dokunarak oynar (bir yürüme parmağı, bir öde parmağı). Üç gün başsız modda 10-15 saniyede biter. Sayılar oyunun kendisinden, 101-130 arası tohumlardandır (30 iyi, 30 acemi, 12 hiç).
+
+| | iyi (haritayı bilir, koşar) | acemi (rastgele harcar, bazen durur, geç döner) |
+|---|---|---|
+| Üç günü bitiren | 30/30 | 30/30 |
+| Süre | 13 dk 20 sn | 13 dk 20 sn ile 14 dk arası |
+| İlk ödeme (ortanca / en geç) | 6 / 6 sn | 53 / 121 sn |
+| İlk kişi | 16 / 16 sn | 168 / 674 sn (25/30 koşuda) |
+| İlk duvar | 171 / 173 sn | 329 / 803 sn |
+| Duvarı 1. geceden önce biten | hepsi | 3/30 |
+| Karargâhın en az canı (60 üstünden), 1. / 2. / 3. gece | 60 / 60 / 60 | 57 / 53 / 27 |
+| Gündüz harcayacak yer bulamadığı süre, 1. / 2. / 3. gün | 19 / 35 / 57 sn | 13 / 1 / 0 sn (en çok 33) |
+
+- Hiçbir şey yapmayan sürücü (`tip=hic`) 12 koşunun 6'sında 2. gece karargâhı kaybetti, kalan 6'sında üç geceyi de geçti. 1. geceyi hepsi geçti (karargâh 60'tan 25'e indi).
+- İyi oyuncu üç gecede de hasar almıyor: 3. gece ona kolay. Telefonda da kolay gelirse ilk ayar yeri `ayar.tres` içindeki `dalgalar`.
+- Acemi sürücü Ece'yi izlemez, bu yüzden bazı koşularda ilk ödeme 60 sn'yi geçer.
+- Sürücü ekranı görmez, dünyanın verisini okur. "Oyuncu ne yapacağını anlıyor mu?" sorusunu bu ölçüm cevaplamaz; onu telefondaki deneme cevaplar.
+
+Komutlar:
+- `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri ve iki sürücü (yaklaşık 40 sn).
+- `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.

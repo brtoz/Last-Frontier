@@ -48,6 +48,7 @@ var _sayac := 0.0
 var _kapanista := false
 var _kamera_x := 0.0
 var _arac_feneri: Sprite2D
+var _ates: AnimatedSprite2D
 
 
 func _ready() -> void:
@@ -99,14 +100,14 @@ func _yerleri_kur() -> void:
 		y.kur(self, ad)
 		yapilar[ad] = y
 		add_child(y)
-	var ates := AnimatedSprite2D.new()
-	ates.sprite_frames = Resim.efekt("campfire", 4, 6.0, true)
-	ates.offset.y = -18
-	ates.position = Vector2(-101, 2)
-	ates.z_index = -2
-	ates.play(&"o")
-	add_child(ates)
-	manzara.lamba(ates, Vector2(0, -12), 70, Color("f58a3c"), 1.0)
+	_ates = AnimatedSprite2D.new()
+	_ates.sprite_frames = Resim.efekt("campfire", 4, 6.0, true)
+	_ates.offset.y = -18
+	_ates.position = Vector2(-101, 2)
+	_ates.z_index = -2
+	_ates.play(&"o")
+	add_child(_ates)
+	manzara.lamba(_ates, Vector2(0, -12), 70, Color("f58a3c"), 1.0)
 	var i := 0
 	for x: float in A.enkaz:
 		var e := Enkaz.new()
@@ -172,7 +173,7 @@ func _susle() -> void:
 	for u: float in [A.harita.x - 250.0, A.harita.y + 260.0]:
 		_sus("dunya/gecis", u, 7)
 	for i in 5:
-		_sus("dunya/sus_yer", -256.0 + 128.0 * i, -9)
+		_sus("dunya/sus_yer", -256.0 + 128.0 * i, -9).position.y = 13
 
 
 func _kisi_yap(x: float, r: StringName) -> Kisi:
@@ -212,7 +213,7 @@ func _physics_process(dt: float) -> void:
 		_sayac = 0.0
 		for y: Yapi in yapilar.values():
 			y.tazele()
-		if not ece.soylenen.has(&"arac") and absf(lider.position.x - A.arac_x) < 110.0:
+		if not ece.soylenen.has(&"arac") and absf(lider.position.x - A.arac_x) < 170.0 and absf(_kamera_x - A.arac_x) < 200.0:
 			ece.soyle(&"arac", lider)
 	if _kapanista:
 		return
@@ -605,6 +606,11 @@ func kaybet() -> void:
 	for n: Node in get_children():
 		if n is Figur:
 			n.set_physics_process(false)
+	_kapanista = true                                   # kamera sönen karargâha kayar
+	create_tween().tween_property(self, "_kamera_x", 0.0, 1.4).set_trans(Tween.TRANS_SINE)
+	var isik := create_tween()
+	isik.tween_property(manzara, "yanik", 0.0, 1.8)
+	isik.tween_callback(_ates.hide)
 	olay.emit(&"kaybetti", &"")
 	kaybedildi.emit()
 

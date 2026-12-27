@@ -215,6 +215,7 @@ func tazele() -> void:
 	var ilerleme := 1.0 - kalan / oyun.A.is_yuku[is_adi()] if kalan > 0.0 else 0.0
 	var kuruluyor := kalan > 0.0
 	if karargah_mi():
+		odeme.position.y = -74.0 if seviye == 0 else -112.0
 		_duman.emitting = seviye >= 1
 		for c in _cadirlar:
 			c.visible = seviye < 2

@@ -41,7 +41,7 @@ func _oyun_kur(vitrin: bool) -> void:
 	add_child(oyun)
 	arayuz.oyun = oyun
 	oyun.kaybedildi.connect(_kaybedildi)
-	oyun.kapandi.connect(func() -> void: arayuz.menu_ac("Devamı gelecek.", [["Burada kal", &"kal"], ["Baştan", &"yeni"]], 0.8))
+	oyun.kapandi.connect(func() -> void: arayuz.menu_ac("Devamı gelecek.", [["Burada kal", &"kal"], ["Baştan", &"yeni"]], 0.5))
 	oyun.sabah_oldu.connect(_kaydet)
 
 
@@ -68,7 +68,7 @@ func _kaybedildi() -> void:
 	Kayit.sil()
 	girdi.acik = false
 	await get_tree().create_timer(2.2, false).timeout
-	arayuz.menu_ac("Işık söndü.", [["Yeni", &"yeni"]], 0.85)
+	arayuz.menu_ac("Işık söndü.", [["Yeni", &"yeni"]], 0.7)
 
 
 func _duraklat() -> void:

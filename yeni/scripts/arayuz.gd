@@ -21,6 +21,7 @@ var _cizim := Control.new()
 var _ode := Sprite2D.new()
 var _dur := Sprite2D.new()
 var _perde := ColorRect.new()
+var _perde_tw: Tween
 var _menu := VBoxContainer.new()
 var _balon := PanelContainer.new()
 var _soz := Label.new()
@@ -145,7 +146,7 @@ func _canta_ciz() -> void:
 func menu_ac(baslik: String, secenekler: Array, koyuluk: float, buyuk := 26) -> void:
 	menu_kapat()
 	girdi.acik = false
-	create_tween().tween_property(_perde, "color:a", koyuluk, 0.5)
+	_perde_gec(koyuluk, 0.5)
 	if baslik != "":
 		var b := Label.new()
 		b.text = baslik
@@ -173,11 +174,19 @@ func menu_ac(baslik: String, secenekler: Array, koyuluk: float, buyuk := 26) -> 
 		_menu.add_child(d)
 
 
+## Tek geçiş yürür: yenisi başlayınca eskisi durur.
+func _perde_gec(koyuluk: float, sure: float) -> void:
+	if _perde_tw != null:
+		_perde_tw.kill()
+	_perde_tw = create_tween()
+	_perde_tw.tween_property(_perde, "color:a", koyuluk, sure)
+
+
 func menu_kapat() -> void:
 	for c in _menu.get_children():
 		_menu.remove_child(c)
 		c.queue_free()
-	create_tween().tween_property(_perde, "color:a", 0.0, 0.6)
+	_perde_gec(0.0, 0.6)
 
 
 ## Açık seçeneklerin düğmesi (sürücü ve testler dokunacağı yeri buradan görür).

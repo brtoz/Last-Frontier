@@ -21,7 +21,7 @@ const KATMANLAR := [
 ]
 ## Saat -> dünyanın karartması.
 const KARARTMA := [[5.4, Color("5f73b5")], [6.0, Color("c8d2e8")], [7.2, Color("ffffff")], [17.4, Color("ffffff")], [19.2, Color("ffc9a0")], [20.6, Color("5f73b5")], [29.4, Color("5f73b5")]]
-const KENAR_RENK := {&"lider": [Color("e09a55"), 0.85], &"kisi": [Color("8babd2"), 0.72], &"zombi": [Color("a6c48f"), 0.75]}
+const KENAR_RENK := {&"lider": [Color("e09a55"), 0.65], &"kisi": [Color("8babd2"), 0.5], &"zombi": [Color("a6c48f"), 0.6]}
 
 ## 0 gündüz .. 1 gece.
 var karanlik := 0.0
@@ -32,6 +32,8 @@ var _karart := CanvasModulate.new()
 var _kenarlar := {}
 var _pencereler: Array[CanvasItem] = []
 var _lambalar: Array[Node2D] = []
+## Pencere ve lambaların gücü; karargâh yıkılınca 0'a iner.
+var yanik := 1.0
 var _isiksiz := CanvasItemMaterial.new()
 var _ekle := CanvasItemMaterial.new()
 var _ruzgar := 0.0
@@ -156,11 +158,11 @@ func _process(dt: float) -> void:
 	_gok.set_shader_parameter("size", Vector2(gorunum.x, gorunum.y - 60.0))
 	_pencereler = _pencereler.filter(func(n: Variant) -> bool: return is_instance_valid(n))
 	for n in _pencereler:
-		n.modulate.a = karanlik
+		n.modulate.a = karanlik * yanik
 	_lambalar = _lambalar.filter(func(n: Variant) -> bool: return is_instance_valid(n))
 	var titre := 0.92 + 0.08 * sin(_ruzgar * 9.0) * sin(_ruzgar * 5.3)
 	for l in _lambalar:
-		l.modulate.a = karanlik * float(l.get_meta(&"guc")) * titre
+		l.modulate.a = karanlik * yanik * float(l.get_meta(&"guc")) * titre
 		var p := l.get_child(0) as PointLight2D
-		p.energy = karanlik * float(p.get_meta(&"guc")) * titre
+		p.energy = karanlik * yanik * float(p.get_meta(&"guc")) * titre
 		p.enabled = karanlik > 0.02

@@ -122,6 +122,9 @@ func _yuru(yon: int, kos: bool) -> void:
 		elif _kos_adim == 13:
 			_dokun(YURU, yer, true)
 			_kos_adim = -20
+	elif not _parmak.has(YURU):                         # koşu dokunuşu yarıda kaldıysa parmağı geri koy
+		_dokun(YURU, yer, true)
+		_kos_adim = 0
 
 
 func _git(x: float, kos := false) -> bool:
@@ -242,7 +245,7 @@ func _gelirler() -> Array:
 	var o := ana.oyun
 	var l := []
 	for h in o.hurdalar:
-		if not h.ucuyor():
+		if not h.ucuyor() and h.bekle <= 0.0:
 			l.append(h.position.x)
 	for k in o.kisiler:
 		if k.cep > 0 and not k.icerde:

@@ -61,11 +61,11 @@ def yuva():
     """Boş ödeme yuvası: hurdanın kaba silueti, içi koyu, kenarı açık."""
     s = ["...oooooo...", "..o......o..", ".o........o.", "o..........o", "o..........o", "o..........o", "o..........o",
          "o..........o", "o..........o", ".o........o.", "..o......o..", "...oooooo..."]
-    t = desen(s, {'o': KU[3]})
+    t = desen(s, {'o': AILE['amber'][5]})
     for y in range(1, 11):
         xs = [x for x in range(12) if s[y][x] == 'o']
         for x in range(xs[0] + 1, xs[-1]):
-            t.a[y, x] = (*GO[0], 150)
+            t.a[y, x] = (*GO[0], 215)
     return t
 
 
@@ -345,10 +345,10 @@ def kopyalar():
         + ['zombies/walker/walker_%s' % a for a in ('idle', 'walk', 'attack', 'hit', 'death')]
         + ['zombies/runner/runner_%s' % a for a in ('run', 'walk', 'attack', 'hit', 'death')],
         'ortam': ['environment/baslangic/ortam/%s' % a for a in ('uzak', 'orman_uzak', 'orman_orta', 'zemin', 'zemin_ot', 'on_plan')]
-        + ['environment/ortak/ortam/%s' % a for a in ('bulut', 'bulut_alcak', 'isik_yer')] + ['environment/orman/ortam/sis'],
+        + ['environment/ortak/ortam/%s' % a for a in ('bulut', 'bulut_alcak')] + ['environment/orman/ortam/sis'],
         'dunya': ['environment/baslangic/ortam/%s' % a for a in ('gecis', 'sus_cali_a', 'sus_cali_b', 'sus_cali_c', 'sus_ot', 'sus_kutuk', 'sus_taslar', 'sus_yer')]
-        + ['environment/orman/ortam/%s' % a for a in ('sus_egrelti_a', 'sus_egrelti_b', 'sus_fidan_a', 'sus_fidan_b', 'sus_kaya', 'sus_devrik', 'sus_ates')]
-        + ['environment/siginak/ortam/sus_cadir', 'environment/supply_cache/tahta'],
+        + ['environment/orman/ortam/%s' % a for a in ('sus_egrelti_a', 'sus_egrelti_b', 'sus_fidan_b', 'sus_kaya', 'sus_ates')]
+        + ['environment/supply_cache/tahta'],
         'efekt': ['effects/%s/%s' % (a, a) for a in ('campfire', 'muzzle_flash', 'hit_spark', 'blood_zombie', 'dust')],
     }.items():
         os.makedirs(os.path.join(CIKTI, hedef), exist_ok=True)
