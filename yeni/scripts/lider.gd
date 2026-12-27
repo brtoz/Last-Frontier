@@ -1,0 +1,219 @@
+class_name Lider
+extends Figur
+## Oyuncunun kişisi. Yürür, koşar, hurda taşır ve öder; yalnız dururken kendiliğinden ateş eder.
+
+var canta := 0
+## Çantaya doğru uçan hurda (yer hesabı için).
+var yolda := 0
+var mermi := 18
+var soluk := 4.0
+## Düşmüşse kalkmasına kalan süre.
+var dusuk := 0.0
+var _dokunulmaz := 0.0
+var _ates := 0.0
+var _dolum := 0.0
+var _adim := 0.0
+var _ode := 0.0
+var _basili := false
+var _bitti := false
+var _hedef: Odeme
+var _isaret := Node2D.new()
+
+
+func _ready() -> void:
+	kur(oyun, &"lider")
+	z_index = 2
+	cizim.sprite_frames = Resim.karakter("player", Resim.LIDER)
+	cizim.play(&"idle")
+	soluk = oyun.A.soluk
+	mermi = oyun.A.mermi
+	_isaret.draw.connect(_isaret_ciz)
+	oyun.manzara.isiksiz(_isaret)
+	add_child(_isaret)
+
+
+func ayakta() -> bool:
+	return dusuk <= 0.0
+
+
+func yer_var() -> bool:
+	return canta + yolda < oyun.A.canta
+
+
+func odeme_hedefi() -> Odeme:
+	return _hedef
+
+
+func adim(dt: float) -> void:
+	_isaret.queue_redraw()
+	if dusuk > 0.0:
+		dusuk -= dt
+		_hedef_birak()
+		if dusuk <= 0.0:
+			position.x = 0.0
+			_kilit = 0.0
+			cizim.modulate.a = 1.0
+			mermi = oyun.A.mermi
+			oyun.kamera_atla()
+		return
+	_dokunulmaz -= dt
+	cizim.modulate.a = 0.45 if _dokunulmaz > 0.0 and fmod(_dokunulmaz, 0.2) > 0.1 else 1.0
+	var g := oyun.girdi
+	var yurume := g.yon if g != null and not g.ode else 0
+	_topla()
+	_hedef_sec()
+	_odeme(dt, g != null and g.ode)
+	if yurume != 0:
+		var kosuyor := g.kos and soluk > 0.0
+		soluk = maxf(0.0, soluk - dt) if kosuyor else soluk
+		if soluk <= 0.0:
+			g.kos = false
+		bak(yurume)
+		var x := position.x + yurume * (oyun.A.kos if kosuyor else oyun.A.yuru) * dt
+		position.x = clampf(x, oyun.A.harita.x, oyun.A.harita.y)
+		oynat(&"run" if kosuyor else &"walk")
+		_adim -= dt
+		if _adim <= 0.0:
+			_adim = 0.24 if kosuyor else 0.32
+			oyun.ses.cal(&"step" if oyun.zar.randf() < 0.5 else &"step_b", position.x, oyun.zar.randf_range(0.85, 1.15))
+	else:
+		oynat(&"idle")
+		_silah(dt)
+	if yurume == 0 or not g.kos:
+		soluk = minf(oyun.A.soluk, soluk + dt * oyun.A.soluk / oyun.A.soluk_dolma)
+	_ates -= dt
+	if mermi < oyun.A.mermi and absf(position.x) < oyun.A.karargah_yakin:
+		_dolum += dt * oyun.A.mermi / oyun.A.mermi_dolma
+		while _dolum >= 1.0:
+			_dolum -= 1.0
+			mermi = mini(mermi + 1, oyun.A.mermi)
+
+
+func _silah(_dt: float) -> void:
+	if _ates > 0.0 or mermi <= 0:
+		return
+	var z := oyun.zombi_yakin(position.x, oyun.A.lider_menzil)
+	if z == null:
+		return
+	mermi -= 1
+	_ates = oyun.A.lider_aralik
+	bak(signi(int(z.position.x - position.x)))
+	bir_kez(&"interact", 0.35)
+	oyun.ates(position + Vector2(yon * 16, -20), z, oyun.A.lider_isabet, null)
+
+
+func _topla() -> void:
+	for h: Hurda in oyun.hurdalar.duplicate():
+		if not h.ucuyor() and h.bekle <= 0.0 and absf(h.position.x - position.x) < oyun.A.toplama_menzili:
+			if yer_var():
+				oyun.cantaya_ucur(h)
+			else:                                       # çanta dolu: parça ayak ucunda seker
+				h.bekle = 0.8
+				h.hiz = Vector2(oyun.zar.randf_range(-14, 14), -70)
+
+
+## Lidere en yakın açık ödeme yeri; ödeme sürerken değişmez.
+func _hedef_sec() -> void:
+	if _hedef != null and is_instance_valid(_hedef) and _hedef.dolu + _hedef.yolda > 0 and absf(_hedef.global_position.x - position.x) < 40.0:
+		return
+	var iyi: Odeme = null
+	var en := oyun.A.odeme_menzili
+	for o in oyun.odemeler():
+		var m := absf(o.global_position.x - position.x)
+		if m < en and o.acik.call():
+			en = m
+			iyi = o
+	if iyi != _hedef:
+		_hedef_birak()
+		_hedef = iyi
+		if iyi != null:
+			iyi.gorunur = true
+
+
+func _hedef_birak() -> void:
+	if _hedef != null and is_instance_valid(_hedef):
+		_hedef.gorunur = false
+		_geri_dok()
+	_hedef = null
+
+
+## Yuvalara oturmuş ama tamamlanmamış hurda yere düşer.
+func _geri_dok() -> void:
+	if _hedef.dolu > 0:
+		for i in _hedef.dolu:
+			oyun.hurda_koy(_hedef.yuva_yeri(i), Vector2(oyun.zar.randf_range(-25, 25), -20), 0.5)
+		oyun.ses.cal(&"hurda", position.x, 0.7)
+		_hedef.dolu = 0
+		_hedef.queue_redraw()
+
+
+func _odeme(dt: float, basili: bool) -> void:
+	if not basili:
+		if _basili and _hedef != null and _hedef.yolda == 0:
+			_geri_dok()
+		elif _hedef != null and _hedef.yolda == 0 and _hedef.dolu > 0:
+			_geri_dok()
+		_basili = false
+		_bitti = false
+		return
+	if not _basili:
+		_basili = true
+		_ode = oyun.A.odeme_ilk
+		bir_kez(&"interact", 0.4)
+	_ode -= dt
+	if _hedef == null or _bitti or _ode > 0.0 or _hedef.dolu + _hedef.yolda >= _hedef.bedel:
+		return
+	_ode = oyun.A.odeme_ara
+	if canta <= 0:
+		oyun.ses.cal(&"dialogue_open", position.x, 0.6)
+		_ode = 0.6
+		return
+	canta -= 1
+	var o := _hedef
+	var i := o.dolu + o.yolda
+	o.yolda += 1
+	if i + 1 >= o.bedel:
+		_bitti = true
+	var h := oyun.hurda_koy(position + Vector2(yon * 6, -22), Vector2.ZERO, 0.0)
+	h.frame = i % 3
+	h.z_index = 31
+	h.uc(func() -> Vector2: return o.yuva_yeri(i) if is_instance_valid(o) else h.position, func() -> void:
+		oyun.hurdalar.erase(h)
+		oyun.ses.cal(&"hurda", position.x, 0.9 + 0.08 * i)
+		if is_instance_valid(o):
+			o.otur())
+
+
+func vurul(it: int) -> void:
+	if _dokunulmaz > 0.0:
+		return
+	_dokunulmaz = oyun.A.dokunulmaz
+	position.x += it * 30.0
+	_hedef_birak()
+	oyun.efekt(&"hit_spark", position + Vector2(0, -28), 3, 14)
+	oyun.sarsinti = 0.25
+	if canta > 0:
+		var n := mini(canta, oyun.A.sacilan)
+		canta -= n
+		for i in n:
+			oyun.hurda_koy(position + Vector2(0, -24), Vector2(it * oyun.zar.randf_range(20, 90), oyun.zar.randf_range(-130, -60)), 0.9)
+		bir_kez(&"injured", 0.35)
+		oyun.ses.cal(&"player_hurt", position.x)
+		oyun.olay.emit(&"lider_vuruldu", &"")
+	else:
+		dusuk = oyun.A.kalkma
+		bir_kez(&"death", 99.0)
+		oyun.ses.cal(&"player_death", position.x)
+		oyun.olay.emit(&"lider_dustu", &"")
+
+
+## Belindeki mermi ışığı: yeşil dolu, kehribar azaldı (yanıp söner), sönük boş.
+func _isaret_ciz() -> void:
+	if not ayakta():
+		return
+	var c := Color("8fbf6a")
+	if mermi <= 0:
+		c = Color("3a1d15")
+	elif mermi <= oyun.A.mermi_az:
+		c = Color("e8923a") if fmod(oyun.t, 0.5) > 0.2 else Color("5e2d1c")
+	_isaret.draw_rect(Rect2(-yon * 1 - 1, -19, 2, 2), c)

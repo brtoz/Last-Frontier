@@ -1,0 +1,66 @@
+class_name Resim
+## Yan yana kareli şeritlerden animasyon ve basamaklı ışık dokusu üretir; sonuçlar saklanır.
+
+const LIDER := {idle = [4, 5, true], walk = [6, 10, true], run = [6, 14, true], interact = [4, 8, false], injured = [2, 6, false], death = [6, 10, false]}
+const KOYLU := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], injured = [2, 6, false], sit = [2, 2, true]}
+const CEKICLI := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], injured = [2, 6, false]}
+const SILAHLI := {idle = [4, 5, true], walk = [6, 10, true], attack = [6, 12, false], injured = [2, 6, false]}
+const ECE := {idle = [4, 5, true], walk = [6, 10, true], point = [4, 6, false], sit = [2, 2, true]}
+const YURUYEN := {idle = [4, 5, true], walk = [6, 6, true], attack = [6, 10, false], hit = [2, 10, false], death = [6, 10, false]}
+const KOSAN := {run = [6, 14, true], walk = [6, 8, true], attack = [6, 14, false], hit = [2, 12, false], death = [6, 12, false]}
+
+static var _kareler := {}
+static var _isiklar := {}
+
+
+static func karakter(ad: String, tablo: Dictionary) -> SpriteFrames:
+	if not _kareler.has(ad):
+		var f := SpriteFrames.new()
+		f.remove_animation(&"default")
+		for anim: String in tablo:
+			_ekle(f, anim, load("res://assets/karakter/%s_%s.png" % [ad, anim]), tablo[anim])
+		_kareler[ad] = f
+	return _kareler[ad]
+
+
+static func efekt(ad: String, sayi: int, hiz: float, dongu: bool) -> SpriteFrames:
+	if not _kareler.has(ad):
+		var f := SpriteFrames.new()
+		f.remove_animation(&"default")
+		_ekle(f, "o", load("res://assets/efekt/%s.png" % ad), [sayi, hiz, dongu])
+		_kareler[ad] = f
+	return _kareler[ad]
+
+
+static func _ekle(f: SpriteFrames, anim: String, doku: Texture2D, b: Array) -> void:
+	f.add_animation(anim)
+	f.set_animation_speed(anim, b[1])
+	f.set_animation_loop(anim, b[2])
+	var w := doku.get_width() / int(b[0])
+	for i in int(b[0]):
+		var a := AtlasTexture.new()
+		a.atlas = doku
+		a.region = Rect2(i * w, 0, w, doku.get_height())
+		f.add_frame(anim, a)
+
+
+## Alt kenarı y=0'a oturan sabit çizim; `kare` sayısı birden çoksa yan yana kareler.
+static func dur(yol: String, kare := 1) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/%s.png" % yol)
+	s.hframes = kare
+	s.offset.y = -s.texture.get_height() * 0.5
+	return s
+
+
+## Basamaklı yuvarlak ışık dokusu (yumuşak geçiş yerine halkalar: piksel dili).
+static func isik(r: int) -> Texture2D:
+	if not _isiklar.has(r):
+		var img := Image.create(r * 2, r * 2, false, Image.FORMAT_RGBA8)
+		for y in r * 2:
+			for x in r * 2:
+				var d := Vector2(x - r + 0.5, y - r + 0.5).length() / r
+				var k := floorf(clampf(1.0 - d, 0.0, 1.0) * 7.0 + (0.5 if (x + y) % 2 == 0 else 0.0)) / 7.0
+				img.set_pixel(x, y, Color(1, 1, 1, k * k))
+		_isiklar[r] = ImageTexture.create_from_image(img)
+	return _isiklar[r]

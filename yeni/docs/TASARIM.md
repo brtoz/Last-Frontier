@@ -1,0 +1,259 @@
+# Son Sınır, yeni oyun: 1. bölge (Orman kenarı), 3 günlük dilimin tasarımı
+
+Kullanıcının dört seçimi ve proje ayrımı: `docs/KARARLAR.md`, karar 122. Sayıların tek yeri `yeni/data/ayar.tres` (açıklamaları `yeni/data/ayar.gd`); bu belgeyle çelişirse ayar dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda yaklaşık 13 dakika.
+Birim: 640x360 görüntüde piksel. x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
+
+## 0. Bir bakışta
+Lider ıssız yolda yürür, ateş başındaki iki köylüyü bulur, hurdayla bir karargâh kurar. Her gün tek soru vardır: "Elimdeki üç beş hurdayı kişiye mi, alete mi, duvara mı vereyim?" Her gece bu seçim sınanır.
+
+Dilimin bütün parçaları:
+- **Yapı türü 5:** karargâh, çekiç tezgâhı, silah tezgâhı, duvar, nöbet kulesi.
+- **İnsan rolü 3:** aleti olmayan, çekiçli, silahlı. (Ayrıca kampta oturan başıboş.)
+- **Zombi türü 2:** yürüyen, koşan (yalnız 3. gece).
+- **Dış yer 6:** iki kamp, iki enkaz, araç, yuva.
+
+## 1. Süreler ve tempo
+| | Gün (son 30 sn alacakaranlık) | Gece en çok | Gecenin ölçülen süresi (rehberli) |
+|---|---|---|---|
+| 1 | 225 sn | 75 sn | 57 sn |
+| 2 | 180 sn | 95 sn | 73 sn |
+| 3 | 165 sn | 120 sn | 93 sn |
+
+- **Erken tan:** son zombi ölünce 8 sn sonra gün doğar (gece en az 45 sn sürer). Böylece boş beklenen gece kalmaz.
+- Gündüzler kısalır, çünkü 1. gün öğrenme, sonraki günler karar günüdür. 210 sn'lik 2. ve 3. günde iyi oyuncunun 1-2 dakikası boş geçiyordu.
+- Lider yürüyüş 100 px/sn, koşu 165 px/sn (soluk 4 sn, dolması 7 sn). Köylü 70, yakınında zombi varken 110.
+
+## 2. Harita
+Toplam genişlik: -2650 ile +2950. Bir ekran 640 px, yani 6,4 sn yürüyüş. Önemli yerler arasında en az 700 px var; arada yalnız orman bulunur.
+
+| x | Ne var | Merkezden yürüyüş | Açıklama |
+|---|---|---|---|
+| -2300 | **Bozuk araç** ve yanında sandık 2 (6 hurda) | 23 sn | Ön kaputu açık kamyonet. Kapısında yarısı kazınmış Atlas amblemi (yazı değil, çizim). Bu dilimde ödenmez. |
+| -1550 | **Kamp 2**, 1 başıboş | 15,5 sn | Tek çadır, sönük ateş |
+| -800 | **Enkaz 1**, 3 katman. Oyun burada başlar | 8 sn | Pas renkli araba; her sökmede bir parçası eksilir |
+| -700, -610, -520, -420, -310 | Yolda tek tek 5 hurda | | Oyuncuyu ateşe götüren iz |
+| -470 ile +470 | **Yerleşim** (bölüm 3) | 4,7 sn | |
+| +1100 | **Kamp 1**, 2 başıboş, sandık 1 (5 hurda, x=1140) | 11 sn | İkisi tek sahne sayılır |
+| +1900 | **Enkaz 2**, 4 katman | 19 sn | Yuvaya yakın: zengin ama riskli |
+| +2700 | **Zombi yuvası** | 27 sn | Çökmüş kanal ağzı. Gündüz 2 zombi önünde durur, 200 px'ten uzaklaşmaz. Bu dilimde yok edilemez. |
+
+Kurallar:
+- Yerleşim dışında bir ekranda bir ilgi noktası olur. Aralara yalnız ağaç, eğrelti, sis gelir; tabela, fıçı, kutu konmaz.
+- **Günlük üç parça:** her sabah ormana tek tek 3 hurda düşer. Yerler: -1250, -1050, -600, -480, 500, 620, 760, 1450 (içinden rastgele üçü).
+- Harita ucu duvar değildir: orman sıklaşır, sis kapanır, lider yavaşlayıp durur.
+
+## 3. Yerleşim ve yapı zinciri
+Bir yer ancak sırası gelince görünür: yerde iki kazık ve ip. Ödeme yuvaları yalnız lider 28 px yaklaşınca belirir. Yapılar arası en az 60 px olduğundan iki yuva hiç çakışmaz.
+
+| Yapı | x | Yuva | Ne zaman açılır | Kim, kaç sn | Ne sağlar, nasıl görünür |
+|---|---|---|---|---|---|
+| **Karargâh 0** | 0 | | Baştan var | | Kaba iskele, önünde ateş (x=-100), iki çadır |
+| **Karargâh 1** | 0 | 3 | Baştan | 2 köylü elle, 10 sn | Kütük kulübe, bacası tüter. İki tezgâh yeri açılır. Sabah geliri 3 |
+| **Çekiç tezgâhı** | +140 | 2 | Karargâh 1 | elle, 4 sn | Çekiç satar. Doğu duvarının yerini açar |
+| **Silah tezgâhı** | -170 | 3 | Karargâh 1 | elle, 4 sn | Silah satar. Batı duvarının yerini açar |
+| **İç duvar** | ±280 | 3 | Kendi yanındaki tezgâh ve bir çekiçli | çekiçli, 8 sn | Kazık duvar, dayanım 20 |
+| **Karargâh 2** | 0 | 7 | İki tezgâh ve en az bir duvar | çekiçli, 20 sn | Taş temelli iki pencereli bina, çadırlar kalkar, ışık artar. Sabah geliri 5. Kule ve ağaç işini açar |
+| **Nöbet kulesi** | ±215 | 5 | Karargâh 2 | çekiçli, 12 sn | Bir silahlı kendiliğinden çıkar: menzil 190 yerine 260, vurulamaz |
+| **Ağaç kesimi** | ±350, ±410 | 1 | Karargâh 2 | çekiçli, 5 sn | Alan açılır, orman gerçekten geri çekilir |
+| **Dış duvar** | ±470 | 6 | O yandaki iki ağaç kesilince | çekiçli, 14 sn | Taş ve kazık, dayanım 40 |
+
+- Karargâh ve iki tezgâhı eli boş köylüler de kurar. Böylece "çekiç almak için çekiçli gerekir" kilidi oluşmaz.
+- Çekiçli yokken çekiç isteyen yerler (duvar, sökme, ağaç) hiç yuva göstermez. Oyuncu işe yaramayacak yere para gömemez.
+- Enkazın bir katmanı 8 sn'de sökülür. Bir enkazda aynı anda bir katman ödenebilir.
+- İki çekiçli aynı işte çalışırsa süre yarıya iner.
+- Hasarlı duvarı çekiçliler sabah parasız onarır. Yıkılan duvarın yeri yeniden açılır, bedel yine tamdır.
+- Karargâh dayanımı 60, her sabah dolar.
+
+**Diğer bedeller:** başıboş 1, çekiç 2, silah 3, enkaz katmanı 1 (karşılığı 5 hurda).
+
+**Çizimler:** eski oyundan gelenler ve yeni üretilenler `yeni/tools/art/cizim.py` içinde listelidir; köylü ve Ece `karakter.sh` ile üretilir. Kök `assets/` değişmez.
+
+## 4. İnsanlar
+```
+başıboş (kampta oturur) --1 hurda--> aletsiz --tezgâhtaki çekiç--> çekiçli
+        ^                              |------tezgâhtaki silah--> silahlı
+        |---- aletliye zombi vurur: alet yere düşer, kişi kampa kaçar
+```
+- **Aletsiz:** yerleşime yürür, ateş başında durur. Tezgâhta ya da yerde alet varsa gidip kendisi alır. Zombi ona dokunmaz, yalnız kovalar.
+- **Çekiçli:** en yakın ödenmiş işe gider, önce doğu duvarı. Enkaza, alacakaranlıktan önce varıp iş bitirecek kadar vakit varsa gider. Söktüğünü cebinde taşır.
+- **Silahlı:** gündüz duvarın 50 px önünde nöbet tutar. Kendi yanında ±1000 içinde gezen zombi varsa üstüne yürür, 190 px'ten vurur, hurdasını cebine koyar. Cebinde 4 olunca duvarın içine döner. Gece en dıştaki sağlam duvarın arkasına geçer. İlk silahlı doğuya, ikincisi batıya, böyle sırayla.
+- **Cepten verme:** lider 45 px yaklaşınca kişi cebindekini atar. Düğme gerekmez.
+- **Alet düşünce** kaybolmaz. Ertesi gün bir aletsiz yerden alır. Kayıp yalnız 1 hurda ve yürüyüştür.
+- **Gece:** aletsizler ve çekiçliler alacakaranlığın son 20 sn'sinde karargâha girer.
+- **Yeni gelenler:** nüfus 7'nin altındaysa ya da iki kamp da boşsa sabah bir kampa bir başıboş gelir (sırayla doğu, batı; kampta en çok 2, nüfus en çok 10). Yerleşimde hiç kimse kalmadıysa sabah bir kişi parasız kendiliğinden gelir.
+
+Zombi vuruşundan önce 0,5 sn hazırlanır. Yanından geçen kişi vurulmaz, duran vurulur.
+
+## 5. Lider, silah, çanta
+- **Çanta:** 20 hurda. Üst sol köşede çizili bez çanta; parça parça dolar. Taşan ayak ucuna düşer.
+- **Silah:** yalnız dururken ateş eder. 18 mermi, 1 sn'de bir atış, isabet %80, menzil 170. Karargâha 90 px yakınken 3 sn'de dolar.
+- **Mermi işareti:** 5 ve altında liderin belindeki şarjör ışığı söner; bitince lider boş tetik sesi çıkarır ve silahı omzuna asar.
+- **Vurulunca:** 5 hurda saçılır (azsa hepsi), 1,5 sn dokunulmaz. Saçılan hurda ertesi akşama kadar yerde kalır.
+- **Çanta boşken vurulursa** düşer, 4 sn sonra karargâhta kalkar.
+
+## 6. Kontrol ve ödeme düğmesi
+**Seçim: sağ altta tek yuvarlak düğme.** Görünen çap 64 px, dokunma alanı 84 px (6,5 inç telefonda yaklaşık 12 ve 16 mm). Üstünde yalnız hurda simgesi var.
+
+| Seçenek | Neden seçildi / seçilmedi |
+|---|---|
+| **Köşe düğmesi (seçildi)** | Basılı tutmanın ne yaptığı açık. Başparmağın doğal yerinde. Yanlışlıkla ödeme olmaz. |
+| Aşağı kaydırma | Basılı duran yürüyüş parmağı kayınca yanlış ödeme olur. Oyunun bunu yazıyla öğretmesi gerekir. |
+| Yere dokunma | Yürüyüş alanıyla çakışır. |
+
+- Düğme alanı yürüyüşe sayılmaz. Düğmeye basılıyken lider durur (ödeme yürüyüşten önce gelir).
+- Önünde ödenecek yer yokken düğme soluktur ve hiçbir şey yapmaz.
+- Lider, yuva sayısını dolduramıyorsa da deneyebilir; hurdalar düşer, geri alınır. Kayıp olmaz.
+- **Ödeme hızı:** ilk hurda 0,35 sn, sonrakiler 0,18 sn arayla. 3 yuva 0,7 sn, 7 yuva 1,4 sn.
+- **Yürüme:** ekranın sol ya da sağ yarısına basılı tut. **Koşu:** aynı yana 0,3 sn içinde iki kez dokunup tut.
+- **Duraklat:** sağ üstte 28 px, dokunma alanı 48 px.
+- **Klavye:** A/D ya da ok tuşları, Shift koşu, S ya da boşluk öde, Esc duraklat.
+
+## 7. İlk 5 dakika (rehberi izleyen oyuncu)
+Dakikalar benzetimdeki örnek koşudan yuvarlandı. Oyuncu koşmuyor, haritayı bilmiyor, her karardan önce 0,5-1,8 sn düşünüyor.
+
+| Süre | Ne olur | Çanta |
+|---|---|---|
+| 0:00 | Kararan orman yolu, enkaz arabanın yanı. Ece fenerle 90 px önde durur, döner: *"Ateş yakmışlar. Gel."* Yürümeye başlar. | 0 |
+| 0:01-0:06 | Yolda beş parça hurda; üstünden geçince çantaya zıplar. | 5 |
+| 0:09 | Ateş, iki köylü, yarım iskele. Ece iskelenin önünde fenerini kaldırır. Üç yuva belirir, düğme nefes alır gibi parlar. *"Üç parça yeter, bırak."* | 5 |
+| 0:13 | **İlk ödeme.** Köylüler kalkıp çalışır. | 2 |
+| 0:24 | Kulübe biter, bacası tüter. İki yanda kazıklar belirir. | 2 |
+| 0:27 | Çekiç tezgâhı ödenir. Ece doğuya yürümeye başlar. | 0 |
+| 0:40 | Kamp 1. Sandık kendiliğinden açılır. Ece ateşin başında durur: *"Aç bunlar. Biri bile gelse yeter."* | 5 |
+| 0:52-1:03 | Oyuncu ya hemen birini işe alır ya da dönüp çekiç alır. **İlk çekiçli yaklaşık 0:55, ilk kişi yaklaşık 1:03.** | 2-3 |
+| 1:23 | Enkaz 1: yuva bu kez belirir (artık çekiçli var). Çekiçli gidip söker. | 1 |
+| 1:44 | 2. kişi. 5 parça hurda çekiçlinin cebinde. | 0 |
+| 1:50 | Doğuda ilk gezen zombi (yavaş, tek). Lider durunca ateş eder: dururken ateş kuralı burada öğrenilir. | |
+| 2:21-2:34 | Enkaza ikinci sökme, sonra **doğu duvarı** ödenir. Ece bu sırada duvar yerinin yanında bekler. | 1 |
+| 3:05 | **Duvar biter.** | 7 |
+| 3:15 | Alacakaranlık. Kargalar kalkar, müzik incelir. Ece ateşe döner: *"Hava kararıyor. Ateşten ayrılma."* | 6 |
+| 3:28 | Silah tezgâhı ödenir (sabah kurulur). | 3 |
+| 3:45 | Gece. 25 sn sessizlik, sonra doğudan tek hışırtı. | 3 |
+| 4:15-4:35 | İki zombi, yaklaşık 20 sn arayla duvara vurur. Lider durup ateş eder. | |
+| 4:43 | **Gün doğar.** Karargâhın önünde 3, duvarın dibinde 2, ormanda 3 hurda. | |
+| 5:00 | İlk silahlı ya da Karargâh 2: ilk gerçek seçim. | 5-8 |
+
+## 8. Ece'nin bütün cümleleri (6)
+| # | Ne zaman | Cümle |
+|---|---|---|
+| 1 | Açılış | "Ateş yakmışlar. Gel." |
+| 2 | İskelenin önünde, ilk kez | "Üç parça yeter, bırak." |
+| 3 | Kamp 1'e ilk varış | "Aç bunlar. Biri bile gelse yeter." |
+| 4 | 1. günün alacakaranlığı | "Hava kararıyor. Ateşten ayrılma." |
+| 5 | Bozuk araca ilk varış | "Bu yürürse buradan çıkarız." |
+| 6 | 3. gecenin sabahı, elinde telsiz | "Duydun mu? Doğuda biri var." |
+
+- Balon Ece'nin üstünde 3 sn durur, oyun sürer. Koşul oluşmazsa cümle hiç söylenmez. İş zaten yapıldıysa atlanır (2 ve 3 için).
+- **Yol gösterme:** Ece 90 px önde yürür. Lider 220 px'ten fazla geride kalırsa durur, döner, fenerini kaldırır. Lider başka yere giderse peşine düşmez, son hedefte bekler; 20 sn sonra ateşe döner.
+- **Sıra:** iskele, kamp 1, enkaz 1, doğu duvarı yeri, ateş. 2. günden sonra ateş başında oturur, gece karargâhın kapısında fener tutar. Vurulmaz, dövüşmez, alet almaz.
+
+## 9. Geceler
+Zombiler ±1200'den, ağaçların arasından çıkar (lider oradaysa ondan en az 500 px uzaktan). Duvara varış 24 sn, koşan 12 sn sürer.
+
+| Gece | Doğu | Batı | Toplam | Fark |
+|---|---|---|---|---|
+| 1 | 2 | 0 | **2** | Ne duvar ne silahlı varsa yalnız 1 |
+| 2 | 4 | 2 | **6** | İlk kez iki yan |
+| 3 | 9 (2'si koşan) | 4 (1'i koşan) | **13** | Koşan ilk kez gelir; dalga 64 sn'ye yayılır |
+
+Çıkış saniyeleri (D doğu, B batı, k koşan):
+- 1: D4, D24
+- 2: D3, D12, B18, D28, B34, D42
+- 3: D3, D8, B12, Dk20, D26, B30, Bk36, D42, D46, Dk52, B56, D62, D64
+
+| | Dayanım (isabet) | Hız | Vuruş |
+|---|---|---|---|
+| Yürüyen | 4 | 38 | 1,2 sn'de 1 hasar |
+| Koşan | 2 | 75 | 1,2 sn'de 1 hasar |
+| Gündüz gezeni | 2 | 30 | lidere ve aletliye |
+
+- **Silahlı:** 1,2 sn'de bir atış, isabet %65, menzil 190.
+- **Gündüz gezenleri:** 1. gün 110. sn doğu, 165. sn batı. 2. gün 20, 60, 100, 140. sn ve 3. gün 15, 45, 85, 120. sn, sırayla doğu ve batı. ±900'den çıkar, ±620'ye gelir, orada dolanır; kendiliğinden duvara saldırmaz.
+- **Ganimet:** gündüz gezeni 2, gece zombisi 1 hurda.
+- Güneş doğunca kalan zombiler geldikleri yöne kaçıp siste kaybolur.
+
+## 10. Hurda defteri
+Her satır 300 koşunun ortalaması. "Elde", gece başında çantada ve ceplerde olan. Gelir ve gider, o günün gecesini de kapsar.
+
+**İyi oyuncu** (haritayı bilir, koşar, hiç duraksamaz)
+| Gün | Gelir | Nereden | Gider | Nereye | Elde | Silahlı / çekiçli / kişi |
+|---|---|---|---|---|---|---|
+| 1 | 32,6 | yol 5, sandık 11, sökme 13,3, av 3,3 | 31,3 | karargâh 1: 3, tezgâhlar 5, kişi 3, çekiç 4, silah 3, enkaz 4,7, duvar 4, karargâh 2: 4,6 | 1,3 | 1 / 2 / 5 |
+| 2 | 29,7 | sabah 3, yerde 3, gece 2, sökme 13,9, av 7,8 | 27,9 | silah 9, kule 7,4, karargâh 2: 2,4, ağaç 3,5, duvar 2,9, diğer 2,7 | 3,2 | 4 / 2 / 6 |
+| 3 | 28,7 | sabah 5, yerde 3, gece 6, sökme 6,7, av 8 | 19,0 | dış duvar 11,1, silah 3, kule 2,6, diğer 2,3 | 12,9 | 5 / 2 / 7 |
+
+**Rehberi izleyen ilk oyuncu** (haritayı bilmez, koşmaz, düşünür)
+| Gün | Gelir | Gider | Elde | Silahlı / çekiçli / kişi |
+|---|---|---|---|---|
+| 1 | 21,2 | 20,0 | 3,9 | 0 / 1 / 4,8 |
+| 2 | 28,3 | 27,5 | 9,6 | 1,9 / 2 / 6 |
+| 3 | 27,6 | 20,5 | 9,2 | 5 / 2 / 7 |
+
+**Acemi** (gördüğü ve parası yettiği rastgele şeye harcar, bazen amaçsız gezer, geç döner)
+| Gün | Gelir | Gider | Elde | Silahlı / çekiçli / kişi | Duvarı olan koşu |
+|---|---|---|---|---|---|
+| 1 | 16,7 | 15,4 | 1,8 | 0,6 / 1,1 / 4,2 | %6 |
+| 2 | 23,0 | 20,1 | 6,9 | 1,7 / 2,8 / 5,4 | %86 |
+| 3 | 26,7 | 18,7 | 13,8 | 2,4 / 3,6 / 6,2 | %98 |
+
+Haritadaki tüm işlerin toplamı (yapı 47, 7 kişilik nüfus ve aletleri 24, enkaz 7) 78 hurda. Üç günde kusursuz oyuncu 78 harcayıp hepsini ancak yetiştiriyor; rehberi izleyen 68, acemi 54 harcıyor. Yani ilk oynayan her şeyi alamaz, seçmek zorunda kalır.
+
+## 11. Sınamanın sonucu
+| Oyuncu | Kaybeden | İlk ödeme | İlk kişi | İlk duvar | En kötü karargâh (60 üstünden, gece 1 / 2 / 3) |
+|---|---|---|---|---|---|
+| Rehberi izleyen | 0 / 300 | 14 sn | 1:04 | 3:07 | 60 / 53 / 60 |
+| İyi | 0 / 300 | 7 sn | 0:16 | 2:44 | 60 / 60 / 60 |
+| Acemi | 3 / 300 (hepsi 3. gece) | 35 sn | 0:59 | 5:41 | 55 / 43 / 6 |
+| Hiçbir şey yapmayan | 190 / 300 (178'i 2. gece) | | | | 28 / 5 / 4 |
+| En kötü sabah (aşağıda) | 0 / 300 | | | | |
+
+İlk ödeme, kişi ve duvar süreleri orta değerdir. Son sütun ayakta kalan koşulardaki en düşük değerdir.
+
+**Benzetimin bulup düzelttirdiği tıkanmalar**
+1. **Ölüm döngüsü:** gündüz gezeni kamptan gelen aletsizi yakalıyordu. Oyuncu aynı kişiyi defalarca yeniden alıyordu (koşu başına 14 kayıp). Çözüm: aletsize dokunulmaz, kaçan hızlanır, vuruş 0,5 sn hazırlık ister, düşen alet yerde kalır.
+2. **Para var, insan yok:** kimse kalmamışken son 3 hurda silah tezgâhına gidince 163 sn yapacak iş kalmıyordu. Çözüm: günlük üç parça ve kimse yoksa parasız gelen kişi.
+3. **Boş gündüz:** 210 sn'lik günlerde iyi oyuncu 3. gün 112 sn boş kalıyordu. Kısa gün, enkaza eklenen iki katman ve günlük üç parçayla 65 sn'ye indi.
+4. **Boş gece:** son zombi ölünce kalan bekleme, erken tan ile kalktı.
+5. **Karargâh 2 tuzağı:** duvarsız oyuncu 7 hurdasını buna gömebiliyordu. Artık en az bir duvar ister.
+
+**En kötü sabah denemesi:** 2. gün, çanta boş, tek kişi, yalnız karargâh 1 ve çekiç tezgâhı var, sandık ve enkaz tükenmiş. 300 koşunun hepsi 3. sabahı gördü.
+
+**Kalan zayıf noktalar**
+- İyi oyuncu 3. gün yaklaşık 65 sn (en uzun tek aralık 35 sn) harcayacak yer bulamıyor. Bu sürede araca ya da yuvaya bakabilir. İlk oyuncuda bu süre 1 sn.
+- En kötü sabahtan başlayan oyuncu 2. gün 131 sn hurda bekliyor. Benzetimdeki oyuncu gezen zombi peşine düşmüyor; gerçek oyuncu dört gezenden 8 hurda çıkarabilir.
+- 3. gece iyi oyuncu için kolay (duvar hasarı ortalama 6, karargâh hiç hasar almıyor). Gerçek oyuncu benzetim kadar iyi yerde durmayacağından sayı artırılmadı. Zor gelmezse ilk ayar yeri 3. gece sayısıdır; acemide pay az (en kötü koşuda 6/60).
+- Aceminin yalnız %6'sı ilk geceden önce duvar yapıyor, yine de hepsi ilk geceyi atlatıyor. Benzetimdeki acemi Ece'yi izlemiyor.
+- Benzetim basittir: sabah onarımı anında sayılır, çizim ve parmak hatası yoktur, yuvanın önündeki iki zombi ve Ece hesaba katılmadı. Sayılar başlangıç değeridir, son sözü telefondaki deneme söyler.
+
+## 12. Işık ve ses
+| An | Gökyüzü ve ışık | Ses (eldeki dosya) |
+|---|---|---|
+| Gündüz | Soluk altın, alçak güneş, ince sis | `amb_forest`, seyrek `music_day` |
+| Alacakaranlık (30 sn) | Turuncudan mora; ilk 10 sn'de fenerler tek tek yanar | Kuşlar susar, karga (yeni ses), müzik söner |
+| Gece başı | Lacivert, ay; ışık yalnız ateş, pencere, fener | `sfx_nightfall`, sonra 3 sn sessizlik, `amb_night`, `music_night` |
+| Zombi geliyor | Ağaç arasında iki soluk göz, 300 px kala siluet | O yandan gelen hışırtı ve inilti (sağ/sol ayrı duyulur) |
+| Duvara vuruş | Toz, tahta titrer; dayanım yarının altında çatlak kare | `sfx_melee_hit` |
+| Gün doğumu | Ufuktan 6 sn'de yayılan ışık | `sfx_dawn`, kuşlar döner |
+| Hurda alma / ödeme | Parça yay çizerek uçar | `sfx_gather_metal`; yuva doldukça tonu yükselir |
+| Eksik ödeme | Hurdalar düşüp seker | Aynı ses, alçalan ton |
+| İş bitişi | Kısa toz, yapı bir kez esner | `sfx_hammer_a/b`, sonunda `sfx_build_done` |
+| Adım | | `sfx_step`, `sfx_step_b` |
+
+Kamera lideri yumuşak izler, gidilen yöne 70 px bakar; dönüşte 0,6 sn'de yer değiştirir. Ödeme sırasında durur.
+
+## 13. Kaybetme, kapanış, kayıt
+- **Kaybetme:** karargâh yıkılınca oyun biter (kullanıcının eski kararı). Fenerler söner, ekran kararır, "Işık söndü." yazar; tek seçenek **Yeni**. Kayıt silinir.
+- **Kapanış:** 3. gecenin sabahı. Ece telsizle ateşin yanından kalkar, cızırtı içinden yayından bir parça duyulur, 6. cümleyi söyler. Kamera batıya, bozuk araca kadar kayar (6 sn). Kaputun üstünde Ece'nin feneri yanıyordur. Kararır: "Devamı gelecek." İki seçenek: **Burada kal** ve **Baştan**.
+- **Burada kal:** aynı yerleşimle sürer. Her gece 3. gecenin dalgası gelir, günler 165 sn'dir. Yeni içerik yoktur. Enkaz bitse de günlük gelir (sabah 5, yerde 3, gezen 8, gece 13) sürer.
+- **Kayıt:** her sabah ve uygulama arka plana alınınca. Tek kayıt dosyası.
+- **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**.
+
+## 14. Yapım kuralları
+- Yazılar yalnız: 6 cümle, açılış, duraklat, kaybetme, kapanış. Başka hiçbir yerde yazı, sayı, ok yok.
+- Bütün sayılar tek ayar dosyasında durur, kod içine dağılmaz.
+- Bir kişinin tek hedefi olur. Gece olunca enkazdaki çekiçli işi yarım bırakıp döner; ödenen sökme hakkı durur, ertesi gün sürer.
+- Aynı anda en çok bir ödeme yeri etkindir: lidere en yakın olan.
+
+## 15. Kararlar ve bekleyenler
+- Karargâh yıkılınca oyun biter; benzetim taslağındaki "Son sabah" seçeneği konmadı.
+- Vurulan kişi ölmez: aletini düşürür, kampa kaçar, 1 hurdayla geri alınır. Daha sert sonuç istenirse 3. geceden sonra denenir (kullanıcı kararı bekler).
