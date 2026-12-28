@@ -42,6 +42,7 @@ var karanlik := 0.0
 ## Yuvanın çevresindeki soğuk hava, 0..1 (kameranın yerinden).
 var kasvet := 0.0
 var yuva_x := 0.0
+var yuva_yani := 1
 ## Yuva yok olunca 0'a iner: hava açılır.
 var kasvet_gucu := 1.0
 ## Yuva uyanınca 1'e çıkar: hava ağırlaşır, fenerler gündüz de yanar. Patlayınca ya da dönülünce iner.
@@ -85,7 +86,8 @@ func _ready() -> void:
 	add_child(_karart)
 	for k: Array in KATMANLAR:
 		var s := Sprite2D.new()
-		s.texture = load("res://assets/%s/%s.png" % [ortam, k[0]])
+		var yol := "res://assets/%s/%s.png" % [ortam, k[0]]
+		s.texture = load(yol if ResourceLoader.exists(yol) else "res://assets/ortam/%s.png" % k[0])
 		s.centered = false
 		s.region_enabled = true
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -206,7 +208,7 @@ func _process(dt: float) -> void:
 	if kam == null:
 		return
 	var sol := roundf(kam.global_position.x + kam.offset.x - gorunum.x * 0.5) - 8.0
-	kasvet = kasvet_gucu * smoothstep(yuva_x - KASVET[0], yuva_x - KASVET[1], sol + gorunum.x * 0.5)
+	kasvet = kasvet_gucu * smoothstep(-KASVET[0], -KASVET[1], (sol + gorunum.x * 0.5 - yuva_x) * yuva_yani)
 	for i in _katmanlar.size():
 		var s := _katmanlar[i]
 		s.position.x = sol

@@ -7,7 +7,7 @@ const BASIBOS := &"basibos"
 const BOS := &"bos"
 const CEKIC := &"cekic"
 const SILAH := &"silah"
-## Ateşin iki yanındaki oturma yerleri, ateşe göre (Ece 51 px batısında oturur).
+## Ateşin iki yanındaki oturma yerleri, ateşe göre (Ece 51 px ötede oturur); yuva batıdaysa aynası.
 const ATES_YERI: Array[float] = [25.0, -25.0, 51.0, 77.0, 103.0]
 
 ## Kampta sönük ateşin çevresi.
@@ -28,7 +28,14 @@ var isim: IsYeri
 var yan := 1
 var odeme: Odeme
 ## Yer verildi: aletiyle araca yürüyor.
-var yolcu := false
+var yolcu := false:
+	set(v):
+		yolcu = v
+		queue_redraw()
+## Vuruldu ama revirde yatağı var: aletiyle oraya gider, sabah kalkar.
+var yarali := false
+var yatak := 0
+var _yatiyor := false
 var _bekle := 0.0
 var _ver := 0.0
 var _vurus := 0.0
@@ -81,8 +88,23 @@ func katil() -> void:
 	oyun.olay.emit(&"odendi", &"kisi")
 
 
-## Zombi vurdu: alet yere düşer, kişi en yakın kampa kaçar.
+## Yer verilip aracı bekleyenin sırt çantası.
+func _draw() -> void:
+	if yolcu and not _yatiyor and oyun.arac.evde():
+		draw_rect(Rect2(cizim.position.x - 4.0 - yon * 9.0, -33, 8, 12), Color("6b4e38"))
+		draw_rect(Rect2(cizim.position.x - 4.0 - yon * 9.0, -33, 8, 3), Color("a0744b"))
+
+
+## Zombi vurdu: revirde boş yatak varsa oraya gider; yoksa alet yere düşer, kişi en yakın kampa kaçar.
 func vurul() -> void:
+	var bos_yatak := oyun.bos_yatak() if rol in [CEKIC, SILAH] else -1
+	if bos_yatak >= 0:
+		oyun.dusur(position.x, cep, 0.0, -30.0)
+		cep = 0
+		oyun.ses.cal(&"unit_hurt", position.x)
+		yarala(bos_yatak)
+		oyun.olay.emit(&"yaralandi", rol)
+		return
 	oyun.alet_dusur(position.x, rol)
 	oyun.dusur(position.x, cep, 0.0, -30.0)
 	cep = 0
@@ -93,6 +115,42 @@ func vurul() -> void:
 	kampa_yolla()
 
 
+func yarala(y: int) -> void:
+	yarali = true
+	yatak = y
+	isim = null
+	kayma = 0.0
+	_kuleye(false)
+
+
+## Sabah: aletiyle ayağa kalkar.
+func kalk() -> void:
+	yarali = false
+	_yatiyor = false
+	cizim.rotation = 0.0
+	cizim.position = Vector2.ZERO
+	queue_redraw()
+	oynat(&"idle")
+
+
+## Kolunu tutarak revire yürür, yatağına uzanır.
+func _revire(dt: float) -> void:
+	var r := oyun.yapilar[&"RE"].position.x
+	if _yatiyor:
+		return
+	if not git(r + (-23.0 if yatak == 0 else 24.0), oyun.A.kacis_hiz, dt):
+		cizim.rotation = 0.14 * yon
+		oynat(&"walk")
+		return
+	_yatiyor = true
+	bak(1)
+	cizim.play(&"idle")
+	cizim.stop()
+	cizim.rotation = -PI * 0.5
+	cizim.position = Vector2(20, -9)
+	queue_redraw()
+
+
 func kampa_yolla() -> void:
 	oturuyor = false
 	kaciyor = true
@@ -101,8 +159,14 @@ func kampa_yolla() -> void:
 	kamp_sira = yer[1]
 
 
+## Yatanın çizimi yatağında durur.
+func _kay(dt: float) -> void:
+	if not _yatiyor:
+		super(dt)
+
+
 func dokunulur() -> bool:
-	return rol in [CEKIC, SILAH] and not icerde and not kulede
+	return rol in [CEKIC, SILAH] and not icerde and not kulede and not yarali
 
 
 func adim(dt: float) -> void:
@@ -111,11 +175,17 @@ func adim(dt: float) -> void:
 	if oyun.arac.gidiyor:                                   # kalanlar geçen araca el sallar
 		_vedalas()
 		return
+	if yarali:
+		odeme.ad = &"yolcu"
+		_revire(dt)
+		return
 	_cep_ver(dt)
 	odeme.ad = &"kisi" if rol == BASIBOS else &"yolcu"
 	odeme.kayma = cizim.position.x
-	if yolcu:
-		if not (rol == SILAH and vur()) and _yuru(oyun.arac.position.x - 20.0, dt):
+	if oyun.arac.suruyor(self, dt):
+		return
+	if yolcu and oyun.arac.binilir():
+		if not (rol == SILAH and vur()) and _yuru(oyun.arac.position.x - 20.0 * oyun.yy, dt):
 			oyun.arac.bin(self)
 		return
 	if oyun.baskin.yonet(self, dt):
@@ -147,6 +217,8 @@ func adim(dt: float) -> void:
 
 func _vedalas() -> void:
 	var fark := oyun.arac.position.x - position.x
+	if yarali:
+		return
 	if rol == BASIBOS:
 		oynat(&"sit" if oturuyor else &"idle")
 	elif absf(fark) < 330.0:
@@ -259,7 +331,7 @@ func _alet_ara(dt: float) -> bool:
 func _ates_basi(dt: float) -> void:
 	var i := oyun.rol_sirasi(self)
 	var bos_yer := 46.0 if oyun.baskin.fici_var() else 92.0  # hazır fıçının arkasında kalmasın
-	var yer: float = oyun.B.ates_x + ATES_YERI[mini(i, ATES_YERI.size() - 1)] if rol == BOS else bos_yer - 26.0 * i
+	var yer: float = oyun.B.ates_x + oyun.yy * ATES_YERI[mini(i, ATES_YERI.size() - 1)] if rol == BOS else oyun.yy * (bos_yer - 26.0 * i)
 	if _yuru(yer, dt):
 		if rol == BOS:
 			bak(-1 if yer > oyun.B.ates_x else 1)
@@ -271,7 +343,7 @@ func _ates_basi(dt: float) -> void:
 ## Menzildeki zombiye ateş eder; menzil boşsa false. Yürürken yalnız gittiği yöne, adımını bozmadan.
 func vur(yururken := false) -> bool:
 	var menzil := oyun.A.kule_menzil if kulede else oyun.A.silahli_menzil
-	var z := oyun.zombi_yakin(position.x, menzil)
+	var z := oyun.nisan(position.x, menzil)
 	if z == null:
 		return false
 	var yanda := signi(int(z.position.x - position.x))
@@ -292,7 +364,7 @@ func _silahli(dt: float, eve: bool) -> void:
 		return
 	var hedef: float
 	var sira := oyun.rol_sirasi(self)
-	var kule: Yapi = oyun.yapilar[&"KE" if yan > 0 else &"KW"]
+	var kule: Yapi = oyun.yapilar[&"KE" if yan == oyun.yy else &"KW"]
 	if eve:
 		var kuleye := kule.seviye > 0 and sira == 0
 		if kuleye and absf(position.x - kule.position.x) < 2.0:

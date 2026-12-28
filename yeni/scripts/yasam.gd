@@ -16,6 +16,7 @@ var _suru_gun := 0
 var _yaprak := CPUParticles2D.new()
 var _kivilcim := CPUParticles2D.new()
 var _zar := RandomNumberGenerator.new()
+var _yagmur: CPUParticles2D
 
 
 func _ready() -> void:
@@ -63,6 +64,29 @@ func _ready() -> void:
 	_kivilcim.color = Color("f5a942")
 	oyun.manzara.isiksiz(_kivilcim)
 	add_child(_kivilcim)
+	if oyun.B.yagmur:
+		_yagmur_kur()
+
+
+## İnce, seyrek yağmur; yuva patlayınca diner.
+func _yagmur_kur() -> void:
+	var damla := Image.create(1, 7, false, Image.FORMAT_RGBA8)
+	damla.fill(Color.WHITE)
+	_yagmur = CPUParticles2D.new()
+	_yagmur.texture = ImageTexture.create_from_image(damla)
+	_yagmur.z_index = 9
+	_yagmur.amount = 110
+	_yagmur.lifetime = 0.75
+	_yagmur.preprocess = 0.75
+	_yagmur.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_yagmur.emission_rect_extents = Vector2(430, 40)
+	_yagmur.direction = Vector2(-0.14, 1)
+	_yagmur.spread = 1.0
+	_yagmur.gravity = Vector2.ZERO
+	_yagmur.initial_velocity_min = 460.0
+	_yagmur.initial_velocity_max = 540.0
+	_yagmur.color = Color(0.72, 0.79, 0.86, 0.32)
+	add_child(_yagmur)
 
 
 func _kus(z: int) -> Sprite2D:
@@ -99,6 +123,9 @@ func sus() -> void:
 
 
 func _process(dt: float) -> void:
+	if _yagmur != null:
+		_yagmur.position = oyun.kamera.position + Vector2(30, -210)
+		_yagmur.emitting = not oyun.yuva_yok
 	_yaprak.position = oyun.kamera.position + Vector2(0, -200)
 	var gece := oyun.manzara.karanlik > 0.55
 	for k in _kuslar:

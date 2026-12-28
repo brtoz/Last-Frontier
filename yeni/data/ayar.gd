@@ -2,7 +2,7 @@ class_name Ayar
 extends Resource
 ## Bütün bölgelerde geçerli kuralların sayıları. Değerler yalnız `data/ayar.tres` içindedir; burada tür ve anlam durur.
 ## Bir bölgeye özgü olanlar (harita, bedel, dalga, söz) `Bolge`dedir.
-## Uzunluk piksel, süre saniye, x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
+## Uzunluk piksel, süre saniye, x=0 karargâhın ortası, + doğu, - batı.
 
 @export_group("Zaman")
 @export var alaca: float
@@ -62,6 +62,7 @@ extends Resource
 @export var silahli_isabet: float
 @export var av_menzili: float
 @export var cep_dolu: int
+@export var yatak: int                        ## revirde aynı anda yatan
 
 @export var alarm_uzak: float                 ## lider vurulan yapıdan bu kadar uzaksa çalınan demiri duyar
 @export var alarm_ara: float
@@ -75,6 +76,13 @@ extends Resource
 @export var dogus: float
 @export var liderden_uzak: float
 @export var yuva_ipi: float
+@export var tukur_menzil: float
+@export var tukur_durak: float                ## duvarın bu kadar dışında durur
+@export var tukur_hazirlik: float             ## vurulursa bozulur
+@export var tukur_kesinti: float              ## bozulunca yeniden hazırlanana dek
+@export var tukur_ucus: float
+@export var tukur_ara: float
+@export var tukur_yaricap: float              ## düştüğü yerin bu kadar yakınındakini vurur
 @export var zombi_en_cok: int                 ## sahnede aynı anda; fazlası sırada bekler
 
 @export_group("Baskın")
@@ -109,4 +117,5 @@ extends Resource
 @export var kontak_menzili: float             ## koltuk boşken kontak ancak bu yakınlıkta çıkar
 @export var kontak_ara: float                 ## kontağın hurdaları arası: motor ısınır, vazgeçilebilir
 @export var arac_basi: float                  ## lider bu yakınlıktaysa çekiçliler arabanın başında bekler
+@export var arac_bekleme: float               ## parça takılınca çekiçliler sıradaki için bu kadar bekler
 @export var cekicli_en_cok: int               ## bu kadar çekiçli varken çekiç satılmaz

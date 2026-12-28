@@ -1,6 +1,6 @@
 class_name Zombi
 extends Figur
-## yuruyen ve kosan gece gelir, gezen gündüz ormanda dolanır, bekci yuvanın önünden ayrılmaz.
+## yuruyen, kosan ve tukuren gece gelir, gezen gündüz ormanda dolanır, bekci yuvanın önünden ayrılmaz.
 
 var tur := &"yuruyen"
 var can := 1
@@ -21,6 +21,9 @@ var yuvadan := false
 var akin := false
 ## Fıçıyla birlikte gitti: hurdası kalmaz.
 var patladi := false
+## Tüküren hazırlanıyor: kalan süre. Bu sırada isabet alırsa atışı bozulur.
+var hazirlik := 0.0
+var _bogaz: Node2D
 
 
 func dogur(o: Oyun, x: float, t: StringName) -> void:
@@ -30,7 +33,15 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 	position.x = x
 	yan = 1 if x > 0.0 else -1
 	z_index = 0
-	cizim.sprite_frames = Resim.karakter("runner", Resim.KOSAN) if t == &"kosan" else Resim.karakter("walker", Resim.YURUYEN)
+	match t:
+		&"kosan": cizim.sprite_frames = Resim.karakter("runner", Resim.KOSAN)
+		&"tukuren":
+			cizim.sprite_frames = Resim.karakter("spitter", Resim.YURUYEN)
+			_bogaz = Node2D.new()
+			_bogaz.draw.connect(_bogaz_ciz)
+			o.manzara.isiksiz(_bogaz)
+			add_child(_bogaz)
+		_: cizim.sprite_frames = Resim.karakter("walker", Resim.YURUYEN)
 	cizim.play(&"walk")
 	_inle = o.zar.randf_range(1.0, 6.0)
 	_goz = Node2D.new()
@@ -42,11 +53,15 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 
 
 func gececi() -> bool:
-	return tur in [&"yuruyen", &"kosan"] and not yuvadan
+	return tur in [&"yuruyen", &"kosan", &"tukuren"] and not yuvadan
 
 
 func vuruldu(kim: Kisi) -> void:
 	can -= 1
+	if hazirlik > 0.0:
+		_hazirlan(false)
+		_ara = oyun.A.tukur_kesinti
+		oyun.olay.emit(&"tukuruk_bozuldu", &"")
 	oyun.efekt(&"blood_zombie", position + Vector2(cizim.position.x, -30), 4, 14)
 	if can > 0:
 		if cizim.sprite_frames.has_animation(&"hit"):
@@ -99,6 +114,9 @@ func adim(dt: float) -> void:
 			oyun.zombiler.erase(self)
 			queue_free()
 		return
+	if tur == &"tukuren":
+		_tukuren(dt)
+		return
 	if _vur(dt):
 		return
 	var hiz: float = oyun.A.zombi_hiz[tur]
@@ -133,14 +151,75 @@ func _gunduz_hedef() -> float:
 	_hedef_yapi = null
 	if yuvadan:
 		var hedef := _yakin_av(oyun.A.kovalama.x, NAN)
-		return oyun.B.yuva_x if is_nan(hedef) or hedef < oyun.B.yuva_x - oyun.A.kovalama.y else hedef
+		return oyun.B.yuva_x if is_nan(hedef) or (oyun.B.yuva_x - hedef) * oyun.yy > oyun.A.kovalama.y else hedef
 	var av := _yakin_av(110.0, NAN)
 	if tur == &"bekci":
-		var y := oyun.B.yuva_x - 60.0
+		var y := oyun.B.yuva_x - 60.0 * oyun.yy
 		if not is_nan(av) and absf(av - y) < oyun.A.yuva_ipi:
 			return av
-		return y - 26.0 + 52.0 * sira
+		return y + (52.0 * sira - 26.0) * oyun.yy
 	return yan * 620.0 if is_nan(av) else av
+
+
+## Duvarın dışında durur, arkasındaki insanlara tükürür; yapıya dokunmaz. Menzilinde kimse yoksa bekler.
+func _tukuren(dt: float) -> void:
+	var av := _yakin_av(oyun.A.tukur_menzil, NAN)
+	if hazirlik > 0.0:
+		hazirlik -= dt
+		_bogaz.queue_redraw()
+		cizim.rotation = -yon * 0.16 * minf(1.0, (oyun.A.tukur_hazirlik - hazirlik) * 2.0)
+		if hazirlik > 0.0:
+			return
+		_hazirlan(false)
+		_ara = oyun.A.tukur_ara
+		if not is_nan(av):
+			bak(int(signf(av - position.x)))
+			bir_kez(&"attack", 0.5)
+			oyun.tukur(position + Vector2(yon * 12.0, -38), av)
+		return
+	if not is_nan(av) and _ara <= 0.0:
+		bak(int(signf(av - position.x)))
+		_hazirlan(true)
+		return
+	var hedef := position.x if not is_nan(av) else _tukur_yeri()
+	if git(hedef, oyun.A.zombi_hiz[tur], dt):
+		bak(-yan)
+		oynat(&"idle")
+	else:
+		oynat(&"walk")
+
+
+func _hazirlan(basla: bool) -> void:
+	hazirlik = oyun.A.tukur_hazirlik if basla else 0.0
+	_bogaz.queue_redraw()
+	cizim.rotation = 0.0
+	if basla:
+		cizim.play(&"idle")
+		oyun.ses.cal(&"zombie_attack", position.x, 0.5)
+		if oyun.gorunur_mu(position.x):
+			oyun.ece.soyle(&"tukuren")
+
+
+## Kimse menzilde değilken duracağı yer: duvarın dışı; duvar yoksa en yakın kişiye doğru, kimse yoksa evin karşısı.
+func _tukur_yeri() -> float:
+	if yuvadan:
+		var y := _yakin_av(oyun.A.kovalama.x, NAN)
+		return oyun.B.yuva_x if is_nan(y) else y
+	var d := oyun.dis_duvar(yan)
+	if d != null and (position.x - d.position.x) * yan > 0.0:
+		return d.position.x + yan * oyun.A.tukur_durak
+	var av := _yakin_av(700.0, NAN)
+	return yan * oyun.A.tukur_menzil if is_nan(av) else av
+
+
+## Şişen boğazı: hazırlık ilerledikçe büyür ve parlar.
+func _bogaz_ciz() -> void:
+	if hazirlik <= 0.0 or oldu:
+		return
+	var p := 1.0 - hazirlik / oyun.A.tukur_hazirlik
+	var yer := Vector2(cizim.position.x + yon * 7.0, -34)
+	_bogaz.draw_circle(yer, 5.0 + 6.0 * p, Color(0.72, 0.95, 0.3, 0.16 + 0.2 * p))
+	_bogaz.draw_circle(yer, 2.0 + 3.0 * p, Color(0.8, 1.0, 0.4, 0.95))
 
 
 ## `engel` verilmişse yalnız onun dışında kalanlar sayılır.

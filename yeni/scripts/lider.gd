@@ -95,7 +95,7 @@ func adim(dt: float) -> void:
 func _silah(_dt: float) -> void:
 	if _ates > 0.0 or mermi <= 0:
 		return
-	var z := oyun.zombi_yakin(position.x, oyun.A.lider_menzil)
+	var z := oyun.nisan(position.x, oyun.A.lider_menzil)
 	if z == null:
 		return
 	mermi -= 1

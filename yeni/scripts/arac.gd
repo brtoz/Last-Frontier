@@ -1,19 +1,37 @@
 class_name Arac
 extends IsYeri
-## Bölgeden çıkaran minibüs: üç parça ödenip onarılır, batı kapısına gelir, hurda verilen kişiler biner,
-## kontak ödenince yuvanın yerinde açılan yoldan gider.
+## Bölgeden çıkaran minibüs: üç parça ödenip onarılır, kapıya gelir, hurda verilen kişiler biner,
+## kontak ödenince yuvanın yerinde açılan yoldan gider. Bölgesine göre kapıda bozulmuş da olabilir (`evde`);
+## son parçası da yuvadan çıkan akü olabilir: biri el arabasıyla getirip takar.
 
 const PARCA: Array[StringName] = [&"AR1", &"AR2", &"AR3"]
 ## Dört yan camın ortası (çizime göre) ve sürücü kabini.
 const CAM: Array[float] = [-54.0, -36.0, -18.0, 0.0]
 
+enum {YOK, YOLDA, TAKILI}
+## Akü arabasını sürenin arabadan uzaklığı ve arabanın araca bırakıldığı yer.
+const SUREN := 24.0
+const AKU_YERI := 66.0
+
 var asama := 0
+## Akü yuvadayken YOK, yerde ya da arabada YOLDA. Kaybolmaz, çalınmaz.
+var aku := YOK
+var aku_x := 0.0
+## Bölgeye giriyor: hâlâ yürür, birazdan bozulacak.
+var geliyor := false
 ## Koltuklardakilerin rolleri; kişi binince yerleşimden çıkar.
 var yolcular: Array[StringName] = []
 var gidiyor := false
 var odeme: Odeme
 ## Son parçayı takan çekiçliler kapıya kadar araçla döner.
 var _tasinan: Array[StringName] = []
+var _inis := 0.0
+var _suren: Kisi
+var _tuttu := false
+var _takma := 0.0
+var _aku_araba := Resim.dur("dunya/aku_araba", 2)
+## Bütün çizimler; yol batıya gidiyorsa aynası.
+var _g := Node2D.new()
 var _hiz := 0.0
 var _motor_t := 0.0
 var _yol := 0.0
@@ -34,6 +52,8 @@ var _sars := 0.0
 var _isinma := 0.0
 var _ses := AudioStreamPlayer2D.new()
 var _isindi := false
+## Parça takıldıktan sonra çekiçlilerin sıradaki için bekleyeceği süre.
+var _bekleme := 0.0
 ## Geceyi arabada geçiren varken camdaki loş ışık.
 var _gece_isik: Sprite2D
 
@@ -43,20 +63,26 @@ func kur(o: Oyun) -> void:
 	kimlik = &"arac"
 	position.x = o.B.arac_x
 	z_index = -4
+	_g.scale.x = o.yy
+	add_child(_g)
+	_aku_araba.scale.x = -o.yy                              # yuvadan eve bakar
+	_aku_araba.z_index = 1
+	_aku_araba.visible = false
+	o.add_child(_aku_araba)
 	_ic = _katman("dunya/arac_ic")
 	o.manzara.isiksiz(_ic)
-	for i in 6:                                             # dört yolcu, Ece, lider
+	for i in 7:                                             # dört yolcu, Ece, lider, yoldaşlar (kabinde tek baş görünür)
 		var b := Sprite2D.new()
 		b.region_enabled = true
-		b.region_rect = Rect2(26, 26, 17, 14) if i < 4 else [Rect2(34, 26, 9, 14), Rect2(31, 26, 12, 14)][i - 4]
+		b.region_rect = Rect2(26, 26, 17, 14) if i < 4 else [Rect2(34, 26, 9, 14), Rect2(31, 26, 12, 14), Rect2(34, 26, 9, 14)][i - 4]
 		b.position = _bas_yeri(i)
 		b.visible = false
-		add_child(b)
+		_g.add_child(b)
 		_baslar.append(b)
 	_govde = _katman("dunya/arac", 5)
 	_isik = _katman("dunya/arac_isik")
 	o.manzara.isiksiz(_isik)
-	_far = o.manzara.lamba(self, Vector2(72, -18), 84, Color("f5c56a"), 0.85)
+	_far = o.manzara.lamba(_g, Vector2(72, -18), 84, Color("f5c56a"), 0.85)
 	_huzme = Resim.dur("dunya/far_huzme")
 	_huzme.centered = false
 	_huzme.offset = Vector2.ZERO
@@ -64,13 +90,13 @@ func kur(o: Oyun) -> void:
 	_huzme.z_index = 2
 	_huzme.visible = false
 	o.manzara.isiksiz(_huzme)
-	add_child(_huzme)
-	_gece_isik = o.manzara.lamba(self, Vector2(-9, -41), 45, Color("f5a942"), 0.75)
+	_g.add_child(_huzme)
+	_gece_isik = o.manzara.lamba(_g, Vector2(-9, -41), 45, Color("f5a942"), 0.75)
 	_gece_isik.visible = false
 	_parca = Resim.dur("dunya/arac_parca", 3)
 	_parca.position = Vector2(-90, 1)                       # öbür yanında sandık durur
 	_parca.z_index = 3
-	add_child(_parca)
+	_g.add_child(_parca)
 	_egzoz.position = Vector2(-66, -8)
 	_egzoz.amount = 12
 	_egzoz.lifetime = 1.5
@@ -83,7 +109,7 @@ func kur(o: Oyun) -> void:
 	_egzoz.scale_amount_min = 2.0
 	_egzoz.scale_amount_max = 4.0
 	_egzoz.color = Color(0.62, 0.6, 0.56, 0.4)
-	add_child(_egzoz)
+	_g.add_child(_egzoz)
 	_ses.stream = (load("res://assets/ses/motor.ogg") as AudioStreamOggVorbis).duplicate()
 	(_ses.stream as AudioStreamOggVorbis).loop = true
 	_ses.max_distance = 900.0
@@ -100,18 +126,18 @@ func kur(o: Oyun) -> void:
 func _katman(yol: String, kare := 1) -> Sprite2D:
 	var s := Resim.dur(yol, kare)
 	s.position.y = 2
-	add_child(s)
+	_g.add_child(s)
 	return s
 
 
 ## Yan camlarda birer baş; kabinde lider direksiyonda, Ece yanında.
 func _bas_yeri(i: int) -> Vector2:
-	return Vector2(CAM[i], -41) if i < 4 else [Vector2(17, -38), Vector2(26, -38)][i - 4]
+	return Vector2(CAM[i], -41) if i < 4 else [Vector2(17, -38), Vector2(26, -38), Vector2(11, -39)][i - 4]
 
 
 ## Tekerde ve motorda çekiçliler burnun önünde, camda kasanın ortasında çalışır.
 func is_x() -> float:
-	return position.x + [45.0, 52.0, -18.0][mini(asama, 2)]
+	return position.x + oyun.yy * [45.0, 52.0, -18.0][mini(asama, 2)]
 
 
 func vuruldu() -> void:
@@ -119,7 +145,12 @@ func vuruldu() -> void:
 
 
 func calisir() -> bool:
-	return asama >= PARCA.size()
+	return asama >= PARCA.size() and (aku == TAKILI or not oyun.B.aku)
+
+
+## Araç yerleşimin kapısında bozuldu: onarım, binme ve gidiş hep orada.
+func evde() -> bool:
+	return oyun.B.arac_x == oyun.B.kapi_x
 
 
 func kapida() -> bool:
@@ -134,9 +165,16 @@ func _yoldaki() -> int:
 	return oyun.kisiler.filter(func(k: Kisi) -> bool: return k.yolcu).size()
 
 
-## Kişinin başında yolcu yuvası çıkar mı.
+## Kişinin başında yolcu yuvası çıkar mı. Araç evdeyse yer, yuva patladığı an verilir; kişi araç hazır olunca biner.
 func yolcu_alir() -> bool:
+	if evde():
+		return oyun.yuva_yok and not oyun.gece and not geliyor and bos_koltuk() > 0
 	return kapida() and oyun.yuva_yok and not oyun.gece and oyun.gun_kalan() > oyun.A.alaca and bos_koltuk() > 0
+
+
+## Yer verilen kişi şimdi gelip binsin mi.
+func binilir() -> bool:
+	return kapida() and not (evde() and oyun.gece)
 
 
 ## Bu çekiçli bugün hava kararmadan başına gelip çalışabilir mi.
@@ -146,14 +184,17 @@ func yetisir(k: Kisi) -> bool:
 
 
 ## Sıradaki parçanın parası çantada ve lider yakındayken çekiçliler eve dönmez, burada bekler.
+## Parça yeni takıldıysa ve eve dönecek vakit varsa para için de bir süre beklerler.
 func basinda_bekle(k: Kisi) -> bool:
-	return not calisir() and kalan <= 0.0 and absf(k.position.x - position.x) < 300.0 \
-		and absf(oyun.lider.position.x - position.x) < oyun.A.arac_basi and oyun.lider.canta + odeme.dolu + odeme.yolda >= odeme.bedel
+	if evde() or calisir() or kalan > 0.0 or absf(k.position.x - position.x) >= 300.0:
+		return false
+	return _bekleme > 0.0 and oyun.gun_kalan() > oyun.A.alaca * 0.7 + absf(position.x) / oyun.A.koylu_hiz \
+		or absf(oyun.lider.position.x - position.x) < oyun.A.arac_basi and oyun.lider.canta + odeme.dolu + odeme.yolda >= odeme.bedel
 
 
 ## Akşam eve dönmeyip arabada mı yatacak.
 func siginak(k: Kisi) -> bool:
-	if calisir():
+	if calisir() or evde():
 		return false
 	var uzak := absf(k.position.x - position.x)
 	return k.isim == self and uzak < absf(k.position.x) or uzak < 120.0 and (kalan > 0.0 or k.icerde or oyun.gece or oyun.akin_var() or basinda_bekle(k))
@@ -165,10 +206,10 @@ func isinir() -> bool:
 
 
 func _acik() -> bool:
-	if oyun.gece:
+	if oyun.gece or geliyor:
 		return false
 	if not calisir():
-		return kalan <= 0.0 and oyun.seviye(&"K") >= 2 and oyun.kisiler.any(yetisir)
+		return asama < PARCA.size() and kalan <= 0.0 and oyun.seviye(&"K") >= 2 and oyun.kisiler.any(yetisir)
 	return kapida() and oyun.yuva_yok and _yoldaki() == 0 and (not yolcular.is_empty() or oyun.koylu_sayisi() == 0)
 
 
@@ -185,15 +226,19 @@ func _odendi() -> void:
 func bitir(_kisi: Kisi) -> void:
 	var ad := PARCA[asama]
 	asama += 1
+	_bekleme = oyun.A.arac_bekleme
 	_sars = 0.3
-	oyun.toz(position.x + (45.0 if asama < 3 else 0.0))
-	oyun.kirinti(Vector2(position.x + (45.0 if asama < 3 else 0.0), -26), [Color("ffe9a0"), Color("e08f42")], 9, 90.0)
+	var x := position.x + (45.0 * oyun.yy if asama < 3 else 0.0)
+	oyun.toz(x)
+	oyun.kirinti(Vector2(x, -26), [Color("ffe9a0"), Color("e08f42")], 9, 90.0)
 	oyun.ses.cal(&"build_done", position.x)
 	oyun.ses.cal(&"parca", position.x)
 	if asama == 2:                                          # motor bir kez öksürür
 		_egzoz.emitting = true
 		create_tween().tween_callback(func() -> void: _egzoz.emitting = calisir()).set_delay(0.7)
-	if calisir():
+	if calisir() and evde():
+		_hazir()
+	elif calisir():
 		_far_yak(true)
 		for k: Kisi in oyun.kisiler.duplicate():
 			if k.rol == Kisi.CEKIC and absf(k.position.x - position.x) < 80.0:
@@ -201,6 +246,16 @@ func bitir(_kisi: Kisi) -> void:
 		oyun.ses.cal(&"arac_kalkis", position.x)
 	tazele()
 	oyun.olay.emit(&"bitti", ad)
+
+
+## Kapıda bozulan araç yürür oldu: farlar bir kez yanar, yer verilenler gelir.
+func _hazir() -> void:
+	_far_yak(true)
+	create_tween().tween_callback(func() -> void:
+		if not gidiyor and not isinir():
+			_far_yak(false)).set_delay(1.6)
+	oyun.ses.cal(&"arac_kalkis", position.x)
+	oyun.olay.emit(&"kapida", &"")
 
 
 func _al(k: Kisi, nereye: Array[StringName]) -> void:
@@ -242,11 +297,20 @@ func _basamak(k: Figur) -> void:
 	tw.chain().tween_callback(s.queue_free)
 
 
-func ece_bindi(e: Figur) -> void:
+## Akşam oldu, araç evde: binenler iner, yerleri durur, sabah yeniden biner.
+func indir() -> void:
+	for r in yolcular:
+		oyun._kisi_yap(position.x - 20.0 * oyun.yy, r).yolcu = true
+	yolcular.clear()
+	tazele()
+
+
+## Ece (4) ya da yoldaş (6) kabine oturur.
+func one_bindi(e: Figur, yer: int) -> void:
 	_basamak(e)
 	oyun.ses.cal(&"kapi", position.x, 1.08)
 	tazele()
-	otur(4)
+	otur(yer)
 
 
 ## Farlar iki kez kırpışıp yanar.
@@ -279,6 +343,138 @@ func git() -> void:
 	otur(5)
 
 
+## Bölgeye giriş: yolcularla birlikte yoldan gelir, `arac_x`te durur.
+func gel(kimler: Array[StringName]) -> void:
+	geliyor = true
+	yolcular = kimler
+	position.x = oyun.B.varis_x
+	_far_acik = true
+	tazele()
+
+
+## Varışı kısaltır.
+func atla() -> void:
+	position.x = oyun.B.arac_x
+
+
+func _gelis(dt: float) -> void:
+	var yol := absf(position.x - oyun.B.arac_x)
+	_hiz = minf(140.0, sqrt(maxf(300.0, 150.0 * yol)))
+	position.x = move_toward(position.x, oyun.B.arac_x, _hiz * dt)
+	_yol += _hiz * dt
+	_govde.frame = 3 + int(_yol / 7.0) % 2
+	if yol < 150.0:                                         # motor tekler, ışıklar gider gelir
+		_isik.visible = fmod(yol, 40.0) > 14.0
+	if position.x != oyun.B.arac_x:
+		return
+	geliyor = false
+	_hiz = 0.0
+	_far_acik = false
+	_ses.stop()
+	_tasinan.append_array(yolcular)
+	yolcular.clear()
+	_inis = 0.7
+	oyun.ses.cal(&"parca", position.x, 0.7)
+	oyun._duman(Vector2(position.x + 50.0 * oyun.yy, -34), 22, 2.2, 9.0, 2.6, 0.5).modulate = Color(2.6, 2.6, 2.7)   # buhar, bozulan burnu örter
+	tazele()
+
+
+## Gelenler tek tek iner.
+func _indir_sirayla(dt: float) -> void:
+	_inis -= dt
+	if _inis > 0.0:
+		return
+	_inis = 0.55
+	oyun._kisi_yap(position.x - 30.0 * oyun.yy, _tasinan.pop_front())
+	oyun.ses.cal(&"kapi", position.x)
+
+
+# --- Akü ---
+
+## Yuva patladı: akü yıkıntının dibinde.
+func aku_cik() -> void:
+	aku = YOLDA
+	aku_x = oyun.B.yuva_x - 70.0 * oyun.yy
+	_aku_koy()
+
+
+func _aku_koy() -> void:
+	_aku_araba.visible = aku == YOLDA
+	_aku_araba.position = Vector2(aku_x, 1)
+	_aku_araba.frame = int(absf(aku_x) / 5.0) % 2
+
+
+## Hava kararmadan araca varıp takılabilir mi; varamayacaksa evin önünde bırakılır.
+func _aku_yetisir(x: float) -> bool:
+	return not oyun.gece and oyun.gun_kalan() > absf(x - position.x) / oyun.A.araba_hizi + 8.0
+
+
+## Şimdi biri gidip alsın mı: araca götürülecekse ya da takılacaksa.
+func _aku_isi() -> bool:
+	return aku == YOLDA and not oyun.gece and not oyun.akin_var() and (absf(aku_x - position.x) > AKU_YERI + 1.0 or asama >= PARCA.size()) \
+		and (_aku_yetisir(aku_x) or aku_x * oyun.yy > 100.0 and oyun.gun_kalan() > oyun.A.alaca)
+
+
+func _aku_isle() -> void:
+	if _suren != null and (not is_instance_valid(_suren) or not oyun.kisiler.has(_suren) or _suren.yarali or _suren.icerde or _suren.rol == Kisi.BASIBOS):
+		_suren = null
+	if _suren != null or not _aku_isi():
+		return
+	_tuttu = false
+	_takma = 0.0
+	var en := INF
+	for k in oyun.kisiler:                                  # en yakın çekiçli, yoksa aletsiz, o da yoksa silahlı
+		var m: float = absf(k.position.x - aku_x) + {Kisi.CEKIC: 0.0, Kisi.BOS: 9000.0, Kisi.SILAH: 18000.0}.get(k.rol, INF)
+		if m < en and not k.yarali and not k.icerde and not k.kulede:
+			en = m
+			_suren = k
+	if _suren != null:
+		_suren.isim = null
+
+
+## Aküyü getirenin adımı; true ise kişi başka iş yapmaz.
+func suruyor(k: Kisi, dt: float) -> bool:
+	if k != _suren or aku != YOLDA:
+		return false
+	var araca := position.x + AKU_YERI * oyun.yy
+	if not _tuttu:
+		if not _aku_isi():
+			_suren = null
+			return false
+		_tuttu = k.yola(aku_x + SUREN * oyun.yy, dt, oyun.A.koylu_hiz)
+		return true
+	var hedef := araca
+	if not _aku_yetisir(aku_x):
+		if aku_x * oyun.yy <= 60.0:                         # yerleşimin içinde: sabaha kadar burada durur
+			_suren = null
+			return false
+		hedef = 60.0 * oyun.yy
+	if aku_x != hedef:
+		aku_x = move_toward(aku_x, hedef, oyun.A.araba_hizi * dt)
+		k.position.x = aku_x + SUREN * oyun.yy
+		k.bak(-oyun.yy)
+		k.oynat(&"walk")
+		if int(aku_x / 78.0) != int((aku_x + oyun.yy * oyun.A.araba_hizi * dt) / 78.0):
+			oyun.ses.cal(&"gicir", aku_x, oyun.zar.randf_range(0.9, 1.1))
+		_aku_koy()
+		return true
+	if hedef != araca or asama < PARCA.size():
+		_suren = null
+		return false
+	k.oynat(&"work" if k.cizim.sprite_frames.has_animation(&"work") else &"idle")
+	_takma += dt
+	if _takma >= oyun.B.is_yuku[&"aku"]:
+		aku = TAKILI
+		_suren = null
+		_aku_koy()
+		_sars = 0.3
+		oyun.ses.cal(&"parca", position.x)
+		oyun.olay.emit(&"bitti", &"aku")
+		_hazir()
+		tazele()
+	return true
+
+
 ## Kayıtta: yoldayken kapanırsa çekiçliler kapıda iner.
 func tasinanlar() -> Array[StringName]:
 	return _tasinan
@@ -294,7 +490,14 @@ func _physics_process(dt: float) -> void:
 	if oyun.vitrin or oyun.bitti:
 		return
 	_kasa(dt)
+	if geliyor:
+		_gelis(dt)
+		return
+	if evde() and not _tasinan.is_empty():
+		_indir_sirayla(dt)
+	_aku_isle()
 	if not calisir():
+		_bekleme -= dt
 		return
 	if kapida():
 		_kontak_isle()
@@ -310,11 +513,11 @@ func _physics_process(dt: float) -> void:
 	var once := _yol
 	_yol += _hiz * dt
 	if gidiyor and int(_yol / 34.0) != int(once / 34.0):
-		oyun.kirinti(Vector2(position.x - 50.0, -1), [Color("87664a"), Color("6b4e38")], 4, 46.0)
+		oyun.kirinti(Vector2(position.x - 50.0 * oyun.yy, -1), [Color("87664a"), Color("6b4e38")], 4, 46.0)
 	_govde.frame = 3 + int(_yol / 7.0) % 2
 	if kapida():
 		for r in _tasinan:
-			oyun._kisi_yap(position.x + 84.0, r)
+			oyun._kisi_yap(position.x + 84.0 * oyun.yy, r)
 		_tasinan.clear()
 		oyun.olay.emit(&"kapida", &"")
 		_far_yak(false)
@@ -347,43 +550,48 @@ func _kasa(dt: float) -> void:
 		b.offset.y = y - 2.0
 
 
-## Çalışan motor sürüyü çeker: kapıda beklerken batıdan ara ara tek zombi gelir.
+## Çalışan motor sürüyü çeker: kapıda beklerken araç yanından ara ara tek zombi gelir (`motor_ara` 0 ise gelmez).
 func _motor(dt: float) -> void:
-	if not oyun.yuva_yok or oyun.gece or oyun.gun_kalan() < oyun.A.alaca:
+	if oyun.B.motor_ara <= 0.0 or not oyun.yuva_yok or oyun.gece or oyun.gun_kalan() < oyun.A.alaca:
 		return
 	_motor_t += dt
 	if _motor_t >= oyun.B.motor_ara:
 		_motor_t = 0.0
-		oyun.zombi_yap(minf(-oyun.A.dogus, oyun.lider.position.x - oyun.A.liderden_uzak), &"yuruyen")
+		oyun.zombi_yap(-oyun.yy * maxf(oyun.A.dogus, oyun.A.liderden_uzak - oyun.lider.position.x * oyun.yy), &"yuruyen")
 
 
 func tazele() -> void:
-	_govde.frame = mini(asama, 3)
-	_ic.visible = calisir()
+	var yurur := calisir() or geliyor
+	_govde.frame = 3 if geliyor else mini(asama, 3)
+	_ic.visible = yurur
 	for n: Sprite2D in [_isik, _far, _huzme]:
-		n.visible = calisir() and _far_acik
+		n.visible = yurur and _far_acik
 	_isik.visible = _isik.visible or oyun.vitrin
-	_egzoz.emitting = calisir() and not oyun.vitrin
+	_egzoz.emitting = yurur and not oyun.vitrin
 	_gece_isik.visible = not calisir() and oyun.kisiler.any(func(k: Kisi) -> bool: return k.icerde and absf(k.position.x - position.x) < 120.0)
 	_parca.visible = kalan > 0.0 and not calisir()
 	_parca.frame = mini(asama, 2)
 	if odeme.dolu + odeme.yolda == 0:
-		odeme.ad = &"kontak" if calisir() else PARCA[asama]
+		odeme.ad = &"kontak" if calisir() else PARCA[mini(asama, PARCA.size() - 1)]
 		odeme.bedel = oyun.B.bedel[odeme.ad]
-		odeme.position.x = 34.0 if calisir() else 0.0      # sürücü kapısı
+		odeme.position.x = 34.0 * oyun.yy if calisir() else 0.0      # sürücü kapısı
 		odeme.ara = oyun.A.kontak_ara if calisir() else 0.0
-	for i in 6:
+	for i in 7:
 		var ad := ""
-		if i < 4:
+		if not yurur:                                       # bozuk aracın içi boş
+			pass
+		elif i < 4:
 			var l := yolcular + _tasinan
 			if i < l.size():
 				ad = Resim.ROL[l[i]]
 		elif i == 4 and oyun.ece.bindi:
 			ad = "ece"
-		elif i == 5 and gidiyor:
+		elif i == 5 and (gidiyor or geliyor):
 			ad = "player"
+		elif i == 6 and oyun.yoldaslar.any(func(y: Yoldas) -> bool: return y.bindi):
+			ad = Yoldas.CIZIM[oyun.yoldaslar[0].ad][0]
 		_baslar[i].visible = ad != ""
 		if ad != "":
 			_baslar[i].texture = load("res://assets/karakter/%s_idle.png" % ad)
-	if calisir() and not oyun.vitrin and not _ses.playing:
+	if yurur and not oyun.vitrin and not _ses.playing:
 		_ses.play.call_deferred()

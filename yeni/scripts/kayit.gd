@@ -2,8 +2,9 @@ class_name Kayit
 ## Tek kayıt dosyası. Önce geçici dosyaya yazılır ki yarım kalan yazma eski kaydı bozmasın.
 
 ## 1: 2.0.0 denemesi (3 günlük dilim, bölge alanı yok). 2: bölge, baskın ve araç; yola çıkınca `giris` (sonraki bölgeye giriş durumu).
-const SURUM := 2
-const SURUMLER: Array[float] = [1.0, 2.0]
+## 3: yoldaşlar, öğrenilen yapılar, yaralılar, akü. Eski kayıtlarda bunlar yoktur, boş sayılır.
+const SURUM := 3
+const SURUMLER: Array[float] = [1.0, 2.0, 3.0]
 
 static var yol := "user://kayit.json"
 

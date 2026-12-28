@@ -46,8 +46,10 @@ func _bekle(sn: float) -> void:
 	await get_tree().create_timer(sn).timeout
 
 
-func _yeni() -> void:
-	ana.basla(false)
+func _yeni(bolge := 1) -> void:
+	if bolge > 1:
+		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = [], canta = 6.0}})
+	ana.basla(bolge > 1)
 	o = ana.oyun
 	ana.arayuz._perde.visible = false
 
@@ -499,7 +501,7 @@ func s_far_gece() -> void:
 
 
 func s_mola() -> void:
-	ana._mola({yolcular = ["cekic", "silah", "silah", "bos"], canta = 9.0})
+	ana._mola({yolcular = ["cekic", "silah", "silah", "bos"], canta = 9.0}, 1)
 	o = ana.oyun
 	ana.arayuz._perde.visible = false
 	await _bekle(1.5)
@@ -589,3 +591,157 @@ func s_kontak_isinir() -> void:
 	await _bekle(1.25)
 	await _cek("kontak_a")
 	_ode(false)
+
+
+# --- 2. bölge ---
+
+func _b2() -> void:
+	_yeni(2)
+	o.arac.atla()
+	await _bekle(0.3)
+	for k: Kisi in o.kisiler.duplicate():
+		if k.rol != Kisi.BASIBOS:
+			o.kisiler.erase(k)
+			k.queue_free()
+	o.ece.soylenen.append_array([&"acilis", &"hastane"])
+
+
+func _b2_kamp() -> void:
+	await _b2()
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"RE"])
+	var l := o.yoldasi(&"leyla")
+	l.hal = Yoldas.EVDE
+	l.visible = true
+	l.position.x = 260.0
+	l._kapi_ciz()
+	o.ogrenilen.assign([&"RE"])
+	for s in Yoldas.TANISMA:
+		o.ece.soylenen.append(s)
+	_ece(140, 3)
+
+
+func s_b2_varis() -> void:
+	_yeni(2)
+	await _bekle(4.6)
+	await _cek("b2_varis_yol")
+	await _bekle(3.4)
+
+
+func s_b2_kapi() -> void:
+	await _b2()
+	_lider(-1430, 6)
+	_saat(1, 0.3)
+	await _bekle(0.9)
+	await _cek("b2_kapi_kapali")
+	o.yoldasi(&"leyla").cik()
+	await _bekle(2.2)
+
+
+func s_b2_karyola() -> void:
+	await _b2()
+	_lider(-1200, 6, -1)
+	_saat(1, 0.35)
+	var l := o.yoldasi(&"leyla")
+	o.ece.soylenen.append(&"kapi")
+	l.cik()
+	l.position.x = -1275.0
+	await _bekle(1.6)
+
+
+func s_b2_revir() -> void:
+	await _b2_kamp()
+	for i in 2:
+		_kisi(Kisi.SILAH, 300.0 + 20.0 * i)
+		o.kisiler[-1].vurul()
+	_kisi(Kisi.CEKIC, 180)
+	_lider(230, 8)
+	_saat(3, 0.4)
+	await _bekle(2.0)
+
+
+func s_b2_kamp() -> void:
+	await _b2_kamp()
+	for i in 3:
+		_kisi([Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH][i], 40.0 * i)
+	_lider(30, 8, -1)
+	_saat(3, 0.4)
+	await _bekle(2.0)
+
+
+func s_b2_tukuren() -> void:
+	await _b2_kamp()
+	for i in 3:
+		_kisi(Kisi.SILAH, -235.0 + 22.0 * i)
+	_lider(-190, 8, -1)
+	o.lider.mermi = 0
+	_gece(3, 30.0)
+	o.zombi_yap(-392.0, &"tukuren")
+	o.zombiler[-1].can = 99
+	o.zombi_yap(-450.0, &"yuruyen")
+	for k in o.kisiler:
+		k.set_physics_process(false)
+	await _bekle(1.35)
+	await _cek("b2_tukuren_hazir")
+	await _bekle(0.75)
+
+
+func s_b2_aku() -> void:
+	await _b2_kamp()
+	_saat(4, 0.4)
+	o.yuvayi_yik(o.B.yuva_x)
+	o.arac.aku_x = -760.0
+	o.arac._aku_koy()
+	_kisi(Kisi.CEKIC, -770)
+	_lider(-700, 8, -1)
+	await _bekle(1.6)
+
+
+func s_b2_yuva() -> void:
+	await _b2()
+	_lider(-1900, 6, -1)
+	o.lider.mermi = 0
+	_saat(2, 0.4)
+	await _bekle(1.2)
+
+
+func s_b2_arac() -> void:
+	await _b2_kamp()
+	_saat(4, 0.4)
+	o.yuvayi_yik(o.B.yuva_x)
+	o.arac.asama = 3
+	o.arac.aku = Arac.TAKILI
+	o.arac.yolcular.assign([Kisi.CEKIC, Kisi.SILAH])
+	o.arac.tazele()
+	o.arac._aku_koy()
+	o.arac._far_yak(true)
+	_kisi(Kisi.SILAH, 500)
+	_kisi(Kisi.BOS, 470)
+	_ece(596, 3)
+	o.arac.aku = Arac.YOLDA                                 # iki kişiye yer verildi, akü bekleniyor
+	for k: Kisi in o.kisiler.slice(-2):
+		k.yolcu = true
+	await _bekle(0.5)
+	await _cek("b2_yer_verildi")
+	for k: Kisi in o.kisiler.slice(-2):
+		k.yolcu = false
+	o.arac.aku = Arac.TAKILI
+	_lider(520, 8)
+	await _bekle(1.2)
+
+
+func s_b2_gidis() -> void:
+	await s_b2_arac()
+	o.arac.yolcular.append(Kisi.SILAH)
+	o.ece.bindi = true
+	o.ece.visible = false
+	o.yoldasi(&"leyla").bindi = true
+	o.yoldasi(&"leyla").visible = false
+	o.yola_cik()
+	await _bekle(5.0)
+
+
+func s_b2_mola() -> void:
+	ana._mola({yolcular = ["cekic", "silah", "silah", "bos"], canta = 9.0, gelenler = ["leyla"]}, 2)
+	o = ana.oyun
+	ana.arayuz._perde.visible = false
+	await _bekle(1.5)

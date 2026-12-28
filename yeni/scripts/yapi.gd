@@ -1,7 +1,8 @@
 class_name Yapi
 extends IsYeri
 ## Yerleşimdeki yapı ya da kesilecek ağaç. Ödenir, kişiler yapar, bitince `seviye` artar.
-## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar; FI direk ve dibindeki fıçı.
+## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar; FI direk ve dibindeki fıçı; RE revir.
+## İkinci harf E yuva yanı, W araç yanı.
 
 const DUVAR := preload("res://assets/yapi/duvar_ic.png")
 const DUVAR_TAS := preload("res://assets/yapi/duvar_dis.png")
@@ -50,6 +51,10 @@ func kur(o: Oyun, ad: StringName) -> void:
 		&"FI":
 			_ana = Resim.dur("yapi/direk")
 			_ana.offset.x = 14
+		&"RE":
+			_ana = Resim.dur("yapi/revir")
+			_ana.position.y = 2
+			_fenerler.append(o.manzara.lamba(self, Vector2(0, -30), 60, Color("f5c98a"), 0.8))
 		&"AE1", &"AW2": _ana = Resim.dur(o.B.agaclar[0], 2)
 		&"AE2", &"AW1": _ana = Resim.dur(o.B.agaclar[1], 2)
 		_:
@@ -311,6 +316,9 @@ func tazele() -> void:
 	if tezgah_mi():
 		_kazik.visible = _kazik.visible and not kuruluyor
 		_kes(_ana, ilerleme if kuruluyor else 1.0, mini(raf, 3), 4)
+	elif kimlik == &"RE":
+		_kes(_ana, ilerleme if kuruluyor else 1.0)
+		_fenerler[0].visible = seviye > 0
 	elif duvar_mi():
 		if ic_duvar_mi():
 			_ana.texture = DUVAR_TAS if seviye > 1 else DUVAR

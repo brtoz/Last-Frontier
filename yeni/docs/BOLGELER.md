@@ -1,11 +1,11 @@
 # Beş bölge, tek sayfa
 
-Her bölgede aynı iskelet var: yeni bir ateş, bir zombi yuvası, onarılacak bir araç. Her bölge buna **bir kişi, bir yenilik, bir tehlike** ekler. Yanınızda dört kişi ve çantanızdaki hurda gelir; yerleşim sıfırdan kurulur, geri dönülmez. Ece bütün yol boyunca telsizin başındadır. **Yalnız 5. bölge iskeletten ayrılır:** yolun sonudur; onarılacak araç yoktur, yuvanın yerinde Denek 0 durur, bölge iki ödeme yerinden biriyle biter.
+Her bölgede aynı iskelet var: yeni bir ateş, bir zombi yuvası, onarılacak bir araç. Her bölge buna **bir kişi, bir yenilik, bir tehlike** ekler. Yanınızda dört kişi ve çantanızdaki hurda gelir; yerleşim sıfırdan kurulur, geri dönülmez. Bulunan kişiler (Leyla, Kemal, Selim) ve öğrenilen yapılar da sizinle gelir. Ece bütün yol boyunca telsizin başındadır. **Yalnız 5. bölge iskeletten ayrılır:** yolun sonudur; onarılacak araç yoktur, yuvanın yerinde Denek 0 durur, bölge iki ödeme yerinden biriyle biter.
 
 | | Kim | Yenilik | Yeni tehlike | Nasıl görünür |
 |---|---|---|---|---|
 | **1. Orman kenarı** | **Ece**, telsizci | **Baskın:** bayrağı çek, fıçıyı yuvaya götür | **Koşan** | Sonbahar ormanı, sis, alçak güneş |
-| **2. Hastane** | **Leyla**, doktor | **Revir:** vurulan kişi kampa kaçmaz, sabah aletiyle ayağa kalkar | **Tüküren:** duvarın üstünden uzağa vurur | Soluk beyaz bina, demir parmaklık, yağmur |
+| **2. Hastane** | **Leyla**, doktor | **Revir:** vurulan kişi kampa kaçmaz, sabah aletiyle ayağa kalkar (iki yatak) | **Tüküren:** duvarın üstünden arkadaki insanı vurur, yapıya dokunmaz | Soluk beyaz bina, demir parmaklık, yağmur |
 | **3. Kontrol noktası** | **Kemal**, makine ustası | **Projektör:** gece yolu aydınlatır, ışıktaki zombi yavaşlar | **İri:** duvarları kırar | Çamlar, paslı hangar, gözetleme kulesi |
 | **4. Sanayi** | **Selim**, kalabalık bir topluluğun başı | **Komşu:** hurda verirsen adamları bir gece senin duvarında durur | **Borudan çıkan:** duvarın içinden gelir, kapağı kapatmak gerekir | Tuğla fabrika, silolar, turuncu duman |
 | **5. Yer altı** | **Atlas'ın sırrı** | **Işık:** güneş yok; jeneratöre attığın hurda kadar gündüz olur | **Denek 0:** tek, büyük, geri dönen | Beton kemerler, soğuk ışık, sonunda aydınlık kapı |
@@ -33,10 +33,16 @@ Yazıyla değil, görülen bir şeyle ve tek cümleyle.
 Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telleri, çitler ve süs kalabalığı çıkar, boşluk kalır.
 
 ## Sıra ve sınır
-- Önce 1. bölge baştan sona biter ve telefonda denenir. Öteki bölgeler birer birer, her biri bir öncekinin üstüne yapılır.
+- 1. ve 2. bölge baştan sona oynanır (`TASARIM.md`, bölüm 18 ve 19); 2. bölge telefonda denenmedi. Öteki bölgeler birer birer, her biri bir öncekinin üstüne yapılır.
 - Bölge başına en çok bir yeni kural (yapı, komşu, ışık gibi), bir yeni zombi, Ece'yle birlikte 6-10 kısa cümle.
 - Süre hedefi bölge başına 20-30 dakika, oyunun tamamı yaklaşık 2-2,5 saat.
 
-## Açık sorular (2. bölgeden önce kullanıcıya sorulacak)
-1. Leyla, Kemal ve Selim bulundukları bölgeden sonra bizimle gelir mi? Gelirlerse Ece gibi ayrı yerleri mi olur, dört koltuktan birini mi tutarlar?
-2. Bir bölgede öğrenilen yapı (revir, projektör) sonraki bölgelerde de kurulabilir mi, yoksa yalnız kendi bölgesinde mi kalır?
+## Bölgeler arası kurallar (kullanıcı kararı, karar 126)
+- **Kişiler bizimle gelir.** Leyla, Kemal ve Selim kendi bölgeleri bitince araca kendileri biner. Dört koltuktan yer tutmaz, nüfusa sayılmaz, vurulmazlar; kampta görünür, ara sıra kısa bir söz söylerler.
+- **Öğrenilen yapı sonraki bölgelerde de kurulur**, yine hurdayla. Yeni bölgenin verisine yapının yeri, bedeli ve işi yazılır; sonraki bölgeler buna göre daha zor ayarlanır.
+
+## Yeni bölge eklerken
+`data/bolge<no>.tres` dosyası eklenince önceki bölgenin sonu oraya bağlanır; dosya yarımken eklenmemelidir. Yuva hangi yandaysa `yuva_yani` onu söyler, harfler (DE, DW) yuva yanına göredir. Eksik arka plan katmanı 1. bölgeden gelir. Yeni kişi `yoldas.gd` içinde `CIZIM` ve gerekiyorsa `YANI` satırı ister.
+
+## Açık soru
+Karargâh yıkılınca bugün kayıt silinir ve oyun 1. bölgeden başlar. 2. bölgede kaybeden 20-25 dakikasını yeniden oynar. Öneri: araç bölgeye vardığında kayıt ayrılsın, kaybeden o bölgenin varışından başlasın.

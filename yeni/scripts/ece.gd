@@ -2,8 +2,6 @@ class_name Ece
 extends Figur
 ## Telsizci Ece: ilk gün feneriyle önden yürür, gerekli yerde bekler. Oyunu durdurmaz, dövüşmez, vurulmaz.
 
-const ADIMLAR: Array[StringName] = [&"iskele", &"cekic_yeri", &"kamp", &"cekic", &"enkaz", &"duvar", &"bitti"]
-
 ## Ateşin yanındaki yeri (ateşe göre).
 const OCAK := -51.0
 ## Çantada bu kadar hurda varken kampı hatırlatır.
@@ -12,6 +10,8 @@ const CAGRI_CANTA := 10
 ## Ön koltukta oturuyor.
 var bindi := false
 var sira := 0
+## İlk gün götürdüğü yerler, sırayla (`Bolge.rehber`).
+var adimlar: Array[StringName] = []
 var soylenen: Array[StringName] = []
 var _hedef_sira := -1
 var _hedef_x := 0.0
@@ -26,16 +26,24 @@ var _fener: Sprite2D
 
 
 func _ready() -> void:
+	adimlar.assign(oyun.B.rehber.keys())
+	adimlar.append(&"bitti")
 	kur(oyun, &"kisi")
 	cizim.sprite_frames = Resim.karakter("ece", Resim.ECE)
 	cizim.play(&"idle")
 	_fener = oyun.manzara.lamba(self, Vector2(6, -16), 58, Color("f5a942"), 1.0)
 
 
+## Bölgenin bir sözü, bir kez. Bölgenin kişisine ait olanı o söyler; o bölgede yazılmamışsa sessiz geçilir.
 func soyle(ad: StringName, kim: Node2D = null) -> void:
-	if soylenen.has(ad):
+	if soylenen.has(ad) or not oyun.B.sozler.has(ad):
 		return
 	soylenen.append(ad)
+	var y := oyun.yoldasi(oyun.B.yoldas)
+	if oyun.B.yoldasin_sozleri.has(ad) and y != null and oyun.gorunur_mu(y.position.x):
+		oyun.konus.emit(oyun.B.sozler[ad], y, false)
+		oyun.ses.cal(&"dialogue_open", y.position.x, 1.15)
+		return
 	if kim == null and not oyun.gorunur_mu(position.x):     # uzaktaysa telsizden duyulur
 		kim = oyun.lider
 	oyun.konus.emit(oyun.B.sozler[ad], kim if kim != null else self, kim != null)
@@ -43,11 +51,11 @@ func soyle(ad: StringName, kim: Node2D = null) -> void:
 
 
 func ocak() -> float:
-	return oyun.B.ates_x + OCAK
+	return oyun.B.ates_x + OCAK * oyun.yy
 
 
 func adim_adi() -> StringName:
-	return ADIMLAR[sira]
+	return adimlar[sira]
 
 
 func _tamam(ad: StringName) -> bool:
@@ -60,6 +68,8 @@ func _tamam(ad: StringName) -> bool:
 		&"enkaz":                                         # sökülen hurda lidere geçene dek bekler, yoksa duvara parasız gidilir
 			var sokuldu := o.enkazlar[0].katman < o.enkazlar[0].tam and not o.kisiler.any(func(k: Kisi) -> bool: return k.cep > 0)
 			return sokuldu or ((o.enkazlar[0].kalan > 0.0 or o.enkazlar[0].katman < o.enkazlar[0].tam) and o.lider.canta >= o.B.bedel[&"DE"])
+		&"hastane": return o.yoldasi(o.B.yoldas) == null or o.yoldasi(o.B.yoldas).hal != Yoldas.KAPALI
+		&"revir": return o.yapilar[&"RE"].seviye > 0 or o.yapilar[&"RE"].kalan > 0.0
 		&"duvar": return o.yapilar[&"DE"].seviye > 0 or o.yapilar[&"DE"].kalan > 0.0
 	return false
 
@@ -85,13 +95,13 @@ func adim(dt: float) -> void:
 		sira += 1
 		_bekledi = 0.0
 	if bindi:
-		position.x = oyun.arac.position.x + 20.0
+		position.x = oyun.arac.position.x + 20.0 * oyun.yy
 		return
 	if oyun.arac.kapida() and oyun.yuva_yok and not oyun.gece:  # gitme vakti: ön koltuğa oturur
-		if git(oyun.arac.position.x + 20.0, 105.0, dt):
+		if git(oyun.arac.position.x + 20.0 * oyun.yy, 105.0, dt):
 			bindi = true
 			visible = false
-			oyun.arac.ece_bindi(self)
+			oyun.arac.one_bindi(self, 4)
 			soyle(&"koltuk")
 		else:
 			oynat(&"walk")
@@ -101,7 +111,7 @@ func adim(dt: float) -> void:
 			soyle(&"aksam")
 		if git(34.0 if (oyun.gece or oyun.akin_var()) and oyun.yapilar[&"K"].seviye > 0 else ocak(), 105.0, dt):
 			bak(1)
-			oynat(&"idle" if oyun.gece or position.x > 0.0 else &"sit")
+			oynat(&"idle" if oyun.gece or absf(position.x) < 60.0 else &"sit")
 		else:
 			oynat(&"walk")
 		return
@@ -167,18 +177,20 @@ func _cagri_yeri(ad: StringName, l: Lider) -> float:
 			return 0.0 if is_inf(en) else en + 52.0 * signf(en)
 		&"silah":
 			var s := oyun.yapilar[&"ST"]
-			return s.position.x - 26.0 if eksik and kalan > 60.0 and oyun.yapi_acik(s) and l.canta >= oyun.B.bedel[&"silah"] else 0.0
+			return s.position.x - 26.0 * oyun.yy if eksik and kalan > 60.0 and oyun.yapi_acik(s) and l.canta >= oyun.B.bedel[&"silah"] else 0.0
 		&"direk":
 			var y := oyun.yapilar[&"FI"]
-			return y.position.x + 26.0 if y.kalan <= 0.0 and oyun.yapi_acik(y) and (l.canta >= y.odeme.bedel or oyun.arac.kapida()) else 0.0
+			return y.position.x + 26.0 * oyun.yy if y.kalan <= 0.0 and oyun.yapi_acik(y) and (l.canta >= y.odeme.bedel or oyun.arac.kapida()) else 0.0
 		&"arac":
 			if not oyun.arac.calisir() and kalan > 100.0 and oyun.arac.odeme.acik.call() and l.canta >= oyun.arac.odeme.bedel:
-				return oyun.B.arac_x - 60.0
+				return oyun.B.arac_x - 60.0 * oyun.yy
 	return 0.0
 
 
 ## Hedefe önden yürür; lider geride kalırsa durup fenerini kaldırır, gelmezse ateşe döner.
 func _yol_goster(l: Lider, hedef: float, dt: float) -> void:
+	if adim_adi() == &"hastane":
+		soyle(&"hastane")
 	var y := int(signf(hedef - position.x))
 	var geride := (position.x - l.position.x) * y       # + : lider arkada
 	if absf(hedef - position.x) < 1.0:

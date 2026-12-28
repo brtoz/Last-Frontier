@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 no = 1
+yuva_yani = 1
 gun_suresi = Array[float]([225.0, 180.0, 165.0])
 gece_suresi = Array[float]([75.0, 95.0, 105.0, 105.0, 105.0, 105.0, 105.0, 105.0, 105.0, 130.0])
 baslangic_x = -800.0
@@ -98,6 +99,7 @@ gezenler = Array[Array]([[[110, 1], [165, -1]], [[20, 1], [60, -1], [100, 1], [1
 dalgalar = Array[Array]([[[4, 1, &"yuruyen"], [24, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [10, 1, &"yuruyen"], [16, -1, &"yuruyen"], [24, 1, &"yuruyen"], [30, -1, &"yuruyen"], [36, 1, &"yuruyen"], [42, 1, &"yuruyen"], [46, -1, &"yuruyen"]], [[3, 1, &"yuruyen"], [11, -1, &"yuruyen"], [16, 1, &"yuruyen"], [20, 1, &"kosan"], [24, -1, &"yuruyen"], [30, -1, &"yuruyen"], [35, -1, &"kosan"], [38, 1, &"yuruyen"], [45, 1, &"kosan"], [48, -1, &"yuruyen"], [53, 1, &"yuruyen"], [58, -1, &"yuruyen"], [66, -1, &"kosan"]]])
 yuva_bekcisi = 2
 kapi_x = -620.0
+mola_x = -1150.0
 ates_x = -101.0
 gelen_x = 600.0
 kapi_dibi = 580.0
@@ -135,8 +137,8 @@ yuva_dalga_artis = 0.5
 yuva_dalga_kisi = 3
 yuva_dalga_kisi_artis = 2
 akin = 2
-sonraki_dogu = 7
-sonraki_bati = 6
+sonraki_yuva = 7
+sonraki_arac = 6
 gece_artis = 1
 sert_gun = 7
 sert_artis = 5

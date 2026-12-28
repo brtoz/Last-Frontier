@@ -101,7 +101,7 @@ func _process(dt: float) -> void:
 	_zaman += dt
 	var g := _kok.get_viewport_rect().size
 	_kenar_payi(g)
-	var oyunda := oyun != null and not oyun.vitrin and _menu.get_child_count() == 0 and girdi.acik
+	var oyunda := oyun != null and not oyun.vitrin and not oyun.varis and _menu.get_child_count() == 0 and girdi.acik
 	for n: CanvasItem in [_cizim, _ode, _dur]:
 		n.visible = oyunda
 	if not oyunda and not (oyun != null and _balon.visible):

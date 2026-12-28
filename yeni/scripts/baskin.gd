@@ -52,7 +52,9 @@ func kur(o: Oyun) -> void:
 	_direk = o.yapilar[&"FI"]
 	position.x = _direk.position.x
 	z_index = 1
-	_araba.position = Vector2(-2, 1)
+	_araba.position = Vector2(-2 * o.yy, 1)
+	_araba.scale.x = o.yy                                   # yol batıya gidiyorsa araba da oraya bakar
+	_fitil.scale.x = o.yy
 	add_child(_araba)
 	o.manzara.kasvette_yan(o.manzara.lamba(_araba, Vector2(-14, -30), 64, Color("f5a942"), 0.55))
 	_asili = Resim.dur("dunya/fener")
@@ -101,15 +103,15 @@ func vakit_var() -> bool:
 ## Bayrak ödenebilir mi.
 func hazir() -> bool:
 	return fici_var() and evre == YOK and vakit_var() \
-		and oyun.rol_sayisi(Kisi.SILAH) >= oyun.A.baskin_en_az and oyun.rol_var(Kisi.CEKIC)
+		and oyun.saglam_sayisi(Kisi.SILAH) >= oyun.A.baskin_en_az and oyun.rol_var(Kisi.CEKIC)
 
 
 ## Kulesi olan yanın birinci silahlısı evde kalır; geriye az kişi kalıyorsa herkes gider.
 func gidecekler() -> Array[Kisi]:
 	var hepsi: Array[Kisi] = []
-	hepsi.assign(oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol == Kisi.SILAH and not k.yolcu))
+	hepsi.assign(oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol == Kisi.SILAH and not k.yolcu and not k.yarali))
 	var giden: Array[Kisi] = []
-	giden.assign(hepsi.filter(func(k: Kisi) -> bool: return oyun.seviye(&"KE" if k.yan > 0 else &"KW") == 0 or oyun.rol_sirasi(k) > 0))
+	giden.assign(hepsi.filter(func(k: Kisi) -> bool: return oyun.seviye(&"KE" if k.yan == oyun.yy else &"KW") == 0 or oyun.rol_sirasi(k) > 0))
 	return giden if giden.size() >= oyun.A.baskin_en_az else hepsi
 
 
@@ -144,14 +146,14 @@ func _physics_process(dt: float) -> void:
 	_bayrak_isle(dt)
 	_fener_isle()
 	_aski.visible = fici_var()
-	_aski.frame = mini(oyun.rol_sayisi(Kisi.SILAH), 3) if evre in [YOK, DONUS] else 0
+	_aski.frame = mini(oyun.saglam_sayisi(Kisi.SILAH), 3) if evre in [YOK, DONUS] else 0
 	_asili.modulate = Color.WHITE if evre != YOK or vakit_var() else Color(0.3, 0.27, 0.27)
 	odeme.uzaktan = _yakilir() and absf(oyun.lider.position.x - position.x) < oyun.A.fitil_gorunur
 	_yurur = false
 	if evre == YOK:
 		return
 	_t += dt
-	uyeler.assign(uyeler.filter(func(k: Variant) -> bool: return is_instance_valid(k) and oyun.kisiler.has(k) and k.rol == Kisi.SILAH))
+	uyeler.assign(uyeler.filter(func(k: Variant) -> bool: return is_instance_valid(k) and oyun.kisiler.has(k) and k.rol == Kisi.SILAH and not k.yarali))
 	if evre in [TOPLAN, YURU, AGIZ]:
 		if uyeler.size() * 2 < _basta or not oyun.lider.ayakta() or (oyun.gece and evre != AGIZ):
 			_don()
@@ -171,7 +173,7 @@ func _physics_process(dt: float) -> void:
 			_fitil.queue_redraw()
 			_fitil_isik.position = _fitil_ucu()
 			if _kivilcim != null:
-				_kivilcim.position = _fitil_isik.position
+				_kivilcim.position = _fitil_isik.position * _fitil.scale
 			oyun.manzara.lamba_gucu(_fitil_isik, 0.8 + 0.5 * _t / oyun.A.fitil_suresi + 0.25 * sin(_t * 43.0))
 			if _t >= oyun.A.fitil_suresi:
 				_patlat()
@@ -186,21 +188,21 @@ func _physics_process(dt: float) -> void:
 
 
 func _yuru(dt: float) -> void:
-	var esik := oyun.B.yuva_x - 60.0 - oyun.A.yuva_uyanma     # yuva, lider arabanın yanına gelmeden uyandırılmaz
-	_lideri_bekle(dt, oyun.A.lider_yakin if not _uyandi and position.x > esik else oyun.A.lider_geride)
+	var esik := 60.0 + oyun.A.yuva_uyanma                   # yuva, lider arabanın yanına gelmeden uyandırılmaz
+	_lideri_bekle(dt, oyun.A.lider_yakin if not _uyandi and _yuvaya() < esik else oyun.A.lider_geride)
 	if evre != YURU:
 		return
 	var engel := oyun.A.araba_engel if not _uyandi else oyun.A.ates_engel
-	var yol_acik := oyun.zombi_yakin(position.x, engel) == null and (_cikan >= _cikacak or not _uyandi or position.x < oyun.B.yuva_x - oyun.A.ates_hatti)
+	var yol_acik := oyun.zombi_yakin(position.x, engel) == null and (_cikan >= _cikacak or not _uyandi or _yuvaya() > oyun.A.ates_hatti)
 	if yol_acik and _bekle <= 0.0 and iten != null and absf(iten.position.x - _iten_yeri()) < 12.0:
 		_yurur = true
-		position.x += oyun.A.araba_hizi * dt
+		position.x += oyun.yy * oyun.A.araba_hizi * dt
 		_yuvarla(oyun.A.araba_hizi * dt)
-	if not _uyandi and _bekle <= 0.0 and position.x > esik + 2.0:
+	if not _uyandi and _bekle <= 0.0 and _yuvaya() < esik - 2.0:
 		_uyandi = true
 		_cikacak = oyun.B.yuvadan(oyun.gun) + maxi(0, _basta - oyun.B.yuva_dalga_kisi) * oyun.B.yuva_dalga_kisi_artis
 		oyun.yuva_uyandi()
-	if position.x >= oyun.B.yuva_x - 70.0:
+	if _yuvaya() <= 70.0:
 		evre = AGIZ
 		_t = 0.0
 		oyun.olay.emit(&"agizda", &"")
@@ -208,11 +210,12 @@ func _yuru(dt: float) -> void:
 
 ## Lider arkada kaldıysa takım durur ve bakar; çok geride kalıp gelmezse döner, bayrağın hurdası direğin dibinde bekler.
 func _lideri_bekle(dt: float, uzak: float) -> void:
-	if position.x - oyun.lider.position.x <= uzak:
+	var geride := (position.x - oyun.lider.position.x) * oyun.yy
+	if geride <= uzak:
 		_bekle = 0.0
 		return
 	_bekle += dt
-	if position.x - oyun.lider.position.x <= oyun.A.lider_geride:
+	if geride <= oyun.A.lider_geride:
 		_bekle = minf(_bekle, 1.0)
 	if _bekle > oyun.A.lider_bekle:
 		oyun.dusur(_direk.position.x, oyun.B.bedel[&"BA"], 0.0, -40.0)
@@ -257,19 +260,19 @@ func _yuvarla(yol: float) -> void:
 	if int(_teker / 78.0) != int(once / 78.0):
 		oyun.ses.cal(&"gicir", position.x, oyun.zar.randf_range(0.9, 1.1))
 	if int(_teker / 26.0) != int(once / 26.0):
-		oyun.kirinti(Vector2(position.x + 8.0, -1), [Color("87664a"), Color("6b4e38")], 2, 24.0)
+		oyun.kirinti(Vector2(position.x + 8.0 * oyun.yy, -1), [Color("87664a"), Color("6b4e38")], 2, 24.0)
 
 
 func _iten_sec() -> void:
 	if evre == DONUS or evre == FITIL:
 		return
-	if iten != null and is_instance_valid(iten) and oyun.kisiler.has(iten) and not iten.icerde and iten.rol in [Kisi.CEKIC, Kisi.SILAH]:
+	if iten != null and is_instance_valid(iten) and oyun.kisiler.has(iten) and not iten.icerde and not iten.yarali and iten.rol in [Kisi.CEKIC, Kisi.SILAH]:
 		return
 	iten = null
 	var en := INF
 	for k in oyun.kisiler:
 		var m := absf(k.position.x - position.x)
-		if k.rol == Kisi.CEKIC and not k.icerde and not k.yolcu and m < en and (m < 900.0 or evre == TOPLAN):
+		if k.rol == Kisi.CEKIC and not k.icerde and not k.yolcu and not k.yarali and m < en and (m < 900.0 or evre == TOPLAN):
 			en = m
 			iten = k
 	if iten == null and not uyeler.is_empty():
@@ -277,15 +280,21 @@ func _iten_sec() -> void:
 
 
 func _iten_yeri() -> float:
-	return position.x - 24.0
+	return position.x - 24.0 * oyun.yy
 
 
-## Yuva uyanınca ağızdan sırayla zombi çıkar; her üçüncüsü koşandır.
+## Arabanın yuvaya kalan yolu.
+func _yuvaya() -> float:
+	return (oyun.B.yuva_x - position.x) * oyun.yy
+
+
+## Yuva uyanınca ağızdan sırayla zombi çıkar; her üçüncüsü koşandır, sonuncusunu bölge belirler.
 func _yuva_bosalt() -> void:
 	if not _uyandi or evre not in [YURU, AGIZ] or _cikan >= _cikacak or oyun.gecen < _son_cikis + oyun.A.yuva_ara:
 		return
 	_son_cikis = oyun.gecen
-	var z := oyun.zombi_yap(oyun.B.yuva_x, &"kosan" if _cikan % 3 == 2 else &"yuruyen")
+	var son := oyun.B.yuva_son if _cikan == _cikacak - 1 else &""
+	var z := oyun.zombi_yap(oyun.B.yuva_x, son if son != &"" else (&"kosan" if _cikan % 3 == 2 else &"yuruyen"))
 	z.yuvadan = true
 	z.belir()
 	_cikan += 1
@@ -310,7 +319,7 @@ func _yak() -> void:
 	tw.tween_callback(func() -> void: oyun.ses.cal(&"fitil", position.x, 1.0 + 0.09 * _t))  # yaklaştıkça tizleşir
 	tw.tween_interval(1.0)
 	_kivilcim = CPUParticles2D.new()
-	_kivilcim.position = FITIL_YOLU[-1]
+	_kivilcim.position = FITIL_YOLU[-1] * _fitil.scale
 	_kivilcim.amount = 22
 	_kivilcim.lifetime = 0.5
 	_kivilcim.direction = Vector2(0, -1)
@@ -371,8 +380,8 @@ func sabah() -> void:
 		return
 	var i := 0
 	for a in oyun.aletler:
-		if a.position.x > oyun.B.yuva_x - oyun.A.kovalama.y:
-			a.position.x = position.x - 34.0 - 13.0 * i
+		if (oyun.B.yuva_x - a.position.x) * oyun.yy < oyun.A.kovalama.y:
+			a.position.x = position.x - (34.0 + 13.0 * i) * oyun.yy
 			i += 1
 
 
@@ -381,10 +390,10 @@ func sabah() -> void:
 func _sira_yeri(k: Kisi) -> float:
 	var i := uyeler.find(k)
 	if not _uyandi:
-		return position.x + 36.0 + ARALIK * i
-	var oncu := evre != AGIZ and oyun.zombi_yakin(position.x + 30.0, oyun.A.oncu_cekilme) == null
+		return position.x + (36.0 + ARALIK * i) * oyun.yy
+	var oncu := evre != AGIZ and oyun.zombi_yakin(position.x + 30.0 * oyun.yy, oyun.A.oncu_cekilme) == null
 	var arkada := uyeler.size() - 1 - i - int(oncu)
-	return position.x + (30.0 if arkada < 0 else -48.0 - ARALIK * arkada)
+	return position.x + (30.0 if arkada < 0 else -48.0 - ARALIK * arkada) * oyun.yy
 
 
 ## Takımdaki kişinin adımı; true ise kişi başka iş yapmaz.
@@ -395,16 +404,20 @@ func yonet(k: Kisi, dt: float) -> bool:
 		return true
 	match evre:
 		DONUS:
+			if _basardi and k.odeme.gorunur and oyun.arac.evde():    # lider yer verecek: durup ona bakar
+				k.bak(int(signf(oyun.lider.position.x - k.position.x)))
+				k.oynat(&"idle")
+				return true
 			var telas := not _basardi or oyun.gece or oyun.akin_var()
 			k.yola(150.0 * k.yan, dt, oyun.A.kacis_hiz if telas else oyun.A.koylu_hiz)
 		FITIL:
-			k.yola(oyun.B.yuva_x - 420.0 - ARALIK * uyeler.find(k), dt, oyun.A.kacis_hiz)
+			k.yola(oyun.B.yuva_x - (420.0 + ARALIK * uyeler.find(k)) * oyun.yy, dt, oyun.A.kacis_hiz)
 		_:
 			var yurur := not k.git(_iten_yeri() if k == iten else _sira_yeri(k), oyun.A.baskin_hizi, dt) or _yurur
 			if k != iten and k.vur(yurur):                  # herkes sıradaki yerini korur: yürürken önüne, yerindeyken her yana ateş eder
 				return true
 			var bakar := _bekle > 0.0 or _yakilir()         # iş lidere kaldı: iten ona dönüp el eder
 			if not yurur:
-				k.bak(int(signf(oyun.lider.position.x - k.position.x)) if bakar else 1)
+				k.bak(int(signf(oyun.lider.position.x - k.position.x)) if bakar else oyun.yy)
 			k.oynat(&"walk" if yurur else (&"el" if bakar and k == iten else &"idle"))
 	return true

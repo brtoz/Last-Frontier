@@ -1,6 +1,6 @@
-# Son Sınır, yeni oyun: 1. bölgenin (Orman kenarı) tasarımı
+# Son Sınır, yeni oyun: 1. ve 2. bölgenin tasarımı
 
-Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122 ve 123. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını. Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
+Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123 ve 126. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
 Birim: 640x360 görüntüde piksel. x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
 
 ## 0. Bir bakışta
@@ -257,7 +257,7 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüş
 
 ## 15. Kararlar ve bekleyenler
 - Karargâh yıkılınca oyun biter; benzetim taslağındaki "Son sabah" seçeneği konmadı.
-- Vurulan kişi ölmez: aletini düşürür, kampa kaçar, 1 hurdayla geri alınır.
+- Vurulan kişi ölmez: aletini düşürür, kampa kaçar, 1 hurdayla geri alınır. Revir varsa ve yatağı boşsa revire gider: bölüm 19.
 
 ## 16. İlk üç günün ölçümü
 Bu tablo 3 günlük denemenin (2.0.0) ölçümüdür; bölgenin tamamı 18. bölümdedir.
@@ -287,8 +287,8 @@ Bu tablo 3 günlük denemenin (2.0.0) ölçümüdür; bölgenin tamamı 18. böl
 - Sürücü ekranı görmez, dünyanın verisini okur. "Oyuncu ne yapacağını anlıyor mu?" sorusunu telefondaki deneme cevaplar.
 
 Komutlar:
-- `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri ve üç sürücü yan yana, bölgenin sonuna kadar (yaklaşık 1 dakika).
-- `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.
+- `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri (üç parça) ve üç sürücü yan yana, iki bölgenin sonuna kadar (yaklaşık 1,5 dakika). İyi sürücü 1. bölgeden 2.'ye kesintisiz geçer.
+- `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `bolge=2 giris=silah,cekic canta=10` doğrudan 2. bölgeden başlatır, `son=1` 1. bölgenin sonunda durdurur. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.
 
 - `yeni/tools/export_apk.sh [çıktı.apk]`: telefonda denemek için debug imzalı APK. Paket adı `com.sonsinir.yeni`, eski oyunun yanına kurulur.
 
@@ -353,12 +353,12 @@ Doğudan bir daha zombi gelmez, bekçi doğmaz, bütün silahlılar batıya geç
 Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en çok 30 zombi olur, fazlası sırada bekler.
 
 ### Araç ve gidiş
-- **Bekleme az:** sıradaki parçanın parası liderin çantasındaysa ve lider arabaya 400 px yakınsa çekiçliler eve dönmez, başında bekler. Akşam yarım iş kaldıysa geceyi arabada geçirirler (camda loş ışık), sabah oradan başlarlar. Kimse yetişemeyecekse yuva çıkmaz.
+- **Bekleme az:** sıradaki parçanın parası liderin çantasındaysa ve lider arabaya 400 px yakınsa çekiçliler eve dönmez, başında bekler. Bir parça takılınca lider uzakta olsa da 40 sn beklerler (`arac_bekleme`): iyi sürücünün son parçadan ilk yolcuya beklediği süre 154 sn'den 28 sn'ye indi. Akşam yarım iş kaldıysa geceyi arabada geçirirler (camda loş ışık), sabah oradan başlarlar. Kimse yetişemeyecekse yuva çıkmaz.
 - Son parça takılınca çekiçliler araca biner, araç 90 px/sn ile batı kapısına (x=-620) gelir, çekiçliler iner. Yuva duruyorsa orada bekler ve kimse binmez; Ece direğe çağırır.
 - Ece ön koltuğa oturur. **Dört koltuk** liderin seçtiği kişilerindir; dolmadan da gidilebilir. Bineni camda görürsünüz. Akşam olursa binenler araçta kalır, sabah sürer.
 - **Kontak** olağan bir ödemeye benzemez: ilk hurda düşünce motor hırlar, farlar yanar, kalanlar araca döner; ikincisi 1,3 sn sonra düşer. Düğme bırakılırsa motor susar, hurda geri gelir.
 - Kontak ödenince araç yerleşimin içinden doğuya gider, kalanlar el sallar, yol ayrımsız sürer ve ekran kararır. **Geri dönülmez.**
-- **Kapanış:** yol kenarında akşam; araç, ateş, lider, Ece ve binenler. "Devamı gelecek." Tek seçenek **Baştan**.
+- **Kapanış:** artık son yapılmış bölgenin (2.) sonundadır; 1. bölgenin sonu doğrudan 2. bölgeye bağlanır. Yol kenarında akşam; araç, ateş, lider, Ece ve binenler. "Devamı gelecek." Tek seçenek **Baştan**.
 
 ### Ece'nin öteki cümleleri (4)
 | # | Ne zaman | Cümle |
@@ -387,8 +387,8 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 **Uygulama simgesi:** ormanda fenerini kaldırmış, turuncu atkılı lider (eski oyunun simgesi çit önünde ateştir). Arka, ön ve tek renk katmanları vardır; `olaylar.simge`.
 
 ### Kayıt
-- Kayıtta `surum` (2) ve `bolge` alanı vardır. 2.0.0 denemesinin kaydı (sürüm 1), "Burada kal" sonrası da dahil, açılır ve oyun oradan sürer.
-- Kontak ödenince kayıt **2. bölgeye giriş durumu** olur: `{surum = 2, bolge = 2, giris = {yolcular = [roller], canta, gun, gecen}}`. Eski yerleşim saklanmaz. 2. bölge için `data/bolge2.tres` ve orada adı geçen çizimler (`ortam` klasörü, ağaçlar, süsler, enkaz, yuva, geçit) gerekir; araç ve yapılar şimdilik ortak çizimdir. Dosya eklenince Devam bu durumla 2. bölgeyi başlatır; o güne kadar kapanış sahnesini açar. Enkaz sayısı serbesttir; `test_baska_bolge_acilir` değişik verili bir bölge açar. Yeni kural (revir gibi) yine kod ister.
+- Kayıtta `surum` ve `bolge` alanı vardır (bugün sürüm 3, bölüm 19). 2.0.0 denemesinin kaydı (sürüm 1), "Burada kal" sonrası da dahil, açılır ve oyun oradan sürer.
+- Kontak ödenince kayıt **2. bölgeye giriş durumu** olur: `{surum = 2, bolge = 2, giris = {yolcular = [roller], canta, gun, gecen}}`. Eski yerleşim saklanmaz. Her bölge için `data/bolge<no>.tres` ve orada adı geçen çizimler (`ortam` klasörü, ağaçlar, süsler, enkaz, yuva, geçit) gerekir; araç ve yapılar şimdilik ortak çizimdir. Devam bu durumla sıradaki bölgeyi başlatır; dosyası yoksa kapanış sahnesini açar. Enkaz sayısı serbesttir; `test_baska_bolge_acilir` değişik verili bir bölge açar. Yeni kural (revir gibi) yine kod ister.
 - Baskın yarıda kapatılırsa takım direğin yanında, bayrağın hurdası yerde, hak geri verilmiş olarak açılır. Yanan fitil patlamış sayılır: 8 hurda yerdedir, bekçi kalmaz, herkes batıyı tutar, "Yol açıldı." söylenir.
 
 ### Ölçüm
@@ -417,7 +417,7 @@ Aşağıdaki tablo ve maddeler denetimden önceki sürümündür (yayımlanmadı
 | izci | 3/3 | 6/6 | 6/6 | 202 sn yerine 60 sn |
 | acemi | 47/60 | 39/60 | 45/48 | 317 sn yerine 224 sn (ortanca) |
 
-- **Acemi biraz daha çok kaybediyor.** İlk dört gecenin kaybı aynı (8 ve 9 koşu). Fark, araç kapıda beklerken 8-11. gecelerde: eskiden 48 px'ten rastgele basınca tek yolcuyla gidiliyordu, artık kontak kapının dibinde ve bilerek basılı tutarak ödeniyor; oyalanan acemi büyüyen gecelere kalıyor. 60 koşuda bu fark rastlantı da olabilir. Telefonda zor gelirse ilk ayar yeri `bolge1.tres` içindeki `motor_ek` (kapıda bekleyen aracın geceye eklediği 4 zombi).
+- **Acemi biraz daha çok kaybediyor.** İlk dört gecenin kaybı aynı (8 ve 9 koşu). Fark, araç kapıda beklerken 8-11. gecelerde: kontak artık kapının dibinde ve 1,3 sn basılı tutarak ödeniyor; bu arada vurulan acemi ödemeyi yarıda bırakıp yeniden dolaşmaya çıkıyor (aynı kayıttan 328 tekrarda etkisi yaklaşık +3 puan kayıp), oyalanan acemi büyüyen gecelere kalıyor. 60 koşuda bu fark rastlantı da olabilir. Telefonda zor gelirse ilk ayar yeri `bolge1.tres` içindeki `motor_ek` (kapıda bekleyen aracın geceye eklediği 4 zombi).
 - **Baskında liderin yeri** (4. gün, 40'ar deneme, yuvanın boşaldığı):
 
 | Silahlı | Lider arabanın yanında (40 px) | 75 px geride | Yuva uyanınca 200 px'e çekilirse |
@@ -428,3 +428,69 @@ Aşağıdaki tablo ve maddeler denetimden önceki sürümündür (yayımlanmadı
 
 Eski sürümde üç silahlı, lider geride kalınca 12'de 1 başarıyordu ve lider gelmeden yuva uyanıyordu; beş silahlı lider gerideyken de 12'de 12 kazanıyordu.
 
+## 19. 2. bölge: Hastane
+Sayılar ve yerler `data/bolge2.tres`, revirin yatağı ve Tüküren'in ölçüleri `data/ayar.tres` içindedir. Yeni düğme, sayı ya da ok yoktur.
+
+### Bir bakışta
+- **Yuva batıda** (x=-2150), araç ve doğu yolu öteki yanda. 1. bölgenin aynası değil: araç **yerleşimin kapısındadır** (x=620), onarmak için uzağa gidilmez.
+- Gelen kişi **Leyla**, yenilik **revir**, tehlike **Tüküren**, sonda yuvadan çıkarılan **akü**.
+- İnce yağmur, soluk gökyüzü, arkada hastane. Yuva patlayınca yağmur diner, gökyüzü açılır.
+
+### Varış
+Araç yolun doğusundan yağmurda gelir, motoru tekler, kapıda buhar çıkarıp durur. Gün işlemez; ilk dokunuş kısaltır. Ece: "Buraya kadarmış." Lider iner, gelenler tek tek arkasından. Ateşin başında bekleyen vardır: gelenler arasında silahlı olmayan ne kadar azsa o kadar çok (en çok iki). Böylece kimse gelmese de, dört silahlı gelse de yapı yapacak iki el bulunur. Varışta kapatılan oyun varışı yeniden oynar.
+
+Çekiçli yokken son iki aletsize tüfek satılmaz, yerdeki tüfeği de almazlar (`el_ayir`); yoksa bölge kilitlenirdi.
+
+### Leyla
+1. Ece ilk gün hastaneye yürür: "Hastanede ışık var." Kapı (x=-1400) 2 hurdayla açılır.
+2. Leyla eve yürür, lider yanındaysa konuşur: "Ateş etmeyin. Doktorum.", boş karyolaların önünde durup "Bunlar hasta değildi. Denekti."
+3. Eve varınca **revir yeri** açılır (x=330). Hiç gidilmezse 3. günün sabahı kendisi gelir.
+4. Vurulmaz, nüfusa sayılmaz, koltuk tutmaz. Araç hazır olunca kendisi biner, 3. bölgeye de gelir.
+
+### Revir
+6 hurda, iki yatak. Vurulanın cebindeki hurda düşer, **aleti elinde kalır**, revire yürür, yatar; sabah bedava kalkar. O gece savaşmaz. Yatak doluysa ya da revir yoksa eski kural geçerlidir: alet düşer, kişi kampa kaçar. Revirdekine zombi dokunmaz.
+
+### Tüküren
+Duvarın 110 px dışında durur, 190 px içindeki aletli kişiye ya da lidere tükürür; duvara, yapıya, kuledekine ve içeridekine dokunmaz. **1,6 sn hazırlanır:** boğazı şişer, yeşil parlar. Bu sırada vurulursa atışı bozulur, 1 sn sonra baştan başlar. Tükürük hedefin atış anındaki yerine düşer (0,7 sn), çekilen kurtulur. Silahlılar ve lider hazırlanana öncelik verir. 2. gece tektir, 3. gece üç, sonra iki gecede bir artar, en çok beş. Yuvadan son çıkan da odur.
+
+### Geceler, baskın, araç
+- Listeli üç gece 2, 8 ve 15 zombidir. 4. gece yuva yanı 14, araç yanı 9; her gece birer artar, 7. geceden sonra sertleşir.
+- Baskın 1. bölgenin kuralıyla işler. Patlamadan sonra **akü** yıkıntının dibindedir: bir köylü parasız alıp el arabasıyla getirir, akşama yetişmezse evde bırakır, sabah sürer.
+- Araç üç parça ve aküyle çalışır; motor sesi zombi çekmez. Yer, yuva patladığı an verilebilir, araç hazır olunca binilir. Akşam binenler inip nöbet tutar, sabah yeniden biner.
+
+### Sözler (10)
+| Ne zaman | Kim | Cümle |
+|---|---|---|
+| Araç durunca | Ece | "Buraya kadarmış." |
+| Hastaneye yürürken | Ece | "Hastanede ışık var." |
+| Kapı açılınca | Leyla | "Ateş etmeyin. Doktorum." |
+| Karyolaların önünde | Leyla | "Bunlar hasta değildi. Denekti." |
+| Evde | Leyla | "İki yatak kurun, gerisi bende." |
+| İlk Tüküren hazırlanırken | Ece | "Boğazı şişiyor, vurun!" |
+| Direk görününce | Leyla | "Rampadan çıkıyorlar. Akü de orada." |
+| Patlamadan sonra | Ece | "Sustu. Aküyü alın." |
+| Giderken | Leyla | "Işığı açık bırakın. Gelen olur." |
+| Yolda | Ece | "Telsizde biri ışıktan söz ediyor." |
+
+### Kayıt
+Sürüm 3: yoldaşlar, öğrenilen yapılar, yaralılar ve akü eklendi. Sürüm 1 ve 2 açılır; 2.1.0'ın 1. bölge sonu kaydı "Devam" ile 2. bölgeyi varışından başlatır. Gidişte 3. bölgeye giriş yazılır: `{yolcular, canta, gun, gecen, gelenler = ["leyla"], ogrenilen = ["RE"]}`.
+
+### Geçici çizimler
+Görünüş aşamasını bekleyenler: Leyla (Ece'nin çizimi, açık renk), revir (çadırdan derlendi), açık kapı, akü arabası. Yuva ağzı 1. bölgeninkidir. Üreten: `tools/art/hastane.py`.
+
+### Ölçüm
+Ölçen `tests/surucu`, son sayılarla:
+
+| Sürücü ve giriş | Giden | Gün | Dakika |
+|---|---|---|---|
+| iyi, bir silahlı bir çekiçliyle | 6/6 | 4-5 | 16-20 |
+| izci, aynı giriş | 6/6 | 4-5 | 16-20 |
+| acemi, üç kişi ve 12 hurda | 11/12 | 5-7 | 21-30 |
+| acemi, tek başına ve 18 hurda | 6/12 | en sık 6 | 24-27 |
+| *acemi, 1. bölge (karşılaştırma)* | *9/12* | *6-9* | *23-36* |
+
+- **Zorluk ortadadır, belirgin biçimde daha zor değil:** acemi 24'te 17 bitirir, 1. bölgede 12'de 9. Yanında kişi getiren rahat, tek gelen zorlanır. Kayıpların çoğu 4. gecededir.
+- Denenen iki öteki ayar daha kolaydı: 4. gece 11/7 ile üç kişiyle gelen 12/12; 12/8 ve her gece ikişer artışla üç kişiyle 12/12, tek başına 8/12. Ayar yeri `sonraki_yuva` ve `sonraki_arac`.
+- İyi oyuncuda süre 20 dakikalık hedefin biraz altında kalır; gerçek oyuncu bakınıp durduğundan uzaması beklenir, ölçülmedi.
+- 1. bölgeden kesintisiz devam: iyi, izci ve acemi ikişer koşuda (tohum 2-3) iki bölgeyi de bitirdi, 6/6.
+- Sürücü ekranı görmez; anlaşılırlığı telefondaki deneme söyler.

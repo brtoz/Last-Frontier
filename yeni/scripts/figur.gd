@@ -61,9 +61,13 @@ func git(hedef: float, hiz: float, dt: float) -> bool:
 
 func _physics_process(dt: float) -> void:
 	_kilit = maxf(0.0, _kilit - dt)
-	cizim.position.x = move_toward(cizim.position.x, kayma, dt * 40.0)
+	_kay(dt)
 	_golge.position.x = cizim.position.x
 	adim(dt)
+
+
+func _kay(dt: float) -> void:
+	cizim.position.x = move_toward(cizim.position.x, kayma, dt * 40.0)
 
 
 func adim(_dt: float) -> void:

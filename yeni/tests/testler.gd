@@ -1,6 +1,7 @@
 extends Node
 ## Birim testleri: her `test_` işlevi yeni bir dünyada çalışır. Çıkış kodu başarısız denetim sayısıdır.
-## Kullanım: godot --headless --fixed-fps 60 --path yeni res://tests/testler.tscn [-- süzgeç]
+## Kullanım: godot --headless --fixed-fps 60 --path yeni res://tests/testler.tscn [-- süzgeç | parca=1/3]
+## `parca=1/3`: testlerin üçte biri; check.sh parçaları yan yana koşar.
 
 var o: Oyun
 var girdi: Girdi
@@ -13,9 +14,19 @@ func _ready() -> void:
 	Kayit.yol = "user://test_kayit.json"
 	Ses.ayar_yolu = "user://test_ayar.cfg"
 	var suz := OS.get_cmdline_user_args()
+	var parca: PackedStringArray = ["0", "1"]
+	if not suz.is_empty() and suz[0].begins_with("parca="):
+		parca = suz[0].trim_prefix("parca=").split("/")
+		suz.clear()
+		Kayit.yol = "user://test_kayit_%s.json" % parca[0]
+		Ses.ayar_yolu = "user://test_ayar_%s.cfg" % parca[0]
+	var sira := 0
 	for m in get_method_list():
 		_ad = m.name
 		if not _ad.begins_with("test_") or (not suz.is_empty() and not _ad.contains(suz[0])):
+			continue
+		sira += 1
+		if sira % int(parca[1]) != int(parca[0]) % int(parca[1]):
 			continue
 		_dunya()
 		await call(_ad)
@@ -358,7 +369,7 @@ func test_ece_yaninda_yuva_cikar() -> void:
 		elif a[0] == &"enkaz":
 			kisi(Kisi.CEKIC, -300.0).set_physics_process(false)
 		o.ece.position.x = a[1]
-		o.ece.sira = Ece.ADIMLAR.find(a[0])
+		o.ece.sira = o.ece.adimlar.find(a[0])
 		var x := o.ece._hedef()
 		for geri: float in [6.0, 20.0, 30.0]:
 			o.lider.position.x = x - geri * signf(x - float(a[1]))
@@ -715,6 +726,26 @@ func test_cekicli_arabada_kalir() -> void:
 	dogru(not o.arac.odeme.acik.call(), "kimse yetişemeyecekse yuva çıkmaz")
 
 
+func test_cekicli_yeni_parcayi_bekler() -> void:
+	_baskin_kur(1)
+	var c := o.kisiler[-1]
+	c.position.x = o.B.arac_x + 50.0
+	o.arac.kalan = 0.5
+	o.arac.tazele()
+	dogru(await olana_dek(func() -> bool: return o.arac.asama == 1, 20.0), "ilk parça takılır")
+	o.lider.position.x = 0.0
+	o.lider.canta = 0
+	await bekle(o.A.arac_bekleme - 5.0)
+	dogru(absf(c.position.x - o.B.arac_x) < 120.0, "lider para aramaya gitse de bir süre bekler")
+	await bekle(15.0)
+	dogru(c.position.x > o.B.arac_x + 300.0, "süre dolunca eve döner")
+	c.position.x = o.B.arac_x + 50.0
+	o.arac._bekleme = 30.0
+	o.t = o.B.gun_uzunlugu(o.gun) - 50.0
+	await bekle(6.0)
+	dogru(c.position.x > o.B.arac_x + 300.0, "eve ancak yetişecekse beklemez")
+
+
 func test_lider_gelmeden_yuva_uyanmaz() -> void:
 	_baskin_kur()
 	o.baskin.basla()
@@ -954,13 +985,14 @@ func test_eski_kayit_acilir() -> void:
 
 ## Yola çıkılmış kayıt menüden kapanış sahnesini açar.
 func test_mola_sahnesi() -> void:
-	Kayit.yaz({surum = 2, bolge = 2, giris = {yolcular = ["silah", "bos"], canta = 9, gun = 6, gecen = 1.0}})
+	Kayit.yaz({surum = 3, bolge = 3, giris = {yolcular = ["silah", "bos"], canta = 9, gun = 6, gecen = 1.0, gelenler = ["leyla"], ogrenilen = ["RE"]}})
 	var a := Ana.new()
 	add_child(a)
 	await bekle(0.2)
 	a.arayuz.secenek(&"devam").pressed.emit()
 	await bekle(1.2)
-	dogru(a.oyun.vitrin and a.oyun.kisiler.filter(func(k: Kisi) -> bool: return absf(k.position.x + 1100.0) < 200.0).size() == 2, "gelenler ateşin başında")
+	dogru(a.oyun.vitrin and a.oyun.kisiler.filter(func(k: Kisi) -> bool: return absf(k.position.x - a.oyun.B.mola_x) < 200.0).size() == 2 and a.oyun.yoldasi(&"leyla").visible, "gelenler ve Leyla ateşin başında")
+	esit(a.oyun.B.no, 2, "son bölgenin yolunda")
 	dogru(a.arayuz.secenek(&"yeni") != null and a.arayuz.secenek(&"devam") == null, "yalnız baştan başlanır")
 	dogru(Kayit.var_mi(), "giriş kaydı silinmez")
 	a.queue_free()
@@ -1051,3 +1083,298 @@ func test_menuler() -> void:
 	await bekle(3.0)
 	dogru(a.arayuz.secenek(&"yeni") != null and a.arayuz.secenek(&"devam") == null, "kaybedince tek seçenek Yeni")
 	a.queue_free()
+
+
+# --- 2. bölge ---
+
+## Dünyayı 2. bölgeyle yeniden kurar; `gelen` önceki bölgeden giriş durumu. `inis` varışı bitirir.
+func _bolge2(gelen := {}, inis := true) -> void:
+	o.queue_free()
+	o = Oyun.new()
+	o.B = load(Bolge.YOL % 2)
+	o.zar.seed = 7
+	o.girdi = girdi
+	add_child(o)
+	girdi.reparent(o)
+	o.yeni(gelen)
+	if inis:
+		o.arac.atla()
+		await olana_dek(func() -> bool: return not o.varis and o.arac._tasinan.is_empty(), 5.0)
+
+
+## Revirli, Leyla'lı kamp.
+func _revirli() -> void:
+	await _bolge2({yolcular = ["silah", "silah", "silah", "cekic"], canta = 0.0, gelenler = ["leyla"], ogrenilen = ["RE"]})
+	kur([&"K", &"CT", &"ST", &"DE", &"RE"])
+
+
+func test_bos_varis() -> void:
+	await _bolge2({yolcular = [], canta = 4.0})
+	dogru(o.koylu_sayisi() == 2 and o.rol_sayisi(Kisi.BOS) == 2, "kimse gelmediyse iki kişi bekler")
+	dogru(o.lider.canta == 4 and o.lider.visible and absf(o.lider.position.x - o.B.arac_x) < 60.0, "lider aracın yanında iner")
+	await _bolge2({yolcular = ["silah", "silah", "silah", "silah"], canta = 0.0})
+	dogru(o.koylu_sayisi() == 6 and o.rol_sayisi(Kisi.BOS) == 2, "dört silahlı gelirse yapacak iki el yine var")
+	await _bolge2({yolcular = ["cekic", "bos", "silah"], canta = 0.0})
+	dogru(o.koylu_sayisi() == 3 and o.rol_sayisi(Kisi.BOS) == 1, "iki el geldiyse bekleyen yok")
+
+
+func test_varis() -> void:
+	await _bolge2({yolcular = ["silah", "cekic"], canta = 7.0, gun = 6.0, gecen = 10.0}, false)
+	dogru(o.varis and not o.lider.visible and o.koylu_sayisi() == 1 and o.arac.yolcular.size() == 2, "araç yolda, gelenler içinde; ateşin başında tek kişi")
+	var d := o.durum()
+	dogru(d.bolge == 2 and d.has("giris") and d.giris.canta == 7.0, "varışta kapatılırsa giriş durumu kalır")
+	await bekle(1.0)
+	esit(o.t, 0.0, "varışta gün işlemez")
+	girdi.yon = 1
+	await bekle(0.1)
+	girdi.yon = 0
+	dogru(not o.varis and o.arac.position.x == o.B.arac_x, "dokunuş kısaltır")
+	dogru(await olana_dek(func() -> bool: return o.koylu_sayisi() == 3, 4.0), "yolcular iner")
+	_dunyayi_yenile_2()
+	dogru(not o.varis and o.koylu_sayisi() == 3 and o.arac.asama == 0, "indikten sonraki kayıt varışı yinelemez")
+
+
+func _dunyayi_yenile_2() -> void:
+	Kayit.yaz(o.durum())
+	var d := Kayit.oku()
+	o.queue_free()
+	o = Oyun.new()
+	o.B = load(Bolge.YOL % 2)
+	o.girdi = girdi
+	add_child(o)
+	girdi.reparent(o)
+	o.yukle(d)
+	Kayit.sil()
+
+
+## Son iki aletsize, çekiçli yokken tüfek verilmez: bölge kilitlenmesin.
+func test_el_ayrilir() -> void:
+	await _bolge2({yolcular = ["silah", "silah"], canta = 0.0})
+	kur([&"K", &"CT", &"ST"])
+	dogru(not o.yapi_acik(o.yapilar[&"ST"]) and o.yapi_acik(o.yapilar[&"CT"]), "önce çekiç")
+	o.alet_dusur(0.0, Kisi.SILAH)
+	dogru(o.aletler.size() == 1 and not o.alinir(o.aletler[0]), "yerdeki tüfeği de almazlar")
+	kisi(Kisi.CEKIC)
+	dogru(o.yapi_acik(o.yapilar[&"ST"]) and o.alinir(o.aletler[0]), "çekiçli olunca silah satılır")
+
+
+func test_leyla() -> void:
+	await _bolge2()
+	var l := o.yoldasi(&"leyla")
+	dogru(l.hal == Yoldas.KAPALI and not l.visible and not o.ogrenilen.has(&"RE"), "kapının ardında")
+	kur([&"K"])
+	kisi(Kisi.CEKIC)
+	dogru(not o.yapi_acik(o.yapilar[&"RE"]), "revir henüz bilinmez")
+	var nufus := o.koylu_sayisi()
+	ode(o.B.yoldas_x, 5)
+	await olana_dek(func() -> bool: return l.hal == Yoldas.YOLDA, 4.0)
+	bas(girdi.ode_yeri, false, 1)
+	dogru(l.visible and o.lider.canta == 3, "iki hurdayla çıkar")
+	await bekle(1.5)
+	dogru(o.ece.soylenen.has(&"kapi"), "ilk sözünü söyler")
+	dogru(await olana_dek(func() -> bool: return l.hal == Yoldas.EVDE, 30.0), "eve yürür")
+	dogru(o.yapi_acik(o.yapilar[&"RE"]) and o.koylu_sayisi() == nufus, "revir açılır, nüfusa sayılmaz")
+	var once := JSON.stringify(o.durum())
+	_dunyayi_yenile_2()
+	esit(JSON.stringify(o.durum()), once, "kayıt aynı dünyayı kurar")
+
+
+func test_leyla_kendisi_gelir() -> void:
+	await _bolge2()
+	o.gun = o.B.yoldas_gunu - 1
+	o._gece_basla()
+	o._sabah()
+	dogru(o.yoldasi(&"leyla").hal == Yoldas.YOLDA, "gidilmezse kendisi yola çıkar")
+
+
+func test_revirde_iki_yatak() -> void:
+	await _revirli()
+	var l := o.kisiler.filter(func(k: Kisi) -> bool: return k.rol == Kisi.SILAH)
+	(l[0] as Kisi).cep = 2
+	for k: Kisi in l:
+		k.position.x = 100.0
+	var hurda := o.hurdalar.size()
+	l[0].vurul()
+	l[1].vurul()
+	dogru(l[0].yarali and l[1].yarali and l[0].yatak != l[1].yatak and o.aletler.is_empty(), "ikisi de aletiyle revire gider")
+	esit(o.hurdalar.size(), hurda + 2, "cebindeki düşer")
+	dogru(not l[0].dokunulur() and o.saglam_sayisi(Kisi.SILAH) == 1 and o.rol_sayisi(Kisi.SILAH) == 3, "yatan vurulmaz, savaşmaz, sayılır")
+	l[2].vurul()
+	dogru(l[2].rol == Kisi.BASIBOS and not l[2].yarali and o.aletler.size() == 1, "üçüncü yaralı eski kurala uyar")
+	dogru(await olana_dek(func() -> bool: return l[0]._yatiyor and l[1]._yatiyor, 8.0), "yatağa uzanırlar")
+	dogru(absf(l[0].position.x - o.yapilar[&"RE"].position.x) < 40.0, "revirin içinde")
+	_dunyayi_yenile_2()
+	l = o.kisiler.filter(func(k: Kisi) -> bool: return k.yarali)
+	esit(l.size(), 2, "yaralılar kayda girer")
+	o._gece_basla()
+	o._sabah()
+	dogru(l.all(func(k: Kisi) -> bool: return not k.yarali and k.rol == Kisi.SILAH and k.cizim.rotation == 0.0), "sabah aletiyle, bedava kalkar")
+
+
+func test_revir_yokken_eski_kural() -> void:
+	await _bolge2({yolcular = ["silah"], canta = 0.0, ogrenilen = ["RE"]})
+	kur([&"K"])
+	var k := o.kisiler.filter(func(q: Kisi) -> bool: return q.rol == Kisi.SILAH)[0] as Kisi
+	k.vurul()
+	dogru(k.rol == Kisi.BASIBOS and o.aletler.size() == 1, "alet düşer, kişi kampa kaçar")
+
+
+## Öğrenilen yapı yeri olan her bölgede açılır; yeri yoksa sessizce yoktur.
+func test_ogrenilen_baska_bolgede() -> void:
+	o.queue_free()
+	o = Oyun.new()
+	o.B = o.B.duplicate(true)
+	o.B.yer[&"RE"] = -330.0
+	o.B.bedel[&"RE"] = 6
+	o.B.is_yuku[&"RE"] = 24.0
+	add_child(o)
+	o.yeni({yolcular = ["cekic"], canta = 0.0, gelenler = ["leyla"], ogrenilen = ["RE"]})
+	kur([&"K"])
+	dogru(o.yapi_acik(o.yapilar[&"RE"]), "revir burada da kurulur")
+	var l := o.yoldasi(&"leyla")
+	dogru(l.visible and l.odeme == null, "Leyla kampta")
+	dogru(await olana_dek(func() -> bool: return absf(l.position.x + 330.0) < 80.0, 30.0), "revirin yanında durur")
+
+
+func _tukuren_kur() -> Zombi:
+	await _bolge2({yolcular = [], canta = 0.0})
+	kur([&"K", &"DE"])
+	o._gece_basla()
+	o.t = 60.0
+	o._dalga = 999
+	for k in o.kisiler:
+		k.set_physics_process(false)
+	o.lider.position.x = 300.0
+	o.lider.mermi = 0
+	o.kisiler[0].rol = Kisi.CEKIC
+	o.kisiler[1].rol = Kisi.SILAH
+	return o.zombi_yap(-420.0, &"tukuren")
+
+
+func test_tukuren_arkadakini_vurur() -> void:
+	var z: Zombi = await _tukuren_kur()
+	var duvar := o.yapilar[&"DE"]
+	var k := o.kisiler[0]
+	k.position.x = -240.0
+	o.kisiler[1].position.x = 200.0
+	var can := duvar.can
+	dogru(await olana_dek(func() -> bool: return z.hazirlik > 0.0, 8.0), "hazırlanır")
+	dogru(z.position.x < duvar.position.x - 60.0, "duvarın dışında durur")
+	await bekle(o.A.tukur_hazirlik - 0.2)
+	esit(k.rol, Kisi.CEKIC, "hazırlık bitmeden vurmaz")
+	dogru(await olana_dek(func() -> bool: return k.rol == Kisi.BASIBOS, 2.5), "duvarın arkasındakini vurur")
+	esit(duvar.can, can, "duvara dokunmaz")
+	esit(o.kisiler[1].rol, Kisi.SILAH, "uzaktakine erişmez")
+
+
+func test_tukuren_bozulur_ve_kacilir() -> void:
+	var z: Zombi = await _tukuren_kur()
+	var k := o.kisiler[0]
+	k.position.x = -240.0
+	o.kisiler[1].position.x = 200.0
+	await olana_dek(func() -> bool: return z.hazirlik > 0.0, 8.0)
+	await bekle(0.8)
+	o.zombi_yap(z.position.x + 30.0, &"yuruyen")
+	dogru(o.nisan(-240.0, 400.0) == z, "nişan önce hazırlanana")
+	z.vuruldu(null)
+	dogru(z.hazirlik == 0.0 and not z.oldu, "vurulunca atışı bozulur")
+	dogru(not await olana_dek(func() -> bool: return z.hazirlik > 0.0, o.A.tukur_kesinti - 0.1), "hemen yeniden başlamaz")
+	k.position.x = 0.0
+	o._tukuruk_dustu(-240.0, 1.0)
+	esit(k.rol, Kisi.CEKIC, "yerinden çekilen kurtulur")
+
+
+func test_tukuren_geceleri() -> void:
+	var b: Bolge = load(Bolge.YOL % 2)
+	var say := func(g: int) -> int: return b.dalga(g, true, 4).filter(func(v: Array) -> bool: return v[2] == &"tukuren").size()
+	esit([say.call(1), say.call(2), say.call(3), say.call(4), say.call(12)], [0, 1, 3, 3, 5], "Tüküren sayıları")
+	dogru(b.dalga(4, true, 4).all(func(v: Array) -> bool: return v[2] != &"tukuren" or v[1] == b.yuva_yani), "hep yuva yanından")
+	esit(b.dalga(5, false, 4).filter(func(v: Array) -> bool: return v[2] == &"tukuren").size(), 0, "yuva yoksa gelmez")
+
+
+## Yuva patlar, akü gelir ve takılır, araç kapıda çalışır, kalan yer verilir, 3. bölgeye giriş yazılır.
+func test_aku_ve_gidis() -> void:
+	await _revirli()
+	o.gun = 4
+	dogru(not o.arac.calisir() and not o.arac.kapida(), "araç bozuk")
+	o.arac.asama = 3
+	o.arac.tazele()
+	dogru(not o.arac.calisir() and not o.arac.odeme.gorunur, "üç parça yetmez, akü ister; hurdayla alınmaz")
+	o.yuvayi_yik(o.B.yuva_x)
+	esit(o.arac.aku, Arac.YOLDA, "akü yıkıntıda")
+	o.t = 0.0
+	await bekle(2.0)
+	_dunyayi_yenile_2()
+	esit(o.arac.aku, Arac.YOLDA, "yoldaki akü kayda girer")
+	var ilk := o.arac.aku_x
+	for k in o.kisiler:
+		if k.rol == Kisi.CEKIC:
+			k.position.x = o.B.yuva_x + 60.0
+	dogru(await olana_dek(func() -> bool: return o.arac.aku_x > ilk + 200.0, 20.0), "çekiçli eve sürer")
+	o.arac.aku_x = 400.0
+	o.arac._aku_koy()
+	dogru(await olana_dek(o.arac.kapida, 40.0), "takılınca araç çalışır")
+	o.arac.yolcular.assign([Kisi.SILAH, Kisi.CEKIC])
+	await bekle(1.0)
+	dogru(await olana_dek(func() -> bool: return o.yoldaslar[0].bindi, 20.0), "Leyla kendisi biner")
+	dogru(o.arac.bos_koltuk() == 2, "koltuk tutmaz")
+	o.yola_cik()
+	dogru(await olana_dek(func() -> bool: return not o.giris.is_empty(), 60.0), "gider")
+	var d := o.durum()
+	dogru(d.bolge == 3 and d.giris.yolcular.size() == 2 and d.giris.gelenler == ["leyla"] and d.giris.ogrenilen == ["RE"], "3. bölgeye giriş durumu: %s" % d)
+
+
+## Akşam binenler iner, sabah yeniden biner.
+func test_aksam_inilir() -> void:
+	await _revirli()
+	o.yuvayi_yik(o.B.yuva_x)
+	o.arac.asama = 3
+	o.arac.aku = Arac.TAKILI
+	o.arac.yolcular.assign([Kisi.SILAH])
+	var n := o.koylu_sayisi()
+	o._gece_basla()
+	dogru(o.arac.yolcular.is_empty() and o.kisiler.any(func(k: Kisi) -> bool: return k.yolcu), "gece nöbete iner, yeri durur")
+	o._sabah()
+	for k in o.kisiler:
+		if k.yolcu:
+			k.position.x = 560.0
+	dogru(await olana_dek(func() -> bool: return o.arac.yolcular.size() == 1, 10.0), "sabah biner")
+	esit(o.koylu_sayisi(), n, "kimse kaybolmaz")
+
+
+## 2.1.0'ın 1. bölge sonu kaydı "Devam" ile 2. bölgeyi açar.
+func test_eski_bolge_sonu_kaydi() -> void:
+	Kayit.yaz({surum = 2, bolge = 2, giris = {yolcular = ["silah", "bos"], canta = 9, gun = 6, gecen = 1.0}})
+	var a := Ana.new()
+	add_child(a)
+	await bekle(0.2)
+	a.arayuz.secenek(&"devam").pressed.emit()
+	await bekle(0.3)
+	dogru(not a.oyun.vitrin and a.oyun.B.no == 2 and a.oyun.varis and a.oyun.lider.canta == 9, "2. bölge varışla açılır")
+	a.queue_free()
+	Kayit.sil()
+
+
+## 2.1.0'ın ara kaydı: yoldaş, öğrenilen, akü ve yatak alanları yok.
+func test_surum_2_ara_kaydi() -> void:
+	var d := o.durum()
+	d.surum = 2
+	d.erase("yoldaslar")
+	d.erase("ogrenilen")
+	d.arac = (d.arac as Array).slice(0, 4)
+	d.kisiler = (d.kisiler as Array).map(func(k: Array) -> Array: return k.slice(0, 7))
+	Kayit.yaz(d)
+	var e := Kayit.oku()
+	o.queue_free()
+	o = Oyun.new()
+	add_child(o)
+	o.yukle(e)
+	dogru(o.koylu_sayisi() == 2 and o.yoldaslar.is_empty() and o.arac.aku == Arac.YOK, "açılır")
+	Kayit.sil()
+
+
+func test_bolge2_sozleri_kisa() -> void:
+	var b: Bolge = load(Bolge.YOL % 2)
+	for s: StringName in b.sozler:
+		dogru(b.sozler[s].length() <= 40, "%s kısa" % s)
+	esit(b.sozler.size(), 10, "bölgede on söz")

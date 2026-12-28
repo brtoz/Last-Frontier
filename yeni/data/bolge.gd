@@ -1,11 +1,12 @@
 class_name Bolge
 extends Resource
 ## Bir bölgenin haritası, bedelleri, geceleri ve sözleri (`data/bolge<no>.tres`). Kurallar `Ayar`dadır.
-## Uzunluk piksel, süre saniye, x=0 karargâhın ortası, + yuvanın ve çıkış yolunun yanı, - aracın yanı.
+## Uzunluk piksel, süre saniye, x=0 karargâhın ortası, + doğu, - batı.
 
 const YOL := "res://data/bolge%d.tres"
 
 @export var no: int
+@export var yuva_yani := 1                    ## yuva ve çıkış yolu doğuda mı (1), batıda mı (-1); yerleşim de buna göre dizilir
 
 @export_group("Zaman")
 @export var gun_suresi: Array[float]          ## gündüz, son `alaca` saniyesi alacakaranlık; sonuncusu sürer
@@ -19,7 +20,9 @@ const YOL := "res://data/bolge%d.tres"
 @export var enkaz: Dictionary[float, int]     ## x -> katman
 @export var kamp: Dictionary[float, int]      ## x -> başlangıçtaki başıboş
 @export var arac_x: float
-@export var kapi_x: float                     ## onarılan aracın yolcu beklediği yer
+@export var kapi_x: float                     ## onarılan aracın yolcu beklediği yer; `arac_x` ile aynıysa araç yerleşimin kapısında bozulmuştur
+@export var varis_x: float                    ## araçla gelinen bölgede yola buradan girilir
+@export var mola_x: float                     ## bölgeden çıkanların kapanıştaki molası
 @export var ates_x: float                     ## ateşin yeri; oturanlar çevresinde
 @export var gelen_x: float                    ## yerleşim boşalınca kendiliğinden gelenin göründüğü yer
 @export var kapi_dibi: float                  ## yerleşimde az kişi varken kamptakilerin gelip beklediği yer
@@ -29,9 +32,19 @@ const YOL := "res://data/bolge%d.tres"
 @export var kuslar: Array[float]
 @export var yer: Dictionary[StringName, float]
 
+@export_group("Yenilik")
+@export var yoldas: StringName                ## bu bölgede bulunan ve sonra bizimle gelen kişi
+@export var yoldas_x: float                   ## kilitli kapısı (`bedel.LK`)
+@export var yoldas_durak: float               ## eve gelirken durup gösterdiği yer
+@export var yoldas_gunu: int                  ## hiç gidilmezse bu günün sabahı kendisi gelir
+@export var ogretir: Array[StringName]        ## o kişi eve varınca kurulabilen yapılar; sonraki bölgelerde de kurulur (yeri `yer`de varsa)
+@export var aku: bool                         ## aracın son parçası parasızdır ve yuvadan çıkar
+@export var el_ayir: int                      ## çekiçli yokken bu kadar aletsize silah verilmez: yapacak el kalsın
+@export var yagmur: bool                      ## yuva patlayınca diner
+
 @export_group("Çizimler")
 ## Hepsi `assets/` altında, uzantısız. Yeni bölge kendi çizimlerini burada gösterir; koda dokunulmaz.
-@export var ortam: String                     ## arka plan klasörü: `Manzara.KATMANLAR`daki adlar
+@export var ortam: String                     ## arka plan klasörü: `Manzara.KATMANLAR`daki adlar; olmayan katman 1. bölgeden gelir
 @export var agaclar: Array[String]            ## iki kare: ağaç ve kütüğü; ilk ikisi kesilebilenlerdir
 @export var susler: Array[String]
 @export var gecis: String                     ## haritanın iki ucunu kapatan sık örtü
@@ -48,6 +61,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var rehber: Dictionary[StringName, float]   ## Ece'nin ilk gün götürdüğü yerler
 @export var sozler: Dictionary[StringName, String]
 @export var telsiz_gunu: int                  ## bu günün sabahı telsizden ses gelir
+@export var yoldasin_sozleri: Array[StringName]   ## bunları Ece değil, bölgenin kişisi söyler
 
 @export_group("Zombiler")
 @export var yuva_bekcisi: int
@@ -55,23 +69,25 @@ const YOL := "res://data/bolge%d.tres"
 @export var gezenler: Array[Array]
 ## İlk gecelerin dalgaları: [saniye, yan, tür]. Sonrakileri `dalga` üretir.
 @export var dalgalar: Array[Array]
-@export var sonraki_dogu: int                 ## listeden sonraki ilk gecenin sayıları
-@export var sonraki_bati: int
+@export var sonraki_yuva: int                 ## listeden sonraki ilk gecenin sayıları: yuva yanından
+@export var sonraki_arac: int                 ## araç yanından
 @export var gece_artis: int                   ## her gece yan başına
 @export var sert_gun: int                     ## bu geceden sonra yan başına ayrıca `sert_artis`, en çok `sert_en_cok`
 @export var sert_artis: int
 @export var sert_en_cok: int
 @export var kosan_payi: Vector2               ## (ilk, en çok)
 @export var kosan_artis: float
+@export var tukuren: Vector3i                 ## listeden sonraki gecelerde yuva yanından: (ilk gece kaç, kaç gecede bir artar, en çok)
 @export var dalga_suresi: float
-@export var yuvasiz_ek: int                   ## yuva yokken batıya eklenen
+@export var yuvasiz_ek: int                   ## yuva yokken araç yanına eklenen
 @export var motor_ek: int                     ## araç kapıda beklerken geceye eklenen
 @export var motor_ara: float                  ## araç kapıda beklerken gündüz gelenlerin arası
 @export var yuva_dalga: int                   ## baskında yuvadan çıkan; 3. günden sonra her gün `yuva_dalga_artis` artar
 @export var yuva_dalga_artis: float
+@export var yuva_son: StringName              ## yuvadan son çıkanın türü; boşsa olağan
 @export var yuva_dalga_kisi: int              ## takımda bundan çok silahlı varsa her fazlası `yuva_dalga_kisi_artis` zombi ekler
 @export var yuva_dalga_kisi_artis: int
-@export var akin: int                         ## yuva uyanınca batıdan yerleşime gelen
+@export var akin: int                         ## yuva uyanınca araç yanından yerleşime gelen
 
 
 static func var_mi(kac: int) -> bool:
@@ -99,15 +115,19 @@ func dalga(gun: int, yuva_var := true, motor := false) -> Array:
 	var l := []
 	if gun <= dalgalar.size():
 		l = dalgalar[gun - 1].duplicate()
-		return l if yuva_var else l.filter(func(d: Array) -> bool: return d[1] < 0)
+		return l if yuva_var else l.filter(func(d: Array) -> bool: return d[1] != yuva_yani)
 	var r := RandomNumberGenerator.new()
 	r.seed = gun * 7
 	var sonra := gun - dalgalar.size() - 1
 	var ek := sonra * gece_artis + clampi((gun - sert_gun) * sert_artis, 0, sert_en_cok)
 	var kosan := minf(kosan_payi.y, kosan_payi.x + kosan_artis * sonra)
-	for yan: int in [1, -1]:
-		var n := ek + (sonraki_dogu if yan > 0 else sonraki_bati + (0 if yuva_var else yuvasiz_ek) + (motor_ek if motor else 0))
-		for i in (n if yan < 0 or yuva_var else 0):
+	for yan: int in [yuva_yani, -yuva_yani]:
+		var n := ek + (sonraki_yuva if yan == yuva_yani else sonraki_arac + (0 if yuva_var else yuvasiz_ek) + (motor_ek if motor else 0))
+		for i in (n if yan != yuva_yani or yuva_var else 0):
 			l.append([3.0 + dalga_suresi * (i + r.randf() * 0.6) / n, yan, &"kosan" if float(i) / n > 1.0 - kosan else &"yuruyen"])
+		if yan == yuva_yani and yuva_var and tukuren.x > 0:     # Tüküren'ler dalgaya eşit aralıkla karışır
+			var kac := mini(tukuren.z, tukuren.x + sonra / tukuren.y)
+			for j in kac:
+				l[l.size() - n + n * (2 * j + 1) / (2 * kac)][2] = &"tukuren"
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	return l

@@ -56,7 +56,7 @@ func basla(kayittan: bool) -> void:
 	var d := Kayit.oku() if kayittan else {}
 	var no := int(d.get("bolge", 1))
 	if not Bolge.var_mi(no):                                # sonraki bölge henüz yapılmadı
-		_mola(d.get("giris", {}))
+		_mola(d.get("giris", {}), no - 1)
 		return
 	_oyun_kur(false, no)
 	if d.is_empty():
@@ -85,8 +85,8 @@ func _bolge_bitti() -> void:
 
 
 ## Kısa kapanış: gelenler yol kenarında ateşin başında.
-func _mola(giris: Dictionary) -> void:
-	_oyun_kur(true, 1, giris)
+func _mola(giris: Dictionary, biten: int) -> void:
+	_oyun_kur(true, biten, giris)
 	oyun.ses.muzik("music_story", -10.0)
 	arayuz.karart()
 	arayuz.menu_ac("Devamı gelecek.", [["Baştan", &"yeni"]], 0.12)

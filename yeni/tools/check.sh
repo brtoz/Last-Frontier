@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Yeni oyunun denetimi: içe aktarma, hatasız açılış, birim testleri ve üç oyuncu tipiyle bölgenin başından sonuna birer koşu (1-2 dakika).
+# Yeni oyunun denetimi: içe aktarma, hatasız açılış, birim testleri ve üç oyuncu tipiyle iki bölgenin başından sonuna koşular (2 dakikadan kısa).
 # Kullanım: yeni/tools/check.sh        (GODOT_BIN ile Godot 4.4.1 gösterilir)
 set -uo pipefail
 PROJE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,13 +19,19 @@ kos() {
 }
 kos "içe aktarma" --import || exit 1
 kos "açılış" --quit-after 200 || exit 1
-kos "testler" --fixed-fps 60 res://tests/testler.tscn || exit 1
-isler=()                                                    # üç oyuncu yan yana koşar; her biri kendi kaydına yazar
-for tip in iyi izci acemi; do
-	kos "sürücü $tip" --fixed-fps 60 res://tests/surucu/surucu.tscn -- tip=$tip tohum=1 &
-	isler+=($!)
-done
-kod=0
-for i in "${isler[@]}"; do wait "$i" || kod=1; done
-[ $kod -eq 0 ] || exit 1
+SURUCU=(--fixed-fps 60 res://tests/surucu/surucu.tscn --)
+export -f kos
+export PROJE BIN HATA SAY
+# Dört iş yan yana, uzun olan önce; her koşu kendi kaydına yazar. İyi oyuncu 1. bölgeden 2.'ye kesintisiz geçer,
+# ötekiler bölgeleri ayrı ayrı oynar (2. bölgeye giriş kaydıyla başlayarak).
+printf '%s\n' \
+	"sürücü iyi 1-2|${SURUCU[*]} tip=iyi tohum=1" \
+	"sürücü acemi 1|${SURUCU[*]} tip=acemi tohum=1 son=1" \
+	"sürücü izci 1|${SURUCU[*]} tip=izci tohum=1 son=1" \
+	"sürücü acemi 2|${SURUCU[*]} tip=acemi tohum=1 bolge=2 giris=silah,cekic canta=10" \
+	"sürücü izci 2, tek başına|${SURUCU[*]} tip=izci tohum=1 bolge=2" \
+	"testler 1|--fixed-fps 60 res://tests/testler.tscn -- parca=1/3" \
+	"testler 2|--fixed-fps 60 res://tests/testler.tscn -- parca=2/3" \
+	"testler 3|--fixed-fps 60 res://tests/testler.tscn -- parca=3/3" \
+	| xargs -d '\n' -P 4 -I{} bash -c 'IFS="|" read -r ad arg <<< "$1"; read -ra a <<< "$arg"; c="$(kos "$ad" "${a[@]}")"; k=$?; echo "$c"; exit $k' _ {} || exit 1
 echo "SONUÇ: TEMİZ"
