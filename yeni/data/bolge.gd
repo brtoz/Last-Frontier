@@ -47,6 +47,10 @@ const YOL := "res://data/bolge%d.tres"
 @export var ortam: String                     ## arka plan klasörü: `Manzara.KATMANLAR`daki adlar; olmayan katman 1. bölgeden gelir
 @export var agaclar: Array[String]            ## iki kare: ağaç ve kütüğü; ilk ikisi kesilebilenlerdir
 @export var susler: Array[String]
+@export var ev := ""                          ## karargâh çizimlerinin ön eki: `yapi/<ev>kulube` gibi
+@export var yer_sus := "dunya/sus_yer"        ## yerleşimin çiğnenmiş zemini
+@export var arac_cizim := "dunya/arac"        ## beş kare: bozuk, teker, motor, cam ve yürüyüşün ikinci karesi
+@export var arac_gelen := "dunya/arac"        ## kapıda bozulana kadarki hâli (önceki bölgeden)
 @export var gecis: String                     ## haritanın iki ucunu kapatan sık örtü
 @export var enkaz_cizim: Array[String]        ## üç kare: tam, yarım, bitmiş; enkaz sayısı fazlaysa baştan döner
 @export var yuva_cizim: String                ## yanında `_goz`, `_uyan` ve `_acik` çizimleri de olur

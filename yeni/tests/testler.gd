@@ -1209,6 +1209,12 @@ func test_revirde_iki_yatak() -> void:
 	o._gece_basla()
 	o._sabah()
 	dogru(l.all(func(k: Kisi) -> bool: return not k.yarali and k.rol == Kisi.SILAH and k.cizim.rotation == 0.0), "sabah aletiyle, bedava kalkar")
+	o._gece_basla()
+	l[0].vurul()
+	dogru(await olana_dek(func() -> bool: return l[0]._yatiyor, 8.0) and not l[0].cizim.visible, "yatan kendi çizimiyle görünür")
+	o._sabah()
+	dogru(l[0]._yatiyor and l[0]._yatan.frame == 2, "önce yatakta doğrulur")
+	dogru(await olana_dek(func() -> bool: return not l[0]._yatiyor, 4.0) and l[0].cizim.visible, "sonra ayağa kalkar")
 
 
 func test_revir_yokken_eski_kural() -> void:

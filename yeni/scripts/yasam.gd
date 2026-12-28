@@ -17,6 +17,8 @@ var _yaprak := CPUParticles2D.new()
 var _kivilcim := CPUParticles2D.new()
 var _zar := RandomNumberGenerator.new()
 var _yagmur: CPUParticles2D
+## Yere düşen damlanın sıçraması.
+var _sicrama: CPUParticles2D
 
 
 func _ready() -> void:
@@ -49,6 +51,8 @@ func _ready() -> void:
 	g.set_color(1, Color("d59a3c"))
 	g.set_offset(1, 0.6)
 	_yaprak.color_initial_ramp = g
+	_yaprak.emitting = not oyun.B.yagmur                    # yağmurlu bölgenin ağaçları çıplak
+	_yaprak.visible = _yaprak.emitting
 	add_child(_yaprak)
 	_kivilcim.position = Vector2(oyun.B.ates_x, -14)
 	_kivilcim.z_index = 5
@@ -70,12 +74,12 @@ func _ready() -> void:
 
 ## İnce, seyrek yağmur; yuva patlayınca diner.
 func _yagmur_kur() -> void:
-	var damla := Image.create(1, 7, false, Image.FORMAT_RGBA8)
+	var damla := Image.create(1, 9, false, Image.FORMAT_RGBA8)
 	damla.fill(Color.WHITE)
 	_yagmur = CPUParticles2D.new()
 	_yagmur.texture = ImageTexture.create_from_image(damla)
 	_yagmur.z_index = 9
-	_yagmur.amount = 110
+	_yagmur.amount = 96
 	_yagmur.lifetime = 0.75
 	_yagmur.preprocess = 0.75
 	_yagmur.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -85,8 +89,21 @@ func _yagmur_kur() -> void:
 	_yagmur.gravity = Vector2.ZERO
 	_yagmur.initial_velocity_min = 460.0
 	_yagmur.initial_velocity_max = 540.0
-	_yagmur.color = Color(0.72, 0.79, 0.86, 0.32)
+	_yagmur.color = Color(0.84, 0.90, 0.95, 0.36)
 	add_child(_yagmur)
+	var tac := Image.create(4, 2, false, Image.FORMAT_RGBA8)
+	for n in [Vector2i(0, 0), Vector2i(3, 0), Vector2i(1, 1), Vector2i(2, 1)]:
+		tac.set_pixelv(n, Color.WHITE)
+	_sicrama = CPUParticles2D.new()
+	_sicrama.texture = ImageTexture.create_from_image(tac)
+	_sicrama.z_index = 4
+	_sicrama.amount = 22
+	_sicrama.lifetime = 0.16
+	_sicrama.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_sicrama.emission_rect_extents = Vector2(430, 5)
+	_sicrama.gravity = Vector2.ZERO
+	_sicrama.color = Color(0.80, 0.87, 0.92, 0.42)
+	add_child(_sicrama)
 
 
 func _kus(z: int) -> Sprite2D:
@@ -126,6 +143,8 @@ func _process(dt: float) -> void:
 	if _yagmur != null:
 		_yagmur.position = oyun.kamera.position + Vector2(30, -210)
 		_yagmur.emitting = not oyun.yuva_yok
+		_sicrama.position = Vector2(oyun.kamera.position.x, 6)
+		_sicrama.emitting = _yagmur.emitting
 	_yaprak.position = oyun.kamera.position + Vector2(0, -200)
 	var gece := oyun.manzara.karanlik > 0.55
 	for k in _kuslar:

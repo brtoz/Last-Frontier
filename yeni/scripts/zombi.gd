@@ -23,7 +23,12 @@ var akin := false
 var patladi := false
 ## Tüküren hazırlanıyor: kalan süre. Bu sırada isabet alırsa atışı bozulur.
 var hazirlik := 0.0
-var _bogaz: Node2D
+## Şişen kesenin ışığı: karanlıkta da parlar.
+var _kese: Sprite2D
+var _hale: Sprite2D
+var _hirilti: AudioStreamPlayer2D
+## Kesenin ortası, `hazir` karelerinde.
+const KESE: Array[Vector2] = [Vector2(4, -33), Vector2(3, -34), Vector2(0, -34), Vector2(-2, -34)]
 
 
 func dogur(o: Oyun, x: float, t: StringName) -> void:
@@ -36,18 +41,24 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 	match t:
 		&"kosan": cizim.sprite_frames = Resim.karakter("runner", Resim.KOSAN)
 		&"tukuren":
-			cizim.sprite_frames = Resim.karakter("spitter", Resim.YURUYEN)
-			_bogaz = Node2D.new()
-			_bogaz.draw.connect(_bogaz_ciz)
-			o.manzara.isiksiz(_bogaz)
-			add_child(_bogaz)
+			cizim.sprite_frames = Resim.karakter("spitter", Resim.TUKUREN)
+			cizim.material = o.manzara.kenar(&"tukuren")
+			_kese = Resim.dur("karakter/spitter_kese", 4)
+			o.manzara.isiksiz(_kese)
+			_kese.visible = false
+			add_child(_kese)
+			_hale = Sprite2D.new()
+			_hale.texture = Resim.isik(30)
+			o.manzara.parlat(_hale)
+			_kese.add_child(_hale)
 		_: cizim.sprite_frames = Resim.karakter("walker", Resim.YURUYEN)
 	cizim.play(&"walk")
 	_inle = o.zar.randf_range(1.0, 6.0)
 	_goz = Node2D.new()
 	_goz.draw.connect(func() -> void:
 		if String(cizim.animation) in ["walk", "run", "idle"]:
-			_goz.draw_rect(Rect2(9 if yon > 0 else -11, -33 if tur == &"kosan" else -38, 2, 1), Color("ffcf6a")))
+			var gx := 14 if tur == &"tukuren" else 9            # kambur: gözü önde
+			_goz.draw_rect(Rect2(gx if yon > 0 else -gx - 2, -33 if tur == &"kosan" else (-35 if tur == &"tukuren" else -38), 2, 1), Color("ffcf6a")))
 	o.manzara.pencere(_goz)
 	add_child(_goz)
 
@@ -68,6 +79,8 @@ func vuruldu(kim: Kisi) -> void:
 			bir_kez(&"hit", 0.2)
 		return
 	oldu = true
+	if _kese != null:
+		_kese.visible = false
 	oyun.zombiler.erase(self)
 	oyun.ses.cal(&"zombie_death", position.x, oyun.zar.randf_range(0.9, 1.1))
 	var n: int = 0 if patladi else oyun.A.ganimet[&"yuva" if yuvadan else tur]
@@ -166,8 +179,7 @@ func _tukuren(dt: float) -> void:
 	var av := _yakin_av(oyun.A.tukur_menzil, NAN)
 	if hazirlik > 0.0:
 		hazirlik -= dt
-		_bogaz.queue_redraw()
-		cizim.rotation = -yon * 0.16 * minf(1.0, (oyun.A.tukur_hazirlik - hazirlik) * 2.0)
+		_kese_ciz()
 		if hazirlik > 0.0:
 			return
 		_hazirlan(false)
@@ -175,7 +187,7 @@ func _tukuren(dt: float) -> void:
 		if not is_nan(av):
 			bak(int(signf(av - position.x)))
 			bir_kez(&"attack", 0.5)
-			oyun.tukur(position + Vector2(yon * 12.0, -38), av)
+			oyun.tukur(position + Vector2(cizim.position.x + yon * 17.0, -33), av)
 		return
 	if not is_nan(av) and _ara <= 0.0:
 		bak(int(signf(av - position.x)))
@@ -191,11 +203,14 @@ func _tukuren(dt: float) -> void:
 
 func _hazirlan(basla: bool) -> void:
 	hazirlik = oyun.A.tukur_hazirlik if basla else 0.0
-	_bogaz.queue_redraw()
-	cizim.rotation = 0.0
+	_kese.visible = basla
+	if not basla:
+		if _hirilti != null and _hirilti.stream != null and _hirilti.stream.resource_path.ends_with("hirilti.ogg"):
+			_hirilti.stop()                                 # vuruldu ya da tükürdü: hırıltı kesilir (çalar başka sese geçmişse dokunma)
+		_hirilti = null
 	if basla:
-		cizim.play(&"idle")
-		oyun.ses.cal(&"zombie_attack", position.x, 0.5)
+		cizim.play(&"hazir")
+		_hirilti = oyun.ses.cal(&"hirilti", position.x)
 		if oyun.gorunur_mu(position.x):
 			oyun.ece.soyle(&"tukuren")
 
@@ -212,14 +227,19 @@ func _tukur_yeri() -> float:
 	return yan * oyun.A.tukur_menzil if is_nan(av) else av
 
 
-## Şişen boğazı: hazırlık ilerledikçe büyür ve parlar.
-func _bogaz_ciz() -> void:
-	if hazirlik <= 0.0 or oldu:
-		return
+## Şişen kese: çizimle birlikte büyür, son anda hızlı hızlı çakar; ağzından damla sızar.
+func _kese_ciz() -> void:
 	var p := 1.0 - hazirlik / oyun.A.tukur_hazirlik
-	var yer := Vector2(cizim.position.x + yon * 7.0, -34)
-	_bogaz.draw_circle(yer, 5.0 + 6.0 * p, Color(0.72, 0.95, 0.3, 0.16 + 0.2 * p))
-	_bogaz.draw_circle(yer, 2.0 + 3.0 * p, Color(0.8, 1.0, 0.4, 0.95))
+	_kese.position.x = cizim.position.x
+	_kese.frame = cizim.frame
+	_kese.flip_h = yon < 0
+	var yer := KESE[mini(cizim.frame, 3)]
+	_hale.position = Vector2(yer.x * yon, yer.y)
+	var cak := 0.35 if p > 0.72 and fmod(hazirlik, 0.14) < 0.07 else 0.0
+	_hale.scale = Vector2.ONE * (0.6 + 0.6 * p)
+	_hale.modulate = Color(0.72, 0.92, 0.28, 0.15 + 0.45 * p + cak)
+	if int(hazirlik / 0.4) != int((hazirlik + get_physics_process_delta_time()) / 0.4):
+		oyun.kirinti(position + Vector2(cizim.position.x + yon * 12.0, -30), [Color("b2d03e"), Color("78942a")], 2, 12.0)
 
 
 ## `engel` verilmişse yalnız onun dışında kalanlar sayılır.

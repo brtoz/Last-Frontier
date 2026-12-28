@@ -475,8 +475,19 @@ Duvarın 110 px dışında durur, 190 px içindeki aletli kişiye ya da lidere t
 ### Kayıt
 Sürüm 3: yoldaşlar, öğrenilen yapılar, yaralılar ve akü eklendi. Sürüm 1 ve 2 açılır; 2.1.0'ın 1. bölge sonu kaydı "Devam" ile 2. bölgeyi varışından başlatır. Gidişte 3. bölgeye giriş yazılır: `{yolcular, canta, gun, gecen, gelenler = ["leyla"], ogrenilen = ["RE"]}`.
 
-### Geçici çizimler
-Görünüş aşamasını bekleyenler: Leyla (Ece'nin çizimi, açık renk), revir (çadırdan derlendi), açık kapı, akü arabası. Yuva ağzı 1. bölgeninkidir. Üreten: `tools/art/hastane.py`.
+### Görünüş ve ses
+Dil 17. bölümdekidir; fark malzeme ve havadadır. 1. bölgenin çizimleri değişmez, bölgeye özel olanlar `Bolge` alanlarıyla seçilir (`ortam`, `ev`, `yer_sus`, `arac_cizim`, `yuva_cizim`).
+
+- **Yer:** soluk sıva, arduvaz çatı, demir parmaklık, yapraksız ağaç, ıslak beton. Sıcak renk yalnız insanda, ateşte, hurdada ve ışıktadır. Arkadaki hastanede tek pencere yanar; Leyla çıkınca söner.
+- **Hava:** gök ve pus griye çekilir, güneş ve yıldız görünmez. Yağmur ince ve seyrektir, yere düşeni küçük sıçrama yapar. Yuva patlayınca bulut 7 saniyede dağılır; mola da açık havadadır. Yağmurun loşluğu gündüz lamba yakmaz (kare süresi böylece 1. bölgeyle aynı kalır).
+- **Leyla:** beyaz önlük, gözlük, topuz. Karyolaların önünde elinde Atlas amblemli hasta bilekliği tutar. Revirde yatan varsa başında diz çöker.
+- **Revir:** önce direkler ve boş karyola, sonra bez gerilir. Yatan soluk alır, aleti ayakucundadır; sabah önce yatakta doğrulur, sonra kalkar. Giderken lambası yanık kalır.
+- **Tüküren:** kambur, soluk hastane önlüklü, sarı-yeşil çevre ışıklı. Kesesi hazırlanırken büyür ve parlar, son yarım saniyede çakar. Tükürük parlak ve kuyrukludur, düştüğü yerde iz bırakır.
+- **Yuva:** yıkık acil servis rampası. Patlayınca ortasından yarılır, betonda Atlas amblemi kalır.
+- **Araç:** kapıda buhar tüter, motor onarılınca kesilir. Teker ve kaput ambulansın beyazıdır.
+- **Sesler:** `hirilti` (tükürmeden önceki 1,6 sn), `sicra`, `demir_kapi`, `bozulma`, `yatak`. Yapılırken yalnız süre ve ses düzeyi ölçüldü, kulakla dinlenmedi.
+
+Üreten: `tools/art/hastane.py`, `karakter.sh leyla spitter`, `ses.sh`.
 
 ### Ölçüm
 Ölçen `tests/surucu`, son sayılarla:

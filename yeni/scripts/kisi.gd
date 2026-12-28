@@ -36,6 +36,9 @@ var yolcu := false:
 var yarali := false
 var yatak := 0
 var _yatiyor := false
+## Yataktaki çizimi; sabah önce yatakta doğrulur, sonra kalkar.
+var _yatan: Sprite2D
+var _dogrul := 0.0
 var _bekle := 0.0
 var _ver := 0.0
 var _vurus := 0.0
@@ -51,6 +54,7 @@ func dogur(o: Oyun, x: float, r: StringName) -> void:
 
 
 func rol_ver(r: StringName) -> void:
+	_ayaga()
 	rol = r
 	isim = null
 	kulede = false
@@ -116,6 +120,7 @@ func vurul() -> void:
 
 
 func yarala(y: int) -> void:
+	_ayaga()
 	yarali = true
 	yatak = y
 	isim = null
@@ -126,17 +131,32 @@ func yarala(y: int) -> void:
 ## Sabah: aletiyle ayağa kalkar.
 func kalk() -> void:
 	yarali = false
-	_yatiyor = false
 	cizim.rotation = 0.0
-	cizim.position = Vector2.ZERO
+	if not _yatiyor:
+		oynat(&"idle")
+		return
+	_yatan.frame = 2
+	_dogrul = 1.3 + 0.7 * yatak
+
+
+## Yataktan iner.
+func _ayaga() -> void:
+	_yatiyor = false
+	_dogrul = 0.0
+	cizim.rotation = 0.0
+	if _yatan != null:
+		_yatan.queue_free()
+		_yatan = null
+		cizim.visible = true
+		_golge.visible = true
 	queue_redraw()
-	oynat(&"idle")
 
 
 ## Kolunu tutarak revire yürür, yatağına uzanır.
 func _revire(dt: float) -> void:
 	var r := oyun.yapilar[&"RE"].position.x
 	if _yatiyor:
+		_yatan.frame = 1 if fmod(oyun.gecen + yatak * 0.9, 2.6) < 1.1 else 0   # soluk alır
 		return
 	if not git(r + (-23.0 if yatak == 0 else 24.0), oyun.A.kacis_hiz, dt):
 		cizim.rotation = 0.14 * yon
@@ -144,10 +164,16 @@ func _revire(dt: float) -> void:
 		return
 	_yatiyor = true
 	bak(1)
+	cizim.rotation = 0.0
+	cizim.position = Vector2.ZERO
 	cizim.play(&"idle")
-	cizim.stop()
-	cizim.rotation = -PI * 0.5
-	cizim.position = Vector2(20, -9)
+	cizim.visible = false
+	_golge.visible = false
+	_yatan = Resim.dur("karakter/%s_yatan" % Resim.ROL[rol], 3)
+	_yatan.position.y = 1
+	_yatan.material = cizim.material
+	add_child(_yatan)
+	oyun.ses.cal(&"yatak", position.x)
 	queue_redraw()
 
 
@@ -179,6 +205,12 @@ func adim(dt: float) -> void:
 		odeme.ad = &"yolcu"
 		_revire(dt)
 		return
+	if _dogrul > 0.0:
+		_dogrul -= dt
+		if _dogrul > 0.0:
+			return
+		oyun.ses.cal(&"yatak", position.x, 1.15)
+		_ayaga()
 	_cep_ver(dt)
 	odeme.ad = &"kisi" if rol == BASIBOS else &"yolcu"
 	odeme.kayma = cizim.position.x

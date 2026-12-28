@@ -6,6 +6,8 @@ const KOYLU := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], 
 const CEKICLI := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], injured = [2, 6, false], el = EL}
 const SILAHLI := {idle = [4, 5, true], walk = [6, 10, true], attack = [6, 12, false], injured = [2, 6, false], el = EL}
 const ECE := {idle = [4, 5, true], walk = [6, 10, true], point = [4, 6, false], sit = [2, 2, true]}
+const LEYLA := {idle = [4, 5, true], walk = [6, 10, true], point = [4, 6, false], sit = [2, 2, true], work = [6, 5, true]}
+const TUKUREN := {idle = [4, 5, true], walk = [6, 7, true], hazir = [4, 4, false], attack = [6, 10, false], hit = [2, 10, false], death = [6, 10, false]}
 const YURUYEN := {idle = [4, 5, true], walk = [6, 6, true], attack = [6, 10, false], hit = [2, 10, false], death = [6, 10, false]}
 const KOSAN := {run = [6, 14, true], walk = [6, 8, true], attack = [6, 14, false], hit = [2, 12, false], death = [6, 12, false]}
 

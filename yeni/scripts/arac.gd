@@ -26,6 +26,7 @@ var odeme: Odeme
 ## Son parçayı takan çekiçliler kapıya kadar araçla döner.
 var _tasinan: Array[StringName] = []
 var _inis := 0.0
+var _tekledi := false
 var _suren: Kisi
 var _tuttu := false
 var _takma := 0.0
@@ -50,6 +51,8 @@ var _far_acik := false
 var _sars := 0.0
 ## Kontaktan sonra motorun ısındığı süre.
 var _isinma := 0.0
+## Bozuk motorun ince buharı; motor onarılınca kesilir.
+var _buhar: CPUParticles2D
 var _ses := AudioStreamPlayer2D.new()
 var _isindi := false
 ## Parça takıldıktan sonra çekiçlilerin sıradaki için bekleyeceği süre.
@@ -79,7 +82,7 @@ func kur(o: Oyun) -> void:
 		b.visible = false
 		_g.add_child(b)
 		_baslar.append(b)
-	_govde = _katman("dunya/arac", 5)
+	_govde = _katman(o.B.arac_cizim, 5)
 	_isik = _katman("dunya/arac_isik")
 	o.manzara.isiksiz(_isik)
 	_far = o.manzara.lamba(_g, Vector2(72, -18), 84, Color("f5c56a"), 0.85)
@@ -110,6 +113,8 @@ func kur(o: Oyun) -> void:
 	_egzoz.scale_amount_max = 4.0
 	_egzoz.color = Color(0.62, 0.6, 0.56, 0.4)
 	_g.add_child(_egzoz)
+	if evde():
+		_buhar_kur()
 	_ses.stream = (load("res://assets/ses/motor.ogg") as AudioStreamOggVorbis).duplicate()
 	(_ses.stream as AudioStreamOggVorbis).loop = true
 	_ses.max_distance = 900.0
@@ -121,6 +126,28 @@ func kur(o: Oyun) -> void:
 	odeme.z_as_relative = false
 	add_child(odeme)
 	tazele()
+
+
+func _buhar_kur() -> void:
+	_buhar = CPUParticles2D.new()
+	_buhar.position = Vector2(54, -34)
+	_buhar.z_index = 2
+	_buhar.amount = 7
+	_buhar.lifetime = 1.9
+	_buhar.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_buhar.emission_rect_extents = Vector2(7, 1)
+	_buhar.direction = Vector2(-0.2, -1)
+	_buhar.spread = 12.0
+	_buhar.gravity = Vector2(-5, -4)
+	_buhar.initial_velocity_min = 9.0
+	_buhar.initial_velocity_max = 17.0
+	_buhar.scale_amount_min = 2.0
+	_buhar.scale_amount_max = 4.0
+	var g := Gradient.new()
+	g.set_color(0, Color(0.86, 0.9, 0.92, 0.38))
+	g.set_color(1, Color(0.86, 0.9, 0.92, 0.0))
+	_buhar.color_ramp = g
+	_g.add_child(_buhar)
 
 
 func _katman(yol: String, kare := 1) -> Sprite2D:
@@ -348,6 +375,7 @@ func gel(kimler: Array[StringName]) -> void:
 	geliyor = true
 	yolcular = kimler
 	position.x = oyun.B.varis_x
+	_govde.texture = load("res://assets/%s.png" % oyun.B.arac_gelen)
 	_far_acik = true
 	tazele()
 
@@ -365,9 +393,14 @@ func _gelis(dt: float) -> void:
 	_govde.frame = 3 + int(_yol / 7.0) % 2
 	if yol < 150.0:                                         # motor tekler, ışıklar gider gelir
 		_isik.visible = fmod(yol, 40.0) > 14.0
+		if not _tekledi:
+			_tekledi = true
+			_ses.stop()
+			oyun.ses.cal(&"bozulma", position.x)
 	if position.x != oyun.B.arac_x:
 		return
 	geliyor = false
+	_govde.texture = load("res://assets/%s.png" % oyun.B.arac_cizim)
 	_hiz = 0.0
 	_far_acik = false
 	_ses.stop()
@@ -375,7 +408,7 @@ func _gelis(dt: float) -> void:
 	yolcular.clear()
 	_inis = 0.7
 	oyun.ses.cal(&"parca", position.x, 0.7)
-	oyun._duman(Vector2(position.x + 50.0 * oyun.yy, -34), 22, 2.2, 9.0, 2.6, 0.5).modulate = Color(2.6, 2.6, 2.7)   # buhar, bozulan burnu örter
+	oyun._duman(Vector2(position.x + 50.0 * oyun.yy, -34), 22, 2.2, 9.0, 2.6, 0.5).modulate = Color(3.1, 3.55, 3.95)   # buhar, bozulan burnu örter
 	tazele()
 
 
@@ -569,6 +602,8 @@ func tazele() -> void:
 	_isik.visible = _isik.visible or oyun.vitrin
 	_egzoz.emitting = yurur and not oyun.vitrin
 	_gece_isik.visible = not calisir() and oyun.kisiler.any(func(k: Kisi) -> bool: return k.icerde and absf(k.position.x - position.x) < 120.0)
+	if _buhar != null:
+		_buhar.emitting = not geliyor and asama < 2
 	_parca.visible = kalan > 0.0 and not calisir()
 	_parca.frame = mini(asama, 2)
 	if odeme.dolu + odeme.yolda == 0:

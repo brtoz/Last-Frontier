@@ -108,11 +108,14 @@ aku = true
 el_ayir = 2
 yagmur = true
 ortam = "ortam_hastane"
-agaclar = Array[String](["dunya/agac_a", "dunya/agac_b", "dunya/agac_c", "dunya/agac_d", "dunya/agac_e", "dunya/agac_f"])
-susler = Array[String](["dunya/sus_cali_a", "dunya/sus_cali_b", "dunya/sus_ot", "dunya/sus_ot", "dunya/sus_taslar", "dunya/sus_egrelti_a", "dunya/sus_kaya", "dunya/hst_bank", "dunya/hst_saksi"])
-gecis = "dunya/gecis"
+agaclar = Array[String](["dunya/hst_agac_a", "dunya/hst_agac_b", "dunya/hst_agac_c", "dunya/hst_agac_d", "dunya/hst_agac_e"])
+susler = Array[String](["dunya/hst_cali_a", "dunya/hst_ot", "dunya/hst_ot", "dunya/hst_taslar", "dunya/hst_egrelti_a", "dunya/hst_kaya", "dunya/hst_bank", "dunya/hst_saksi"])
+ev = "hst_"
+yer_sus = "dunya/hst_yer"
+arac_cizim = "dunya/hst_arac"
+gecis = "dunya/hst_gecis"
 enkaz_cizim = Array[String](["dunya/hst_ambulans", "dunya/hst_karyola"])
-yuva_cizim = "dunya/yuva"
+yuva_cizim = "dunya/hst_yuva"
 rehber = Dictionary[StringName, float]({
 &"iskele": 0.0,
 &"hastane": -1400.0,

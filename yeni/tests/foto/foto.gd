@@ -624,7 +624,9 @@ func s_b2_varis() -> void:
 	_yeni(2)
 	await _bekle(4.6)
 	await _cek("b2_varis_yol")
-	await _bekle(3.4)
+	await _bekle(1.4)
+	await _cek("b2_varis_duman")
+	await _bekle(2.0)
 
 
 func s_b2_kapi() -> void:
@@ -656,7 +658,7 @@ func s_b2_revir() -> void:
 	_kisi(Kisi.CEKIC, 180)
 	_lider(230, 8)
 	_saat(3, 0.4)
-	await _bekle(2.0)
+	await _bekle(3.0)
 
 
 func s_b2_kamp() -> void:
@@ -677,12 +679,20 @@ func s_b2_tukuren() -> void:
 	_gece(3, 30.0)
 	o.zombi_yap(-392.0, &"tukuren")
 	o.zombiler[-1].can = 99
-	o.zombi_yap(-450.0, &"yuruyen")
+	o.zombi_yap(-520.0, &"yuruyen")
 	for k in o.kisiler:
 		k.set_physics_process(false)
-	await _bekle(1.35)
+	await _bekle(0.7)
+	await _cek("b2_tukuren_basi")
+	await _bekle(0.65)
 	await _cek("b2_tukuren_hazir")
 	await _bekle(0.75)
+	await _cek("b2_tukuren_ucus")
+	for i in 40:
+		await _bekle(0.05)
+		if o.get_children().any(func(n: Node) -> bool: return n is Sprite2D and (n as Sprite2D).texture != null and (n as Sprite2D).texture.resource_path.ends_with("leke.png")):
+			break
+	await _bekle(0.08)
 
 
 func s_b2_aku() -> void:
@@ -702,6 +712,15 @@ func s_b2_yuva() -> void:
 	o.lider.mermi = 0
 	_saat(2, 0.4)
 	await _bekle(1.2)
+	await _cek("b2_yuva_uzak")
+	for z: Zombi in o.zombiler.duplicate():
+		o.zombiler.erase(z)
+		z.queue_free()
+	_lider(-2060, 6, -1)
+	await _bekle(1.0)
+	await _cek("b2_yuva_agiz")
+	o.yuvayi_yik(o.B.yuva_x)
+	await _bekle(12.0)
 
 
 func s_b2_arac() -> void:
@@ -745,3 +764,87 @@ func s_b2_mola() -> void:
 	o = ana.oyun
 	ana.arayuz._perde.visible = false
 	await _bekle(1.5)
+
+
+## Aynı kamp günün üç ışığında.
+func s_b2_isik() -> void:
+	await _b2_kamp()
+	for i in 3:
+		_kisi([Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH][i], 120.0 + 40.0 * i)
+	_lider(160, 8)
+	_saat(2, 0.05)
+	await _bekle(1.2)
+	await _cek("b2_isik_sabah")
+	_saat(2, 0.93)
+	await _bekle(1.2)
+	await _cek("b2_isik_aksam")
+	_gece(2, 12.0)
+	await _bekle(1.4)
+
+
+func s_b2_insaat() -> void:
+	await _b2()
+	_kur([&"K", &"CT", &"ST"])
+	o.yoldasi(&"leyla").cik()
+	o.yoldasi(&"leyla").hal = Yoldas.EVDE
+	o.ogrenilen.assign([&"RE"])
+	o.ece.soylenen.append_array(Yoldas.TANISMA)
+	_kisi(Kisi.CEKIC, 330)
+	_lider(220, 6)
+	_saat(2, 0.4)
+	for y: Yapi in o.yapilar.values():
+		y.tazele()
+	var re := o.yapilar[&"RE"]
+	re.kalan = o.B.is_yuku[&"RE"] * 0.8
+	await _bekle(1.0)
+	await _cek("b2_insaat_basi")
+	re.kalan = o.B.is_yuku[&"RE"] * 0.25
+	await _bekle(0.6)
+
+
+## Yaralılar sabah yatakta doğrulur, sonra aletleriyle kalkar; Leyla başlarındadır.
+func s_b2_sabah() -> void:
+	await _b2_kamp()
+	for i in 2:
+		_kisi([Kisi.CEKIC, Kisi.SILAH][i], 320.0 + 20.0 * i)
+		o.kisiler[-1].vurul()
+	_lider(210, 8)
+	_gece(2, 20.0)
+	await _bekle(5.0)
+	await _cek("b2_revir_gece")
+	o.t = o.B.gece_uzunlugu(2) - 1.0
+	for i in 200:
+		await _bekle(0.05)
+		if not o.kisiler[-1].yarali:
+			break
+	await _bekle(0.6)
+	await _cek("b2_dogrulma")
+	await _bekle(2.6)
+
+
+func s_b2_hastane_gece() -> void:
+	await _b2()
+	_lider(-1330, 6, -1)
+	_gece(1, 14.0)
+	await _bekle(1.5)
+
+
+## Aynı kadro ve aynı yer, iki bölgede: kare süresi karşılaştırması (`olc=1`).
+func s_olcu() -> void:
+	for b in 2:
+		if b == 1:
+			await _b2()
+		_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW"])
+		for k: Kisi in o.kisiler.duplicate():
+			o.kisiler.erase(k)
+			k.queue_free()
+		for i in 3:
+			_kisi([Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH][i], 60.0 + 40.0 * i)
+		_lider(30, 8)
+		_ece(60, 6 if b == 0 else 3)
+		_saat(2, 0.4)
+		await _bekle(1.5)
+		await _cek("olcu_%d_gunduz" % (b + 1))
+		_gece(2, 12.0)
+		await _bekle(1.5)
+		await _cek("olcu_%d_gece" % (b + 1))

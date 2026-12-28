@@ -54,7 +54,16 @@ func kur(o: Oyun, ad: StringName) -> void:
 		&"RE":
 			_ana = Resim.dur("yapi/revir")
 			_ana.position.y = 2
-			_fenerler.append(o.manzara.lamba(self, Vector2(0, -30), 60, Color("f5c98a"), 0.8))
+			_iskelet = Resim.dur("yapi/revir_kaba")         # direkler ve boş karyola; bez üstüne gerilir
+			_iskelet.position.y = 2
+			add_child(_iskelet)
+			var isik := Resim.dur("yapi/revir_isik")
+			isik.position.y = 2
+			o.manzara.pencere(isik)
+			_ana.add_child(isik)
+			isik.position.y = 0
+			_isiklar.append(isik)
+			_fenerler.append(o.manzara.lamba(self, Vector2(0, -36), 66, Color("f5c98a"), 0.8))
 		&"AE1", &"AW2": _ana = Resim.dur(o.B.agaclar[0], 2)
 		&"AE2", &"AW1": _ana = Resim.dur(o.B.agaclar[1], 2)
 		_:
@@ -80,17 +89,17 @@ func _karargah_kur() -> void:
 		c.flip_h = x > 0
 		add_child(c)
 		_cadirlar.append(c)
-	_iskelet = Resim.dur("yapi/iskelet")
+	_iskelet = Resim.dur("yapi/%siskelet" % oyun.B.ev)
 	_iskelet.position.y = 1
 	add_child(_iskelet)
-	_kulube = Resim.dur("yapi/kulube")
+	_kulube = Resim.dur("yapi/%skulube" % oyun.B.ev)
 	_kulube.position.y = 2
 	add_child(_kulube)
-	_ana = Resim.dur("yapi/konak")
+	_ana = Resim.dur("yapi/%skonak" % oyun.B.ev)
 	_ana.position.y = 2
 	add_child(_ana)
-	for yol: String in ["yapi/kulube_isik", "yapi/konak_isik"]:
-		var s := Resim.dur(yol)
+	for yol: String in ["yapi/%skulube_isik", "yapi/%skonak_isik"]:
+		var s := Resim.dur(yol % oyun.B.ev)
 		s.position.y = 2
 		oyun.manzara.pencere(s)
 		add_child(s)
@@ -141,6 +150,13 @@ func satar() -> StringName:
 	if seviye == 0:
 		return &""
 	return alet() if tezgah_mi() else (&"BA" if kimlik == &"FI" else &"")
+
+
+## Giderken arkada yanık bırakılan ışık.
+func yanik_birak() -> void:
+	if seviye > 0:
+		for s: Sprite2D in _isiklar + _fenerler:
+			oyun.manzara.hep_yak(s)
 
 
 func ic_duvar_mi() -> bool:
@@ -222,7 +238,7 @@ func bitir(_kisi: Kisi) -> void:
 	elif karargah_mi():
 		can += en_cok_can() - once
 	if agac_mi():                                           # devrilen ağacın yaprakları savrulur
-		oyun.kirinti(Vector2(position.x, -80), [Color("c4652d"), Color("d59a3c")], 26, 50.0)
+		oyun.kirinti(Vector2(position.x, -80), [Color("c4652d"), Color("d59a3c")] if not oyun.B.yagmur else [Color("5c5853"), Color("7c776e")], 26, 50.0)
 	for i in ([-66.0, -22.0, 22.0, 66.0] if karargah_mi() else [-14.0, 14.0]):
 		oyun.toz(position.x + i)
 	oyun.ses.cal(&"build_done", position.x)
@@ -256,7 +272,7 @@ func _yikil() -> void:
 		s.visible = false
 	for i in 5:
 		oyun.toz(position.x - 60.0 + 30.0 * i)
-	_ana.texture = preload("res://assets/yapi/yikinti.png")
+	_ana.texture = load("res://assets/yapi/%syikinti.png" % oyun.B.ev)
 	_ana.region_enabled = false
 	_ana.offset.y = -31
 	_ana.visible = true
@@ -317,7 +333,11 @@ func tazele() -> void:
 		_kazik.visible = _kazik.visible and not kuruluyor
 		_kes(_ana, ilerleme if kuruluyor else 1.0, mini(raf, 3), 4)
 	elif kimlik == &"RE":
-		_kes(_ana, ilerleme if kuruluyor else 1.0)
+		_iskelet.visible = kuruluyor
+		_kes(_iskelet, ilerleme * 2.2)
+		_ana.visible = seviye > 0 or ilerleme > 0.45
+		_kes(_ana, (ilerleme - 0.45) / 0.55 if kuruluyor else 1.0)
+		_isiklar[0].visible = seviye > 0
 		_fenerler[0].visible = seviye > 0
 	elif duvar_mi():
 		if ic_duvar_mi():

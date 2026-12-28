@@ -4,10 +4,12 @@ extends Figur
 ## Bulunduğu bölgede kilitli bir kapının ardındadır; çıkınca eve yürür ve bildiği yapıyı öğretir (`Bolge.ogretir`).
 
 enum {KAPALI, YOLDA, EVDE}
-## Görünüşü: çizim adı, kareleri ve renk payı. Leyla'nın kendi çizimi gelene dek Ece'ninki açılır.
-const CIZIM := {&"leyla": ["ece", Resim.ECE, Color(1.25, 1.22, 1.2)]}
+## Görünüşü: çizim adı, kareleri ve renk payı.
+const CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE]}
 ## Kampta yanında durduğu yapı; yazılmayan ateşin başındadır.
 const YANI := {&"leyla": &"RE"}
+## Kapı, kanat çiziminin solundadır: çizimin ortası kapıdan bu kadar sağda.
+const KAPI_KAYMA := 88.0
 ## Sırayla söylenir; yalnız oyuncu yanındayken.
 const TANISMA: Array[StringName] = [&"kapi", &"karyola", &"revir"]
 
@@ -19,6 +21,7 @@ var odeme: Odeme
 ## Yoldaki durağını geçti.
 var durdu := false
 var _kapi: Sprite2D
+var _isik: Sprite2D
 var _bekle := 0.0
 
 
@@ -32,10 +35,16 @@ func dogur(o: Oyun, kim: StringName, nasil: int, x: float) -> void:
 	position.x = x
 	if o.B.yoldas != ad:
 		return
-	o._sus("dunya/hst_sedye", o.B.yoldas_durak - 34.0, -6)
-	o._sus("dunya/hst_sedye", o.B.yoldas_durak + 30.0, -6)
+	o._sus("dunya/hst_yatak", o.B.yoldas_durak - 34.0, -5)   # yıkık koğuşun içinde, bileklikleri başlığında
+	o._sus("dunya/hst_yatak", o.B.yoldas_durak + 30.0, -5)
 	_kapi = o._sus("dunya/hst_kapi", o.B.yoldas_x, -6)
-	o.manzara.lamba(_kapi, Vector2(0, -62), 62, Color("f5b75a"), 0.9)
+	_kapi.offset.x = KAPI_KAYMA
+	_isik = Resim.dur("dunya/hst_kapi_isik")
+	_isik.offset.x = KAPI_KAYMA
+	o.manzara.isiksiz(_isik)
+	_kapi.add_child(_isik)
+	o.manzara.uzak_isik_kur()
+	o.manzara.lamba(_kapi, Vector2(0, -66), 62, Color("f5b75a"), 0.9)
 	odeme = Odeme.yap(&"LK", o.B.bedel[&"LK"], -122, func() -> bool: return hal == KAPALI and not o.gece, _odendi)
 	odeme.position.x = o.B.yoldas_x
 	o.add_child(odeme)
@@ -46,6 +55,8 @@ func _kapi_ciz() -> void:
 	visible = hal != KAPALI and not bindi
 	if _kapi != null and hal != KAPALI:
 		_kapi.texture = preload("res://assets/dunya/hst_kapi_acik.png")
+		_isik.visible = false
+		oyun.manzara.uzak_isik = false
 
 
 func _odendi() -> void:
@@ -61,7 +72,7 @@ func cik() -> void:
 	position.x = oyun.B.yoldas_x
 	_bekle = 0.8
 	_kapi_ciz()
-	oyun.ses.cal(&"kapi", position.x)
+	oyun.ses.cal(&"demir_kapi", position.x)
 	oyun.olay.emit(&"yoldas", ad)
 
 
@@ -72,6 +83,16 @@ func evi() -> float:
 		var x := oyun.yapilar[y].position.x
 		return x - 72.0 * signf(x)
 	return oyun.B.ates_x - oyun.yy * (77.0 + 26.0 * oyun.yoldaslar.find(self))
+
+
+## Başında duracağı yatan: [yeri, bakacağı yön]; kimse yatmıyorsa boş.
+func _hasta() -> Array:
+	if YANI.get(ad, &"") != &"RE" or oyun.seviye(&"RE") == 0:
+		return []
+	for k in oyun.kisiler:
+		if k._yatiyor:
+			return [k.position.x + (-36.0 if k.yatak == 0 else 38.0), 1 if k.yatak == 0 else -1]
+	return []
 
 
 func _lider_yakin(uzak: float) -> bool:
@@ -127,8 +148,13 @@ func adim(dt: float) -> void:
 		else:
 			oynat(&"walk")
 		return
-	if not git(evi(), 80.0, dt):
+	var hasta := _hasta()
+	if not git(hasta[0] if not hasta.is_empty() else evi(), 80.0, dt):
 		oynat(&"walk")
+		return
+	if not hasta.is_empty() and not _lider_yakin(60.0):     # yatağın başında diz çöker
+		bak(hasta[1])
+		oynat(&"work")
 		return
 	bak(-int(signf(position.x)) if absf(oyun.lider.position.x - position.x) > 200.0 else signi(int(oyun.lider.position.x - position.x)))
 	oynat(&"idle")

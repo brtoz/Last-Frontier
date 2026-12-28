@@ -91,6 +91,8 @@ func _ready() -> void:
 	manzara.yuva_yani = yy
 	manzara.ortam = B.ortam
 	manzara.agir = _hava_tabani()
+	manzara.yagisli = B.yagmur
+	manzara.kapali = 1.0 if B.yagmur else 0.0
 	add_child(manzara)
 	add_child(ses)
 	_susle()
@@ -285,7 +287,7 @@ func _susle() -> void:
 		_sus(B.gecis, B.harita.x - 250.0 - 330.0 * i, 7 - i).flip_h = i % 2 == 1
 		_sus(B.gecis, B.harita.y + 260.0 + 330.0 * i, 7 - i).flip_h = i % 2 == 1
 	for i in 5:
-		_sus("dunya/sus_yer", -256.0 + 128.0 * i, -9).position.y = 13
+		_sus(B.yer_sus, -256.0 + 128.0 * i, -9).position.y = 13
 
 
 func _kisi_yap(x: float, r: StringName) -> Kisi:
@@ -373,19 +375,25 @@ func _gunduz_isle() -> void:
 		ece.soyle(&"telsiz")
 	if gun_kalan() < A.alaca:
 		ses.muzik("")
-		ses.ortam("amb_wind", -12.0)
+		ses.ortam("amb_wind" if not _yagiyor() else "amb_rain", -12.0 if not _yagiyor() else -10.0)
+	elif _yagiyor():                                        # yağmur her yerde aynı duyulur
+		ses.ortam("amb_rain", -10.0)
 	else:                                                   # yuvanın çevresinde kuş susar, rüzgâr kalır
 		ses.ortam("amb_wind" if manzara.kasvet > (0.25 if ses.ortam_ad() == "amb_wind" else 0.5) else _gunduz_sesi(), -10.0)
 	if t >= B.gun_uzunlugu(gun):
 		_gece_basla()
 
 
+func _yagiyor() -> bool:
+	return B.yagmur and not yuva_yok
+
+
 func _gunduz_sesi() -> String:
-	return "amb_rain" if B.yagmur and not yuva_yok else "amb_forest"
+	return "amb_rain" if _yagiyor() else "amb_forest"
 
 
 func _gece_sesi() -> String:
-	return "amb_rain" if B.yagmur and not yuva_yok else "amb_night"
+	return "amb_rain" if _yagiyor() else "amb_night"
 
 
 func _gece_basla() -> void:
@@ -837,13 +845,20 @@ func ates(namlu: Vector2, z: Zombi, isabet: float, kim: Kisi) -> void:
 func tukur(yer: Vector2, x: float) -> void:
 	var s := AnimatedSprite2D.new()
 	s.sprite_frames = Resim.efekt("tukuruk", 4, 10.0, true)
-	s.scale = Vector2(2, 2)
+	s.flip_h = x < yer.x
 	s.position = yer
+	var hale := Sprite2D.new()
+	hale.texture = Resim.isik(30)
+	hale.modulate = Color(0.72, 0.92, 0.28, 0.5)
+	hale.scale = Vector2(0.75, 0.75)
+	manzara.parlat(hale)
+	s.add_child(hale)
 	s.z_index = 7
 	manzara.isiksiz(s)
 	add_child(s)
 	s.play(&"o")
 	ses.cal(&"tukur", yer.x)
+	kirinti(yer, [Color("d9ea7a"), Color("93b02e")], 7, 60.0)
 	olay.emit(&"tukuruk", &"")
 	var tw := create_tween()
 	tw.tween_method(func(p: float) -> void: s.position = yer.lerp(Vector2(x, -20), p) + Vector2(0, -70.0 * sin(p * PI)), 0.0, 1.0, A.tukur_ucus)
@@ -854,7 +869,13 @@ func tukur(yer: Vector2, x: float) -> void:
 
 ## Yalnız insanı vurur; yapı zarar görmez.
 func _tukuruk_dustu(x: float, yon: float) -> void:
-	kirinti(Vector2(x, -8), [Color("b8e04a"), Color("6f8f2c")], 12, 70.0)
+	kirinti(Vector2(x, -8), [Color("d9ea7a"), Color("78942a")], 14, 85.0)
+	ses.cal(&"sicra", x)
+	var iz := _sus("efekt/leke", x, 1)                      # yerde bir süre kalan iz
+	iz.position.y = 4
+	var sol := create_tween()
+	sol.tween_property(iz, "modulate:a", 0.0, 1.5).set_delay(3.5)
+	sol.tween_callback(iz.queue_free)
 	if bitti or kapanista:
 		return
 	var en := A.tukur_yaricap
@@ -1033,7 +1054,7 @@ func yuva_yatisti() -> void:
 
 ## Yağmurlu bölgede hava yuva yok olana dek hafif ağırdır.
 func _hava_tabani() -> float:
-	return 0.4 if B.yagmur and not yuva_yok else 0.0
+	return Manzara.YAGMUR_AGIR if _yagiyor() else 0.0
 
 
 func _havayi_degistir(agir: float, sure: float, bekle: float) -> void:
@@ -1073,6 +1094,8 @@ func yuvayi_yik(x: float) -> void:
 		_dalga_listesi = _dalga_listesi.slice(0, _dalga) + _dalga_listesi.slice(_dalga).filter(func(q: Array) -> bool: return q[1] != yy)
 	_havayi_degistir(0.0, 4.5, 1.2)                         # önce duman, sonra açılan hava ve geçen kuşlar
 	create_tween().tween_property(manzara, "kasvet_gucu", 0.0, 5.0).set_delay(1.0)
+	if B.yagmur:                                            # yağmur diner, bulut açılır, güneş görünür
+		create_tween().tween_property(manzara, "kapali", 0.0, 7.0).set_delay(1.8)
 	create_tween().tween_callback(func() -> void:
 		if not gece:
 			yasam.suru_gecir()).set_delay(4.5)
@@ -1213,6 +1236,8 @@ func yola_cik() -> void:
 		girdi.acik = false
 	for z in zombiler:
 		z.kac()
+	if yapilar.has(&"RE"):                                 # arkada yanık kalan ışık
+		yapilar[&"RE"].yanik_birak()
 	arac.git()
 	ses.muzik("music_story", -8.0)
 	olay.emit(&"yola_cikti", &"")
@@ -1232,6 +1257,10 @@ func _gidis() -> void:
 
 ## Yol kenarında akşam: araç, ateş ve gelenler.
 func _mola_kur() -> void:
+	if B.yagmur:                                            # yağmur geride kaldı
+		yuva_yok = true
+		manzara.kapali = 0.0
+		manzara.agir = 0.0
 	var x := B.mola_x
 	for e in enkazlar:
 		e.visible = false
@@ -1319,6 +1348,7 @@ func yukle(d: Dictionary) -> void:
 	if yuva_yok:
 		_yuva_ciz()
 		manzara.kasvet_gucu = 0.0
+		manzara.kapali = 0.0
 		manzara.agir = 0.0
 	baskin.son_gun = int(d.get("baskin", [0, 0])[0])
 	baskin.olen = int(d.get("baskin", [0, 0])[1])
