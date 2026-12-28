@@ -71,7 +71,7 @@ func rol_ver(r: StringName) -> void:
 func _alinabilir() -> bool:
 	if rol == BASIBOS:
 		return oturuyor and not oyun.gece
-	return not yolcu and not icerde and not kulede and oyun.arac.yolcu_alir()
+	return not yolcu and not yarali and not icerde and not kulede and oyun.arac.yolcu_alir()
 
 
 func _odendi() -> void:

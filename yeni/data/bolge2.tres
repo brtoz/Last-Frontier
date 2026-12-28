@@ -77,7 +77,7 @@ is_yuku = Dictionary[StringName, float]({
 harita = Vector2(-2310, 2100)
 yol_hurdasi = Array[float]([540.0, 460.0, 360.0, 260.0, 160.0])
 sandik = Dictionary[float, int]({
--1500.0: 5,
+-1010.0: 5,
 1950.0: 5
 })
 enkaz = Dictionary[float, int]({
@@ -86,7 +86,7 @@ enkaz = Dictionary[float, int]({
 })
 kamp = Dictionary[float, int]({
 1250.0: 2,
--1450.0: 1
+-960.0: 1
 })
 arac_x = 620.0
 kapi_x = 620.0
@@ -97,12 +97,19 @@ gelen_x = -600.0
 kapi_dibi = -580.0
 yuva_x = -2150.0
 cikis_x = -2600.0
-gunluk_yerler = Array[float]([1550.0, 1050.0, 760.0, 540.0, -560.0, -900.0, -1080.0, -1250.0])
-kuslar = Array[float]([-1050.0, -620.0, 880.0, 1560.0])
+gunluk_yerler = Array[float]([1550.0, 1050.0, 760.0, 540.0, -560.0, -860.0, -1130.0, -1250.0])
+kuslar = Array[float]([-1180.0, -620.0, 880.0, 1560.0])
 yoldas = &"leyla"
-yoldas_x = -1400.0
-yoldas_durak = -1270.0
+yoldas_x = -1480.0
+yoldas_durak = -1350.0
 yoldas_gunu = 3
+kapi_cizim = "dunya/hst_kapi"
+kapi_kayma = 88.0
+durak_sus = Dictionary[float, String]({
+-34.0: "dunya/hst_yatak",
+30.0: "dunya/hst_yatak"
+})
+uzak_pencere = Rect2(334, 114, 12, 17)
 ogretir = Array[StringName]([&"RE"])
 aku = true
 el_ayir = 2
@@ -118,24 +125,25 @@ enkaz_cizim = Array[String](["dunya/hst_ambulans", "dunya/hst_karyola"])
 yuva_cizim = "dunya/hst_yuva"
 rehber = Dictionary[StringName, float]({
 &"iskele": 0.0,
-&"hastane": -1400.0,
-&"revir": 330.0
+&"yoldas": -1480.0,
+&"yapi": 330.0
 })
 sozler = Dictionary[StringName, String]({
 &"acilis": "Buraya kadarmış.",
-&"hastane": "Hastanede ışık var.",
+&"yoldas": "Hastanede ışık var.",
 &"kapi": "Ateş etmeyin. Doktorum.",
-&"karyola": "Bunlar hasta değildi. Denekti.",
-&"revir": "İki yatak kurun, gerisi bende.",
+&"durak": "Bunlar hasta değildi. Denekti.",
+&"yapi": "İki yatak kurun, gerisi bende.",
 &"tukuren": "Boğazı şişiyor, vurun!",
 &"direk": "Rampadan çıkıyorlar. Akü de orada.",
 &"yol": "Sustu. Aküyü alın.",
 &"veda": "Işığı açık bırakın. Gelen olur.",
 &"yolda": "Telsizde biri ışıktan söz ediyor."
 })
-yoldasin_sozleri = Array[StringName]([&"kapi", &"karyola", &"revir", &"direk", &"veda"])
+yoldasin_sozleri = Array[StringName]([&"kapi", &"durak", &"yapi", &"direk", &"veda"])
 yuva_bekcisi = 2
 gezenler = Array[Array]([[[95, -1], [150, 1]], [[20, -1], [60, 1], [100, -1], [140, 1]], [[15, -1], [45, -1], [85, 1], [120, -1]]])
+gezen_durak = Vector2(620, 800)
 dalgalar = Array[Array]([[[4, -1, &"yuruyen"], [24, -1, &"yuruyen"]], [[3, -1, &"yuruyen"], [9, -1, &"yuruyen"], [14, 1, &"yuruyen"], [20, -1, &"yuruyen"], [28, 1, &"yuruyen"], [33, -1, &"kosan"], [40, 1, &"yuruyen"], [54, -1, &"tukuren"]], [[3, -1, &"yuruyen"], [8, 1, &"yuruyen"], [13, -1, &"yuruyen"], [17, -1, &"kosan"], [22, -1, &"tukuren"], [27, 1, &"yuruyen"], [31, -1, &"yuruyen"], [35, 1, &"kosan"], [41, -1, &"kosan"], [47, 1, &"yuruyen"], [50, -1, &"tukuren"], [56, -1, &"tukuren"], [60, -1, &"yuruyen"], [60, 1, &"yuruyen"], [65, -1, &"kosan"]]])
 yuva_dalga = 9
 yuva_dalga_artis = 0.5
@@ -143,12 +151,13 @@ yuva_son = &"tukuren"
 yuva_dalga_kisi = 3
 yuva_dalga_kisi_artis = 2
 akin = 2
-sonraki_yuva = 14
-sonraki_arac = 9
+sonraki_yuva = 16
+sonraki_arac = 11
 gece_artis = 1
 sert_gun = 7
 sert_artis = 5
 sert_en_cok = 25
+gelen_ek = Vector2(0.7, 0.5)
 kosan_payi = Vector2(0.3, 0.5)
 kosan_artis = 0.04
 tukuren = Vector3i(3, 2, 5)

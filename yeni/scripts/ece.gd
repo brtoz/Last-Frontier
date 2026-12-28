@@ -13,6 +13,8 @@ var sira := 0
 ## İlk gün götürdüğü yerler, sırayla (`Bolge.rehber`).
 var adimlar: Array[StringName] = []
 var soylenen: Array[StringName] = []
+## Son sözün anı (`Oyun.gecen`).
+var son_soz := -99.0
 var _hedef_sira := -1
 var _hedef_x := 0.0
 var _bekledi := 0.0
@@ -39,6 +41,11 @@ func soyle(ad: StringName, kim: Node2D = null) -> void:
 	if soylenen.has(ad) or not oyun.B.sozler.has(ad):
 		return
 	soylenen.append(ad)
+	son_soz = oyun.gecen
+	if kim is Yoldas:                                       # kendi sözü: telsizsiz, kendi ağzından
+		oyun.konus.emit(oyun.B.sozler[ad], kim, false)
+		oyun.ses.cal(&"dialogue_open", kim.position.x, 1.15)
+		return
 	var y := oyun.yoldasi(oyun.B.yoldas)
 	if oyun.B.yoldasin_sozleri.has(ad) and y != null and oyun.gorunur_mu(y.position.x):
 		oyun.konus.emit(oyun.B.sozler[ad], y, false)
@@ -68,8 +75,8 @@ func _tamam(ad: StringName) -> bool:
 		&"enkaz":                                         # sökülen hurda lidere geçene dek bekler, yoksa duvara parasız gidilir
 			var sokuldu := o.enkazlar[0].katman < o.enkazlar[0].tam and not o.kisiler.any(func(k: Kisi) -> bool: return k.cep > 0)
 			return sokuldu or ((o.enkazlar[0].kalan > 0.0 or o.enkazlar[0].katman < o.enkazlar[0].tam) and o.lider.canta >= o.B.bedel[&"DE"])
-		&"hastane": return o.yoldasi(o.B.yoldas) == null or o.yoldasi(o.B.yoldas).hal != Yoldas.KAPALI
-		&"revir": return o.yapilar[&"RE"].seviye > 0 or o.yapilar[&"RE"].kalan > 0.0
+		&"yoldas": return o.yoldasi(o.B.yoldas) == null or o.yoldasi(o.B.yoldas).hal != Yoldas.KAPALI
+		&"yapi": return o.B.ogretir.all(func(y: StringName) -> bool: return o.yapilar[y].seviye > 0 or o.yapilar[y].kalan > 0.0)
 		&"duvar": return o.yapilar[&"DE"].seviye > 0 or o.yapilar[&"DE"].kalan > 0.0
 	return false
 
@@ -189,8 +196,8 @@ func _cagri_yeri(ad: StringName, l: Lider) -> float:
 
 ## Hedefe önden yürür; lider geride kalırsa durup fenerini kaldırır, gelmezse ateşe döner.
 func _yol_goster(l: Lider, hedef: float, dt: float) -> void:
-	if adim_adi() == &"hastane":
-		soyle(&"hastane")
+	if adim_adi() == &"yoldas":
+		soyle(&"yoldas")
 	var y := int(signf(hedef - position.x))
 	var geride := (position.x - l.position.x) * y       # + : lider arkada
 	if absf(hedef - position.x) < 1.0:

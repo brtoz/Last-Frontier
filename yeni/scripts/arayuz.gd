@@ -28,6 +28,8 @@ var _menu := VBoxContainer.new()
 var _balon := PanelContainer.new()
 var _soz := Label.new()
 var _konusan: Node2D
+## Balonun ucu, balonun soluna göre.
+var _uc := 0.0
 var _balon_sure := 0.0
 var _telsiz := false
 var _goster := 0
@@ -80,7 +82,7 @@ func _balon_kur() -> void:
 	_balon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_balon.visible = false
 	_balon.draw.connect(func() -> void:
-		var x := _balon.size.x * 0.5
+		var x := clampf(_uc, 9.0, _balon.size.x - 9.0)      # kenara dayanan balonun ucu yine konuşandadır
 		_balon.draw_colored_polygon(PackedVector2Array([Vector2(x - 5, _balon.size.y - 1), Vector2(x + 5, _balon.size.y - 1), Vector2(x, _balon.size.y + 6)]), Color("241915e8"))
 		if _telsiz:                                     # telsizden gelen söz: köşede iki dalga
 			for r: float in [4.0, 7.0]:
@@ -136,6 +138,9 @@ func _process(dt: float) -> void:
 		if absf(yuva.x - sol - _balon.size.x * 0.5) < _balon.size.x * 0.5 + 50.0:
 			p.y = minf(p.y, yuva.y - 17.0 - Odeme.ARA * ((h.bedel - 1) / Odeme.SATIR))  # yuvaları örtmez
 		_balon.position = Vector2(sol, p.y - _balon.size.y).round()
+		if absf(_uc - (p.x - _balon.position.x)) > 0.5:
+			_uc = p.x - _balon.position.x
+			_balon.queue_redraw()
 		_balon.modulate.a = clampf(_balon_sure * 4.0, 0.0, 1.0)
 
 

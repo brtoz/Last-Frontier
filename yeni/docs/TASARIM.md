@@ -437,24 +437,26 @@ Sayılar ve yerler `data/bolge2.tres`, revirin yatağı ve Tüküren'in ölçül
 - İnce yağmur, soluk gökyüzü, arkada hastane. Yuva patlayınca yağmur diner, gökyüzü açılır.
 
 ### Varış
-Araç yolun doğusundan yağmurda gelir, motoru tekler, kapıda buhar çıkarıp durur. Gün işlemez; ilk dokunuş kısaltır. Ece: "Buraya kadarmış." Lider iner, gelenler tek tek arkasından. Ateşin başında bekleyen vardır: gelenler arasında silahlı olmayan ne kadar azsa o kadar çok (en çok iki). Böylece kimse gelmese de, dört silahlı gelse de yapı yapacak iki el bulunur. Varışta kapatılan oyun varışı yeniden oynar.
+Araç yolun doğusundan yağmurda gelir, motoru tekler, kapıda buhar çıkarıp durur. Gün işlemez; ilk dokunuş kısaltır. Ece: "Buraya kadarmış." Lider iner, gelenler tek tek arkasından. Ateşin başında bekleyen vardır: yapı yapacak en az iki el ve toplam en az üç kişi olacak kadar. Dört silahlı gelirse iki kişi, tek kişi gelirse iki kişi, kimse gelmezse üç kişi bekler. Varışta kapatılan oyun varışı yeniden oynar.
 
 Çekiçli yokken son iki aletsize tüfek satılmaz, yerdeki tüfeği de almazlar (`el_ayir`); yoksa bölge kilitlenirdi.
 
 ### Leyla
-1. Ece ilk gün hastaneye yürür: "Hastanede ışık var." Kapı (x=-1400) 2 hurdayla açılır.
+1. Ece ilk gün hastaneye yürür: "Hastanede ışık var." Kapı (x=-1480) 2 hurdayla açılır. Batı kampı ve sandık (x=-960, -1010) kapıyla aynı ekrana girmez: kapı anında tek ödeme yeri vardır.
 2. Leyla eve yürür, lider yanındaysa konuşur: "Ateş etmeyin. Doktorum.", boş karyolaların önünde durup "Bunlar hasta değildi. Denekti."
 3. Eve varınca **revir yeri** açılır (x=330). Hiç gidilmezse 3. günün sabahı kendisi gelir.
-4. Vurulmaz, nüfusa sayılmaz, koltuk tutmaz. Araç hazır olunca kendisi biner, 3. bölgeye de gelir.
+4. Vurulmaz, nüfusa sayılmaz, koltuk tutmaz. Araç hazır olunca kendisi biner, 3. bölgeye de gelir. Sonraki bölgelerde lider yanında oyalanırken kendi ağzından, günde en çok bir kısa söz söyler.
 
 ### Revir
-6 hurda, iki yatak. Vurulanın cebindeki hurda düşer, **aleti elinde kalır**, revire yürür, yatar; sabah bedava kalkar. O gece savaşmaz. Yatak doluysa ya da revir yoksa eski kural geçerlidir: alet düşer, kişi kampa kaçar. Revirdekine zombi dokunmaz.
+6 hurda, iki yatak. Vurulanın cebindeki hurda düşer, **aleti elinde kalır**, revire yürür, yatar; sabah bedava kalkar. O gece savaşmaz. Yatak doluysa ya da revir yoksa eski kural geçerlidir: alet düşer, kişi kampa kaçar. Revirdekine zombi dokunmaz. Yatana araçta yer satılmaz, sabah kalkınca satılır. Yer verildikten sonra vurulan da revire gider; kontağı kapatmaz, lider isterse o kalkmadan yola çıkar (kontak o zaman yalnız sürücü kapısının dibindedir).
 
 ### Tüküren
 Duvarın 110 px dışında durur, 190 px içindeki aletli kişiye ya da lidere tükürür; duvara, yapıya, kuledekine ve içeridekine dokunmaz. **1,6 sn hazırlanır:** boğazı şişer, yeşil parlar. Bu sırada vurulursa atışı bozulur, 1 sn sonra baştan başlar. Tükürük hedefin atış anındaki yerine düşer (0,7 sn), çekilen kurtulur. Silahlılar ve lider hazırlanana öncelik verir. 2. gece tektir, 3. gece üç, sonra iki gecede bir artar, en çok beş. Yuvadan son çıkan da odur.
 
 ### Geceler, baskın, araç
-- Listeli üç gece 2, 8 ve 15 zombidir. 4. gece yuva yanı 14, araç yanı 9; her gece birer artar, 7. geceden sonra sertleşir.
+- Listeli üç gece 2, 8 ve 15 zombidir. 4. gece yuva yanı 16, araç yanı 11; her gece birer artar, 7. geceden sonra sertleşir.
+- **Kalabalık gelenin geceleri büyür** (`gelen_ek`): 2. geceden başlayarak, araçla gelen her kişi için her gece yuva yanına 0,7, araç yanına 0,5 zombi daha eklenir ve bu birikir. Dört kişiyle gelende 2., 3. ve 4. gece 12, 24 ve 41 zombidir. Tek başına gelen yalnız tabanı görür.
+- Gündüz gezen zombi doğuda aracın yanına kadar gelmez, 800 px'te durur (`gezen_durak`).
 - Baskın 1. bölgenin kuralıyla işler. Patlamadan sonra **akü** yıkıntının dibindedir: bir köylü parasız alıp el arabasıyla getirir, akşama yetişmezse evde bırakır, sabah sürer.
 - Araç üç parça ve aküyle çalışır; motor sesi zombi çekmez. Yer, yuva patladığı an verilebilir, araç hazır olunca binilir. Akşam binenler inip nöbet tutar, sabah yeniden biner.
 
@@ -484,7 +486,7 @@ Dil 17. bölümdekidir; fark malzeme ve havadadır. 1. bölgenin çizimleri değ
 - **Revir:** önce direkler ve boş karyola, sonra bez gerilir. Yatan soluk alır, aleti ayakucundadır; sabah önce yatakta doğrulur, sonra kalkar. Giderken lambası yanık kalır.
 - **Tüküren:** kambur, soluk hastane önlüklü, sarı-yeşil çevre ışıklı. Kesesi hazırlanırken büyür ve parlar, son yarım saniyede çakar. Tükürük parlak ve kuyrukludur, düştüğü yerde iz bırakır.
 - **Yuva:** yıkık acil servis rampası. Patlayınca ortasından yarılır, betonda Atlas amblemi kalır.
-- **Araç:** kapıda buhar tüter, motor onarılınca kesilir. Teker ve kaput ambulansın beyazıdır.
+- **Araç:** kapıda buhar tüter, motor onarılınca kesilir. Camlar takılınca koltuklar görünür, akü beklenirken de. Teker ve kaput ambulansın beyazıdır.
 - **Sesler:** `hirilti` (tükürmeden önceki 1,6 sn), `sicra`, `demir_kapi`, `bozulma`, `yatak`. Yapılırken yalnız süre ve ses düzeyi ölçüldü, kulakla dinlenmedi.
 
 Üreten: `tools/art/hastane.py`, `karakter.sh leyla spitter`, `ses.sh`.

@@ -37,9 +37,6 @@ const AGIR_RENK := Color(0.60, 0.65, 0.70)
 
 ## Kapalı havada (yağmur) gökyüzü ve pus bu renge döner; açıklığı saatten gelir.
 const KAPALI_RENK := Color(0.93, 1.0, 1.05)
-## Uzaktaki binanın tek yanan penceresi: `orman_orta` çizimindeki yeri.
-const UZAK_PENCERE := Rect2(334, 114, 12, 17)
-
 ## Yağmurlu havanın `agir` tabanı.
 const YAGMUR_AGIR := 0.3
 
@@ -58,9 +55,10 @@ var agir := 0.0
 ## Gökyüzünü örten yağmur bulutu, 0..1; yuva patlayınca açılır.
 var kapali := 0.0
 var yagisli := false
-## Uzak pencere yanıyor mu; yalnız yağmurlu bölgede kurulur.
+## Uzak pencere yanıyor mu; yalnız yeri yazılmış bölgede kurulur.
 var uzak_isik := false
 var _uzak: Sprite2D
+var _uzak_yer := Vector2.ZERO
 ## Lambaların yanma payı: karanlıktan ya da ağır havadan.
 var _los := 0.0
 var _katmanlar: Array[Sprite2D] = []
@@ -121,9 +119,10 @@ func _ready() -> void:
 		s.material = m
 
 
-## Uzaktaki binada bir pencere: kapının ardında biri var.
-func uzak_isik_kur() -> void:
-	var img := Image.create(int(UZAK_PENCERE.size.x), int(UZAK_PENCERE.size.y), false, Image.FORMAT_RGBA8)
+## Uzaktaki binada bir pencere: kapının ardında biri var. `yer`: `orman_orta` çizimindeki yeri (`Bolge.uzak_pencere`).
+func uzak_isik_kur(yer: Rect2) -> void:
+	_uzak_yer = yer.position
+	var img := Image.create(int(yer.size.x), int(yer.size.y), false, Image.FORMAT_RGBA8)
 	img.fill(Color("f5c46a"))
 	img.fill_rect(Rect2i(0, 0, 12, 4), Color("ffe3a0"))
 	img.fill_rect(Rect2i(6, 0, 1, 17), Color("8a5a24"))
@@ -263,7 +262,7 @@ func _process(dt: float) -> void:
 	if _uzak != null:
 		var k := _katmanlar[3]
 		_uzak.visible = uzak_isik
-		_uzak.position = Vector2(k.position.x + fposmod(UZAK_PENCERE.position.x - k.region_rect.position.x, k.texture.get_width()), k.position.y + UZAK_PENCERE.position.y)
+		_uzak.position = Vector2(k.position.x + fposmod(_uzak_yer.x - k.region_rect.position.x, k.texture.get_width()), k.position.y + _uzak_yer.y)
 	_gok_kutu.size = Vector2(gorunum.x, gorunum.y - 60.0)   # altını zemin kapatır
 	_gok.set_shader_parameter("size", _gok_kutu.size)
 	_gok.set_shader_parameter("ufuk", gorunum.y - 60.0)

@@ -5,13 +5,13 @@ extends Figur
 
 enum {KAPALI, YOLDA, EVDE}
 ## Görünüşü: çizim adı, kareleri ve renk payı.
-const CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE]}
+static var CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE]}
 ## Kampta yanında durduğu yapı; yazılmayan ateşin başındadır.
 const YANI := {&"leyla": &"RE"}
-## Kapı, kanat çiziminin solundadır: çizimin ortası kapıdan bu kadar sağda.
-const KAPI_KAYMA := 88.0
-## Sırayla söylenir; yalnız oyuncu yanındayken.
-const TANISMA: Array[StringName] = [&"kapi", &"karyola", &"revir"]
+## Kapıda, yoldaki durağında ve evde (öğrettiği yapı için). Sırayla söylenir; yalnız oyuncu yanındayken.
+const TANISMA: Array[StringName] = [&"kapi", &"durak", &"yapi"]
+## Sonraki bölgelerde kendi sözleri: `Bolge.sozler` içinde `leyla`, `leyla2`, `leyla3`... Günde en çok biri.
+const SOZ_ARASI := 25.0
 
 var ad: StringName
 var hal := EVDE
@@ -23,6 +23,9 @@ var durdu := false
 var _kapi: Sprite2D
 var _isik: Sprite2D
 var _bekle := 0.0
+var _soz_gunu := 0
+## Lider yanında ne kadardır duruyor: söz hemen değil, bir süre sonra gelir.
+var _yaninda := 0.0
 
 
 func dogur(o: Oyun, kim: StringName, nasil: int, x: float) -> void:
@@ -35,16 +38,18 @@ func dogur(o: Oyun, kim: StringName, nasil: int, x: float) -> void:
 	position.x = x
 	if o.B.yoldas != ad:
 		return
-	o._sus("dunya/hst_yatak", o.B.yoldas_durak - 34.0, -5)   # yıkık koğuşun içinde, bileklikleri başlığında
-	o._sus("dunya/hst_yatak", o.B.yoldas_durak + 30.0, -5)
-	_kapi = o._sus("dunya/hst_kapi", o.B.yoldas_x, -6)
-	_kapi.offset.x = KAPI_KAYMA
-	_isik = Resim.dur("dunya/hst_kapi_isik")
-	_isik.offset.x = KAPI_KAYMA
-	o.manzara.isiksiz(_isik)
-	_kapi.add_child(_isik)
-	o.manzara.uzak_isik_kur()
-	o.manzara.lamba(_kapi, Vector2(0, -66), 62, Color("f5b75a"), 0.9)
+	for kayma in o.B.durak_sus:
+		o._sus(o.B.durak_sus[kayma], o.B.yoldas_durak + kayma, -5)
+	if o.B.kapi_cizim != "":
+		_kapi = o._sus(o.B.kapi_cizim, o.B.yoldas_x, -6)
+		_kapi.offset.x = o.B.kapi_kayma
+		_isik = Resim.dur(o.B.kapi_cizim + "_isik")
+		_isik.offset.x = o.B.kapi_kayma
+		o.manzara.isiksiz(_isik)
+		_kapi.add_child(_isik)
+		o.manzara.lamba(_kapi, Vector2(0, -66), 62, Color("f5b75a"), 0.9)
+	if o.B.uzak_pencere.has_area():
+		o.manzara.uzak_isik_kur(o.B.uzak_pencere)
 	odeme = Odeme.yap(&"LK", o.B.bedel[&"LK"], -122, func() -> bool: return hal == KAPALI and not o.gece, _odendi)
 	odeme.position.x = o.B.yoldas_x
 	o.add_child(odeme)
@@ -53,10 +58,12 @@ func dogur(o: Oyun, kim: StringName, nasil: int, x: float) -> void:
 
 func _kapi_ciz() -> void:
 	visible = hal != KAPALI and not bindi
-	if _kapi != null and hal != KAPALI:
-		_kapi.texture = preload("res://assets/dunya/hst_kapi_acik.png")
+	if hal == KAPALI or oyun.B.yoldas != ad:
+		return
+	oyun.manzara.uzak_isik = false
+	if _kapi != null:
+		_kapi.texture = load("res://assets/%s_acik.png" % oyun.B.kapi_cizim)
 		_isik.visible = false
-		oyun.manzara.uzak_isik = false
 
 
 func _odendi() -> void:
@@ -99,20 +106,40 @@ func _lider_yakin(uzak: float) -> bool:
 	return oyun.lider.ayakta() and absf(oyun.lider.position.x - position.x) < uzak
 
 
-## Tanışma sözlerini arayla söyler; söylediyse true.
+## Kendi bölgesinde tanışma sözlerini arayla söyler; söylediyse true.
 func _tanis(son: StringName) -> bool:
+	if oyun.B.yoldas != ad:
+		return false
 	for s in TANISMA:
 		if oyun.B.sozler.has(s) and not oyun.ece.soylenen.has(s):
-			if s == &"revir" and oyun.seviye(&"RE") > 0:    # yapılmışsa söylemeye gerek yok
+			if s == &"yapi" and oyun.B.ogretir.all(func(y: StringName) -> bool: return oyun.seviye(y) > 0):   # yapılmışsa söylemeye gerek yok
 				return false
 			oyun.ece.soyle(s)
 			_bekle = 4.2
 			bak(signi(int(oyun.lider.position.x - position.x)))
-			oynat(&"point" if s == &"karyola" else &"idle")
+			oynat(&"point" if s == &"durak" else &"idle")
 			return true
 		if s == son:
 			break
 	return false
+
+
+## Bizimle geldiği bölgelerde ara sıra, lider yanında oyalanırken kendi ağzından tek söz.
+func _kendi_sozu(dt: float) -> void:
+	if oyun.B.yoldas == ad or oyun.gece or _soz_gunu == oyun.gun or not _lider_yakin(150.0):
+		_yaninda = 0.0
+		return
+	_yaninda += dt
+	if _yaninda < 3.0 or oyun.gecen < oyun.ece.son_soz + SOZ_ARASI:
+		return
+	var i := 1
+	var s := ad
+	while oyun.B.sozler.has(s) and oyun.ece.soylenen.has(s):
+		i += 1
+		s = StringName("%s%d" % [ad, i])
+	if oyun.B.sozler.has(s):
+		_soz_gunu = oyun.gun
+		oyun.ece.soyle(s, self)
 
 
 func adim(dt: float) -> void:
@@ -136,9 +163,9 @@ func adim(dt: float) -> void:
 	if hal == YOLDA:
 		if not durdu and (position.x - oyun.B.yoldas_durak) * signf(oyun.B.yoldas_x - oyun.B.yoldas_durak) <= 0.0:
 			durdu = true
-			if _lider_yakin(330.0) and _tanis(&"karyola"):
+			if _lider_yakin(330.0) and _tanis(&"durak"):
 				return
-		if _lider_yakin(240.0) and _tanis(&"karyola" if durdu else &"kapi"):
+		if _lider_yakin(240.0) and _tanis(&"durak" if durdu else &"kapi"):
 			return
 		if git(evi(), 90.0, dt):
 			hal = EVDE
@@ -158,5 +185,6 @@ func adim(dt: float) -> void:
 		return
 	bak(-int(signf(position.x)) if absf(oyun.lider.position.x - position.x) > 200.0 else signi(int(oyun.lider.position.x - position.x)))
 	oynat(&"idle")
-	if _lider_yakin(150.0) and not oyun.gece and not _tanis(&"revir") and oyun.B.sozler.has(ad):
-		oyun.ece.soyle(ad)                                  # sonraki bölgelerde ara sıra tek söz
+	if _lider_yakin(150.0) and not oyun.gece and _tanis(&"yapi"):
+		return
+	_kendi_sozu(dt)

@@ -171,7 +171,7 @@ func _gunduz_hedef() -> float:
 		if not is_nan(av) and absf(av - y) < oyun.A.yuva_ipi:
 			return av
 		return y + (52.0 * sira - 26.0) * oyun.yy
-	return yan * 620.0 if is_nan(av) else av
+	return yan * (oyun.B.gezen_durak.y if yan > 0 else oyun.B.gezen_durak.x) if is_nan(av) else av
 
 
 ## Duvarın dışında durur, arkasındaki insanlara tükürür; yapıya dokunmaz. Menzilinde kimse yoksa bekler.

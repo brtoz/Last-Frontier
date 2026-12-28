@@ -37,6 +37,10 @@ const YOL := "res://data/bolge%d.tres"
 @export var yoldas_x: float                   ## kilitli kapısı (`bedel.LK`)
 @export var yoldas_durak: float               ## eve gelirken durup gösterdiği yer
 @export var yoldas_gunu: int                  ## hiç gidilmezse bu günün sabahı kendisi gelir
+@export var kapi_cizim := ""                  ## kapısı `yoldas_x`te; yanında `_isik` ve `_acik` çizimleri olur; boşsa çizilmez
+@export var kapi_kayma := 0.0                 ## kapı çizimin ortasından ne kadar solda
+@export var durak_sus: Dictionary[float, String]   ## `yoldas_durak` çevresindeki süsler: kayma -> çizim
+@export var uzak_pencere: Rect2               ## o kişi gelene dek yanan uzak pencere: `orman_orta` çizimindeki yeri; boşsa yoktur
 @export var ogretir: Array[StringName]        ## o kişi eve varınca kurulabilen yapılar; sonraki bölgelerde de kurulur (yeri `yer`de varsa)
 @export var aku: bool                         ## aracın son parçası parasızdır ve yuvadan çıkar
 @export var el_ayir: int                      ## çekiçli yokken bu kadar aletsize silah verilmez: yapacak el kalsın
@@ -71,6 +75,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var yuva_bekcisi: int
 ## Gün başına gündüz gezenleri: [saniye, yan].
 @export var gezenler: Array[Array]
+@export var gezen_durak := Vector2(620, 620)  ## gezenin gelip durduğu uzaklık: (batı, doğu)
 ## İlk gecelerin dalgaları: [saniye, yan, tür]. Sonrakileri `dalga` üretir.
 @export var dalgalar: Array[Array]
 @export var sonraki_yuva: int                 ## listeden sonraki ilk gecenin sayıları: yuva yanından
@@ -79,6 +84,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var sert_gun: int                     ## bu geceden sonra yan başına ayrıca `sert_artis`, en çok `sert_en_cok`
 @export var sert_artis: int
 @export var sert_en_cok: int
+@export var gelen_ek: Vector2                 ## önceki bölgeden gelen her kişi için, 2. geceden sonra her gece yeniden: (yuva, araç) yanına eklenen
 @export var kosan_payi: Vector2               ## (ilk, en çok)
 @export var kosan_artis: float
 @export var tukuren: Vector3i                 ## listeden sonraki gecelerde yuva yanından: (ilk gece kaç, kaç gecede bir artar, en çok)
@@ -115,10 +121,18 @@ func yuvadan(gun: int) -> int:
 
 
 ## Gecenin zombileri, saniyeye göre sıralı. Aynı gün hep aynı dalgayı verir.
-func dalga(gun: int, yuva_var := true, motor := false) -> Array:
+## `gelen`: araçla gelen kişi sayısı; kalabalık gelenin geceleri `gelen_ek` kadar büyür.
+func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 	var l := []
+	var fazla := gelen_ek * gelen * maxi(0, gun - 1)
 	if gun <= dalgalar.size():
 		l = dalgalar[gun - 1].duplicate()
+		for yan: int in [yuva_yani, -yuva_yani]:
+			var n := int(fazla.x if yan == yuva_yani else fazla.y)
+			for i in n:
+				l.append([6.0 + dalga_suresi * 0.8 * i / n, yan, &"yuruyen"])
+		if fazla != Vector2.ZERO:
+			l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 		return l if yuva_var else l.filter(func(d: Array) -> bool: return d[1] != yuva_yani)
 	var r := RandomNumberGenerator.new()
 	r.seed = gun * 7
@@ -126,7 +140,7 @@ func dalga(gun: int, yuva_var := true, motor := false) -> Array:
 	var ek := sonra * gece_artis + clampi((gun - sert_gun) * sert_artis, 0, sert_en_cok)
 	var kosan := minf(kosan_payi.y, kosan_payi.x + kosan_artis * sonra)
 	for yan: int in [yuva_yani, -yuva_yani]:
-		var n := ek + (sonraki_yuva if yan == yuva_yani else sonraki_arac + (0 if yuva_var else yuvasiz_ek) + (motor_ek if motor else 0))
+		var n := ek + int(fazla.x if yan == yuva_yani else fazla.y) + (sonraki_yuva if yan == yuva_yani else sonraki_arac + (0 if yuva_var else yuvasiz_ek) + (motor_ek if motor else 0))
 		for i in (n if yan != yuva_yani or yuva_var else 0):
 			l.append([3.0 + dalga_suresi * (i + r.randf() * 0.6) / n, yan, &"kosan" if float(i) / n > 1.0 - kosan else &"yuruyen"])
 		if yan == yuva_yani and yuva_var and tukuren.x > 0:     # Tüküren'ler dalgaya eşit aralıkla karışır

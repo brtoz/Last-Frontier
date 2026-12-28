@@ -192,6 +192,11 @@ func _yoldaki() -> int:
 	return oyun.kisiler.filter(func(k: Kisi) -> bool: return k.yolcu).size()
 
 
+## Yer verildikten sonra vurulup revire giden: yeri durur ama kontağı kapatmaz; istenirse o beklenmeden gidilir.
+func _yatan_yolcu() -> int:
+	return oyun.kisiler.filter(func(k: Kisi) -> bool: return k.yolcu and k.yarali).size()
+
+
 ## Kişinin başında yolcu yuvası çıkar mı. Araç evdeyse yer, yuva patladığı an verilir; kişi araç hazır olunca biner.
 func yolcu_alir() -> bool:
 	if evde():
@@ -237,7 +242,7 @@ func _acik() -> bool:
 		return false
 	if not calisir():
 		return asama < PARCA.size() and kalan <= 0.0 and oyun.seviye(&"K") >= 2 and oyun.kisiler.any(yetisir)
-	return kapida() and oyun.yuva_yok and _yoldaki() == 0 and (not yolcular.is_empty() or oyun.koylu_sayisi() == 0)
+	return kapida() and oyun.yuva_yok and _yoldaki() == _yatan_yolcu() and (not yolcular.is_empty() or oyun.koylu_sayisi() == 0)
 
 
 func _odendi() -> void:
@@ -556,9 +561,9 @@ func _physics_process(dt: float) -> void:
 		_far_yak(false)
 
 
-## Boş koltuk varken kontak ancak sürücü kapısının dibinde çıkar. İlk hurda düşünce motor hırlar, farlar yanar.
+## Boş koltuk ya da revirde bekleyen yolcu varken kontak ancak sürücü kapısının dibinde çıkar. İlk hurda düşünce motor hırlar, farlar yanar.
 func _kontak_isle() -> void:
-	odeme.menzil = oyun.A.kontak_menzili if bos_koltuk() > 0 and oyun.koylu_sayisi() > 0 else 0.0
+	odeme.menzil = oyun.A.kontak_menzili if bos_koltuk() + _yatan_yolcu() > 0 and oyun.koylu_sayisi() > 0 else 0.0
 	if isinir() == _isindi:
 		return
 	_isindi = not _isindi
@@ -596,7 +601,7 @@ func _motor(dt: float) -> void:
 func tazele() -> void:
 	var yurur := calisir() or geliyor
 	_govde.frame = 3 if geliyor else mini(asama, 3)
-	_ic.visible = yurur
+	_ic.visible = yurur or asama >= PARCA.size()             # camlar takılınca koltuklar görünür, akü beklenirken de
 	for n: Sprite2D in [_isik, _far, _huzme]:
 		n.visible = yurur and _far_acik
 	_isik.visible = _isik.visible or oyun.vitrin

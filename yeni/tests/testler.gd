@@ -1110,7 +1110,10 @@ func _revirli() -> void:
 
 func test_bos_varis() -> void:
 	await _bolge2({yolcular = [], canta = 4.0})
-	dogru(o.koylu_sayisi() == 2 and o.rol_sayisi(Kisi.BOS) == 2, "kimse gelmediyse iki kişi bekler")
+	dogru(o.koylu_sayisi() == 3 and o.rol_sayisi(Kisi.BOS) == 3, "kimse gelmediyse üç kişi bekler")
+	await _bolge2({yolcular = ["silah"], canta = 0.0})
+	dogru(o.koylu_sayisi() == 3 and o.rol_sayisi(Kisi.BOS) == 2, "tek gelenle üç kişi olunur")
+	await _bolge2({yolcular = [], canta = 4.0})
 	dogru(o.lider.canta == 4 and o.lider.visible and absf(o.lider.position.x - o.B.arac_x) < 60.0, "lider aracın yanında iner")
 	await _bolge2({yolcular = ["silah", "silah", "silah", "silah"], canta = 0.0})
 	dogru(o.koylu_sayisi() == 6 and o.rol_sayisi(Kisi.BOS) == 2, "dört silahlı gelirse yapacak iki el yine var")
@@ -1240,6 +1243,121 @@ func test_ogrenilen_baska_bolgede() -> void:
 	var l := o.yoldasi(&"leyla")
 	dogru(l.visible and l.odeme == null, "Leyla kampta")
 	dogru(await olana_dek(func() -> bool: return absf(l.position.x + 330.0) < 80.0, 30.0), "revirin yanında durur")
+
+
+## Başka yoldaşlı bir bölge: 2. bölgenin kapısı, sözleri ve çizimleri oraya sızmaz; herkes kendi sözünü söyler.
+func test_baska_yoldasli_bolge() -> void:
+	o.queue_free()
+	var b := load(Bolge.YOL % 1).duplicate(true) as Bolge
+	b.yoldas = &"yeni"
+	b.yoldas_x = -1300.0
+	b.yoldas_durak = -1150.0
+	b.yoldas_gunu = 9
+	b.bedel[&"LK"] = 2
+	b.sozler[&"kapi"] = "Kapı sözü."
+	b.sozler[&"leyla"] = "Birinci."
+	b.sozler[&"leyla2"] = "İkinci."
+	b.yoldasin_sozleri.assign([&"kapi"])
+	Yoldas.CIZIM[&"yeni"] = ["worker", Resim.CEKICLI, Color.WHITE]
+	o = Oyun.new()
+	o.B = b
+	o.zar.seed = 7
+	o.girdi = girdi
+	add_child(o)
+	girdi.reparent(o)
+	var duyulan := []
+	o.konus.connect(func(s: String, k: Node2D, telsiz: bool) -> void: duyulan.append([s, k, telsiz]))
+	o.yeni({yolcular = [], canta = 5.0, gelenler = ["leyla"]})
+	dogru(o.manzara._uzak == null and o.yoldasi(&"yeni")._kapi == null, "hastane kapısı ve penceresi yok")
+	dogru(o.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and (n as Sprite2D).texture != null and (n as Sprite2D).texture.resource_path.contains("hst_")).is_empty(), "hastane süsü yok")
+	kur([&"K"])
+	var l := o.yoldasi(&"leyla")
+	o.lider.position.x = -60.0
+	l.position.x = -60.0
+	await bekle(6.0)
+	dogru(not o.ece.soylenen.has(&"kapi"), "kapının ardındakinin sözünü başkası söylemez")
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"leyla"), 60.0), "gelen, yanında oyalanınca konuşur")
+	var s: Array = duyulan.filter(func(q: Array) -> bool: return q[0] == "Birinci.")
+	dogru(s.size() == 1 and s[0][1] == l and not s[0][2], "kendi ağzından")
+	await bekle(20.0)
+	dogru(not o.ece.soylenen.has(&"leyla2"), "günde en çok bir söz")
+	o._gece_basla()
+	o._sabah()
+	dogru(await olana_dek(func() -> bool:
+		o.lider.position.x = l.position.x
+		return o.ece.soylenen.has(&"leyla2"), 60.0), "başka gün başka söz")
+	ode(b.yoldas_x, 5)
+	dogru(await olana_dek(func() -> bool: return o.yoldasi(&"yeni").hal == Yoldas.YOLDA, 4.0), "kapı açılır")
+	bas(girdi.ode_yeri, false, 1)
+	await bekle(1.5)
+	s = duyulan.filter(func(q: Array) -> bool: return q[0] == "Kapı sözü.")
+	dogru(s.size() == 1 and s[0][1] == o.yoldasi(&"yeni"), "kapı sözünü kapıdan çıkan söyler")
+	Yoldas.CIZIM.erase(&"yeni")
+
+
+## Revirde yatana yer satılmaz; yer verildikten sonra vurulan da kontağı kapatmaz.
+func test_yaraliya_yer_ve_kontak() -> void:
+	await _revirli()
+	o.yuvayi_yik(o.B.yuva_x)
+	o.arac.asama = 3
+	o.arac.aku = Arac.TAKILI
+	o.arac.tazele()
+	var l := o.kisiler.filter(func(k: Kisi) -> bool: return k.rol == Kisi.SILAH)
+	l[0].vurul()
+	dogru(l[0].yarali and not l[0].odeme.acik.call(), "yatana yer satılmaz")
+	dogru(l[1].odeme.acik.call(), "sağlama satılır")
+	l[1].yolcu = true
+	dogru(await olana_dek(func() -> bool: return o.arac.yolcular.size() == 1, 30.0), "biner")
+	dogru(o.arac._acik(), "yatan varken kontak açık")
+	l[2].yolcu = true
+	dogru(not o.arac._acik(), "yoldaki beklenir")
+	l[2].vurul()
+	dogru(l[2].yarali and l[2].yolcu and o.arac._acik(), "vurulan yolcu kontağı kapatmaz")
+	await bekle(0.1)
+	esit(o.arac.odeme.menzil, o.A.kontak_menzili, "kontak yalnız sürücü kapısının dibinde")
+	o._gece_basla()
+	o._sabah()
+	dogru(l[0].yolcu == false and await olana_dek(func() -> bool: return l[0].odeme.acik.call(), 5.0), "sabah kalkınca yer verilebilir")
+	dogru(await olana_dek(func() -> bool: return o.arac.yolcular.size() == 2, 30.0), "kalkan yolcular biner")
+
+
+func test_akusuz_aracin_ici() -> void:
+	await _bolge2()
+	o.arac.asama = 2
+	o.arac.tazele()
+	dogru(not o.arac._ic.visible, "camsızken boş")
+	o.arac.asama = 3
+	o.arac.tazele()
+	dogru(o.arac._ic.visible and not o.arac.calisir() and o.arac._baslar.all(func(b: Sprite2D) -> bool: return not b.visible), "camlar takılınca koltuklar görünür")
+
+
+func test_gezen_araca_gelmez() -> void:
+	await _bolge2()
+	for x: float in [-900.0, 1000.0]:
+		var z := o.zombi_yap(x, &"gezen")
+		dogru(absf(z._gunduz_hedef() - o.B.arac_x) > 150.0, "durağı aracın yanı değil")
+
+
+## Kalabalık gelenin geceleri büyür; tek başına gelenin ve 1. bölgenin geceleri değişmez.
+func test_gelen_geceyi_buyutur() -> void:
+	var b := load(Bolge.YOL % 2) as Bolge
+	for g: int in [1, 2, 3, 4, 6]:
+		var az := b.dalga(g).size()
+		var cok := b.dalga(g, true, false, 4)
+		dogru(cok.size() == az if g == 1 else cok.size() > az, "%d. gece" % g)
+		dogru(range(1, cok.size()).all(func(i: int) -> bool: return cok[i - 1][0] <= cok[i][0]), "sıralı")
+		esit(cok.filter(func(q: Array) -> bool: return q[2] == &"tukuren").size(), b.dalga(g).filter(func(q: Array) -> bool: return q[2] == &"tukuren").size(), "Tüküren sayısı aynı")
+	esit(load(Bolge.YOL % 1).dalga(5, true, false, 4), load(Bolge.YOL % 1).dalga(5), "1. bölge aynı")
+	await _bolge2({yolcular = ["silah", "cekic", "bos"], canta = 0.0})
+	_dunyayi_yenile_2()
+	esit(o.gelen_sayi, 3, "kayda girer")
+
+
+## Kapı anında başka ödeme yeri görünmez: kamp ve sandık kapıdan bir ekran ötededir.
+func test_kapi_yalnizdir() -> void:
+	var b := load(Bolge.YOL % 2) as Bolge
+	for x: float in b.kamp.keys() + b.sandik.keys() + b.enkaz.keys():
+		dogru(absf(x - b.yoldas_x) > 440.0, "kapıdan uzak: %d" % x)
 
 
 func _tukuren_kur() -> Zombi:

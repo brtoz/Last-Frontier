@@ -603,7 +603,7 @@ func _b2() -> void:
 		if k.rol != Kisi.BASIBOS:
 			o.kisiler.erase(k)
 			k.queue_free()
-	o.ece.soylenen.append_array([&"acilis", &"hastane"])
+	o.ece.soylenen.append_array([&"acilis", &"yoldas"])
 
 
 func _b2_kamp() -> void:
@@ -631,7 +631,7 @@ func s_b2_varis() -> void:
 
 func s_b2_kapi() -> void:
 	await _b2()
-	_lider(-1430, 6)
+	_lider(-1510, 6)
 	_saat(1, 0.3)
 	await _bekle(0.9)
 	await _cek("b2_kapi_kapali")
@@ -641,12 +641,12 @@ func s_b2_kapi() -> void:
 
 func s_b2_karyola() -> void:
 	await _b2()
-	_lider(-1200, 6, -1)
+	_lider(-1280, 6, -1)
 	_saat(1, 0.35)
 	var l := o.yoldasi(&"leyla")
 	o.ece.soylenen.append(&"kapi")
 	l.cik()
-	l.position.x = -1275.0
+	l.position.x = -1355.0
 	await _bekle(1.6)
 
 
@@ -824,7 +824,7 @@ func s_b2_sabah() -> void:
 
 func s_b2_hastane_gece() -> void:
 	await _b2()
-	_lider(-1330, 6, -1)
+	_lider(-1410, 6, -1)
 	_gece(1, 14.0)
 	await _bekle(1.5)
 

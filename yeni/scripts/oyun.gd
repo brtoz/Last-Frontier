@@ -35,6 +35,8 @@ var gecen := 0.0
 var yuva_yok := false
 ## Yola çıkınca dolar: sonraki bölgeye kimler ve ne kadar hurda gidiyor.
 var giris := {}
+## Önceki bölgeden gelen kişi sayısı (`Bolge.gelen_ek`).
+var gelen_sayi := 0
 ## Önceki bölgeden gelen giriş durumu; varış oynarken kayda bu yazılır.
 var geldi := {}
 ## Araç bölgeye giriyor: oyuncu izler, ilk dokunuş kısaltır.
@@ -124,11 +126,12 @@ func _ready() -> void:
 
 
 ## Yeni bölgenin başlangıcı: ateşin başında bekleyenler, yolda hurda, kamplar; önceki bölgeden gelenler (`gelen`) varsa onlar da.
-## Bekleyen iki kişidir; gelenler arasında silahlı olmayan varsa o kadar azalır: yapı yapacak iki çift el hep bulunur.
+## Bekleyen 1. bölgede iki kişidir; sonra gelene göre değişir: yapı yapacak iki çift el ve toplam en az üç kişi hep bulunur.
 func yeni(gelen := {}) -> void:
 	geldi = gelen
 	var yolcular: Array[StringName] = []
 	yolcular.assign((geldi.get("yolcular", []) as Array).map(func(r: String) -> StringName: return StringName(r)))
+	gelen_sayi = yolcular.size()
 	for ad: String in geldi.get("gelenler", []):
 		_yoldas_yap(StringName(ad), Yoldas.EVDE, B.baslangic_x)
 	if B.yoldas != &"" and yoldasi(B.yoldas) == null:
@@ -143,7 +146,8 @@ func yeni(gelen := {}) -> void:
 	gecen = geldi.get("gecen", 0.0)
 	for x in B.yol_hurdasi:
 		_yerde_hurda(x)
-	for i in maxi(0, 2 - yolcular.filter(func(r: StringName) -> bool: return r != Kisi.SILAH).size()):
+	var bekleyen := maxi(2 - yolcular.filter(func(r: StringName) -> bool: return r != Kisi.SILAH).size(), 3 - yolcular.size() if B.no > 1 else 0)
+	for i in maxi(0, bekleyen):
 		_kisi_yap((-60.0 - 30.0 * i) * yy, Kisi.BOS)
 	for x in B.kamp:
 		for i in B.kamp[x]:
@@ -419,7 +423,7 @@ func _gece_basla() -> void:
 
 ## İlk gece savunmasız yerleşime tek zombi gelir. Gündüz yuvanın ağzında ölenler o yanın dalgasından düşer.
 func _dalga_sec() -> Array:
-	var d := B.dalga(gun, not yuva_yok, arac.kapida())
+	var d := B.dalga(gun, not yuva_yok, arac.kapida(), gelen_sayi)
 	var savunma := rol_var(Kisi.SILAH) or dis_duvar(1) != null or dis_duvar(-1) != null
 	if gun == 1 and not savunma:
 		return d.slice(0, 1)
@@ -1306,7 +1310,7 @@ func durum() -> Dictionary:
 	var evde := yapilar[&"FI"].position.x
 	var d := {
 		surum = Kayit.SURUM, bolge = B.no, gun = gun, t = t, gece = gece, gecen = gecen, gezen = _gezen,
-		yuva_yok = yuva_yok or patlar,
+		yuva_yok = yuva_yok or patlar, gelen = gelen_sayi,
 		baskin = [baskin.son_gun if not baskinda or baskin.evre == Baskin.DONUS else 0, baskin.olen],
 		arac = [arac.asama, arac.kalan, arac.position.x, arac.yolcular.map(func(r: StringName) -> String: return r), arac.aku, arac.aku_x],
 		yoldaslar = yoldaslar.map(func(y: Yoldas) -> Array: return [String(y.ad), y.hal, y.position.x, y.durdu]),
@@ -1344,6 +1348,7 @@ func yukle(d: Dictionary) -> void:
 	gece = d.gece
 	gecen = d.gecen
 	_gezen = int(d.gezen)
+	gelen_sayi = int(d.get("gelen", 0))
 	yuva_yok = d.get("yuva_yok", false)                     # sürüm 1'de yuva, baskın ve araç alanları yok
 	if yuva_yok:
 		_yuva_ciz()
