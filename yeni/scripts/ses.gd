@@ -9,6 +9,7 @@ const DUZEY := {hurda = -9.0, step = -20.0, step_b = -20.0, rifle_shot = -9.0, c
 	duduk = -6.0, fitil = -8.0, patlama = 0.0, arac_kalkis = -8.0,
 	bayrak = -8.0, gicir = -15.0, ugultu = -3.0, parca = -7.0, kapi = -6.0, korna = -9.0, alarm = -8.0,
 	hirilti = -4.0, sicra = -6.0, demir_kapi = -7.0, bozulma = -4.0, yatak = -14.0,
+	agir_adim = -5.0, sekme = -10.0, disli = -8.0, lamba = -8.0, lastik = -4.0,
 	hisirti = -6.0, kanat = -14.0, melee_hit = -9.0, game_over = -6.0, rescue = -9.0, upgrade = -9.0}
 
 ## Oyun kaydından ayrı durur: "Yeni" silmez.

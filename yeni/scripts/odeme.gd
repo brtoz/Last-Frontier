@@ -18,6 +18,9 @@ var tamam: Callable
 ## 0 değilse kendi ödeme uzaklığı ve hurdalarının arası.
 var menzil := 0.0
 var ara := 0.0
+## 0 değilse hurda istemez: düğme bu kadar basılı tutulunca olur. `tut` tutulan süredir.
+var sure := 0.0
+var tut := 0.0
 ## Ödenecek kadar yakın değilken de görünsün.
 var uzaktan := false:
 	set(v):
@@ -70,8 +73,11 @@ func otur() -> void:
 
 
 func _physics_process(dt: float) -> void:
-	modulate.a = move_toward(modulate.a, 1.0 if gorunur or uzaktan else 0.0, dt * 6.0)
-	if gorunur or uzaktan:
+	if not (gorunur or uzaktan):
+		if modulate.a > 0.0:
+			modulate.a = move_toward(modulate.a, 0.0, dt * 6.0)
+	else:
+		modulate.a = move_toward(modulate.a, 1.0, dt * 6.0)
 		_belir += dt
 		queue_redraw()
 

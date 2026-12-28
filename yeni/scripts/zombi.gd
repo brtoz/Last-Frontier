@@ -1,6 +1,6 @@
 class_name Zombi
 extends Figur
-## yuruyen, kosan ve tukuren gece gelir, gezen gündüz ormanda dolanır, bekci yuvanın önünden ayrılmaz.
+## yuruyen, kosan, tukuren ve iri gece gelir, gezen gündüz ormanda dolanır, bekci yuvanın önünden ayrılmaz.
 
 var tur := &"yuruyen"
 var can := 1
@@ -27,6 +27,11 @@ var hazirlik := 0.0
 var _kese: Sprite2D
 var _hale: Sprite2D
 var _hirilti: AudioStreamPlayer2D
+## İri duvarı yıktı: soluklanıyor.
+var _soluk := 0.0
+var _adim_yolu := 0.0
+## Gözün yeri: (öne, yukarı).
+const GOZ := {&"yuruyen": Vector2i(9, -38), &"kosan": Vector2i(9, -33), &"tukuren": Vector2i(14, -35), &"iri": Vector2i(11, -68)}
 ## Kesenin ortası, `hazir` karelerinde.
 const KESE: Array[Vector2] = [Vector2(4, -33), Vector2(3, -34), Vector2(0, -34), Vector2(-2, -34)]
 
@@ -51,24 +56,43 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 			_hale.texture = Resim.isik(30)
 			o.manzara.parlat(_hale)
 			_kese.add_child(_hale)
+		&"iri":                                             # 96 px'lik kare
+			cizim.sprite_frames = Resim.karakter("brute", Resim.IRI)
+			cizim.material = o.manzara.kenar(&"iri")
+			cizim.offset.y = -48
+			_golge.scale.x = 1.7
 		_: cizim.sprite_frames = Resim.karakter("walker", Resim.YURUYEN)
 	cizim.play(&"walk")
 	_inle = o.zar.randf_range(1.0, 6.0)
 	_goz = Node2D.new()
 	_goz.draw.connect(func() -> void:
 		if String(cizim.animation) in ["walk", "run", "idle"]:
-			var gx := 14 if tur == &"tukuren" else 9            # kambur: gözü önde
-			_goz.draw_rect(Rect2(gx if yon > 0 else -gx - 2, -33 if tur == &"kosan" else (-35 if tur == &"tukuren" else -38), 2, 1), Color("ffcf6a")))
+			var g: Vector2i = GOZ.get(tur, GOZ[&"yuruyen"])
+			_goz.draw_rect(Rect2(g.x if yon > 0 else -g.x - 2, g.y, 2, 1), Color("ffcf6a")))
 	o.manzara.pencere(_goz)
 	add_child(_goz)
 
 
 func gececi() -> bool:
-	return tur in [&"yuruyen", &"kosan", &"tukuren"] and not yuvadan
+	return tur in [&"yuruyen", &"kosan", &"tukuren", &"iri"] and not yuvadan
+
+
+## Projektörün ışığında mı; İri için gündüz de böyledir.
+func aydinlikta() -> bool:
+	return oyun.isikta(position.x) or (tur == &"iri" and not oyun.gece)
+
+
+func hizi() -> float:
+	return oyun.A.zombi_hiz[tur] * (oyun.A.isik_hiz.get(tur, oyun.A.isik_hiz[&""]) if oyun.isikta(position.x) else 1.0)
 
 
 func vuruldu(kim: Kisi) -> void:
-	can -= 1
+	if tur == &"iri" and not aydinlikta() and can > 1:     # karanlıkta mermi seker: dört isabetten biri işler
+		can -= 1
+		oyun.efekt(&"hit_spark", position + Vector2(cizim.position.x - 8.0 * yan, -52), 3, 16)
+		oyun.ses.cal(&"sekme", position.x, oyun.zar.randf_range(0.9, 1.15))
+		return
+	can -= oyun.A.iri_isik_hasari if tur == &"iri" else 1
 	if hazirlik > 0.0:
 		_hazirlan(false)
 		_ara = oyun.A.tukur_kesinti
@@ -130,19 +154,54 @@ func adim(dt: float) -> void:
 	if tur == &"tukuren":
 		_tukuren(dt)
 		return
+	if tur == &"iri" and _iri(dt):
+		return
 	if _vur(dt):
 		return
-	var hiz: float = oyun.A.zombi_hiz[tur]
+	var hiz := hizi()
 	var hedef := _gece_hedef() if gececi() else _gunduz_hedef()
 	if git(hedef, hiz, dt):
 		if gececi() and _hedef_yapi != null and _ara <= 0.0:
 			_ara = oyun.A.vurus_ara
 			bak(-yan)
 			bir_kez(&"attack", 0.6)
-			_hedef_yapi.vurul()
+			if tur == &"iri":
+				_iri_vurur()
+			else:
+				_hedef_yapi.vurul()
 		oynat(&"idle" if tur != &"kosan" else &"walk")
 	else:
 		oynat(&"run" if tur == &"kosan" else &"walk")
+
+
+## İri'nin kendine özgü adımı: soluklanır, yeri titretir, ışıkta gözünü kapatır; ilk görüleninde Kemal seslenir.
+func _iri(dt: float) -> bool:
+	var p := oyun.projektor                                 # ışık zaten ondaysa söylenecek bir şey yok; baskında ışığı Kemal yakar
+	if oyun.gece and oyun.gorunur_mu(position.x) and not (p != null and p.kurulu() and p.yan == yan):
+		oyun.ece.soyle(&"iri")
+	_soluk -= dt
+	if _soluk > 0.0:
+		oynat(&"idle")
+		return true
+	if absf(position.x - _adim_yolu) > 24.0:
+		_adim_yolu = position.x
+		oyun.ses.cal(&"agir_adim", position.x)
+	return false
+
+
+func _iri_vurur() -> void:
+	var y := _hedef_yapi
+	_ara = oyun.A.iri_vurus_ara.y if oyun.isikta(position.x) else oyun.A.iri_vurus_ara.x
+	oyun.sarsinti = maxf(oyun.sarsinti, 0.12 if oyun.gorunur_mu(position.x) else 0.0)
+	y.vurul(oyun.A.iri_vurus)
+	if y.seviye == 0:
+		_soluk = oyun.A.iri_soluk
+
+
+func oynat(anim: StringName) -> void:
+	if tur == &"iri" and anim in [&"walk", &"idle"] and oyun.isikta(position.x):
+		anim = StringName(anim + "_goz")
+	super(anim)
 
 
 ## Gece: önündeki duvara, yoksa karargâha; duvarın dışında yakaladığı aletliye ya da lidere yönelir.
@@ -153,7 +212,7 @@ func _gece_hedef() -> float:
 	if (position.x - engel) * yan < -4.0:           # duvarın içinde kaldıysa karargâha yürür
 		engel = yan * 74.0
 		_hedef_yapi = oyun.yapilar[&"K"]
-	var av := _yakin_av(150.0, engel)
+	var av := _yakin_av(150.0, engel) if tur != &"iri" else NAN      # insan kovalamaz, yolundakine vurur
 	if is_nan(av):
 		return engel
 	_hedef_yapi = null
@@ -194,7 +253,7 @@ func _tukuren(dt: float) -> void:
 		_hazirlan(true)
 		return
 	var hedef := position.x if not is_nan(av) else _tukur_yeri()
-	if git(hedef, oyun.A.zombi_hiz[tur], dt):
+	if git(hedef, hizi(), dt):
 		bak(-yan)
 		oynat(&"idle")
 	else:

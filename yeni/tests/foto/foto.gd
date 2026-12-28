@@ -48,7 +48,7 @@ func _bekle(sn: float) -> void:
 
 func _yeni(bolge := 1) -> void:
 	if bolge > 1:
-		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = [], canta = 6.0}})
+		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = ["silah"] if bolge > 2 else [], canta = 6.0, gelenler = ["leyla"] if bolge > 2 else [], ogrenilen = ["RE"] if bolge > 2 else []}})
 	ana.basla(bolge > 1)
 	o = ana.oyun
 	ana.arayuz._perde.visible = false
@@ -826,6 +826,222 @@ func s_b2_hastane_gece() -> void:
 	await _b2()
 	_lider(-1410, 6, -1)
 	_gece(1, 14.0)
+	await _bekle(1.5)
+
+
+# --- 3. bölge ---
+
+func _b3() -> void:
+	_yeni(3)
+	o.arac.atla()
+	await _bekle(0.3)
+	for k: Kisi in o.kisiler.duplicate():
+		if k.rol != Kisi.BASIBOS:
+			o.kisiler.erase(k)
+			k.queue_free()
+	o.arac._tasinan.clear()
+	o.ece.soylenen.append_array([&"yoldas"])
+
+
+func _b3_kamp() -> void:
+	await _b3()
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"RE", &"PR"])
+	var l := o.yoldasi(&"kemal")
+	l.cik()
+	l.hal = Yoldas.EVDE
+	l.position.x = l.evi()
+	o.yoldasi(&"leyla").position.x = o.yoldasi(&"leyla").evi()
+	o.ogrenilen.append(&"PR")
+	for s in Yoldas.TANISMA:
+		o.ece.soylenen.append(s)
+	o.ece.soylenen.append(&"leyla")
+	_ece(-135, 3)
+
+
+func s_b3_varis() -> void:
+	_yeni(3)
+	await _bekle(5.0)
+	await _cek("b3_varis_yol")
+	await _bekle(3.4)
+	await _cek("b3_varis_patlak")
+	await _bekle(2.6)
+
+
+func s_b3_hangar() -> void:
+	await _b3()
+	_lider(-2230, 6, -1)
+	_saat(1, 0.3)
+	await _bekle(0.9)
+	await _cek("b3_hangar_kapali")
+	o.yoldasi(&"kemal").cik()
+	await _bekle(2.2)
+	await _cek("b3_hangar_acik")
+	var l := o.yoldasi(&"kemal")
+	l.position.x = -830.0
+	_lider(-770, 6, -1)
+	await _bekle(1.4)
+
+
+func s_b3_kamp() -> void:
+	await _b3()
+	_lider(40, 6, -1)
+	_saat(1, 0.4)
+	await _bekle(0.8)
+	await _cek("b3_bos_kamp")
+	_kur([&"K"])
+	_lider(60, 6, -1)
+	await _bekle(0.8)
+	await _cek("b3_kulube")
+	await _b3_kamp()
+	for i in 3:
+		_kisi([Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH][i], 40.0 * i)
+	_saat(3, 0.4)
+	_lider(-10, 8, -1)
+	await _bekle(1.6)
+
+
+func s_b3_projektor() -> void:
+	await _b3_kamp()
+	_kisi(Kisi.SILAH, 200)
+	_saat(3, 0.9)
+	_lider(-112, 0)
+	await _bekle(1.0)
+	await _cek("b3_kol")
+	_ode(true)
+	await _bekle(1.35)
+	await _cek("b3_donuyor")
+	_ode(false)
+	await _bekle(2.0)
+	_gece(3, 5.0)
+	await _bekle(1.5)
+	await _cek("b3_isik_bati")
+	o.projektor.cevir(1)
+	await _bekle(2.0)
+	_lider(330, 6)
+	await _bekle(1.0)
+
+
+func s_b3_iri() -> void:
+	await _b3_kamp()
+	for i in 3:
+		_kisi(Kisi.SILAH, 235.0 + 22.0 * i)
+	_lider(330, 8)
+	o.lider.mermi = 0
+	_gece(3, 60.0)
+	for k in o.kisiler:
+		k.set_physics_process(false)
+	o.zombi_yap(560.0, &"iri")
+	o.zombi_yap(600.0, &"yuruyen")
+	o.zombi_yap(520.0, &"yuruyen")
+	await _bekle(1.2)
+	await _cek("b3_iri_isikta")
+	o.projektor.cevir(-1)
+	await _bekle(2.5)
+	o.zombiler[-3].vuruldu(null)
+	await _bekle(0.05)
+	await _cek("b3_iri_karanlikta")
+	o.zombiler[-3].position.x = 316.0
+	_lider(260, 8)
+	await _bekle(1.1)
+
+
+func s_b3_isaret() -> void:
+	await _b3_kamp()
+	_gece(4, 1.0)
+	o.gece = false
+	o._agir = [0, false, 0]
+	o.t = o.B.gun_uzunlugu(4) - 25.0
+	_lider(-60, 8, -1)
+	await _bekle(4.0)
+
+
+func s_b3_sokum() -> void:
+	await _b3()
+	_lider(-900, 6, -1)
+	_saat(1, 0.3)
+	o.enkazlar[0].katman = 2
+	o.enkazlar[0].tazele()
+	await _bekle(0.8)
+	await _cek("b3_eski_arac")
+	o.enkazlar[0].katman = 0
+	o.enkazlar[0].tazele()
+	await _bekle(0.3)
+	await _cek("b3_eski_arac_iskelet")
+	_lider(1040, 6)
+	await _bekle(0.8)
+
+
+func s_b3_yuva() -> void:
+	await _b3_kamp()
+	for z: Zombi in o.zombiler.duplicate():
+		o.zombiler.erase(z)
+		z.queue_free()
+	_lider(1500, 6)
+	_saat(4, 0.3)
+	await _bekle(1.2)
+	await _cek("b3_yuva")
+	for ad: StringName in [&"FI", &"FI"]:
+		_kur([ad])
+	for i in 4:
+		_kisi(Kisi.SILAH, 1190.0 + 20.0 * i)
+	_kisi(Kisi.CEKIC, 1156)
+	o.baskin.basla()
+	o.baskin.evre = Baskin.YURU
+	o.baskin.position.x = 1180.0
+	o.yoldasi(&"kemal").position.x = 1110.0
+	o.lider.position.x = 1160.0
+	await _bekle(3.0)
+	await _cek("b3_baskin_isik")
+	await _bekle(3.0)
+	await _cek("b3_baskin_catisma")
+	for z: Zombi in o.zombiler.duplicate():
+		o.zombiler.erase(z)
+		z.queue_free()
+	o.yuvayi_yik(1630.0)
+	_lider(1500, 6)
+	await _bekle(12.0)
+
+
+func s_b3_arac() -> void:
+	await _b3_kamp()
+	_saat(5, 0.3)
+	o.yuvayi_yik(o.B.yuva_x)
+	o.ece.soylenen.append(&"yol")
+	o.arac.odenen = 1
+	o.arac.siradaki()
+	var l := o.yoldasi(&"kemal")
+	l.position.x = o.arac.is_x()
+	_lider(-2010, 9, -1)
+	await _bekle(1.6)
+	await _cek("b3_onarim")
+	o.arac.asama = 3
+	o.arac.odenen = 3
+	o.arac.kalan = 0.0
+	o.arac.position.x = o.B.kapi_x
+	o.arac.yolcular.assign([Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH])
+	o.arac.tazele()
+	_kisi(Kisi.SILAH, -560)
+	_lider(-640, 8, -1)
+	await _bekle(3.0)
+
+
+func s_b3_gidis() -> void:
+	await s_b3_arac()
+	for y in o.yoldaslar:
+		y.bindi = true
+		y.visible = false
+	o.ece.bindi = true
+	o.ece.visible = false
+	o.yola_cik()
+	await _bekle(6.5)
+	await _cek("b3_gidis_kamp")
+	await _bekle(9.0)
+
+
+func s_b3_mola() -> void:
+	ana._mola({yolcular = ["cekic", "silah", "silah", "bos"], canta = 9.0, gelenler = ["leyla", "kemal"]}, 3)
+	o = ana.oyun
+	ana.arayuz._perde.visible = false
 	await _bekle(1.5)
 
 

@@ -73,7 +73,13 @@ func _ready() -> void:
 	Kayit.yol = "user://surucu_%s_%d_%d_%s%d.json" % [tip, tohum, bolge, "".join(giris), canta]
 	Kayit.sil()
 	if bolge > 1:
-		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = Array(giris), canta = canta, gun = 6, gecen = 1400.0}})
+		var g := {yolcular = Array(giris), canta = canta, gun = 6, gecen = 1400.0, gelenler = [], ogrenilen = []}
+		for i in range(1, bolge):                           # önceki bölgelerde bulunanlar ve öğrenilenler
+			var b: Bolge = load(Bolge.YOL % i)
+			if b.yoldas != &"":
+				g.gelenler.append(String(b.yoldas))
+			g.ogrenilen.append_array(b.ogretir.map(func(a: StringName) -> String: return a))
+		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = g})
 	ana = Ana.new()
 	ana.tohum = tohum
 	add_child(ana)
@@ -214,9 +220,10 @@ func _physics_process(dt: float) -> void:
 	if not ana.girdi.acik or tip == "hic" or o.varis:
 		_yuru(0, false)
 		return
-	for x: float in o.B.kamp.keys() + o.B.enkaz.keys() + o.B.sandik.keys() + [o.B.arac_x] + ([o.B.yoldas_x] if o.B.yoldas != &"" else []):
-		if absf(x - o.lider.position.x) < 330.0:
-			_gorulen[x] = true
+	if Engine.get_physics_frames() % 6 == 0:
+		for x: float in o.B.kamp.keys() + o.B.enkaz.keys() + o.B.sandik.keys() + [o.B.arac_x] + ([o.B.yoldas_x] if o.B.yoldas != &"" else []):
+			if absf(x - o.lider.position.x) < 330.0:
+				_gorulen[x] = true
 	if tip == "izci" and o.B.no == 1 and o.gun == 1 and o.gun_kalan() > o.A.alaca and _basili <= 0.0 and _dur <= 0.0:
 		var h := o.lider.odeme_hedefi()
 		if h != null and h.acik.call() and o.lider.canta >= h.bedel and absf(o.lider.position.x - o.ece.position.x) < 80.0:
@@ -250,6 +257,8 @@ func _physics_process(dt: float) -> void:
 	if not o.gece and o.lider.mermi > 0 and o.zombi_yakin(x, 150.0) != null:
 		_yuru(0, false)
 		return
+	if _isigi_cevir():
+		return
 	if o.gece or o.akin_var() or o.gun_kalan() < (5.0 if tip == "acemi" else 14.0) + maxf(0.0, absf(x) - 200.0) / o.A.yuru:
 		_gece(dt)
 		return
@@ -271,6 +280,36 @@ func _physics_process(dt: float) -> void:
 		if _hedef.ne == "ode":
 			_ode_bas()
 		_hedef = {}
+
+
+## Projektörü ağır yana, gece de yürüyen İri'ye çevirir. İşareti iyi oyuncu hep, izci %80, acemi yarı yarıya fark eder.
+func _isigi_cevir() -> bool:
+	var o := ana.oyun
+	var p := o.projektor
+	if p == null or not p.kurulu() or o.yuva_yok or not (o.gece or o.isaret_vakti()):
+		return false
+	var yan := 0
+	var ne := ""
+	if o.gece:
+		var en := 1000.0
+		for z in o.zombiler:
+			if z.tur == &"iri" and not z.kaciyor and absf(z.position.x) < en:
+				en = absf(z.position.x)
+				yan = z.yan
+				ne = "iri%d_%d" % [o.gun, z.yan]
+	else:
+		yan = o.agir_yan()
+		ne = "yan%d" % o.gun
+	if yan == 0 or yan == p.yan:
+		return false
+	if not _uydu.has(ne):
+		_uydu[ne] = zar.randf() < {"iyi": 1.0, "izci": 0.8}.get(tip, 0.5)
+	if not _uydu[ne]:
+		return false
+	_hedef = {}
+	if _git(p.position.x, tip == "iyi") and o.lider.odeme_hedefi() == p.odeme:
+		_ode_bas()
+	return true
 
 
 func _ode_bas() -> void:
@@ -299,7 +338,7 @@ func _baskinda() -> void:
 		_git(o.B.yuva_x - 400.0 * o.yy, tip != "izci")
 		return
 	var z := o.zombi_yakin(x, 150.0)
-	if z != null and z.position.x * o.yy > 1500.0:
+	if z != null and z.position.x * o.yy > minf(1500.0, absf(o.B.yuva_x) - 650.0):
 		if absf(z.position.x - x) < (20.0 if tip == "acemi" else 42.0):
 			_git(x - 60.0 * o.yy, true)
 			return
@@ -401,24 +440,26 @@ func _sec() -> Dictionary:
 		sira.append("silah")
 	if o.gun == 1 and cekic < 2 and o.koylu_sayisi() >= 4:
 		sira.append("cekic")
-	sira.append_array(["K2", "DW"])
+	sira.append_array(["PR", "K2", "DW"])
 	if silah < 3:
 		sira.append("silah")
 	if cekic < 2:
 		sira.append("cekic")
 	sira.append("RE")
-	if not o.arac.evde() and not o.arac.calisir() and o.arac.kalan > 0.0 and o.arac.asama < 2 and absf(o.lider.position.x - o.B.arac_x) < 400.0 \
+	if not o.arac.erken_yer() and not o.arac.calisir() and o.arac.kalan > 0.0 and o.arac.asama < 2 and absf(o.lider.position.x - o.B.arac_x) < 400.0 \
 		and o.lider.canta >= o.B.bedel[Arac.PARCA[o.arac.asama + 1]] and _guvenli(o.B.arac_x - 200.0):
 		return {ne = "gez", x = o.B.arac_x + 40.0}          # sonraki parçanın parası varsa başında bekler
-	if o.yuva_yok and (o.arac.kapida() or o.arac.evde() and o.arac.asama + int(o.arac.kalan > 0.0) >= 3):
+	if o.yuva_yok and (o.arac.kapida() or o.arac.evde() and o.arac.asama + int(o.arac.kalan > 0.0) >= 3 or o.arac.odenen >= 3):
 		return _yolcu_sec(s, g)
 	if o.yuva_yok and o.arac.evde():
 		sira = ["cekic", "AR1", "AR2", "AR3"] if cekic < 1 else ["AR1", "AR2", "AR3"]
+	elif o.yuva_yok and o.arac.ustali():
+		sira = ["AR1", "AR2", "AR3"]
 	elif o.yuva_yok:
 		sira.append_array(["AR1", "AR2", "AR3", "kisi", "silah", "KW", "AW1", "AW2", "XW", "DW2"])
 	else:
 		if o.gun >= 3:
-			sira.append("FI")
+			sira.append_array(["FI", "FI2"])
 			if o.baskin.gidecekler().size() >= 4 or o.gun >= 5:
 				sira.append("BA")
 			sira.append("silah")
@@ -516,6 +557,9 @@ func _olay(ad: StringName, ne: StringName) -> void:
 		&"bitti":
 			if ne in [&"DE", &"DW"]:
 				_ilk_kez("ilk duvar")
+		&"cevrildi":
+			_odendi = true
+			_say[ad] = _say.get(ad, 0) + 1
 		&"baskin":
 			_baskin += 1
 			_ilk_kez("ilk baskın")

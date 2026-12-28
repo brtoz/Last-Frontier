@@ -116,6 +116,7 @@ func _process(dt: float) -> void:
 	if oyunda:
 		var h := oyun.lider.odeme_hedefi()
 		girdi.ode_acik = h != null
+		_ode.texture = preload("res://assets/arayuz/cevir.png") if h != null and h.sure > 0.0 else preload("res://assets/arayuz/ode.png")   # hurdasız iş: düğmede kol
 		_ode.frame = 1 if girdi.ode else 0
 		_ode.modulate = Color(1, 1, 1, 0.22) if h == null else Color(1, 1, 1, 1).lerp(Color(1.25, 1.18, 1.05), 0.5 + 0.5 * sin(_zaman * 4.0))
 		_dusen -= dt

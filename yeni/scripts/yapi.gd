@@ -1,7 +1,7 @@
 class_name Yapi
 extends IsYeri
 ## Yerleşimdeki yapı ya da kesilecek ağaç. Ödenir, kişiler yapar, bitince `seviye` artar.
-## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar; FI direk ve dibindeki fıçı; RE revir.
+## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar; FI direk ve dibindeki fıçı (iki fıçılı bölgede ikinci aşaması FI2); RE revir; PR projektörün ayağı.
 ## İkinci harf E yuva yanı, W araç yanı.
 
 const DUVAR := preload("res://assets/yapi/duvar_ic.png")
@@ -64,6 +64,7 @@ func kur(o: Oyun, ad: StringName) -> void:
 			isik.position.y = 0
 			_isiklar.append(isik)
 			_fenerler.append(o.manzara.lamba(self, Vector2(0, -36), 66, Color("f5c98a"), 0.8))
+		&"PR": _ana = Resim.dur("yapi/projektor")
 		&"AE1", &"AW2": _ana = Resim.dur(o.B.agaclar[0], 2)
 		&"AE2", &"AW1": _ana = Resim.dur(o.B.agaclar[1], 2)
 		_:
@@ -149,7 +150,7 @@ func alet() -> StringName:
 func satar() -> StringName:
 	if seviye == 0:
 		return &""
-	return alet() if tezgah_mi() else (&"BA" if kimlik == &"FI" else &"")
+	return alet() if tezgah_mi() else (&"BA" if kimlik == &"FI" and seviye >= oyun.B.fici_sayisi() else &"")
 
 
 ## Giderken arkada yanık bırakılan ışık.
@@ -174,7 +175,7 @@ func en_cok_can() -> int:
 func is_adi() -> StringName:
 	if karargah_mi():
 		return StringName("K%d" % (seviye + 1))
-	return StringName(kimlik + "2") if ic_duvar_mi() and seviye > 0 else kimlik
+	return StringName(kimlik + "2") if (ic_duvar_mi() or kimlik == &"FI") and seviye > 0 else kimlik
 
 
 func elle_olur() -> bool:
@@ -246,8 +247,8 @@ func bitir(_kisi: Kisi) -> void:
 	oyun.olay.emit(&"bitti", ad)
 
 
-func vurul() -> void:
-	can -= 1
+func vurul(hasar := 1) -> void:
+	can -= hasar
 	_titre = 0.18
 	oyun.alarm(position.x)
 	oyun.ses.cal(&"melee_hit", position.x, oyun.zar.randf_range(0.85, 1.05))
@@ -332,6 +333,8 @@ func tazele() -> void:
 	if tezgah_mi():
 		_kazik.visible = _kazik.visible and not kuruluyor
 		_kes(_ana, ilerleme if kuruluyor else 1.0, mini(raf, 3), 4)
+	elif kimlik == &"PR":
+		_kes(_ana, ilerleme if kuruluyor else 1.0)
 	elif kimlik == &"RE":
 		_iskelet.visible = kuruluyor
 		_kes(_iskelet, ilerleme * 2.2)

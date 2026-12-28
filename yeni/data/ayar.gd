@@ -84,7 +84,20 @@ extends Resource
 @export var tukur_ucus: float
 @export var tukur_ara: float
 @export var tukur_yaricap: float              ## düştüğü yerin bu kadar yakınındakini vurur
+@export var isik_hiz: Dictionary[StringName, float]   ## projektör ışığında hızın çarpanı; `&""` yazılmayan türler için
+@export var iri_isik_hasari: int              ## ışıkta ve gündüz bir isabetin İri'den götürdüğü; karanlıkta 1
+@export var iri_vurus: int                    ## duvara ve karargâha bir vuruşu
+@export var iri_vurus_ara: Vector2            ## vuruşlarının arası: (karanlıkta, ışıkta)
+@export var iri_soluk: float                  ## duvarı yıkınca durduğu süre
 @export var zombi_en_cok: int                 ## sahnede aynı anda; fazlası sırada bekler
+
+@export_group("Projektör")
+@export var projektor_isik: Vector2           ## baktığı yanda aydınlattığı yer: projektörden (en yakın, en uzak)
+@export var projektor_donus: float
+@export var kol_suresi: float                 ## çevirmek için düğmeye basılı tutulan süre
+@export var kol_menzili: float
+@export var isaret_sayisi: int                ## alacakaranlıkta ağır yandan duyulan adım
+@export var isaret_ani: float                 ## akşama bu kadar kala
 
 @export_group("Baskın")
 @export var baskin_en_az: int                 ## bayrak için gereken silahlı

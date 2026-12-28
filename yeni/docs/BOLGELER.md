@@ -6,7 +6,7 @@ Her bölgede aynı iskelet var: yeni bir ateş, bir zombi yuvası, onarılacak b
 |---|---|---|---|---|
 | **1. Orman kenarı** | **Ece**, telsizci | **Baskın:** bayrağı çek, fıçıyı yuvaya götür | **Koşan** | Sonbahar ormanı, sis, alçak güneş |
 | **2. Hastane** | **Leyla**, doktor | **Revir:** vurulan kişi kampa kaçmaz, sabah aletiyle ayağa kalkar (iki yatak) | **Tüküren:** duvarın üstünden arkadaki insanı vurur, yapıya dokunmaz | Soluk beyaz bina, demir parmaklık, yağmur |
-| **3. Kontrol noktası** | **Kemal**, makine ustası | **Projektör:** gece yolu aydınlatır, ışıktaki zombi yavaşlar | **İri:** duvarları kırar | Çamlar, paslı hangar, gözetleme kulesi |
+| **3. Kontrol noktası** | **Kemal**, makine ustası | **Projektör:** her gece kendiliğinden yanar, yalnız bir yana bakar, lider kolundan çevirir; ışığındaki zombi yavaşlar | **İri:** duvarları kırar; karanlıkta mermi seker, ışıkta gözünü kapatır ve savunmasız kalır | Çamlar, paslı hangar, gözetleme kulesi |
 | **4. Sanayi** | **Selim**, kalabalık bir topluluğun başı | **Komşu:** hurda verirsen adamları bir gece senin duvarında durur | **Borudan çıkan:** duvarın içinden gelir, kapağı kapatmak gerekir | Tuğla fabrika, silolar, turuncu duman |
 | **5. Yer altı** | **Atlas'ın sırrı** | **Işık:** güneş yok; jeneratöre attığın hurda kadar gündüz olur | **Denek 0:** tek, büyük, geri dönen | Beton kemerler, soğuk ışık, sonunda aydınlık kapı |
 
@@ -24,16 +24,16 @@ Yazıyla değil, görülen bir şeyle ve tek cümleyle.
 ## Eldeki çizimlerden ne kullanılır
 | Bölge | Hazır olan | Yeniden çizilecek |
 |---|---|---|
-| 1 | Hepsi (oyunda) | Bayrak, fıçı arabası, açılan yol |
-| 2 | Hastane binası, bahçe, çadır, doktor, tüküren | Revir yapısı, araç |
-| 3 | Hangar, ordugâh, kontrol kapısı, gözetleme kulesi, tulumlu usta, iri zombi, jeneratör | Projektör, araç |
+| 1 | Hepsi (oyunda) | |
+| 2 | Hepsi (oyunda) | |
+| 3 | Hepsi (oyunda) | |
 | 4 | Fabrika, silolar, borular, vagon | Boru kapağı, Selim ve adamları, araç |
 | 5 | Yer altı salonu, tesis girişi, sığınak kapısı, Denek 0, jeneratör | Yayın direği |
 
 Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telleri, çitler ve süs kalabalığı çıkar, boşluk kalır.
 
 ## Sıra ve sınır
-- 1. ve 2. bölge baştan sona oynanır (`TASARIM.md`, bölüm 18 ve 19); 2. bölge telefonda denenmedi. Öteki bölgeler birer birer, her biri bir öncekinin üstüne yapılır.
+- 1., 2. ve 3. bölge baştan sona oynanır (`TASARIM.md`, bölüm 18, 19 ve 20); 2. ve 3. bölge telefonda denenmedi. Öteki bölgeler birer birer, her biri bir öncekinin üstüne yapılır.
 - Bölge başına en çok bir yeni kural (yapı, komşu, ışık gibi), bir yeni zombi, Ece'yle birlikte 6-10 kısa cümle.
 - Süre hedefi bölge başına 20-30 dakika, oyunun tamamı yaklaşık 2-2,5 saat.
 
@@ -44,9 +44,13 @@ Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telle
 ## Yeni bölge eklerken
 `data/bolge<no>.tres` dosyası eklenince önceki bölgenin sonu oraya bağlanır; dosya yarımken eklenmemelidir. Yuva hangi yandaysa `yuva_yani` onu söyler, harfler (DE, DW) yuva yanına göredir. Eksik arka plan katmanı 1. bölgeden gelir. Yeni kişi `yoldas.gd` içinde `CIZIM` ve gerekiyorsa `YANI` satırı ister; gerisi veridedir:
 - **Kapısı:** `yoldas_x`, `yoldas_durak`, `kapi_cizim` (yanında `_isik` ve `_acik`), `kapi_kayma`, `durak_sus`, `uzak_pencere`. Boş bırakılan çizilmez. Kapının bir ekran yakınına kamp, sandık ve enkaz konmaz.
+- **Öğrenilen yapılar:** `RE` (revir) ve `PR` (projektör) o bölgede kurulacaksa `yer`, `bedel` ve `is_yuku` satırları ister; yazılmayan sessizce yoktur. Leyla revirin, Kemal projektörün yanında durur; yapı yoksa ateşin başındadırlar. Projektör yeri olan bölgede akşam işaretleri (ağır adım, kuşlar, Kemal) kendiliğinden çalışır.
+- **İri:** listeye elle yazılır, listeden sonrası `iri`, `iri_saniye` ve `agir_yanlar`dan gelir. Boş bırakılan bölgede yoktur.
+- **Aracı:** kapıda bozulacaksa `arac_x` ile `kapi_x` aynıdır. `usta` yazılırsa parçaları o takar ve aracı kapıya o getirir. `varis_durak` yazılırsa gelen araç orada kalıp ilk enkaz olur, onarılacak olan başkadır.
+- **Yuvası:** `fici2_gunu` iki fıçı ister, `kapi_isigi` baskında yanan eski ışıkları açar (ustası yanımızdaysa).
 - **Sözleri:** bölgenin kişisi `kapi`, `durak` ve `yapi` (öğrettiği yapı) sözlerini sırayla söyler. Bizimle gelen eskiler o bölgede `leyla`, `leyla2`... sözlerini kendi ağızlarından, günde en çok birer kez söyler. Ece'nin ilk gün yürüyüşünde `yoldas` kapıya, `yapi` yapının yerine götürür.
 - **Zorluğu:** taban `sonraki_yuva` ve `sonraki_arac` tek gelene, `gelen_ek` kalabalık gelene göre ayarlanır. `yuvasiz_pay` 1'in altında kalmalıdır: yuvayı yıkmak her zaman rahatlatır.
 
 ## Kaybetme ve zorluk (kullanıcı kararı, karar 128)
 - **Kaybeden bölgenin başından başlar:** aynı kişiler, roller, çanta, yoldaşlar ve öğrenilenlerle, varış anından. Yeni bölge bunun için bir şey istemez; giriş durumu (`giris`) yeterlidir. Bölgede bulunan her şey `giris`e ancak yola çıkınca girer.
-- **Orta zorluk:** acemi sürücü ilk denemede 2. bölgeyi yaklaşık %75 bitirir, sonraki bölgeler az az zorlaşıp yaklaşık %65'e iner. Kayıplar tek geceye yığılmaz: önce artışı (`gece_artis`, `yuvasiz_pay`), sonra ilk gecenin tabanını ayarla. En az 100 koşuyla, önceki bölgenin gerçek çıkışlarından ve ayarda kullanılmamış tohumlarla doğrula.
+- **Orta zorluk:** acemi sürücü ilk denemede 2. bölgeyi yaklaşık %75, 3. bölgeyi yaklaşık %70 bitirir, sonraki bölgeler az az zorlaşıp yaklaşık %65'e iner. Kayıplar tek geceye yığılmaz: önce artışı (`gece_artis`, `yuvasiz_pay`), sonra ilk gecenin tabanını ayarla. En az 100 koşuyla, önceki bölgenin gerçek çıkışlarından ve ayarda kullanılmamış tohumlarla doğrula.

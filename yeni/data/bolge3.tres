@@ -1,0 +1,179 @@
+[gd_resource type="Resource" script_class="Bolge" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/bolge.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+no = 3
+gun_suresi = Array[float]([215.0, 190.0, 185.0])
+gece_suresi = Array[float]([75.0, 95.0, 100.0, 110.0, 110.0, 110.0, 110.0, 110.0, 110.0, 110.0, 130.0])
+baslangic_x = -930.0
+bedel = Dictionary[StringName, int]({
+&"K1": 3,
+&"K2": 9,
+&"CT": 2,
+&"ST": 3,
+&"DE": 3,
+&"DW": 3,
+&"DE2": 6,
+&"DW2": 6,
+&"KE": 5,
+&"KW": 5,
+&"AE1": 1,
+&"AE2": 1,
+&"XE": 6,
+&"PR": 8,
+&"RE": 6,
+&"LK": 2,
+&"enkaz": 1,
+&"kisi": 1,
+&"cekic": 2,
+&"silah": 3,
+&"FI": 10,
+&"FI2": 10,
+&"BA": 4,
+&"fitil": 1,
+&"AR1": 8,
+&"AR2": 9,
+&"AR3": 8,
+&"yolcu": 1,
+&"kontak": 2
+})
+yer = Dictionary[StringName, float]({
+&"K": 0.0,
+&"CT": 160.0,
+&"ST": -262.0,
+&"DE": 300.0,
+&"DW": -500.0,
+&"KE": 235.0,
+&"KW": -430.0,
+&"AE1": 370.0,
+&"AE2": 430.0,
+&"XE": 490.0,
+&"PR": -112.0,
+&"RE": -372.0,
+&"FI": 92.0
+})
+is_yuku = Dictionary[StringName, float]({
+&"K1": 20.0,
+&"K2": 40.0,
+&"CT": 8.0,
+&"ST": 8.0,
+&"DE": 16.0,
+&"DW": 16.0,
+&"DE2": 24.0,
+&"DW2": 24.0,
+&"KE": 24.0,
+&"KW": 24.0,
+&"AE1": 10.0,
+&"AE2": 10.0,
+&"XE": 28.0,
+&"PR": 24.0,
+&"RE": 24.0,
+&"enkaz": 16.0,
+&"FI": 24.0,
+&"FI2": 24.0,
+&"AR1": 22.0,
+&"AR2": 28.0,
+&"AR3": 20.0
+})
+harita = Vector2(-2520, 1960)
+yol_hurdasi = Array[float]([-770.0, -680.0, -590.0, -440.0, -330.0])
+sandik = Dictionary[float, int]({
+-1590.0: 5,
+1060.0: 5
+})
+enkaz = Dictionary[float, int]({
+-960.0: 4,
+1000.0: 4,
+-2320.0: 3
+})
+kamp = Dictionary[float, int]({
+-1550.0: 2,
+1120.0: 1
+})
+arac_x = -2150.0
+kapi_x = -690.0
+varis_x = -1840.0
+varis_durak = -960.0
+mola_x = -1250.0
+ates_x = -186.0
+gelen_x = 600.0
+kapi_dibi = 580.0
+yuva_x = 1700.0
+cikis_x = 2150.0
+gunluk_yerler = Array[float]([-1850.0, -1350.0, -1150.0, -700.0, -600.0, 560.0, 760.0, 900.0])
+kuslar = Array[float]([-1760.0, -1240.0, -640.0, 660.0])
+yoldas = &"kemal"
+yoldas_x = -2200.0
+yoldas_durak = -820.0
+yoldas_gunu = 3
+kapi_cizim = "dunya/knt_kapi"
+kapi_kayma = 50.0
+durak_sus = Dictionary[float, String]({
+-40.0: "dunya/knt_gecit"
+})
+ogretir = Array[StringName]([&"PR"])
+usta = &"kemal"
+fici2_gunu = 4
+kapi_isigi = 330.0
+el_ayir = 2
+ortam = "ortam_kontrol"
+agaclar = Array[String](["dunya/knt_agac_a", "dunya/knt_agac_b", "dunya/knt_agac_c", "dunya/knt_agac_d", "dunya/knt_agac_e"])
+agacsiz = Vector2(500, 1900)
+susler = Array[String](["dunya/hst_cali_b", "dunya/hst_ot", "dunya/hst_taslar", "dunya/hst_ot", "dunya/hst_kaya", "dunya/knt_beton", "dunya/hst_egrelti_a", "dunya/knt_kum"])
+ev = "knt_"
+yer_sus = "dunya/hst_yer"
+arac_cizim = "dunya/knt_arac"
+arac_ek = "dunya/knt_arac"
+arac_gelen = "dunya/hst_arac"
+gecis = "dunya/knt_gecis"
+enkaz_cizim = Array[String](["dunya/knt_eski_arac", "dunya/knt_romork", "dunya/knt_hurdalik"])
+yuva_direk = "dunya/knt_direk"
+yuva_cizim = "dunya/knt_yuva"
+rehber = Dictionary[StringName, float]({
+&"iskele": 0.0,
+&"yoldas": -2200.0,
+&"yapi": -112.0
+})
+sozler = Dictionary[StringName, String]({
+&"yoldas": "Hangarda biri çekiç sallıyor.",
+&"kapi": "Bu kamyon yürür. Bana parça lazım.",
+&"durak": "Bizi değil, orayı bekliyorlardı.",
+&"yapi": "Şunu dikin, geceyi görelim.",
+&"iri": "Işığı ona çevir!",
+&"leyla": "Bu sefer yatak boş kalsın.",
+&"isik": "Yumun gözünüzü!",
+&"yol": "Arkasında bir kapı daha var.",
+&"veda": "Işığı yola çevirdim. Gelen görsün."
+})
+yoldasin_sozleri = Array[StringName]([&"kapi", &"durak", &"yapi", &"iri", &"isik", &"veda"])
+yuva_bekcisi = 2
+gezenler = Array[Array]([[[100, -1], [150, 1]], [[20, 1], [60, -1], [100, -1], [140, 1]], [[15, -1], [45, 1], [85, -1], [120, 1]]])
+gezen_durak = Vector2(800, 620)
+dalgalar = Array[Array]([[[3, 1, &"yuruyen"], [14, 1, &"yuruyen"], [20, -1, &"yuruyen"], [25, 1, &"yuruyen"]], [[3, -1, &"yuruyen"], [12, 1, &"yuruyen"], [13, -1, &"yuruyen"], [23, -1, &"yuruyen"], [28, 1, &"yuruyen"], [34, -1, &"kosan"], [44, -1, &"yuruyen"], [46, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [7, -1, &"yuruyen"], [9, 1, &"yuruyen"], [15, -1, &"yuruyen"], [16, 1, &"yuruyen"], [22, 1, &"kosan"], [23, -1, &"yuruyen"], [28, 1, &"yuruyen"], [30, 1, &"iri"], [32, -1, &"kosan"], [35, 1, &"yuruyen"], [40, -1, &"yuruyen"], [41, 1, &"yuruyen"], [47, 1, &"kosan"], [48, -1, &"yuruyen"], [56, -1, &"yuruyen"]], [[3, -1, &"yuruyen"], [8, 1, &"yuruyen"], [10, -1, &"yuruyen"], [16, 1, &"yuruyen"], [17, -1, &"yuruyen"], [24, -1, &"kosan"], [26, 1, &"yuruyen"], [28, -1, &"iri"], [34, 1, &"kosan"], [38, -1, &"yuruyen"], [44, 1, &"tukuren"], [45, -1, &"yuruyen"], [52, 1, &"yuruyen"], [52, -1, &"kosan"], [59, -1, &"yuruyen"], [62, 1, &"yuruyen"]], [[3, -1, &"yuruyen"], [7, 1, &"yuruyen"], [8, -1, &"yuruyen"], [12, -1, &"yuruyen"], [14, 1, &"yuruyen"], [16, -1, &"yuruyen"], [21, 1, &"yuruyen"], [22, -1, &"kosan"], [22, -1, &"iri"], [28, 1, &"kosan"], [29, -1, &"yuruyen"], [32, 1, &"yuruyen"], [33, -1, &"yuruyen"], [36, 1, &"yuruyen"], [36, -1, &"yuruyen"], [42, -1, &"yuruyen"], [43, 1, &"tukuren"], [48, -1, &"kosan"], [50, 1, &"yuruyen"], [50, 1, &"iri"], [55, -1, &"yuruyen"], [57, 1, &"kosan"], [62, -1, &"yuruyen"], [64, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [3, -1, &"yuruyen"], [6, -1, &"yuruyen"], [8, 1, &"yuruyen"], [12, 1, &"kosan"], [12, -1, &"yuruyen"], [17, 1, &"yuruyen"], [18, -1, &"kosan"], [20, 1, &"iri"], [21, -1, &"yuruyen"], [22, 1, &"tukuren"], [24, -1, &"yuruyen"], [26, 1, &"kosan"], [30, -1, &"yuruyen"], [31, 1, &"yuruyen"], [34, 1, &"yuruyen"], [36, 1, &"yuruyen"], [36, -1, &"kosan"], [40, 1, &"kosan"], [41, -1, &"yuruyen"], [44, -1, &"yuruyen"], [44, -1, &"iri"], [45, 1, &"yuruyen"], [47, -1, &"yuruyen"], [49, 1, &"yuruyen"], [50, -1, &"yuruyen"], [53, -1, &"kosan"], [54, 1, &"kosan"], [59, 1, &"tukuren"], [59, -1, &"yuruyen"], [63, 1, &"yuruyen"], [65, -1, &"yuruyen"]]])
+sonraki_yuva = 17
+sonraki_arac = 17
+gece_artis = 1
+sert_gun = 10
+sert_artis = 4
+sert_en_cok = 20
+gelen_ek = Vector2(0.7, 0.7)
+gelen_silahli = true
+kosan_payi = Vector2(0.3, 0.5)
+kosan_artis = 0.04
+tukuren = Vector3i(2, 20, 2)
+iri = Vector3i(2, 3, 3)
+iri_saniye = Array[float]([20.0, 46.0, 58.0])
+agir_yanlar = Array[int]([-1, 1, 1, -1, 1, -1, -1, 1])
+dalga_suresi = 68.0
+yuvasiz_ek = 0
+yuvasiz_pay = Vector3(0, 0, 0)
+motor_ek = 0
+motor_ara = 0.0
+yuva_dalga = 11
+yuva_dalga_artis = 0.5
+yuva_son = &"iri"
+yuva_dalga_kisi = 3
+yuva_dalga_kisi_artis = 2
+akin = 2

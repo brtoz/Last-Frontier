@@ -94,7 +94,7 @@ func katil() -> void:
 
 ## Yer verilip aracı bekleyenin sırt çantası.
 func _draw() -> void:
-	if yolcu and not _yatiyor and oyun.arac.evde():
+	if yolcu and not _yatiyor and oyun.arac.erken_yer():
 		draw_rect(Rect2(cizim.position.x - 4.0 - yon * 9.0, -33, 8, 12), Color("6b4e38"))
 		draw_rect(Rect2(cizim.position.x - 4.0 - yon * 9.0, -33, 8, 3), Color("a0744b"))
 

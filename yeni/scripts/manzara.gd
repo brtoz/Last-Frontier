@@ -19,7 +19,7 @@ const KATMANLAR := [
 ]
 ## Saat -> dünyanın karartması.
 const KARARTMA := [[5.4, Color("5f73b5")], [6.0, Color("c8d2e8")], [7.2, Color("ffffff")], [13.0, Color("ffffff")], [16.6, Color("fff0d6")], [19.2, Color("ffc9a0")], [20.6, Color("5f73b5")], [29.4, Color("5f73b5")]]
-const KENAR_RENK := {&"lider": [Color("e09a55"), 0.45], &"kisi": [Color("8babd2"), 0.3], &"zombi": [Color("8fae86"), 0.32], &"tukuren": [Color("d2dc8a"), 0.6]}
+const KENAR_RENK := {&"lider": [Color("e09a55"), 0.45], &"kisi": [Color("8babd2"), 0.3], &"zombi": [Color("8fae86"), 0.32], &"tukuren": [Color("d2dc8a"), 0.6], &"iri": [Color("c98a5a"), 0.55]}
 ## Saat -> yer sisinin yoğunluğu: sabah kalın, öğlen ince, gece ayın altında soluk.
 const SIS := [[5.4, 0.62], [6.8, 0.9], [9.5, 0.4], [13.0, 0.2], [17.0, 0.28], [19.0, 0.55], [20.6, 0.62], [29.4, 0.62]]
 ## Zeminin görünen boyu; altı ön plan otlarının arkasındadır, boşuna çizilmez.

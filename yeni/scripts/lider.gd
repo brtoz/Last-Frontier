@@ -117,7 +117,7 @@ func _topla() -> void:
 
 ## Lidere en yakın açık ödeme yeri; ödeme sürerken değişmez.
 func _hedef_sec() -> void:
-	if _hedef != null and is_instance_valid(_hedef) and _hedef.dolu + _hedef.yolda > 0 and absf(_hedef.global_position.x - position.x) < _menzil(_hedef) + 12.0:
+	if _hedef != null and is_instance_valid(_hedef) and (_hedef.dolu + _hedef.yolda > 0 or _hedef.tut > 0.0) and absf(_hedef.global_position.x - position.x) < _menzil(_hedef) + 12.0:
 		return
 	var iyi: Odeme = null
 	var en := INF
@@ -140,6 +140,7 @@ func _menzil(o: Odeme) -> float:
 func hedef_birak() -> void:
 	if _hedef != null and is_instance_valid(_hedef):
 		_hedef.gorunur = false
+		_hedef.tut = 0.0
 		_geri_dok()
 	_hedef = null
 
@@ -161,6 +162,8 @@ func _odeme(dt: float, basili: bool) -> void:
 			_geri_dok()
 		elif _hedef != null and _hedef.yolda == 0 and _hedef.dolu > 0:
 			_geri_dok()
+		if _hedef != null:
+			_hedef.tut = 0.0
 		_basili = false
 		_bitti = false
 		return
@@ -169,6 +172,14 @@ func _odeme(dt: float, basili: bool) -> void:
 		_ode = oyun.A.odeme_ilk
 		bir_kez(&"interact", 0.4)
 	_ode -= dt
+	if _hedef != null and _hedef.sure > 0.0:                # hurdasız iş: basılı tutmak yeter
+		if not _bitti:
+			_hedef.tut += dt
+			if _hedef.tut >= _hedef.sure:
+				_bitti = true
+				_hedef.tut = 0.0
+				_hedef.tamam.call()
+		return
 	if _hedef == null or _bitti or _ode > 0.0 or _hedef.dolu + _hedef.yolda >= _hedef.bedel:
 		return
 	_ode = _hedef.ara if _hedef.ara > 0.0 else oyun.A.odeme_ara

@@ -1,13 +1,13 @@
 class_name Yoldas
 extends Figur
-## Bir bölgede bulunup sonra bizimle gelen kişi: Leyla, ileride Kemal ve Selim. Nüfusa sayılmaz, vurulmaz, koltuk tutmaz.
+## Bir bölgede bulunup sonra bizimle gelen kişi: Leyla, Kemal, ileride Selim. Nüfusa sayılmaz, vurulmaz, koltuk tutmaz.
 ## Bulunduğu bölgede kilitli bir kapının ardındadır; çıkınca eve yürür ve bildiği yapıyı öğretir (`Bolge.ogretir`).
 
 enum {KAPALI, YOLDA, EVDE}
 ## Görünüşü: çizim adı, kareleri ve renk payı.
-static var CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE]}
-## Kampta yanında durduğu yapı; yazılmayan ateşin başındadır.
-const YANI := {&"leyla": &"RE"}
+static var CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE], &"kemal": ["kemal", Resim.KEMAL, Color.WHITE]}
+## Kampta yanında durduğu yapı ve ondan uzaklığı; yazılmayan ateşin başındadır.
+const YANI := {&"leyla": [&"RE", 72.0], &"kemal": [&"PR", 40.0]}
 ## Kapıda, yoldaki durağında ve evde (öğrettiği yapı için). Sırayla söylenir; yalnız oyuncu yanındayken.
 const TANISMA: Array[StringName] = [&"kapi", &"durak", &"yapi"]
 ## Sonraki bölgelerde kendi sözleri: `Bolge.sozler` içinde `leyla`, `leyla2`, `leyla3`... Günde en çok biri.
@@ -80,21 +80,22 @@ func cik() -> void:
 	_bekle = 0.8
 	_kapi_ciz()
 	oyun.ses.cal(&"demir_kapi", position.x)
+	oyun.arac.tazele()
 	oyun.olay.emit(&"yoldas", ad)
 
 
 ## Evdeki yeri.
 func evi() -> float:
-	var y: StringName = YANI.get(ad, &"")
-	if oyun.yapilar.has(y):
-		var x := oyun.yapilar[y].position.x
-		return x - 72.0 * signf(x)
+	var y: Array = YANI.get(ad, [&"", 0.0])
+	if oyun.yapilar.has(y[0]):
+		var x := oyun.yapilar[y[0]].position.x
+		return x - y[1] * signf(x)
 	return oyun.B.ates_x - oyun.yy * (77.0 + 26.0 * oyun.yoldaslar.find(self))
 
 
 ## Başında duracağı yatan: [yeri, bakacağı yön]; kimse yatmıyorsa boş.
 func _hasta() -> Array:
-	if YANI.get(ad, &"") != &"RE" or oyun.seviye(&"RE") == 0:
+	if ad != &"leyla" or oyun.seviye(&"RE") == 0:
 		return []
 	for k in oyun.kisiler:
 		if k._yatiyor:
@@ -142,6 +143,42 @@ func _kendi_sozu(dt: float) -> void:
 		oyun.ece.soyle(s, self)
 
 
+## Aracın ustası: baskında arabanın yanında yürür, parası ödenmiş parça varsa gündüz gidip takar, akşama döner.
+func _usta(dt: float) -> bool:
+	var arac := oyun.arac
+	if arac.usta_surer:                                     # kamyonu kapıya getiriyor
+		visible = false
+		position.x = arac.position.x + 11.0 * oyun.yy
+		return true
+	visible = true
+	var hedef := 0.0
+	var hiz := 90.0
+	var b := oyun.baskin
+	if b.evre in [Baskin.TOPLAN, Baskin.YURU, Baskin.AGIZ]:
+		hedef = b.position.x - 74.0 * oyun.yy
+	elif b.evre == Baskin.FITIL:
+		hedef = oyun.B.yuva_x - 470.0 * oyun.yy
+		hiz = oyun.A.kacis_hiz
+	elif arac.kalan > 0.0 and not oyun.gece and not b.surer() and oyun.gun_kalan() > oyun.A.isaret_ani + (absf(arac.position.x) + absf(position.x - arac.is_x())) / hiz:   # akşam işaretine yetişir
+		hedef = arac.is_x()
+	else:
+		return false
+	if not git(hedef, hiz, dt):
+		oynat(&"walk")
+	elif b.surer():
+		bak(oyun.yy)
+		oynat(&"idle")
+	else:
+		bak(oyun.yy if arac.asama < 2 else -oyun.yy)
+		oynat(&"work")
+		if int(oyun.gecen / 0.75) != int((oyun.gecen - dt) / 0.75):
+			oyun.ses.cal(&"cekic_a", position.x)
+			oyun.vurus_izi(arac, position.x + 14.0 * yon)
+			arac.vuruldu()
+		arac.calis(dt, null)
+	return true
+
+
 func adim(dt: float) -> void:
 	_bekle -= dt
 	if hal == KAPALI:
@@ -174,6 +211,12 @@ func adim(dt: float) -> void:
 					oyun.ogrenilen.append(y)
 		else:
 			oynat(&"walk")
+		return
+	if oyun.B.usta == ad and _usta(dt):
+		return
+	if ad == &"kemal" and oyun.isaret_vakti() and absf(position.x - evi()) < 1.0:   # ağır yanı o da duyar
+		bak(oyun.agir_yan())
+		oynat(&"point")
 		return
 	var hasta := _hasta()
 	if not git(hasta[0] if not hasta.is_empty() else evi(), 80.0, dt):

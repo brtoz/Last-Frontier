@@ -35,7 +35,7 @@ var gecen := 0.0
 var yuva_yok := false
 ## Yola çıkınca dolar: sonraki bölgeye kimler ve ne kadar hurda gidiyor.
 var giris := {}
-## Önceki bölgeden gelen kişi sayısı (`Bolge.gelen_ek`).
+## Önceki bölgeden gelenlerin geceleri büyüten sayısı (`Bolge.gelen_ek`): herkes ya da yalnız silahlılar.
 var gelen_sayi := 0
 ## Önceki bölgeden gelen giriş durumu (1. bölgede boş); bölge boyunca değişmez. Karargâh yıkılınca bölge bununla yeniden başlar.
 var geldi := {}
@@ -65,6 +65,10 @@ var hurdalar: Array[Hurda] = []
 var aletler: Array[Node2D] = []
 var baskin := Baskin.new()
 var arac := Arac.new()
+## Yeri olmayan bölgede yoktur.
+var projektor: Projektor
+## Baskında yanan eski ışıklar yuvanın ağzını aydınlatıyor.
+var kapi_isigi := false
 
 var _gezen := 0
 var _dalga := 0
@@ -83,6 +87,11 @@ var _patladi := 0.0
 var _hava: Tween
 var _ates: AnimatedSprite2D
 var _alarm := -99.0
+## Bu gecenin ağır yanı: [gün, yuva yok mu, yan].
+var _agir := [0, false, 0]
+var _isaret := 0
+## Yuvanın çevresindeki eski ışık direklerinin yanan kısmı.
+var _direkler: Array[Sprite2D] = []
 
 
 func _ready() -> void:
@@ -131,13 +140,13 @@ func yeni(gelen := {}) -> void:
 	geldi = gelen
 	var yolcular: Array[StringName] = []
 	yolcular.assign((geldi.get("yolcular", []) as Array).map(func(r: String) -> StringName: return StringName(r)))
-	gelen_sayi = yolcular.size()
+	gelen_sayi = yolcular.size() if not B.gelen_silahli else yolcular.count(Kisi.SILAH)
 	for ad: String in geldi.get("gelenler", []):
 		_yoldas_yap(StringName(ad), Yoldas.EVDE, B.baslangic_x)
 	if B.yoldas != &"" and yoldasi(B.yoldas) == null:
 		_yoldas_yap(B.yoldas, Yoldas.KAPALI, B.yoldas_x)
 	ogrenilen.assign((geldi.get("ogrenilen", []) as Array).map(func(a: String) -> StringName: return StringName(a)))
-	if arac.evde():
+	if B.varis_x != 0.0:
 		_varis_basla(yolcular)
 	else:
 		for r in yolcular:
@@ -155,7 +164,7 @@ func yeni(gelen := {}) -> void:
 	_bekci_koy()
 
 
-## Araç yağmurun içinden gelir ve kapıda bozulur; kamera ondadır.
+## Araç yoldan gelir ve bozulur; kamera ondadır.
 func _varis_basla(yolcular: Array[StringName]) -> void:
 	varis = true
 	for f: Figur in [lider, ece]:
@@ -167,6 +176,8 @@ func _varis_basla(yolcular: Array[StringName]) -> void:
 		if y.hal == Yoldas.EVDE:
 			y.bindi = true
 			y.visible = false
+	if B.varis_durak != 0.0:                               # gelen araç orada ilk enkaz olur
+		enkazlar[0].visible = false
 	arac.gel(yolcular)
 	lider.position.x = arac.position.x
 
@@ -178,8 +189,9 @@ func _varis_isle() -> void:
 		lider.position.x = arac.position.x
 		return
 	varis = false
-	lider.position.x = arac.position.x + 34.0 * yy
-	ece.position.x = arac.position.x + 64.0 * yy
+	enkazlar[0].visible = true
+	lider.position.x = B.durak() + 34.0 * yy
+	ece.position.x = B.durak() + 64.0 * yy
 	ece.bindi = false
 	for f: Figur in [lider, ece]:
 		f.visible = true
@@ -189,7 +201,7 @@ func _varis_isle() -> void:
 		if y.bindi:
 			y.bindi = false
 			y.visible = true
-			y.position.x = arac.position.x + 10.0 * yy
+			y.position.x = B.durak() + 10.0 * yy
 	arac.tazele()
 	ses.cal(&"kapi", lider.position.x)
 	muzik_baslat()
@@ -204,6 +216,10 @@ func _yerleri_kur() -> void:
 		y.kur(self, ad)
 		yapilar[ad] = y
 		add_child(y)
+	if yapilar.has(&"PR"):
+		projektor = Projektor.new()
+		projektor.kur(self, yapilar[&"PR"])
+		add_child(projektor)
 	_ates = AnimatedSprite2D.new()
 	_ates.sprite_frames = Resim.efekt("campfire", 4, 6.0, true)
 	_ates.offset.y = -18
@@ -229,6 +245,14 @@ func _yerleri_kur() -> void:
 		_sus("dunya/sus_ates", x + 2.0, -4)
 	arac.kur(self)
 	add_child(arac)
+	if B.yuva_direk != "":
+		for v: Array in [[-300.0, 1], [-190.0, 1], [150.0, -1], [230.0, -1]]:   # hepsi kapıya bakar
+			_sus(B.yuva_direk, B.yuva_x + v[0] * yy, -6).flip_h = v[1] * yy < 0
+			var d := _sus(B.yuva_direk + "_isik", B.yuva_x + v[0] * yy, -6)
+			d.flip_h = v[1] * yy < 0
+			d.visible = false
+			manzara.isiksiz(d)
+			_direkler.append(d)
 	_yuva = AnimatedSprite2D.new()
 	_yuva.sprite_frames = Resim.efekt("../" + B.yuva_cizim, 2, 0.8, true)
 	_yuva.offset.y = -75
@@ -261,7 +285,7 @@ func _sus(yol: String, x: float, z: int) -> Sprite2D:
 func _susle() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 41
-	var dolu: Array[float] = [B.arac_x, B.yuva_x]
+	var dolu: Array[float] = [B.arac_x, B.yuva_x, B.durak()]
 	dolu.append_array(B.enkaz.keys())
 	dolu.append_array(B.kamp.keys())
 	dolu.append_array(B.sandik.keys())
@@ -279,7 +303,7 @@ func _susle() -> void:
 	while x < B.harita.y + 200.0:
 		kume = r.randi_range(1, 3) if kume == 0 else kume - 1
 		x += r.randf_range(62, 104) if kume > 0 else r.randf_range(380, 640)
-		if absf(x) > 540.0 and dolu.all(func(d: float) -> bool: return absf(d - x) > 170.0):
+		if absf(x) > 540.0 and not (x > B.agacsiz.x and x < B.agacsiz.y) and dolu.all(func(d: float) -> bool: return absf(d - x) > 170.0):
 			tur = (tur + r.randi_range(1, B.agaclar.size() - 1)) % B.agaclar.size()             # yan yana iki aynı ağaç durmaz
 			var s := Resim.dur(B.agaclar[tur], 2)
 			s.position = Vector2(roundf(x), 1)
@@ -315,6 +339,12 @@ func yoldasi(ad: StringName) -> Yoldas:
 		if y.ad == ad:
 			return y
 	return null
+
+
+## Aracı onaracak kişi daha kapısının ardında: araç ve arka avludaki enkaz da orada kilitli.
+func usta_kapali() -> bool:
+	var u := yoldasi(B.usta) if B.usta != &"" else null
+	return u != null and u.hal == Yoldas.KAPALI
 
 
 func zombi_yap(x: float, tur: StringName) -> Zombi:
@@ -377,6 +407,7 @@ func _gunduz_isle() -> void:
 			zombi_yap(yan * (900.0 if absf(lider.position.x - yan * 900.0) > 380.0 else 1400.0), &"gezen")
 	if gun >= B.telsiz_gunu and t > 2.5 and not baskin.surer() and not ece.soylenen.has(&"telsiz"):
 		ece.soyle(&"telsiz")
+	_isaret_ver()
 	if gun_kalan() < A.alaca:
 		ses.muzik("")
 		ses.ortam("amb_wind" if not _yagiyor() else "amb_rain", -12.0 if not _yagiyor() else -10.0)
@@ -386,6 +417,33 @@ func _gunduz_isle() -> void:
 		ses.ortam("amb_wind" if manzara.kasvet > (0.25 if ses.ortam_ad() == "amb_wind" else 0.5) else _gunduz_sesi(), -10.0)
 	if t >= B.gun_uzunlugu(gun):
 		_gece_basla()
+
+
+## Bu gece hangi yan ağır (`Bolge.agir_yan`).
+func agir_yan() -> int:
+	if _agir[0] != gun or _agir[1] != yuva_yok:
+		_agir = [gun, yuva_yok, B.agir_yan(_dalga_sec())]
+	return _agir[2]
+
+
+## Projektör yeri olan bölgede akşam, ağır yandan üç ağır adım duyulur; kuşlar da o yandan kalkar (`Yasam`), Kemal oraya döner (`Yoldas`).
+func isaret_vakti() -> bool:
+	return projektor != null and not gece and not yuva_yok and gun_kalan() < A.isaret_ani
+
+
+func _isaret_ver() -> void:
+	if not isaret_vakti():
+		_isaret = 0
+	elif _isaret < A.isaret_sayisi and gun_kalan() < A.isaret_ani - 1.1 * _isaret:
+		_isaret += 1
+		ses.cal(&"agir_adim", lider.position.x + agir_yan() * 330.0, 0.95)
+
+
+## Orası şimdi aydınlık mı: zombi yavaşlar, İri normal hasar alır.
+func isikta(x: float) -> bool:
+	if kapi_isigi and absf(B.yuva_x - x) < B.kapi_isigi:
+		return true
+	return projektor != null and projektor.aydinlatir(x)
 
 
 func _yagiyor() -> bool:
@@ -406,7 +464,7 @@ func _gece_basla() -> void:
 	_dalga = 0
 	_tan = INF
 	_dalga_listesi = _dalga_sec()
-	if arac.evde():
+	if arac.erken_yer():
 		arac.indir()
 	for z in zombiler:
 		if z.tur == &"gezen":
@@ -579,7 +637,11 @@ func rol_var(r: StringName) -> bool:
 
 
 func saglam_sayisi(r: StringName) -> int:
-	return kisiler.filter(func(k: Kisi) -> bool: return k.rol == r and not k.yarali).size()
+	var n := 0                                              # her karede sorulur: süzgeç yerine düz döngü
+	for k in kisiler:
+		if k.rol == r and not k.yarali:
+			n += 1
+	return n
 
 
 ## Revirdeki boş yatak; revir yoksa ya da doluysa -1.
@@ -592,7 +654,11 @@ func bos_yatak() -> int:
 
 
 func rol_sayisi(r: StringName) -> int:
-	return kisiler.filter(func(k: Kisi) -> bool: return k.rol == r).size()
+	var n := 0
+	for k in kisiler:
+		if k.rol == r:
+			n += 1
+	return n
 
 
 func koylu_sayisi() -> int:
@@ -638,14 +704,14 @@ func yapi_acik(y: Yapi) -> bool:
 					bekleyen += B.el_ayir
 				return y.raf < 3 and rol_sayisi(Kisi.BOS) > bekleyen
 			return seviye(&"K") >= 1
-		&"RE": return y.seviye == 0 and ogrenilen.has(&"RE") and seviye(&"K") >= 1 and cekic
+		&"RE", &"PR": return y.seviye == 0 and ogrenilen.has(y.kimlik) and seviye(&"K") >= 1 and cekic
 		&"DE", &"DW":
 			if y.seviye > 0:
 				return y.seviye == 1 and seviye(&"K") >= 2 and cekic
 			return seviye(&"CT" if y.kimlik == &"DE" else &"ST") > 0 and cekic
 		&"FI":
 			if y.seviye > 0:
-				return baskin.hazir()
+				return baskin.hazir() if y.seviye >= B.fici_sayisi() else gun >= B.fici2_gunu and cekic and not yuva_yok
 			return not yuva_yok and seviye(&"K") >= 2 and cekic
 		&"XE": return y.seviye == 0 and seviye(&"AE1") > 0 and seviye(&"AE2") > 0 and cekic
 		&"XW": return y.seviye == 0 and seviye(&"AW1") > 0 and seviye(&"AW2") > 0 and cekic
@@ -663,6 +729,8 @@ func odemeler() -> Array[Odeme]:
 	for y in yoldaslar:
 		if y.odeme != null:
 			l.append(y.odeme)
+	if projektor != null:
+		l.append(projektor.odeme)
 	var yolcu := arac.yolcu_alir()
 	for k in kisiler:
 		if k.rol == Kisi.BASIBOS or yolcu:
@@ -685,7 +753,11 @@ func is_bul(kim: Kisi) -> IsYeri:
 	for y in adaylar:
 		if not y.is_var() or (kim.rol != Kisi.CEKIC and not y.elle_olur()):
 			continue
-		if kisiler.filter(func(k: Kisi) -> bool: return k != kim and k.isim == y).size() >= A.ayni_iste:
+		var kac := 0
+		for k in kisiler:
+			if k != kim and k.isim == y:
+				kac += 1
+		if kac >= A.ayni_iste:
 			continue
 		var m := absf(y.position.x - kim.position.x)
 		if y == kim.isim:
@@ -1022,7 +1094,10 @@ func kaybet() -> void:
 
 ## Baskın sırasında yerleşime gelen var mı: çekiçliler ve aletsizler karargâha girer.
 func akin_var() -> bool:
-	return zombiler.any(func(z: Zombi) -> bool: return z.akin and not z.kaciyor)
+	for z in zombiler:
+		if z.akin and not z.kaciyor:
+			return true
+	return false
 
 
 ## Fıçı yaklaşınca yuva uyanır; aynı anda öbür yandan birkaç zombi savunmasız yerleşime yürür.
@@ -1040,6 +1115,26 @@ func yuva_uyandi() -> void:
 	for i in B.akin:
 		zombi_yap(-yy * (A.dogus + 40.0 * i), &"yuruyen").akin = true
 	olay.emit(&"yuva_uyandi", &"")
+	_kapi_isigi_yak()
+
+
+## Kemal eski ışıkların kolunu indirir: dört direk birden yanar, çıkan zombi yavaşlar.
+func _kapi_isigi_yak() -> void:
+	var u := yoldasi(B.usta) if B.kapi_isigi > 0.0 else null
+	if u == null or u.hal != Yoldas.EVDE:
+		return
+	kapi_isigi = true
+	ses.cal(&"lamba", B.yuva_x - 300.0 * yy)
+	for d in _direkler:
+		d.visible = true
+	ece.soyle(&"isik")
+	olay.emit(&"kapi_isigi", &"")
+
+
+func _kapi_isigi_sondur() -> void:
+	kapi_isigi = false
+	for d in _direkler:
+		d.visible = false
 
 
 ## İçeride kalan gözler; hepsi sönünce yuva boşalmıştır.
@@ -1049,6 +1144,7 @@ func yuva_gozu(oran: float) -> void:
 
 ## Baskın yarıda kaldı: gözler söner, hava açılır.
 func yuva_yatisti() -> void:
+	_kapi_isigi_sondur()
 	_goz.visible = not yuva_yok
 	_goz_uyanik.visible = false
 	_havayi_degistir(_hava_tabani(), 5.0, 1.0)
@@ -1072,6 +1168,9 @@ func _havayi_degistir(agir: float, sure: float, bekle: float) -> void:
 func yuvayi_yik(x: float) -> void:
 	yuva_yok = true
 	_yuva_ciz()
+	_kapi_isigi_sondur()
+	if projektor != null:
+		projektor.cevir(-yy)
 	ses.cal(&"patlama", clampf(x, lider.position.x - 420.0, lider.position.x + 420.0))
 	ses.sessizlik(1.8)
 	sarsinti = 0.6
@@ -1242,6 +1341,8 @@ func yola_cik() -> void:
 		z.kac()
 	if yapilar.has(&"RE"):                                 # arkada yanık kalan ışık
 		yapilar[&"RE"].yanik_birak()
+	if projektor != null:
+		projektor.yola_bak()
 	arac.git()
 	ses.muzik("music_story", -8.0)
 	olay.emit(&"yola_cikti", &"")
@@ -1336,7 +1437,8 @@ func durum() -> Dictionary:
 		surum = Kayit.SURUM, bolge = B.no, gun = gun, t = t, gece = gece, gecen = gecen, gezen = _gezen,
 		yuva_yok = yuva_yok or patlar, gelen = gelen_sayi,
 		baskin = [baskin.son_gun if not baskinda or baskin.evre == Baskin.DONUS else 0, baskin.olen],
-		arac = [arac.asama, arac.kalan, arac.position.x, arac.yolcular.map(func(r: StringName) -> String: return r), arac.aku, arac.aku_x],
+		arac = [arac.asama, arac.kalan, arac.position.x, arac.yolcular.map(func(r: StringName) -> String: return r), arac.aku, arac.aku_x, arac.odenen],
+		projektor = projektor.yan if projektor != null else 0,
 		yoldaslar = yoldaslar.map(func(y: Yoldas) -> Array: return [String(y.ad), y.hal, y.position.x, y.durdu]),
 		ogrenilen = ogrenilen.map(func(a: StringName) -> String: return a),
 		lider = {x = (evde if baskinda else lider.position.x) if lider.ayakta() else 0.0, mermi = lider.mermi if lider.ayakta() else A.mermi, canta = lider.canta + lider.yolda + (lider.odeme_hedefi().dolu + lider.odeme_hedefi().yolda if lider.odeme_hedefi() != null else 0)},
@@ -1434,6 +1536,9 @@ func yukle(d: Dictionary) -> void:
 		arac.aku_x = a[5]
 	if B.aku and yuva_yok and arac.aku == Arac.YOK:         # fitil yanarken kapatılmıştı
 		arac.aku_cik()
+	arac.odenen = int(a[6]) if a.size() > 6 else arac.asama
+	if projektor != null:
+		projektor.yan = int(d.get("projektor", yy)) if not yuva_yok else -yy
 	arac._aku_koy()
 	arac.farlar_yolda()
 	if ece.soylenen.has(&"kapanis"):                        # sürüm 1'deki adı

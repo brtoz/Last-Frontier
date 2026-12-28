@@ -13,6 +13,8 @@ var _kuslar: Array[Array] = []
 var _suru: Array[Sprite2D] = []
 var _suru_t := -1.0
 var _suru_gun := 0
+var _suru_yon := 1
+var _suru_hiz := 42.0
 var _yaprak := CPUParticles2D.new()
 var _kivilcim := CPUParticles2D.new()
 var _zar := RandomNumberGenerator.new()
@@ -126,6 +128,8 @@ func urkut(x: float) -> void:
 func suru_gecir() -> void:
 	if _suru_t < 0.0:
 		_suru_t = 0.0
+		_suru_yon = 1
+		_suru_hiz = 42.0
 
 
 func _kalk(k: Array, yon: float) -> void:
@@ -173,12 +177,18 @@ func _urktu(x: float) -> bool:
 	return oyun.zombi_yakin(x, 80.0) != null
 
 
-## Alacakaranlık başlarken bir sürü batıdan doğuya geçer.
+## Alacakaranlık başlarken bir sürü geçer: batıdan doğuya; projektörlü bölgede gecenin ağır yanından ürkmüş, hızlı.
 func _suru_isle(dt: float) -> void:
 	if _suru_t < 0.0:
-		if not oyun.vitrin and not oyun.gece and oyun.gun_kalan() < oyun.A.alaca - 2.0 and _suru_gun != oyun.gun:
+		if not oyun.vitrin and not oyun.gece and (oyun.isaret_vakti() if oyun.projektor != null and not oyun.yuva_yok else oyun.gun_kalan() < oyun.A.alaca - 2.0) and _suru_gun != oyun.gun:
 			_suru_gun = oyun.gun
 			_suru_t = 0.0
+			_suru_yon = 1
+			_suru_hiz = 42.0
+			if oyun.isaret_vakti():
+				_suru_yon = -oyun.agir_yan()
+				_suru_hiz = 74.0
+				oyun.ses.cal(&"kanat", oyun.lider.position.x - _suru_yon * 300.0)
 		return
 	_suru_t += dt
 	for i in _suru.size():
@@ -186,6 +196,7 @@ func _suru_isle(dt: float) -> void:
 		var sira := absi(i - 4)
 		s.visible = _suru_t < 24.0
 		s.frame = 2 + int(_suru_t * 7.0 + i * 1.3) % 3
-		s.position = oyun.kamera.position + Vector2(-430.0 + _suru_t * 42.0 - sira * 15.0 + 3.0 * sin(i * 4.0), -96.0 + (i - 4) * 5.0 + 3.0 * sin(_suru_t * 1.1 + i))
+		s.flip_h = _suru_yon < 0
+		s.position = oyun.kamera.position + Vector2((-430.0 + _suru_t * _suru_hiz - sira * 15.0 + 3.0 * sin(i * 4.0)) * _suru_yon, -96.0 + (i - 4) * 5.0 + 3.0 * sin(_suru_t * 1.1 + i))
 	if _suru_t >= 24.0:
 		_suru_t = -1.0

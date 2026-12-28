@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Yeni oyunun denetimi: içe aktarma, hatasız açılış, birim testleri ve üç oyuncu tipiyle iki bölgenin başından sonuna koşular (2 dakikadan kısa).
+# Yeni oyunun denetimi: içe aktarma, hatasız açılış, birim testleri ve üç oyuncu tipiyle üç bölgenin başından sonuna koşular (2 dakikadan kısa).
 # Kullanım: yeni/tools/check.sh        (GODOT_BIN ile Godot 4.4.1 gösterilir)
 set -uo pipefail
 PROJE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,17 +22,19 @@ kos "açılış" --quit-after 200 || exit 1
 SURUCU=(--fixed-fps 60 res://tests/surucu/surucu.tscn --)
 export -f kos
 export PROJE BIN HATA SAY
-# Dört iş yan yana, uzun olan önce; her koşu kendi kaydına yazar. İyi oyuncu 1. bölgeden 2.'ye kesintisiz geçer,
-# ötekiler bölgeleri ayrı ayrı oynar (2. bölgeye giriş kaydıyla başlayarak).
-# Acemi her tohumda bitiremez (2. bölgede yaklaşık %78): burada yolun sonunu da denetlesin diye bitiren tohumu seçilidir. Denge buradan değil, 60 koşuluk ölçümden okunur.
+# Dört iş yan yana, uzun olan önce; her koşu kendi kaydına yazar. İyi oyuncu 1. bölgeden 2.'ye, acemi 2.'den 3.'ye kesintisiz geçer;
+# izci 2. ve 3. bölgeye tek başına, giriş kaydıyla başlar. Her bölgenin sonunda sıradakinin gelenler ve çantayla açıldığı denetlenir.
+# Acemi her tohumda bitiremez (2. bölgede yaklaşık %78, 3.'de %70): burada yolun sonunu da denetlesin diye bitiren tohumu seçilidir. Denge buradan değil, 60 koşuluk ölçümden okunur.
 printf '%s\n' \
-	"sürücü iyi 1-2|${SURUCU[*]} tip=iyi tohum=1" \
+	"sürücü acemi 2-3|${SURUCU[*]} tip=acemi tohum=202 bolge=2 giris=cekic,cekic,cekic,silah canta=19" \
+	"sürücü iyi 1-2|${SURUCU[*]} tip=iyi tohum=1 son=2" \
 	"sürücü acemi 1|${SURUCU[*]} tip=acemi tohum=1 son=1" \
 	"sürücü izci 1|${SURUCU[*]} tip=izci tohum=1 son=1" \
-	"sürücü acemi 2|${SURUCU[*]} tip=acemi tohum=202 bolge=2 giris=cekic,cekic,cekic,silah canta=19" \
-	"sürücü izci 2, tek başına|${SURUCU[*]} tip=izci tohum=1 bolge=2" \
-	"testler 1|--fixed-fps 60 res://tests/testler.tscn -- parca=1/3" \
-	"testler 2|--fixed-fps 60 res://tests/testler.tscn -- parca=2/3" \
-	"testler 3|--fixed-fps 60 res://tests/testler.tscn -- parca=3/3" \
+	"sürücü izci 2, tek başına|${SURUCU[*]} tip=izci tohum=1 bolge=2 son=2" \
+	"sürücü izci 3, tek başına|${SURUCU[*]} tip=izci tohum=1 bolge=3" \
+	"testler 1|--fixed-fps 60 res://tests/testler.tscn -- parca=1/4" \
+	"testler 2|--fixed-fps 60 res://tests/testler.tscn -- parca=2/4" \
+	"testler 3|--fixed-fps 60 res://tests/testler.tscn -- parca=3/4" \
+	"testler 4|--fixed-fps 60 res://tests/testler.tscn -- parca=4/4" \
 	| xargs -d '\n' -P 4 -I{} bash -c 'IFS="|" read -r ad arg <<< "$1"; read -ra a <<< "$arg"; c="$(kos "$ad" "${a[@]}")"; k=$?; echo "$c"; exit $k' _ {} || exit 1
 echo "SONUÇ: TEMİZ"

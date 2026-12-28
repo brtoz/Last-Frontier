@@ -29,6 +29,8 @@ var _cikan := 0
 var _son_cikis := -99.0
 var _basardi := false
 var _araba := Resim.dur("dunya/fici_araba", 2)
+## İkinci fıçı arabada (`Bolge.fici2_gunu`).
+var _ikinci := false
 var _kivilcim: CPUParticles2D
 ## Direğe çekilen bez: 0 aşağıda, 1 tepede. Yuva yok olunca orada kalır.
 var _bayrak := Sprite2D.new()
@@ -52,6 +54,7 @@ func kur(o: Oyun) -> void:
 	_direk = o.yapilar[&"FI"]
 	position.x = _direk.position.x
 	z_index = 1
+	_araba.texture = load("res://assets/%s.png" % o.B.fici_cizim)
 	_araba.position = Vector2(-2 * o.yy, 1)
 	_araba.scale.x = o.yy                                   # yol batıya gidiyorsa araba da oraya bakar
 	_fitil.scale.x = o.yy
@@ -102,7 +105,7 @@ func vakit_var() -> bool:
 
 ## Bayrak ödenebilir mi.
 func hazir() -> bool:
-	return fici_var() and evre == YOK and vakit_var() \
+	return fici_var() and _direk.seviye >= oyun.B.fici_sayisi() and evre == YOK and vakit_var() \
 		and oyun.saglam_sayisi(Kisi.SILAH) >= oyun.A.baskin_en_az and oyun.rol_var(Kisi.CEKIC)
 
 
@@ -146,6 +149,9 @@ func _physics_process(dt: float) -> void:
 	_bayrak_isle(dt)
 	_fener_isle()
 	_aski.visible = fici_var()
+	if _direk.seviye > 1 and not _ikinci:
+		_ikinci = true
+		_araba.texture = load("res://assets/%s2.png" % oyun.B.fici_cizim)
 	_aski.frame = mini(oyun.saglam_sayisi(Kisi.SILAH), 3) if evre in [YOK, DONUS] else 0
 	_asili.modulate = Color.WHITE if evre != YOK or vakit_var() else Color(0.3, 0.27, 0.27)
 	odeme.uzaktan = _yakilir() and absf(oyun.lider.position.x - position.x) < oyun.A.fitil_gorunur
@@ -404,7 +410,7 @@ func yonet(k: Kisi, dt: float) -> bool:
 		return true
 	match evre:
 		DONUS:
-			if _basardi and k.odeme.gorunur and oyun.arac.evde():    # lider yer verecek: durup ona bakar
+			if _basardi and k.odeme.gorunur and oyun.arac.erken_yer():    # lider yer verecek: durup ona bakar
 				k.bak(int(signf(oyun.lider.position.x - k.position.x)))
 				k.oynat(&"idle")
 				return true
