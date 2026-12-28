@@ -39,6 +39,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var yoldas_durak: float               ## eve gelirken durup gösterdiği yer
 @export var yoldas_gunu: int                  ## hiç gidilmezse bu günün sabahı kendisi gelir
 @export var kapi_cizim := ""                  ## kapısı `yoldas_x`te; yanında `_isik` ve `_acik` çizimleri olur; boşsa çizilmez
+@export var kapi_calisan: bool                ## kapalıyken içeriden kaynak ışığı çakar, çekiç duyulur
 @export var kapi_kayma := 0.0                 ## kapı çizimin ortasından ne kadar solda
 @export var durak_sus: Dictionary[float, String]   ## `yoldas_durak` çevresindeki süsler: kayma -> çizim
 @export var uzak_pencere: Rect2               ## o kişi gelene dek yanan uzak pencere: `orman_orta` çizimindeki yeri; boşsa yoktur
@@ -48,6 +49,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var fici2_gunu: int                   ## 0 değilse yuva iki fıçı ister, ikincisi (`FI2`) bu günden sonra ödenir
 @export var kapi_isigi: float                 ## baskında yuva uyanınca yanan eski ışıkların ağzın önünde aydınlattığı uzunluk
 @export var el_ayir: int                      ## çekiçli yokken bu kadar aletsize silah verilmez: yapacak el kalsın
+@export var gunduz_sesi := "amb_forest"
 @export var yagmur: bool                      ## yuva patlayınca diner
 
 @export_group("Çizimler")
@@ -61,6 +63,10 @@ const YOL := "res://data/bolge%d.tres"
 @export var arac_cizim := "dunya/arac"        ## beş kare: bozuk, teker, motor, cam ve yürüyüşün ikinci karesi
 @export var arac_ek := "dunya/arac"           ## aracın içi ve camlarının ışığı: yanında `_ic` ve `_isik`
 @export var arac_gelen := "dunya/arac"        ## kapıda bozulana kadarki hâli (önceki bölgeden)
+@export var hava := Color(0, 0, 0, 0)         ## uzak katmanların ve göğün ortasının çekildiği renk (açıklığı saatten gelir); saydamlığı payıdır, 0 ise 1. bölgenin havası
+@export var hava_pus := 1.0                   ## katmanların pusu bununla çarpılır: küçükse yakın orman koyu ve keskin durur
+@export var yaprak: Array[Color]              ## havada süzülenin iki rengi; boşsa sonbahar yaprağı
+@export var mola_ufku := ""                   ## kapanış molasında ufukta görünen, sıradaki bölgenin işareti
 @export var gecis: String                     ## haritanın iki ucunu kapatan sık örtü
 @export var enkaz_cizim: Array[String]        ## üç kare: tam, yarım, bitmiş; enkaz sayısı fazlaysa baştan döner
 @export var yuva_direk := ""                  ## yuvanın çevresindeki sönük ışık direkleri; yanında `_isik`

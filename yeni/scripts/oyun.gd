@@ -101,6 +101,8 @@ func _ready() -> void:
 	manzara.yuva_x = B.yuva_x
 	manzara.yuva_yani = yy
 	manzara.ortam = B.ortam
+	manzara.hava = B.hava
+	manzara.hava_pus = B.hava_pus
 	manzara.agir = _hava_tabani()
 	manzara.yagisli = B.yagmur
 	manzara.kapali = 1.0 if B.yagmur else 0.0
@@ -451,7 +453,7 @@ func _yagiyor() -> bool:
 
 
 func _gunduz_sesi() -> String:
-	return "amb_rain" if _yagiyor() else "amb_forest"
+	return "amb_rain" if _yagiyor() else B.gunduz_sesi
 
 
 func _gece_sesi() -> String:
@@ -1395,8 +1397,14 @@ func _mola_kur() -> void:
 		var y := _yoldas_yap(StringName(ad), Yoldas.EVDE, x + (174.0 + 26.0 * i) * yy)
 		y.set_physics_process(false)
 		y.bak(-yy)
+		if y.cizim.sprite_frames.has_animation(&"sit") and ad == "kemal":
+			y.cizim.play(&"sit")
 		i += 1
 	_kamera_x = x + 20.0 * yy
+	if B.mola_ufku != "":                                   # sıradaki bölge uzaktan görünür
+		var u := _sus(B.mola_ufku, _kamera_x + 190.0 * yy, -57)
+		u.position.y = -44
+		manzara.isiksiz(u)
 
 
 # --- Kayıt ---

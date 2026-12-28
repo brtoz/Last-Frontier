@@ -120,7 +120,12 @@ func _secildi(ne: StringName) -> void:
 				d.text = EMIN
 			else:
 				basla(false)
-		&"devam": basla(true)
+		&"devam":
+			if oyun != null and oyun.bitti and not oyun.vitrin:     # kayıptan varışa: önce bütün karanlık, sonra yol
+				arayuz.menu_kapat()
+				arayuz.perde_gec(1.0, 0.5)
+				await get_tree().create_timer(0.6).timeout
+			basla(true)
 		&"surdur":
 			get_tree().paused = false
 			arayuz.menu_kapat()

@@ -13,6 +13,8 @@ var _temas := 0.0
 var _inle := 0.0
 var _goz: Node2D
 var _hedef_yapi: Yapi
+## İri yumruklarını kaldırdı, vuruş yolda.
+var _kalkti := false
 ## Yuva bekçisinin yeri.
 var sira := 0
 ## Baskında yuvanın ağzından çıktı: oradan uzaklaşmaz.
@@ -31,7 +33,9 @@ var _hirilti: AudioStreamPlayer2D
 var _soluk := 0.0
 var _adim_yolu := 0.0
 ## Gözün yeri: (öne, yukarı).
-const GOZ := {&"yuruyen": Vector2i(9, -38), &"kosan": Vector2i(9, -33), &"tukuren": Vector2i(14, -35), &"iri": Vector2i(11, -68)}
+## İri'nin yumrukları kalkıp inene dek geçen süre.
+const IRI_KALKIS := 0.33
+const GOZ := {&"yuruyen": Vector2i(9, -38), &"kosan": Vector2i(9, -33), &"tukuren": Vector2i(14, -35), &"iri": Vector2i(18, -52)}
 ## Kesenin ortası, `hazir` karelerinde.
 const KESE: Array[Vector2] = [Vector2(4, -33), Vector2(3, -34), Vector2(0, -34), Vector2(-2, -34)]
 
@@ -89,7 +93,8 @@ func hizi() -> float:
 func vuruldu(kim: Kisi) -> void:
 	if tur == &"iri" and not aydinlikta() and can > 1:     # karanlıkta mermi seker: dört isabetten biri işler
 		can -= 1
-		oyun.efekt(&"hit_spark", position + Vector2(cizim.position.x - 8.0 * yan, -52), 3, 16)
+		var s := oyun.efekt(&"sekme", position + Vector2(cizim.position.x - (14.0 + randf_range(-4.0, 4.0)) * yan, -50.0 + randf_range(-6.0, 5.0)), 4, 16)
+		s.flip_h = yan > 0                                  # sacdan geri ve yukarı seker
 		oyun.ses.cal(&"sekme", position.x, oyun.zar.randf_range(0.9, 1.15))
 		return
 	can -= oyun.A.iri_isik_hasari if tur == &"iri" else 1
@@ -161,16 +166,23 @@ func adim(dt: float) -> void:
 	var hiz := hizi()
 	var hedef := _gece_hedef() if gececi() else _gunduz_hedef()
 	if git(hedef, hiz, dt):
-		if gececi() and _hedef_yapi != null and _ara <= 0.0:
+		if tur == &"iri" and gececi() and _hedef_yapi != null and not _kalkti and _ara <= IRI_KALKIS:
+			_kalkti = true                                  # iki yumruğu kalkar; indiği an duvar sarsılır
+			_ara = maxf(_ara, IRI_KALKIS)
+			bak(-yan)
+			bir_kez(&"attack", IRI_KALKIS + 0.33)
+		elif gececi() and _hedef_yapi != null and _ara <= 0.0:
 			_ara = oyun.A.vurus_ara
 			bak(-yan)
-			bir_kez(&"attack", 0.6)
 			if tur == &"iri":
+				_kalkti = false
 				_iri_vurur()
 			else:
+				bir_kez(&"attack", 0.6)
 				_hedef_yapi.vurul()
 		oynat(&"idle" if tur != &"kosan" else &"walk")
 	else:
+		_kalkti = false
 		oynat(&"run" if tur == &"kosan" else &"walk")
 
 
@@ -192,7 +204,10 @@ func _iri(dt: float) -> bool:
 func _iri_vurur() -> void:
 	var y := _hedef_yapi
 	_ara = oyun.A.iri_vurus_ara.y if oyun.isikta(position.x) else oyun.A.iri_vurus_ara.x
-	oyun.sarsinti = maxf(oyun.sarsinti, 0.12 if oyun.gorunur_mu(position.x) else 0.0)
+	oyun.ses.cal(&"iri_vurus", position.x, randf_range(0.92, 1.06))
+	oyun.kirinti(Vector2(y.position.x + 8.0 * yan, -26), [Color("80634d"), Color("4b3a30")], 10, 90.0)
+	oyun.toz(y.position.x + 10.0 * yan)
+	oyun.sarsinti = maxf(oyun.sarsinti, 0.2 if oyun.gorunur_mu(position.x) else 0.0)
 	y.vurul(oyun.A.iri_vurus)
 	if y.seviye == 0:
 		_soluk = oyun.A.iri_soluk

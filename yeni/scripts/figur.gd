@@ -2,6 +2,8 @@ class_name Figur
 extends Node2D
 ## Yürüyen herkesin ortağı: çizim, yön, düz çizgide gitme. Dünya tek boyutludur (x); zemin y=0.
 
+const ISIKTA := Color(2.3, 2.05, 1.45)
+
 var oyun: Oyun
 var cizim := AnimatedSprite2D.new()
 var yon := 1
@@ -12,6 +14,8 @@ var kayma := 0.0
 var _golge := Sprite2D.new()
 ## Yürüyüşün ilk karesi: yan yana gidenler aynı anda adım atmasın.
 var _adim_faz := 0
+## Projektörün ışığında ne kadar aydınlandı (0..1).
+var _parlak := 0.0
 
 
 func kur(o: Oyun, tur: StringName) -> void:
@@ -63,7 +67,17 @@ func _physics_process(dt: float) -> void:
 	_kilit = maxf(0.0, _kilit - dt)
 	_kay(dt)
 	_golge.position.x = cizim.position.x
+	if oyun.projektor != null:
+		_isiklan(dt)
 	adim(dt)
+
+
+## Huzmeye giren gece renginden çıkar: nokta ışık yerine çizimin kendi rengi açılır.
+func _isiklan(dt: float) -> void:
+	var p := move_toward(_parlak, 1.0 if oyun.gece and oyun.projektor.aydinlatir(position.x) else 0.0, dt * 5.0)
+	if p != _parlak:
+		_parlak = p
+		cizim.self_modulate = Color.WHITE.lerp(ISIKTA, p)
 
 
 func _kay(dt: float) -> void:

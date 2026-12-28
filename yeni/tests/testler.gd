@@ -1085,7 +1085,9 @@ func test_menuler() -> void:
 	await bekle(3.0)
 	dogru(a.arayuz.secenek(&"yeni") == null and a.arayuz.secenek(&"devam").text == "Yeniden" and a.arayuz._menu.find_children("*", "Button", false, false).size() == 1, "kaybedince tek seçenek Yeniden")
 	a.arayuz.secenek(&"devam").pressed.emit()
-	await bekle(0.3)
+	await bekle(0.55)
+	dogru(a.oyun.bitti and a.arayuz._perde.color.a > 0.95, "yıkıntı bütünüyle kararmadan yol açılmaz")
+	await bekle(0.35)
 	dogru(not a.oyun.vitrin and not a.oyun.bitti and a.oyun.gun == 1 and a.oyun.lider.canta == 0 and a.oyun.yapilar[&"K"].seviye == 0, "1. bölge baştan başlar")
 	a.queue_free()
 	Kayit.sil()
@@ -1644,7 +1646,7 @@ func test_b3_devam_ve_kaybetme() -> void:
 	await bekle(0.2)
 	for tur in 2:
 		a.arayuz.secenek(&"devam").pressed.emit()
-		await bekle(0.3)
+		await bekle(0.3 + 0.6 * tur)                            # kayıptan sonra önce ekran kararır
 		dogru(not a.oyun.vitrin and a.oyun.B.no == 3 and a.oyun.varis and a.oyun.lider.canta == 11 and a.oyun.arac.yolcular.size() == 3, "tur %d: 3. bölge varışla açılır" % tur)
 		dogru(a.oyun.ogrenilen == [&"RE"] and a.oyun.yoldasi(&"kemal").hal == Yoldas.KAPALI and not a.oyun.projektor.kurulu() and a.oyun.projektor.yan == 1, "tur %d: Kemal ve projektör baştan" % tur)
 		a.oyun.arac.atla()
@@ -1732,6 +1734,33 @@ func test_projektor_cevrilir() -> void:
 	esit(o.projektor.yan, 1, "yönü geceden geceye kalır")
 
 
+## Görünüş: kurulurken kafa yerden ayağın üstüne çıkar; gece ışığa giren figür açılır, çıkan söner.
+func test_projektor_gorunusu() -> void:
+	await _projektorlu()
+	var y := o.yapilar[&"PR"]
+	y.seviye = 0
+	var yuk: float = o.B.is_yuku[&"PR"]
+	var boy: Array[float] = []
+	for oran: float in [0.1, 0.85, 0.99]:
+		y.kalan = yuk * (1.0 - oran)
+		y.tazele()
+		await bekle(0.05)
+		boy.append(o.projektor._kafa.position.y)
+		dogru(o.projektor.visible and not o.projektor._huzme.visible and not o.projektor._kol.visible, "kaba inşaatta ışık ve kol yok")
+	dogru(boy[0] > -20.0 and boy[1] < boy[0] and boy[1] > boy[2] and is_equal_approx(boy[2], Projektor.KAFA.y), "kafa sonradan kaldırılır: %s" % [boy])
+	y.kalan = 0.0
+	y.seviye = 1
+	y.tazele()
+	_gece_kur()
+	var z := o.zombi_yap(500.0, &"iri")
+	z.set_process(false)
+	await bekle(0.5)
+	dogru(z.cizim.self_modulate.r > 1.5 and o.projektor._huzme.visible, "ışıkta açılır")
+	o.projektor.cevir(-1)
+	await bekle(0.5)
+	esit(z.cizim.self_modulate, Color.WHITE, "karanlıkta söner")
+
+
 func test_isik_yavaslatir() -> void:
 	await _projektorlu()
 	_gece_kur()
@@ -1784,7 +1813,8 @@ func test_iri_duvar_kirar() -> void:
 	var d := o.yapilar[&"DE"]
 	var can := d.can
 	var z := o.zombi_yap(d.position.x + 60.0, &"iri")
-	dogru(await olana_dek(func() -> bool: return d.can < can, 10.0), "duvara vurur")
+	dogru(await olana_dek(func() -> bool: return z.cizim.animation == &"attack", 10.0) and d.can == can, "önce yumrukları kalkar")
+	dogru(await olana_dek(func() -> bool: return d.can < can, 0.5), "sonra duvara vurur")
 	esit(d.can, can - o.A.iri_vurus, "bir vuruşu dört zombininki kadar")
 	var t := o.t
 	dogru(await olana_dek(func() -> bool: return d.seviye == 0, 40.0), "duvarı kırar: %.0f sn" % (o.t - t))

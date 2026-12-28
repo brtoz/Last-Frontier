@@ -52,6 +52,10 @@ func _ready() -> void:
 	g.set_color(0, Color("9c4526"))
 	g.set_color(1, Color("d59a3c"))
 	g.set_offset(1, 0.6)
+	if not oyun.B.yaprak.is_empty():                        # çam iğnesi: ince, seyrek
+		g.set_color(0, oyun.B.yaprak[0])
+		g.set_color(1, oyun.B.yaprak[1])
+		_yaprak.scale_amount_max = 1.0
 	_yaprak.color_initial_ramp = g
 	_yaprak.emitting = not oyun.B.yagmur                    # yağmurlu bölgenin ağaçları çıplak
 	_yaprak.visible = _yaprak.emitting

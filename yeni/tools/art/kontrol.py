@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""3. bölgenin (Kontrol noktası) çizimleri: arka plan katmanları, nöbet evi, projektör, Kemal, İri, hangar, kamyon, yer altı kapısı.
-Kullanım: python3 yeni/tools/art/kontrol.py      (çıktı: yeni/assets/; önce `cizim.py` ve `hastane.py` çalışmış olmalı)
+"""3. bölgenin (Kontrol noktası) çizimleri: arka plan katmanları, nöbet evi, projektör, hangar, kamyon, yer altı kapısı.
+Kemal ile İri `karakter.sh`dedir. Kullanım: python3 yeni/tools/art/kontrol.py      (çıktı: yeni/assets/; önce `cizim.py` ve `hastane.py` çalışmış olmalı)
 Kök dosyalar yalnız okunur. Dil öteki bölgelerinkidir; malzeme haki sac, pas, beton ve koyu çam."""
 import importlib.util
 import math
@@ -15,7 +15,7 @@ from hastane import AILE, BAYER, C, KOK, Tuval, W, ac, gurultu, ot, soldur, tas,
 import olaylar
 import yerlesim as ye
 from ortam_cizim import agac, cam
-from yapi_cizim import akinti, paslandir
+from yapi_cizim import akinti, paslandir as _pas
 
 _s = importlib.util.spec_from_file_location('kok_askeri', os.path.join(KOK, 'tools/art/ortam/askeri.py'))
 ka = importlib.util.module_from_spec(_s)
@@ -28,6 +28,20 @@ HK = [(34, 38, 32), (50, 57, 46), (70, 78, 60), (94, 101, 77), (122, 128, 100)] 
 BT = [(48, 50, 50), (74, 77, 75), (101, 104, 99), (130, 132, 124), (158, 159, 149)]           # beton
 CM = [(22, 32, 30), (32, 45, 40), (46, 61, 50)]                                               # koyu çam
 OT = [(36, 42, 32), (52, 60, 44), (76, 82, 58), (104, 108, 78), (132, 132, 100)]
+
+PS = [(58, 42, 34), (84, 56, 40), (112, 70, 44)]                                             # koyu, eski pas: turuncu yalnız insandadır
+
+
+def paslandir(t, x, y, w, h, r, esik=0.6):
+    """Seyrek ve koyu pas; aşağı süzülen birkaç izle."""
+    _pas(t, x, y, w, h, r, esik + 0.05, PS, 9)
+    akinti(t, x, y, w, h, r, max(2, int(w * h / 420)), PS[:2], (4, 12))
+
+
+def pas_koyult(t):
+    """Hazır parçaların turuncu pasını bu bölgenin koyu pasına çevirir."""
+    for i, c in enumerate(P):
+        t.a[(t.a[..., :3] == c[:3]).all(-1)] = (*PS[min(2, i)], 255)
 
 
 def im_(t):
@@ -99,7 +113,7 @@ def ev(ad):
     """Aynı siluet, başka malzeme: soluk sıva yerine haki sac, arduvaz yerine paslı çatı; kapıdaki artı silinir."""
     a = np.array(ac(os.path.join(C, f'yapi/hst_{ad}.png')))
     esle = {}
-    for q, z in ((hs.B, HK), (hs.AR, [P[0], P[0], P[1], P[2], P[3]]), (hs.YS, [M[0], M[1], M[2], M[3]]), (hs.KIZIL, [M[1], M[2]]),
+    for q, z in ((hs.B, HK), (hs.AR, [(34, 28, 28), (52, 40, 36), (74, 54, 44), (98, 70, 52), (124, 92, 66)]), (hs.YS, [M[0], M[1], M[2], M[3]]), (hs.KIZIL, [M[1], M[2]]),
                  ([(112, 72, 62), (98, 62, 56), (84, 54, 50)], [P[1], P[2], P[1]])):
         for c, d in zip(q, z):
             esle[tuple(c)] = d
@@ -157,24 +171,54 @@ def projektor():
     return t
 
 
-def kafa():
-    """Doğuya bakan paslı kafa; ortası dönme noktası. Camı sağda."""
-    t = Tuval(40, 30)
-    for x in range(5, 33):
-        yuk = 7 + 6 * min(1, (x - 5) / 16) if x < 29 else 13
-        for y in range(int(15 - yuk), int(15 + yuk)):
-            t.nokta(x, y, ton(HK, 0.85 - 0.62 * (y - 15 + yuk) / (2 * yuk), x, y))
-    t.kutu(29, 1, 4, 28, M[2])
-    t.kutu(29, 1, 1, 28, M[4])
-    for y in range(3, 27):
-        t.nokta(33, y, LA[2] if 6 < y < 22 else LA[1])
-        t.nokta(34, y, LA[3] if 8 < y < 20 else LA[2]) if 5 < y < 24 else None
-    for x in (11, 15, 19):
-        t.kutu(x, 10, 1, 10, HK[0])
-    t.kutu(17, 13, 5, 17, M[1])                                            # çatal
-    t.kutu(17, 13, 1, 17, M[3])
-    paslandir(t, 5, 2, 24, 26, random.Random(8), 0.6)
-    return t
+def davul(t, cx, cy, genis, r_on, bakis, cam):
+    """Işıldak davulu. `bakis` 0 yandan (doğuya) .. 1 bize; `cam` yalnız yanan camı çizer."""
+    a = r_on * (0.22 + 0.78 * bakis)                                       # ön yüzün yatay yarıçapı
+    uz = genis * (1 - bakis) ** 0.8
+    ox = cx + uz * 0.5
+    if not cam:
+        for x in range(int(ox - uz - a) - 4, int(ox) + 1):                 # gövde: arkaya daralır
+            u = min(1.0, max(0.0, (ox - x) / max(1.0, uz + a)))
+            yuk = r_on * (1 - 0.5 * u ** 2.2) * (1.0 if u < 0.96 else 0.72)
+            for y in range(int(cy - yuk), int(cy + yuk) + 1):
+                v = 0.86 - 0.66 * (y - cy + yuk) / (2 * yuk)
+                t.nokta(x, y, ton(HK, v - (0.16 if int(ox - x) in (4, 5, 12, 13) else 0), x, y))
+    for y in range(-r_on - 2, r_on + 3):
+        for x in range(-int(a) - 3, int(a) + 4):
+            d = math.hypot(x / (a + 1.6), y / (r_on + 1.6))
+            e = math.hypot(x / a, y / (r_on - 1.4))
+            if e <= 1:
+                if cam:
+                    t.nokta(ox + x, cy + y, (255, 252, 236) if e < 0.72 else LA[3])
+                else:                                                      # sönük cam: koyu, tek çizgi gök yansıması
+                    c = (58, 74, 80) if e < 0.8 else (40, 50, 56)
+                    if abs(x / max(1, a) * 5 + y * 0.6 + 5) < 1.4 and e < 0.85:
+                        c = (150, 176, 180)
+                    t.nokta(ox + x, cy + y, c)
+            elif d <= 1 and not cam:
+                t.nokta(ox + x, cy + y, M[4] if y < -r_on * 0.3 else (M[3] if y < r_on * 0.4 else M[1]))
+
+
+def kafa(cam=False):
+    """Üç kare: yandan, üç çeyrek, bize dönük. Doğuya bakar, batı aynasıdır; ortası dönme noktası."""
+    kareler = []
+    for i, b in enumerate((0.0, 0.5, 1.0)):
+        t = Tuval(56, 40)
+        davul(t, 28, 18, 26, 13, b, cam)
+        if not cam:
+            paslandir(t, 2, 4, 52, 30, random.Random(8), 0.56) if i < 2 else None
+            for y in range(18, 39):                                        # çatal
+                t.kutu(26, y, 5, 1, M[1])
+                t.nokta(27, y, M[3])
+            t.kutu(25, 16, 7, 5, M[2])
+            t.kutu(25, 16, 7, 1, M[4])
+            t.kutu(27, 17, 2, 2, M[0])
+            if i == 2:                                                     # öne dönükken çatal arkadadır, cam örter
+                davul(t, 28, 18, 26, 13, b, cam)
+            t.kutu(20, 37, 17, 3, M[1])
+            t.kutu(20, 37, 17, 1, M[3])
+        kareler.append(t)
+    return yan(kareler)
 
 
 def kol():
@@ -196,18 +240,34 @@ def kol():
 
 
 def huzme():
-    """Kafadan (0, 10) yere inen basamaklı ışık; yerde 370-770 arasını tutar."""
-    w, h = 790, 110
+    """Kafadan (0, 10) yere inen soğuk beyaz ışık; yerde 370-770 arasını tutar. Tozu `huzme.gdshader` yürütür."""
+    w, h = 790, 128
+    a = np.zeros((h, w, 4), np.uint8)
+    for x in range(12, w):
+        ust = 10 + 107 * max(0.0, (x - 40) / 750) ** 1.7 - 7 * min(1, x / 60)
+        alt = 10 + 114 * min(1.0, x / 380) + 7 * min(1, x / 60)
+        orta = ust + (alt - ust) * 0.55
+        for y in range(max(0, int(ust)), min(h, int(alt) + 1)):
+            u = min(y - ust, alt - y) / max(1.0, (alt - ust) * 0.5)
+            v = (0.62 - 0.40 * x / w) * min(1, 0.25 + u * 1.5)
+            v += 0.30 * max(0, 1 - abs(y - orta) / max(3.0, (alt - ust) * 0.22)) * (1 - 0.55 * x / w)   # parlak göbek
+            v *= min(1, (w - x) / 90)
+            a[y, x] = (228, 238, 222, int(255 * min(1, max(0, v)) * 0.68))
+    return Image.fromarray(a, 'RGBA')
+
+
+def toz_sis():
+    """Döşenebilir iki ölçü: kırmızı sis, yeşil seyrek toz tanesi."""
+    r = random.Random(77)
+    w, h = 256, 64
+    n = gurultu(w, h, 26, r, True)
     a = np.zeros((h, w, 4), np.uint8)
     for y in range(h):
-        for x in range(14, w):
-            ust = 10 + 94 * max(0.0, (x - 40) / 750) ** 1.9 - 6 * min(1, x / 60)
-            alt = 10 + 96 * min(1.0, x / 380) + 6 * min(1, x / 60)
-            if ust <= y <= alt:
-                u = min(y - ust, alt - y) / max(1.0, (alt - ust) * 0.5)
-                v = (0.42 * (1 - 0.72 * x / w)) * min(1, u * 1.8)
-                k = math.floor(v * 16 + BAYER[y % 4, x % 4]) / 16
-                a[y, x] = (255, 236, 190, int(255 * max(0, k) * 0.62))
+        k = min(1.0, (h - y) / 14)                                         # üst ve alt kenar birbirine karışır
+        a[y, :, 0] = np.clip((n[y] * k + n[h - 1 - y] * (1 - k)) * 255, 0, 255)
+    for _ in range(46):
+        a[r.randrange(h), r.randrange(w), 1] = r.choice((140, 200, 255))
+    a[..., 3] = 255
     return Image.fromarray(a, 'RGBA')
 
 
@@ -218,7 +278,7 @@ def isik_yer():
         for x in range(w):
             d = math.hypot((x - w / 2) / (w / 2), (y - 9) / 9)
             v = math.floor(max(0, 1 - d) * 8 + BAYER[y % 4, x % 4]) / 8
-            a[y, x] = (255, 232, 176, int(150 * min(1, v * 1.4)))
+            a[y, x] = (228, 238, 216, int(165 * min(1, v * 1.4)))
     return Image.fromarray(a, 'RGBA')
 
 
@@ -236,71 +296,50 @@ def cevir():
     return im
 
 
-# --- kişiler ---
-def kemal():
-    """Kök oyunun mühendisi: şapka yerine kır saç, kır bıyık, kahverengi sırt çantası."""
-    U = os.path.join(KOK, 'assets/units/engineer')
-    kir = [(92, 92, 92), (140, 140, 136), (184, 183, 176), (214, 212, 204)]
-    def isle(im):
-        a = np.array(im)
-        for i in range(a.shape[1] // 72):
-            f = a[:, i * 72:i * 72 + 72]
-            def turuncu(c):
-                r, g, b = (int(v) for v in c[:3])
-                return r > g + 24 and g > b and r < 250 and b < 90
-            tepe = next(y for y in range(72) if sum(bool(f[y, x, 3]) and turuncu(f[y, x]) for x in range(72)) >= 5)
-            for y in range(tepe - 1, tepe + 7):
-                for x in range(72):
-                    if f[y, x, 3] and turuncu(f[y, x]):
-                        v = int(f[y, x, 0])
-                        f[y, x, :3] = kir[0 if v < 110 else (1 if v < 170 else (2 if v < 205 else 3))]
-            for y in range(tepe + 11, tepe + 14):                          # bıyık: ağzın üstü
-                ten = [x for x in range(72) if f[y, x, 3] and int(f[y, x, 0]) > 195 and int(f[y, x, 2]) > 85]
-                if ten and y < tepe + 13:
-                    for x in range(max(ten) - 4, max(ten) + 1):
-                        f[y, x, :3] = kir[2 if y == tepe + 11 else 1]
-            for y in range(72):                                            # çanta: gri mavi -> deri
-                for x in range(32):
-                    r, g, b = (int(v) for v in f[y, x, :3])
-                    if f[y, x, 3] and b > r + 8 and y > tepe + 12:
-                        k = (r + g + b) / 3
-                        f[y, x, :3] = (int(k * 1.05), int(k * 0.78), int(k * 0.56))
-        return Image.fromarray(a, 'RGBA')
-    for ad in ('idle', 'walk', 'work'):
-        yaz(isle(ac(f'{U}/engineer_{ad}.png')), f'karakter/kemal_{ad}.png')
-    s = isle(ac(f'{U}/engineer_attack.png'))
-    o = Image.new('RGBA', (288, 72))
-    for i, k in enumerate((5, 0, 0, 0)):
-        o.paste(s.crop((k * 72, 0, k * 72 + 72, 72)), (i * 72, 0))
-    yaz(o, 'karakter/kemal_point.png')
+def kivilcim():
+    """Sac plakadan seken mermi: dört karede açılan soğuk beyaz yıldız ve yukarı kaçan iz."""
+    kareler = []
+    for i in range(4):
+        t = Tuval(28, 28)
+        r = random.Random(5)
+        for a in (-160, -118, -76, -40, 20):
+            q0, q1 = 1 + i * 3, 4 + i * 3 + r.randint(0, 3)
+            for q in range(q0, q1):
+                if i == 3 and q % 2:
+                    continue
+                t.nokta(14 + q * math.cos(math.radians(a)), 14 + q * math.sin(math.radians(a)), (255, 250, 226) if q < q1 - 2 else (LA[3] if i < 2 else LA[1]))
+        if i == 0:
+            t.kutu(12, 13, 5, 3, (255, 255, 244))
+            t.kutu(13, 12, 3, 5, (255, 255, 244))
+        kareler.append(t)
+    return yan(kareler)
 
 
-def iri():
-    """İri: kök oyunun iri zombisi. Işıkta koluyla gözünü kapatır: gövdesi vuruş karesinden, bacakları yürüyüşten."""
-    B = os.path.join(KOK, 'assets/zombies/brute')
-    for ad in ('idle', 'walk', 'attack', 'hit', 'death'):
-        yaz(ac(f'{B}/brute_{ad}.png'), f'karakter/brute_{ad}.png')
-    ust = ac(f'{B}/brute_attack.png').crop((96, 0, 192, 96))
-    def kare(im, dy):
-        a = np.array(im)
-        for y in range(56, 88):
-            for x in range(96):
-                r, g, b = (int(v) for v in a[y, x, :3])
-                if a[y, x, 3] and g > r + 5:
-                    a[y, x] = (74, 68, 62, 255) if 39 <= x <= 56 and y < 84 else (0, 0, 0, 0)
-        a[:60] = 0
-        o = Image.fromarray(a, 'RGBA')
-        g = ust.crop((0, 0, 96, 62 + dy))
-        t = Image.new('RGBA', (96, 96))
-        t.alpha_composite(g, (0, max(0, 1 - dy)))
-        o.alpha_composite(t)
-        return o
-    w, d = ac(f'{B}/brute_walk.png'), ac(f'{B}/brute_idle.png')
-    for ad, s, n in (('walk_goz', w, 6), ('idle_goz', d, 4)):
-        o = Image.new('RGBA', (96 * n, 96))
-        for i in range(n):
-            o.paste(kare(s.crop((i * 96, 0, i * 96 + 96, 96)), 1 if i % 3 == 1 else 0), (i * 96, 0))
-        yaz(o, f'karakter/brute_{ad}.png')
+def ufuk():
+    """Molada ufuk: sıradaki bölgenin bacaları ve altı turuncu yanan dumanı."""
+    r = random.Random(41)
+    t = Tuval(150, 92)
+    n = gurultu(150, 92, 9, r)
+    for x, w, y in ((52, 5, 58), (66, 6, 50), (88, 4, 62)):
+        t.kutu(x, y, w, 92 - y, (58, 40, 50))
+        t.kutu(x, y, 1, 92 - y, (120, 70, 56))
+        for k in range(y):                                                 # rüzgârla yatan duman
+            u = k / y
+            cx, g = x + w / 2 + 46 * u ** 1.6, 2 + 13 * u
+            for q in range(-int(g), int(g) + 1):
+                xx = int(cx + q)
+                if 0 <= xx < 150 and (1 - abs(q) / g) * (1 - 0.8 * u) + (n[k % 92, xx] - 0.5) * 0.9 > 0.12 + 0.25 * BAYER[k % 4, xx % 4]:
+                    t.nokta(xx, y - k, (206, 112, 62) if u < 0.22 else ((158, 86, 68) if u < 0.5 else (112, 68, 72)))
+    for x in range(20, 130):
+        for y in range(int(80 - 4 * math.sin(x * 0.16) - (8 if 40 < x < 104 else 0)), 92):
+            t.nokta(x, y, (58, 40, 50))
+    for x in (44, 72, 80, 98):
+        t.kutu(x, 80, 2, 2, LA[2])
+    for y in range(80, 92):                                                # eteği pusa karışır
+        for x in range(150):
+            if (y - 80) / 12 > BAYER[y % 4, x % 4]:
+                t.a[y, x] = 0
+    return t
 
 
 # --- hangar: Kemal'in kapısı ---
@@ -310,6 +349,7 @@ def hangar(acik):
     t, isik = Tuval(w, h), Tuval(w, h)
     tb = h - 1
     ka.baraka(t, 6, tb, 256, 112, HK, r, False, 0.66)
+    pas_koyult(t)
     x0, x1, y0 = 46, 222, tb - 78
     t.kutu(x0 - 4, y0 - 5, x1 - x0 + 8, 5, M[1])                           # ray
     t.kutu(x0 - 4, y0 - 5, x1 - x0 + 8, 1, M[3])
@@ -333,7 +373,7 @@ def hangar(acik):
         t.kutu(122, y0 + 7, 10, 3, LA[2])
     else:
         paslandir(t, x0, y0, x1 - x0, 78, r, 0.6)
-        akinti(t, x0, y0, x1 - x0, 50, r, 16, [P[1], P[2], HK[1]])
+        akinti(t, x0, y0, x1 - x0, 50, r, 16, [PS[0], PS[1], HK[1]])
         m = 86
         t.kutu(m - 3, y0, 6, 79, GO[0])                                    # aralık: içeriden kaynak ışığı
         for y in range(y0 + 4, tb):
@@ -358,11 +398,11 @@ def gecit():
         for y in range(4, 150):
             t.nokta(30 + q, y, M[3 - q])
     paslandir(t, 28, 10, 6, 138, r, 0.55)
-    for s in (0, 1):
-        t.kutu(33 + s * 15, 4, 13, 11, HK[2])
-        t.kutu(33 + s * 15, 4, 13, 1, HK[4])
-        t.kutu(44 + s * 15, 5, 3, 9, M[3])
-    t.kutu(31, 14, 32, 2, M[1])
+    t.kutu(29, 16, 30, 2, M[1])                                            # kol: iki sönük ışıldak, ikisi de içeri bakar
+    t.kutu(29, 16, 30, 1, M[3])
+    for x in (36, 52):
+        davul(t, x, 8, 9, 6, 0.0, False)
+        t.kutu(x - 1, 13, 3, 4, M[1])
     o.alpha_composite(im_(t))
     o.alpha_composite(k, (52, 94))
     return soldur(o, 0.62)
@@ -530,9 +570,9 @@ def kapi(faz):
     n = gurultu(YW, YH, 12, r)
     for x in range(4, YW - 4):                                             # toprak sırt
         u = 1 - abs(x - 125) / 122
-        yuk = 92 * math.sin(min(1, u * 1.25) * math.pi / 2) ** 1.3 + 7 * (n[3, x] - 0.5)
+        yuk = 88 * math.sin(min(1, u * 1.35) * math.pi / 2) ** 0.95 * min(1, u * 9) + 22 * (n[3, x] - 0.5) * min(1, u * 5)
         for k in range(int(yuk)):
-            t.nokta(x, tb - k, ton([T[0], T[1], T[2], OT[1], OT[2]], 0.28 + 0.5 * k / 92 + (n[k, x] - 0.5) * 0.5 - 0.15 * x / YW, x, k))
+            t.nokta(x, tb - k, ton([T[0], T[1], T[2], OT[1], OT[2]], (0.16 if yuk - k > 7 else 0.95) + 0.3 * k / 92 + (n[k, x] - 0.5) * 0.5 - 0.15 * x / YW, x, k))
     yar, yuk = 40, 66
     for x in range(CX - yar - 24, CX + yar + 24):                          # beton çerçeve
         for y in range(tb - yuk - 20, tb + 1):
@@ -540,8 +580,9 @@ def kapi(faz):
             t.nokta(x, y, ton(BT, max(0, min(1, v)), x, y))
     t.kutu(CX - yar - 26, tb - yuk - 23, 2 * yar + 52, 4, BT[4])
     t.kutu(CX - yar - 26, tb - yuk - 19, 2 * yar + 52, 1, BT[0])
-    akinti(t, CX - yar - 24, tb - yuk - 18, 2 * yar + 48, 50, r, 18, [BT[1], P[1], BT[0]])
-    amblem(t, CX, tb - yuk - 9, 6, BT[0])
+    akinti(t, CX - yar - 24, tb - yuk - 18, 2 * yar + 48, 50, r, 18, [BT[1], BT[2], PS[1]])
+    t.kutu(CX - 19, tb - yuk - 18, 38, 18, BT[2])
+    amblem(t, CX, tb - yuk - 9, 7, BT[0])
     for x in range(CX - yar, CX + yar):                                    # karanlık ağız
         for y in range(tb - yuk, tb + 1):
             v = (tb - y) / yuk
@@ -576,7 +617,7 @@ def kapi_acik():
     tb = YH - 1
     n = gurultu(YW, YH, 7, r)
     for y in range(YH):
-        g = 47 + (YH - y) * 0.13 + 9 * (n[y, 40] - 0.5) + 3 * math.sin(y * 0.4)
+        g = 46 + (YH - y) * 0.16 + 26 * (n[y // 5 * 5, 40] - 0.5) + 5 * (n[y, 90] - 0.5)
         for x in range(YW):
             if abs(x - CX) < g:
                 t.a[y, x] = 0
@@ -584,6 +625,7 @@ def kapi_acik():
             for x in (int(CX - g) - i, int(CX + g) + i):
                 if t.dolu(x, y):
                     t.nokta(x, y, GO[min(2, i)])
+    t.a[:tb - 80, CX - 72:CX + 72] = 0                                    # üst kiriş bütünüyle düştü
     x0, x1, y0 = CX - 36, CX + 36, tb - 76
     for x in range(x0 - 12, x1 + 12):                                      # geride kalan ikinci duvar
         for y in range(y0 - 10, tb + 1):
@@ -604,7 +646,7 @@ def kapi_acik():
         tas(t, x, YH, r.randint(10, 18), r.randint(6, 15), r, BT)
     for a, u in ((-50, -1), (52, 1)):
         for k in range(3):
-            t.cizgi(CX + a, YH - 44 - k * 14, CX + a - u * r.randint(9, 16), YH - 50 - k * 14 - r.randint(0, 6), P[2])
+            t.cizgi(CX + a, YH - 44 - k * 14, CX + a - u * r.randint(5, 9), YH - 46 - k * 14 - r.randint(0, 4), M[2])
     return t
 
 
@@ -617,11 +659,8 @@ def direk(yanik):
             for q in range(4):
                 t.nokta(30 + q, y, M[[3, 2, 2, 1][q]])
         paslandir(t, 28, 16, 8, 114, r, 0.52)
-        for y in (6, 20):
-            t.kutu(26, y, 16, 11, HK[2])
-            t.kutu(26, y, 16, 1, HK[4])
-            t.kutu(41, y + 1, 3, 9, M[3])
-            paslandir(t, 26, y, 16, 11, r, 0.6)
+        for y in (11, 26):
+            davul(t, 35, y, 12, 7, 0.0, False)
         for x in range(20, 48, 6):
             ot(t, x, 129, r.uniform(4, 9), OT[1:], r, 3, 3)
         return im_(t)
@@ -632,10 +671,11 @@ def direk(yanik):
         for y in range(int(ust), min(130, int(alt))):
             v = 0.5 * (1 - (x - 44) / 190)
             k = math.floor(v * 8 + BAYER[y % 4, x % 4]) / 8
-            a[y, x] = (255, 236, 190, int(150 * k))
-    for y in (6, 20):
-        a[y + 1:y + 10, 41:46] = (255, 246, 214, 255)
-    return Image.fromarray(a, 'RGBA')
+            a[y, x] = (228, 238, 222, int(170 * k))
+    t.a = a
+    for y in (11, 26):
+        davul(t, 35, y, 12, 7, 0.0, True)
+    return im_(t)
 
 
 def agaclar():
@@ -670,12 +710,14 @@ def main():
         yaz(ac(os.path.join(C, f'yapi/hst_{ad}.png')), f'yapi/knt_{ad}.png')
     yaz(projektor(), 'yapi/projektor.png')
     yaz(kafa(), 'yapi/projektor_kafa.png')
+    yaz(kafa(True), 'yapi/projektor_cam.png')
     yaz(kol(), 'yapi/projektor_kol.png')
     yaz(huzme(), 'efekt/huzme.png')
+    yaz(toz_sis(), 'efekt/toz_sis.png')
+    yaz(kivilcim(), 'efekt/sekme.png')
+    yaz(ufuk(), 'dunya/knt_ufuk.png')
     yaz(isik_yer(), 'efekt/isik_yer.png')
     yaz(cevir(), 'arayuz/cevir.png')
-    kemal()
-    iri()
     t, i = hangar(False)
     yaz(t, 'dunya/knt_kapi.png')
     yaz(i, 'dunya/knt_kapi_isik.png')

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Köylü, Ece, Leyla ve Tüküren şeritlerini üretir (Pixelbolt; ilk çalıştırmada ağ ister). Kök çizim araçları bir geçici kopyada
-# genişletilir, kök dosyalar değişmez. Çıktı: yeni/assets/karakter/{villager,ece,leyla,spitter}_<anim>.png  (karakter.sh [ad ...]; boşsa hepsi)
+# Köylü, Ece, Leyla, Kemal, Tüküren ve İri şeritlerini üretir (Pixelbolt; ilk çalıştırmada ağ ister). Kök çizim araçları bir geçici kopyada
+# genişletilir, kök dosyalar değişmez. Çıktı: yeni/assets/karakter/{villager,ece,leyla,kemal,spitter,brute}_<anim>.png  (karakter.sh [ad ...]; boşsa hepsi)
 set -euo pipefail
 BURASI="$(cd "$(dirname "$0")" && pwd)"; KOK="$(cd "$BURASI/../../.." && pwd)"
 IS="$(mktemp -d)"; trap 'rm -rf "$IS"' EXIT
@@ -17,12 +17,16 @@ k = s.index('export function buildAll')
 s = s[:k] + g + open(ek).read() + '\n' + s[k:]
 open(y, 'w').write(s)
 p = d + '/karakter_paketle.mjs'; s = open(p).read()
-s = s.replace('player: "player",', 'player: "player", villager: "villager", ece: "ece", leyla: "leyla",')
+s = s.replace('player: "player",', 'player: "player", villager: "villager", ece: "ece", leyla: "leyla", kemal: "kemal", iri: "iri",')
 i = s.index('\tfor (const r of rows) {'); j = s.index('\treturn report;', i)   # önizleme gif'i gerekmez
 open(p, 'w').write(s[:i] + s[j:])
 P
-[ $# -gt 0 ] || set -- villager ece leyla spitter
+[ $# -gt 0 ] || set -- villager ece leyla kemal spitter iri
 "$IS/tools/art/build_karakter.sh" "$@"
 mkdir -p "$KOK/yeni/assets/karakter"
-for a in "$@"; do cp "$IS"/assets/*/"$a"/"$a"_*.png "$KOK/yeni/assets/karakter/"; done
+for a in "$@"; do
+	for f in "$IS"/assets/*/"$a"/"$a"_*.png; do
+		h="$(basename "$f")"; cp "$f" "$KOK/yeni/assets/karakter/${h/#iri_/brute_}"      # oyunda İri'nin kareleri brute_* adını taşır
+	done
+done
 case " $* " in *" leyla "*|*" spitter "*) python3 "$BURASI/hastane.py" --rotus ;; esac   # önlük, bileklik, kesenin ışığı

@@ -992,7 +992,8 @@ func s_b3_yuva() -> void:
 	o.lider.position.x = 1160.0
 	await _bekle(3.0)
 	await _cek("b3_baskin_isik")
-	await _bekle(3.0)
+	o.lider.position.x = 1330.0
+	await _bekle(4.0)
 	await _cek("b3_baskin_catisma")
 	for z: Zombi in o.zombiler.duplicate():
 		o.zombiler.erase(z)
@@ -1045,11 +1046,85 @@ func s_b3_mola() -> void:
 	await _bekle(1.5)
 
 
-## Aynı kadro ve aynı yer, iki bölgede: kare süresi karşılaştırması (`olc=1`).
+## Kaba inşaat, sonra gündüz iki yana bakışı.
+func s_b3_kaba() -> void:
+	await _b3_kamp()
+	var y := o.yapilar[&"PR"]
+	y.seviye = 0
+	_kisi(Kisi.CEKIC, -130)
+	o.ece.position.x = -330.0
+	_saat(2, 0.35)
+	_lider(-200, 6)
+	for a: Array in [["1", 0.35], ["2", 0.6], ["3", 0.85]]:
+		y.kalan = o.B.is_yuku[&"PR"] * (1.0 - float(a[1]))
+		y.tazele()
+		await _bekle(0.5)
+		await _cek("b3_kaba_" + a[0])
+	y.kalan = 0.0
+	y.seviye = 1
+	y.tazele()
+	_lider(-250, 6)
+	await _bekle(0.6)
+	await _cek("b3_gunduz_dogu")
+	o.projektor.cevir(-1)
+	for i in 3:
+		await _bekle(o.A.projektor_donus / 4.0)
+		await _cek("b3_donus_%d" % (i + 1))
+	await _bekle(1.5)
+
+
+## İri duvarda, karanlıkta: mermi sekmesi, kalkan yumruk, vuruş; sonra ışıkta.
+func s_b3_iri_duvar() -> void:
+	await _b3_kamp()
+	_lider(240, 8)
+	o.lider.mermi = 0
+	_gece(3, 60.0)
+	o.projektor.cevir(-1)
+	o.yapilar[&"DE"].can = 40
+	o.zombi_yap(400.0, &"iri")
+	var z := o.zombiler[-1]
+	z.can = 60
+	await _bekle(1.8)
+	z.vuruldu(null)
+	await _bekle(0.09)
+	await _cek("b3_iri_sekme")
+	while not z._kalkti:
+		await get_tree().physics_frame
+	await _bekle(0.2)
+	await _cek("b3_iri_kalkis")
+	await _bekle(0.18)
+	await _cek("b3_iri_vurus")
+	o.projektor.cevir(1)
+	await _bekle(2.6)
+
+
+## Kayıptan varışa: karargâh yıkılır, "Yeniden", yol.
+func s_b3_kayip() -> void:
+	await _b3_kamp()
+	_lider(80, 2)
+	_gece(3, 40.0)
+	o.yapilar[&"K"].can = 1
+	o.yapilar[&"K"].vurul()
+	await _bekle(1.2)
+	await _cek("b3_kayip_1")
+	await _bekle(2.4)
+	await _cek("b3_kayip_2")
+	ana._secildi(&"devam")
+	await _bekle(0.45)
+	await _cek("b3_kayip_3")
+	await _bekle(1.2)
+	o = ana.oyun
+	await _cek("b3_kayip_4")
+	await _bekle(3.0)
+
+
+## Aynı kadro ve aynı yer, üç bölgede: kare süresi karşılaştırması (`olc=1`).
 func s_olcu() -> void:
-	for b in 2:
+	for b in 3:
 		if b == 1:
 			await _b2()
+		elif b == 2:
+			await _b3()
 		_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW"])
 		for k: Kisi in o.kisiler.duplicate():
 			o.kisiler.erase(k)
@@ -1064,3 +1139,10 @@ func s_olcu() -> void:
 		_gece(2, 12.0)
 		await _bekle(1.5)
 		await _cek("olcu_%d_gece" % (b + 1))
+		if b == 2:                                          # bölgenin en ağır hâli: huzme ve iki İri ekranda
+			_kur([&"PR"])
+			for x: float in [420.0, 480.0]:
+				o.zombi_yap(x, &"iri")
+			_lider(180, 8)
+			await _bekle(1.5)
+			await _cek("olcu_3_projektor")

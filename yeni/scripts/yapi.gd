@@ -239,7 +239,7 @@ func bitir(_kisi: Kisi) -> void:
 	elif karargah_mi():
 		can += en_cok_can() - once
 	if agac_mi():                                           # devrilen ağacın yaprakları savrulur
-		oyun.kirinti(Vector2(position.x, -80), [Color("c4652d"), Color("d59a3c")] if not oyun.B.yagmur else [Color("5c5853"), Color("7c776e")], 26, 50.0)
+		oyun.kirinti(Vector2(position.x, -80), oyun.B.yaprak if not oyun.B.yaprak.is_empty() else [Color("c4652d"), Color("d59a3c")] if not oyun.B.yagmur else [Color("5c5853"), Color("7c776e")], 26, 50.0)
 	for i in ([-66.0, -22.0, 22.0, 66.0] if karargah_mi() else [-14.0, 14.0]):
 		oyun.toz(position.x + i)
 	oyun.ses.cal(&"build_done", position.x)
@@ -334,7 +334,7 @@ func tazele() -> void:
 		_kazik.visible = _kazik.visible and not kuruluyor
 		_kes(_ana, ilerleme if kuruluyor else 1.0, mini(raf, 3), 4)
 	elif kimlik == &"PR":
-		_kes(_ana, ilerleme if kuruluyor else 1.0)
+		_kes(_ana, ilerleme / Projektor.KALDIR if kuruluyor else 1.0)
 	elif kimlik == &"RE":
 		_iskelet.visible = kuruluyor
 		_kes(_iskelet, ilerleme * 2.2)

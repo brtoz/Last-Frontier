@@ -179,9 +179,20 @@ func _usta(dt: float) -> bool:
 	return true
 
 
+## Kapalı kapının ardında çalışır: aralıktan kaynak ışığı çakar, arada iki çekiç duyulur.
+func _icerde_calis(dt: float) -> void:
+	var a := fmod(oyun.gecen, 5.2)
+	_isik.modulate.a = (1.0 if fmod(a * 11.0, 1.0) < 0.55 else 0.35) if a < 1.9 and fmod(a, 0.8) < 0.6 else 0.5
+	for vurus: float in [3.0, 3.5]:
+		if a >= vurus and a - dt < vurus:
+			oyun.ses.cal(&"cekic_a", position.x, 0.8)
+
+
 func adim(dt: float) -> void:
 	_bekle -= dt
 	if hal == KAPALI:
+		if oyun.B.kapi_calisan and oyun.B.yoldas == ad:
+			_icerde_calis(dt)
 		return
 	var arac := oyun.arac
 	if bindi:

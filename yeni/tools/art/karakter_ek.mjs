@@ -170,3 +170,154 @@ BUILDERS.spitter = () => {
 	zombieDeath(src, rig, A.death, 6, { head: 74 });
 	return { cat: "zombies", src };
 };
+
+// Kemal: kır saç, kır bıyık, alnında sarı gözlük; kahverengi gömlek üstünde turuncu askılı tulum. Elinde ingiliz anahtarı.
+ANIM.kemal = { idle: [4, 5, true], walk: [6, 10, true], work: [6, 8, true], point: [4, 6, false], sit: [2, 2, true] };
+UNIT_ROLES.kemal = {
+	pal: { i: "#453d38", j: "#64584c", l: "#857562", p: "#944a20", q: "#c26a2c", o: "#e0914a", a: "#e0a83a", A: "#ffe08a", m: "#4b5560", M: "#9aacb8",
+		D: "#33343a", d: "#57585c", e: "#85857f", f: "#b0aea4", F: "#d6d3c6" },
+	extraRamps: [["a", "A"], ["m", "M"]], height: 30, tool: WRENCH,
+	head: grid([
+		"....DDfDDDDfD",
+		"...DeeffFfffeDD",
+		"..DdeeffTTTTTTT",
+		".DddeeeTaAATaAAT",
+		".DTTTTTTaaATaaAT",
+		"DddeeeffTTTTTTT",
+		"DdddeeeffffffeeD",
+		"DddeeyyyzzzzzzX",
+		"DdeeyyzzfffzzffX",
+		"DddxyyzzzEzzzEzX",
+		"DdxxyyzzzzzzzzZX",
+		".DxxyyzfffffffFX",
+		".DxxyyfffFFFfffX",
+		".XxxxyyyzxxxxyX",
+		"..XxxyyyyyyyyX",
+		"...XXXxxxxXXX",
+	], 16),
+};
+BUILDERS.kemal = () => {
+	const { src, rig } = govde("worker", { ...UNIT_ROLES.kemal }, "kemal");
+	src.parts.jacket.rows = [                                // tulumun göğüslüğü önde, askısı omuzda; sırtta gömlek
+		"...IIIIPPPII...",
+		".IIjllPooqPlII.",
+		"IijjllPoqPllljI",
+		"IijjlPooqPlljjI",
+		"IiijjPoqPPPPPPI",
+		"IiijPooqPooooqP",
+		"IiiPPoqqoooooqP",
+		"IiPqqqqooPPPPoP",
+		"IiPqqqqooPqqPoP",
+		"PqqqqqqooPPPPoP",
+		"PppqqqqooooooqP",
+		"PpppqqqqoooooqP",
+		".PppPqqqqqqqqP.",
+	];
+	for (const q of src.poses) q.parts = q.parts.filter((n) => n.name !== "bib");
+	rig.base = rig.base.filter((n) => n.name !== "bib");
+	const A = ANIM.kemal;
+	motion(src, "idle", A.idle, { template: "idle" });
+	motion(src, "walk", A.walk, { template: "walk", speed: 33, stride: 13, lift: 3, bob: 1 });
+	const egil = { nearThigh: 60, nearShin: 45, farThigh: 100, farShin: 35, nearBoot: -195, farBoot: -225 };
+	const sik = (t, u) => [{ ...egil, chest: 292, nearUpper: u, nearFore: -30, tool: t, farUpper: -230, farFore: -40 }, { dy: 2 }];
+	authored(src, rig, "work", A.work, [sik(-60, -240), sik(-30, -245), sik(0, -250), sik(30, -252), sik(0, -250), sik(-30, -245)]);
+	const goster = (u, f, t) => [{ chest: 268, nearUpper: u, nearFore: f, tool: t }, {}];          // anahtarı uzatıp yanı gösterir
+	authored(src, rig, "point", A.point, [goster(-225, -30, -60), goster(-268, -14, -12), goster(-280, -4, -4), goster(-278, -5, -4)]);
+	const otur = (n) => [{ chest: 276 + n, nearThigh: -28, nearShin: 88, farThigh: -18, farShin: 78, nearBoot: -60, farBoot: -60,
+		nearUpper: -226, nearFore: -30, farUpper: -232, farFore: -30, tool: -70 }, { dy: 9 }];
+	authored(src, rig, "sit", A.sit, [otur(0), otur(2)]);
+	return { cat: "units", src };
+};
+
+// İri: kamburunda ve ön kollarında kaynamış sac, başı omuzlarının arasında. Karanlıkta kapanık yürür (mermi saca çarpar);
+// ışıkta doğrulur, ön koluyla gözünü kapatır, yumuşak karnı açılır.
+ANIM.iri = { idle: [4, 4, true], walk: [6, 5, true], idle_goz: [4, 4, true], walk_goz: [6, 4, true], attack: [8, 12, false], hit: [2, 10, false], death: [8, 9, false] };
+BUILDERS.iri = () => {
+	const palette = { k: "#121614", x: "#2f3a38", y: "#4b5753", z: "#6d7c74", Z: "#98a79a", ...ZRED,
+		i: "#36413f", j: "#505f59", l: "#a39c86",                                 // gövde; en açığı karnın soluk derisi
+		p: "#262629", q: "#383a3f", o: "#50535a",
+		b: "#1c1e1c", c: "#302e2a", w: "#48443e", d: "#26302c", e: "#3a4640",
+		g: "#3a2620", G: "#6b3f28", s: "#6a6f6e", S: "#a7ada6" };                 // paslı sac
+	const ramps = [["x", "y", "z", "Z"], ["i", "j", "l"], ["p", "q", "o"], ["b", "c", "w"], ["d", "e"], ["R", "r"], ["g", "G"], ["s", "S"]];
+	const CH = 318, UP = -232;
+	const c = {
+		head: ["k"], headBig: { rows: [
+			"....kkkkkkk",
+			"..kkyyzzzzzkk",
+			".kyyzzzZZzzzzk",
+			".kyzzzzzzzzzzzk",
+			"kyyzzxxxxxxxxxk",
+			"kxyzxkkrrkkrrkk",
+			"kxyyzxxxxxxxxxk",
+			"kxxyyzzzzzzzzzk",
+			".kxyyzkkkkkkkkk",
+			".kxxykZkZkkZkZk",
+			"..kxxykkkkkkkkk",
+			"..kkxxyyyyyyyk",
+			"....kkkkkkkkk",
+		], anchor: [4, 11] }, torso: 14, legs: 9, shinL: 8, hipY: 20, hipW: 11, chestW: [13, 16], legW: [8, 7], shinW: [7, 7],
+		chestAngle: CH, headAngle: 78, upperAngle: UP, foreAngle: -22, farArmOffset: 10,
+		thighAngle: 78, shinAngle: 14, farThighAngle: 98, farShinAngle: 6,
+		armL: 9, armW: [7, 6], foreW: [7, 8], upperRamp: 0, foreRamp: 0,
+		handRows: [".kkkk.", "kyzZZk", "kyzzZk", "kyyzzk", "kxyyzk", ".kkkk."], farHandRows: [".kkkk.", "kxyyzk", "kxyyzk", "kxxyyk", "kxxxyk", ".kkkk."],
+		bootRows: ["kccck...", "kcccwcck", "kcccccwk", "kkkkkkkk"], farBootRows: ["kbbbk...", "kbbbcbbk", "kbbbbbck", "kkkkkkkk"], bootAnchor: [2, 1],
+		extraParts: {
+			kambur: { rows: [
+				".....gggggggg.....",
+				"...ggGGsssSSSgg...",
+				"..gGGGssssSSSSsg..",
+				".gGGGsssssssSSSsg.",
+				"gGGggGGssssggsSSsg",
+				"gGgssgGGssgSSgsssg",
+				"gGGggGGGGssggssssg",
+				"gGGGGGgGGGGGGGsssg",
+				".gGGGGGgggGGGGGsg.",
+				"..ggGGGGGGGGGGgg..",
+				"....gggggggggg....",
+			], anchor: [8, 8] },
+			govde: { rows: [                                 // gövde kemiği en çok 16 piksel olur; fıçı göğüs üstüne giydirilir
+				"....kkkkkkkk....",
+				"..kkijjjjjjjkk..",
+				".kiijjjjjjjjjjk.",
+				"kiiijjjjjjjjjjjk",
+				"kiiijjjjjjjjjjjk",
+				"kiiiijjjjjjjjjjk",
+				"kiiiiijjjjjjjjik",
+				".kiiiiijjjjjjik.",
+				".kiiiiiiijjiiik.",
+				"..kiiiiiiiiiik..",
+				"...kkkkkkkkkk...",
+			], anchor: [7, 8] },
+			karin: { rows: [".jjjj.", "jlllj", "jlRlRj", "jllllj", "jlRlRj", "jllllj", ".jllj."], anchor: [3, 2] },
+			bilek: { rows: ["gggggg", "gGsSSg", "gGssSg", "gGGssg", "gggggg"], anchor: [1, 2] },
+			gash: { rows: ["RrR", ".Rr"], anchor: [0, 0] },
+		},
+		onChest: [{ name: "govde", part: "govde", attach: ["chest", "root"], angle: 90 }, { name: "kambur", part: "kambur", attach: ["chest", "back"], angle: 40 }, { name: "gash", part: "gash", attach: ["chest", "front"] }],
+		nearHeld: [{ name: "bilek", part: "bilek", attach: ["nearFore", "mid"], angle: -90 }],
+		origin: [29, 64],
+	};
+	const { src, rig } = zombieSource("iri", 64, palette, ramps, c);
+	for (const p of ["fore", "farFore"]) src.parts[p].points.mid = [5, 0];
+	src.parts.chest.points.root = [0, 0];
+	const A = ANIM.iri;
+	sway(src, rig, A.idle, CH, UP, 2);
+	motion(src, "walk", A.walk, { template: "walk", speed: 10, stride: 10, lift: 2, bob: 1 });
+	motion(src, "hit", A.hit, { template: "hurt" });
+	const goz = (n, ek = {}) => ({ chest: 276 + n, head: 96 + n, kambur: -8, gash: { part: "karin" }, nearUpper: -304 + n, nearFore: -96, farUpper: -205 - 3 * n, farFore: -30, ...ek });
+	authored(src, rig, "idle_goz", A.idle_goz, [[goz(0), {}], [goz(-2), {}], [goz(-4), {}], [goz(-2), {}]]);
+	const adim = (yakin, uzak, n, dx = 0) => [goz(n, { nearThigh: 84 + yakin, nearShin: yakin > 6 ? 26 : 8, farThigh: 94 + uzak, farShin: uzak > 6 ? 26 : 4 }), { dx }];
+	authored(src, rig, "walk_goz", A.walk_goz, [adim(-14, 12, 0), adim(-6, 6, -3), adim(6, -6, -2), adim(12, -14, 0), adim(6, -6, -3), adim(-6, 6, -2)]);
+	const cift = (u, f, ch, hd = 78) => ({ chest: ch, head: hd, nearUpper: u, nearFore: f, farUpper: u + 8, farFore: f });
+	authored(src, rig, "attack", A.attack, [
+		[cift(-262, -40, 306), {}],
+		[cift(-325, -40, 280, 98), { dx: -1 }],
+		[cift(-348, -24, 268, 106), { dx: -2 }],
+		[cift(-300, -10, 296), {}],
+		[cift(-232, -5, 330, 64), { dx: 2 }],
+		[cift(-224, -5, 332, 62), { dx: 2 }],
+		[cift(-226, -20, 326), { dx: 1 }],
+		[cift(-230, -24, 320), {}],
+	]);
+	zombieDeath(src, rig, A.death, 9, { head: 84 });
+	return { cat: "zombies", src };
+};

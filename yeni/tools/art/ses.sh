@@ -38,8 +38,13 @@ uret demir_kapi "aevalsrc='(0.5*sin(2*PI*410*t)+0.35*sin(2*PI*1130*t)+0.25*sin(2
 uret bozulma "aevalsrc='(sin(2*PI*46*t)+0.6*sin(2*PI*92*t+0.4)+0.3*sin(2*PI*138*t))*0.6*(gte(sin(2*PI*(5.2*t-1.35*t*t)),-0.2))*lt(t,1.5)*exp(-0.7*t)+0.9*(random(0)-0.5)*exp(-15*max(0,t-1.5))*gte(t,1.5)+0.42*(random(1)-0.5)*min(1,max(0,t-1.55)*7)*exp(-1.1*max(0,t-1.7))':d=4.6" "highpass=f=36,lowpass=f=5200,afade=t=out:st=3.8:d=0.8,loudnorm=I=-21:TP=-4"
 uret yatak "aevalsrc='(0.3*sin(2*PI*(870*t+16*sin(2*PI*6*t)))*pow(sin(PI*min(1,t/0.22)),2)+0.24*sin(2*PI*(690*t+12*sin(2*PI*7*t)))*pow(sin(PI*min(1,max(0,t-0.24)/0.24)),2))*(0.6+0.4*sin(2*PI*51*t))+0.2*(random(0)-0.5)*exp(-9*t)':d=0.55" "lowpass=f=2600,loudnorm=I=-26:TP=-8"
 # 3. bölge: İri'nin adımı, ona işlemeyen mermi, projektörün dişlisi ve yanması, patlayan lastik
-uret agir_adim "anoisesrc=d=0.8:c=brown:s=31:a=1" "lowpass=f=210,volume='min(1,t*120)*exp(-7*t)*3':eval=frame,loudnorm=I=-18:TP=-2"
+uret agir_adim "anoisesrc=d=0.8:c=brown:s=31:a=1" "lowpass=f=900,volume='min(1,t*120)*exp(-7*t)*3+0.5*exp(-26*max(0,t-0.05))*gte(t,0.05)':eval=frame,equalizer=f=170:t=q:w=1:g=6,loudnorm=I=-18:TP=-2"   # telefon hoparlörü 200 Hz altını vermez
 uret sekme "aevalsrc='0.5*sin(2*PI*(2900-2600*t)*t)*exp(-13*t)+0.25*sin(2*PI*4700*t)*exp(-30*t)':d=0.45" "highpass=f=900,loudnorm=I=-22:TP=-4"
 uret disli "anoisesrc=d=1.4:c=pink:s=17:a=0.9" "highpass=f=350,lowpass=f=2900,volume='pow(abs(sin(2*PI*5.5*t)),14)*min(1,(1.4-t)*5)+0.05*(1.4-t)':eval=frame,loudnorm=I=-21:TP=-3"
 uret lamba "aevalsrc='0.4*(sin(2*PI*100*t)+0.5*sin(2*PI*200*t)+0.3*sin(2*PI*300*t))*(gt(mod(t,0.3),0.14)*lt(t,0.9)+gt(t,0.9)*exp(-2.5*(t-0.9)))':d=2" "lowpass=f=1500,loudnorm=I=-22:TP=-4"
 uret lastik "anoisesrc=d=0.9:c=white:s=23:a=1" "lowpass=f=5200,volume='lt(t,0.05)*2.5+0.35*exp(-5*t)':eval=frame,loudnorm=I=-17:TP=-2"
+# Duvara inen iki yumruk, projektörün jeneratörü (döngü), çam rüzgârında arada gıcırdayan gevşek sac (döngü)
+uret iri_vurus "aevalsrc='(0.8*sin(2*PI*(92*t+3*(1-exp(-25*t))))+0.45*sin(2*PI*231*t))*exp(-13*t)*min(1,t*500)+0.8*(random(0)-0.5)*exp(-24*t)+0.35*(random(1)-0.5)*pow(abs(sin(2*PI*17*t)),5)*exp(-6*t)':d=0.7" "lowpass=f=3400,loudnorm=I=-16:TP=-2"
+uret jenerator "aevalsrc='0.3*(1+0.2*sin(2*PI*4*t))*(0.6*sin(2*PI*100*t)+0.5*sin(2*PI*200*t+0.6)+0.3*sin(2*PI*300*t+1)+0.18*sin(2*PI*500*t))*(0.7+0.3*sin(2*PI*25*t))':d=2" "lowpass=f=1300,volume=0.8"
+ffmpeg -v error -y -i "$G/ambience/amb_wind.ogg" -f lavfi -i "aevalsrc='0.10*(sin(2*PI*(610*t+30*sin(2*PI*0.9*t)))+0.5*sin(2*PI*(1220*t+60*sin(2*PI*0.9*t))))*(0.6+0.4*sin(2*PI*37*t))*(pow(sin(PI*min(1,max(0,t-5)/0.9)),2)+0.6*pow(sin(PI*min(1,max(0,t-6.4)/0.6)),2)+0.8*pow(sin(PI*min(1,max(0,t-14.2)/1.1)),2))':d=20" \
+	-filter_complex "[1]lowpass=f=2200,aecho=0.7:0.5:120|210:0.3|0.2,atrim=0:20[a];[0][a]amix=inputs=2:duration=first:normalize=0" -ar 44100 -ac 1 -c:a libvorbis -q:a 4 "$C/amb_cam.ogg"

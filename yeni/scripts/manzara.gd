@@ -55,6 +55,9 @@ var agir := 0.0
 ## Gökyüzünü örten yağmur bulutu, 0..1; yuva patlayınca açılır.
 var kapali := 0.0
 var yagisli := false
+## Bölgenin kendi havası (`Bolge.hava`, `Bolge.hava_pus`).
+var hava := Color(0, 0, 0, 0)
+var hava_pus := 1.0
 ## Uzak pencere yanıyor mu; yalnız yeri yazılmış bölgede kurulur.
 var uzak_isik := false
 var _uzak: Sprite2D
@@ -112,7 +115,7 @@ func _ready() -> void:
 			continue
 		var m := ShaderMaterial.new()
 		m.shader = KATMAN
-		m.set_shader_parameter("pus", k[3])
+		m.set_shader_parameter("pus", k[3] * hava_pus)
 		m.set_shader_parameter("alfa", k[6])
 		m.set_shader_parameter("dip_pus", 0.25 if float(k[3]) > 0.0 else 0.0)
 		m.set_shader_parameter("boy", s.texture.get_height())
@@ -139,6 +142,12 @@ func uzak_isik_kur(yer: Rect2) -> void:
 func _ortu(c: Color, pay: float) -> Color:
 	var g := c.get_luminance()
 	return c.lerp(Color(g * KAPALI_RENK.r, g * KAPALI_RENK.g, g * KAPALI_RENK.b, c.a), kapali * pay)
+
+
+## Bölgenin havası: aynı açıklıkta `hava` rengine çekilir.
+func _havala(c: Color, pay: float) -> Color:
+	var g := c.get_luminance()
+	return c.lerp(Color(g * hava.r, g * hava.g, g * hava.b, c.a), hava.a * pay)
 
 
 func kenar(tur: StringName) -> ShaderMaterial:
@@ -224,12 +233,12 @@ func saat_ver(saat: float) -> void:
 	c = _ortu(c, 0.6) * ortu
 	_karart.color = c
 	_gok.set_shader_parameter("top", _ortu(SAATLER.color_at(SAATLER.sky_top, saat), 0.85) * ortu)
-	_gok.set_shader_parameter("mid", _ortu(SAATLER.color_at(SAATLER.sky_mid, saat), 0.85) * ortu)
+	_gok.set_shader_parameter("mid", _havala(_ortu(SAATLER.color_at(SAATLER.sky_mid, saat), 0.85), 0.5) * ortu)
 	_gok.set_shader_parameter("horizon", _ortu(SAATLER.color_at(SAATLER.sky_horizon, saat), 0.8) * ortu)
 	_gok.set_shader_parameter("sun", SAATLER.value_at(SAATLER.sun, saat) * (1.0 - agir * 0.8) * (1.0 - kapali))
 	_gok.set_shader_parameter("stars", SAATLER.value_at(SAATLER.stars, saat) * (1.0 - kapali))
 	var isik := _ortu(SAATLER.color_at(SAATLER.light_color, saat), 0.75) * ortu
-	var pus := (_ortu(SAATLER.color_at(SAATLER.haze_color, saat), 0.85) * ortu).lerp(KASVET_RENK * isik, kasvet * 0.75)
+	var pus := (_havala(_ortu(SAATLER.color_at(SAATLER.haze_color, saat), 0.85), 1.0) * ortu).lerp(KASVET_RENK * isik, kasvet * 0.75)
 	for i in _katmanlar.size():
 		var m := _katmanlar[i].material as ShaderMaterial
 		if m == null:

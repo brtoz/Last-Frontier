@@ -529,13 +529,13 @@ Yerler, bedeller, geceler ve sözler `data/bolge3.tres`, İri ile projektörün 
 ### Bir bakışta
 - **Yuva doğuda** (x=1700, yer altı kapısı), araç batıda **hangarda** (x=-2150). Geceler iki yandan gelir ve her gece bir yan daha ağırdır.
 - Gelen kişi **Kemal**, yenilik **projektör**, tehlike **İri**, sonda Kemal'in onardığı **kamyon**.
-- Çamlar, paslı hangar, gözetleme kuleleri, terk edilmiş askeri kontrol noktası. Yağmur yoktur, hava kuru ve puslu altındır.
+- Çamlar, paslı hangar, gözetleme kuleleri, terk edilmiş askeri kontrol noktası. Yağmur yoktur, hava kuru ve soğuktur: göğün ortası ve uzak pus çelik yeşiline çekilir, ufuk soluk altın kalır.
 
 ### Varış
 Minibüs batıdan gelir, çivili şeritte önce ön, sonra arka lastiği patlar ve x=-960'ta kalır; orada **ilk enkaz** olur, sökülür. Gün işlemez, ilk dokunuş kısaltır. Leyla, Ece, lider ve gelenler iner; ateşin başında bekleyenin kuralı 2. bölgedekidir (kimse gelmezse üç kişi).
 
 ### Kemal
-1. Ece ilk gün hangara yürür: "Hangarda biri çekiç sallıyor." Aralıktan sarı ışık sızar. Kapı 2 hurdayla açılır; kamyon ve arkadaki hurdalık o zaman görünür, o zaman ödenir.
+1. Ece ilk gün hangara yürür: "Hangarda biri çekiç sallıyor." Aralıktan sarı ışık sızar. Işık arada kaynak gibi çakar, iki çekiç vuruşu duyulur. Kapı 2 hurdayla açılır; kamyon ve arkadaki hurdalık o zaman görünür, o zaman ödenir.
 2. Lider yanındaysa konuşur: "Bu kamyon yürür. Bana parça lazım."; kontrol kulübesinin önünde durup "Bizi değil, orayı bekliyorlardı."
 3. Eve varınca **projektör yeri** açılır (x=-112). Hiç gidilmezse 3. günün sabahı kendisi gelir.
 4. Vurulmaz, nüfusa sayılmaz, koltuk tutmaz; araca kendisi biner ve sonraki bölgelere de gelir. Evi projektörün yanıdır.
@@ -549,7 +549,7 @@ Minibüs batıdan gelir, çivili şeritte önce ön, sonra arka lastiği patlar 
 - Kurulmadan da bölge biter; ışık savunmayı kolaylaştırır, kilit değildir.
 
 ### İri
-Duvarlara yürür, insan kovalamaz. Bir vuruşu dört zombininki kadardır (2 sn'de bir, ışıkta 3,2 sn'de bir); duvarı kırınca 4 sn soluklanır. **Karanlıkta mermi seker** (kıvılcım ve çınlama): 32 isabet ister. **Işıkta eliyle gözünü kapatır**, savunmasızdır: 8 isabet. Gündüz de savunmasızdır. İlk kez 3. gece görünür; ışık öbür yana bakıyorsa ya da projektör yoksa Kemal seslenir: "Işığı ona çevir!"
+Duvarlara yürür, insan kovalamaz. Bir vuruşu dört zombininki kadardır (2 sn'de bir, ışıkta 3,2 sn'de bir; iki yumruğu 0,33 sn havada kalır, indiği an duvar sarsılır); duvarı kırınca 4 sn soluklanır. **Karanlıkta mermi seker** (kıvılcım ve çınlama): 32 isabet ister. **Işıkta eliyle gözünü kapatır**, savunmasızdır: 8 isabet. Gündüz de savunmasızdır. İlk kez 3. gece görünür; ışık öbür yana bakıyorsa ya da projektör yoksa Kemal seslenir: "Işığı ona çevir!"
 
 ### Geceler
 | Zombi sayısı, gece | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -589,9 +589,19 @@ Duvarlara yürür, insan kovalamaz. Bir vuruşu dört zombininki kadardır (2 sn
 Sürüm 3 kalır; iki alan eklendi: `projektor` (yönü) ve `arac` listesinin sonunda ödenmiş parça sayısı. Alanı olmayan eski kayıtlar açılır. **2.2.0'ın 2. bölge sonu kaydı "Devam" ile 3. bölgeyi varışından başlatır.** Gidişte 4. bölgeye giriş yazılır (`gelenler = ["leyla", "kemal"]`, `ogrenilen = ["RE", "PR"]`). "Devamı gelecek." artık 3. bölgenin sonundadır.
 
 ### Görünüş ve ses
-Dil 17. bölümdekidir: koyu çam yeşili, haki sac ve pas. Işık huzmesi pikseldir, nokta ışık değildir (kare süresi). İri 96 piksellik karede, insanların bir buçuk katıdır; gözleri karanlıkta parlar, ışıkta kapanır. Yeni sesler: ağır adım, seken mermi, dişli, yanan lamba, patlayan lastik.
+Dil 17. bölümdekidir: koyu çam yeşili, haki sac, beton. **Turuncu yalnız insandadır** (Kemal'in tulumu, ateş, amblem); pas koyu kahvedir. Havada yaprak değil seyrek çam iğnesi süzülür. Bunlar `Bolge.hava`, `hava_pus` ve `yaprak` alanlarıdır; boş bırakan bölge değişmez.
 
-Üreten: `tools/art/kontrol.py`, `ses.sh`.
+- **Projektör:** kurulurken kafa ayağın dibinde yatar, ayak bitince yukarı çekilir. Kafanın üç karesi vardır (yandan, üç çeyrek, bize dönük): dönüş ve **baktığı yan gündüz de** okunur. Sönükken cam koyudur, yanınca bembeyaz olur, jeneratör uğuldar.
+- **Huzme** tek çizimdir; `shaders/huzme.gdshader` içinde dünyaya bağlı sis sürükler ve toz parlatır. Nokta ışık değildir. Figürlerin ardından geçer; içine giren figürün kendi rengi açılır (`Figur.ISIKTA`), böylece siluet okunur.
+- **İri** 96 piksellik karededir, insanların bir buçuk katıdır; sırtına ve bileklerine sac kaynamıştır. Karanlıkta kapanık yürür, gözleri parlar, mermi sacdan beyaz çizgilerle seker. Işıkta geri yaslanır, ön koluyla gözünü kapatır, karnı açılır.
+- **Kemal:** kır saç ve bıyık, alnında sarı gözlük, kahverengi gömlek, turuncu askılı tulum, elinde ingiliz anahtarı; durur, yürür, çalışır, gösterir, oturur.
+- **Yer altı kapısı:** betonun üstünde silik amblem; patlayınca ardında ikinci, sağlam kapı ve parlak amblem kalır.
+- **Kayıptan varışa:** "Yeniden" denince yıkıntı 0,5 sn'de bütünüyle kararır, sonra gelinen yol açılır (her bölgede).
+- **Mola:** ufukta altı turuncu yanan bacalar (`mola_ufku`) sıradaki bölgenin sessiz işaretidir.
+- **Sesler:** ağır adım, duvara inen yumruk, seken mermi, dişli, yanan lamba, jeneratör, patlayan lastik; gündüz sesi çam rüzgârı ve arada gıcırdayan sac (`gunduz_sesi`). Süreleri ve düzeyleri ölçüldü, **kulakla dinlenmedi**.
+- **Kare süresi** (aynı kadro, 1280x720, yazılımsal çizim, iki ölçümün iyisi; bölge 1, 2, 3): gündüz 16,4 / 16,1 / 15,1 ms, gece 20,1 / 20,3 / 19,8 ms; huzme ve iki İri ekrandayken 21,0 ms. Telefonda ölçülmedi.
+
+Üreten: `tools/art/kontrol.py`, `karakter.sh kemal iri` (kareler `brute_*`), `ses.sh`. Ekranlar: `tests/foto`, `sahne=b3_`.
 
 ### Ölçüm
 Ölçen `tests/surucu`. Hedef (karar 128 ve 129): acemi ilk denemede yaklaşık %70 bitirsin, kayıp tek geceye yığılmasın. Sürücü projektörü kurar ve çevirir: iyi oyuncu akşam işaretini ve İri'nin yanını hep, izci beşte dört, acemi yarı yarıya fark eder.
@@ -606,4 +616,5 @@ Dil 17. bölümdekidir: koyu çam yeşili, haki sac ve pas. Işık huzmesi pikse
 - **Kayıplar güne göre** (baskın günü ya da gecesi): 3. gün 4, 4. gün 16, 5. gün 16, 6. gün 1.
 - **Gelene göre:** iki kişi 5/9, üç 6/9, dört 89/119. Silahsız gelen 4/6, tek silahlı 21/33, iki 49/60, üç 22/32. Az kişiyle gelen yine daha çok zorlanır; örnek küçüktür.
 - 2. bölgenin %78'iyle fark hata payının içindedir: "biraz daha zor" olduğu bu ölçümle kesin söylenemez.
+- Görünüş işinden sonra (İri'nin ilk vuruşu 0,33 sn geç iner) aynı 20 tohumda acemi 14/20, öncesi 16/20: fark ayırt edilemeyecek kadar küçük örnektir, hedefin (%70) çevresindedir.
 - Sürücü ekranı görmez; akşam işaretlerinin anlaşılıp anlaşılmadığını ancak telefondaki deneme söyler.
