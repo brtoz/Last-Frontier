@@ -496,14 +496,14 @@ Dil 17. bölümdekidir; fark malzeme ve havadadır. 1. bölgenin çizimleri değ
 
 | Sürücü ve giriş | Giden | Gün | Dakika |
 |---|---|---|---|
-| iyi, bir silahlı bir çekiçliyle | 6/6 | 4-5 | 16-20 |
-| izci, aynı giriş | 6/6 | 4-5 | 16-20 |
-| acemi, üç kişi ve 12 hurda | 11/12 | 5-7 | 21-30 |
-| acemi, tek başına ve 18 hurda | 6/12 | en sık 6 | 24-27 |
-| *acemi, 1. bölge (karşılaştırma)* | *9/12* | *6-9* | *23-36* |
+| iyi, 1. bölgeden kesintisiz (tohum 1-6) | 6/6 | 4-5 | 15-20, ortanca 16 |
+| izci, 1. bölgeden kesintisiz (tohum 1-6) | 6/6 | 4-5 | 15-20, ortanca 20 |
+| acemi, 1. bölgenin gerçek çıkışlarıyla (tohum 1-60) | 35/60 | 5-6 | 19-26, ortanca 21 |
+| acemi, kimsesiz, çanta 0 ya da 4 | 7/10 | 6-7 | 26-30 |
+| *acemi, 1. bölge (karşılaştırma, tohum 1-60)* | *49/60* | *7-9* | *23-48, ortanca 32* |
 
-- **Zorluk ortadadır, belirgin biçimde daha zor değil:** acemi 24'te 17 bitirir, 1. bölgede 12'de 9. Yanında kişi getiren rahat, tek gelen zorlanır. Kayıpların çoğu 4. gecededir.
-- Denenen iki öteki ayar daha kolaydı: 4. gece 11/7 ile üç kişiyle gelen 12/12; 12/8 ve her gece ikişer artışla üç kişiyle 12/12, tek başına 8/12. Ayar yeri `sonraki_yuva` ve `sonraki_arac`.
-- İyi oyuncuda süre 20 dakikalık hedefin biraz altında kalır; gerçek oyuncu bakınıp durduğundan uzaması beklenir, ölçülmedi.
-- 1. bölgeden kesintisiz devam: iyi, izci ve acemi ikişer koşuda (tohum 2-3) iki bölgeyi de bitirdi, 6/6.
+- "Gerçek çıkış": aceminin 1. bölgeyi bitirdiği on ayrı durum (1-4 kişi, 18-20 hurda), altışar kez. Eski sayılarla (4. gece 14/9, `gelen_ek` yok) aynı girişler 10'da 10 bitiyordu: kalabalık gelen için 2. bölge 1. bölgeden kolaydı.
+- **Şimdi 1. bölgeden daha zor:** acemi %82 yerine %58 bitirir. Tek kişiyle gelen 12'de 6, daha kalabalık gelen 48'de 29. Bitirenin süresi yine de kısadır, çünkü araç yerleşimin kapısındadır.
+- **Kayıplar tek yerde toplanır:** 25 kaybın 23'ü 4. gecededir. Telefonda ani gelirse ayar yeri `sonraki_yuva`, `sonraki_arac` ve `gelen_ek`. Denenen: 14/9 ve (0,7; 0,5) ile 20'de 15; 16/11 ile 20'de 12 (seçilen).
+- İyi oyuncuda süre 20 dakikalık hedefin altında kalır; gerçek oyuncu bakınıp durduğundan uzaması beklenir, ölçülmedi.
 - Sürücü ekranı görmez; anlaşılırlığı telefondaki deneme söyler.
