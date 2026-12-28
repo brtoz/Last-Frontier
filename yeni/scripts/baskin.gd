@@ -5,6 +5,10 @@ extends Node2D
 ## araba yoldayken gece basarsa dönülür; fıçı ertesi sabah yine direğin dibindedir.
 
 enum {YOK, TOPLAN, YURU, AGIZ, FITIL, DONUS}
+## Sırada yürüyenlerin arası.
+const ARALIK := 24.0
+## Fitilin yolu: tapadan arabanın arkasına. Ucu buradan tapaya doğru yanar.
+const FITIL_YOLU: Array[Vector2] = [Vector2(7, -38), Vector2(3, -41), Vector2(-3, -40), Vector2(-6, -34), Vector2(-7, -24), Vector2(-12, -14), Vector2(-20, -6), Vector2(-30, -2)]
 
 var oyun: Oyun
 var evre := YOK
@@ -24,8 +28,17 @@ var _cikacak := 0
 var _cikan := 0
 var _son_cikis := -99.0
 var _basardi := false
-var _araba := Resim.dur("dunya/fici_araba")
+var _araba := Resim.dur("dunya/fici_araba", 2)
 var _kivilcim: CPUParticles2D
+## Direğe çekilen bez: 0 aşağıda, 1 tepede. Yuva yok olunca orada kalır.
+var _bayrak := Sprite2D.new()
+var _cekili := 0.0
+## Yürüyen takımın taşıdığı fenerler (birinci, üçüncü, beşinci silahlıda).
+var _fenerler: Array[Sprite2D] = []
+var _teker := 0.0
+## Yanan fitil: fıçının tapasından geriye uzanan ip; kalan boyu yanarak kısalır.
+var _fitil := Node2D.new()
+var _fitil_isik: Sprite2D
 var _direk: Yapi
 
 
@@ -36,6 +49,28 @@ func kur(o: Oyun) -> void:
 	z_index = 1
 	_araba.position = Vector2(-2, 1)
 	add_child(_araba)
+	o.manzara.kasvette_yan(o.manzara.lamba(_araba, Vector2(-14, -30), 64, Color("f5a942"), 0.55))
+	var asili := Resim.dur("dunya/fener")
+	asili.position = Vector2(-14, -26)
+	o.manzara.isiksiz(asili)
+	_araba.add_child(asili)
+	_fitil.draw.connect(_fitil_ciz)
+	add_child(_fitil)
+	_fitil_isik = o.manzara.lamba(_fitil, Vector2.ZERO, 58, Color("ffcf6a"), 0.0)
+	_bayrak.texture = load("res://assets/yapi/bayrak.png")
+	_bayrak.hframes = 3
+	_bayrak.centered = false
+	_bayrak.position.x = 2
+	_bayrak.visible = false
+	_direk.add_child(_bayrak)
+	for i in 3:
+		var f := Resim.dur("dunya/fener")
+		f.z_index = 1
+		f.visible = false
+		o.manzara.isiksiz(f)
+		o.manzara.kasvette_yan(o.manzara.lamba(f, Vector2(0, -4), 36, Color("f5a942"), 1.0))
+		o.add_child(f)
+		_fenerler.append(f)
 	odeme = Odeme.yap(&"fitil", o.B.bedel[&"fitil"], -66, _yakilir, _odendi)
 	odeme.z_as_relative = false
 	add_child(odeme)
@@ -76,6 +111,7 @@ func basla() -> void:
 	_cikan = 0
 	_basardi = false
 	oyun.ses.cal(&"duduk", position.x)
+	oyun.ses.cal(&"bayrak", position.x)
 	oyun.olay.emit(&"baskin", &"")
 
 
@@ -92,10 +128,8 @@ func _physics_process(dt: float) -> void:
 	visible = fici_var()
 	if oyun.vitrin or oyun.bitti:
 		return
-	if fici_var():
-		_direk._ana.frame = 0 if evre == YOK else 1 + int(oyun.gecen * 4.0) % 2
-	elif _direk.seviye > 0:
-		_direk._ana.frame = 0
+	_bayrak_isle(dt)
+	_fener_isle()
 	if evre == YOK:
 		return
 	_t += dt
@@ -116,6 +150,11 @@ func _physics_process(dt: float) -> void:
 			if _t > oyun.A.fitil_kendi:                     # liderin hurdası yok: bir silahlı kendisi yakar
 				_yak()
 		FITIL:
+			_fitil.queue_redraw()
+			_fitil_isik.position = _fitil_ucu()
+			if _kivilcim != null:
+				_kivilcim.position = _fitil_isik.position
+			oyun.manzara.lamba_gucu(_fitil_isik, 0.8 + 0.5 * _t / oyun.A.fitil_suresi + 0.25 * sin(_t * 43.0))
 			if _t >= oyun.A.fitil_suresi:
 				_patlat()
 		DONUS:
@@ -135,6 +174,7 @@ func _yuru(dt: float) -> void:
 	var yol_acik := oyun.zombi_yakin(position.x, oyun.A.araba_engel) == null
 	if yol_acik and _bekle <= 0.0 and iten != null and absf(iten.position.x - _iten_yeri()) < 12.0:
 		position.x += oyun.A.araba_hizi * dt
+		_yuvarla(oyun.A.araba_hizi * dt)
 	if not _uyandi and position.x > oyun.B.yuva_x - 60.0 - oyun.A.yuva_uyanma:
 		_uyandi = true
 		_cikacak = oyun.B.yuvadan(oyun.gun)
@@ -154,6 +194,42 @@ func _lideri_bekle(dt: float, uzak: float) -> void:
 	if _bekle > oyun.A.lider_bekle:
 		oyun.dusur(_direk.position.x, oyun.B.bedel[&"BA"], 0.0, -40.0)
 		_don()
+
+
+## Çekilince ipte yükselir; başarısız dönüşte iner.
+func _bayrak_isle(dt: float) -> void:
+	var tepede := _direk.seviye > 0 and (oyun.yuva_yok or evre in [TOPLAN, YURU, AGIZ, FITIL])
+	_cekili = move_toward(_cekili, 1.0 if tepede else 0.0, dt / 1.1)
+	_bayrak.visible = _cekili > 0.0
+	_bayrak.position.y = roundf(lerpf(-44.0, -107.0, _cekili))
+	_bayrak.frame = int(oyun.gecen * 5.0) % 3
+
+
+## Kayıttan açılınca: yuva yoksa bez zaten tepededir.
+func bayrak_koy() -> void:
+	_cekili = 1.0 if oyun.yuva_yok else 0.0
+
+
+func _fener_isle() -> void:
+	for i in _fenerler.size():
+		var f := _fenerler[i]
+		f.visible = evre != YOK and i * 2 < uyeler.size() and is_instance_valid(uyeler[i * 2])
+		if f.visible:                                       # belinde, adımla hafif sallanır
+			var k := uyeler[i * 2]
+			var salla := 1.0 if k.cizim.animation == &"walk" and k.cizim.frame % 3 == 0 else 0.0
+			f.position = k.position + Vector2(k.cizim.position.x - k.yon * 9.0, -14.0 - salla)
+
+
+## Araba ilerledikçe teker döner, kasa sekerek gider, ara ara gıcırdar.
+func _yuvarla(yol: float) -> void:
+	var once := _teker
+	_teker += yol
+	_araba.frame = int(_teker / 5.0) % 2
+	_araba.position.y = 0.0 if fmod(_teker, 34.0) < 4.0 else 1.0
+	if int(_teker / 78.0) != int(once / 78.0):
+		oyun.ses.cal(&"gicir", position.x, oyun.zar.randf_range(0.9, 1.1))
+	if int(_teker / 26.0) != int(once / 26.0):
+		oyun.kirinti(Vector2(position.x + 8.0, -1), [Color("87664a"), Color("6b4e38")], 2, 24.0)
 
 
 func _iten_sec() -> void:
@@ -181,8 +257,11 @@ func _yuva_bosalt() -> void:
 	if not _uyandi or evre not in [YURU, AGIZ] or _cikan >= _cikacak or oyun.gecen < _son_cikis + oyun.A.yuva_ara:
 		return
 	_son_cikis = oyun.gecen
-	oyun.zombi_yap(oyun.B.yuva_x, &"kosan" if _cikan % 3 == 2 else &"yuruyen").yuvadan = true
+	var z := oyun.zombi_yap(oyun.B.yuva_x, &"kosan" if _cikan % 3 == 2 else &"yuruyen")
+	z.yuvadan = true
+	z.belir()
 	_cikan += 1
+	oyun.yuva_gozu(1.0 - float(_cikan) / _cikacak)
 
 
 ## Fitil ancak yuva boşalınca ödenir: ağızdaki çatışma atlanamaz.
@@ -200,11 +279,11 @@ func _yak() -> void:
 	_t = 0.0
 	iten = null
 	var tw := create_tween().set_loops(int(oyun.A.fitil_suresi))
-	tw.tween_callback(func() -> void: oyun.ses.cal(&"fitil", position.x))
+	tw.tween_callback(func() -> void: oyun.ses.cal(&"fitil", position.x, 1.0 + 0.09 * _t))  # yaklaştıkça tizleşir
 	tw.tween_interval(1.0)
 	_kivilcim = CPUParticles2D.new()
-	_kivilcim.position = Vector2(9, -38)
-	_kivilcim.amount = 16
+	_kivilcim.position = FITIL_YOLU[-1]
+	_kivilcim.amount = 22
 	_kivilcim.lifetime = 0.5
 	_kivilcim.direction = Vector2(0, -1)
 	_kivilcim.spread = 60.0
@@ -218,8 +297,30 @@ func _yak() -> void:
 	oyun.olay.emit(&"fitil", &"")
 
 
+## Fitilin yanmamış boyu, yolun parçası cinsinden.
+func _fitil_boyu() -> float:
+	return clampf(1.0 - _t / oyun.A.fitil_suresi, 0.0, 0.999) * (FITIL_YOLU.size() - 1)
+
+
+func _fitil_ucu() -> Vector2:
+	var u := _fitil_boyu()
+	return FITIL_YOLU[int(u)].lerp(FITIL_YOLU[int(u) + 1], u - int(u))
+
+
+func _fitil_ciz() -> void:
+	if evre != FITIL:
+		return
+	var uc := _fitil_ucu()
+	var tam := int(_fitil_boyu())
+	for i in tam + 1:
+		_fitil.draw_line(FITIL_YOLU[i], uc if i == tam else FITIL_YOLU[i + 1], Color("bab089"), 1.0)
+	_fitil.draw_rect(Rect2(uc - Vector2(1, 1), Vector2(3, 3)), Color("ffe9a0"))
+
+
 func _patlat() -> void:
 	_kivilcim.queue_free()
+	_fitil.queue_redraw()
+	oyun.manzara.lamba_gucu(_fitil_isik, 0.0)
 	_basardi = true
 	evre = DONUS
 	oyun.yuvayi_yik(position.x)
@@ -228,6 +329,7 @@ func _patlat() -> void:
 func _don() -> void:
 	evre = DONUS
 	iten = null
+	oyun.yuva_yatisti()
 	oyun.olay.emit(&"baskin_dondu", &"")
 
 
@@ -248,12 +350,12 @@ func yonet(k: Kisi, dt: float) -> bool:
 			var telas := not _basardi or oyun.gece or oyun.akin_var()
 			k.yola(150.0 * k.yan, dt, oyun.A.kacis_hiz if telas else oyun.A.koylu_hiz)
 		FITIL:
-			k.yola(oyun.B.yuva_x - 420.0 - 18.0 * uyeler.find(k), dt, oyun.A.kacis_hiz)
+			k.yola(oyun.B.yuva_x - 420.0 - ARALIK * uyeler.find(k), dt, oyun.A.kacis_hiz)
 		_:
 			var yer := _iten_yeri()
 			if k != iten:
 				var i := uyeler.find(k)
-				yer = position.x + (34.0 + 20.0 * i if evre != AGIZ else -56.0 - 20.0 * i)   # ağızda arabanın arkasına geçerler
+				yer = position.x + (ARALIK * i + 36.0 if evre != AGIZ else -56.0 - ARALIK * i)   # ağızda arabanın arkasına geçerler
 			if k.yola(yer, dt, oyun.A.baskin_hizi):
 				k.bak(-1 if _bekle > 0.0 else 1)
 	return true

@@ -293,7 +293,7 @@ Komutlar:
 - `yeni/tools/export_apk.sh [çıktı.apk]`: telefonda denemek için debug imzalı APK. Paket adı `com.sonsinir.yeni`, eski oyunun yanına kurulur.
 
 ## 17. Görünüş dili
-Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (33 an; `olc=1` kare süresini de yazar).
+Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (41 an ve ara kareler; `olc=1` kare süresini de yazar).
 
 - **Boşluk:** ön ağaçlar ikili üçlü kümelerdir, kümeler arası 380-640 px. Arkadaki orman sırası 2048 px'te bir ağaçlık, bir açıklıktır; açıklık yerleşimin, aracın ve yuvanın arkasına düşer. Elektrik hattı, direk, tel, çit ve ön plandaki tümsek yoktur. Ön plan otları zemin çizgisini aşmaz.
 - **Tek ahşap dili:** kulübe, büyük ev, tezgâh ve duvar aynı yuvarlak tomruk ve sivri kazıktır.
@@ -301,9 +301,10 @@ Komutlar:
 - **Hava:** yer sisi sabah kalın, öğlen incedir. Yuvaya yaklaştıkça pus soğur, kuş sesi yerini rüzgâra bırakır.
 - **Hurda:** dişli, somun, bükük boru. Yerde ara ara parlar, sekerken ses çıkarır. Çanta ağzı açık bir torbadır, hurda ağzından yığılır.
 - **Yaşam:** düşen yaprak, eşinen ve ürküp kalkan kuşlar, akşam geçen sürü, ateşin kıvılcımı. Hiçbiri kurala karışmaz.
-- **Üst üste binme:** yan yana duranların yalnız çizimi 17 px (zombiler 18 px) aralanır; kurallar gerçek yeri kullanır.
+- **Üst üste binme:** yan yana duranların yalnız çizimi 20 px (zombiler 18 px) aralanır; kurallar gerçek yeri kullanır. Duran lider ve arabayı iten yerinde kalır, ötekiler onlara yer açar; kişinin ödeme yuvası da çizimiyle kayar. Yan yana yürüyenler ayrı adımda başlar.
+- **Söz ve yuva:** konuşma balonu açık ödeme yuvalarının üstüne çıkar, onları örtmez.
 - **Ses:** gündüz müziği bir kez çalar, 38 sn susar. Zombi yola çıkınca o yandan çalı hışırtısı gelir.
-- **Kare süresi:** yazılım çizicide (llvmpipe, 2 iş parçacığı) eski 1.6.1 24-41 ms, yeni oyun 26-42 ms; ortalamalar aynı (yaklaşık 31 ms). En ağır an gece çatışmasıdır. Duvar fenerleri bu yüzden nokta ışık değil, yalnız hâledir. Telefonda ölçülmedi.
+- **Kare süresi:** yazılım çizicide (llvmpipe, 2 iş parçacığı) eski 1.6.1 24-41 ms, yeni oyun 26-42 ms; ortalamalar aynı (yaklaşık 31 ms). En ağır an gece çatışmasıdır. Duvar fenerleri bu yüzden nokta ışık değil, yalnız hâledir. Bölgenin sonuna kadarki sürüm aynı koşulda 2.0.0 denemesiyle yan yana ölçüldü: ortak 24 anda ortalama 31,1 ms (eski 32,4), baskın anları 38-39 ms, patlamanın en ağır karesi 42 ms; en ağır an hâlâ gece çatışması (41 ms). Telefonda ölçülmedi.
 
 ## 18. 3. günden gidişe
 **Yol doğuya gidiyor, zombi yuvası yolun üstünde.** Araç batıda bozuk duruyor. Yuva patlayınca hem doğu susar hem yol açılır; araç onarılınca yerleşimin içinden geçip o delikten çıkar. Yeni düğme yoktur: her şey öde düğmesi ve yürümekle olur.
@@ -359,6 +360,24 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 | 9 | Araca oturunca | "Dört kişilik yer var." |
 | 10 | Araç yerleşimden çıkarken | "Ateşi söndürmezler, değil mi?" |
 
+### Görünüş ve ses
+Çizimler `tools/art/olaylar.py`, sesler `tools/art/ses.sh` içinde üretilir; hepsi 17. bölümdeki dilledir.
+
+| An | Görünen | Duyulan |
+|---|---|---|
+| Bayrak | Turuncu bez ipte yükselir; başarısız dönüşte iner, yuva yok olunca tepede kalır | Düdük, bez çırpması |
+| Yürüyüş | 24 px arayla sıra, bir atlayarak üç fener; arabada asılı fener, dönen teker | Teker gıcırtısı |
+| Yuvaya yaklaşma | Pus koyuldukça fenerler gündüz de yanar | Kuş susar, rüzgâr |
+| Yuva uyanır | Gökyüzü ağırlaşır, kemerden toprak dökülür. Altı çift göz yanar; zombi çıktıkça söner, **hepsi sönünce yuva boşalmıştır**. Çıkan karanlıktan ışığa gelir | Uzun uğultu, müzik susar |
+| Fitil | İp uçtan tapaya doğru yanarak kısalır. Lider 700 px içindeyse kamera yuvaya döner: patlama kaçarken de görünür | Cızırtı, her saniye biraz tiz |
+| Patlama | Beyaz an, ateş topu, iki yana süren toz, savrulan hurda, 0,6 sn sönen sarsıntı, kuşlar kalkar | Patlama, sonra 1,8 sn sessizlik |
+| Sonrası | Duman yükselir; yerde is ve kor, kopmuş kömür gövdeler, 34-60 sn yanan üç küçük alev. Hava 5 sn'de açılır, bir kuş sürüsü geçer | Müzik döner |
+| Onarım | İşin parçası arabanın arkasında durur: teker ve kriko, motor ve takım çantası, iki cam. Çekiç kıvılcım çıkarır, kasa titrer. Motor bitince egzoz bir kez öksürür, cam bitince farlar kırpışıp yanar | Takılma sesi, sonunda kalkış |
+| Binme | Kişi basamağa çıkar, kasa yaylanır, başı camda yükselir. Ece ile lider ön kabindedir | Kapı |
+| Gidiş | Farlar kırpışıp açılır, motor 1,1 sn ısınır, egzoz ve teker tozu | Kapı, motor, iki kısa korna |
+
+**Uygulama simgesi:** ormanda fenerini kaldırmış, turuncu atkılı lider (eski oyunun simgesi çit önünde ateştir). Arka, ön ve tek renk katmanları vardır; `olaylar.simge`.
+
 ### Kayıt
 - Kayıtta `surum` (2) ve `bolge` alanı vardır. 2.0.0 denemesinin kaydı (sürüm 1), "Burada kal" sonrası da dahil, açılır ve oyun oradan sürer.
 - Kontak ödenince kayıt **2. bölgeye giriş durumu** olur: `{surum = 2, bolge = 2, giris = {yolcular = [roller], canta, gun, gecen}}`. Eski yerleşim saklanmaz. `data/bolge2.tres` eklenince Devam bu durumla 2. bölgeyi başlatır; o güne kadar kapanış sahnesini açar.
@@ -373,6 +392,7 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 | izci | 12/12 | 0 | 6 | 23 |
 | acemi | 45/60 | 15 (4'ü 3. gecede ya da öncesinde) | en sık 7-9 | 28 / 33 / 41 (ilk %10 / ortanca / %90) |
 
+- Görünüş turundan sonra yeniden koşuldu (sıra aralığı 20 yerine 24 px): iyi 5/5, izci 5/5, acemi 47/60. Denge aynı kaldı.
 - **Baskın:** 5 silahlıyla iyi ve izci 24'te 24 tutturur, kimse düşmez. Acemi 52 baskının 47'sini tutturur, baskın başına 0,4 kişi düşer.
 - Fitil ilk hâlinde yuva boşalmadan ödenebiliyordu; araba durmadan ağza varıyor, 53 baskında kimse düşmüyordu. Ayar yeri: `yuva_dalga` ve `yuva_ara`. 12 zombi ve 1,0 sn'de aceminin baskını 18'de 5'e iniyor.
 - Aceminin kayıplarında çoğu kez çanta doluydu ama kampta bekleyen 3-4 kişi alınmamıştı; kapının dışına gelen kişi bunun için eklendi (24 koşuda 9 kayıp, 30 koşuda 4'e indi; ardından baskın zorlaştı).

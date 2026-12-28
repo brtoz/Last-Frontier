@@ -10,6 +10,8 @@ var _kilit := 0.0
 ## Yan yana duranlar üst üste binmesin diye çizimin kayması; kurallar `position`ı kullanır, bunu değil.
 var kayma := 0.0
 var _golge := Sprite2D.new()
+## Yürüyüşün ilk karesi: yan yana gidenler aynı anda adım atmasın.
+var _adim_faz := 0
 
 
 func kur(o: Oyun, tur: StringName) -> void:
@@ -21,6 +23,7 @@ func kur(o: Oyun, tur: StringName) -> void:
 	_golge.show_behind_parent = true
 	add_child(_golge)
 	add_child(cizim)
+	_adim_faz = o.get_child_count() * 4
 	cizim.speed_scale = o.zar.randf_range(0.92, 1.08)
 
 
@@ -28,6 +31,8 @@ func oynat(anim: StringName) -> void:
 	if _kilit > 0.0 or (cizim.animation == anim and cizim.is_playing()):
 		return
 	cizim.play(anim)
+	if anim == &"walk":
+		cizim.frame = _adim_faz % 6
 
 
 ## Bir kez oynar; süresince `oynat` bekler.

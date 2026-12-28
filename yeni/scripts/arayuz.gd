@@ -130,6 +130,9 @@ func _process(dt: float) -> void:
 			_balon.visible = false
 			return
 		var p := _konusan.get_global_transform_with_canvas().origin + Vector2(0, -78)
+		var h := oyun.lider.odeme_hedefi()
+		if h != null and h.gorunur and absf(h.global_position.x - _konusan.global_position.x) < _balon.size.x * 0.5 + 50.0:
+			p.y = minf(p.y, h.get_global_transform_with_canvas().origin.y - 17.0 - Odeme.ARA * ((h.bedel - 1) / Odeme.SATIR))  # yuvaları örtmez
 		_balon.position = Vector2(clampf(p.x - _balon.size.x * 0.5, 4.0, g.x - _balon.size.x - 4.0), p.y - _balon.size.y).round()
 		_balon.modulate.a = clampf(_balon_sure * 4.0, 0.0, 1.0)
 

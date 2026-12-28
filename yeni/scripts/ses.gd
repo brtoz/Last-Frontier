@@ -7,6 +7,7 @@ const YOL := "res://assets/ses/%s.ogg"
 const DUZEY := {hurda = -9.0, step = -20.0, step_b = -20.0, rifle_shot = -9.0, cekic_a = -10.0, cekic_b = -10.0, zombie_attack = -8.0,
 	nightfall = -3.0, dawn = -3.0, build_done = -8.0, dialogue_open = -14.0,
 	duduk = -6.0, fitil = -8.0, patlama = 0.0, arac_kalkis = -8.0,
+	bayrak = -8.0, gicir = -15.0, ugultu = -3.0, parca = -7.0, kapi = -6.0, korna = -9.0,
 	hisirti = -6.0, kanat = -14.0, melee_hit = -9.0, game_over = -6.0, rescue = -9.0, upgrade = -9.0}
 
 ## Oyun kaydından ayrı durur: "Yeni" silmez.

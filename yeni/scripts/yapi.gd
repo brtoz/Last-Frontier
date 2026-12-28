@@ -48,7 +48,7 @@ func kur(o: Oyun, ad: StringName) -> void:
 			_ana = Resim.dur("yapi/kule", 4)
 			_fenerler.append(o.manzara.lamba(self, Vector2(0, -118), 56, Color("f5a942"), 0.9))
 		&"FI":
-			_ana = Resim.dur("yapi/direk", 3)
+			_ana = Resim.dur("yapi/direk")
 			_ana.offset.x = 14
 		&"AE1", &"AW2": _ana = Resim.dur("dunya/agac_a", 2)
 		&"AE2", &"AW1": _ana = Resim.dur("dunya/agac_b", 2)

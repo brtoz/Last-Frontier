@@ -12,6 +12,16 @@ func is_var() -> bool:
 	return kalan > 0.0
 
 
+## İşin yapıldığı yer; çalışanlar iki yanında durur.
+func is_x() -> float:
+	return position.x
+
+
+## Çekiç indi (yalnız görünüş).
+func vuruldu() -> void:
+	pass
+
+
 ## Eli boş köylü de yapabilir mi.
 func elle_olur() -> bool:
 	return false

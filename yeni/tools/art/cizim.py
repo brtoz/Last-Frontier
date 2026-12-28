@@ -18,6 +18,7 @@ CIKTI = os.path.join(KOK, 'yeni/assets')
 sys.dont_write_bytecode = True
 sys.path[:0] = [BURASI, os.path.join(KOK, 'tools/art/ortam')]
 import baslangic  # noqa: E402
+import olaylar  # noqa: E402
 import orman  # noqa: E402
 import yerlesim as ye  # noqa: E402
 from ortam_cizim import AILE, Tuval, ot, tek  # noqa: E402
@@ -288,8 +289,19 @@ def main():
     yaz(yan([ye.arac(a, t)[0] for a, t in ((0, 0), (1, 0), (2, 0), (3, 0), (3, 1))]), 'dunya/arac.png')
     i = ye.arac()[1]
     yaz(ye.arac_ic(), 'dunya/arac_ic.png')
-    yaz(yan([ye.direk_bayrak(k) for k in range(3)]), 'yapi/direk.png')
-    yaz(ye.fici_araba(), 'dunya/fici_araba.png')
+    yaz(ye.direk_bayrak(), 'yapi/direk.png')
+    yaz(yan([ye.fici_araba(k) for k in range(2)]), 'dunya/fici_araba.png')
+    yaz(yan([olaylar.bayrak(k) for k in range(3)]), 'yapi/bayrak.png')
+    yaz(olaylar.fener(), 'dunya/fener.png')
+    yaz(yan([olaylar.patlama(k) for k in range(olaylar.PK)]), 'efekt/patlama.png')
+    yaz(yan([olaylar.alev(k) for k in range(3)]), 'efekt/alev.png')
+    yaz(olaylar.duman(), 'efekt/duman.png')
+    yaz(olaylar.yanik(), 'dunya/yanik.png')
+    yaz(yan([olaylar.yuva_uyan(k, 60, 60, 30) for k in range(7)]), 'dunya/yuva_uyan.png')
+    yaz(yan([olaylar.arac_parca(k) for k in range(3)]), 'dunya/arac_parca.png')
+    yaz(olaylar.far_huzme(), 'dunya/far_huzme.png')
+    for yol, im in olaylar.simge():
+        yaz(im, yol)
     el_salla()
     yaz(i, 'dunya/arac_isik.png')
     k, i = kulube()

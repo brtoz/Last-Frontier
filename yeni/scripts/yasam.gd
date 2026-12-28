@@ -74,6 +74,25 @@ func _kus(z: int) -> Sprite2D:
 	return s
 
 
+## Patlama: yerdeki her kuş kalkar.
+func urkut(x: float) -> void:
+	for k in _kuslar:
+		if k[2] == Vector2.ZERO:
+			_kalk(k, signf(k[0].position.x - x))
+
+
+## Hava açılınca bir sürü geçer.
+func suru_gecir() -> void:
+	if _suru_t < 0.0:
+		_suru_t = 0.0
+
+
+func _kalk(k: Array, yon: float) -> void:
+	k[2] = Vector2(yon * _zar.randf_range(80, 130), _zar.randf_range(-95, -60))
+	k[3] = DONUS
+	(k[0] as Sprite2D).flip_h = yon < 0.0
+
+
 ## Karargâh yıkılınca ateş söner.
 func sus() -> void:
 	_kivilcim.emitting = false
@@ -95,10 +114,7 @@ func _process(dt: float) -> void:
 		else:
 			s.frame = 1 if fmod(k[4], 2.7) < 0.5 or fmod(k[4], 4.1) < 0.4 else 0
 			if gece or _urktu(s.position.x):
-				var yon := signf(s.position.x - oyun.lider.position.x)
-				k[2] = Vector2(yon * _zar.randf_range(80, 130), _zar.randf_range(-95, -60))
-				k[3] = DONUS
-				s.flip_h = yon < 0.0
+				_kalk(k, signf(s.position.x - oyun.lider.position.x))
 				if not gece:
 					oyun.ses.cal(&"kanat", s.position.x, _zar.randf_range(0.9, 1.2))
 		s.visible = s.position.y > -330.0

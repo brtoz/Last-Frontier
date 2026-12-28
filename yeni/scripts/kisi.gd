@@ -113,6 +113,7 @@ func adim(dt: float) -> void:
 		return
 	_cep_ver(dt)
 	odeme.ad = &"kisi" if rol == BASIBOS else &"yolcu"
+	odeme.kayma = cizim.position.x
 	if yolcu:
 		if not (rol == SILAH and vur()) and _yuru(oyun.arac.position.x - 20.0, dt):
 			oyun.arac.bin(self)
@@ -120,7 +121,7 @@ func adim(dt: float) -> void:
 	if oyun.baskin.yonet(self, dt):
 		return
 	if rol != BASIBOS and odeme.gorunur and oyun.zombi_yakin(position.x, oyun.A.kacis_menzili) == null:
-		bak(int(signf(oyun.lider.position.x - position.x)))  # lider yanındayken durup ona bakar: yer verilecek kişi kaçmaz
+		bak(int(signf(oyun.lider.position.x - position.x - cizim.position.x)))  # lider yanındayken durup ona bakar: yer verilecek kişi kaçmaz
 		oynat(&"idle")
 		return
 	var eve := oyun.akin_var() or oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.7 + maxf(0.0, absf(position.x) - 250.0) / oyun.A.koylu_hiz
@@ -202,7 +203,7 @@ func _calisan(dt: float, eve: bool) -> void:
 		_ates_basi(dt)
 		return
 	var sira := oyun.is_sirasi(self)
-	if not _yuru(isim.position.x + (-20.0 if sira == 0 else 20.0), dt):
+	if not _yuru(isim.is_x() + (-20.0 if sira == 0 else 20.0), dt):
 		return
 	bak(1 if sira == 0 else -1)
 	if cizim.animation != &"work":
@@ -211,6 +212,7 @@ func _calisan(dt: float, eve: bool) -> void:
 	if _vurus <= 0.0:
 		_vurus = 0.75 / cizim.speed_scale
 		oyun.vurus_izi(isim, position.x + yon * 14.0)
+		isim.vuruldu()
 		oyun.ses.cal(&"cekic_a" if oyun.zar.randf() < 0.5 else &"cekic_b", position.x, oyun.zar.randf_range(0.9, 1.1))
 	isim.calis((oyun.A.cekic_gucu if rol == CEKIC else 1.0) * dt, self)
 
@@ -238,7 +240,8 @@ func _alet_ara(dt: float) -> bool:
 
 func _ates_basi(dt: float) -> void:
 	var i := oyun.rol_sirasi(self)
-	var yer: float = ATES_YERI[mini(i, ATES_YERI.size() - 1)] if rol == BOS else 92.0 - 26.0 * i
+	var bos_yer := 46.0 if oyun.baskin.fici_var() else 92.0  # hazır fıçının arkasında kalmasın
+	var yer: float = ATES_YERI[mini(i, ATES_YERI.size() - 1)] if rol == BOS else bos_yer - 26.0 * i
 	if _yuru(yer, dt):
 		if rol == BOS:
 			bak(-1 if yer > Oyun.ATES_X else 1)
@@ -257,7 +260,7 @@ func vur() -> bool:
 	if _bekle <= 0.0:
 		_bekle = oyun.A.silahli_aralik
 		bir_kez(&"attack", 0.5)
-		oyun.ates(position + Vector2(yon * 24, -31), z, oyun.A.silahli_isabet, self)
+		oyun.ates(position + Vector2(cizim.position.x + yon * 24, -31), z, oyun.A.silahli_isabet, self)
 	oynat(&"idle")
 	return true
 

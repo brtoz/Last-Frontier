@@ -68,6 +68,9 @@ var _yuva: AnimatedSprite2D
 ## Yuvanın gözleri: gece yananlar ve baskında uyananlar.
 var _goz: Sprite2D
 var _goz_uyanik: Sprite2D
+## Patlamadan sonra kameranın yuvada kaldığı süre.
+var _patladi := 0.0
+var _hava: Tween
 var _ates: AnimatedSprite2D
 
 
@@ -163,7 +166,8 @@ func _yerleri_kur() -> void:
 	add_child(_yuva)
 	_goz = _sus("dunya/yuva_goz", B.yuva_x, -4)
 	manzara.pencere(_goz)
-	_goz_uyanik = _sus("dunya/yuva_goz", B.yuva_x, -4)
+	_goz_uyanik = _sus("dunya/yuva_uyan", B.yuva_x - 7.0, -4)
+	_goz_uyanik.hframes = 7
 	manzara.isiksiz(_goz_uyanik)
 	_goz_uyanik.visible = false
 	baskin.kur(self)
@@ -423,11 +427,19 @@ func _process(dt: float) -> void:
 	if not kapanista or arac.gidiyor:
 		if girdi == null or not girdi.ode:                  # öderken durur; koşarken biraz daha ileri bakar
 			var ileri := (96.0 if girdi != null and girdi.kos else 70.0) * lider.yon
+			if _yuvaya_bak():                               # yanan fitil ve patlama kaçarken de görünür
+				ileri = clampf(B.yuva_x - 40.0 - lider.position.x, -210.0, 210.0)
 			_bakis = lerpf(_bakis, ileri, 1.0 - exp(-dt * 2.6))
 		var uzak := lider.position.x + _bakis - _kamera_x
 		_kamera_x += uzak * (1.0 - exp(-dt * (9.0 if absf(uzak) < 160.0 else 3.0)))
 	sarsinti = maxf(0.0, sarsinti - dt)
-	_kamera_koy(sin(sarsinti * 80.0) * 3.0 if sarsinti > 0.0 else 0.0)
+	_patladi -= dt
+	_kamera_koy(sin(sarsinti * 80.0) * minf(4.0, 1.5 + sarsinti * 6.0) if sarsinti > 0.0 else 0.0)
+
+
+## Fitil yanarken ve patlamadan sonraki kısa sürede, lider yakınsa kamera yuvaya döner.
+func _yuvaya_bak() -> bool:
+	return (baskin.evre == Baskin.FITIL or _patladi > 0.0) and absf(lider.position.x - B.yuva_x) < 700.0
 
 
 # --- Ortak sorular ---
@@ -693,21 +705,21 @@ func toz(x: float) -> void:
 
 
 ## Bir kerelik kıymık, yaprak ya da toz saçılması.
-func kirinti(yer: Vector2, renkler: Array, n: int, hiz: float) -> void:
+func kirinti(yer: Vector2, renkler: Array, n: int, hiz: float, boy := 2.0, omur := 0.7) -> void:
 	var p := CPUParticles2D.new()
 	p.position = yer
 	p.z_index = 7
 	p.one_shot = true
 	p.explosiveness = 0.95
 	p.amount = n
-	p.lifetime = 0.7
+	p.lifetime = omur
 	p.direction = Vector2(0, -1)
 	p.spread = 70.0
 	p.gravity = Vector2(0, 260)
 	p.initial_velocity_min = hiz * 0.4
 	p.initial_velocity_max = hiz
 	p.scale_amount_min = 1.0
-	p.scale_amount_max = 2.0
+	p.scale_amount_max = boy
 	var g := Gradient.new()
 	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	g.set_color(0, renkler[0])
@@ -721,13 +733,14 @@ func kirinti(yer: Vector2, renkler: Array, n: int, hiz: float) -> void:
 
 ## Çekicin indiği yer: tahtadan kıymık ve toz, hurdadan kıvılcım.
 func vurus_izi(y: IsYeri, x: float) -> void:
-	if y is Enkaz:
+	if y is Enkaz or y is Arac:
 		kirinti(Vector2(x, -20), [Color("ffe9a0"), Color("e08f42")], 5, 80.0)
 	else:
 		kirinti(Vector2(x, -16), [Color("a68566"), Color("d8c09a")], 7, 70.0)
 
 
-## Yan yana duranların çizimi en az 17 px aralanır; kurallar gerçek yeri kullanır, çizim biraz kayar.
+## Yan yana duranların çizimi en az 20 px aralanır; kurallar gerçek yeri kullanır, çizim biraz kayar.
+## Duran lider yerinden oynamaz, yanındakiler ona yer açar.
 func _dagit() -> void:
 	var l: Array[Figur] = [ece]
 	for k in kisiler:
@@ -735,17 +748,21 @@ func _dagit() -> void:
 			l.append(k)
 		else:
 			k.kayma = 0.0
+	if lider.visible and lider.ayakta() and lider.durgun():
+		l.append(lider)
 	l.sort_custom(func(a: Figur, b: Figur) -> bool: return a.position.x < b.position.x or (a.position.x == b.position.x and a.get_index() < b.get_index()))
 	var yer: Array[float] = []
 	yer.assign(l.map(func(f: Figur) -> float: return f.position.x))
-	for tur in 10:
+	for tur in 24:
 		for i in l.size() - 1:
-			var eksik := 17.0 - (yer[i + 1] - yer[i])
+			var eksik := 20.0 - (yer[i + 1] - yer[i])
 			if eksik > 0.0:
-				yer[i] -= eksik * 0.5
-				yer[i + 1] += eksik * 0.5
+				var sol := 0.0 if _yerinde(l[i]) else (1.0 if _yerinde(l[i + 1]) else 0.5)
+				yer[i] -= eksik * sol
+				yer[i + 1] += eksik * (1.0 - sol)
 	for i in l.size():
-		l[i].kayma = clampf(yer[i] - l[i].position.x, -26.0, 26.0)
+		if not _yerinde(l[i]):
+			l[i].kayma = clampf(yer[i] - l[i].position.x, -60.0, 60.0)
 	for yan: int in [-1, 1]:                                # zombiler duvardan dışarı doğru sıralanır
 		var son := -INF
 		var z := zombiler.filter(func(q: Zombi) -> bool: return q.yan == yan and not q.kaciyor)
@@ -754,6 +771,11 @@ func _dagit() -> void:
 			var x := maxf(absf(q.position.x), son + 18.0)
 			q.kayma = yan * minf(x - absf(q.position.x), 54.0)
 			son = absf(q.position.x) + absf(q.kayma)
+
+
+## Lider ve arabayı iten: kalabalıkta çizimi kaymaz.
+func _yerinde(f: Figur) -> bool:
+	return f == lider or (f == baskin.iten and baskin.surer())
 
 
 func kaybet() -> void:
@@ -784,12 +806,38 @@ func akin_var() -> bool:
 
 ## Fıçı yaklaşınca yuva uyanır; aynı anda batıdan birkaç zombi savunmasız yerleşime yürür.
 func yuva_uyandi() -> void:
+	_goz.visible = false
 	_goz_uyanik.visible = true
+	yuva_gozu(1.0)
+	_havayi_degistir(1.0, 2.5, 0.0)
 	ses.muzik("")
+	ses.cal(&"ugultu", B.yuva_x - 300.0)
 	ses.cal(&"zombie_attack", B.yuva_x - 300.0, 0.45)
+	sarsinti = 0.35
+	for i in 3:                                             # kemerden toprak dökülür
+		kirinti(Vector2(B.yuva_x - 32.0 + 25.0 * i, -58), [Color("6b4e38"), Color("3d2b21")], 7, 18.0)
 	for i in B.akin:
 		zombi_yap(-A.dogus - 40.0 * i, &"yuruyen").akin = true
 	olay.emit(&"yuva_uyandi", &"")
+
+
+## İçeride kalan gözler; hepsi sönünce yuva boşalmıştır.
+func yuva_gozu(oran: float) -> void:
+	_goz_uyanik.frame = ceili(clampf(oran, 0.0, 1.0) * 6.0)
+
+
+## Baskın yarıda kaldı: gözler söner, hava açılır.
+func yuva_yatisti() -> void:
+	_goz.visible = not yuva_yok
+	_goz_uyanik.visible = false
+	_havayi_degistir(0.0, 5.0, 1.0)
+
+
+func _havayi_degistir(agir: float, sure: float, bekle: float) -> void:
+	if _hava != null:
+		_hava.kill()
+	_hava = create_tween()
+	_hava.tween_property(manzara, "agir", agir, sure).set_delay(bekle)
 
 
 ## Fıçı `x`te patladı: yakındaki her zombi ölür, yol açılır, doğu susar.
@@ -799,13 +847,9 @@ func yuvayi_yik(x: float) -> void:
 	ses.cal(&"patlama", clampf(x, lider.position.x - 420.0, lider.position.x + 420.0))
 	ses.sessizlik(1.8)
 	sarsinti = 0.6
-	_isilti()
-	for i in 9:
-		create_tween().tween_callback(func() -> void:
-			var s := efekt(&"explosion", Vector2(x + zar.randf_range(-70, 90), -24.0 - zar.randf_range(0, 60)), 8, 13)
-			s.scale = Vector2(2, 2) if i < 2 else Vector2.ONE).set_delay(0.05 * i)
-	for i in 3:
-		kirinti(Vector2(x + 40.0 * i, -40), [Color("4a3328"), Color("8c8c7e")], 26, 190.0)
+	_patladi = 3.2
+	_patlama_ciz(x)
+	yasam.urkut(x)
 	for z: Zombi in zombiler.duplicate():
 		if z.yuvadan or z.tur == &"bekci" or absf(z.position.x - x) < A.patlama:
 			z.patladi = true
@@ -817,12 +861,16 @@ func yuvayi_yik(x: float) -> void:
 		if k.dokunulur() and absf(k.position.x - x) < A.patlama_insan:
 			k.vurul()
 	for i in A.yuva_odul:
-		dusur(x - 20.0 - 14.0 * i, 1, 0.3, -60.0)
+		hurda_koy(Vector2(x + 40.0, -40), Vector2(-46.0 - 13.0 * i, -170.0 - 26.0 * ((i * 3) % 5)), 1.2)  # alevin içinden savrulur
 	for k in kisiler:                                       # tehlike artık yalnız batıda
 		k.yan = -1
 	if gece:
 		_dalga_listesi = _dalga_listesi.slice(0, _dalga) + _dalga_listesi.slice(_dalga).filter(func(q: Array) -> bool: return q[1] < 0)
-	create_tween().tween_property(manzara, "kasvet_gucu", 0.0, 5.0)
+	_havayi_degistir(0.0, 4.5, 1.2)                         # önce duman, sonra açılan hava ve geçen kuşlar
+	create_tween().tween_property(manzara, "kasvet_gucu", 0.0, 5.0).set_delay(1.0)
+	create_tween().tween_callback(func() -> void:
+		if not gece:
+			yasam.suru_gecir()).set_delay(4.5)
 	create_tween().tween_callback(func() -> void:
 		ece.soyle(&"yol")
 		if not gece:
@@ -836,13 +884,99 @@ func _yuva_ciz() -> void:
 	_yuva.play(&"o")
 	_goz.visible = false
 	_goz_uyanik.visible = false
+	var iz := _sus("dunya/yanik", B.yuva_x - 24.0, -8)
+	iz.position.y = 22
+	baskin.bayrak_koy.call_deferred()
+
+
+## Ateş topu, savrulan toprak ve taş, yerde açılan toz, yükselen duman, bir süre yanan parçalar.
+func _patlama_ciz(x: float) -> void:
+	_isilti()
+	for v: Array in [[44.0, 0.0, false], [100.0, 0.14, true], [4.0, 0.22, false]]:
+		create_tween().tween_callback(func() -> void:
+			efekt(&"patlama", Vector2(x + v[0], -71), 10, 11).flip_h = v[2]).set_delay(v[1])
+	var p := PointLight2D.new()                             # gündüz de parlar: saate bağlı lambalardan ayrı
+	p.position = Vector2(x + 40.0, -40)
+	p.texture = Resim.isik(104)
+	p.texture_scale = 3.0
+	p.color = Color("ffb45a")
+	p.range_item_cull_mask = 1 | Manzara.YER_ISIGI
+	add_child(p)
+	var tw := create_tween()
+	tw.tween_property(p, "energy", 0.0, 1.2).from(2.2).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(p.queue_free)
+	kirinti(Vector2(x + 40.0, -30), [Color("4a3328"), Color("8c8c7e")], 44, 230.0, 3.0, 1.3)
+	kirinti(Vector2(x + 40.0, -40), [Color("f5c542"), Color("c4652d")], 26, 260.0, 1.0, 1.0)
+	for yan: float in [-1.0, 1.0]:                          # basınç yerde iki yana toz sürer
+		var y := _duman(Vector2(x + 40.0 + 40.0 * yan, -8), 16, 1.5, 14.0, 0.25, 0.6)
+		y.direction = Vector2(yan, -0.08)
+		y.spread = 7.0
+		y.gravity = Vector2(0, -7)
+		y.initial_velocity_min = 90.0
+		y.initial_velocity_max = 330.0
+		y.damping_min = 130.0
+		y.damping_max = 190.0
+		y.explosiveness = 0.9
+		y.modulate = Color(2.3, 1.9, 1.5)
+	_duman(Vector2(x + 44.0, -44), 36, 4.5, 58.0, 2.4, 0.75).explosiveness = 0.3
+	for v: Array in [[-54.0, 34.0], [70.0, 60.0], [118.0, 46.0]]:
+		_alev(x + v[0], v[1])
+
+
+func _duman(yer: Vector2, sayi: int, omur: float, genis: float, sure: float, koyu: float) -> CPUParticles2D:
+	var d := CPUParticles2D.new()
+	d.position = yer
+	d.z_index = 6
+	d.texture = preload("res://assets/efekt/duman.png")
+	var m := CanvasItemMaterial.new()
+	m.particles_animation = true
+	m.particles_anim_h_frames = 3
+	m.particles_anim_v_frames = 1
+	d.material = m
+	d.amount = sayi
+	d.lifetime = omur
+	d.anim_offset_max = 1.0
+	d.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	d.emission_rect_extents = Vector2(genis, minf(genis, 26.0))
+	d.direction = Vector2(0.25, -1)
+	d.spread = 14.0
+	d.gravity = Vector2(3, -2)
+	d.initial_velocity_min = 16.0
+	d.initial_velocity_max = 36.0
+	d.scale_amount_min = minf(0.25 + genis * 0.008, 0.6)    # büyütülmez: pikseli dünyanınkiyle aynı kalsın
+	d.scale_amount_max = minf(0.5 + genis * 0.013, 1.0)
+	var g := Gradient.new()
+	g.set_color(0, Color(0.20, 0.17, 0.15, 0.0))
+	g.set_color(1, Color(0.50, 0.47, 0.44, 0.0))
+	g.add_point(0.12, Color(0.22, 0.19, 0.17, koyu))
+	g.add_point(0.55, Color(0.38, 0.35, 0.33, koyu * 0.55))
+	d.color_ramp = g
+	add_child(d)
+	var tw := create_tween()
+	tw.tween_callback(func() -> void: d.emitting = false).set_delay(sure)
+	tw.tween_callback(d.queue_free).set_delay(omur + 0.5)
+	return d
+
+
+## Yerde bir süre yanan parça: küçülerek söner, dumanı ince ince tüter.
+func _alev(x: float, sure: float) -> void:
+	var a := AnimatedSprite2D.new()
+	a.sprite_frames = Resim.efekt("alev", 3, 8.0, true)
+	a.position = Vector2(x, -2)
+	a.z_index = 1
+	manzara.isiksiz(a)
+	add_child(a)
+	a.play(&"o")
+	manzara.lamba(a, Vector2(0, -4), 39, Color("f58a3c"), 0.9)
+	_duman(Vector2(x, -8), 7, 5.0, 2.0, sure, 0.45)
+	create_tween().tween_callback(a.queue_free).set_delay(sure)
 
 
 ## Tek beyaz parlama.
 func _isilti() -> void:
 	var k := CanvasLayer.new()
 	var r := ColorRect.new()
-	r.color = Color("fff3d8", 0.85)
+	r.color = Color("fff3d8", 0.8)
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	k.add_child(r)
@@ -1004,7 +1138,7 @@ func yukle(d: Dictionary) -> void:
 	arac.kalan = a[1]
 	arac.position.x = a[2]
 	arac.yolcular.assign((a[3] as Array).map(func(r: String) -> StringName: return StringName(r)))
-	arac.tazele()
+	arac.farlar_yolda()
 	if ece.soylenen.has(&"kapanis"):                        # sürüm 1'deki adı
 		ece.soylenen.append(&"telsiz")
 	for y: Yapi in yapilar.values():

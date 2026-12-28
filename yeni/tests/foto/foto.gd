@@ -316,6 +316,17 @@ func _baskin(x: float) -> void:
 	_lider(x - 60.0, 8)
 
 
+func s_toplanma() -> void:
+	_baskin(84.0)
+	for i in 5:
+		o.kisiler[i].position.x = [200.0, 250.0, 60.0, 30.0, -40.0][i]
+	_lider(60, 8)
+	o.baskin.basla()
+	await _bekle(0.7)
+	await _cek("toplanma_a")
+	await _bekle(1.8)
+
+
 func s_direk() -> void:
 	_baskin(84.0)
 	await _bekle(1.0)
@@ -326,20 +337,51 @@ func s_baskin_yuruyus() -> void:
 	await _bekle(1.6)
 
 
+func s_baskin_pus() -> void:
+	_baskin(2080.0)
+	await _bekle(1.6)
+
+
 func s_baskin_agiz() -> void:
-	_baskin(2500.0)
+	_baskin(2170.0)
+	o.lider.position.x = 2220.0
+	await _bekle(2.6)
+	await _cek("baskin_uyanis")
+	o.lider.position.x = 2330.0
+	await _bekle(3.6)
+	await _cek("baskin_catisma")
 	await _bekle(4.0)
 
 
 func s_patlama() -> void:
 	_baskin(2630.0)
-	o.lider.position.x = 2330.0
+	o.lider.position.x = 2600.0
+	o.manzara.agir = 1.0
+	for i in 5:
+		o.kisiler[i].position.x = 2560.0 - 24.0 * i
 	o.kamera_atla()
-	for k in o.kisiler:
-		k.position.x = 2280.0
 	o.baskin.evre = Baskin.FITIL
 	o.baskin._yak()
-	await _bekle(5.45)
+	await _bekle(1.2)
+	await _cek("patlama_1_fitil")
+	o.lider.position.x = 2430.0
+	o.lider.bak(-1)
+	await _bekle(3.2)
+	await _cek("patlama_2_kacis")
+	var ad := ["3_an", "4_top", "5_kararma", "6_duman", "7_duman"]
+	await o.olay
+	if olc:                                                 # ağır an kısa: kareler tek tek ölçülür
+		var sureler: Array[float] = []
+		var t := Time.get_ticks_usec()
+		for i in 60:
+			await RenderingServer.frame_post_draw
+			sureler.append((Time.get_ticks_usec() - t) / 1000.0)
+			t = Time.get_ticks_usec()
+		print("patlama anı: ilk kare %.1f ms, sonraki en ağır %.1f ms, ortalama %.1f ms" % [sureler[0], sureler.slice(1).max(), sureler.reduce(func(a: float, b: float) -> float: return a + b) / 60.0])
+	for i in 5:
+		await _bekle([0.16, 0.2, 0.35, 1.2, 1.6][i])
+		await _cek("patlama_" + ad[i])
+	await _bekle(5.0)
 
 
 func s_yol_acik() -> void:
@@ -347,6 +389,34 @@ func s_yol_acik() -> void:
 	o.yuvayi_yik(2640.0)
 	_lider(2560, 8)
 	await _bekle(5.0)
+
+
+func _onarim(asama: int) -> void:
+	_kur([&"K", &"K", &"CT"])
+	o.ece.soylenen.append_array([&"arac", &"telsiz"])
+	o.arac.asama = asama
+	o.arac.kalan = 9.0
+	o.arac.tazele()
+	_lider(-2430, 12, 1)
+	_saat(4, 0.4)
+	for i in 2:
+		_kisi(Kisi.CEKIC, -2230.0 + 20.0 * i)
+	await _bekle(1.6)
+
+
+func s_onarim_teker() -> void:
+	await _onarim(0)
+
+
+func s_onarim_motor() -> void:
+	await _onarim(1)
+
+
+func s_onarim_cam() -> void:
+	await _onarim(2)
+	await _cek("onarim_cam_a")
+	o.arac.kalan = 0.1
+	await _bekle(1.1)
 
 
 func s_arac_yarim() -> void:
@@ -379,6 +449,31 @@ func s_binme() -> void:
 	await _bekle(0.8)
 
 
+func s_biniyor() -> void:
+	_kapida()
+	o.arac.yolcular.assign([Kisi.CEKIC, Kisi.SILAH])
+	o.arac.tazele()
+	_ece(-622, 6)
+	o.ece.soylenen.append_array([&"koltuk", &"telsiz"])
+	_kisi(Kisi.SILAH, -626, -1)
+	o.kisiler[-1].yolcu = true
+	_lider(-520, 8, -1)
+	await _bekle(0.32)
+	await _cek("biniyor_a")
+	await _bekle(0.8)
+
+
+func s_kalabalik() -> void:
+	_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"FI"])
+	for i in 8:
+		_kisi([Kisi.CEKIC, Kisi.SILAH, Kisi.BOS, Kisi.BOS, Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH, Kisi.BOS][i], 60.0)
+	_lider(66, 12)
+	_ece(-128, 6)
+	_saat(4, 0.35)
+	o.ece.soylenen.append(&"direk")
+	await _bekle(7.0)
+
+
 func s_gidis() -> void:
 	_kapida()
 	for i in 4:
@@ -388,7 +483,19 @@ func s_gidis() -> void:
 	o.ece.visible = false
 	_lider(-560, 8)
 	o.yola_cik()
-	await _bekle(5.6)
+	await _bekle(0.7)
+	await _cek("gidis_kontak")
+	await _bekle(6.0)
+
+
+func s_far_gece() -> void:
+	_kapida()
+	o.arac.position.x = -1500.0
+	o.arac._tasinan.append(Kisi.CEKIC)
+	o.arac._far_yak(true)
+	_lider(-1560, 8)
+	_gece(4, 1.0)
+	await _bekle(1.6)
 
 
 func s_mola() -> void:

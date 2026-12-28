@@ -318,6 +318,16 @@ func test_duranlar_ust_uste_binmez() -> void:
 		dogru(yer[i + 1] - yer[i] >= 15.0, "aralandı: %.1f" % (yer[i + 1] - yer[i]))
 
 
+func test_lidere_yer_acilir() -> void:
+	kur([&"K"])
+	o.lider.position.x = 700.0
+	for i in 3:
+		kisi(Kisi.CEKIC, 700.0).oynat(&"idle")
+	o._dagit()
+	esit(o.lider.kayma, 0.0, "duran lider yerinde kalır")
+	dogru(o.kisiler.filter(func(k: Kisi) -> bool: return k.position.x == 700.0).all(func(k: Kisi) -> bool: return absf(k.kayma) >= 15.0), "yanındakiler yer açar")
+
+
 func test_yikilan_duvarin_kirigi_kalir() -> void:
 	kur([&"K", &"CT", &"DE"])
 	var d := o.yapilar[&"DE"]
@@ -496,12 +506,15 @@ func test_baskin_yuvayi_yikar() -> void:
 	var akin := await olana_dek(o.akin_var, 12.0)
 	dogru(akin, "yuva uyanınca batıdan akın gelir")
 	dogru(await olana_dek(func() -> bool: return o.zombiler.any(func(z: Zombi) -> bool: return z.yuvadan), 4.0), "ağızdan zombi çıkar")
+	dogru(o._goz_uyanik.visible and o._goz_uyanik.frame > 0, "içeride gözler yanar")
+	dogru(o.baskin._bayrak.visible, "bayrak direkte")
 	o.lider.canta = 3
 	dogru(await olana_dek(func() -> bool:
 		o.lider.position.x = o.baskin.position.x - 30.0
 		if o.baskin.evre == Baskin.AGIZ and o.baskin.odeme.acik.call():
 			bas(girdi.ode_yeri, true, 1)
 		return o.baskin.evre == Baskin.FITIL, 60.0), "ağız boşalınca fitil ödenir")
+	esit(o._goz_uyanik.frame, 0, "yuva boşalınca gözler söner")
 	bas(girdi.ode_yeri, false, 1)
 	o.lider.position.x = 2200.0
 	dogru(await olana_dek(func() -> bool: return o.yuva_yok, 7.0), "fıçı patlar, yuva yok olur")
@@ -509,6 +522,7 @@ func test_baskin_yuvayi_yikar() -> void:
 	dogru(o.hurdalar.filter(func(h: Hurda) -> bool: return h.position.x > 2300.0).size() >= o.A.yuva_odul, "yıkıntıdan hurda çıkar")
 	dogru(o.kisiler.all(func(k: Kisi) -> bool: return k.yan == -1), "silahlılar batıya geçer")
 	dogru(await olana_dek(func() -> bool: return not o.baskin.surer(), 60.0), "takım eve döner")
+	dogru(o.baskin._bayrak.visible and o.manzara.agir == 0.0, "bayrak tepede kalır, hava açılır")
 	o._sabah()
 	dogru(not o.zombiler.any(func(z: Zombi) -> bool: return z.tur == &"bekci"), "bekçi bir daha doğmaz")
 	dogru(o._dalga_sec().all(func(q: Array) -> bool: return q[1] < 0), "geceleri yalnız batıdan gelirler")

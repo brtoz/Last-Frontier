@@ -6,6 +6,7 @@ import math
 import random
 
 import baslangic
+from olaylar import yikik_agac
 from ortam_cizim import AILE, BAYER, Tuval, agac, cali, gurultu, ot, tas
 
 G, K, A_, O, T, S_, M, P, GO, LA, KU = (AILE[k] for k in (
@@ -513,7 +514,7 @@ def arac(asama=0, tur=0):
         x = r.randint(14, 104)
         t.nokta(x, 13 + r.randint(0, 1), r.choice((K[2], K[3], A_[2], A_[3])))
     for x in range(4, w - 4, 5):
-        ot(t, x, tb, r.uniform(5, 15 if x < 40 or 60 < x < 100 else 8), O[1:5], r, 3, 4)
+        ot(t, x, tb, r.uniform(5, 15 if x < 40 or 60 < x < 100 else 8) * (1, 0.6, 0.45)[asama], O[1:5], r, 3, 4)
     isik = Tuval(w, h)
     isik.kutu(136, 48, 4, 4, LA[3])
     return t, isik
@@ -534,8 +535,8 @@ def arac_ic():
 
 
 # --- direk, bayrak, fıçı arabası ---
-def direk_bayrak(kare):
-    """0 çıplak direk, 1-2 dalgalanan düz turuncu bez (arma yok)."""
+def direk_bayrak():
+    """Çıplak direk ve ipi; bez ayrı çizimdir (`olaylar.bayrak`), ipte çekilir."""
     r = random.Random(9)
     w, h = 44, 112
     t = Tuval(w, h)
@@ -547,21 +548,13 @@ def direk_bayrak(kare):
     for y in range(10, h - 16):                                            # ip
         if y % 3:
             t.nokta(10, y, KU[2])
-    if kare:
-        for x in range(30):
-            for y in range(18):
-                yy = 8 + y + round(1.6 * math.sin(x * 0.32 + kare * 2.6) * x / 14)
-                if x > 26 and (y // 3 + kare) % 2:
-                    continue
-                g = math.sin(x * 0.32 + kare * 2.6 + 0.9)
-                t.nokta(10 + x, yy, K[2] if y == 17 or g < -0.5 else (A_[2] if g > 0.75 and y > 1 else K[4 if y < 2 else 3]))
     for x in (3, 9, 14):
         ot(t, x, h - 1, 6, O[1:5], r, 4, 4)
     return t
 
 
-def fici_araba():
-    """El arabasında yakıt fıçısı. Sap solda: iten arkadan tutar."""
+def fici_araba(tur=0):
+    """El arabasında yakıt fıçısı. Sap solda: iten arkadan tutar; sapın dibindeki çubukta fener asılı durur. `tur` tekerin iki karesi."""
     t = Tuval(48, 40)
     tb = 39
     kiris(t, 0, tb - 15, 20, tb - 10, 3)
@@ -573,7 +566,9 @@ def fici_araba():
         for x in range(-6, 7):
             q = math.hypot(x, y)
             if q < 6.4:
-                t.nokta(36 + x, tb - 6 + y, GO[1] if q > 4.4 else (M[3] if q < 1.5 or x == 0 or y == 0 else GO[0]))
+                t.nokta(36 + x, tb - 6 + y, GO[1] if q > 4.4 else (M[3] if q < 1.5 or (x == 0 or y == 0 if tur == 0 else abs(x) == abs(y)) else GO[0]))
+    t.kutu(14, tb - 34, 1, 22, G[2])                                       # fener çubuğu
+    t.kutu(10, tb - 34, 5, 1, G[3])
     for y in range(24):                                                    # fıçı: iki çember, solgun turuncu
         for x in range(17):
             if y in (0, 23) and x in (0, 16):
@@ -671,9 +666,12 @@ def yuva_goz():
 
 
 def yuva_acik():
-    """Patlamadan sonra: ağız boydan boya yarık, ardından yol ve gökyüzü görünür. Kalan betonda Atlas amblemi."""
+    """Patlamadan sonra: ağız boydan boya yarık, ardından yol ve gökyüzü görünür. Kalan betonda Atlas amblemi, iki yanda tepesi kopmuş
+    kömür gövdeler."""
     t = yuva_zombi(0)
     r = random.Random(13)
+    yikik_agac(t, 0, 118, 50, r)
+    yikik_agac(t, 118, YUVA_W, 66, r)
     w, h, cx = YUVA_W, YUVA_H, YUVA_CX
     n = gurultu(w, h, 7, r)
     for y in range(h):

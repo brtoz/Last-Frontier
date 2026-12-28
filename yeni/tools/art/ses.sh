@@ -21,3 +21,10 @@ ffmpeg -v error -y -f lavfi -i "anoisesrc=d=2.6:c=brown:s=9:a=1" -f lavfi -i "ae
 	-filter_complex "[0]lowpass=f=1400,volume='min(1,t*200)*exp(-2.3*t)*2.2':eval=frame[a];[2]volume=0.8[c];[a][1][c]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.9,afade=t=out:st=2.2:d=0.4" -ar 44100 -ac 1 -c:a libvorbis -q:a 5 "$C/patlama.ogg"
 uret motor "aevalsrc='0.35*(1+0.25*sin(2*PI*2*t))*(sin(2*PI*46*t)+0.6*sin(2*PI*92*t+0.4)+0.35*sin(2*PI*138*t+1)+0.2*sin(2*PI*230*t))*(0.55+0.45*sin(2*PI*23*t))':d=2" "lowpass=f=900,volume=0.55"
 cp "$G/sfx/sfx_vehicle_travel.ogg" "$C/arac_kalkis.ogg"
+# Baskın ve yolculuğun küçük sesleri: çekilen bez, araba tekerinin gıcırtısı, yuvanın uğultusu, takılan parça, araç kapısı, korna
+uret bayrak "anoisesrc=d=1.0:c=pink:s=11:a=0.9" "highpass=f=180,lowpass=f=1900,volume='pow(abs(sin(15*t+1.5*sin(4*t))),6)*(1-0.5*t)*min(1,(1.0-t)*8)':eval=frame,loudnorm=I=-21:TP=-4"
+uret gicir "aevalsrc='0.4*sin(2*PI*(1180*t+26*sin(2*PI*5*t)))*(0.6+0.4*sin(2*PI*61*t))*pow(sin(PI*min(1,t/0.26)),2)+0.3*sin(2*PI*(980*t+20*sin(2*PI*6*t)))*pow(sin(PI*min(1,max(0,t-0.3)/0.2)),2)':d=0.52" "lowpass=f=3200,loudnorm=I=-27:TP=-8"
+uret ugultu "aevalsrc='(0.5*sin(2*PI*(41*t+3*sin(2*PI*0.7*t)))+0.3*sin(2*PI*(63*t+4*sin(2*PI*0.9*t)))+0.35*(random(0)-0.5))*pow(sin(PI*t/2.8),1.4)*(0.75+0.25*sin(2*PI*9*t))':d=2.8" "lowpass=f=420,lowpass=f=700,loudnorm=I=-18:TP=-3"
+uret parca "aevalsrc='(0.5*sin(2*PI*640*t)+0.35*sin(2*PI*1510*t)+0.2*sin(2*PI*2730*t))*exp(-26*mod(t,0.11))*lt(t,0.33)*0.5+(0.6*sin(2*PI*210*t)+0.4*sin(2*PI*930*t)+0.25*sin(2*PI*1870*t))*exp(-9*max(0,t-0.4))*gte(t,0.4)':d=0.95" "lowpass=f=6500,loudnorm=I=-22:TP=-4"
+uret kapi "aevalsrc='(0.8*sin(2*PI*(78*t+2*(1-exp(-30*t))))*exp(-16*t)+0.5*(random(0)-0.5)*exp(-60*t)+0.25*sin(2*PI*1240*t)*exp(-70*t))+0.3*(random(1)-0.5)*exp(-90*max(0,t-0.07))*gte(t,0.07)':d=0.45" "lowpass=f=4200,loudnorm=I=-20:TP=-3"
+uret korna "aevalsrc='(sin(2*PI*392*t)+0.7*sin(2*PI*494*t)+0.4*sin(2*PI*784*t)+0.3*sin(2*PI*988*t))*0.25*(min(1,t*60)*min(1,max(0,0.13-t)*60)+min(1,max(0,t-0.22)*60)*min(1,max(0,0.62-t)*30))':d=0.7" "lowpass=f=2600,loudnorm=I=-23:TP=-6"

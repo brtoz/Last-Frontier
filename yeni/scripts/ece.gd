@@ -87,7 +87,7 @@ func adim(dt: float) -> void:
 		if git(oyun.arac.position.x + 20.0, 105.0, dt):
 			bindi = true
 			visible = false
-			oyun.arac.tazele()
+			oyun.arac.ece_bindi(self)
 			soyle(&"koltuk")
 		else:
 			oynat(&"walk")

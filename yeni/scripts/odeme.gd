@@ -15,6 +15,8 @@ var yolda := 0
 ## Ödenebilir mi; dolunca ne olur.
 var acik: Callable
 var tamam: Callable
+## Kişinin çizimi kalabalıkta kayınca yuvası da kayar.
+var kayma := 0.0
 var gorunur := false:
 	set(v):
 		if v and not gorunur:
@@ -46,7 +48,7 @@ func yuva_yeri(i: int) -> Vector2:
 func _yer(i: int) -> Vector2:
 	var satir := i / SATIR
 	var bu_satirda := mini(bedel - satir * SATIR, SATIR)
-	return Vector2((i % SATIR - (bu_satirda - 1) * 0.5) * ARA, -satir * ARA)
+	return Vector2(roundf(kayma) + (i % SATIR - (bu_satirda - 1) * 0.5) * ARA, -satir * ARA)
 
 
 func otur() -> void:

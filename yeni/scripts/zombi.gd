@@ -71,6 +71,13 @@ func vuruldu(kim: Kisi) -> void:
 	t.tween_callback(queue_free)
 
 
+## Yuvanın ağzından çıkar: karanlıktan ışığa.
+func belir() -> void:
+	cizim.self_modulate = Color(0.08, 0.08, 0.1)
+	create_tween().tween_property(cizim, "self_modulate", Color.WHITE, 0.9).set_delay(0.15)
+	oyun.kirinti(position + Vector2(0, -2), [Color("6b4e38"), Color("523b2b")], 6, 45.0)
+
+
 func kac() -> void:
 	kaciyor = true
 
