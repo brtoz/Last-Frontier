@@ -66,6 +66,7 @@ func basla(kayittan: bool) -> void:
 		oyun.yeni(d.giris)
 	else:
 		oyun.yukle(d)
+	Kayit.varis_yaz(oyun.varis_durumu())
 	arayuz.karart()
 	arayuz.menu_kapat()
 	girdi.acik = true
@@ -92,11 +93,12 @@ func _mola(giris: Dictionary, biten: int) -> void:
 	arayuz.menu_ac("Devamı gelecek.", [["Baştan", &"yeni"]], 0.12)
 
 
+## Kayıt hemen bölgeye varış anına döner: oyun şimdi kapatılsa da Devam oradan açılır.
 func _kaybedildi() -> void:
-	Kayit.sil()
+	Kayit.yaz(oyun.varis_durumu())
 	girdi.acik = false
 	await get_tree().create_timer(2.2, false).timeout
-	arayuz.menu_ac("Işık söndü.", [["Yeni", &"yeni"]], 0.4)
+	arayuz.menu_ac("Işık söndü.", [["Yeniden", &"devam"]], 0.4)
 
 
 func _duraklat() -> void:

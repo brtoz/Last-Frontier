@@ -24,7 +24,7 @@ export -f kos
 export PROJE BIN HATA SAY
 # Dört iş yan yana, uzun olan önce; her koşu kendi kaydına yazar. İyi oyuncu 1. bölgeden 2.'ye kesintisiz geçer,
 # ötekiler bölgeleri ayrı ayrı oynar (2. bölgeye giriş kaydıyla başlayarak).
-# Acemi her tohumda bitiremez (2. bölgede yaklaşık %60): burada yolun sonunu da denetlesin diye bitiren tohumu seçilidir. Denge buradan değil, 60 koşuluk ölçümden okunur.
+# Acemi her tohumda bitiremez (2. bölgede yaklaşık %78): burada yolun sonunu da denetlesin diye bitiren tohumu seçilidir. Denge buradan değil, 60 koşuluk ölçümden okunur.
 printf '%s\n' \
 	"sürücü iyi 1-2|${SURUCU[*]} tip=iyi tohum=1" \
 	"sürücü acemi 1|${SURUCU[*]} tip=acemi tohum=1 son=1" \

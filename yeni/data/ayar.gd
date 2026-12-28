@@ -15,6 +15,7 @@ extends Resource
 @export var soluk: float
 @export var soluk_dolma: float
 @export var canta: int
+@export var varis_canta: int                  ## varış durumu yazılı olmayan eski kayıtta (2.2.0 ve öncesi) sayılan çanta
 @export var mermi: int
 @export var mermi_dolma: float                ## boş silahın dolma süresi, ortalık sakinken
 @export var mermi_dolma_sicak: float          ## aynı süre, `sicak_menzil` içinde zombi varken

@@ -90,6 +90,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var tukuren: Vector3i                 ## listeden sonraki gecelerde yuva yanından: (ilk gece kaç, kaç gecede bir artar, en çok)
 @export var dalga_suresi: float
 @export var yuvasiz_ek: int                   ## yuva yokken araç yanına eklenen
+@export var yuvasiz_pay: Vector3              ## yuva yokken onun yanından gelecek olanların bu payı araç yanından gelir: (listeden sonraki ilk gece, her gece artışı, en çok)
 @export var motor_ek: int                     ## araç kapıda beklerken geceye eklenen
 @export var motor_ara: float                  ## araç kapıda beklerken gündüz gelenlerin arası
 @export var yuva_dalga: int                   ## baskında yuvadan çıkan; 3. günden sonra her gün `yuva_dalga_artis` artar
@@ -140,7 +141,9 @@ func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 	var ek := sonra * gece_artis + clampi((gun - sert_gun) * sert_artis, 0, sert_en_cok)
 	var kosan := minf(kosan_payi.y, kosan_payi.x + kosan_artis * sonra)
 	for yan: int in [yuva_yani, -yuva_yani]:
-		var n := ek + int(fazla.x if yan == yuva_yani else fazla.y) + (sonraki_yuva if yan == yuva_yani else sonraki_arac + (0 if yuva_var else yuvasiz_ek) + (motor_ek if motor else 0))
+		var n := ek + (sonraki_yuva + int(fazla.x) if yan == yuva_yani else sonraki_arac + int(fazla.y) + (motor_ek if motor else 0))
+		if yan != yuva_yani and not yuva_var:
+			n += yuvasiz_ek + int((ek + sonraki_yuva + int(fazla.x)) * minf(yuvasiz_pay.z, yuvasiz_pay.x + yuvasiz_pay.y * sonra))
 		for i in (n if yan != yuva_yani or yuva_var else 0):
 			l.append([3.0 + dalga_suresi * (i + r.randf() * 0.6) / n, yan, &"kosan" if float(i) / n > 1.0 - kosan else &"yuruyen"])
 		if yan == yuva_yani and yuva_var and tukuren.x > 0:     # Tüküren'ler dalgaya eşit aralıkla karışır

@@ -1079,10 +1079,80 @@ func test_menuler() -> void:
 	esit(a.oyun.lider.canta, 6, "kaldığı yerden sürdü")
 	a.oyun.yapilar[&"K"].can = 1
 	a.oyun.yapilar[&"K"].vurul()
-	dogru(not Kayit.var_mi(), "kaybedince kayıt silindi")
+	a.notification(NOTIFICATION_APPLICATION_PAUSED)
+	var d := Kayit.oku()
+	dogru(d.bolge == 1.0 and d.get("giris") == {}, "kaybedince kayıt bölgenin başına döner, sonradan ezilmez")
 	await bekle(3.0)
-	dogru(a.arayuz.secenek(&"yeni") != null and a.arayuz.secenek(&"devam") == null, "kaybedince tek seçenek Yeni")
+	dogru(a.arayuz.secenek(&"yeni") == null and a.arayuz.secenek(&"devam").text == "Yeniden" and a.arayuz._menu.find_children("*", "Button", false, false).size() == 1, "kaybedince tek seçenek Yeniden")
+	a.arayuz.secenek(&"devam").pressed.emit()
+	await bekle(0.3)
+	dogru(not a.oyun.vitrin and not a.oyun.bitti and a.oyun.gun == 1 and a.oyun.lider.canta == 0 and a.oyun.yapilar[&"K"].seviye == 0, "1. bölge baştan başlar")
 	a.queue_free()
+	Kayit.sil()
+	dogru(not Kayit.var_mi(), "silinince varış durumu da gider")
+
+
+## 2. bölgede kaybeden aynı kişiler, çanta, yoldaşlar ve öğrenilenlerle varıştan başlar; uygulama kapanıp açılsa da.
+func test_kaybeden_varistan_baslar() -> void:
+	var giris := {yolcular = ["silah", "cekic", "bos"], canta = 9.0, gun = 7.0, gecen = 50.0, gelenler = ["kemal"], ogrenilen = ["XX"]}
+	Yoldas.CIZIM[&"kemal"] = Yoldas.CIZIM[&"leyla"]
+	Kayit.yaz({surum = 3, bolge = 2, giris = giris})
+	var a := Ana.new()
+	add_child(a)
+	await bekle(0.2)
+	for tur in 2:
+		a.arayuz.secenek(&"devam").pressed.emit()
+		await bekle(0.3)
+		dogru(a.oyun.varis and a.oyun.arac.yolcular == [&"silah", &"cekic", &"bos"] and a.oyun.lider.canta == 9 and a.oyun.gecen < 60.0, "tur %d: varış" % tur)
+		dogru(a.oyun.yoldasi(&"kemal") != null and a.oyun.yoldasi(&"leyla").hal == Yoldas.KAPALI and a.oyun.ogrenilen == [&"XX"], "tur %d: yoldaş ve öğrenilen" % tur)
+		a.oyun.arac.atla()
+		await olana_dek(func() -> bool: return not a.oyun.varis and a.oyun.arac._tasinan.is_empty(), 5.0)
+		a.oyun.lider.canta = 20                             # bölgede kazanılan geri gelmez
+		a.oyun.yoldasi(&"leyla").cik()
+		a.oyun.ogrenilen.append(&"RE")
+		a._kaydet()
+		dogru(Kayit.oku().has("yapilar") and Kayit.oku().varis == giris, "ara kayıt varışı taşır")
+		if tur == 0:                                        # ara kayıttan sürüp kaybeder, kayıp ekranında kapatır
+			a.queue_free()
+			a = Ana.new()
+			add_child(a)
+			await bekle(0.2)
+			a.arayuz.secenek(&"devam").pressed.emit()
+			await bekle(0.3)
+			esit(a.oyun.lider.canta, 20, "ara kayıt sürer")
+			a.oyun.kaybet()
+			a.queue_free()
+			a = Ana.new()
+			add_child(a)
+			await bekle(0.2)
+	esit(Kayit._oku(Kayit.varis_yolu()).giris, giris, "varış durumu değişmedi")
+	var f := FileAccess.open(Kayit.yol, FileAccess.WRITE)   # yarım kalmış ana kayıt
+	f.store_string("{\"surum\": 3, \"bolge\": 2, \"gun")
+	f.close()
+	esit(Kayit.oku().get("giris"), giris, "bozuk kayıtta varıştan açılır")
+	a.queue_free()
+	Yoldas.CIZIM.erase(&"kemal")
+	Kayit.sil()
+
+
+## 2.2.0'ın ara kaydında varış durumu yok: gelen sayısı kadar kişi, sabit çanta; bu bölgenin öğrettiği sayılmaz.
+func test_varissiz_eski_kayit() -> void:
+	await _bolge2({yolcular = ["silah", "silah", "cekic"], canta = 7.0})
+	o.yoldaslar[0].cik()
+	o.ogrenilen.append(&"RE")
+	o.lider.canta = 20
+	var d := o.durum()
+	d.erase("varis")
+	Kayit.yaz(d)
+	d = Kayit.oku()
+	o.queue_free()
+	o = Oyun.new()
+	o.B = load(Bolge.YOL % 2)
+	add_child(o)
+	o.yukle(d)
+	esit(o.geldi.yolcular, ["silah", "silah", "cekic"], "üç kişi")
+	dogru(o.geldi.canta == o.A.varis_canta and o.geldi.gelenler == [] and o.geldi.ogrenilen == [], "çanta sabit, Leyla ve revir burada bulunacak")
+	Kayit.sil()
 
 
 # --- 2. bölge ---
@@ -1348,6 +1418,12 @@ func test_gelen_geceyi_buyutur() -> void:
 		dogru(range(1, cok.size()).all(func(i: int) -> bool: return cok[i - 1][0] <= cok[i][0]), "sıralı")
 		esit(cok.filter(func(q: Array) -> bool: return q[2] == &"tukuren").size(), b.dalga(g).filter(func(q: Array) -> bool: return q[2] == &"tukuren").size(), "Tüküren sayısı aynı")
 	esit(load(Bolge.YOL % 1).dalga(5, true, false, 4), load(Bolge.YOL % 1).dalga(5), "1. bölge aynı")
+	for gelen: int in [0, 4]:                               # zorluk tek geceye yığılmaz; yuvayı yıkmak her gece rahatlatır
+		for g in range(4, 11):
+			var var_iken := b.dalga(g, true, false, gelen).size()
+			var artis := var_iken - b.dalga(g - 1, true, false, gelen).size()
+			dogru(artis > 0 and (artis <= 12 or g > b.sert_gun), "%d. gece bir öncekinden %d fazla" % [g, artis])
+			dogru(b.dalga(g, false, false, gelen).size() < var_iken, "%d. gece yuvasız daha az" % g)
 	await _bolge2({yolcular = ["silah", "cekic", "bos"], canta = 0.0})
 	_dunyayi_yenile_2()
 	esit(o.gelen_sayi, 3, "kayda girer")

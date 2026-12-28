@@ -37,7 +37,7 @@ var yuva_yok := false
 var giris := {}
 ## Önceki bölgeden gelen kişi sayısı (`Bolge.gelen_ek`).
 var gelen_sayi := 0
-## Önceki bölgeden gelen giriş durumu; varış oynarken kayda bu yazılır.
+## Önceki bölgeden gelen giriş durumu (1. bölgede boş); bölge boyunca değişmez. Karargâh yıkılınca bölge bununla yeniden başlar.
 var geldi := {}
 ## Araç bölgeye giriyor: oyuncu izler, ilk dokunuş kısaltır.
 var varis := false
@@ -142,7 +142,7 @@ func yeni(gelen := {}) -> void:
 	else:
 		for r in yolcular:
 			_kisi_yap(B.baslangic_x - (30.0 + 18.0 * kisiler.size()) * yy, r)
-	lider.canta = int(geldi.get("canta", 0))
+	lider.canta = mini(int(geldi.get("canta", 0)), A.canta)
 	gecen = geldi.get("gecen", 0.0)
 	for x in B.yol_hurdasi:
 		_yerde_hurda(x)
@@ -1300,11 +1300,35 @@ func _mola_kur() -> void:
 
 # --- Kayıt ---
 
+## Bölgeye varış anı: kaybeden buradan başlar.
+func varis_durumu() -> Dictionary:
+	return {surum = Kayit.SURUM, bolge = B.no, giris = geldi}
+
+
+## 2.0.0-2.2.0 ara kayıtlarında varış durumu yazılı değildir. 1. bölge baştan başlar; sonrakinde kaç kişi gelindiyse o kadar kişi
+## (yerleşimdekilerden, önce silahlılar) ve sabit bir çanta sayılır: kayıttaki çanta alınsaydı biriktirip kaybetmek kazandırırdı.
+func _varis_kestir(d: Dictionary) -> Dictionary:
+	if B.no == 1:
+		return {}
+	var rol: Array = (d.get("arac", [0, 0.0, 0.0, []])[3] as Array).duplicate()
+	for r: StringName in [Kisi.SILAH, Kisi.CEKIC, Kisi.BOS]:
+		for i in rol_sayisi(r):
+			rol.append(String(r))
+	while rol.size() < gelen_sayi:
+		rol.append(String(Kisi.BOS))
+	rol.resize(gelen_sayi)
+	return {
+		yolcular = rol, canta = A.varis_canta, gun = 1, gecen = 0.0,
+		gelenler = yoldaslar.filter(func(y: Yoldas) -> bool: return y.ad != B.yoldas).map(func(y: Yoldas) -> String: return y.ad),
+		ogrenilen = ogrenilen.filter(func(a: StringName) -> bool: return not B.ogretir.has(a)).map(func(a: StringName) -> String: return a),
+	}
+
+
 func durum() -> Dictionary:
 	if not giris.is_empty():
 		return {surum = Kayit.SURUM, bolge = B.no + 1, giris = giris}
 	if varis:
-		return {surum = Kayit.SURUM, bolge = B.no, giris = geldi}
+		return varis_durumu()
 	var patlar := baskin.evre == Baskin.FITIL               # yanan fitil patlamış sayılır
 	var baskinda := baskin.surer() and not patlar and not yuva_yok   # yarıda kapatılan baskın: takım direğin yanında, fıçı yerinde, bayrağın hurdası yerde
 	var evde := yapilar[&"FI"].position.x
@@ -1318,6 +1342,7 @@ func durum() -> Dictionary:
 		lider = {x = (evde if baskinda else lider.position.x) if lider.ayakta() else 0.0, mermi = lider.mermi if lider.ayakta() else A.mermi, canta = lider.canta + lider.yolda + (lider.odeme_hedefi().dolu + lider.odeme_hedefi().yolda if lider.odeme_hedefi() != null else 0)},
 		ece = {x = ece.position.x, sira = ece.sira, soz = ece.soylenen.map(func(s: StringName) -> String: return s)},
 		yapilar = {}, kisiler = [], zombiler = [],
+		varis = geldi,
 		enkaz = enkazlar.map(func(e: Enkaz) -> Array: return [e.katman, e.kalan]),
 		sandik = sandiklar.map(func(s: Sandik) -> int: return s.hurda),
 		hurda = hurdalar.filter(func(h: Hurda) -> bool: return not h.ucuyor()).map(func(h: Hurda) -> Array: return [h.position.x, h.gun]),
@@ -1398,6 +1423,7 @@ func yukle(d: Dictionary) -> void:
 		hurdalar[-1].gun = int(v[1])
 	for v: Array in d.alet:
 		alet_dusur(v[0], StringName(v[1]))
+	geldi = d.varis if d.get("varis") is Dictionary else _varis_kestir(d)
 	var a: Array = d.get("arac", [0, 0.0, B.arac_x, []])
 	arac.asama = int(a[0])
 	arac.kalan = a[1]

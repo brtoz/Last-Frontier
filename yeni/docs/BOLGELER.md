@@ -45,7 +45,8 @@ Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telle
 `data/bolge<no>.tres` dosyası eklenince önceki bölgenin sonu oraya bağlanır; dosya yarımken eklenmemelidir. Yuva hangi yandaysa `yuva_yani` onu söyler, harfler (DE, DW) yuva yanına göredir. Eksik arka plan katmanı 1. bölgeden gelir. Yeni kişi `yoldas.gd` içinde `CIZIM` ve gerekiyorsa `YANI` satırı ister; gerisi veridedir:
 - **Kapısı:** `yoldas_x`, `yoldas_durak`, `kapi_cizim` (yanında `_isik` ve `_acik`), `kapi_kayma`, `durak_sus`, `uzak_pencere`. Boş bırakılan çizilmez. Kapının bir ekran yakınına kamp, sandık ve enkaz konmaz.
 - **Sözleri:** bölgenin kişisi `kapi`, `durak` ve `yapi` (öğrettiği yapı) sözlerini sırayla söyler. Bizimle gelen eskiler o bölgede `leyla`, `leyla2`... sözlerini kendi ağızlarından, günde en çok birer kez söyler. Ece'nin ilk gün yürüyüşünde `yoldas` kapıya, `yapi` yapının yerine götürür.
-- **Zorluğu:** taban `sonraki_yuva` ve `sonraki_arac` tek gelene, `gelen_ek` kalabalık gelene göre ayarlanır.
+- **Zorluğu:** taban `sonraki_yuva` ve `sonraki_arac` tek gelene, `gelen_ek` kalabalık gelene göre ayarlanır. `yuvasiz_pay` 1'in altında kalmalıdır: yuvayı yıkmak her zaman rahatlatır.
 
-## Açık soru
-Karargâh yıkılınca bugün kayıt silinir ve oyun 1. bölgeden başlar. 2. bölgede kaybeden 20-25 dakikasını yeniden oynar. Öneri: araç bölgeye vardığında kayıt ayrılsın, kaybeden o bölgenin varışından başlasın.
+## Kaybetme ve zorluk (kullanıcı kararı, karar 128)
+- **Kaybeden bölgenin başından başlar:** aynı kişiler, roller, çanta, yoldaşlar ve öğrenilenlerle, varış anından. Yeni bölge bunun için bir şey istemez; giriş durumu (`giris`) yeterlidir. Bölgede bulunan her şey `giris`e ancak yola çıkınca girer.
+- **Orta zorluk:** acemi sürücü ilk denemede 2. bölgeyi yaklaşık %75 bitirir, sonraki bölgeler az az zorlaşıp yaklaşık %65'e iner. Kayıplar tek geceye yığılmaz: önce artışı (`gece_artis`, `yuvasiz_pay`), sonra ilk gecenin tabanını ayarla. En az 100 koşuyla, önceki bölgenin gerçek çıkışlarından ve ayarda kullanılmamış tohumlarla doğrula.

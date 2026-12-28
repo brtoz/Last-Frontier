@@ -1,6 +1,6 @@
 # Son Sınır, yeni oyun: 1. ve 2. bölgenin tasarımı
 
-Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123 ve 126. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
+Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126 ve 128. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
 Birim: 640x360 görüntüde piksel. x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
 
 ## 0. Bir bakışta
@@ -244,10 +244,13 @@ Haritadaki tüm işlerin toplamı (yapı 47, 7 kişilik nüfus ve aletleri 24, e
 Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüşte yaklaşık 0,6 sn'de yer değiştirir. Lidere göre tam piksel durur, çizim titremez. Ödeme sırasında durur.
 
 ## 13. Kaybetme, kapanış, kayıt
-- **Kaybetme:** karargâh yıkılınca oyun biter (kullanıcının eski kararı). Fenerler söner, ekran kararır, "Işık söndü." yazar; tek seçenek **Yeni**. Kayıt silinir.
+- **Kaybetme (karar 128):** karargâh yıkılınca oyuncu o bölgeye **varış anından** yeniden başlar: aynı kişiler ve roller, aynı çanta, aynı yoldaşlar ve öğrenilenler. 1. bölgede bu, oyunun başıdır. Fenerler söner, ekran kararır, "Işık söndü." yazar; tek seçenek **Yeniden**, tek dokunuştur.
+- **Varış durumu** bölge açılırken yazılır ve bölge boyunca değişmez; bölgede biriktirilen hiçbir şey ona girmez, yani kaybederek kaynak çoğaltılamaz. Ana kaydın yanında ayrı dosyadadır (`kayit.json.varis`), her ara kayıt da bir kopyasını taşır (`varis` alanı). Ana kayıt okunamazsa oyun ayrı dosyadan, varıştan açılır.
+- **Kayıp ekranında kapatılırsa:** karargâh yıkıldığı an ana kayda varış durumu yazılır; Devam oradan açar.
+- **Eski kayıtlar (2.0.0-2.2.0)** varış durumu taşımaz. 1. bölgedeyse kaybeden baştan başlar. 2. bölgedeyse kayıttaki "gelen" sayısı kadar kişi (önce silahlılar), 10 hurda (`varis_canta`) ve yalnız önceki bölgelerden gelenler sayılır; Leyla ve revir yeniden bulunur. Bölge başında yazılmış giriş kaydı zaten tamdır.
 - **Kapanış:** 3. günün sabahında oyun durmaz. Bölge araçla biter: bölüm 18.
 - **Kayıt:** her sabah ve uygulama arka plana alınınca. Tek kayıt dosyası. Lider düşmüşken kaydedilirse karargâhta kalkar. Ses seçimi ayrı dosyadadır.
-- **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**. Kayıt varken Yeni ilk dokunuşta "Emin misin?" olur.
+- **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**. Kayıt varken Yeni ilk dokunuşta "Emin misin?" olur; onaylanınca varış durumu dahil her şey silinir.
 
 ## 14. Yapım kuralları
 - Yazılar yalnız: bölge başına en çok 10 cümle, açılış, duraklat, kaybetme, kapanış. Başka hiçbir yerde yazı, sayı, ok yok.
@@ -256,7 +259,7 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüş
 - Aynı anda en çok bir ödeme yeri etkindir: lidere en yakın olan.
 
 ## 15. Kararlar ve bekleyenler
-- Karargâh yıkılınca oyun biter; benzetim taslağındaki "Son sabah" seçeneği konmadı.
+- Karargâh yıkılınca bölge varıştan yeniden başlar: bölüm 13.
 - Vurulan kişi ölmez: aletini düşürür, kampa kaçar, 1 hurdayla geri alınır. Revir varsa ve yatağı boşsa revire gider: bölüm 19.
 
 ## 16. İlk üç günün ölçümü
@@ -454,8 +457,18 @@ Araç yolun doğusundan yağmurda gelir, motoru tekler, kapıda buhar çıkarıp
 Duvarın 110 px dışında durur, 190 px içindeki aletli kişiye ya da lidere tükürür; duvara, yapıya, kuledekine ve içeridekine dokunmaz. **1,6 sn hazırlanır:** boğazı şişer, yeşil parlar. Bu sırada vurulursa atışı bozulur, 1 sn sonra baştan başlar. Tükürük hedefin atış anındaki yerine düşer (0,7 sn), çekilen kurtulur. Silahlılar ve lider hazırlanana öncelik verir. 2. gece tektir, 3. gece üç, sonra iki gecede bir artar, en çok beş. Yuvadan son çıkan da odur.
 
 ### Geceler, baskın, araç
-- Listeli üç gece 2, 8 ve 15 zombidir. 4. gece yuva yanı 16, araç yanı 11; her gece birer artar, 7. geceden sonra sertleşir.
-- **Kalabalık gelenin geceleri büyür** (`gelen_ek`): 2. geceden başlayarak, araçla gelen her kişi için her gece yuva yanına 0,7, araç yanına 0,5 zombi daha eklenir ve bu birikir. Dört kişiyle gelende 2., 3. ve 4. gece 12, 24 ve 41 zombidir. Tek başına gelen yalnız tabanı görür.
+- Listeli üç gece 2, 8 ve 15 zombidir. 4. gece yuva yanı 10, araç yanı 7; her gece yan başına üçer artar, 7. geceden sonra sertleşir.
+- **Yuva yıkılınca** oradan gelecek olanların bir payı araç yanından dolanır (`yuvasiz_pay`): 4. gece %67, sonra her gece +12 puan, en çok %88. Yuvayı yıkmak her gece rahatlatır (Tüküren de gelmez) ama oyalanana geceler yine büyür.
+- **Kalabalık gelenin geceleri büyür** (`gelen_ek`): 2. geceden başlayarak, araçla gelen her kişi için her gece yuva yanına 0,7, araç yanına 0,5 zombi daha eklenir ve bu birikir. 
+
+| Zombi sayısı, gece | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Kimsesiz gelen, yuva var | 2 | 8 | 15 | 17 | 23 | 29 | 35 |
+| Kimsesiz gelen, yuva yok | | | | 13 | 20 | 27 | 32 |
+| Dört kişiyle gelen, yuva var | 2 | 12 | 24 | 31 | 42 | 53 | 63 |
+| Dört kişiyle gelen, yuva yok | | | | 25 | 36 | 49 | 58 |
+| *Dört kişiyle, 2.2.0'da, yuva var* | *2* | *12* | *24* | *41* | *48* | *55* | *61* |
+
 - Gündüz gezen zombi doğuda aracın yanına kadar gelmez, 800 px'te durur (`gezen_durak`).
 - Baskın 1. bölgenin kuralıyla işler. Patlamadan sonra **akü** yıkıntının dibindedir: bir köylü parasız alıp el arabasıyla getirir, akşama yetişmezse evde bırakır, sabah sürer.
 - Araç üç parça ve aküyle çalışır; motor sesi zombi çekmez. Yer, yuva patladığı an verilebilir, araç hazır olunca binilir. Akşam binenler inip nöbet tutar, sabah yeniden biner.
@@ -492,18 +505,20 @@ Dil 17. bölümdekidir; fark malzeme ve havadadır. 1. bölgenin çizimleri değ
 Üreten: `tools/art/hastane.py`, `karakter.sh leyla spitter`, `ses.sh`.
 
 ### Ölçüm
-Ölçen `tests/surucu`, son sayılarla:
+Ölçen `tests/surucu`. Hedef (karar 128): acemi ilk denemede yaklaşık %75 bitirsin, kayıp tek geceye yığılmasın.
 
 | Sürücü ve giriş | Giden | Gün | Dakika |
 |---|---|---|---|
-| iyi, 1. bölgeden kesintisiz (tohum 1-6) | 6/6 | 4-5 | 15-20, ortanca 16 |
+| iyi, 1. bölgeden kesintisiz (tohum 1-6) | 6/6 | 4-5 | 15-20, ortanca 15,6 |
 | izci, 1. bölgeden kesintisiz (tohum 1-6) | 6/6 | 4-5 | 15-20, ortanca 20 |
-| acemi, 1. bölgenin gerçek çıkışlarıyla (tohum 1-60) | 35/60 | 5-6 | 19-26, ortanca 21 |
-| acemi, kimsesiz, çanta 0 ya da 4 | 7/10 | 6-7 | 26-30 |
-| *acemi, 1. bölge (karşılaştırma, tohum 1-60)* | *49/60* | *7-9* | *23-48, ortanca 32* |
+| **acemi, 1. bölgenin gerçek çıkışlarıyla** | **106/136 (%78)** | 4-7 | 16-30, ortanca 21,5 |
+| *acemi, 2.2.0'ın sayılarıyla (karşılaştırma)* | *35/60 (%58)* | *5-6* | *19-26, ortanca 21* |
+| *acemi, 1. bölge (değişmedi; tohum 1-60 ve 401-477)* | *117/137 (%85)* | *6-12* | *ortanca 32* |
 
-- "Gerçek çıkış": aceminin 1. bölgeyi bitirdiği on ayrı durum (1-4 kişi, 18-20 hurda), altışar kez. Eski sayılarla (4. gece 14/9, `gelen_ek` yok) aynı girişler 10'da 10 bitiyordu: kalabalık gelen için 2. bölge 1. bölgeden kolaydı.
-- **Şimdi 1. bölgeden daha zor:** acemi %82 yerine %58 bitirir. Tek kişiyle gelen 12'de 6, daha kalabalık gelen 48'de 29. Bitirenin süresi yine de kısadır, çünkü araç yerleşimin kapısındadır.
-- **Kayıplar tek yerde toplanır:** 25 kaybın 23'ü 4. gecededir. Telefonda ani gelirse ayar yeri `sonraki_yuva`, `sonraki_arac` ve `gelen_ek`. Denenen: 14/9 ve (0,7; 0,5) ile 20'de 15; 16/11 ile 20'de 12 (seçilen).
-- İyi oyuncuda süre 20 dakikalık hedefin altında kalır; gerçek oyuncu bakınıp durduğundan uzaması beklenir, ölçülmedi.
-- Sürücü ekranı görmez; anlaşılırlığı telefondaki deneme söyler.
+- **Doğrulama:** aceminin 1. bölgeyi bitirdiği 68 ayrı durum, ikişer yeni tohumla. Ne bu çıkışlar ne bu tohumlar sayılar seçilirken kullanıldı; ayar başka 49 çıkışla yapıldı. 136 koşuda oranın hata payı yaklaşık ±7 puandır.
+- **Kayıplar geceye göre:** 2. gece 1, 3. gece 2, 4. gece 10, 5. gece 14, 6. gece 3. Önceki sayılarla 25 kaybın 23'ü 4. gecedeydi. O geceyi görenlere göre oran artarak gider: 4. gecede yaklaşık %8, 5.'de %14 ve sonrası.
+- **Gelene göre:** tek kişi 13/16, iki 11/20, üç 10/16, dört 72/84. İki ve üç kişiyle gelen daha çok zorlanır; örnek küçük, telefonda bakılacak ilk yer.
+- Yuvayı yıkmamış olan 5. geceyi çoğu kez kaldıramaz: bölge baskını 4. güne kadar yapmaya iter.
+- **Denenip bırakılan:** 11/7, gecede +4 ve yuvasız +17 ile acemi %65'e indi ve kayıplar yine 4. gecede toplandı. Yuvasız ek sabit sayı olunca kimsesiz gelene yuvayı yıkmak ceza oluyordu; bu yüzden paya çevrildi.
+- **İyi oyuncunun süresi 15,6 dakikada bırakıldı.** Fıçı 14, araç parçaları 10, 12 ve 10 hurda olunca ortanca 19,1 dakikaya çıktı ama bunu işle değil beklemeyle yaptı: iki koşuda baskın bir gün gecikti ve 3. günde harcayacak yer bulamadığı 70 sn'lik boşluk oluştu. Acemi de ilk 31 koşuda %68'e indi.
+- Sürücü ekranı görmez, kaybedince de öğrenmez; varıştan ikinci deneme ölçülmedi. Anlaşılırlığı telefondaki deneme söyler.
