@@ -35,6 +35,8 @@ const KASVET_RENK := Color("5d6a60")
 ## Ağır havada gökyüzü ve dünya bununla çarpılır.
 const AGIR_RENK := Color(0.60, 0.65, 0.70)
 
+## Arka plan çizimlerinin klasörü (bölgeden).
+var ortam := "ortam"
 ## 0 gündüz .. 1 gece.
 var karanlik := 0.0
 ## Yuvanın çevresindeki soğuk hava, 0..1 (kameranın yerinden).
@@ -83,7 +85,7 @@ func _ready() -> void:
 	add_child(_karart)
 	for k: Array in KATMANLAR:
 		var s := Sprite2D.new()
-		s.texture = load("res://assets/ortam/%s.png" % k[0])
+		s.texture = load("res://assets/%s/%s.png" % [ortam, k[0]])
 		s.centered = false
 		s.region_enabled = true
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED

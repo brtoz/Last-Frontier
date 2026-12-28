@@ -15,11 +15,20 @@ var yolda := 0
 ## Ödenebilir mi; dolunca ne olur.
 var acik: Callable
 var tamam: Callable
+## 0 değilse kendi ödeme uzaklığı ve hurdalarının arası.
+var menzil := 0.0
+var ara := 0.0
+## Ödenecek kadar yakın değilken de görünsün.
+var uzaktan := false:
+	set(v):
+		if v and not uzaktan and not gorunur:
+			_belir = 0.0
+		uzaktan = v
 ## Kişinin çizimi kalabalıkta kayınca yuvası da kayar.
 var kayma := 0.0
 var gorunur := false:
 	set(v):
-		if v and not gorunur:
+		if v and not gorunur and not uzaktan:
 			_belir = 0.0
 		gorunur = v
 ## Göründüğünden beri geçen süre: yuvalar sırayla belirir.
@@ -61,8 +70,8 @@ func otur() -> void:
 
 
 func _physics_process(dt: float) -> void:
-	modulate.a = move_toward(modulate.a, 1.0 if gorunur else 0.0, dt * 6.0)
-	if gorunur:
+	modulate.a = move_toward(modulate.a, 1.0 if gorunur or uzaktan else 0.0, dt * 6.0)
+	if gorunur or uzaktan:
 		_belir += dt
 		queue_redraw()
 

@@ -49,7 +49,7 @@ func _ready() -> void:
 	g.set_offset(1, 0.6)
 	_yaprak.color_initial_ramp = g
 	add_child(_yaprak)
-	_kivilcim.position = Vector2(Oyun.ATES_X, -14)
+	_kivilcim.position = Vector2(oyun.B.ates_x, -14)
 	_kivilcim.z_index = 5
 	_kivilcim.amount = 7
 	_kivilcim.lifetime = 1.8

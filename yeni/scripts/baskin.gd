@@ -40,6 +40,11 @@ var _teker := 0.0
 var _fitil := Node2D.new()
 var _fitil_isik: Sprite2D
 var _direk: Yapi
+## Direğin yanındaki üç tüfeklik askı: baskına kaç silahlı eksik, buradan görülür.
+var _aski := Resim.dur("yapi/aski", 4)
+var _asili: Sprite2D
+## Araba bu adımda ilerledi: sıra da yürür.
+var _yurur := false
 
 
 func kur(o: Oyun) -> void:
@@ -50,10 +55,10 @@ func kur(o: Oyun) -> void:
 	_araba.position = Vector2(-2, 1)
 	add_child(_araba)
 	o.manzara.kasvette_yan(o.manzara.lamba(_araba, Vector2(-14, -30), 64, Color("f5a942"), 0.55))
-	var asili := Resim.dur("dunya/fener")
-	asili.position = Vector2(-14, -26)
-	o.manzara.isiksiz(asili)
-	_araba.add_child(asili)
+	_asili = Resim.dur("dunya/fener")
+	_asili.position = Vector2(-14, -26)
+	o.manzara.isiksiz(_asili)
+	_araba.add_child(_asili)
 	_fitil.draw.connect(_fitil_ciz)
 	add_child(_fitil)
 	_fitil_isik = o.manzara.lamba(_fitil, Vector2.ZERO, 58, Color("ffcf6a"), 0.0)
@@ -63,6 +68,8 @@ func kur(o: Oyun) -> void:
 	_bayrak.position.x = 2
 	_bayrak.visible = false
 	_direk.add_child(_bayrak)
+	_aski.position = Vector2(-17, -47)
+	_direk.add_child(_aski)
 	for i in 3:
 		var f := Resim.dur("dunya/fener")
 		f.z_index = 1
@@ -73,6 +80,7 @@ func kur(o: Oyun) -> void:
 		_fenerler.append(f)
 	odeme = Odeme.yap(&"fitil", o.B.bedel[&"fitil"], -66, _yakilir, _odendi)
 	odeme.z_as_relative = false
+	odeme.menzil = o.A.fitil_menzili
 	add_child(odeme)
 	visible = false
 
@@ -85,9 +93,14 @@ func surer() -> bool:
 	return evre != YOK
 
 
+## Bugün baskına çıkılabilir mi: günde bir kez, akşama yetecek kadar vakit varken.
+func vakit_var() -> bool:
+	return son_gun != oyun.gun and not oyun.gece and oyun.gun_kalan() >= oyun.A.baskin_kalan
+
+
 ## Bayrak ödenebilir mi.
 func hazir() -> bool:
-	return fici_var() and evre == YOK and son_gun != oyun.gun and not oyun.gece and oyun.gun_kalan() >= oyun.A.baskin_kalan \
+	return fici_var() and evre == YOK and vakit_var() \
 		and oyun.rol_sayisi(Kisi.SILAH) >= oyun.A.baskin_en_az and oyun.rol_var(Kisi.CEKIC)
 
 
@@ -130,6 +143,11 @@ func _physics_process(dt: float) -> void:
 		return
 	_bayrak_isle(dt)
 	_fener_isle()
+	_aski.visible = fici_var()
+	_aski.frame = mini(oyun.rol_sayisi(Kisi.SILAH), 3) if evre in [YOK, DONUS] else 0
+	_asili.modulate = Color.WHITE if evre != YOK or vakit_var() else Color(0.3, 0.27, 0.27)
+	odeme.uzaktan = _yakilir() and absf(oyun.lider.position.x - position.x) < oyun.A.fitil_gorunur
+	_yurur = false
 	if evre == YOK:
 		return
 	_t += dt
@@ -141,13 +159,13 @@ func _physics_process(dt: float) -> void:
 	_yuva_bosalt()
 	match evre:
 		TOPLAN:
-			if _t > oyun.A.baskin_toplanma or uyeler.all(func(k: Kisi) -> bool: return absf(k.position.x - position.x) < 90.0):
+			if _t > oyun.A.baskin_toplanma or uyeler.all(func(k: Kisi) -> bool: return absf(k.position.x - _sira_yeri(k)) < 6.0):
 				evre = YURU
 		YURU: _yuru(dt)
 		AGIZ:
 			_lideri_bekle(dt, 600.0)
-			_t = _t if oyun.lider.canta == 0 and _yakilir() else 0.0
-			if _t > oyun.A.fitil_kendi:                     # liderin hurdası yok: bir silahlı kendisi yakar
+			_t = _t if _yakilir() else 0.0
+			if _t > (oyun.A.fitil_kendi if oyun.lider.canta == 0 else oyun.A.fitil_sabir):  # lider yakmadı: takım kendisi yakar
 				_yak()
 		FITIL:
 			_fitil.queue_redraw()
@@ -168,16 +186,19 @@ func _physics_process(dt: float) -> void:
 
 
 func _yuru(dt: float) -> void:
-	_lideri_bekle(dt, oyun.A.lider_geride)
+	var esik := oyun.B.yuva_x - 60.0 - oyun.A.yuva_uyanma     # yuva, lider arabanın yanına gelmeden uyandırılmaz
+	_lideri_bekle(dt, oyun.A.lider_yakin if not _uyandi and position.x > esik else oyun.A.lider_geride)
 	if evre != YURU:
 		return
-	var yol_acik := oyun.zombi_yakin(position.x, oyun.A.araba_engel) == null
+	var engel := oyun.A.araba_engel if not _uyandi else oyun.A.ates_engel
+	var yol_acik := oyun.zombi_yakin(position.x, engel) == null and (_cikan >= _cikacak or not _uyandi or position.x < oyun.B.yuva_x - oyun.A.ates_hatti)
 	if yol_acik and _bekle <= 0.0 and iten != null and absf(iten.position.x - _iten_yeri()) < 12.0:
+		_yurur = true
 		position.x += oyun.A.araba_hizi * dt
 		_yuvarla(oyun.A.araba_hizi * dt)
-	if not _uyandi and position.x > oyun.B.yuva_x - 60.0 - oyun.A.yuva_uyanma:
+	if not _uyandi and _bekle <= 0.0 and position.x > esik + 2.0:
 		_uyandi = true
-		_cikacak = oyun.B.yuvadan(oyun.gun)
+		_cikacak = oyun.B.yuvadan(oyun.gun) + maxi(0, _basta - oyun.B.yuva_dalga_kisi) * oyun.B.yuva_dalga_kisi_artis
 		oyun.yuva_uyandi()
 	if position.x >= oyun.B.yuva_x - 70.0:
 		evre = AGIZ
@@ -185,21 +206,28 @@ func _yuru(dt: float) -> void:
 		oyun.olay.emit(&"agizda", &"")
 
 
-## Lider arkada kaldıysa takım durur ve bakar; gelmezse döner, bayrağın hurdası direğin dibinde bekler.
+## Lider arkada kaldıysa takım durur ve bakar; çok geride kalıp gelmezse döner, bayrağın hurdası direğin dibinde bekler.
 func _lideri_bekle(dt: float, uzak: float) -> void:
 	if position.x - oyun.lider.position.x <= uzak:
 		_bekle = 0.0
 		return
 	_bekle += dt
+	if position.x - oyun.lider.position.x <= oyun.A.lider_geride:
+		_bekle = minf(_bekle, 1.0)
 	if _bekle > oyun.A.lider_bekle:
 		oyun.dusur(_direk.position.x, oyun.B.bedel[&"BA"], 0.0, -40.0)
 		_don()
 
 
-## Çekilince ipte yükselir; başarısız dönüşte iner.
+## Çekilince ipte yükselir; başarısız dönüşte iner. Bugün artık çıkılamıyorsa yarıda asılı kalır.
 func _bayrak_isle(dt: float) -> void:
-	var tepede := _direk.seviye > 0 and (oyun.yuva_yok or evre in [TOPLAN, YURU, AGIZ, FITIL])
-	_cekili = move_toward(_cekili, 1.0 if tepede else 0.0, dt / 1.1)
+	var yer := 0.0
+	if _direk.seviye > 0:
+		if oyun.yuva_yok or evre in [TOPLAN, YURU, AGIZ, FITIL]:
+			yer = 1.0
+		elif not vakit_var():
+			yer = 0.5
+	_cekili = move_toward(_cekili, yer, dt / 1.1)
 	_bayrak.visible = _cekili > 0.0
 	_bayrak.position.y = roundf(lerpf(-44.0, -107.0, _cekili))
 	_bayrak.frame = int(oyun.gecen * 5.0) % 3
@@ -333,17 +361,37 @@ func _don() -> void:
 	oyun.olay.emit(&"baskin_dondu", &"")
 
 
+## Sabah araba direğin dibindedir; yuvanın önünde kalan aletleri de o getirir.
 func sabah() -> void:
 	olen = 0
-	if evre == YOK:
-		position.x = _direk.position.x
+	if evre not in [YOK, DONUS]:
+		return
+	position.x = _direk.position.x
+	if not fici_var():
+		return
+	var i := 0
+	for a in oyun.aletler:
+		if a.position.x > oyun.B.yuva_x - oyun.A.kovalama.y:
+			a.position.x = position.x - 34.0 - 13.0 * i
+			i += 1
+
+
+## Sıradaki yeri. Yürürken arabanın önünde; yuva uyanınca yalnız öncü önde kalır, ötekiler ve lider arkadan
+## aynı yere ateş eder. Zombi yaklaşınca ve ağızda öncü de geri çekilir. Kimse sırasını değiştirmez.
+func _sira_yeri(k: Kisi) -> float:
+	var i := uyeler.find(k)
+	if not _uyandi:
+		return position.x + 36.0 + ARALIK * i
+	var oncu := evre != AGIZ and oyun.zombi_yakin(position.x + 30.0, oyun.A.oncu_cekilme) == null
+	var arkada := uyeler.size() - 1 - i - int(oncu)
+	return position.x + (30.0 if arkada < 0 else -48.0 - ARALIK * arkada)
 
 
 ## Takımdaki kişinin adımı; true ise kişi başka iş yapmaz.
 func yonet(k: Kisi, dt: float) -> bool:
 	if not uye_mi(k):
 		return false
-	if k != iten and evre != FITIL and (evre != DONUS or _basardi) and k.vur():
+	if evre == DONUS and _basardi and k.vur():
 		return true
 	match evre:
 		DONUS:
@@ -352,10 +400,11 @@ func yonet(k: Kisi, dt: float) -> bool:
 		FITIL:
 			k.yola(oyun.B.yuva_x - 420.0 - ARALIK * uyeler.find(k), dt, oyun.A.kacis_hiz)
 		_:
-			var yer := _iten_yeri()
-			if k != iten:
-				var i := uyeler.find(k)
-				yer = position.x + (ARALIK * i + 36.0 if evre != AGIZ else -56.0 - ARALIK * i)   # ağızda arabanın arkasına geçerler
-			if k.yola(yer, dt, oyun.A.baskin_hizi):
-				k.bak(-1 if _bekle > 0.0 else 1)
+			var yurur := not k.git(_iten_yeri() if k == iten else _sira_yeri(k), oyun.A.baskin_hizi, dt) or _yurur
+			if k != iten and k.vur(yurur):                  # herkes sıradaki yerini korur: yürürken önüne, yerindeyken her yana ateş eder
+				return true
+			var bakar := _bekle > 0.0 or _yakilir()         # iş lidere kaldı: iten ona dönüp el eder
+			if not yurur:
+				k.bak(int(signf(oyun.lider.position.x - k.position.x)) if bakar else 1)
+			k.oynat(&"walk" if yurur else (&"el" if bakar and k == iten else &"idle"))
 	return true

@@ -25,6 +25,27 @@ def bayrak(kare):
     return t
 
 
+def aski(n):
+    """Direğin yanındaki üç tüfeklik askı: `n` silahlı hazır. Tezgâhın panosu ve tüfeğiyle aynı dil."""
+    from yerlesim import TUFEK, _desen
+    t = Tuval(34, 26)
+    t.kutu(0, 3, 32, 21, GO[1])
+    t.kutu(1, 4, 30, 19, KU[2])                                            # soluk tahta: tomruk duvarın önünde seçilir
+    for y in (9, 15, 21):
+        t.kutu(1, y, 30, 1, KU[1])
+    t.kutu(0, 1, 34, 3, G[3])                                              # üst kiriş direğe bağlı
+    t.kutu(0, 1, 34, 1, G[4])
+    for i in range(3):
+        x = 5 + i * 10
+        for y, s in enumerate(TUFEK):                                      # tüfeğin boş yeri: koyu gölgesi
+            for xx, c in enumerate(s):
+                if c != '.':
+                    t.nokta(x - 1 + xx, 4 + y, G[1])
+        if i < n:
+            _desen(t, TUFEK, x - 1, 4)
+    return t
+
+
 def fener():
     """Elde ve arabada taşınan küçük fener."""
     t = Tuval(5, 8)
@@ -43,13 +64,14 @@ PW, PH, PK = 170, 150, 10
 ISI = [GO[0], GO[1], GO[2], S_[1], K[1], K[2], K[3], K[4], LA[2], LA[3]]
 
 
-def patlama(kare):
-    r = random.Random(6)
+def patlama(kare, tohum=6):
+    """İki ayrı top vardır (`tohum`), yan yana konunca birbirinin aynası çıkmaz. Sönerken tabandan yukarı, rüzgârla sağa çözülür."""
+    r = random.Random(tohum)
     f = kare / (PK - 1)
     t = Tuval(PW, PH)
     n = gurultu(PW, PH, 15, r)
     n2 = gurultu(PW, PH, 6, r)
-    n3 = gurultu(PW, PH, 9, r)
+    n3 = gurultu(PW, PH, 26, r)
     toplar = []
     for i in range(13):                                                    # her top kendi yönüne açılır, ortadakiler yükselir
         a = math.pi * (0.04 + 0.92 * i / 12)
@@ -65,10 +87,17 @@ def patlama(kare):
                 d = math.hypot(x - (PW / 2 + bx * ac), (PH - 6 - by * ac - dy * (by > 20)) - y)
                 en = max(en, 1 - d / (br * (0.45 + 0.72 * ac)))
             en += (n[y, x] - 0.5) * 0.55 + (n2[y, x] - 0.5) * 0.25
-            if en <= 0.05 or (f > 0.4 and 0.75 * n3[y, x] + 0.25 * BAYER[y % 4, x % 4] < (f - 0.4) * 1.35 + (0.2 - min(en, 0.2)) * 0.8):
+            if en <= 0.05:
                 continue
+            if f > 0.4:                                                    # bütün kümeler hâlinde: kenardan ve sol alttan başlar
+                kalan = 0.55 * min(1, en * 1.6) + 0.5 * n3[y, x] + 0.22 * ((PH - y) / PH - 0.4) + 0.16 * (x / PW - 0.5) + 0.05 * BAYER[y % 4, x % 4]
+                if kalan < (f - 0.4) * 1.5:
+                    continue
             isi = sicak * (0.45 + 0.75 * min(1, en * 1.5)) + (n2[y, x] - 0.5) * 0.3 + (BAYER[y % 4, x % 4] - 0.5) * 0.09
             isi -= 0.25 * max(0, (PH - y) / PH - 0.45)                     # tepe önce kararır
+            if f > 0.5:                                                    # sönen duman kapkara leke olmasın: üstü açık, altı koyu
+                isi = max(isi, 0.08 + 0.34 * n2[y, x] + 0.16 * (n[y, x] - 0.5) + 0.12 * ((PH - y) / PH - 0.3) + (BAYER[y % 4, x % 4] - 0.5) * 0.09)
+                isi = min(isi, 0.39) if f > 0.6 else isi
             t.nokta(x, y, ISI[max(0, min(len(ISI) - 1, int(isi * len(ISI))))])
     return t
 

@@ -20,12 +20,23 @@ const YOL := "res://data/bolge%d.tres"
 @export var kamp: Dictionary[float, int]      ## x -> başlangıçtaki başıboş
 @export var arac_x: float
 @export var kapi_x: float                     ## onarılan aracın yolcu beklediği yer
+@export var ates_x: float                     ## ateşin yeri; oturanlar çevresinde
+@export var gelen_x: float                    ## yerleşim boşalınca kendiliğinden gelenin göründüğü yer
 @export var kapi_dibi: float                  ## yerleşimde az kişi varken kamptakilerin gelip beklediği yer
 @export var yuva_x: float
 @export var cikis_x: float                    ## araç buraya varınca bölge biter
 @export var gunluk_yerler: Array[float]
 @export var kuslar: Array[float]
 @export var yer: Dictionary[StringName, float]
+
+@export_group("Çizimler")
+## Hepsi `assets/` altında, uzantısız. Yeni bölge kendi çizimlerini burada gösterir; koda dokunulmaz.
+@export var ortam: String                     ## arka plan klasörü: `Manzara.KATMANLAR`daki adlar
+@export var agaclar: Array[String]            ## iki kare: ağaç ve kütüğü; ilk ikisi kesilebilenlerdir
+@export var susler: Array[String]
+@export var gecis: String                     ## haritanın iki ucunu kapatan sık örtü
+@export var enkaz_cizim: Array[String]        ## üç kare: tam, yarım, bitmiş; enkaz sayısı fazlaysa baştan döner
+@export var yuva_cizim: String                ## yanında `_goz`, `_uyan` ve `_acik` çizimleri de olur
 
 @export_group("Bedel ve iş")
 ## Hurda bedelleri: yapı kimliği, `cekic`, `silah`, `kisi`, `enkaz`, `FI` fıçı, `BA` bayrak, `fitil`, `AR1..` araç parçaları, `yolcu`, `kontak`.
@@ -58,6 +69,8 @@ const YOL := "res://data/bolge%d.tres"
 @export var motor_ara: float                  ## araç kapıda beklerken gündüz gelenlerin arası
 @export var yuva_dalga: int                   ## baskında yuvadan çıkan; 3. günden sonra her gün `yuva_dalga_artis` artar
 @export var yuva_dalga_artis: float
+@export var yuva_dalga_kisi: int              ## takımda bundan çok silahlı varsa her fazlası `yuva_dalga_kisi_artis` zombi ekler
+@export var yuva_dalga_kisi_artis: int
 @export var akin: int                         ## yuva uyanınca batıdan yerleşime gelen
 
 

@@ -117,13 +117,13 @@ func _topla() -> void:
 
 ## Lidere en yakın açık ödeme yeri; ödeme sürerken değişmez.
 func _hedef_sec() -> void:
-	if _hedef != null and is_instance_valid(_hedef) and _hedef.dolu + _hedef.yolda > 0 and absf(_hedef.global_position.x - position.x) < oyun.A.odeme_menzili + 12.0:
+	if _hedef != null and is_instance_valid(_hedef) and _hedef.dolu + _hedef.yolda > 0 and absf(_hedef.global_position.x - position.x) < _menzil(_hedef) + 12.0:
 		return
 	var iyi: Odeme = null
-	var en := oyun.A.odeme_menzili
+	var en := INF
 	for o in oyun.odemeler() if not oyun.kapanista else []:
 		var m := absf(o.global_position.x - position.x)
-		if m < en and o.acik.call():
+		if m < en and m < _menzil(o) and o.acik.call():
 			en = m
 			iyi = o
 	if iyi != _hedef:
@@ -131,6 +131,10 @@ func _hedef_sec() -> void:
 		_hedef = iyi
 		if iyi != null:
 			iyi.gorunur = true
+
+
+func _menzil(o: Odeme) -> float:
+	return o.menzil if o.menzil > 0.0 else oyun.A.odeme_menzili
 
 
 func hedef_birak() -> void:
@@ -167,7 +171,7 @@ func _odeme(dt: float, basili: bool) -> void:
 	_ode -= dt
 	if _hedef == null or _bitti or _ode > 0.0 or _hedef.dolu + _hedef.yolda >= _hedef.bedel:
 		return
-	_ode = oyun.A.odeme_ara
+	_ode = _hedef.ara if _hedef.ara > 0.0 else oyun.A.odeme_ara
 	if canta <= 0:
 		oyun.ses.cal(&"dialogue_open", position.x, 0.6)
 		_ode = 0.6

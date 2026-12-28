@@ -28,3 +28,5 @@ uret ugultu "aevalsrc='(0.5*sin(2*PI*(41*t+3*sin(2*PI*0.7*t)))+0.3*sin(2*PI*(63*
 uret parca "aevalsrc='(0.5*sin(2*PI*640*t)+0.35*sin(2*PI*1510*t)+0.2*sin(2*PI*2730*t))*exp(-26*mod(t,0.11))*lt(t,0.33)*0.5+(0.6*sin(2*PI*210*t)+0.4*sin(2*PI*930*t)+0.25*sin(2*PI*1870*t))*exp(-9*max(0,t-0.4))*gte(t,0.4)':d=0.95" "lowpass=f=6500,loudnorm=I=-22:TP=-4"
 uret kapi "aevalsrc='(0.8*sin(2*PI*(78*t+2*(1-exp(-30*t))))*exp(-16*t)+0.5*(random(0)-0.5)*exp(-60*t)+0.25*sin(2*PI*1240*t)*exp(-70*t))+0.3*(random(1)-0.5)*exp(-90*max(0,t-0.07))*gte(t,0.07)':d=0.45" "lowpass=f=4200,loudnorm=I=-20:TP=-3"
 uret korna "aevalsrc='(sin(2*PI*392*t)+0.7*sin(2*PI*494*t)+0.4*sin(2*PI*784*t)+0.3*sin(2*PI*988*t))*0.25*(min(1,t*60)*min(1,max(0,0.13-t)*60)+min(1,max(0,t-0.22)*60)*min(1,max(0,0.62-t)*30))':d=0.7" "lowpass=f=2600,loudnorm=I=-23:TP=-6"
+# Uzaktan duyulan haber: asılı ray parçasına üç vuruş
+uret alarm "aevalsrc='(0.5*sin(2*PI*523*t)+0.42*sin(2*PI*1187*t)+0.3*sin(2*PI*2093*t)+0.16*sin(2*PI*3310*t))*(exp(-5*mod(t,0.34))*lt(t,1.02)+exp(-5*(t-0.68))*gte(t,1.02))*min(1,mod(t,0.34)*400+gte(t,1.02))':d=1.9" "lowpass=f=3000,aecho=0.8:0.5:90|170:0.3|0.18,loudnorm=I=-23:TP=-6"

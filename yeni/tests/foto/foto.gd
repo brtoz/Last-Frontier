@@ -519,3 +519,73 @@ func s_kayip() -> void:
 	o.yapilar[&"K"].can = 1
 	o.yapilar[&"K"].vurul()
 	await _bekle(4.0)
+
+
+## İki silahlı var, üçüncünün yeri boş: bayrak yuvası çıkmaz.
+func s_aski() -> void:
+	_baskin(84.0)
+	for k: Kisi in o.kisiler.slice(0, 3):
+		o.kisiler.erase(k)
+		k.queue_free()
+	_lider(60, 12)
+	o.ece.soylenen.append(&"direk")
+	await _bekle(1.4)
+	await _cek("aski_eksik")
+	for i in 3:
+		_kisi(Kisi.SILAH, 200.0 + 20.0 * i)
+	await _bekle(1.2)
+
+
+func s_bez_yarida() -> void:
+	_baskin(84.0)
+	_saat(4, 0.6)
+	_lider(60, 12)
+	o.ece.soylenen.append(&"direk")
+	await _bekle(2.0)
+
+
+## Yuva uyanmadan önce takım lideri bekler.
+func s_lider_beklenir() -> void:
+	_baskin(2190.0)
+	_lider(2010.0, 8)
+	await _bekle(2.4)
+
+
+## Yuva boşaldı: fitilin yuvası uzaktan görünür, iten el eder.
+func s_fitil_bekler() -> void:
+	_baskin(2630.0)
+	o.lider.position.x = 2600.0
+	await _bekle(0.3)
+	o.baskin._cikan = 99
+	o.lider.position.x = 2380.0
+	o.manzara.agir = 1.0
+	o.kamera_atla()
+	await _bekle(3.6)
+
+
+func s_arabada_gece() -> void:
+	_kur([&"K", &"K", &"CT"])
+	o.ece.soylenen.append_array([&"arac", &"telsiz"])
+	o.arac.asama = 2
+	o.arac.kalan = 9.0
+	o.arac.tazele()
+	_kisi(Kisi.CEKIC, -2270.0)
+	_lider(-2390, 12, 1)
+	_gece(4, 1.0)
+	await _bekle(2.0)
+
+
+func s_kontak_isinir() -> void:
+	_kapida()
+	o.arac.yolcular.assign([Kisi.CEKIC, Kisi.SILAH])
+	o.arac.tazele()
+	_kisi(Kisi.SILAH, -480, -1)
+	_kisi(Kisi.BOS, -440, -1)
+	_ece(-600, 6)
+	o.ece.soylenen.append_array([&"koltuk", &"telsiz"])
+	_lider(o.B.kapi_x + 34.0, 8, -1)
+	await _bekle(0.8)
+	_ode(true)
+	await _bekle(1.25)
+	await _cek("kontak_a")
+	_ode(false)

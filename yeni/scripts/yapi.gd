@@ -50,8 +50,8 @@ func kur(o: Oyun, ad: StringName) -> void:
 		&"FI":
 			_ana = Resim.dur("yapi/direk")
 			_ana.offset.x = 14
-		&"AE1", &"AW2": _ana = Resim.dur("dunya/agac_a", 2)
-		&"AE2", &"AW1": _ana = Resim.dur("dunya/agac_b", 2)
+		&"AE1", &"AW2": _ana = Resim.dur(o.B.agaclar[0], 2)
+		&"AE2", &"AW1": _ana = Resim.dur(o.B.agaclar[1], 2)
 		_:
 			_ana = Resim.dur("yapi/duvar_ic" if ad.begins_with("D") else "yapi/duvar_dis", 6)
 			_ana.flip_h = position.x < 0.0
@@ -228,6 +228,7 @@ func bitir(_kisi: Kisi) -> void:
 func vurul() -> void:
 	can -= 1
 	_titre = 0.18
+	oyun.alarm(position.x)
 	oyun.ses.cal(&"melee_hit", position.x, oyun.zar.randf_range(0.85, 1.05))
 	oyun.efekt(&"hit_spark", Vector2(position.x + signf(position.x) * 8.0, -26), 3, 14)
 	if can <= 0:
@@ -305,6 +306,7 @@ func tazele() -> void:
 		return
 	_ana.visible = seviye > 0 or kuruluyor
 	if kimlik == &"FI":
+		odeme.position.y = -58.0 if seviye == 0 else -92.0      # askının üstünde
 		return
 	if tezgah_mi():
 		_kazik.visible = _kazik.visible and not kuruluyor

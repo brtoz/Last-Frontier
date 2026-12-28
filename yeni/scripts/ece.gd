@@ -4,8 +4,8 @@ extends Figur
 
 const ADIMLAR: Array[StringName] = [&"iskele", &"cekic_yeri", &"kamp", &"cekic", &"enkaz", &"duvar", &"bitti"]
 
-## Ateş başındaki yeri.
-const OCAK := -152.0
+## Ateşin yanındaki yeri (ateşe göre).
+const OCAK := -51.0
 ## Çantada bu kadar hurda varken kampı hatırlatır.
 const CAGRI_CANTA := 10
 
@@ -40,6 +40,10 @@ func soyle(ad: StringName, kim: Node2D = null) -> void:
 		kim = oyun.lider
 	oyun.konus.emit(oyun.B.sozler[ad], kim if kim != null else self, kim != null)
 	oyun.ses.cal(&"dialogue_open", position.x)
+
+
+func ocak() -> float:
+	return oyun.B.ates_x + OCAK
 
 
 func adim_adi() -> StringName:
@@ -95,7 +99,7 @@ func adim(dt: float) -> void:
 	if oyun.gece or oyun.gun_kalan() < oyun.A.alaca or oyun.akin_var():
 		if oyun.gun == 1 and not oyun.gece:
 			soyle(&"aksam")
-		if git(34.0 if (oyun.gece or oyun.akin_var()) and oyun.yapilar[&"K"].seviye > 0 else OCAK, 105.0, dt):
+		if git(34.0 if (oyun.gece or oyun.akin_var()) and oyun.yapilar[&"K"].seviye > 0 else ocak(), 105.0, dt):
 			bak(1)
 			oynat(&"idle" if oyun.gece or position.x > 0.0 else &"sit")
 		else:
@@ -105,7 +109,7 @@ func adim(dt: float) -> void:
 		_yol_goster(l, _cagri_x, dt)
 		return
 	if oyun.gun > 1 or adim_adi() == &"bitti":
-		if git(OCAK, 80.0, dt):
+		if git(ocak(), 80.0, dt):
 			bak(1)
 			oynat(&"sit")
 		else:
@@ -114,7 +118,7 @@ func adim(dt: float) -> void:
 	_yol_goster(l, _hedef(), dt)
 
 
-## Sonraki günlerde para yetiyorsa her biri için günde bir kez, sözsüz oraya yürür: kampta bekleyen, direk, araç.
+## Sonraki günlerde para yetiyorsa her biri için günde bir kez, sözsüz oraya yürür: kampta bekleyen, baskına yetmeyen silah, direk, araç.
 func _cagir(l: Lider) -> bool:
 	if oyun.gun == 1 or oyun.baskin.surer():
 		_cagri = &""
@@ -122,6 +126,9 @@ func _cagir(l: Lider) -> bool:
 	match _cagri:
 		&"kamp":
 			if oyun.kampta(_cagri_kamp) == 0 or oyun.koylu_sayisi() > _cagri_kisi:
+				_cagri = &""
+		&"silah":
+			if oyun.rol_sayisi(Kisi.SILAH) + oyun.yapilar[&"ST"].raf > _cagri_kisi or not oyun.yapi_acik(oyun.yapilar[&"ST"]):
 				_cagri = &""
 		&"direk":
 			if oyun.yapilar[&"FI"].kalan > 0.0 or not oyun.yapi_acik(oyun.yapilar[&"FI"]):
@@ -131,7 +138,7 @@ func _cagir(l: Lider) -> bool:
 				_cagri = &""
 	if _cagri != &"" or absf(l.position.x) > 400.0:
 		return _cagri != &""
-	for ad: StringName in [&"kamp", &"direk", &"arac"]:
+	for ad: StringName in [&"kamp", &"silah", &"direk", &"arac"]:
 		if _cagri_gun.get(ad, 0) == oyun.gun:
 			continue
 		var x := _cagri_yeri(ad, l)
@@ -139,7 +146,7 @@ func _cagir(l: Lider) -> bool:
 			_cagri = ad
 			_cagri_x = x
 			_cagri_gun[ad] = oyun.gun
-			_cagri_kisi = oyun.koylu_sayisi()
+			_cagri_kisi = oyun.koylu_sayisi() if ad != &"silah" else oyun.rol_sayisi(Kisi.SILAH) + oyun.yapilar[&"ST"].raf
 			_bekledi = 0.0
 			break
 	return _cagri != &""
@@ -148,15 +155,19 @@ func _cagir(l: Lider) -> bool:
 ## Şimdi oraya çağırmaya değer mi: değerse duracağı yer, değmezse 0.
 func _cagri_yeri(ad: StringName, l: Lider) -> float:
 	var kalan := oyun.gun_kalan()
+	var eksik := oyun.baskin.fici_var() and oyun.rol_sayisi(Kisi.SILAH) + oyun.yapilar[&"ST"].raf < oyun.A.baskin_en_az
 	match ad:
 		&"kamp":
 			var en := INF
-			if l.canta >= CAGRI_CANTA and kalan > 90.0 and oyun.koylu_sayisi() < oyun.A.nufus_hedef:
+			if l.canta >= (oyun.B.bedel[&"kisi"] + oyun.B.bedel[&"silah"] if eksik and oyun.rol_sayisi(Kisi.BOS) == 0 else CAGRI_CANTA) and kalan > 90.0 and oyun.koylu_sayisi() < oyun.A.nufus_hedef:
 				for x: float in oyun.B.kamp.keys() + [oyun.B.kapi_dibi]:
 					if oyun.kampta(x) > 0 and absf(x) < absf(en):
 						en = x
 						_cagri_kamp = x
 			return 0.0 if is_inf(en) else en + 52.0 * signf(en)
+		&"silah":
+			var s := oyun.yapilar[&"ST"]
+			return s.position.x - 26.0 if eksik and kalan > 60.0 and oyun.yapi_acik(s) and l.canta >= oyun.B.bedel[&"silah"] else 0.0
 		&"direk":
 			var y := oyun.yapilar[&"FI"]
 			return y.position.x + 26.0 if y.kalan <= 0.0 and oyun.yapi_acik(y) and (l.canta >= y.odeme.bedel or oyun.arac.kapida()) else 0.0
@@ -180,8 +191,8 @@ func _yol_goster(l: Lider, hedef: float, dt: float) -> void:
 		return
 	if geride > 220.0:
 		_bekledi += dt
-		if _bekledi > 20.0 and absf(position.x - OCAK) > 200.0:
-			git(OCAK, 80.0, dt)
+		if _bekledi > 20.0 and absf(position.x - ocak()) > 200.0:
+			git(ocak(), 80.0, dt)
 			oynat(&"walk")
 		else:
 			bak(int(signf(l.position.x - position.x)))

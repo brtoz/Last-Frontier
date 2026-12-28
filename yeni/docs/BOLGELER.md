@@ -1,6 +1,6 @@
 # Beş bölge, tek sayfa
 
-Her bölgede aynı iskelet var: yeni bir ateş, bir zombi yuvası, onarılacak bir araç. Her bölge buna **bir kişi, bir yenilik, bir tehlike** ekler. Yanınızda dört kişi ve çantanızdaki hurda gelir; yerleşim sıfırdan kurulur, geri dönülmez. Ece bütün yol boyunca telsizin başındadır.
+Her bölgede aynı iskelet var: yeni bir ateş, bir zombi yuvası, onarılacak bir araç. Her bölge buna **bir kişi, bir yenilik, bir tehlike** ekler. Yanınızda dört kişi ve çantanızdaki hurda gelir; yerleşim sıfırdan kurulur, geri dönülmez. Ece bütün yol boyunca telsizin başındadır. **Yalnız 5. bölge iskeletten ayrılır:** yolun sonudur; onarılacak araç yoktur, yuvanın yerinde Denek 0 durur, bölge iki ödeme yerinden biriyle biter.
 
 | | Kim | Yenilik | Yeni tehlike | Nasıl görünür |
 |---|---|---|---|---|
@@ -34,5 +34,9 @@ Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telle
 
 ## Sıra ve sınır
 - Önce 1. bölge baştan sona biter ve telefonda denenir. Öteki bölgeler birer birer, her biri bir öncekinin üstüne yapılır.
-- Bölge başına en çok bir yeni yapı, bir yeni zombi, Ece'yle birlikte 6-10 kısa cümle.
+- Bölge başına en çok bir yeni kural (yapı, komşu, ışık gibi), bir yeni zombi, Ece'yle birlikte 6-10 kısa cümle.
 - Süre hedefi bölge başına 20-30 dakika, oyunun tamamı yaklaşık 2-2,5 saat.
+
+## Açık sorular (2. bölgeden önce kullanıcıya sorulacak)
+1. Leyla, Kemal ve Selim bulundukları bölgeden sonra bizimle gelir mi? Gelirlerse Ece gibi ayrı yerleri mi olur, dört koltuktan birini mi tutarlar?
+2. Bir bölgede öğrenilen yapı (revir, projektör) sonraki bölgelerde de kurulabilir mi, yoksa yalnız kendi bölgesinde mi kalır?

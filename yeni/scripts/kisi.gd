@@ -7,8 +7,8 @@ const BASIBOS := &"basibos"
 const BOS := &"bos"
 const CEKIC := &"cekic"
 const SILAH := &"silah"
-## Ateşin iki yanındaki oturma yerleri (Ece -152'de oturur).
-const ATES_YERI: Array[float] = [-76.0, -126.0, -50.0, -24.0, 2.0]
+## Ateşin iki yanındaki oturma yerleri, ateşe göre (Ece 51 px batısında oturur).
+const ATES_YERI: Array[float] = [25.0, -25.0, 51.0, 77.0, 103.0]
 
 ## Kampta sönük ateşin çevresi.
 const KAMP_YERI: Array[float] = [-26.0, 30.0, 54.0]
@@ -120,22 +120,29 @@ func adim(dt: float) -> void:
 		return
 	if oyun.baskin.yonet(self, dt):
 		return
+	if rol != BASIBOS and not icerde and oyun.arac.isinir() and absf(oyun.arac.position.x - position.x) < 900.0 and oyun.zombi_yakin(position.x, oyun.A.silahli_menzil) == null:
+		bak(int(signf(oyun.arac.position.x - position.x)))  # motor hırladı: herkes durup bakar
+		oynat(&"idle")
+		return
 	if rol != BASIBOS and odeme.gorunur and oyun.zombi_yakin(position.x, oyun.A.kacis_menzili) == null:
 		bak(int(signf(oyun.lider.position.x - position.x - cizim.position.x)))  # lider yanındayken durup ona bakar: yer verilecek kişi kaçmaz
 		oynat(&"idle")
 		return
-	var eve := oyun.akin_var() or oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.7 + maxf(0.0, absf(position.x) - 250.0) / oyun.A.koylu_hiz
+	var arabada := rol == CEKIC and oyun.arac.siginak(self)
+	var yol := absf(position.x - oyun.arac.position.x) if arabada else absf(position.x) - 250.0
+	var eve := oyun.akin_var() or oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.7 + maxf(0.0, yol) / oyun.A.koylu_hiz
 	if icerde:
 		if not eve:
 			icerde = false
 			visible = true
-			position.x = 10.0
+			position.x = 10.0 if absf(position.x) < 300.0 else position.x
+			oyun.arac.tazele()
 		else:
 			return
 	match rol:
 		BASIBOS: _basibos(dt)
 		SILAH: _silahli(dt, eve or oyun.baskin.surer())
-		_: _calisan(dt, eve)
+		_: _calisan(dt, eve, arabada)
 
 
 func _vedalas() -> void:
@@ -187,7 +194,13 @@ func _basibos(dt: float) -> void:
 		bak(-1 if kamp_sira > 0 else 1)
 
 
-func _calisan(dt: float, eve: bool) -> void:
+func _calisan(dt: float, eve: bool, arabada: bool) -> void:
+	if eve and arabada:                                     # evi uzak: geceyi arabada geçirir, sabah işe oradan başlar
+		if _yuru(oyun.arac.position.x + 20.0, dt):
+			icerde = true
+			visible = false
+			oyun.arac.tazele()
+		return
 	if eve:
 		isim = null
 		if oyun.yapilar[&"K"].seviye == 0:
@@ -200,6 +213,11 @@ func _calisan(dt: float, eve: bool) -> void:
 		return
 	isim = oyun.is_bul(self)
 	if isim == null:
+		if oyun.arac.basinda_bekle(self):
+			if _yuru(oyun.arac.is_x() + 20.0 * (oyun.rol_sirasi(self) * 2 - 1), dt):
+				bak(int(signf(oyun.lider.position.x - position.x)))
+				oynat(&"idle")
+			return
 		_ates_basi(dt)
 		return
 	var sira := oyun.is_sirasi(self)
@@ -241,27 +259,31 @@ func _alet_ara(dt: float) -> bool:
 func _ates_basi(dt: float) -> void:
 	var i := oyun.rol_sirasi(self)
 	var bos_yer := 46.0 if oyun.baskin.fici_var() else 92.0  # hazır fıçının arkasında kalmasın
-	var yer: float = ATES_YERI[mini(i, ATES_YERI.size() - 1)] if rol == BOS else bos_yer - 26.0 * i
+	var yer: float = oyun.B.ates_x + ATES_YERI[mini(i, ATES_YERI.size() - 1)] if rol == BOS else bos_yer - 26.0 * i
 	if _yuru(yer, dt):
 		if rol == BOS:
-			bak(-1 if yer > Oyun.ATES_X else 1)
+			bak(-1 if yer > oyun.B.ates_x else 1)
 			oynat(&"sit")
 		else:
 			oynat(&"idle")
 
 
-## Menzildeki zombiye ateş eder; menzil boşsa false.
-func vur() -> bool:
+## Menzildeki zombiye ateş eder; menzil boşsa false. Yürürken yalnız gittiği yöne, adımını bozmadan.
+func vur(yururken := false) -> bool:
 	var menzil := oyun.A.kule_menzil if kulede else oyun.A.silahli_menzil
 	var z := oyun.zombi_yakin(position.x, menzil)
 	if z == null:
 		return false
-	bak(signi(int(z.position.x - position.x)))
+	var yanda := signi(int(z.position.x - position.x))
+	if yururken and yanda != yon:
+		return false
+	bak(yanda)
 	if _bekle <= 0.0:
 		_bekle = oyun.A.silahli_aralik
-		bir_kez(&"attack", 0.5)
+		if not yururken:
+			bir_kez(&"attack", 0.5)
 		oyun.ates(position + Vector2(cizim.position.x + yon * 24, -31), z, oyun.A.silahli_isabet, self)
-	oynat(&"idle")
+	oynat(&"walk" if yururken else &"idle")
 	return true
 
 

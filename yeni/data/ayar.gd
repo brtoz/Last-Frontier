@@ -63,6 +63,9 @@ extends Resource
 @export var av_menzili: float
 @export var cep_dolu: int
 
+@export var alarm_uzak: float                 ## lider vurulan yapıdan bu kadar uzaksa çalınan demiri duyar
+@export var alarm_ara: float
+
 @export_group("Zombiler")
 @export var zombi_can: Dictionary[StringName, int]
 @export var zombi_hiz: Dictionary[StringName, float]
@@ -81,13 +84,20 @@ extends Resource
 @export var araba_hizi: float
 @export var baskin_hizi: float                ## takımın yürüyüşü
 @export var araba_engel: float                ## bu yakınlıkta zombi varken araba durur
+@export var ates_engel: float                 ## yuva uyandıktan sonraki uzaklık: öncü ateş ederken araba ilerlemez
+@export var oncu_cekilme: float               ## zombi öncünün yerine bu kadar yaklaşınca öncü arabanın arkasına çekilir
+@export var ates_hatti: float                 ## yuva boşalana dek araba ondan bu kadar uzakta durur
 @export var lider_geride: float               ## lider bu kadar geride kalırsa takım bekler
+@export var lider_yakin: float                ## yuva uyanmadan önce lider bu kadar yakına gelene dek beklenir
 @export var lider_bekle: float                ## bu kadar beklenir, sonra eve dönülür
 @export var yuva_uyanma: float                ## araba yuvaya bu kadar yaklaşınca
 @export var yuva_ara: float                   ## yuvadan çıkan zombilerin arası
 @export var kovalama: Vector2                 ## yuva zombisinin (görme menzili, yuvadan en çok uzaklığı)
 @export var fitil_engel: float                ## bu yakınlıkta zombi varken fitil ödenmez
+@export var fitil_menzili: float              ## fitil bu yakınlıkta ödenir
+@export var fitil_gorunur: float              ## fitilin yuvası bu uzaklıktan görünür
 @export var fitil_kendi: float                ## liderin hurdası yoksa bir silahlı bu kadar sonra yakar
+@export var fitil_sabir: float                ## hurdası varsa bu kadar beklenir
 @export var fitil_suresi: float
 @export var patlama: float                    ## zombileri öldüren yarıçap
 @export var patlama_insan: float              ## lideri ve insanları vuran yarıçap
@@ -96,4 +106,7 @@ extends Resource
 @export_group("Araç")
 @export var koltuk: int                       ## lider ve Ece dışındaki yer
 @export var arac_hiz: float
+@export var kontak_menzili: float             ## koltuk boşken kontak ancak bu yakınlıkta çıkar
+@export var kontak_ara: float                 ## kontağın hurdaları arası: motor ısınır, vazgeçilebilir
+@export var arac_basi: float                  ## lider bu yakınlıktaysa çekiçliler arabanın başında bekler
 @export var cekicli_en_cok: int               ## bu kadar çekiçli varken çekiç satılmaz

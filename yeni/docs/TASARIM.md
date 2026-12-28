@@ -147,7 +147,7 @@ Dakikalar benzetimdeki örnek koşudan yuvarlandı. Oyuncu koşmuyor, haritayı 
 - Ece ekranda değilse söz liderin üstünde, telsiz işaretiyle çıkar.
 - Balon Ece'nin üstünde 3 sn durur, oyun sürer. Koşul oluşmazsa cümle hiç söylenmez. İş zaten yapıldıysa atlanır (2 ve 3 için).
 - **Yol gösterme:** Ece 90 px önde yürür. Lider 220 px'ten fazla geride kalırsa durur, döner, fenerini kaldırır. Lider başka yere giderse peşine düşmez, son hedefte bekler; 20 sn sonra ateşe döner. Durduğu yer ödenecek yerin 26 px ötesidir: arkasından gelen lider yuvaların tam önünde kalır. Enkazda, sökülen hurda lidere geçene dek bekler.
-- **Sıra:** iskele, kamp 1, enkaz 1, doğu duvarı yeri, ateş. 2. günden sonra ateş başında oturur; parası yeten işe günde bir kez sözsüz yürür (kampta bekleyen 10 hurdayla, direk, araç), gece karargâhın kapısında fener tutar. Vurulmaz, dövüşmez, alet almaz.
+- **Sıra:** iskele, kamp 1, enkaz 1, doğu duvarı yeri, ateş. 2. günden sonra ateş başında oturur; parası yeten işe günde bir kez sözsüz yürür (kampta bekleyen, silah tezgâhı, direk, araç), gece karargâhın kapısında fener tutar. Vurulmaz, dövüşmez, alet almaz.
 
 ## 9. Geceler
 Zombiler ±1200'den, ağaçların arasından çıkar (lider oradaysa ondan en az 500 px uzaktan). Duvara varış 24 sn, koşan 12 sn sürer.
@@ -293,7 +293,7 @@ Komutlar:
 - `yeni/tools/export_apk.sh [çıktı.apk]`: telefonda denemek için debug imzalı APK. Paket adı `com.sonsinir.yeni`, eski oyunun yanına kurulur.
 
 ## 17. Görünüş dili
-Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (41 an ve ara kareler; `olc=1` kare süresini de yazar).
+Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (46 an ve ara kareler; `olc=1` kare süresini de yazar).
 
 - **Boşluk:** ön ağaçlar ikili üçlü kümelerdir, kümeler arası 380-640 px. Arkadaki orman sırası 2048 px'te bir ağaçlık, bir açıklıktır; açıklık yerleşimin, aracın ve yuvanın arkasına düşer. Elektrik hattı, direk, tel, çit ve ön plandaki tümsek yoktur. Ön plan otları zemin çizgisini aşmaz.
 - **Tek ahşap dili:** kulübe, büyük ev, tezgâh ve duvar aynı yuvarlak tomruk ve sivri kazıktır.
@@ -319,17 +319,23 @@ Komutlar:
 | **Yolcu** | kişinin başı | 1 | Araç kapıda, yuva yok, gündüz, boş koltuk var | Kişi aletiyle araca yürür ve biner |
 | **Kontak** | aracın burnu | 2 | En az bir kişi bindi (ya da yerleşimde kimse yok) | Lider biner, araç gider |
 
-En çok 3 çekiçli olur; sonra çekiç satılmaz.
+Yuva 48 px'ten ödenir; iki yer bundan ayrılır. Fitilinki 320 px'ten görünür, 120 px'ten ödenir. Kontağınki, boş koltuk varken yalnız sürücü kapısının dibinde (20 px) çıkar.
+
+En çok 3 çekiçli olur; sonra çekiç satılmaz. Nüfus doluyken herkes silahlıysa ve hiç çekiçli yoksa sabah yine bir kişi gelir: iş yapacak biri hep bulunur.
+
+**Direğin dili (yazısız):** yanındaki askıda üç tüfek yeri vardır, silahlı oldukça dolar; üçü dolmadan bayrağın yuvası çıkmaz. Fıçı arabasındaki fener bugün çıkılabilecekse yanar. Akşama 90 sn'den az kaldıysa ya da bugünkü baskın harcandıysa fener söner, bez direkte yarıda durur. Silahlı eksikken Ece sözsüz silah tezgâhına yürür.
 
 ### Baskın
-1. **Toplanma (en çok 10 sn).** Bayrak çekilir, düdük çalar. Kulesi olan yanın birinci silahlısı kalır; geriye 3'ten az kişi kalıyorsa herkes gider. En yakın çekiçli arabayı iter.
+1. **Toplanma (en çok 10 sn, herkes yerini alınca biter).** Bayrak çekilir, düdük çalar. Kulesi olan yanın birinci silahlısı kalır; geriye 3'ten az kişi kalıyorsa herkes gider. En yakın çekiçli arabayı iter.
 2. **Yürüyüş, 60 px/sn.** Lider 250 px geride kalırsa takım bekler; 25 sn gelmezse döner ve bayrağın hurdası direğin dibine geri konur. Arabanın yanında liderin mermisi dolar.
-3. **Yuva uyanır (440 px kala).** İçeride gözler yanar, uzun bir inilti duyulur. Batıdan 2 zombi savunmasız yerleşime yürür; çekiçliler ve aletsizler karargâha girer.
-4. **Ağızdaki çatışma.** 1,3 sn arayla 8 zombi çıkar (5. günden sonra iki günde bir +1, her üçüncüsü koşan), artı iki bekçi. Önünde 130 px içinde zombi varken araba durur. **Fitil ancak yuva boşalınca ödenir**; liderin hiç hurdası yoksa 12 sn sonra bir silahlı yakar.
+3. **Yuva uyanır (440 px kala).** Lider arabaya 80 px yaklaşmadan uyanmaz: takım durur, iten dönüp el eder. Sonra içeride gözler yanar, uzun bir inilti duyulur. Batıdan 2 zombi savunmasız yerleşime yürür; çekiçliler ve aletsizler karargâha girer.
+4. **Ağızdaki çatışma.** 1,3 sn arayla 8 zombi çıkar (5. günden sonra iki günde bir +1, her üçüncüsü koşan; takımda üçten fazla her silahlı için de +2), artı iki bekçi. Öncü arabanın önünde, ötekiler arkasında 24 px arayla durur; zombi 100 px yaklaşınca öncü de arkaya çekilir; kimse sırasını bozmaz, yürürken de önüne ateş eder. 220 px içinde zombi varken araba durur, yuva boşalmadan 230 px'ten fazla yaklaşmaz. **Fitil ancak yuva boşalınca ödenir**: yuvası uzaktan görünür, iten lidere el eder. Lider yakmazsa 20 sn sonra (hiç hurdası yoksa 12) takım kendisi yakar.
 5. **Patlama.** 260 px içindeki her zombi ölür, 160 px içindeki insan vurulmuş sayılır. Kısa bir beyaz, yaklaşık 2 sn sessizlik, sonra ardındaki yol görünür. 8 hurda saçılır.
 
-- **Başarısızlık:** takım yarıdan aza düşerse, lider düşerse ya da araba yoldayken gece basarsa kalanlar eve koşar. Vurulan her zamanki gibi aletini düşürüp kampa kaçar. Fıçı ertesi sabah yine direğin dibindedir, yalnız bayrak yeniden ödenir. Yuvanın ağzında ölenler o gecenin doğu dalgasından düşer.
+- **Başarısızlık:** takım yarıdan aza düşerse, lider düşerse ya da araba yoldayken gece basarsa kalanlar eve koşar. Vurulan her zamanki gibi aletini düşürüp kampa kaçar. Fıçı ertesi sabah yine direğin dibindedir, yalnız bayrak yeniden ödenir. Yuvanın ağzında ölenler o gecenin doğu dalgasından düşer. Yuvanın önünde kalan aletleri sabah araba direğin dibine getirir; bekçinin başında durduğu alet, tezgâhtaki satışı kapatmaz.
 - **İten vurulursa** en yakın çekiçli, yoksa bir silahlı iter.
+
+- **Uzaktan haber:** karargâha ya da duvara vurulurken lider 700 px'ten uzaktaysa o yandan demire vurma sesi gelir (en çok 6 sn'de bir).
 
 ### Yuvadan sonra ve geceler
 Doğudan bir daha zombi gelmez, bekçi doğmaz, bütün silahlılar batıya geçer. Batı her gece 3 fazladır; araç kapıda bekliyorsa motor sesi geceye 4 zombi ekler, gündüz de 18 sn'de bir tek yürüyen çeker.
@@ -347,8 +353,10 @@ Doğudan bir daha zombi gelmez, bekçi doğmaz, bütün silahlılar batıya geç
 Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en çok 30 zombi olur, fazlası sırada bekler.
 
 ### Araç ve gidiş
+- **Bekleme az:** sıradaki parçanın parası liderin çantasındaysa ve lider arabaya 400 px yakınsa çekiçliler eve dönmez, başında bekler. Akşam yarım iş kaldıysa geceyi arabada geçirirler (camda loş ışık), sabah oradan başlarlar. Kimse yetişemeyecekse yuva çıkmaz.
 - Son parça takılınca çekiçliler araca biner, araç 90 px/sn ile batı kapısına (x=-620) gelir, çekiçliler iner. Yuva duruyorsa orada bekler ve kimse binmez; Ece direğe çağırır.
 - Ece ön koltuğa oturur. **Dört koltuk** liderin seçtiği kişilerindir; dolmadan da gidilebilir. Bineni camda görürsünüz. Akşam olursa binenler araçta kalır, sabah sürer.
+- **Kontak** olağan bir ödemeye benzemez: ilk hurda düşünce motor hırlar, farlar yanar, kalanlar araca döner; ikincisi 1,3 sn sonra düşer. Düğme bırakılırsa motor susar, hurda geri gelir.
 - Kontak ödenince araç yerleşimin içinden doğuya gider, kalanlar el sallar, yol ayrımsız sürer ve ekran kararır. **Geri dönülmez.**
 - **Kapanış:** yol kenarında akşam; araç, ateş, lider, Ece ve binenler. "Devamı gelecek." Tek seçenek **Baştan**.
 
@@ -369,7 +377,7 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 | Yürüyüş | 24 px arayla sıra, bir atlayarak üç fener; arabada asılı fener, dönen teker | Teker gıcırtısı |
 | Yuvaya yaklaşma | Pus koyuldukça fenerler gündüz de yanar | Kuş susar, rüzgâr |
 | Yuva uyanır | Gökyüzü ağırlaşır, kemerden toprak dökülür. Altı çift göz yanar; zombi çıktıkça söner, **hepsi sönünce yuva boşalmıştır**. Çıkan karanlıktan ışığa gelir | Uzun uğultu, müzik susar |
-| Fitil | İp uçtan tapaya doğru yanarak kısalır. Lider 700 px içindeyse kamera yuvaya döner: patlama kaçarken de görünür | Cızırtı, her saniye biraz tiz |
+| Fitil | Önce iten lidere el sallar. İp uçtan tapaya doğru yanarak kısalır. Lider 700 px içindeyse kamera yuvaya döner: patlama kaçarken de görünür | Cızırtı, her saniye biraz tiz |
 | Patlama | Beyaz an, ateş topu, iki yana süren toz, savrulan hurda, 0,6 sn sönen sarsıntı, kuşlar kalkar | Patlama, sonra 1,8 sn sessizlik |
 | Sonrası | Duman yükselir; yerde is ve kor, kopmuş kömür gövdeler, 34-60 sn yanan üç küçük alev. Hava 5 sn'de açılır, bir kuş sürüsü geçer | Müzik döner |
 | Onarım | İşin parçası arabanın arkasında durur: teker ve kriko, motor ve takım çantası, iki cam. Çekiç kıvılcım çıkarır, kasa titrer. Motor bitince egzoz bir kez öksürür, cam bitince farlar kırpışıp yanar | Takılma sesi, sonunda kalkış |
@@ -380,10 +388,12 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 
 ### Kayıt
 - Kayıtta `surum` (2) ve `bolge` alanı vardır. 2.0.0 denemesinin kaydı (sürüm 1), "Burada kal" sonrası da dahil, açılır ve oyun oradan sürer.
-- Kontak ödenince kayıt **2. bölgeye giriş durumu** olur: `{surum = 2, bolge = 2, giris = {yolcular = [roller], canta, gun, gecen}}`. Eski yerleşim saklanmaz. `data/bolge2.tres` eklenince Devam bu durumla 2. bölgeyi başlatır; o güne kadar kapanış sahnesini açar.
-- Baskın yarıda kapatılırsa takım direğin yanında, bayrağın hurdası yerde, hak geri verilmiş olarak açılır. Yanan fitil patlamış sayılır.
+- Kontak ödenince kayıt **2. bölgeye giriş durumu** olur: `{surum = 2, bolge = 2, giris = {yolcular = [roller], canta, gun, gecen}}`. Eski yerleşim saklanmaz. 2. bölge için `data/bolge2.tres` ve orada adı geçen çizimler (`ortam` klasörü, ağaçlar, süsler, enkaz, yuva, geçit) gerekir; araç ve yapılar şimdilik ortak çizimdir. Dosya eklenince Devam bu durumla 2. bölgeyi başlatır; o güne kadar kapanış sahnesini açar. Enkaz sayısı serbesttir; `test_baska_bolge_acilir` değişik verili bir bölge açar. Yeni kural (revir gibi) yine kod ister.
+- Baskın yarıda kapatılırsa takım direğin yanında, bayrağın hurdası yerde, hak geri verilmiş olarak açılır. Yanan fitil patlamış sayılır: 8 hurda yerdedir, bekçi kalmaz, herkes batıyı tutar, "Yol açıldı." söylenir.
 
 ### Ölçüm
+Aşağıdaki tablo ve maddeler denetimden önceki sürümündür (yayımlanmadı); 2.1.0 denemesinin sayıları bu bölümün sonundadır.
+
 Ölçen `tests/surucu`: iyi ve izci 12'şer koşu (tohum 1-12), acemi 60 (1-60, 14. günde kesilir). Acemi artık 2. günden sonra Ece'nin çağrılarının yarısına uyar.
 
 | Sürücü | Giden | Kaybeden | Gün | Dakika |
@@ -398,3 +408,23 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 - Aceminin kayıplarında çoğu kez çanta doluydu ama kampta bekleyen 3-4 kişi alınmamıştı; kapının dışına gelen kişi bunun için eklendi (24 koşuda 9 kayıp, 30 koşuda 4'e indi; ardından baskın zorlaştı).
 - İyi oyuncu 2. ve 3. gün yaklaşık 40 sn harcayacak yer bulamıyor.
 - Sürücü ekranı görmez; anlaşılırlığı ve telefondaki kare süresini gerçek deneme söyler.
+
+**2.1.0 denemesi (denetim düzeltmelerinden sonra, aynı 60 acemi tohumu iki sürümde de koşuldu):**
+
+| Sürücü | Giden, önce | Giden, şimdi | Baskın, şimdi | Son parça ödendi, ilk yolcu bindi |
+|---|---|---|---|---|
+| iyi | 3/3 | 6/6 | 6/6 | 206 sn yerine 153 sn (85 sn'si gece) |
+| izci | 3/3 | 6/6 | 6/6 | 202 sn yerine 60 sn |
+| acemi | 47/60 | 39/60 | 45/48 | 317 sn yerine 224 sn (ortanca) |
+
+- **Acemi biraz daha çok kaybediyor.** İlk dört gecenin kaybı aynı (8 ve 9 koşu). Fark, araç kapıda beklerken 8-11. gecelerde: eskiden 48 px'ten rastgele basınca tek yolcuyla gidiliyordu, artık kontak kapının dibinde ve bilerek basılı tutarak ödeniyor; oyalanan acemi büyüyen gecelere kalıyor. 60 koşuda bu fark rastlantı da olabilir. Telefonda zor gelirse ilk ayar yeri `bolge1.tres` içindeki `motor_ek` (kapıda bekleyen aracın geceye eklediği 4 zombi).
+- **Baskında liderin yeri** (4. gün, 40'ar deneme, yuvanın boşaldığı):
+
+| Silahlı | Lider arabanın yanında (40 px) | 75 px geride | Yuva uyanınca 200 px'e çekilirse |
+|---|---|---|---|
+| 3 | 39 | 38 | 10 (60 kişi kaybı) |
+| 4 | 40 | 40 | 19 (68 kişi kaybı) |
+| 5 | 40 | 40 | ölçülmedi |
+
+Eski sürümde üç silahlı, lider geride kalınca 12'de 1 başarıyordu ve lider gelmeden yuva uyanıyordu; beş silahlı lider gerideyken de 12'de 12 kazanıyordu.
+

@@ -294,6 +294,8 @@ def main():
     yaz(yan([olaylar.bayrak(k) for k in range(3)]), 'yapi/bayrak.png')
     yaz(olaylar.fener(), 'dunya/fener.png')
     yaz(yan([olaylar.patlama(k) for k in range(olaylar.PK)]), 'efekt/patlama.png')
+    yaz(yan([olaylar.patlama(k, 15) for k in range(olaylar.PK)]), 'efekt/patlama_b.png')
+    yaz(yan([olaylar.aski(k) for k in range(4)]), 'yapi/aski.png')
     yaz(yan([olaylar.alev(k) for k in range(3)]), 'efekt/alev.png')
     yaz(olaylar.duman(), 'efekt/duman.png')
     yaz(olaylar.yanik(), 'dunya/yanik.png')

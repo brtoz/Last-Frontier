@@ -72,4 +72,4 @@ func adim(_dt: float) -> void:
 
 ## Yerinde duruyor mu (dağıtmaya girer).
 func durgun() -> bool:
-	return visible and String(cizim.animation) in ["idle", "sit", "work", "attack", "point"]
+	return visible and String(cizim.animation) in ["idle", "sit", "work", "attack", "point", "el"]
