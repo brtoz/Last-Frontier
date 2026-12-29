@@ -530,6 +530,11 @@ func _dalga_sec() -> Array:
 	return d
 
 
+## Bu gece vakti gelenler; ekran kalabalıksa bir kısmı daha bekliyordur.
+func _gelmis_dalga() -> int:
+	return _dalga_listesi.filter(func(q: Array) -> bool: return float(q[0]) < t).size()
+
+
 func _gece_isle() -> void:
 	while _dalga < _dalga_listesi.size() and t >= float(_dalga_listesi[_dalga][0]) and zombiler.size() < A.zombi_en_cok:
 		var yan := int(_dalga_listesi[_dalga][1])
@@ -870,6 +875,13 @@ func dis_duvar(yan: int) -> Yapi:
 		if seviye(ad) > 0:
 			return yapilar[ad]
 	return null
+
+
+## Gece o yanın duvarının içindeki `sira`ncı yer. Borulu bölgede ağzın önü boş kalsın diye beşten sonrası aralara girer.
+func duvar_yeri(yan: int, sira: int) -> float:
+	var d := dis_duvar(yan)
+	var icine := 24.0 * sira if borular.is_empty() else 24.0 * (sira % 5) + 12.0 * int(sira / 5.0)
+	return (d.position.x if d != null else yan * 90.0) - yan * (26.0 + icine)
 
 
 func zombi_yakin(x: float, menzil: float) -> Zombi:
@@ -1443,6 +1455,7 @@ func yola_cik() -> void:
 		giris.kart = true
 	for y in yoldaslar:                                    # henüz binmemiş olan da araçtadır
 		y.bindi = true
+		y.position.x = arac.position.x
 		y.visible = false
 	kapanista = true
 	lider.hedef_birak()
@@ -1465,7 +1478,13 @@ func yola_cik() -> void:
 
 func _gidis() -> void:
 	lider.position.x = arac.position.x
-	if arac.position.x * yy > 300.0:
+	if B.kart:                                              # kartın sözü duyulmadan yola çıkıldıysa Selim yolda söyler
+		var s := yoldasi(B.yoldas)
+		if not ece.soylenen.has(&"kart"):
+			ece.soyle(&"kart", s)
+		elif not ece.soylenen.has(&"kart2") and gecen > ece.son_soz + 4.2:
+			ece.soyle(&"kart2", s)
+	if arac.position.x * yy > 300.0 and (not B.kart or ece.soylenen.has(&"kart2")):
 		ece.soyle(&"veda")
 	if arac.position.x * yy > 1300.0:
 		ece.soyle(&"yolda")
@@ -1564,6 +1583,8 @@ func durum() -> Dictionary:
 		yuva_yok = yuva_yok or patlar, gelen = gelen_sayi,
 		baskin = [baskin.son_gun if not baskinda or baskin.evre == Baskin.DONUS else 0, baskin.olen],
 		arac = [arac.asama, arac.kalan, arac.position.x, arac.yolcular.map(func(r: StringName) -> String: return r), arac.aku, arac.aku_x, arac.odenen, arac.kart],
+		dalga_bekler = maxi(0, _gelmis_dalga() - _dalga) if gece else 0,
+		borular = borular.map(func(b: Boru) -> Array: return b.kayit()),
 		komsu = [komsu_gunu, komsu_yan, komsular.filter(func(k: Komsu) -> bool: return not k.yarali).map(func(k: Komsu) -> float: return k.position.x)],
 		projektor = projektor.yan if projektor != null else 0,
 		yoldaslar = yoldaslar.map(func(y: Yoldas) -> Array: return [String(y.ad), y.hal, y.position.x, y.durdu]),
@@ -1685,9 +1706,12 @@ func yukle(d: Dictionary) -> void:
 		y.tazele()
 	if gece:
 		_dalga_listesi = _dalga_sec()
-		_dalga = _dalga_listesi.filter(func(q: Array) -> bool: return float(q[0]) < t).size()
-		for b in borular:
-			b.gece_kur(t)
+		_dalga = maxi(0, _gelmis_dalga() - int(d.get("dalga_bekler", 0)))
+		var br: Array = d.get("borular", [])                 # 2.3.0 ve öncesinde yok
+		for i in borular.size():
+			borular[i].gece_kur(t)
+			if i < br.size() and not yuva_yok:
+				borular[i].kayittan(br[i])
 	kamera_atla()
 
 

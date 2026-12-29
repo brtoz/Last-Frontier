@@ -1235,8 +1235,15 @@ func s_b4_ev() -> void:
 	_lider(200.0, 9)
 	o.komsu_gel()
 	for i in 3:
-		o.komsular[i].position.x = 330.0 - 24.0 * i
+		o.komsular[i].position.x = o.B.komsu_x + 24.0 * i
 	await _bekle(1.0)
+
+
+## Doğu ucu: ince ağız, revirin içinde Leyla, dışarıda bekleyen komşular.
+func s_b4_dogu() -> void:
+	await s_b4_ev()
+	_lider(570.0, 9)
+	await _bekle(7.0)                                       # gelenler yerlerine otursun
 
 
 func s_b4_boru_gece() -> void:
@@ -1391,8 +1398,11 @@ func s_b4_surunme() -> void:
 
 
 func s_b4_agiz_goz() -> void:
-	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW"], 3)
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"RE"], 3)
+	_ece(20, o.ece.adimlar.size() - 1)
 	_lider(200.0, 9)
+	for q: Array in [[Kisi.SILAH, 474.0], [Kisi.SILAH, 450.0]]:
+		_kisi(q[0], q[1])
 	o._gece_basla()
 	o.t = 16.0
 	o.borular[1]._sira = [[1.0, &"kosan", false]]

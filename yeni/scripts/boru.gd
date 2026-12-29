@@ -89,6 +89,18 @@ func sus() -> void:
 	_goz.visible = false
 
 
+## Geceleyin kayda: bekleyenler ve kapağı zorlayanlar. Baskının akını yazılmaz: baskın kayıtta yarıda kalır.
+func kayit() -> Array:
+	var ad := func(q: Array) -> Array: return q.map(func(v: Variant) -> Variant: return String(v) if v is StringName else v)
+	return [_sira.filter(func(q: Array) -> bool: return not q[2]).map(ad), _zorlayan.filter(func(z: Array) -> bool: return not z[3]).map(ad)]
+
+
+## `gece_kur`dan sonra: çıkanlar sayılmış, zorlayanlar kapağın başındadır.
+func kayittan(d: Array) -> void:
+	_sira.assign((d[0] as Array).map(func(q: Array) -> Array: return [float(q[0]), StringName(q[1]), false]))
+	_zorlayan.assign((d[1] as Array).map(func(z: Array) -> Array: return [StringName(z[0]), int(z[1]), float(z[2]), false]))
+
+
 ## Borudan gelen ses: ağız ekranda değilse o yandan duyulur.
 func _ses(ad: StringName, perde: float) -> void:
 	var l := oyun.lider.position.x

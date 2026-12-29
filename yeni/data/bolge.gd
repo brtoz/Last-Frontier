@@ -36,6 +36,8 @@ const YOL := "res://data/bolge%d.tres"
 @export_group("Yenilik")
 @export var yoldas: StringName                ## bu bölgede bulunan ve sonra bizimle gelen kişi
 @export var yoldas_x: float                   ## kilitli kapısı (`bedel.LK`)
+@export var komsu_x: float                    ## komşunun adamları gündüz burada bekler (ilki; ötekiler dışa doğru)
+@export var yoldas_yeri: Dictionary[StringName, float]   ## yoldaşın evdeki yeri; yazılmayan `Yoldas.YANI`dan gelir
 @export var yoldas_durak: float               ## eve gelirken durup gösterdiği yer
 @export var yoldas_gunu: int                  ## hiç gidilmezse bu günün sabahı kendisi gelir
 @export var kapi_cizim := ""                  ## kapısı `yoldas_x`te; yanında `_isik` ve `_acik` çizimleri olur; boşsa çizilmez

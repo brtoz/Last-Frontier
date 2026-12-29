@@ -99,6 +99,10 @@ gunluk_yerler = Array[float]([-560.0, -700.0, -1250.0, -1450.0, 760.0, 880.0, 16
 kuslar = Array[float]([-1350.0, -700.0, 760.0, 1660.0])
 yoldas = &"selim"
 yoldas_x = 1260.0
+komsu_x = 752.0
+yoldas_yeri = Dictionary[StringName, float]({
+&"leyla": 420.0
+})
 yoldas_durak = 1180.0
 kapi_cizim = "dunya/sny_kapi"
 kapi_kayma = 12.0

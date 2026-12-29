@@ -1,7 +1,7 @@
 class_name Komsu
 extends Figur
 ## Selim'in bir geceliğine gelen silahlısı. Köylü değildir (`Oyun.kisiler` içinde yoktur): nüfusa, askıya, koltuğa ve revire sayılmaz.
-## Gündüz araç yanındaki duvarın içinde bekler; gece projektörün bakmadığı yanı tutar, sabah fabrikaya döner. Vurulursa hemen döner.
+## Gündüz aracın dışında, `Bolge.komsu_x`te bekler; gece projektörün bakmadığı yanı tutar, sabah fabrikaya döner. Vurulursa hemen döner.
 
 ## Vuruldu: feneri söndü, bu gece artık yok.
 var yarali := false
@@ -65,10 +65,15 @@ func adim(dt: float) -> void:
 	if _vur():
 		return
 	if git(_yeri(), oyun.A.kacis_hiz if oyun.gece else oyun.A.koylu_hiz, dt):
-		bak(oyun.komsu_yan)
+		bak(_yan())
 		oynat(&"idle")
 	else:
 		oynat(&"walk")
+
+
+## Gece tuttuğu yan değişmez; akşam ışık çevrilirse o da öbür yana yürür.
+func _yan() -> int:
+	return oyun.komsu_yan if oyun.gece else oyun.komsu_yani()
 
 
 func _yeri() -> float:
@@ -76,11 +81,10 @@ func _yeri() -> float:
 	if oyun.akin_var() and not oyun.gece:                   # baskın günü evi o bekler
 		return -oyun.yy * (60.0 + 24.0 * sira)
 	if not oyun.gece and oyun.gun_kalan() > oyun.A.alaca * 0.7:
-		return -oyun.yy * (250.0 + 24.0 * sira)
-	var yan := oyun.komsu_yan
+		return oyun.B.komsu_x + 24.0 * sira * signf(oyun.B.komsu_x)
+	var yan := _yan()
 	var bizden := oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol == Kisi.SILAH and k.yan == yan and not k.yarali).size()
-	var d := oyun.dis_duvar(yan)
-	return (d.position.x if d != null else yan * 90.0) - yan * (26.0 + 24.0 * (bizden + sira))
+	return oyun.duvar_yeri(yan, bizden + sira)
 
 
 func _vur() -> bool:

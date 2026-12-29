@@ -405,8 +405,7 @@ func _silahli(dt: float, eve: bool) -> void:
 			bak(yan)
 			return
 		_kuleye(false)
-		var d := oyun.dis_duvar(yan)
-		hedef = kule.position.x if kuleye else ((d.position.x if d != null else yan * 90.0) - yan * (26.0 + 24.0 * sira))
+		hedef = kule.position.x if kuleye else oyun.duvar_yeri(yan, sira)
 	else:
 		_kuleye(false)
 		var av := oyun.av_bul(self)

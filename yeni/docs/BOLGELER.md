@@ -49,10 +49,16 @@ Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telle
 - **İri:** listeye elle yazılır, listeden sonrası `iri`, `iri_saniye` ve `agir_yanlar`dan gelir. Boş bırakılan bölgede yoktur. Karanlıktan gelirken Kemal o yanı kendiliğinden gösterir; söylesin isteniyorsa `iri` ve `isiksiz` sözleri yazılır.
 - **Aracı:** kapıda bozulacaksa `arac_x` ile `kapi_x` aynıdır. `usta` yazılırsa parçaları o takar ve aracı kapıya o getirir. `varis_durak` yazılırsa gelen araç orada kalıp ilk enkaz olur, onarılacak olan başkadır.
 - **Yuvası:** `fici2_gunu` iki fıçı ister, `kapi_isigi` baskında yanan eski ışıkları açar (ustası yanımızdaysa).
-- **Boruları:** `KP1` (kalın) ve `KP2` (ince) `yer`, `bedel` ve `is_yuku` ister; yazılmayan yoktur. `borular` gece başına kaç kişinin çıkacağını, `boru_ilk` ilk gecelerin, `boru_saniye` sonrakilerin saniyesini, `boru_akin` baskında çıkanları söyler. Kapak öğrenilen yapıdır (`KP`).
-- **Komşusu:** `bedel` içinde `KO` varsa o bölgenin yoldaşı kapısını açmaz, adam yollar; yuva patlayınca kendisi gelir. `kart = true` ise aracı ertesi gün onun taktığı kart yürütür ve kart sonraki bölgenin girişine yazılır.
+- **Boruları:** `KP1` (kalın) ve `KP2` (ince) `yer`, `bedel` ve `is_yuku` ister; yazılmayan yoktur. `borular` gece başına kaç kişinin çıkacağını, `boru_ilk` ilk gecelerin, `boru_saniye` sonrakilerin saniyesini, `boru_akin` baskında çıkanları söyler. Ağzın önü boş kalmalıdır: yanına düşen yoldaş `yoldas_yeri` ile başka yere alınır. Kapak öğrenilen yapıdır (`KP`).
+- **Komşusu:** `bedel` içinde `KO` varsa o bölgenin yoldaşı kapısını açmaz, adam yollar; yuva patlayınca kendisi gelir. Adamlarının gündüz beklediği boş yer `komsu_x`tir. `kart = true` ise aracı ertesi gün onun taktığı kart yürütür ve kart sonraki bölgenin girişine yazılır.
 - **Sözleri:** bölgenin kişisi `kapi`, `durak` ve `yapi` (öğrettiği yapı) sözlerini sırayla söyler. Bizimle gelen eskiler o bölgede `leyla`, `leyla2`... sözlerini kendi ağızlarından, günde en çok birer kez söyler. Ece'nin ilk gün yürüyüşünde `yoldas` kapıya, `yapi` yapının yerine götürür.
 - **Zorluğu:** `yalniz_pay` araçla kimse gelmeyenin gecelerini seyreltir. Taban `sonraki_yuva` ve `sonraki_arac` tek gelene, `gelen_ek` kalabalık gelene göre ayarlanır. `yuvasiz_pay` 1'in altında kalmalıdır: yuvayı yıkmak her zaman rahatlatır.
+
+## 5. bölgeden önce yapılacak kod
+5. bölge yalnız veri dosyasıyla açılmaz: araç koşulsuz kurulur, `AR1` bedeli olmayan bölgede `Arac.tazele` hata verir. Yoldaşlarla ve boş `yoldas` ile giriş sorunsuzdur. Bölgeye başlarken önce:
+1. **Araçsız bölge:** onarılacak araç yoksa (`AR1` bedeli yazılmamışsa) araç kurulmasın, çizilmesin, ödeme ve kişi işlerine girmesin; varış yine araçla olabilsin.
+2. **Bölge sonu tek yerden:** bugün yalnız `Oyun._gidis` ile, araç `cikis_x`e varınca biter. Bitiş araçtan bağımsız bir işlevden geçsin ki iki ödeme yerinden biri de bölgeyi bitirebilsin.
+3. **Yuvanın yerine başka hedef:** `yuva_yok`, baskın ve geceler yuvaya bağlıdır; Denek 0 oraya takılabilsin.
 
 ## Kaybetme ve zorluk (kullanıcı kararı, karar 128)
 - **Kaybeden bölgenin başından başlar:** aynı kişiler, roller, çanta, yoldaşlar ve öğrenilenlerle, varış anından. Yeni bölge bunun için bir şey istemez; giriş durumu (`giris`) yeterlidir. Bölgede bulunan her şey `giris`e ancak yola çıkınca girer.

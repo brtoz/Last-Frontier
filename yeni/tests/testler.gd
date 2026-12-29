@@ -2242,7 +2242,7 @@ func test_komsu_gelir_ve_doner() -> void:
 	_dunyayi_yenile_2(4)
 	esit(JSON.stringify(o.durum()), once, "yoldayken kaydedilen aynı döner")
 	dogru(o.komsular.size() == 3 and not o.yoldasi(&"selim").odeme.acik.call(), "kayıtta tutulmuştur")
-	dogru(await olana_dek(func() -> bool: return o.komsular.all(func(k: Komsu) -> bool: return k.durgun() and k.position.x < 400.0), 20.0), "doğu duvarının içinde bekler")
+	dogru(await olana_dek(func() -> bool: return o.komsular.all(func(k: Komsu) -> bool: return k.durgun() and k.position.x < 900.0), 20.0), "kamyonun yanında bekler")
 	for yan: int in [1, -1]:
 		o.projektor.yan = yan
 		_gece_kur()
@@ -2514,6 +2514,116 @@ func test_komsu_varken_patlama() -> void:
 	o._gece_basla()
 	dogru(await olana_dek(func() -> bool: return o.komsular.all(func(k: Komsu) -> bool: return k.position.x > 250.0 and k.durgun()), 25.0), "hepsi doğuda durur")
 
+
+## Araç varışta fabrikanın önünden geçerken Selim susar; tanışma, lider kapıya kendi gelince olur. Oraya Ece götürür.
+func test_b4_tanisma() -> void:
+	await _bolge4(GELEN_4, false)
+	dogru(await olana_dek(func() -> bool: return not o.varis, 30.0), "varış sonuna kadar oynar")
+	dogru(o.ece.soylenen.has(&"vardik") and not o.ece.soylenen.has(&"kapi"), "Selim varışta konuşmaz")
+	o.lider.position.x = 60.0
+	await bekle(1.0)
+	kur([&"K"])
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"yoldas"), 10.0), "karargâhtan sonra Ece bacayı gösterir")
+	o.lider.position.x = 1100.0
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"kapi"), 3.0), "lider kapıya gelince Selim konuşur")
+	dogru(await olana_dek(func() -> bool: return o.ece.adim_adi() == &"bitti", 1.0), "Ece'nin işi biter")
+
+
+## Lider o gün araca uğramadıysa Selim binmez, akşam evine döner; ertesi gün sözlerini söyleyip biner. Beklenmeden yola çıkılırsa yolda söyler.
+func test_kart_sozu_kaybolmaz() -> void:
+	for beklenir: bool in [true, false]:
+		await _evli()
+		o.gun = 5
+		o.arac.asama = 3
+		o.arac.odenen = 3
+		o.yuvayi_yik(o.B.yuva_x)
+		o.t = o.B.gun_uzunlugu(o.gun) - 44.0
+		var s := o.yoldasi(&"selim")
+		await olana_dek(func() -> bool: return s.hal == Yoldas.EVDE, 25.0)
+		o._sabah()
+		o.lider.position.x = -900.0
+		dogru(await olana_dek(func() -> bool: return o.arac.kapida(), 20.0), "kartı takar")
+		o.t = o.B.gun_uzunlugu(o.gun) - 29.0
+		await bekle(12.0)
+		dogru(not s.bindi and not o.ece.soylenen.has(&"kart") and absf(s.position.x - s.evi()) < 1.0, "binmez, eve döner")
+		o._sabah()
+		if beklenir:
+			o.lider.position.x = 560.0
+			dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"kart2"), 25.0), "ertesi gün iki sözünü söyler")
+			dogru(await olana_dek(func() -> bool: return s.bindi, 8.0), "sonra biner")
+		else:
+			var sira := []
+			o.konus.connect(func(soz: String, _k: Node2D, telsiz: bool) -> void: sira.append([o.B.sozler.find_key(soz), telsiz]))
+			o.lider.position.x = 600.0
+			o.kamera_atla()
+			o.yola_cik()
+			dogru(await olana_dek(func() -> bool: return o.bitti, 45.0), "yola çıkar")
+			esit(sira, [[&"kart", false], [&"kart2", false], [&"veda", false]], "sözler yolda duyulur")
+
+
+## Akşam işaretini görüp ışığı çeviren oyuncu komşuları da çevirir: gece başlayınca evi boydan boya geçmezler.
+func test_komsu_isikla_yan_degistirir() -> void:
+	await _evli()
+	o.projektor.yan = -1
+	o.komsu_gel()
+	await bekle(18.0)
+	o.t = o.B.gun_uzunlugu(o.gun) - 25.0
+	o.projektor.cevir(1)
+	dogru(await olana_dek(func() -> bool: return o.gece, 27.0), "gece olur")
+	dogru(o.komsular.all(func(k: Komsu) -> bool: return k.position.x < -250.0), "ışığın bakmadığı yanda hazırlar: %s" % str(o.komsular.map(func(k: Komsu) -> float: return k.position.x)))
+
+
+## Zorlayan da sırası gelmemiş de kayıttan sonra yerindedir: kapatıp açmak kapağı korumaz.
+func test_kapagi_zorlayan_kaydedilir() -> void:
+	await _evli()
+	_boru_gecesi(4)
+	for ad: StringName in [&"KP1", &"KP2"]:
+		_kapak(ad)
+	o.t = 19.0
+	for b in o.borular:
+		b.gece_kur(12.0)
+	dogru(await olana_dek(func() -> bool: return o.borular[1]._zorlayan.size() >= 2, 20.0), "ince kapak zorlanır")
+	o.borular[0]._sira.append([-0.5, &"yuruyen", false])   # kalabalık yüzünden bekliyor
+	var once := o.borular.map(func(b: Boru) -> Array: return [b.can, b._sira.size(), b._zorlayan.size()])
+	var kayit := JSON.stringify(o.durum())
+	_dunyayi_yenile_2(4)
+	esit(o.borular.map(func(b: Boru) -> Array: return [b.can, b._sira.size(), b._zorlayan.size()]), once, "aynı sayıda")
+	esit(JSON.stringify(o.durum()), kayit, "kayıt aynı dünyayı kurar")
+	o._dalga_listesi = [[1.0, 1, &"yuruyen"], [2.0, 1, &"yuruyen"], [3.0, 1, &"yuruyen"]]
+	o._dalga = 1
+	esit(o.durum().dalga_bekler, 2, "kalabalıkta bekleyen dalga da yazılır")
+	o._dalga_listesi = o._dalga_sec()
+	o._dalga = o._gelmis_dalga() - 2
+	var d := o._dalga
+	_dunyayi_yenile_2(4)
+	esit(o._dalga, d, "açılınca yine gelecektir")
+
+
+## Boru ağzının önü boştur: Leyla iki yatağın arasında durur, duvara dizilenler ağza kadar uzanmaz, komşular gündüz tezgâhı örtmez.
+func test_b4_agiz_onu_bos() -> void:
+	await _evli()
+	kur([&"RE"])
+	for i in 4:
+		kisi(Kisi.SILAH, 300.0).yan = 1
+	for k in o.kisiler:
+		if k.rol == Kisi.SILAH:
+			k.yan = 1
+	o.komsu_gel()
+	await bekle(12.0)
+	for k in o.komsular:
+		dogru(o.yapilar.values().all(func(y: Yapi) -> bool: return absf(y.position.x - k.position.x) > 60.0) and absf(k.position.x - o.B.arac_x) > 100.0, "boş yerde: %d" % k.position.x)
+	o.projektor.yan = -1
+	_gece_kur()
+	o.komsu_gunu = o.gun
+	o._dalga_listesi = []
+	for b in o.borular:
+		b.sus()
+	for k in o.kisiler:
+		k.set_physics_process(true)
+	await bekle(12.0)
+	for f: Figur in o.kisiler + o.komsular + o.yoldaslar:
+		if f.visible and f.position.x > 200.0 and f.position.x < 500.0:
+			dogru(f.position.x > 358.0, "ağzın önünde değil: %d" % f.position.x)
 
 ## Kart parçalardan önce de gelebilir; yuva gece patlarsa Selim hemen gelir.
 func test_kart_parcalardan_once() -> void:

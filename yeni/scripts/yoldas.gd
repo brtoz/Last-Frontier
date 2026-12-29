@@ -153,7 +153,8 @@ func _komsu_isle() -> void:
 		oyun.komsu_gel()
 
 
-## Ertesi gün kartı araca götürür; lider yanında olmasa da. Sözünü lider gelince söyler, sonra biner. true: başka iş yapmaz.
+## Ertesi gün kartı araca götürür; lider yanında olmasa da. Sözünü lider gelince söyler, sonra biner; lider o gün gelmezse akşam
+## evine döner, sabah yine bekler. true: başka iş yapmaz.
 func _kart_getir(dt: float) -> bool:
 	var arac := oyun.arac
 	if not (oyun.B.kart and komsulu() and oyun.yuva_yok) or oyun.gece or (not arac.kart and oyun.gun_kalan() < oyun.A.komsu_aksam):
@@ -213,6 +214,8 @@ func cik() -> void:
 
 ## Evdeki yeri.
 func evi() -> float:
+	if oyun.B.yoldas_yeri.has(ad):
+		return oyun.B.yoldas_yeri[ad]
 	var y: Array = YANI.get(ad, [&"", 0.0])
 	if oyun.yapilar.has(y[0]):
 		var x := oyun.yapilar[y[0]].position.x
@@ -323,7 +326,7 @@ func adim(dt: float) -> void:
 	_bekle -= dt
 	if komsulu():
 		_komsu_isle()
-		if hal == KAPALI and not oyun.gece and _lider_yakin(170.0):   # sürgülü gözün ardından
+		if hal == KAPALI and not oyun.gece and not oyun.varis and _lider_yakin(170.0):   # sürgülü gözün ardından; varışta önünden geçerken susar
 			if not oyun.ece.soylenen.has(&"kapi"):
 				oyun.ses.cal(&"surgu", position.x)
 			oyun.ece.soyle(&"kapi")
@@ -337,7 +340,7 @@ func adim(dt: float) -> void:
 		return
 	if hal == EVDE and _bekle <= 0.0 and _kart_getir(dt):
 		return
-	if arac.kapida() and oyun.yuva_yok and not oyun.gece and (_bekle <= 0.0 or not komsulu()):
+	if arac.kapida() and oyun.yuva_yok and not oyun.gece and (not komsulu() or _bekle <= 0.0 and (not oyun.B.kart or oyun.ece.soylenen.has(&"kart2"))):   # kartın sözü bitmeden binmez
 		if git(arac.position.x + 20.0 * oyun.yy, 105.0, dt):
 			bindi = true
 			visible = false
