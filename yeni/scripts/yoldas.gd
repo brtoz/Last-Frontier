@@ -115,7 +115,11 @@ func _tanis(son: StringName) -> bool:
 		if oyun.B.sozler.has(s) and not oyun.ece.soylenen.has(s):
 			if s == &"yapi" and oyun.B.ogretir.all(func(y: StringName) -> bool: return oyun.seviye(y) > 0):   # yapılmışsa söylemeye gerek yok
 				return false
-			oyun.ece.soyle(s)
+			if s == &"kapi" and oyun.seviye(&"K") < 2 and oyun.B.sozler.has(&"kapi_erken"):   # kamyona henüz ödenmiyor: önce eve yöneltir
+				oyun.ece.soyle(&"kapi_erken")
+				oyun.ece.soylenen.append(s)
+			else:
+				oyun.ece.soyle(s)
 			_bekle = 4.2
 			bak(signi(int(oyun.lider.position.x - position.x)))
 			oynat(&"point" if s == &"durak" else &"idle")
@@ -227,6 +231,12 @@ func adim(dt: float) -> void:
 		return
 	if ad == &"kemal" and oyun.isaret_vakti() and absf(position.x - evi()) < 1.0:   # ağır yanı o da duyar
 		bak(oyun.agir_yan())
+		oynat(&"point")
+		return
+	var iri := oyun.iri_yani() if ad == &"kemal" else 0
+	if iri != 0 and absf(position.x - evi()) < 1.0:         # karanlıktan geliyor: seslenir, ışık dönene dek gösterir
+		oyun.ece.soyle(&"iri" if oyun.seviye(&"PR") > 0 else &"isiksiz")
+		bak(iri)
 		oynat(&"point")
 		return
 	var hasta := _hasta()

@@ -72,9 +72,10 @@ func _physics_process(dt: float) -> void:
 	adim(dt)
 
 
-## Huzmeye giren gece renginden çıkar: nokta ışık yerine çizimin kendi rengi açılır.
+## Huzmeye giren gece renginden çıkar: nokta ışık yerine çizimin kendi rengi açılır. Kampın loş ışığı yalnız zombiyi açar:
+## ateşin başındakiler olduğu gibi kalır, göz içeri girene gider.
 func _isiklan(dt: float) -> void:
-	var p := move_toward(_parlak, 1.0 if oyun.gece and oyun.projektor.aydinlatir(position.x) else 0.0, dt * 5.0)
+	var p := move_toward(_parlak, 1.0 if oyun.gece and oyun.projektor.aydinlatir(position.x) and (self is Zombi or oyun.projektor.huzmede(position.x)) else 0.0, dt * 5.0)
 	if p != _parlak:
 		_parlak = p
 		cizim.self_modulate = Color.WHITE.lerp(ISIKTA, p)

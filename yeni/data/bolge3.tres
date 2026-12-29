@@ -145,19 +145,21 @@ rehber = Dictionary[StringName, float]({
 sozler = Dictionary[StringName, String]({
 &"yoldas": "Hangarda biri çekiç sallıyor.",
 &"kapi": "Bu kamyon yürür. Bana parça lazım.",
+&"kapi_erken": "Bu kamyon yürür. Önce evi büyütelim.",
 &"durak": "Bizi değil, orayı bekliyorlardı.",
 &"yapi": "Şunu dikin, geceyi görelim.",
 &"iri": "Işığı ona çevir!",
+&"isiksiz": "Işık lazım!",
 &"leyla": "Bu sefer yatak boş kalsın.",
 &"isik": "Yumun gözünüzü!",
 &"yol": "Arkasında bir kapı daha var.",
 &"veda": "Işığı yola çevirdim. Gelen görsün."
 })
-yoldasin_sozleri = Array[StringName]([&"kapi", &"durak", &"yapi", &"iri", &"isik", &"veda"])
+yoldasin_sozleri = Array[StringName]([&"kapi", &"kapi_erken", &"durak", &"yapi", &"iri", &"isiksiz", &"isik", &"veda"])
 yuva_bekcisi = 2
 gezenler = Array[Array]([[[100, -1], [150, 1]], [[20, 1], [60, -1], [100, -1], [140, 1]], [[15, -1], [45, 1], [85, -1], [120, 1]]])
 gezen_durak = Vector2(800, 620)
-dalgalar = Array[Array]([[[3, 1, &"yuruyen"], [14, 1, &"yuruyen"], [20, -1, &"yuruyen"], [25, 1, &"yuruyen"]], [[3, -1, &"yuruyen"], [12, 1, &"yuruyen"], [13, -1, &"yuruyen"], [23, -1, &"yuruyen"], [28, 1, &"yuruyen"], [34, -1, &"kosan"], [44, -1, &"yuruyen"], [46, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [7, -1, &"yuruyen"], [9, 1, &"yuruyen"], [15, -1, &"yuruyen"], [16, 1, &"yuruyen"], [22, 1, &"kosan"], [23, -1, &"yuruyen"], [28, 1, &"yuruyen"], [30, 1, &"iri"], [32, -1, &"kosan"], [35, 1, &"yuruyen"], [40, -1, &"yuruyen"], [41, 1, &"yuruyen"], [47, 1, &"kosan"], [48, -1, &"yuruyen"], [56, -1, &"yuruyen"]], [[3, -1, &"yuruyen"], [8, 1, &"yuruyen"], [10, -1, &"yuruyen"], [16, 1, &"yuruyen"], [17, -1, &"yuruyen"], [24, -1, &"kosan"], [26, 1, &"yuruyen"], [28, -1, &"iri"], [34, 1, &"kosan"], [38, -1, &"yuruyen"], [44, 1, &"tukuren"], [45, -1, &"yuruyen"], [52, 1, &"yuruyen"], [52, -1, &"kosan"], [59, -1, &"yuruyen"], [62, 1, &"yuruyen"]], [[3, -1, &"yuruyen"], [7, 1, &"yuruyen"], [8, -1, &"yuruyen"], [12, -1, &"yuruyen"], [14, 1, &"yuruyen"], [16, -1, &"yuruyen"], [21, 1, &"yuruyen"], [22, -1, &"kosan"], [22, -1, &"iri"], [28, 1, &"kosan"], [29, -1, &"yuruyen"], [32, 1, &"yuruyen"], [33, -1, &"yuruyen"], [36, 1, &"yuruyen"], [36, -1, &"yuruyen"], [42, -1, &"yuruyen"], [43, 1, &"tukuren"], [48, -1, &"kosan"], [50, 1, &"yuruyen"], [50, 1, &"iri"], [55, -1, &"yuruyen"], [57, 1, &"kosan"], [62, -1, &"yuruyen"], [64, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [3, -1, &"yuruyen"], [6, -1, &"yuruyen"], [8, 1, &"yuruyen"], [12, 1, &"kosan"], [12, -1, &"yuruyen"], [17, 1, &"yuruyen"], [18, -1, &"kosan"], [20, 1, &"iri"], [21, -1, &"yuruyen"], [22, 1, &"tukuren"], [24, -1, &"yuruyen"], [26, 1, &"kosan"], [30, -1, &"yuruyen"], [31, 1, &"yuruyen"], [34, 1, &"yuruyen"], [36, 1, &"yuruyen"], [36, -1, &"kosan"], [40, 1, &"kosan"], [41, -1, &"yuruyen"], [44, -1, &"yuruyen"], [44, -1, &"iri"], [45, 1, &"yuruyen"], [47, -1, &"yuruyen"], [49, 1, &"yuruyen"], [50, -1, &"yuruyen"], [53, -1, &"kosan"], [54, 1, &"kosan"], [59, 1, &"tukuren"], [59, -1, &"yuruyen"], [63, 1, &"yuruyen"], [65, -1, &"yuruyen"]]])
+dalgalar = Array[Array]([[[3, 1, &"yuruyen"], [14, 1, &"yuruyen"], [20, -1, &"yuruyen"], [25, 1, &"yuruyen"]], [[3, -1, &"yuruyen"], [12, 1, &"yuruyen"], [13, -1, &"yuruyen"], [23, -1, &"yuruyen"], [28, 1, &"yuruyen"], [34, -1, &"kosan"], [44, -1, &"yuruyen"], [46, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [7, -1, &"yuruyen"], [9, 1, &"yuruyen"], [15, -1, &"yuruyen"], [16, 1, &"yuruyen"], [22, 1, &"kosan"], [23, -1, &"yuruyen"], [28, 1, &"iri"], [28, 1, &"yuruyen"], [32, -1, &"kosan"], [35, 1, &"yuruyen"], [40, -1, &"yuruyen"], [41, 1, &"yuruyen"], [47, 1, &"kosan"], [48, -1, &"yuruyen"], [56, -1, &"yuruyen"]], [[3, -1, &"yuruyen"], [8, 1, &"yuruyen"], [10, -1, &"yuruyen"], [16, 1, &"yuruyen"], [17, -1, &"yuruyen"], [24, -1, &"kosan"], [26, 1, &"yuruyen"], [30, -1, &"iri"], [34, 1, &"kosan"], [38, -1, &"yuruyen"], [44, 1, &"tukuren"], [45, -1, &"yuruyen"], [52, 1, &"yuruyen"], [52, -1, &"kosan"], [57, 1, &"yuruyen"], [59, -1, &"yuruyen"], [62, 1, &"yuruyen"]], [[3, -1, &"yuruyen"], [7, 1, &"yuruyen"], [8, -1, &"yuruyen"], [12, -1, &"yuruyen"], [14, 1, &"yuruyen"], [16, -1, &"yuruyen"], [21, 1, &"yuruyen"], [22, -1, &"kosan"], [22, -1, &"iri"], [28, 1, &"kosan"], [29, -1, &"yuruyen"], [32, 1, &"yuruyen"], [33, -1, &"yuruyen"], [36, 1, &"yuruyen"], [36, -1, &"yuruyen"], [39, -1, &"yuruyen"], [42, -1, &"yuruyen"], [43, 1, &"tukuren"], [48, -1, &"kosan"], [50, 1, &"yuruyen"], [50, 1, &"iri"], [55, -1, &"yuruyen"], [57, 1, &"kosan"], [62, -1, &"yuruyen"], [64, 1, &"yuruyen"]], [[3, 1, &"yuruyen"], [3, -1, &"yuruyen"], [6, -1, &"yuruyen"], [8, 1, &"yuruyen"], [12, 1, &"kosan"], [12, -1, &"yuruyen"], [17, 1, &"yuruyen"], [18, -1, &"kosan"], [20, 1, &"iri"], [21, -1, &"yuruyen"], [22, 1, &"tukuren"], [24, -1, &"yuruyen"], [26, 1, &"kosan"], [27, -1, &"yuruyen"], [30, -1, &"yuruyen"], [31, 1, &"yuruyen"], [34, 1, &"yuruyen"], [36, 1, &"yuruyen"], [36, -1, &"kosan"], [40, 1, &"kosan"], [41, -1, &"yuruyen"], [44, -1, &"yuruyen"], [44, -1, &"iri"], [45, 1, &"yuruyen"], [47, -1, &"yuruyen"], [49, 1, &"yuruyen"], [50, -1, &"yuruyen"], [53, -1, &"kosan"], [54, 1, &"kosan"], [59, 1, &"tukuren"], [59, -1, &"yuruyen"], [63, 1, &"yuruyen"], [65, -1, &"yuruyen"]]])
 sonraki_yuva = 17
 sonraki_arac = 17
 gece_artis = 1
@@ -177,7 +179,7 @@ yuvasiz_ek = 0
 yuvasiz_pay = Vector3(0, 0, 0)
 motor_ek = 0
 motor_ara = 0.0
-yuva_dalga = 11
+yuva_dalga = 15
 yuva_dalga_artis = 0.5
 yuva_son = &"iri"
 yuva_dalga_kisi = 3

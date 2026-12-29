@@ -1,6 +1,6 @@
 # Son Sınır, yeni oyun: ilk üç bölgenin tasarımı
 
-Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126, 128 ve 129. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
+Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126, 128, 129 ve 130. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
 Birim: 640x360 görüntüde piksel. x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
 
 ## 0. Bir bakışta
@@ -536,29 +536,29 @@ Minibüs batıdan gelir, çivili şeritte önce ön, sonra arka lastiği patlar 
 
 ### Kemal
 1. Ece ilk gün hangara yürür: "Hangarda biri çekiç sallıyor." Aralıktan sarı ışık sızar. Işık arada kaynak gibi çakar, iki çekiç vuruşu duyulur. Kapı 2 hurdayla açılır; kamyon ve arkadaki hurdalık o zaman görünür, o zaman ödenir.
-2. Lider yanındaysa konuşur: "Bu kamyon yürür. Bana parça lazım."; kontrol kulübesinin önünde durup "Bizi değil, orayı bekliyorlardı."
+2. Lider yanındaysa konuşur: karargâh 2. kademedeyse "Bu kamyon yürür. Bana parça lazım.", değilse (kamyona henüz ödenmez) "Bu kamyon yürür. Önce evi büyütelim."; kontrol kulübesinin önünde durup "Bizi değil, orayı bekliyorlardı."
 3. Eve varınca **projektör yeri** açılır (x=-112). Hiç gidilmezse 3. günün sabahı kendisi gelir.
 4. Vurulmaz, nüfusa sayılmaz, koltuk tutmaz; araca kendisi biner ve sonraki bölgelere de gelir. Evi projektörün yanıdır.
 
 ### Projektör
 - 8 hurda, bir kez. **Her gece kendiliğinden yanar**, tamir ve yakıt istemez, kırılmaz.
-- **Yalnız bir yana bakar.** Lider kolun dibinde (24 px) durunca düğmede hurda yerine kol resmi çıkar; 0,6 sn basılı tutunca 1,5 sn'de öbür yana döner. Bedava. Dönerken hiçbir yan aydınlık değildir. Yönü kayda girer, geceden geceye kalır.
-- Işık ayağın 370-770 px ötesini aydınlatır: dış duvarın önünden ormanın ağzına kadar. İçindeki zombi yarı hızda yürür, İri %40 hızda.
-- **Hangi yana?** Akşam, geceye 26 sn kala ağır yandan üç ağır adım duyulur, kuşlar o yandan kalkar, Kemal oraya bakıp parmağıyla gösterir. Üçü de `Bolge.agir_yan`dan okunur: ilk İri'nin yanı, İri yoksa kalabalık olan yan. Gece içinde ikinci İri öbür yandan gelebilir; o zaman yeniden çevrilir.
+- **Yalnız bir yana bakar.** Lider kolun dibinde (24 px) durunca düğmede hurda yerine kol resmi çıkar; 0,6 sn basılı tutunca 1,5 sn'de öbür yana döner. Bedava. Dönerken hiçbir yan aydınlık değildir; kol liderin önünde kalır, basılı tutulan düğme yürütmez, dönüş bitince yeniden çevirir. Yönü kayda girer, geceden geceye kalır.
+- Işık baktığı yanda **karargâhın kapısından ormanın ağzına kadar** her yeri tutar (ayağın 770 px ötesi). Duvarı yıkıp kapıya dayanan İri de ışıktadır: içeri girdikten sonra çevirmek hâlâ işe yarar. İçindeki zombi yarı hızda yürür, İri %40 hızda.
+- **Hangi yana?** Akşam, geceye 26 sn kala ağır yandan üç ağır adım duyulur, kuşlar o yandan kalkar, Kemal oraya bakıp parmağıyla gösterir. Üçü de `Bolge.agir_yan`dan okunur: ilk İri'nin yanı, İri yoksa kalabalık olan yan. Gece içinde ikinci İri öbür yandan gelebilir; o zaman yeniden çevrilir. **Karanlıktan gelen İri** karargâha 820 px kalınca, ekranda olmasa da, ağır adımı o yandan duyulur, Kemal o yana dönüp ışık çevrilene dek gösterir; ilkinde seslenir. Duvara varmasına on saniyeden çok vardır: kolun başında bekleyen yetişir.
 - Yuva yıkılınca kendisi araç yanına döner ve kolu kapanır (tehlike artık tek yandandır). Giderken yola çevrilir ve arkada yanık kalır.
-- Kurulmadan da bölge biter; ışık savunmayı kolaylaştırır, kilit değildir.
+- Kurulmadan da bölge biter ama zorlaşır: projektörsüz acemi %75 yerine %28 bitirir.
 
 ### İri
-Duvarlara yürür, insan kovalamaz. Bir vuruşu dört zombininki kadardır (2 sn'de bir, ışıkta 3,2 sn'de bir; iki yumruğu 0,33 sn havada kalır, indiği an duvar sarsılır); duvarı kırınca 4 sn soluklanır. **Karanlıkta mermi seker** (kıvılcım ve çınlama): 32 isabet ister. **Işıkta eliyle gözünü kapatır**, savunmasızdır: 8 isabet. Gündüz de savunmasızdır. İlk kez 3. gece görünür; ışık öbür yana bakıyorsa ya da projektör yoksa Kemal seslenir: "Işığı ona çevir!"
+Duvarlara yürür, insan kovalamaz. Bir vuruşu dört zombininki kadardır (2 sn'de bir, ışıkta 3,2 sn'de bir; iki yumruğu 0,33 sn havada kalır, indiği an duvar sarsılır); duvarı kırınca 4 sn soluklanır. **Karanlıkta mermi seker** (kıvılcım ve çınlama): 32 isabet ister. **Işıkta eliyle gözünü kapatır**, savunmasızdır: 8 isabet. Gündüz de savunmasızdır. İlk kez 3. gece görünür; ışık öbür yana bakıyorsa Kemal seslenir: "Işığı ona çevir!" Projektör kurulmamışsa "Işık lazım!" der, öteki söz kurulduktan sonraya kalır.
 
 ### Geceler
 | Zombi sayısı, gece | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Kimsesiz ya da silahsız gelen, yuva var | 4 | 8 | 16 | 16 | 24 | 32 | 36 | 38 |
-| Aynısı, yuva yok | | | | 9 | 13 | 16 | 19 | 20 |
-| İki silahlıyla gelen, yuva var | 4 | 10 | 20 | 24 | 34 | 46 | 52 | 56 |
-| Aynısı, yuva yok | | | | 13 | 18 | 23 | 27 | 29 |
-| Dört silahlıyla gelen, yuva var | 4 | 12 | 26 | 32 | 46 | 60 | 68 | 76 |
+| Kimsesiz ya da silahsız gelen, yuva var | 4 | 8 | 16 | 17 | 25 | 33 | 36 | 38 |
+| Aynısı, yuva yok | | | | 9 | 14 | 17 | 19 | 20 |
+| İki silahlıyla gelen, yuva var | 4 | 10 | 20 | 25 | 35 | 47 | 52 | 56 |
+| Aynısı, yuva yok | | | | 13 | 19 | 24 | 27 | 29 |
+| Dört silahlıyla gelen, yuva var | 4 | 12 | 26 | 33 | 47 | 61 | 68 | 76 |
 | *İçinde İri* | *0* | *0* | *1* | *1* | *2* | *2* | *2* | *2* |
 
 - 1. ve 2. gece İri yoktur: önce projektör kurulur. 3. ve 4. gece bir, 5. ve 6. gece iki İri gelir; sonra üç gecede bir artar, en çok üç.
@@ -568,19 +568,21 @@ Duvarlara yürür, insan kovalamaz. Bir vuruşu dört zombininki kadardır (2 sn
 
 ### Baskın ve araç
 - Yer altı kapısı **iki fıçı** ister: birincisi 2. karargâhtan sonra, ikincisi 4. günden başlayarak ödenir (10'ar hurda). İkisi de arabadadır.
-- Yuva uyanınca Kemal eski ışıkların kolunu indirir: "Yumun gözünüzü!" Dört direk birden yanar, ağzın önündeki 330 px aydınlanır, çıkanlar yavaşlar. Son çıkan bir İri'dir. Kemal hâlâ hangardaysa ışık yanmaz, baskın yine yapılabilir.
-- Kamyonun üç parçası (8, 9, 8 hurda) hangarda **art arda ödenebilir**; çekiçli gerekmez, Kemal gündüzleri gidip takar, akşam işaretine eve döner, sabah kaldığı yerden sürer. Bitince kamyonu kapıya kendisi getirir.
+- Yuva uyanınca Kemal eski ışıkların kolunu indirir: "Yumun gözünüzü!" Dört direk birden yanar, ağzın önündeki 330 px aydınlanır, çıkanlar yavaşlar. Yuvadan 15 zombi çıkar (3. günden sonra iki günde bir artar, kalabalık takıma daha çok); son çıkan bir İri'dir. Kemal hâlâ hangardaysa ışık yanmaz, baskın yine yapılabilir.
+- Kamyonun üç parçası (8, 9, 8 hurda) hangarda **art arda ödenebilir**; çekiçli gerekmez, Kemal gündüzleri gidip takar, akşam işaretine eve döner, sabah kaldığı yerden sürer. Bitince kamyonu kapıya kendisi getirir; yolda kaydedip dönünce de direksiyondadır.
 - Yolcuya yer yuva patladığı an verilebilir. Gidiş 18. bölümdekidir; yol yıkılan kapının üstünden geçer.
 
-### Sözler (9)
+### Sözler (bir oyuncu en çok 10 duyar)
 | Ne zaman | Kim | Cümle |
 |---|---|---|
 | Hangara yürürken | Ece | "Hangarda biri çekiç sallıyor." |
 | Kapı açılınca | Kemal | "Bu kamyon yürür. Bana parça lazım." |
+| *aynı an, karargâh 2. kademede değilse* | Kemal | "Bu kamyon yürür. Önce evi büyütelim." |
 | Kontrol kulübesinde | Kemal | "Bizi değil, orayı bekliyorlardı." |
 | Evde | Kemal | "Şunu dikin, geceyi görelim." |
 | Kampta, bir gün | Leyla | "Bu sefer yatak boş kalsın." |
 | İlk İri karanlıktan gelince | Kemal | "Işığı ona çevir!" |
+| *projektör kurulmamışken* | Kemal | "Işık lazım!" |
 | Baskında ışıklar yanınca | Kemal | "Yumun gözünüzü!" |
 | Patlamadan sonra | Ece | "Arkasında bir kapı daha var." |
 | Giderken | Kemal | "Işığı yola çevirdim. Gelen görsün." |
@@ -592,7 +594,7 @@ Sürüm 3 kalır; iki alan eklendi: `projektor` (yönü) ve `arac` listesinin so
 Dil 17. bölümdekidir: koyu çam yeşili, haki sac, beton. **Turuncu yalnız insandadır** (Kemal'in tulumu, ateş, amblem); pas koyu kahvedir. Havada yaprak değil seyrek çam iğnesi süzülür. Bunlar `Bolge.hava`, `hava_pus` ve `yaprak` alanlarıdır; boş bırakan bölge değişmez.
 
 - **Projektör:** kurulurken kafa ayağın dibinde yatar, ayak bitince yukarı çekilir. Kafanın üç karesi vardır (yandan, üç çeyrek, bize dönük): dönüş ve **baktığı yan gündüz de** okunur. Sönükken cam koyudur, yanınca bembeyaz olur, jeneratör uğuldar.
-- **Huzme** tek çizimdir; `shaders/huzme.gdshader` içinde dünyaya bağlı sis sürükler ve toz parlatır. Nokta ışık değildir. Figürlerin ardından geçer; içine giren figürün kendi rengi açılır (`Figur.ISIKTA`), böylece siluet okunur.
+- **Huzme** tek çizimdir; `shaders/huzme.gdshader` içinde dünyaya bağlı sis sürükler ve toz parlatır. Nokta ışık değildir. Figürlerin ardından geçer; altı kampın içinde loştur, dış duvardan sonra yere tam değer. İçine giren zombinin kendi rengi her yerde, insanınki yalnız parlak bölümde açılır (`Figur.ISIKTA`): kampta göz içeri girene gider.
 - **İri** 96 piksellik karededir, insanların bir buçuk katıdır; sırtına ve bileklerine sac kaynamıştır. Karanlıkta kapanık yürür, gözleri parlar, mermi sacdan beyaz çizgilerle seker. Işıkta geri yaslanır, ön koluyla gözünü kapatır, karnı açılır.
 - **Kemal:** kır saç ve bıyık, alnında sarı gözlük, kahverengi gömlek, turuncu askılı tulum, elinde ingiliz anahtarı; durur, yürür, çalışır, gösterir, oturur.
 - **Yer altı kapısı:** betonun üstünde silik amblem; patlayınca ardında ikinci, sağlam kapı ve parlak amblem kalır.
@@ -603,18 +605,21 @@ Dil 17. bölümdekidir: koyu çam yeşili, haki sac, beton. **Turuncu yalnız in
 
 Üreten: `tools/art/kontrol.py`, `karakter.sh kemal iri` (kareler `brute_*`), `ses.sh`. Ekranlar: `tests/foto`, `sahne=b3_`.
 
-### Ölçüm
+### Ölçüm (2.3.0 denemesi)
 Ölçen `tests/surucu`. Hedef (karar 128 ve 129): acemi ilk denemede yaklaşık %70 bitirsin, kayıp tek geceye yığılmasın. Sürücü projektörü kurar ve çevirir: iyi oyuncu akşam işaretini ve İri'nin yanını hep, izci beşte dört, acemi yarı yarıya fark eder.
 
 | Sürücü ve giriş | Giden | Gün | Dakika |
 |---|---|---|---|
-| iyi, 1. bölgeden kesintisiz 1-2-3 (tohum 1-6) | 6/6 | 5-6 | 20-24, ortanca 20 |
-| izci, 1. bölgeden kesintisiz 1-2-3 (tohum 1-6) | 6/6 | 5-6 | 20-25, ortanca 20,5 |
-| **acemi, 2. bölgenin gerçek çıkışlarıyla** | **101/138 (%73)** | 5-8 | 20-34, ortanca 24 |
+| iyi, 1. bölgeden kesintisiz 1-2-3 (tohum 9001-9006) | 6/6 | 5 | ortanca 20 |
+| izci, 1. bölgeden kesintisiz 1-2-3 (tohum 9001-9006) | 6/6 | 5-6 | 20-25, ortanca 20 |
+| acemi, 1. bölge (tohum 9101-9160) | 52/60 (%87) | 7-10 | 27-40, ortanca 31 |
+| acemi, 2. bölge, 1.'nin o 52 çıkışıyla (9201-9280) | 63/80 (%79) | 5-8 | 20-34, ortanca 24 |
+| **acemi, 3. bölge, 2.'nin o 63 çıkışıyla (9401-9508)** | **78/108 (%72)** | 5-8 | 20-36, ortanca 25 |
 
-- **Doğrulama:** çıkışlar, aceminin 2. bölgeyi bitirdiği 106 ayrı koşunun yolcu ve çantasıdır. Sayılar önce 48 çıkışla seçildi (36/48, kayıpların 9'u 4. gecede: o gece hafifletildi, sonrası ağırlaştırıldı); tablodaki 138 koşu bundan sonradır: ayarda kullanılmamış 58 çıkış (39/58, %67) ve yeni tohumlarla 80 koşu (62/80, %78). Oranın hata payı yaklaşık ±7 puandır.
-- **Kayıplar güne göre** (baskın günü ya da gecesi): 3. gün 4, 4. gün 16, 5. gün 16, 6. gün 1.
-- **Gelene göre:** iki kişi 5/9, üç 6/9, dört 89/119. Silahsız gelen 4/6, tek silahlı 21/33, iki 49/60, üç 22/32. Az kişiyle gelen yine daha çok zorlanır; örnek küçüktür.
-- 2. bölgenin %78'iyle fark hata payının içindedir: "biraz daha zor" olduğu bu ölçümle kesin söylenemez.
-- Görünüş işinden sonra (İri'nin ilk vuruşu 0,33 sn geç iner) aynı 20 tohumda acemi 14/20, öncesi 16/20: fark ayırt edilemeyecek kadar küçük örnektir, hedefin (%70) çevresindedir.
-- Sürücü ekranı görmez; akşam işaretlerinin anlaşılıp anlaşılmadığını ancak telefondaki deneme söyler.
+- **Kayıplar güne göre** (baskın günü ya da gecesi): 1. bölge 3. gün 4, 7-10. günlerde birer; 2. bölge 2-5. günlerde 1, 5, 10, 1; 3. bölge 3-6. günlerde 3, 10, 14, 3. 2. bölgede 17 kaybın 10'u 4. gündedir; örnek küçüktür, ayarı bu turda değişmedi.
+- **Hata payı** 3. bölgede yaklaşık ±8, ötekilerde ±9 puandır. Üç bölgenin sırası (87, 79, 72) istenen yöndedir ama 2. ile 3. arasındaki fark tek başına kesin değildir.
+- **Gelene göre** (3. bölge): iki kişi 3/5, üç 8/12, dört 67/91. Tek silahlı 18/25, iki 37/50, üç 17/25, dört 5/6.
+- **Projektörün etkisi** (aynı 102 tohum ve giriş, 14 yerine 11 zombilik baskınla): kurunca 77/102 (%75), hiç kurmayınca 29/102 (%28). Işık kapıya ulaşmazken aynı karşılaştırma 7/20 ve 5/20 idi.
+- **Sayılar nasıl seçildi:** ışık kapıya ulaşınca 25 kaybın 14'ü 4. geceye yığıldı. O gecenin İri'si 2 sn geç gelir oldu, yük 3., 5. ve 6. geceye ve baskına dağıtıldı (`yuva_dalga` 11 yerine 15). Ayar 102 koşuluk beş tur ve 108 koşuluk bir turla yapıldı; o son tur %80 çıktığı için bir kez daha zorlaştırıldı. Tablodaki 9401-9508 tohumları ondan sonra ilk kez kullanıldı, ardından yalnız 6. geceden bir zombi çıkarıldı ve 6. güne kalan koşular yeniden koşuldu.
+- `akin` duyarlıdır: 3 olunca (baskında eve gelen bir zombi fazla) acemi %64'e indi, kayıpların 18'i 5. güne yığıldı.
+- Sürücü ekranı görmez; akşam işaretlerinin ve Kemal'in seslenişinin anlaşılıp anlaşılmadığını ancak telefondaki deneme söyler.

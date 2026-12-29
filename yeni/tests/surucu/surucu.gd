@@ -10,6 +10,7 @@ extends Node
 ##   bolge=2     önceki bölgelerden gelmiş gibi bu bölgeden başlar; giris=silah,cekic gelenler, canta=10
 ##   son=1       bu bölgenin sonunda durur (yazılmazsa yapılmış son bölgeye kadar oynar)
 ##   gun=14      bölgenin bu gününün sabahında durur
+##   isik=0      projektörü hiç kurmaz (etkisini eşli ölçmek için)
 ##   iz=1        her kararı ve olayı yazar
 ##   foto=<klasör> her=<sn>   aralıklı ekran görüntüsü (başsız değilken)
 ## Bölgeleri sonuna kadar oynar: yerleşim, baskın, araç, yolcular, kontak.
@@ -28,6 +29,7 @@ var bolge := 1
 var son_bolge := 99
 var giris: PackedStringArray = []
 var canta := 0
+var isik := true
 var ana: Ana
 var zar := RandomNumberGenerator.new()
 
@@ -68,6 +70,7 @@ func _ready() -> void:
 			"son": son_bolge = int(p[1])
 			"giris": giris = p[1].split(",", false)
 			"canta": canta = int(p[1])
+			"isik": isik = p[1] != "0"
 			"iz": iz = p[1] == "1"
 	zar.seed = tohum * 977 + 5
 	Kayit.yol = "user://surucu_%s_%d_%d_%s%d.json" % [tip, tohum, bolge, "".join(giris), canta]
@@ -384,7 +387,7 @@ func _secenekler() -> Array:
 	var o := ana.oyun
 	var l := []
 	for q in o.odemeler():
-		if q.bedel > 0 and q.acik.call():
+		if q.bedel > 0 and q.acik.call() and (isik or q.ad != &"PR"):
 			l.append({ne = "ode", ad = q.ad, x = q.global_position.x, bedel = q.bedel})
 	return l
 

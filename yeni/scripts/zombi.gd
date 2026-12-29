@@ -186,18 +186,16 @@ func adim(dt: float) -> void:
 		oynat(&"run" if tur == &"kosan" else &"walk")
 
 
-## İri'nin kendine özgü adımı: soluklanır, yeri titretir, ışıkta gözünü kapatır; ilk görüleninde Kemal seslenir.
+## İri'nin kendine özgü adımı: soluklanır, yeri titretir, ışıkta gözünü kapatır. Adımı ekranın dışındayken de o yandan duyulur.
 func _iri(dt: float) -> bool:
-	var p := oyun.projektor                                 # ışık zaten ondaysa söylenecek bir şey yok; baskında ışığı Kemal yakar
-	if oyun.gece and oyun.gorunur_mu(position.x) and not (p != null and p.kurulu() and p.yan == yan):
-		oyun.ece.soyle(&"iri")
 	_soluk -= dt
 	if _soluk > 0.0:
 		oynat(&"idle")
 		return true
 	if absf(position.x - _adim_yolu) > 24.0:
 		_adim_yolu = position.x
-		oyun.ses.cal(&"agir_adim", position.x)
+		var l := oyun.lider.position.x
+		oyun.ses.cal(&"agir_adim", l + clampf(position.x - l, -420.0, 420.0) if absf(position.x) < oyun.A.iri_haber else position.x)
 	return false
 
 

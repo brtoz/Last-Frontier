@@ -433,6 +433,18 @@ func isaret_vakti() -> bool:
 	return projektor != null and not gece and not yuva_yok and gun_kalan() < A.isaret_ani
 
 
+## Karanlıktan yaklaşan ya da içeri giren en yakın İri'nin yanı; yoksa ya da ışık o yandaysa 0. Ekranda olması gerekmez:
+## projektörün başında bekleyen de duvar vurulmadan önce haber alır.
+func iri_yani() -> int:
+	var yan := 0
+	var en := A.iri_haber
+	for z in zombiler if gece else []:
+		if z.tur == &"iri" and not z.kaciyor and absf(z.position.x) < en:
+			en = absf(z.position.x)
+			yan = z.yan
+	return 0 if projektor != null and projektor.kurulu() and projektor.yan == yan else yan
+
+
 func _isaret_ver() -> void:
 	if not isaret_vakti():
 		_isaret = 0
@@ -1547,6 +1559,7 @@ func yukle(d: Dictionary) -> void:
 	arac.odenen = int(a[6]) if a.size() > 6 else arac.asama
 	if projektor != null:
 		projektor.yan = int(d.get("projektor", yy)) if not yuva_yok else -yy
+	arac.usta_surer = arac.ustali() and arac.calisir() and not arac.kapida()   # kamyon kapıya gelirken kapatılmıştı
 	arac._aku_koy()
 	arac.farlar_yolda()
 	if ece.soylenen.has(&"kapanis"):                        # sürüm 1'deki adı

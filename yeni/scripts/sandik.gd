@@ -1,6 +1,6 @@
 class_name Sandik
 extends Node2D
-## Yolda unutulmuş sandık: lider yanına gelince kendiliğinden açılır.
+## Yolda unutulmuş sandık: lider yanına gelince kendiliğinden açılır; varışta araçla geçerken açılmaz.
 
 var oyun: Oyun
 var hurda := 0
@@ -24,7 +24,7 @@ func tazele() -> void:
 
 
 func _physics_process(_dt: float) -> void:
-	if hurda > 0 and oyun.lider.ayakta() and absf(oyun.lider.position.x - position.x) < 26.0:
+	if hurda > 0 and not oyun.varis and oyun.lider.ayakta() and absf(oyun.lider.position.x - position.x) < 26.0:
 		for i in hurda:
 			oyun.dusur(position.x + oyun.zar.randf_range(-8, 8), 1, 0.08 * i, -24.0)
 		hurda = 0

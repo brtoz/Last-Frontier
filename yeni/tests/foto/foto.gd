@@ -945,6 +945,28 @@ func s_b3_iri() -> void:
 	await _bekle(1.1)
 
 
+## Duvarı geçip kapıya dayanan İri, iki yanda da ışıkta; önce karanlıkta ve Kemal gösterirken.
+func s_b3_iri_kapida() -> void:
+	await _b3_kamp()
+	_lider(-112, 8)
+	o.lider.mermi = 0
+	_gece(3, 60.0)
+	for ad: StringName in [&"DE", &"DW"]:
+		o.yapilar[ad].seviye = 0
+		o.yapilar[ad].tazele()
+	for yan: int in [1, -1]:
+		o.projektor.yan = -yan
+		o.zombi_yap(yan * 95.0, &"iri")
+		await _bekle(1.6)
+		await _cek("b3_kapida_karanlik_%s" % ("dogu" if yan > 0 else "bati"))
+		o.projektor.cevir(yan)
+		await _bekle(3.4)
+		await _cek("b3_kapida_isikta_%s" % ("dogu" if yan > 0 else "bati"))
+		o.zombiler[-1].queue_free()
+		o.zombiler.pop_back()
+	await _bekle(0.2)
+
+
 func s_b3_isaret() -> void:
 	await _b3_kamp()
 	_gece(4, 1.0)

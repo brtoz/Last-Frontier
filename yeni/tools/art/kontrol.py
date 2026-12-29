@@ -240,7 +240,7 @@ def kol():
 
 
 def huzme():
-    """Kafadan (0, 10) yere inen soğuk beyaz ışık; yerde 370-770 arasını tutar. Tozu `huzme.gdshader` yürütür."""
+    """Kafadan (0, 10) yere inen soğuk beyaz ışık; yerde 370-770 arası parlak, ayağın dibine kadar altı loştur. Tozu `huzme.gdshader` yürütür."""
     w, h = 790, 128
     a = np.zeros((h, w, 4), np.uint8)
     for x in range(12, w):
@@ -253,6 +253,10 @@ def huzme():
             v += 0.30 * max(0, 1 - abs(y - orta) / max(3.0, (alt - ust) * 0.22)) * (1 - 0.55 * x / w)   # parlak göbek
             v *= min(1, (w - x) / 90)
             a[y, x] = (228, 238, 222, int(255 * min(1, max(0, v)) * 0.68))
+        dip = 10 + 114 * min(1.0, x / 90)                                  # huzmenin altındaki loş ışık: kapıya kadar iner
+        for y in range(max(0, int(alt) - 24), min(h, int(dip) + 1)):
+            u = min(1, (y - alt + 24) / 24) * min(1, (dip - y + 1) / 12 if x < 90 else 1)
+            a[y, x] = (228, 238, 222, max(a[y, x, 3], int(40 * u)))
     return Image.fromarray(a, 'RGBA')
 
 
@@ -276,9 +280,9 @@ def isik_yer():
     a = np.zeros((h, w, 4), np.uint8)
     for y in range(h):
         for x in range(w):
-            d = math.hypot((x - w / 2) / (w / 2), (y - 9) / 9)
+            d = math.hypot(max(0, 64 - x, x - (w - 65)) / 64, (y - 9) / 9)   # uçları yumuşak, arası düz: oyunda uzatılır
             v = math.floor(max(0, 1 - d) * 8 + BAYER[y % 4, x % 4]) / 8
-            a[y, x] = (228, 238, 216, int(165 * min(1, v * 1.4)))
+            a[y, x] = (228, 238, 216, int(120 * min(1, v * 1.4)))
     return Image.fromarray(a, 'RGBA')
 
 

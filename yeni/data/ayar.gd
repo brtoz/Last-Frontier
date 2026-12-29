@@ -89,10 +89,11 @@ extends Resource
 @export var iri_vurus: int                    ## duvara ve karargâha bir vuruşu
 @export var iri_vurus_ara: Vector2            ## vuruşlarının arası: (karanlıkta, ışıkta)
 @export var iri_soluk: float                  ## duvarı yıkınca durduğu süre
+@export var iri_haber: float                  ## karanlıkta karargâha bu kadar yaklaşınca Kemal seslenir ve o yanı gösterir
 @export var zombi_en_cok: int                 ## sahnede aynı anda; fazlası sırada bekler
 
 @export_group("Projektör")
-@export var projektor_isik: Vector2           ## baktığı yanda aydınlattığı yer: projektörden (en yakın, en uzak)
+@export var projektor_isik: Vector2           ## baktığı yanda aydınlattığı yer: (karargâhın ortasından en yakın, projektörden en uzak)
 @export var projektor_donus: float
 @export var kol_suresi: float                 ## çevirmek için düğmeye basılı tutulan süre
 @export var kol_menzili: float

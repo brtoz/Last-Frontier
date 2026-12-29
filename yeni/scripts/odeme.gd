@@ -21,6 +21,8 @@ var ara := 0.0
 ## 0 değilse hurda istemez: düğme bu kadar basılı tutulunca olur. `tut` tutulan süredir.
 var sure := 0.0
 var tut := 0.0
+## Doğruyken yer liderin önünde kalır ama basış işlemez (hurdasız iş sürerken).
+var mesgul := func() -> bool: return false
 ## Ödenecek kadar yakın değilken de görünsün.
 var uzaktan := false:
 	set(v):

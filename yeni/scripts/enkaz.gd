@@ -25,7 +25,7 @@ func kur(o: Oyun, x: float, kac: int, cizim: String) -> void:
 
 
 func _acik() -> bool:
-	return katman > 0 and not (oyun.usta_kapali() and absf(position.x) > absf(oyun.B.arac_x)) and kalan <= 0.0 and not oyun.gece and oyun.rol_var(Kisi.CEKIC)
+	return katman > 0 and not (oyun.usta_kapali() and position.x * signf(oyun.B.arac_x) > absf(oyun.B.arac_x)) and kalan <= 0.0 and not oyun.gece and oyun.rol_var(Kisi.CEKIC)
 
 
 func _odendi() -> void:

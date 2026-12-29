@@ -8,6 +8,8 @@ const KAFA := Vector2(0, -110)
 ## Kurulurken kafa ayağın dibinde yatar; ayak bu orana gelince yukarı çekilir.
 const KALDIR := 0.72
 const KOL := Vector2(9, -30)
+## Huzme yere buradan sonra tam değer (`huzme.png`).
+const PARLAK := 370.0
 
 var oyun: Oyun
 ## Baktığı yan; dönerken varacağı yan.
@@ -23,7 +25,8 @@ var _kafa := Resim.dur("yapi/projektor_kafa", 3)         # yandan, üç çeyrek,
 var _cam := Resim.dur("yapi/projektor_cam", 3)
 var _kol := Resim.dur("yapi/projektor_kol", 4)
 var _huzme := Sprite2D.new()
-var _yer := Sprite2D.new()
+## Yerdeki ışık: karargâhın kapısından ormanın ağzına.
+var _yer := Node2D.new()
 var _hale: Sprite2D
 var _guc := 0.0
 var _kirp := 0.0
@@ -48,10 +51,8 @@ func kur(o: Oyun, y: Yapi) -> void:
 	_huzme.texture = preload("res://assets/efekt/huzme.png")
 	_huzme.centered = false
 	_huzme.offset.y = -122
-	_yer.texture = preload("res://assets/efekt/isik_yer.png")
-	_yer.centered = false
-	_yer.offset = Vector2(o.A.projektor_isik.x - 20.0, -8)
-	for s: Sprite2D in [_huzme, _yer]:                      # nokta ışık değil: kare süresi
+	_yer.draw.connect(_yer_ciz)
+	for s: Node2D in [_huzme, _yer]:                        # nokta ışık değil: kare süresi
 		s.z_as_relative = false
 		s.z_index = 3 if s == _yer else -1                  # huzme figürlerin ardında: siluet önünde okunur
 		add_child(s)
@@ -72,6 +73,7 @@ func kur(o: Oyun, y: Yapi) -> void:
 	_ses.volume_db = -20.0
 	add_child(_ses)
 	odeme = Odeme.yap(&"kol", 0, -58, _cevrilir, func() -> void: cevir(-yan))
+	odeme.mesgul = func() -> bool: return _donus > 0.0
 	odeme.sure = o.A.kol_suresi
 	odeme.menzil = o.A.kol_menzili
 	add_child(odeme)
@@ -82,9 +84,9 @@ func kurulu() -> bool:
 	return _yapi.seviye > 0
 
 
-## Yuva yokken tehlike tek yandandır: kol kapanır, ışık orada kalır.
+## Yuva yokken tehlike tek yandandır: kol kapanır, ışık orada kalır. Dönerken kol liderin önünde kalır ama işlemez.
 func _cevrilir() -> bool:
-	return kurulu() and _donus <= 0.0 and not oyun.yuva_yok
+	return kurulu() and not oyun.yuva_yok
 
 
 func cevir(nereye: int) -> void:
@@ -102,15 +104,41 @@ func yanar() -> bool:
 	return kurulu() and (_hep or oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.8)
 
 
+## Baktığı yan, karargâhın kapısından ormanın ağzına kadar: duvarı geçen de ışıktadır.
 func aydinlatir(x: float) -> bool:
-	var d := (x - position.x) * yan
-	return d >= oyun.A.projektor_isik.x and d <= oyun.A.projektor_isik.y and _donus <= 0.0 and yanar()
+	return x * yan >= oyun.A.projektor_isik.x and (x - position.x) * yan <= oyun.A.projektor_isik.y and _donus <= 0.0 and yanar()
+
+
+## Huzmenin yere değdiği parlak bölümde mi (yalnız görünüş); berisi loştur.
+func huzmede(x: float) -> bool:
+	return absf(x - position.x) >= PARLAK
 
 
 ## Yolcular giderken: yola döner, yanık kalır.
 func yola_bak() -> void:
 	_hep = true
 	cevir(oyun.yy)
+
+
+## İki yumuşak uç, arası düz: çizim iki yanda ayrı uzunluktadır, uzatılmaz.
+func _yer_ciz() -> void:
+	const UC := 64.0
+	const LOS := 0.4
+	var doku := preload("res://assets/efekt/isik_yer.png")
+	var orta := doku.get_width() - 2.0 * UC
+	var x := oyun.A.projektor_isik.x - position.x * yan - 16.0
+	var son := oyun.A.projektor_isik.y + 24.0 - UC
+	_parca_ciz(doku, x, 0.0, UC, LOS)
+	x += UC
+	while x < son:
+		var en := minf(orta if x >= PARLAK else 16.0, son - x)     # loştan parlağa basamak basamak
+		_parca_ciz(doku, x, UC, en, lerpf(LOS, 1.0, smoothstep(PARLAK - 130.0, PARLAK, x)))
+		x += en
+	_parca_ciz(doku, son, UC + orta, UC, 1.0)
+
+
+func _parca_ciz(doku: Texture2D, x: float, bas: float, en: float, guc: float) -> void:
+	_yer.draw_texture_rect_region(doku, Rect2(x, -8, en, doku.get_height()), Rect2(bas, 0, en, doku.get_height()), Color(1, 1, 1, guc))
 
 
 func _physics_process(dt: float) -> void:
@@ -145,22 +173,22 @@ func _ciz() -> void:
 		_kafa.rotation = -0.5 * oyun.yy * (1.0 - k)
 		_kafa.frame = 0
 		_kafa.scale.x = yan
-		for s: Sprite2D in [_huzme, _yer]:
-			s.visible = false
+		_huzme.visible = false
+		_yer.visible = false
 		_hale.modulate.a = 0.0
 		return
 	var p := 1.0 - _donus / oyun.A.projektor_donus
 	var bakis := yan * lerpf(-1.0, 1.0, smoothstep(0.0, 1.0, p))     # -1 batı .. 1 doğu; ortasında bize bakar
 	var basili := odeme.tut / odeme.sure
 	var selam := 0.0
-	if odeme.gorunur and basili <= 0.0:                     # başını öbür yana hafifçe sallar: çevrilebilir
+	if odeme.gorunur and basili <= 0.0 and _donus <= 0.0:   # başını öbür yana hafifçe sallar: çevrilebilir
 		selam = maxf(0.0, sin(oyun.gecen * 4.0)) * 0.12
 	_kafa.scale.x = -1.0 if bakis < 0.0 else 1.0
 	_kafa.frame = 0 if absf(bakis) > 0.72 else (1 if absf(bakis) > 0.26 else 2)
 	_cam.frame = _kafa.frame
 	_kafa.rotation = -yan * selam
 	_kol.frame = int((basili + p * 2.0) * 4.0) % 4
-	_kol.modulate = Color.WHITE.lerp(Color(1.7, 1.5, 1.4), 0.5 + 0.5 * sin(oyun.gecen * 5.0)) if odeme.gorunur else Color.WHITE
+	_kol.modulate = Color.WHITE.lerp(Color(1.7, 1.5, 1.4), 0.5 + 0.5 * sin(oyun.gecen * 5.0)) if odeme.gorunur and _donus <= 0.0 else Color.WHITE
 	_guc = 0.0
 	if _yanik and not oyun.bitti:
 		_guc = lerpf(0.4, 1.0, oyun.manzara.karanlik) * oyun.manzara.yanik
@@ -169,8 +197,11 @@ func _ciz() -> void:
 	_hale.modulate.a = _guc * 0.9
 	_hale.position = Vector2([14.0, 8.0, 0.0][_kafa.frame], -2)
 	_cam.modulate.a = clampf(_guc * 1.6, 0.0, 1.0)
-	for s: Sprite2D in [_huzme, _yer]:
+	for s: Node2D in [_huzme, _yer]:
 		s.visible = _guc > 0.0
-		s.scale.x = bakis if absf(bakis) > 0.02 else 0.02
 		s.modulate = Color(1, 1, 1, _guc)
+	_huzme.scale.x = bakis if absf(bakis) > 0.02 else 0.02
 	_yer.visible = _yer.visible and _donus <= 0.0
+	if _yer.scale.x != yan:
+		_yer.scale.x = yan
+		_yer.queue_redraw()

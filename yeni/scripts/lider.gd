@@ -173,7 +173,7 @@ func _odeme(dt: float, basili: bool) -> void:
 		bir_kez(&"interact", 0.4)
 	_ode -= dt
 	if _hedef != null and _hedef.sure > 0.0:                # hurdasız iş: basılı tutmak yeter
-		if not _bitti:
+		if not _bitti and not _hedef.mesgul.call():
 			_hedef.tut += dt
 			if _hedef.tut >= _hedef.sure:
 				_bitti = true
