@@ -1,6 +1,6 @@
-# Son Sınır, yeni oyun: ilk üç bölgenin tasarımı
+# Son Sınır, yeni oyun: ilk dört bölgenin tasarımı
 
-Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126, 128, 129 ve 130. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
+Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126, 128, 129, 130 ve 131. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası), 21. bölüm 4. bölgeyi (Sanayi). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
 Birim: 640x360 görüntüde piksel. x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
 
 ## 0. Bir bakışta
@@ -290,8 +290,8 @@ Bu tablo 3 günlük denemenin (2.0.0) ölçümüdür; bölgenin tamamı 18. böl
 - Sürücü ekranı görmez, dünyanın verisini okur. "Oyuncu ne yapacağını anlıyor mu?" sorusunu telefondaki deneme cevaplar.
 
 Komutlar:
-- `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri (dört parça) ve üç sürücü yan yana, üç bölgenin sonuna kadar (4 çekirdekte 1 dakika 50 saniye). İyi sürücü 1. bölgeden 2.'ye, acemi 2.'den 3.'ye kesintisiz geçer; izci 2. ve 3. bölgeyi tek başına gelerek oynar.
-- `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `bolge=2 giris=silah,cekic canta=10` doğrudan 2. bölgeden başlatır (`bolge=3` 3.'den, Leyla ve revirle), `son=1` 1. bölgenin sonunda durdurur. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.
+- `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri (dört parça) ve üç sürücü yan yana, dört bölgenin sonuna kadar (4 çekirdekte yaklaşık 2 dakika; aynı makinede ölçülen eski denetimden 10-15 sn uzun). İyi sürücü 1. bölgeden 2.'ye, acemi 2.'den 3.'ye, izci 3.'den 4.'ye kesintisiz geçer; 2. ve 4. bölge tek başına da oynanır.
+- `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `bolge=2 giris=silah,cekic canta=10` doğrudan 2. bölgeden başlatır (`bolge=4` 4.'den, Leyla, Kemal, revir ve projektörle), `son=1` 1. bölgenin sonunda durdurur. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.
 
 - `yeni/tools/export_apk.sh [çıktı.apk]`: telefonda denemek için debug imzalı APK. Paket adı `com.sonsinir.yeni`, eski oyunun yanına kurulur.
 
@@ -361,7 +361,7 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 - Ece ön koltuğa oturur. **Dört koltuk** liderin seçtiği kişilerindir; dolmadan da gidilebilir. Bineni camda görürsünüz. Akşam olursa binenler araçta kalır, sabah sürer.
 - **Kontak** olağan bir ödemeye benzemez: ilk hurda düşünce motor hırlar, farlar yanar, kalanlar araca döner; ikincisi 1,3 sn sonra düşer. Düğme bırakılırsa motor susar, hurda geri gelir.
 - Kontak ödenince araç yerleşimin içinden doğuya gider, kalanlar el sallar, yol ayrımsız sürer ve ekran kararır. **Geri dönülmez.**
-- **Kapanış:** artık son yapılmış bölgenin (3.) sonundadır; ondan öncekilerin sonu doğrudan sonraki bölgeye bağlanır. Yol kenarında akşam; araç, ateş, lider, Ece ve binenler. "Devamı gelecek." Tek seçenek **Baştan**.
+- **Kapanış:** artık son yapılmış bölgenin (4.) sonundadır; ondan öncekilerin sonu doğrudan sonraki bölgeye bağlanır. Yol kenarında akşam; araç, ateş, lider, Ece ve binenler. "Devamı gelecek." Tek seçenek **Baştan**.
 
 ### Ece'nin öteki cümleleri (4)
 | # | Ne zaman | Cümle |
@@ -588,7 +588,7 @@ Duvarlara yürür, insan kovalamaz. Bir vuruşu dört zombininki kadardır (2 sn
 | Giderken | Kemal | "Işığı yola çevirdim. Gelen görsün." |
 
 ### Kayıt
-Sürüm 3 kalır; iki alan eklendi: `projektor` (yönü) ve `arac` listesinin sonunda ödenmiş parça sayısı. Alanı olmayan eski kayıtlar açılır. **2.2.0'ın 2. bölge sonu kaydı "Devam" ile 3. bölgeyi varışından başlatır.** Gidişte 4. bölgeye giriş yazılır (`gelenler = ["leyla", "kemal"]`, `ogrenilen = ["RE", "PR"]`). "Devamı gelecek." artık 3. bölgenin sonundadır.
+Sürüm 3 kalır; iki alan eklendi: `projektor` (yönü) ve `arac` listesinin sonunda ödenmiş parça sayısı. Alanı olmayan eski kayıtlar açılır. **2.2.0'ın 2. bölge sonu kaydı "Devam" ile 3. bölgeyi varışından başlatır.** Gidişte 4. bölgeye giriş yazılır (`gelenler = ["leyla", "kemal"]`, `ogrenilen = ["RE", "PR"]`). "Devamı gelecek." 4. bölge yapılınca onun sonuna geçti.
 
 ### Görünüş ve ses
 Dil 17. bölümdekidir: koyu çam yeşili, haki sac, beton. **Turuncu yalnız insandadır** (Kemal'in tulumu, ateş, amblem); pas koyu kahvedir. Havada yaprak değil seyrek çam iğnesi süzülür. Bunlar `Bolge.hava`, `hava_pus` ve `yaprak` alanlarıdır; boş bırakan bölge değişmez.
@@ -623,3 +623,93 @@ Dil 17. bölümdekidir: koyu çam yeşili, haki sac, beton. **Turuncu yalnız in
 - **Sayılar nasıl seçildi:** ışık kapıya ulaşınca 25 kaybın 14'ü 4. geceye yığıldı. O gecenin İri'si 2 sn geç gelir oldu, yük 3., 5. ve 6. geceye ve baskına dağıtıldı (`yuva_dalga` 11 yerine 15). Ayar 102 koşuluk beş tur ve 108 koşuluk bir turla yapıldı; o son tur %80 çıktığı için bir kez daha zorlaştırıldı. Tablodaki 9401-9508 tohumları ondan sonra ilk kez kullanıldı, ardından yalnız 6. geceden bir zombi çıkarıldı ve 6. güne kalan koşular yeniden koşuldu.
 - `akin` duyarlıdır: 3 olunca (baskında eve gelen bir zombi fazla) acemi %64'e indi, kayıpların 18'i 5. güne yığıldı.
 - Sürücü ekranı görmez; akşam işaretlerinin ve Kemal'in seslenişinin anlaşılıp anlaşılmadığını ancak telefondaki deneme söyler.
+
+## 21. 4. bölge: Sanayi
+Yerler, bedeller, geceler ve sözler `data/bolge4.tres`, kapağın ve komşunun ölçüleri `data/ayar.tres` içindedir. Yeni düğme, sayı ya da ok yoktur: komşu da kapak da yanına yürüyüp ödenir.
+
+### Bir bakışta
+- **Yuva batıda** (x=-2150, siloların altındaki kapı), kamyon evin hemen doğusunda (x=620), **Selim'in fabrikası** daha doğuda (x=1260). Haritanın yuva yanında hiç ışık yoktur, fabrikanın camı hep yanar.
+- Gelen kişi **Selim**, yenilik **komşu**, tehlike **borudan çıkan**, sonda **kart**.
+- Kısa ot, tuğla, paslı boru, uzak bacalar; hava soluk turuncu ve pusludur.
+
+### Varış
+Kamyon doğudan, önce fabrikanın önünden geçerek gelir ve bozulmadan durur. Kemal: "Yol bitti. Ray gidiyor." Gün işlemez, ilk dokunuş kısaltır. Ateşin başında bekleyenin kuralı 2. bölgedekidir (kimse gelmezse üç kişi).
+
+### Selim ve komşu
+1. Ece ilk gün fabrikaya yürür. Lider yaklaşınca Selim kapının ardından konuşur: "Adamım var. Bedava değil." Kapıyı açmaz; tanışma bedeli yoktur.
+2. **6 hurdaya üç silahlısı bir gece bizim duvarımızda durur.** Günde bir kez, akşama 15 sn kalana kadar ödenir. Gündüz doğu duvarının içinde beklerler, gece **projektörün bakmadığı yana** geçerler (projektör yoksa silahlımızın az olduğu yana), sabah evlerine dönerler. Yarın yeniden ödenir.
+3. Güçleri bizim silahlımızla aynıdır. Zombi ya da tükürük vurursa feneri söner, tek başına evine döner; alet düşürmez, revirde yatmaz, kampa gitmez. Nüfusa, silah askısına, araçtaki yere sayılmaz; baskına gelmez, evi bekler.
+4. **Yuva patlayınca** Selim o akşam (patlama geceyse hemen) üç adamıyla kendisi gelir: "Bu gece para istemem." Bu geceden sonra adamları parasız durur. **Ertesi gün** yer altı kapısının kartını kamyona takar: "Yer altının kartı. Yıllardır bende." "Sormadım. Para iyiydi." Sonra biner ve sonraki bölgeye de gelir. Hiç gidilmemiş ve hiç ödenmemiş olsa da gelir; lider uzaktaysa da kartı takar, yani kart kilit olmaz.
+
+### Borular ve kapak
+Yerleşimin içinde iki boru ağzı vardır: **kalın** (x=-244, batı, yürüyen) ve **ince** (x=340, doğu, koşan). Açık ağızdan çıkan **duvarı görmez**, doğruca karargâha yürür, 1,2 saniyede bir vurur; insan kovalamaz, yalnız yolunda durana vurur. İri ve Tüküren borudan çıkmaz.
+
+| Borudan çıkan, gece | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 ve sonrası |
+|---|---|---|---|---|---|---|---|---|
+| Kalın | ses | 1 | 3 | 4 | 5 | 6 | 6 | 7 |
+| İnce | ses | - | 1 | 3 | 4 | 5 | 6 | 7 |
+
+- **Haber:** 4 sn önce borunun içinden üç vuruş duyulur, ağızdan pas dökülür, gözler yanar. İki ağız gecenin 14. ve 36. saniyesinde sırayla çalışır, hangisinin önce olduğu geceden geceye değişir. İlk gece yalnız ses vardır.
+- **Kapak** 5 hurdadır, bir kez ödenir; 2. günden sonra çekiçli takar. Çıkmak isteyen her zombi kapağa sekiz kez vurup döner (dayanım 36). Yarının altında cıvatası düşer. **Biterse menteşesinden sarkar, zorlayanlar çıkar; yeniden ödenmez**, sabah çekiçliler parasız onarır. Taze kapak 4. gece tutar, 5. geceden sonra kalın olan gecenin sonunda açılabilir.
+- **Baskında** eve gelen akın buradan gelir: açık kalın ağızdan iki yürüyen, açık ince ağızdan bir koşan içeri çıkar; kapalı her ağız için bir zombi doğu duvarına gelir.
+- Yuva patlayınca ağızlardan alev fışkırır ve ikisi de ölür; kapak yerleri bir daha ödeme istemez.
+
+### Geceler
+| Zombi sayısı (boru dahil), gece | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Kimsesiz gelen, yuva var | 4 | 7 | 18 | 26 | 29 | 43 | 44 | 48 |
+| Silahsız gelen, yuva var | 4 | 10 | 26 | 37 | 40 | 56 | 60 | 64 |
+| Aynısı, yuva yok | | | | 16 | 14 | 23 | 30 | 31 |
+| İki silahlıyla gelen, yuva var | 4 | 14 | 34 | 49 | 56 | 76 | 84 | 92 |
+| Aynısı, yuva yok | | | | 22 | 22 | 33 | 42 | 45 |
+| Dört silahlıyla gelen, yuva var | 4 | 18 | 42 | 61 | 72 | 96 | 108 | 120 |
+| Aynısı, yuva yok | | | | 28 | 30 | 43 | 54 | 59 |
+| *İçinde İri* | *0* | *0* | *0* | *1* | *1* | *2* | *2* | *2* |
+
+İri 4. geceden, Tüküren 4. geceden (en çok iki, yalnız batıdan) başlar. Akşam işareti 3. bölgedekidir ve borudan çıkanları saymaz. Ekranda aynı anda en çok 30 zombi olur, kalanı bekler. Araçla hiç kimse gelmediyse yürüyenlerin yarısı eksilir (`yalniz_pay`): kaybeden aynı kişilerle yeniden başladığı için bu giriş çıkmaza dönmemelidir.
+
+### Baskın ve araç
+- İki fıçı (10'ar hurda, ikincisi 4. günden sonra), bayrak 4. Yuvadan 15 zombi çıkar (3. günden sonra iki günde bir artar, kalabalık takıma daha çok). Kemal bu kez gelmez, ışık yanmaz.
+- Kamyonun üç parçasını (8, 9, 8 hurda) Kemal takar, art arda ödenebilir. Dördüncü parça Selim'in kartıdır. Kamyon evin önünden batıya, siloların altına gider.
+
+### Sözler (10)
+| Ne zaman | Kim | Cümle |
+|---|---|---|
+| Kamyon durunca | Kemal | "Yol bitti. Ray gidiyor." |
+| Fabrikaya yürürken | Ece | "Bacası tütüyor. Orada insan var." |
+| Kapıya yaklaşınca | Selim | "Adamım var. Bedava değil." |
+| İlk gece, borular ses verince | Ece | "Ses ayağımızın altından geliyor." |
+| 2. günden sonra bir ağzın yanında | Kemal | "İki ağız var. Önce hangisi?" |
+| Fıçılar sökülmeye başlayınca | Leyla | "Bilekliklerdeki damga. Aynısı." |
+| Patlamanın akşamı | Selim | "Bu gece para istemem." |
+| Kartı takınca | Selim | "Yer altının kartı. Yıllardır bende." |
+| Hemen ardından | Selim | "Sormadım. Para iyiydi." |
+| Giderken | Ece | "Telsizdeki ses aşağıdan geliyor." |
+
+### Kayıt
+Sürüm 3 kalır. Eklenenler: `komsu` (tutulduğu gün, yanı, yerleri), `arac` listesinin sonunda kart, zombi satırının sonunda borudan çıktığı. Kapağın dayanımı öteki yapılarla aynı yerdedir. **2.3.0'ın 3. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Gidişte 5. bölgeye giriş yazılır: `gelenler = ["leyla", "kemal", "selim"]`, `ogrenilen = ["RE", "PR", "KP"]`, `kart = true`. "Devamı gelecek." bu bölgenin sonundadır; mola ufkunda aralık kapının beyaz ışığı vardır.
+
+### Görünüş ve ses
+Üreten: `tools/art/sanayi.py` (kökteki sanayi çizimlerinden). Uzak katmandan fabrika ve silolar çıkarıldı: Selim'in fabrikası ve yuvanın siloları tektir. Ekranlar: `tests/foto`, `sahne=b4_`.
+
+**Yer tutan çizimler:** Selim köylü bedeninin, adamları silahlı bedeninin boyanmışıdır; ev 3. bölgenin evidir; kamyonun ray tekerleri ve yerdeki ray çizilmedi; giderken kapının açılması canlandırılmadı. Bütün sesler eski seslerden seçildi ve **kulakla dinlenmedi**.
+
+### Ölçüm
+Ölçen `tests/surucu`; girişler 3. bölge ölçümünün 78 gerçek çıkışıdır. Telefonda denenmedi.
+
+| Sürücü ve giriş | Giden | Gün | Dakika |
+|---|---|---|---|
+| iyi, 1. bölgeden kesintisiz 1-2-3-4 (tohum 9600-9602) | 3/3 | 5 | 4. bölge 20 |
+| izci, 1. bölgeden kesintisiz 1-2-3-4 (tohum 9600-9602) | 3/3 | 5-6 | 4. bölge 20-24 |
+| iyi ve izci, 4. bölge, 3.'nün gerçek çıkışlarıyla | 9/9 ve 9/9 | 5-6 | 19-24 |
+| **acemi, 4. bölge, ayarda kullanılmamış tohumlar (9600-9671)** | **47/72 (%65)** | 6-7 | 24-30 |
+| acemi, 4. bölge, ayarda da kullanılan tohumlar (9400-9459) | 41/60 (%68) | 5-7 | 21-30 |
+
+- **Toplam 88/132 (%67)**, hata payı yaklaşık ±8 puan: hedefle (%68-70) uyumludur ama tam yerini göstermez. Bitirenlerin süresi ortanca 25 dakikadır.
+- **Kayıplar güne göre** (2-6): 1, 14, 12, 13, 4. Tek geceye yığılmıyor.
+- **Gelene göre:** bir kişi 8/10, iki 9/12, üç 7/13, dört 64/97. Dört çekiçliyle 12/20. Kimsesiz 9/20 (`yalniz_pay` olmadan 5/20); 3. bölgenin 78 çıkışında kimsesiz gelen hiç olmadı.
+- **Komşunun etkisi** (aynı 60 tohum ve giriş): tutunca 41, hiç tutmayınca 25. Acemide büyüktür, çünkü çoğu gün çantası zaten doludur.
+- **Kapağın etkisi:** aynı 60 girişte kapakla 41, kapaksız 36; bu fark tek başına kesin değildir. Baskını ve üç gecesi biraz hafif olan bir önceki ayarda aynı 45 girişte 33'e 21 idi. İki karşılaştırma aynı yöndedir.
+- **Hiçbiri şart değil:** iyi oyuncu kapaksız ve komşusuz da 9'da 9 bitirir.
+- **Sayılar nasıl seçildi:** benzetimin sayılarıyla acemi 20'de 20 bitirdi. Geceler ve baskın büyütüldü. İlk ayarda kapak hiçbir işe yaramıyordu (39'a 40): borudan çıkanlar artırıldı, kapağın dayanımı 20'den 36'ya çıktı.
+- Sürücü ekranı görmez; boru sesinin, sarkan kapağın ve komşunun hangi yana geçtiğinin anlaşılıp anlaşılmadığını ancak telefondaki deneme söyler.

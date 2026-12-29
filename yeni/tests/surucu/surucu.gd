@@ -11,6 +11,7 @@ extends Node
 ##   son=1       bu bölgenin sonunda durur (yazılmazsa yapılmış son bölgeye kadar oynar)
 ##   gun=14      bölgenin bu gününün sabahında durur
 ##   isik=0      projektörü hiç kurmaz (etkisini eşli ölçmek için)
+##   kapak=0     boru kapağını hiç takmaz; komsu=0 komşuyu hiç tutmaz, komsu=1 her gün tutar (yazılmazsa tipine göre)
 ##   iz=1        her kararı ve olayı yazar
 ##   foto=<klasör> her=<sn>   aralıklı ekran görüntüsü (başsız değilken)
 ## Bölgeleri sonuna kadar oynar: yerleşim, baskın, araç, yolcular, kontak.
@@ -30,6 +31,8 @@ var son_bolge := 99
 var giris: PackedStringArray = []
 var canta := 0
 var isik := true
+var kapak := true
+var komsu := 2
 var ana: Ana
 var zar := RandomNumberGenerator.new()
 
@@ -71,6 +74,8 @@ func _ready() -> void:
 			"giris": giris = p[1].split(",", false)
 			"canta": canta = int(p[1])
 			"isik": isik = p[1] != "0"
+			"kapak": kapak = p[1] != "0"
+			"komsu": komsu = int(p[1])
 			"iz": iz = p[1] == "1"
 	zar.seed = tohum * 977 + 5
 	Kayit.yol = "user://surucu_%s_%d_%d_%s%d.json" % [tip, tohum, bolge, "".join(giris), canta]
@@ -387,7 +392,7 @@ func _secenekler() -> Array:
 	var o := ana.oyun
 	var l := []
 	for q in o.odemeler():
-		if q.bedel > 0 and q.acik.call() and (isik or q.ad != &"PR"):
+		if q.bedel > 0 and q.acik.call() and (isik or q.ad != &"PR") and (kapak or not q.ad.begins_with("KP")) and (komsu != 0 or q.ad != &"KO"):
 			l.append({ne = "ode", ad = q.ad, x = q.global_position.x, bedel = q.bedel})
 	return l
 
@@ -448,10 +453,15 @@ func _sec() -> Dictionary:
 		sira.append("silah")
 	if cekic < 2:
 		sira.append("cekic")
+	if o.B.no >= 4 and silah >= 1:                          # evin içi duvardan sonra gelir
+		sira.insert(sira.find("PR"), "KP1")
+		sira.insert(sira.find("PR"), "KP2")
 	sira.append("RE")
 	if not o.arac.erken_yer() and not o.arac.calisir() and o.arac.kalan > 0.0 and o.arac.asama < 2 and absf(o.lider.position.x - o.B.arac_x) < 400.0 \
 		and o.lider.canta >= o.B.bedel[Arac.PARCA[o.arac.asama + 1]] and _guvenli(o.B.arac_x - 200.0):
 		return {ne = "gez", x = o.B.arac_x + 40.0}          # sonraki parçanın parası varsa başında bekler
+	if _komsu_tut(silah) and s.any(func(q: Dictionary) -> bool: return q.ad == &"KO"):
+		return s.filter(func(q: Dictionary) -> bool: return q.ad == &"KO")[0]
 	if o.yuva_yok and (o.arac.kapida() or o.arac.evde() and o.arac.asama + int(o.arac.kalan > 0.0) >= 3 or o.arac.odenen >= 3):
 		return _yolcu_sec(s, g)
 	if o.yuva_yok and o.arac.evde():
@@ -483,6 +493,16 @@ func _sec() -> Dictionary:
 	if g.is_empty() and tip == "izci" and o.B.no > 1:
 		return _kesfet()
 	return {ne = "al", x = _yakin(g)} if not g.is_empty() else {}
+
+
+## Akşama doğru komşuya gidilsin mi: silahlısı az olan 2. günden, ötekiler 3. günden sonra tutar.
+func _komsu_tut(silah: int) -> bool:
+	var o := ana.oyun
+	if komsu == 0 or not o.B.bedel.has(&"KO") or o.lider.canta < o.B.bedel[&"KO"] or (komsu == 2 and o.gun < (2 if silah < 5 else 3)):
+		return false
+	var y := o.yoldasi(o.B.yoldas)
+	var yol := (absf(o.lider.position.x - y.position.x) + absf(y.position.x) - 200.0) / o.A.yuru
+	return y.odeme.acik.call() and _guvenli(y.position.x) and o.gun_kalan() < yol + 50.0
 
 
 ## Haritayı bilmeyen, yalnız gördüğünü ve evin çevresini bilir.
@@ -536,6 +556,8 @@ func _sec_acemi(s: Array, g: Array) -> Dictionary:
 		return {ne = "al", x = _yakin(g)}
 	if not s.is_empty() and z < 0.88:
 		return s[zar.randi() % s.size()]
+	if komsu == 1 and _komsu_tut(0):
+		return s.filter(func(q: Dictionary) -> bool: return q.ad == &"KO")[0] if s.any(func(q: Dictionary) -> bool: return q.ad == &"KO") else {ne = "gez", x = o.B.yoldas_x}
 	if o.gun_kalan() > 40.0:
 		var yerler: Array = [1100.0, -1550.0, -800.0, 1900.0, -2300.0, 600.0, -600.0]
 		if o.B.no > 1:
@@ -566,7 +588,7 @@ func _olay(ad: StringName, ne: StringName) -> void:
 		&"baskin":
 			_baskin += 1
 			_ilk_kez("ilk baskın")
-		&"patladi", &"kapida", &"bindi", &"yaralandi", &"tukuruk", &"yoldas":
+		&"patladi", &"kapida", &"bindi", &"yaralandi", &"tukuruk", &"yoldas", &"komsu", &"borudan", &"kapak_acildi":
 			_say[ad] = _say.get(ad, 0) + 1
 			_ilk_kez(String(ad))
 		&"alet": _ilk_kez("ilk " + ne)

@@ -396,9 +396,9 @@ func _silahli(dt: float, eve: bool) -> void:
 		return
 	var hedef: float
 	var sira := oyun.rol_sirasi(self)
-	var kule: Yapi = oyun.yapilar[&"KE" if yan == oyun.yy else &"KW"]
+	var kule: Yapi = oyun.yapilar.get(&"KE" if yan == oyun.yy else &"KW")   # ikinci kulenin yeri her bölgede yok
 	if eve:
-		var kuleye := kule.seviye > 0 and sira == 0
+		var kuleye := kule != null and kule.seviye > 0 and sira == 0
 		if kuleye and absf(position.x - kule.position.x) < 2.0:
 			_kuleye(true)
 			oynat(&"idle")

@@ -4,6 +4,7 @@ extends IsYeri
 ## kontak ödenince yuvanın yerinde açılan yoldan gider. Bölgesine göre kapıda bozulmuş da olabilir (`evde`);
 ## son parçası da yuvadan çıkan akü olabilir: biri el arabasıyla getirip takar. Ustası olan bölgede (`Bolge.usta`) parçaları
 ## çekiçliler değil o takar; üçü art arda ödenebilir.
+## Kartlı bölgede (`Bolge.kart`) araç, bölgenin kişisi kartını takınca yürür.
 
 const PARCA: Array[StringName] = [&"AR1", &"AR2", &"AR3"]
 ## Dört yan camın ortası (çizime göre) ve sürücü kabini.
@@ -22,6 +23,8 @@ var usta_surer := false
 ## Akü yuvadayken YOK, yerde ya da arabada YOLDA. Kaybolmaz, çalınmaz.
 var aku := YOK
 var aku_x := 0.0
+## Bölgenin kişisi kartını verdi.
+var kart := false
 ## Bölgeye giriyor: hâlâ yürür, birazdan bozulacak.
 var geliyor := false
 ## Koltuklardakilerin rolleri; kişi binince yerleşimden çıkar.
@@ -118,7 +121,7 @@ func kur(o: Oyun) -> void:
 	_egzoz.scale_amount_max = 4.0
 	_egzoz.color = Color(0.62, 0.6, 0.56, 0.4)
 	_g.add_child(_egzoz)
-	if evde():
+	if evde() and not ustali():
 		_buhar_kur()
 	_ses.stream = (load("res://assets/ses/motor.ogg") as AudioStreamOggVorbis).duplicate()
 	(_ses.stream as AudioStreamOggVorbis).loop = true
@@ -177,12 +180,23 @@ func vuruldu() -> void:
 
 
 func calisir() -> bool:
-	return asama >= PARCA.size() and (aku == TAKILI or not oyun.B.aku)
+	return asama >= PARCA.size() and (aku == TAKILI or not oyun.B.aku) and (kart or not oyun.B.kart)
 
 
 ## Araç yerleşimin kapısında bozuldu: onarım, binme ve gidiş hep orada.
 func evde() -> bool:
 	return oyun.B.arac_x == oyun.B.kapi_x
+
+
+## Kart takıldı; parçalar tamamsa araç hazırdır.
+func kart_tak() -> void:
+	kart = true
+	_sars = 0.2
+	oyun.ses.cal(&"parca", position.x, 1.3)
+	oyun.olay.emit(&"bitti", &"kart")
+	if calisir():
+		_hazir()
+	tazele()
 
 
 ## Yolcuya yer araç kapıya gelmeden de verilir: araç kapıda bozuksa ya da onu usta getirecekse.
@@ -415,8 +429,9 @@ func gel(kimler: Array[StringName]) -> void:
 	yolcular = kimler
 	position.x = oyun.B.varis_x
 	_govde.texture = load("res://assets/%s.png" % oyun.B.arac_gelen)
-	_ic.texture = load("res://assets/dunya/arac_ic.png")
-	_isik.texture = load("res://assets/dunya/arac_isik.png")
+	var ek := oyun.B.arac_gelen if ResourceLoader.exists("res://assets/%s_ic.png" % oyun.B.arac_gelen) else "dunya/arac"
+	_ic.texture = load("res://assets/%s_ic.png" % ek)
+	_isik.texture = load("res://assets/%s_isik.png" % ek)
 	_far_acik = true
 	tazele()
 
@@ -440,7 +455,8 @@ func _gelis(dt: float) -> void:
 			create_tween().tween_callback(func() -> void:
 				oyun.ses.cal(&"lastik", position.x, 1.0 - 0.12 * i)
 				oyun.kirinti(Vector2(position.x + (48.0 - 90.0 * i) * oyun.yy, -4), [Color("ffe9a0"), Color("4a3f38")], 9, 90.0)).set_delay(0.32 * i)
-	if not patlar and yol < 150.0:                                         # motor tekler, ışıklar gider gelir
+	var bozulur := not patlar and not ustali()
+	if bozulur and yol < 150.0:                             # motor tekler, ışıklar gider gelir
 		_isik.visible = fmod(yol, 40.0) > 14.0
 		if not _tekledi:
 			_tekledi = true
@@ -461,7 +477,7 @@ func _gelis(dt: float) -> void:
 		position.x = oyun.B.arac_x
 		_ic.texture = load("res://assets/%s_ic.png" % oyun.B.arac_ek)
 		_isik.texture = load("res://assets/%s_isik.png" % oyun.B.arac_ek)
-	else:
+	elif bozulur:
 		oyun._duman(Vector2(position.x + 50.0 * oyun.yy, -34), 22, 2.2, 9.0, 2.6, 0.5).modulate = Color(3.1, 3.55, 3.95)   # buhar, bozulan burnu örter
 	tazele()
 

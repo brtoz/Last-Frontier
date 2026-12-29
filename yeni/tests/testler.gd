@@ -993,14 +993,14 @@ func test_eski_kayit_acilir() -> void:
 
 ## Yola çıkılmış kayıt menüden kapanış sahnesini açar.
 func test_mola_sahnesi() -> void:
-	Kayit.yaz({surum = 3, bolge = 4, giris = {yolcular = ["silah", "bos"], canta = 9, gun = 6, gecen = 1.0, gelenler = ["leyla", "kemal"], ogrenilen = ["RE", "PR"]}})
+	Kayit.yaz({surum = 3, bolge = 5, giris = {yolcular = ["silah", "bos"], canta = 9, gun = 6, gecen = 1.0, gelenler = ["leyla", "kemal", "selim"], ogrenilen = ["RE", "PR", "KP"], kart = true}})
 	var a := Ana.new()
 	add_child(a)
 	await bekle(0.2)
 	a.arayuz.secenek(&"devam").pressed.emit()
 	await bekle(1.2)
-	dogru(a.oyun.vitrin and a.oyun.kisiler.filter(func(k: Kisi) -> bool: return absf(k.position.x - a.oyun.B.mola_x) < 200.0).size() == 2 and a.oyun.yoldasi(&"leyla").visible and a.oyun.yoldasi(&"kemal").visible, "gelenler, Leyla ve Kemal ateşin başında")
-	esit(a.oyun.B.no, 3, "son bölgenin yolunda")
+	dogru(a.oyun.vitrin and a.oyun.kisiler.filter(func(k: Kisi) -> bool: return absf(k.position.x - a.oyun.B.mola_x) < 200.0).size() == 2 and a.oyun.yoldasi(&"leyla").visible and a.oyun.yoldaslar.size() == 3 and a.oyun.yoldaslar.all(func(y: Yoldas) -> bool: return y.visible), "gelenler ve üç yoldaş ateşin başında")
+	esit(a.oyun.B.no, 4, "son bölgenin yolunda")
 	dogru(a.arayuz.secenek(&"yeni") != null and a.arayuz.secenek(&"devam") == null, "yalnız baştan başlanır")
 	dogru(Kayit.var_mi(), "giriş kaydı silinmez")
 	a.queue_free()
@@ -2085,11 +2085,11 @@ func test_bolge3_sozleri_kisa() -> void:
 		dogru(absf(x - b.yoldas_x) > 440.0, "hangardan uzak: %d" % x)
 
 
-## 2.2.0'ın gerçek kayıtları (`tests/kayitlar`): iki ara kayıt ve iki bölge sonu "Devam" ile açılır ve sürer.
-func test_220_kayitlari() -> void:
-	for v: Array in [["bolge1_gun4", 1, false], ["bolge1_sonu", 2, true], ["bolge2_gun5", 2, false], ["bolge2_sonu", 3, true]]:
+## 2.2.0 ve 2.3.0'ın gerçek kayıtları (`tests/kayitlar`): ara kayıtlar ve bölge sonları "Devam" ile açılır ve sürer.
+func test_eski_surum_kayitlari() -> void:
+	for v: Array in [["220_bolge1_gun4", 1, false], ["220_bolge1_sonu", 2, true], ["220_bolge2_gun5", 2, false], ["220_bolge2_sonu", 3, true], ["230_bolge3_gun5", 3, false], ["230_bolge3_sonu", 4, true]]:
 		Kayit.sil()
-		DirAccess.copy_absolute(ProjectSettings.globalize_path("res://tests/kayitlar/220_%s.json" % v[0]), ProjectSettings.globalize_path(Kayit.yol))
+		DirAccess.copy_absolute(ProjectSettings.globalize_path("res://tests/kayitlar/%s.json" % v[0]), ProjectSettings.globalize_path(Kayit.yol))
 		var d := Kayit.oku()
 		var a := Ana.new()
 		add_child(a)
@@ -2127,3 +2127,441 @@ func test_katman_kirpma() -> void:
 					y -= 1
 				ortu = mini(ortu, tepe + y)
 		dogru(t.gok >= ortu, "%s: gökyüzü dolu dağların arkasında biter" % klasor)
+
+
+# --- 4. bölge ---
+
+const GELEN_4 := {yolcular = ["silah", "silah", "cekic", "cekic"], canta = 0.0, gelenler = ["leyla", "kemal"], ogrenilen = ["RE", "PR"]}
+
+
+func _bolge4(gelen := GELEN_4, inis := true) -> void:
+	await _bolge2(gelen, inis, 4)
+
+
+## Karargâh 2, tezgâhlar, iki duvar, projektör; lider ortada, elinde mermi yok.
+func _evli() -> void:
+	await _bolge4()
+	kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"PR"])
+	o.lider.position.x = 0.0
+	o.lider.mermi = 0
+
+
+func _kapak(ad: StringName, can := -1) -> Boru:
+	var b := o.yapilar[ad] as Boru
+	b.seviye = 1
+	b.can = can if can >= 0 else b.en_cok_can()
+	b.tazele()
+	return b
+
+
+## Dalgasız gece: yalnız borular işler, kimse ateş etmez.
+func _boru_gecesi(gun: int) -> void:
+	for k in o.kisiler:
+		k.set_physics_process(false)
+	o.gun = gun
+	o._gece_basla()
+	o._dalga = 999
+	o.lider.mermi = 0
+
+
+func _borudan() -> Array[Zombi]:
+	return o.zombiler.filter(func(z: Zombi) -> bool: return z.borudan)
+
+
+## Kamyon bozulmadan yanaşır; Leyla ve Kemal iner, Selim kapısının ardında kalır.
+func test_b4_varis() -> void:
+	var soz := []
+	await _bolge4(GELEN_4, false)
+	o.konus.connect(func(s: String, _k: Node2D, _t: bool) -> void: soz.append(s))
+	dogru(o.varis and o.arac.yolcular.size() == 4 and o.arac._buhar == null, "kamyon yolda, buharı yok")
+	o.arac.position.x = o.B.durak() + 120.0
+	await bekle(0.3)
+	dogru(not o.arac._tekledi, "motor teklemez")
+	dogru(await olana_dek(func() -> bool: return o.koylu_sayisi() == 4 and o.arac._tasinan.is_empty(), 9.0), "dördü iner")
+	dogru(soz.has(o.B.sozler[&"vardik"]), "Kemal rayı gösterir")
+	dogru(o.arac.position.x == 620.0 and o.arac.visible and o.yoldasi(&"kemal").visible and o.yoldasi(&"selim").hal == Yoldas.KAPALI, "Kemal iner, Selim kapalı")
+	dogru(not o.yapilar.has(&"KW") and not o.yapilar.has(&"XE") and o.borular.size() == 2, "ikinci kule ve dış duvar yok, iki ağız var")
+	esit(o.gelen_sayi, 2, "geceyi gelen silahlılar büyütür")
+	var once := JSON.stringify(o.durum())
+	_dunyayi_yenile_2(4)
+	esit(JSON.stringify(o.durum()), once, "kayıt aynı dünyayı kurar")
+
+
+func test_b4_sifir_kisiyle_varis() -> void:
+	await _bolge4({yolcular = [], canta = 0.0})
+	esit(o.gelen_sayi, -1, "geceleri seyrektir")
+	dogru(o.koylu_sayisi() == 3 and o.rol_sayisi(Kisi.BOS) == 3, "üç kişi bekler")
+	dogru(o.usta_kapali() == false and o.yoldasi(&"selim") != null, "yoldaşsız da açılır")
+	kur([&"K", &"CT"])
+	o.lider.position.x = 0.0
+	o.gun = 2
+	await bekle(1.0)
+	_boru_gecesi(2)
+	dogru(await olana_dek(func() -> bool: return not _borudan().is_empty(), 45.0), "gece işler")
+
+
+## 2.3.0'ın 3. bölge sonu kaydı burayı açar; kaybeden de varıştan, kapaksız başlar.
+func test_b4_kaybeden_varistan() -> void:
+	Kayit.yaz({surum = 3, bolge = 4, giris = GELEN_4})
+	var a := Ana.new()
+	add_child(a)
+	await bekle(0.2)
+	for tur in 2:
+		a.arayuz.secenek(&"devam").pressed.emit()
+		await bekle(0.3 + 0.6 * tur)
+		var u := a.oyun
+		dogru(u.B.no == 4 and u.varis and u.arac.yolcular.size() == 4 and u.lider.canta == 0, "tur %d: varışla açılır" % tur)
+		dogru(u.borular.all(func(b: Boru) -> bool: return b.seviye == 0) and u.komsular.is_empty() and not u.arac.kart and u.yoldasi(&"selim").hal == Yoldas.KAPALI, "tur %d: kapak, komşu ve kart baştan" % tur)
+		dogru(u.ogrenilen == [&"RE", &"PR"] and u.yoldaslar.size() == 3, "tur %d: öğrenilenler ve yoldaşlar durur" % tur)
+		u.arac.atla()
+		await olana_dek(func() -> bool: return not u.varis and u.arac._tasinan.is_empty(), 5.0)
+		u.borular[0].seviye = 1
+		u.komsu_gel()
+		u.arac.kart_tak()
+		a._kaydet()
+		u.kaybet()
+		await bekle(2.4)
+	a.queue_free()
+	Kayit.sil()
+
+
+## Altı hurdaya üç silahlı gelir, ışığın bakmadığı yanı tutar, sabah döner; ertesi gün yeniden ödenir.
+func test_komsu_gelir_ve_doner() -> void:
+	await _evli()
+	var s := o.yoldasi(&"selim")
+	ode(o.B.yoldas_x, 10)
+	dogru(await olana_dek(func() -> bool: return o.komsular.size() == 3, 5.0), "üçü gelir")
+	bas(girdi.ode_yeri, false, 1)
+	esit(o.lider.canta, 4, "altı hurda")
+	dogru(o.ece.soylenen.has(&"kapi") and s.hal == Yoldas.KAPALI, "Selim gözün ardından konuşur, çıkmaz")
+	dogru(not s.odeme.acik.call(), "günde bir kez")
+	esit(o.koylu_sayisi(), 4, "nüfusa sayılmaz")
+	esit(o.saglam_sayisi(Kisi.SILAH), 2, "askıya sayılmaz")
+	await bekle(2.0)
+	var once := JSON.stringify(o.durum())
+	_dunyayi_yenile_2(4)
+	esit(JSON.stringify(o.durum()), once, "yoldayken kaydedilen aynı döner")
+	dogru(o.komsular.size() == 3 and not o.yoldasi(&"selim").odeme.acik.call(), "kayıtta tutulmuştur")
+	dogru(await olana_dek(func() -> bool: return o.komsular.all(func(k: Komsu) -> bool: return k.durgun() and k.position.x < 400.0), 20.0), "doğu duvarının içinde bekler")
+	for yan: int in [1, -1]:
+		o.projektor.yan = yan
+		_gece_kur()
+		o.komsu_gunu = o.gun
+		o._dalga_listesi = []
+		o.t = 0.0
+		for b in o.borular:
+			b.sus()
+		dogru(await olana_dek(func() -> bool: return o.komsular.all(func(k: Komsu) -> bool: return k.position.x * yan < -250.0 and k.durgun()), 12.0), "ışık %d yanında, komşu öbür yanda" % yan)
+		var d := absf(o.komsular[0].position.x - o.komsular[1].position.x)
+		dogru(absf(d - 24.0) < 1.0, "yan yana dururlar")
+		o.gece = false
+	o._sabah()
+	dogru(not o.komsular[0].gorevde() and o.yoldasi(&"selim").odeme.acik.call(), "sabah işi biter, yeniden ödenebilir")
+	dogru(await olana_dek(func() -> bool: return o.komsular.is_empty(), 35.0), "fabrikaya döner")
+
+
+func test_komsu_vakti() -> void:
+	await _evli()
+	var s := o.yoldasi(&"selim")
+	o.t = o.B.gun_uzunlugu(o.gun) - 16.0
+	dogru(s.odeme.acik.call(), "akşama 16 sn kala ödenir")
+	o.t += 2.0
+	dogru(not s.odeme.acik.call(), "14 sn kala kapı kapalı")
+	o.t = 0.0
+	o.komsu_gel()
+	o.komsular[0].vurul()
+	o.gun += 1
+	o.komsu_gel()
+	esit(o.komsular.filter(func(k: Komsu) -> bool: return k.gorevde()).size(), 3, "dönerken yeniden tutulursa üç kişi olur, altı değil")
+	for k in o.kisiler:
+		k.yan = -1
+	o.yapilar[&"PR"].seviye = 0
+	esit(o.komsu_yani(), 1, "projektör yokken silahlımızın az olduğu yana gider")
+
+
+## Vurulan kampa ya da revire gitmez, alet düşürmez; feneri söner, evine döner.
+func test_komsu_vurulur() -> void:
+	await _evli()
+	o.yapilar[&"RE"].seviye = 1
+	_gece_kur()
+	o.komsu_gel()
+	o._dalga_listesi = []
+	for k in o.komsular:
+		k.position.x = 440.0 - 40.0 * o.komsular.find(k)
+	o.zombi_yap(o.komsular[0].position.x + 10.0, &"yuruyen").can = 99
+	var once := o.kisiler.size()
+	dogru(await olana_dek(func() -> bool: return o.komsular[0].yarali, 4.0), "zombi vurur")
+	await bekle(0.2)
+	dogru(not o.komsular[0]._fener.visible and o.aletler.is_empty() and o.kisiler.size() == once and o.bos_yatak() == 0, "fener söner, alet düşmez, yatak tutmaz")
+	_dunyayi_yenile_2(4)
+	esit(o.komsular.size(), 2, "kayıtta iki kişi kalır")
+
+
+## Tükürük komşuyu da vurur.
+func test_tukuruk_komsuyu_vurur() -> void:
+	await _evli()
+	for k in o.kisiler:
+		k.position.x = 0.0
+	o.komsu_gel()
+	o.komsular[0].position.x = -300.0
+	o._tukuruk_dustu(-300.0, 1.0)
+	dogru(o.komsular[0].yarali and not o.komsular[1].yarali, "yalnız o vurulur")
+
+
+## 1. gece yalnız ses; 2. gece kalından bir yürüyen: duvarı görmez, insanı kovalamaz, karargâha vurur.
+func test_boru_acilir() -> void:
+	await _evli()
+	var sesler := []
+	o.olay.connect(func(ad: StringName, ne: StringName) -> void:
+		if ad == &"boru_ses":
+			sesler.append(ne))
+	_boru_gecesi(1)
+	await bekle(16.0)
+	dogru(sesler.size() == 6 and _borudan().is_empty() and o.ece.soylenen.has(&"boru"), "ilk gece yalnız iki ağızdan ses")
+	dogru(not o.yapi_acik(o.yapilar[&"KP1"]), "ilk gün kapak ödenmez")
+	o.gece = false
+	_boru_gecesi(2)
+	var s := o.kisiler.filter(func(k: Kisi) -> bool: return k.rol == Kisi.SILAH)
+	s[0].position.x = -330.0
+	s[1].position.x = -340.0
+	o.lider.position.x = 400.0
+	dogru(await olana_dek(func() -> bool: return _borudan().size() == 1, 42.0), "2. gece biri çıkar")
+	var z := _borudan()[0]
+	dogru(z.tur == &"yuruyen" and z.position.x > -260.0 and z.position.x < -200.0, "kalın ağızdan, evin içinde")
+	var x := z.position.x
+	await bekle(0.5)
+	esit(z.position.x, x, "önce doğrulur")
+	var can := o.yapilar[&"K"].can
+	dogru(await olana_dek(func() -> bool: return o.yapilar[&"K"].can < can, 12.0), "karargâha vurur")
+	esit(o.yapilar[&"DE"].can, 30, "duvara dokunmaz")
+	dogru(z.position.x > -80.0 and s[0].rol == Kisi.SILAH, "yakındakini kovalamaz")
+	await bekle(o.A.vurus_ara * 2.0 + 0.05)
+	esit(o.yapilar[&"K"].can, can - 3, "1,2 saniyede bir vurur")
+	_dunyayi_yenile_2(4)
+	dogru(_borudan().size() == 1, "içeri giren kayda girer")
+
+
+## Yolunda durana vurur.
+func test_iceri_giren_yolundakini_vurur() -> void:
+	await _evli()
+	_boru_gecesi(2)
+	o.lider.position.x = 300.0
+	var k := o.kisiler.filter(func(q: Kisi) -> bool: return q.rol == Kisi.SILAH)[0] as Kisi
+	k.position.x = -150.0
+	o.borular[0]._cikar(&"yuruyen", false)
+	dogru(await olana_dek(func() -> bool: return k.rol == Kisi.BASIBOS, 8.0), "yoluna duran aletliyi vurur")
+
+
+func test_boru_sayilari() -> void:
+	var b: Bolge = load(Bolge.YOL % 4)
+	var l := []
+	for g in range(1, 10):
+		l.append([b.boru(g, false), b.boru(g, true)])
+	esit(l[1], [[40.0, 1], [40.0, 0]], "2. gece")
+	esit(l[2], [[14.0, 3], [36.0, 1]], "3. gece kalın önce")
+	esit(l[3], [[36.0, 4], [14.0, 3]], "4. gece ince önce")
+	esit(l[8], [[14.0, 7], [36.0, 7]], "8. geceden sonra yedişer")
+	esit(b.dalgalar.map(func(d: Array) -> int: return d.size()), [4, 9, 22, 30, 31, 45], "duvara gelen")
+	esit(range(1, 9).map(func(g: int) -> int: return b.agir_yan(b.dalga(g))), [-1, -1, -1, 1, -1, 1, 1, -1], "ağır yanlar")
+	for g in range(2, 9):
+		dogru(b.dalga(g, true, false, -1).size() < b.dalga(g).size() * 0.8, "gece %d: kimsesiz gelene seyrek" % g)
+		esit(b.dalga(g, true, false, -1).filter(func(q: Array) -> bool: return q[2] == &"iri").size(), b.dalga(g).filter(func(q: Array) -> bool: return q[2] == &"iri").size(), "gece %d: İri eksilmez" % g)
+	for g in range(4, 16):
+		dogru(b.dalga(g).filter(func(q: Array) -> bool: return q[2] == &"iri").size() <= 2, "gece %d: en çok iki İri" % g)
+		dogru(b.dalga(g).all(func(q: Array) -> bool: return q[2] != &"tukuren" or q[1] == -1), "gece %d: Tüküren yalnız batıdan" % g)
+
+
+## Kapak: bir kez ödenir, çekiçli takar; zorlanınca aşınır, biterse açılır ama ödenmiş kalır, sabah onarılır.
+func test_kapak_takilir_ve_onarilir() -> void:
+	await _evli()
+	var b := o.yapilar[&"KP1"] as Boru
+	o.gun = 2
+	for k in o.kisiler:
+		if k.rol == Kisi.CEKIC:
+			k.position.x = -200.0
+	ode(b.position.x, 5)
+	dogru(await olana_dek(func() -> bool: return b.kalan > 0.0, 5.0), "beş hurdayla ödenir")
+	bas(girdi.ode_yeri, false, 1)
+	esit(o.lider.canta, 0, "beş hurda")
+	dogru(o.ece.soylenen.has(&"iki_agiz"), "Kemal sorar")
+	dogru(await olana_dek(b.kapali, 20.0) and b.can == o.A.kapak_can, "çekiçli takar")
+	_boru_gecesi(3)
+	o.t = 9.0
+	b.gece_kur(9.0)
+	dogru(await olana_dek(func() -> bool: return b._zorlayan.size() == 3, 14.0), "üçü zorlar")
+	dogru(await olana_dek(func() -> bool: return not b.bekler(), 14.0), "sonra döner")
+	esit(b.can, o.A.kapak_can - 3 * o.A.kapak_vurus, "sekizer vuruş")
+	esit(b._ana.frame, 1, "cıvatası düşmüştür")
+	dogru(_borudan().all(func(z: Zombi) -> bool: return z.position.x > 0.0), "kapalı ağızdan kimse çıkmaz")
+	_dunyayi_yenile_2(4)
+	b = o.yapilar[&"KP1"]
+	dogru(b.can == o.A.kapak_can - 3 * o.A.kapak_vurus and b.seviye == 1, "dayanım kayda girer")
+	b.can = 4
+	b._zorlayan.append([&"yuruyen", 8, 0.0, false])
+	dogru(await olana_dek(func() -> bool: return not b.kapali(), 6.0), "biter, açılır")
+	await bekle(0.1)
+	esit(_borudan().filter(func(z: Zombi) -> bool: return z.position.x < 0.0).size(), 1, "zorlayan çıkar")
+	dogru(b._ana.visible and b._ana.frame == 2 and not b.odeme.acik.call(), "sarkar, yeniden ödenmez")
+	_dunyayi_yenile_2(4)
+	b = o.yapilar[&"KP1"]
+	dogru(b.seviye == 1 and b.can == 0 and not b.kapali(), "açık hâli kayda girer")
+	for z: Zombi in o.zombiler.duplicate():
+		z.vuruldu(null)
+		z.can = 0
+		z.vuruldu(null)
+	o._sabah()
+	dogru(await olana_dek(func() -> bool: return b.can == o.A.kapak_can, 35.0), "sabah parasız onarılır")
+
+
+func test_kapak_cekicsiz_onarilmaz() -> void:
+	await _bolge4({yolcular = ["silah"], canta = 0.0, gelenler = ["kemal"], ogrenilen = []})
+	kur([&"K"])
+	o.gun = 3
+	var b := _kapak(&"KP2", 0)
+	await bekle(6.0)
+	esit(b.can, 0, "çekiçli yoksa açık kalır")
+
+
+## Zombi çıkmak üzereyken kapak biterse o da kapağa vurur; gece, zorlayan varken bitmez.
+func test_kapak_son_anda() -> void:
+	await _evli()
+	_boru_gecesi(2)
+	o._dalga_listesi = []
+	o.t = 60.0
+	var b := o.borular[0]
+	b._sira = [[0.4, &"yuruyen", false]]
+	b.kalan = 0.1
+	b.calis(1.0, null)
+	await bekle(0.6)
+	dogru(b.kapali() and b._zorlayan.size() == 1 and _borudan().is_empty(), "kapağa çarpar")
+	dogru(o.gece and is_inf(o._tan), "gece sürer")
+
+
+## Yuva uyanınca açık ağız evin içine verir, kapalı ağız için biri duvara gelir. Kemal evde kalır.
+func test_baskinda_borular() -> void:
+	for kapali: bool in [false, true]:
+		await _evli()
+		if kapali:
+			_kapak(&"KP1")
+			_kapak(&"KP2")
+		for k in o.kisiler:
+			k.set_physics_process(false)
+		o.yuva_uyandi()
+		await bekle(4.5)
+		esit(_borudan().size(), 0 if kapali else 3, "içeri çıkan (kapalı: %s)" % kapali)
+		esit(o.zombiler.filter(func(z: Zombi) -> bool: return z.akin and not z.borudan and z.position.x > 900.0).size(), 2 if kapali else 0, "doğudan gelen")
+		o.baskin.evre = Baskin.YURU
+		dogru(not o.yoldasi(&"kemal")._usta(0.1), "Kemal arabayla yürümez")
+		o.baskin.evre = Baskin.YOK
+
+
+## Patlama: ağızlar susar, kapak yeri ödeme istemez; akşam Selim parasız gelir, ertesi gün kartı takar.
+func test_selim_ve_kart() -> void:
+	await _evli()
+	_kapak(&"KP1", 3)
+	o.gun = 5
+	o.arac.asama = 3
+	o.arac.odenen = 3
+	o.arac.tazele()
+	dogru(not o.arac.calisir() and not o.arac.odeme.acik.call(), "kartsız yürümez, parçası da kalmamıştır")
+	o.yuvayi_yik(o.B.yuva_x)
+	await bekle(2.0)
+	dogru(not o.borular.any(func(b: Boru) -> bool: return b.bekler() or b.hasarli() or b.odeme.acik.call()), "iki ağız da öldü")
+	var s := o.yoldasi(&"selim")
+	dogru(s.hal == Yoldas.KAPALI and not s.odeme.acik.call(), "gündüz gelmez, para da istemez")
+	o.t = o.B.gun_uzunlugu(o.gun) - 44.0
+	await bekle(0.2)
+	dogru(s.hal == Yoldas.YOLDA and o.komsular.size() == 3, "akşam üç adamıyla çıkar")
+	esit(o.lider.canta, 0, "parasız")
+	dogru(await olana_dek(func() -> bool: return s.hal == Yoldas.EVDE, 20.0), "ateşe varır")
+	o.lider.position.x = s.position.x - 40.0
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"parasiz"), 3.0), "sözünü söyler")
+	dogru(not o.arac.kart, "kart ertesi güne kalır")
+	_dunyayi_yenile_2(4)
+	s = o.yoldasi(&"selim")
+	dogru(s.hal == Yoldas.EVDE and o.komsular.size() == 3, "kayıttan döner")
+	o._gece_basla()
+	esit(o.komsu_yan, 1, "komşu doğuya durur")
+	dogru(o.borular.all(func(b: Boru) -> bool: return not b.bekler()), "gece borudan çıkan yok")
+	o._sabah()
+	o.lider.position.x = -900.0
+	dogru(await olana_dek(func() -> bool: return o.arac.kart, 15.0) and o.arac.kapida(), "lider uzaktayken de kartı takar, araç hazırdır")
+	await bekle(2.0)
+	dogru(not o.ece.soylenen.has(&"kart") and not s.bindi, "sözü için bekler")
+	o.lider.position.x = 560.0
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"kart2"), 8.0), "iki sözünü söyler")
+	dogru(await olana_dek(func() -> bool: return s.bindi, 8.0), "biner")
+	_dunyayi_yenile_2(4)
+	dogru(o.arac.kart and o.arac.kapida(), "kart kayda girer")
+	o.arac.yolcular.assign([Kisi.SILAH, Kisi.CEKIC])
+	o.yola_cik()
+	dogru(o.yoldaslar.all(func(y: Yoldas) -> bool: return y.bindi), "geride yoldaş kalmaz")
+	var d := o.durum()
+	dogru(d.bolge == 5 and d.giris.gelenler == ["leyla", "kemal", "selim"] and d.giris.ogrenilen == ["RE", "PR", "KP"] and d.giris.kart and d.giris.yolcular.size() == 2, "5. bölgeye giriş durumu: %s" % d)
+	dogru(await olana_dek(func() -> bool: return o.bitti, 45.0), "raydan batıya gider")
+
+
+## Tutulmuş komşu evdeyken yuva patlarsa akşam altı kişi olmaz; lider kapıya hiç uğramamış da olsa Selim gelir.
+func test_komsu_varken_patlama() -> void:
+	await _evli()
+	o.gun = 5
+	o.komsu_gel()
+	o.yuvayi_yik(o.B.yuva_x)
+	o.t = o.B.gun_uzunlugu(o.gun) - 44.0
+	await bekle(0.3)
+	esit(o.komsular.filter(func(k: Komsu) -> bool: return k.gorevde()).size(), 3, "üç kişi kalır")
+	esit(o.yoldasi(&"selim").hal, Yoldas.YOLDA, "Selim yine gelir")
+	o._gece_basla()
+	dogru(await olana_dek(func() -> bool: return o.komsular.all(func(k: Komsu) -> bool: return k.position.x > 250.0 and k.durgun()), 25.0), "hepsi doğuda durur")
+
+
+## Kart parçalardan önce de gelebilir; yuva gece patlarsa Selim hemen gelir.
+func test_kart_parcalardan_once() -> void:
+	await _evli()
+	o.gun = 5
+	o._gece_basla()
+	o._dalga_listesi = []
+	o.yuvayi_yik(o.B.yuva_x)
+	await bekle(0.2)
+	var s := o.yoldasi(&"selim")
+	dogru(s.hal == Yoldas.YOLDA and o.komsular.size() == 3, "gece hemen gelir")
+	await olana_dek(func() -> bool: return s.hal == Yoldas.EVDE, 20.0)
+	o._sabah()
+	dogru(await olana_dek(func() -> bool: return o.arac.kart, 15.0), "kartı takar")
+	dogru(not o.arac.calisir() and o.arac.odeme.acik.call(), "parçalar yine ödenir")
+	for i in 3:
+		o.arac.odenen += 1
+		o.arac.siradaki()
+	dogru(await olana_dek(o.arac.kapida, 110.0), "Kemal son parçayı takınca hazırdır")
+
+
+## Fıçıların altındaki damgayı Leyla tanır.
+func test_damga() -> void:
+	await _evli()
+	o.lider.position.x = -900.0
+	await bekle(0.5)
+	dogru(not o.ece.soylenen.has(&"damga"), "sökülmeden söz yok")
+	o.enkazlar[0].katman -= 1
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"damga"), 20.0), "yanına gelir, söyler")
+	var l := o.yoldasi(&"leyla")
+	dogru(await olana_dek(func() -> bool: return absf(l.position.x - l.evi()) < 1.0, 25.0), "sonra döner")
+
+
+## Komşusu, borusu olmayan bölgede bunların hiçbiri yoktur.
+func test_eski_bolgelerde_boru_yok() -> void:
+	for no in [1, 2, 3]:
+		await _bolge2({yolcular = ["silah"], canta = 0.0}, no > 1, no)
+		dogru(o.borular.is_empty() and not o.odemeler().any(func(q: Odeme) -> bool: return q.ad in [&"KO", &"KP1", &"KP2"]), "%d. bölgede yok" % no)
+
+
+func test_bolge4_sozleri_kisa() -> void:
+	var b: Bolge = load(Bolge.YOL % 4)
+	for s: StringName in b.sozler:
+		dogru(b.sozler[s].length() <= 40, "%s kısa" % s)
+	esit(b.sozler.size(), 10, "bölgede on söz")
+	for x: float in b.kamp.keys() + b.sandik.keys() + b.enkaz.keys():
+		dogru(absf(x - b.yoldas_x) > 440.0, "Selim'in kapısından uzak: %d" % x)
+	var yerler: Array = b.yer.values()
+	yerler.sort()
+	for i in yerler.size() - 1:
+		dogru(yerler[i + 1] - yerler[i] >= 74.0, "yapılar arası %d" % yerler[i])

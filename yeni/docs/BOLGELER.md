@@ -27,13 +27,13 @@ Yazıyla değil, görülen bir şeyle ve tek cümleyle.
 | 1 | Hepsi (oyunda) | |
 | 2 | Hepsi (oyunda) | |
 | 3 | Hepsi (oyunda) | |
-| 4 | Fabrika, silolar, borular, vagon | Boru kapağı, Selim ve adamları, araç |
+| 4 | Oyunda; Selim, adamları ve ev yer tutucudur | Selim ve adamları, ray ve ray tekerleri, kapının açılışı |
 | 5 | Yer altı salonu, tesis girişi, sığınak kapısı, Denek 0, jeneratör | Yayın direği |
 
 Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telleri, çitler ve süs kalabalığı çıkar, boşluk kalır.
 
 ## Sıra ve sınır
-- 1., 2. ve 3. bölge baştan sona oynanır (`TASARIM.md`, bölüm 18, 19 ve 20); 2. ve 3. bölge telefonda denenmedi. Öteki bölgeler birer birer, her biri bir öncekinin üstüne yapılır.
+- İlk dört bölge baştan sona oynanır (`TASARIM.md`, bölüm 18-21); 2., 3. ve 4. bölge telefonda denenmedi. 5. bölge bunların üstüne yapılır.
 - Bölge başına en çok bir yeni kural (yapı, komşu, ışık gibi), bir yeni zombi, Ece'yle birlikte 6-10 kısa cümle.
 - Süre hedefi bölge başına 20-30 dakika, oyunun tamamı yaklaşık 2-2,5 saat.
 
@@ -49,8 +49,10 @@ Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telle
 - **İri:** listeye elle yazılır, listeden sonrası `iri`, `iri_saniye` ve `agir_yanlar`dan gelir. Boş bırakılan bölgede yoktur. Karanlıktan gelirken Kemal o yanı kendiliğinden gösterir; söylesin isteniyorsa `iri` ve `isiksiz` sözleri yazılır.
 - **Aracı:** kapıda bozulacaksa `arac_x` ile `kapi_x` aynıdır. `usta` yazılırsa parçaları o takar ve aracı kapıya o getirir. `varis_durak` yazılırsa gelen araç orada kalıp ilk enkaz olur, onarılacak olan başkadır.
 - **Yuvası:** `fici2_gunu` iki fıçı ister, `kapi_isigi` baskında yanan eski ışıkları açar (ustası yanımızdaysa).
+- **Boruları:** `KP1` (kalın) ve `KP2` (ince) `yer`, `bedel` ve `is_yuku` ister; yazılmayan yoktur. `borular` gece başına kaç kişinin çıkacağını, `boru_ilk` ilk gecelerin, `boru_saniye` sonrakilerin saniyesini, `boru_akin` baskında çıkanları söyler. Kapak öğrenilen yapıdır (`KP`).
+- **Komşusu:** `bedel` içinde `KO` varsa o bölgenin yoldaşı kapısını açmaz, adam yollar; yuva patlayınca kendisi gelir. `kart = true` ise aracı ertesi gün onun taktığı kart yürütür ve kart sonraki bölgenin girişine yazılır.
 - **Sözleri:** bölgenin kişisi `kapi`, `durak` ve `yapi` (öğrettiği yapı) sözlerini sırayla söyler. Bizimle gelen eskiler o bölgede `leyla`, `leyla2`... sözlerini kendi ağızlarından, günde en çok birer kez söyler. Ece'nin ilk gün yürüyüşünde `yoldas` kapıya, `yapi` yapının yerine götürür.
-- **Zorluğu:** taban `sonraki_yuva` ve `sonraki_arac` tek gelene, `gelen_ek` kalabalık gelene göre ayarlanır. `yuvasiz_pay` 1'in altında kalmalıdır: yuvayı yıkmak her zaman rahatlatır.
+- **Zorluğu:** `yalniz_pay` araçla kimse gelmeyenin gecelerini seyreltir. Taban `sonraki_yuva` ve `sonraki_arac` tek gelene, `gelen_ek` kalabalık gelene göre ayarlanır. `yuvasiz_pay` 1'in altında kalmalıdır: yuvayı yıkmak her zaman rahatlatır.
 
 ## Kaybetme ve zorluk (kullanıcı kararı, karar 128)
 - **Kaybeden bölgenin başından başlar:** aynı kişiler, roller, çanta, yoldaşlar ve öğrenilenlerle, varış anından. Yeni bölge bunun için bir şey istemez; giriş durumu (`giris`) yeterlidir. Bölgede bulunan her şey `giris`e ancak yola çıkınca girer.

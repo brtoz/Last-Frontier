@@ -58,6 +58,12 @@ var kamera := Camera2D.new()
 var kisiler: Array[Kisi] = []
 var zombiler: Array[Zombi] = []
 var yapilar: Dictionary[StringName, Yapi] = {}
+## Evin içindeki boru ağızları (yalnız yeri olan bölgede) ve bir geceliğine gelen komşular.
+var borular: Array[Boru] = []
+var komsular: Array[Komsu] = []
+## Komşunun son tutulduğu gün ve o gece tuttuğu yan.
+var komsu_gunu := 0
+var komsu_yan := 1
 var enkazlar: Array[Enkaz] = []
 var sandiklar: Array[Sandik] = []
 var hurdalar: Array[Hurda] = []
@@ -143,6 +149,8 @@ func yeni(gelen := {}) -> void:
 	var yolcular: Array[StringName] = []
 	yolcular.assign((geldi.get("yolcular", []) as Array).map(func(r: String) -> StringName: return StringName(r)))
 	gelen_sayi = yolcular.size() if not B.gelen_silahli else yolcular.count(Kisi.SILAH)
+	if yolcular.is_empty() and B.yalniz_pay > 0.0:
+		gelen_sayi = -1
 	for ad: String in geldi.get("gelenler", []):
 		_yoldas_yap(StringName(ad), Yoldas.EVDE, B.baslangic_x)
 	if B.yoldas != &"" and yoldasi(B.yoldas) == null:
@@ -207,6 +215,7 @@ func _varis_isle() -> void:
 	arac.tazele()
 	ses.cal(&"kapi", lider.position.x)
 	muzik_baslat()
+	ece.soyle(&"vardik", yoldasi(B.usta))
 	olay.emit(&"vardi", &"")
 
 
@@ -214,8 +223,10 @@ func _varis_isle() -> void:
 
 func _yerleri_kur() -> void:
 	for ad: StringName in B.yer:
-		var y := Yapi.new()
+		var y: Yapi = Boru.new() if ad.begins_with("KP") else Yapi.new()
 		y.kur(self, ad)
+		if y is Boru:
+			borular.append(y)
 		yapilar[ad] = y
 		add_child(y)
 	if yapilar.has(&"PR"):
@@ -490,6 +501,9 @@ func _gece_basla() -> void:
 	ses.cal(&"nightfall", lider.position.x)
 	ses.muzik("music_night", -13.0)
 	ses.ortam(_gece_sesi(), -10.0)
+	komsu_yan = komsu_yani()
+	for b in borular:
+		b.gece_kur()
 	olay.emit(&"gece", &"")
 
 
@@ -516,7 +530,7 @@ func _gece_isle() -> void:
 		ses.cal(&"hisirti", lider.position.x + yan * 380.0, zar.randf_range(0.85, 1.1))
 		_dalga += 1
 	var gelen := zombiler.any(func(z: Zombi) -> bool: return z.gececi() and not z.kaciyor)
-	if gelen or _dalga < _dalga_listesi.size():
+	if gelen or _dalga < _dalga_listesi.size() or borular.any(func(b: Boru) -> bool: return b.bekler()):
 		_tan = INF
 	elif is_inf(_tan):
 		_tan = maxf(A.gece_en_az, t + A.erken_tan)
@@ -532,6 +546,8 @@ func _sabah() -> void:
 	for z in zombiler:
 		if z.gececi():
 			z.kac()
+	for b in borular:
+		b.sus()
 	var k := yapilar[&"K"]
 	k.can = mini(k.can + A.karargah_sabah, k.en_cok_can())
 	dusur(24.0, A.sabah_geliri[k.seviye], 0.5, -40.0)
@@ -544,7 +560,7 @@ func _sabah() -> void:
 	if not iyi.is_empty():
 		ses.cal(&"iyilesti", iyi[0].position.x)
 	var bulunan := yoldasi(B.yoldas)
-	if bulunan != null and gun >= B.yoldas_gunu:            # hiç gidilmediyse kendisi gelir
+	if bulunan != null and B.yoldas_gunu > 0 and gun >= B.yoldas_gunu:            # hiç gidilmediyse kendisi gelir
 		bulunan.cik()
 	_yeni_gelen()
 	_bekci_koy()
@@ -701,6 +717,32 @@ func bos_yan(kim: Kisi) -> int:
 	return yy if d * yy <= 0 else -yy
 
 
+## Komşu parasını aldı: üçü sırayla kapıdan çıkar; dönmekte olan varsa o da geri gelir.
+func komsu_gel() -> void:
+	komsu_gunu = gun
+	komsu_yan = komsu_yani()
+	for i in A.komsu_kisi - komsular.filter(func(k: Komsu) -> bool: return not k.yarali).size():
+		var k := Komsu.new()
+		komsular.append(k)
+		k.dogur(self, B.yoldas_x + 22.0 * i * signf(B.yoldas_x))
+		add_child(k)
+	ses.cal(&"rescue", B.yoldas_x)
+	olay.emit(&"komsu", &"")
+
+
+## Projektörün bakmadığı yan; projektör yoksa silahlımızın az olduğu yan. Yuva yokken tehlike tek yandandır.
+func komsu_yani() -> int:
+	if yuva_yok:
+		return -yy
+	if projektor != null and projektor.kurulu():
+		return -projektor.yan
+	var fark := 0
+	for k in kisiler:
+		if k.rol == Kisi.SILAH and not k.yarali:
+			fark += k.yan
+	return -signi(fark) if fark != 0 else -yy
+
+
 ## Yapı şimdi ödenebilir mi (zincir kuralı).
 func yapi_acik(y: Yapi) -> bool:
 	var cekic := rol_var(Kisi.CEKIC)
@@ -727,6 +769,7 @@ func yapi_acik(y: Yapi) -> bool:
 			if y.seviye > 0:
 				return baskin.hazir() if y.seviye >= B.fici_sayisi() else gun >= B.fici2_gunu and cekic and not yuva_yok
 			return not yuva_yok and seviye(&"K") >= 2 and cekic
+		&"KP1", &"KP2": return y.seviye == 0 and gun >= 2 and not yuva_yok and seviye(&"K") >= 1 and cekic
 		&"XE": return y.seviye == 0 and seviye(&"AE1") > 0 and seviye(&"AE2") > 0 and cekic
 		&"XW": return y.seviye == 0 and seviye(&"AW1") > 0 and seviye(&"AW2") > 0 and cekic
 	return y.seviye == 0 and seviye(&"K") >= 2 and cekic
@@ -969,15 +1012,19 @@ func _tukuruk_dustu(x: float, yon: float) -> void:
 	if bitti or kapanista:
 		return
 	var en := A.tukur_yaricap
-	var kisi: Kisi = null
+	var kisi: Figur = null                                  # `Kisi` ya da `Komsu`
 	for k in kisiler:
+		if k.dokunulur() and absf(k.position.x - x) < en:
+			en = absf(k.position.x - x)
+			kisi = k
+	for k in komsular:
 		if k.dokunulur() and absf(k.position.x - x) < en:
 			en = absf(k.position.x - x)
 			kisi = k
 	if lider.ayakta() and absf(lider.position.x - x) < en:
 		lider.vurul(int(yon))
 	elif kisi != null:
-		olay.emit(&"tukuruk_vurdu", kisi.rol)
+		olay.emit(&"tukuruk_vurdu", kisi.rol if kisi is Kisi else &"komsu")
 		kisi.vurul()
 
 
@@ -1050,6 +1097,11 @@ func _dagit() -> void:
 	for y in yoldaslar:
 		if y.durgun() and y.hal == Yoldas.EVDE:
 			l.append(y)
+	for k in komsular:
+		if k.durgun():
+			l.append(k)
+		else:
+			k.kayma = 0.0
 	for k in kisiler:
 		if k.durgun() and not k.kulede and not k.yarali:
 			l.append(k)
@@ -1126,7 +1178,13 @@ func yuva_uyandi() -> void:
 	sarsinti = 0.35
 	for i in 3:                                             # kemerden toprak dökülür
 		kirinti(Vector2(B.yuva_x + (25.0 * i - 32.0) * yy, -58), [Color("6b4e38"), Color("3d2b21")], 7, 18.0)
-	for i in B.akin:
+	var yandan := B.akin
+	for b in borular:                                       # açık ağızdan evin içine, kapalı ağız için araç yanından duvara
+		if b.kapali():
+			yandan += 1
+		else:
+			b.akin(B.boru_akin[int(b.ince())])
+	for i in yandan:
 		zombi_yap(-yy * (A.dogus + 40.0 * i), &"yuruyen").akin = true
 	olay.emit(&"yuva_uyandi", &"")
 	_kapi_isigi_yak()
@@ -1203,6 +1261,10 @@ func yuvayi_yik(x: float) -> void:
 			k.vurul()
 	if B.aku:
 		arac.aku_cik()
+	for b in borular:
+		b.sus()
+		create_tween().tween_callback(b.alevlen).set_delay(1.0)
+	komsu_yan = -yy
 	for i in A.yuva_odul:
 		hurda_koy(Vector2(x + 40.0 * yy, -40), Vector2(-(46.0 + 13.0 * i) * yy, -170.0 - 26.0 * ((i * 3) % 5)), 1.2)  # alevin içinden savrulur
 	for k in kisiler:                                       # tehlike artık yalnız öbür yanda
@@ -1344,6 +1406,11 @@ func yola_cik() -> void:
 	for a in ogrenilen + B.ogretir:
 		if not giris.ogrenilen.has(String(a)):
 			giris.ogrenilen.append(String(a))
+	if B.kart:
+		giris.kart = true
+	for y in yoldaslar:                                    # henüz binmemiş olan da araçtadır
+		y.bindi = true
+		y.visible = false
 	kapanista = true
 	lider.hedef_birak()
 	lider.visible = false
@@ -1385,6 +1452,7 @@ func _mola_kur() -> void:
 		e.visible = false
 	arac.asama = Arac.PARCA.size()
 	arac.aku = Arac.TAKILI
+	arac.kart = true
 	arac.position.x = x - 112.0 * yy
 	arac.tazele()
 	_ates.position.x = x + 62.0 * yy
@@ -1437,7 +1505,7 @@ func _varis_kestir(d: Dictionary) -> Dictionary:
 			rol.append(String(r))
 	while rol.size() < gelen_sayi:
 		rol.append(String(Kisi.BOS))
-	rol.resize(gelen_sayi)
+	rol.resize(maxi(0, gelen_sayi))
 	return {
 		yolcular = rol, canta = A.varis_canta, gun = 1, gecen = 0.0,
 		gelenler = yoldaslar.filter(func(y: Yoldas) -> bool: return y.ad != B.yoldas).map(func(y: Yoldas) -> String: return y.ad),
@@ -1457,7 +1525,8 @@ func durum() -> Dictionary:
 		surum = Kayit.SURUM, bolge = B.no, gun = gun, t = t, gece = gece, gecen = gecen, gezen = _gezen,
 		yuva_yok = yuva_yok or patlar, gelen = gelen_sayi,
 		baskin = [baskin.son_gun if not baskinda or baskin.evre == Baskin.DONUS else 0, baskin.olen],
-		arac = [arac.asama, arac.kalan, arac.position.x, arac.yolcular.map(func(r: StringName) -> String: return r), arac.aku, arac.aku_x, arac.odenen],
+		arac = [arac.asama, arac.kalan, arac.position.x, arac.yolcular.map(func(r: StringName) -> String: return r), arac.aku, arac.aku_x, arac.odenen, arac.kart],
+		komsu = [komsu_gunu, komsu_yan, komsular.filter(func(k: Komsu) -> bool: return not k.yarali).map(func(k: Komsu) -> float: return k.position.x)],
 		projektor = projektor.yan if projektor != null else 0,
 		yoldaslar = yoldaslar.map(func(y: Yoldas) -> Array: return [String(y.ad), y.hal, y.position.x, y.durdu]),
 		ogrenilen = ogrenilen.map(func(a: StringName) -> String: return a),
@@ -1485,7 +1554,7 @@ func durum() -> Dictionary:
 		d.kisiler.append([B.kapi_x, String(r), 0, 0.0, 0, yy, false, -1])
 	for z in zombiler:
 		if not z.kaciyor and not z.yuvadan and not z.akin and not (patlar and (z.tur == &"bekci" or absf(z.position.x - baskin.position.x) < A.patlama)):
-			d.zombiler.append([z.position.x, String(z.tur), z.can, z.sira])
+			d.zombiler.append([z.position.x, String(z.tur), z.can, z.sira, z.borudan])
 	return d
 
 
@@ -1533,6 +1602,7 @@ func yukle(d: Dictionary) -> void:
 		var z := zombi_yap(v[0], StringName(v[1]))
 		z.can = int(v[2])
 		z.sira = int(v[3])
+		z.borudan = v.size() > 4 and v[4]
 	for i in enkazlar.size():
 		enkazlar[i].katman = int(d.enkaz[i][0])
 		enkazlar[i].kalan = d.enkaz[i][1]
@@ -1557,6 +1627,15 @@ func yukle(d: Dictionary) -> void:
 	if B.aku and yuva_yok and arac.aku == Arac.YOK:         # fitil yanarken kapatılmıştı
 		arac.aku_cik()
 	arac.odenen = int(a[6]) if a.size() > 6 else arac.asama
+	arac.kart = a.size() > 7 and a[7]
+	var km: Array = d.get("komsu", [0, 1, []])              # 2.3.0 ve öncesinde yok
+	komsu_gunu = int(km[0])
+	komsu_yan = int(km[1])
+	for x: float in km[2]:
+		var k := Komsu.new()
+		komsular.append(k)
+		k.dogur(self, x)
+		add_child(k)
 	if projektor != null:
 		projektor.yan = int(d.get("projektor", yy)) if not yuva_yok else -yy
 	arac.usta_surer = arac.ustali() and arac.calisir() and not arac.kapida()   # kamyon kapıya gelirken kapatılmıştı
@@ -1569,6 +1648,8 @@ func yukle(d: Dictionary) -> void:
 	if gece:
 		_dalga_listesi = _dalga_sec()
 		_dalga = _dalga_listesi.filter(func(q: Array) -> bool: return float(q[0]) < t).size()
+		for b in borular:
+			b.gece_kur(t)
 	kamera_atla()
 
 

@@ -1,7 +1,7 @@
 class_name Yapi
 extends IsYeri
 ## Yerleşimdeki yapı ya da kesilecek ağaç. Ödenir, kişiler yapar, bitince `seviye` artar.
-## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar; FI direk ve dibindeki fıçı (iki fıçılı bölgede ikinci aşaması FI2); RE revir; PR projektörün ayağı.
+## Kimlikler: K karargâh; CT, ST tezgâhlar; DE, DW iç duvar; KE, KW kule; AE1.. ağaç; XE, XW dış duvar; FI direk ve dibindeki fıçı (iki fıçılı bölgede ikinci aşaması FI2); RE revir; PR projektörün ayağı; KP1, KP2 boru kapağı (`Boru`).
 ## İkinci harf E yuva yanı, W araç yanı.
 
 const DUVAR := preload("res://assets/yapi/duvar_ic.png")
@@ -65,6 +65,7 @@ func kur(o: Oyun, ad: StringName) -> void:
 			_isiklar.append(isik)
 			_fenerler.append(o.manzara.lamba(self, Vector2(0, -36), 66, Color("f5c98a"), 0.8))
 		&"PR": _ana = Resim.dur("yapi/projektor")
+		&"KP1", &"KP2": _ana = Resim.dur("yapi/kapak_%s" % ("kalin" if ad == &"KP1" else "ince"), 3)
 		&"AE1", &"AW2": _ana = Resim.dur(o.B.agaclar[0], 2)
 		&"AE2", &"AW1": _ana = Resim.dur(o.B.agaclar[1], 2)
 		_:

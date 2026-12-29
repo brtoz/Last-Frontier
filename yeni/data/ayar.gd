@@ -100,6 +100,17 @@ extends Resource
 @export var isaret_sayisi: int                ## alacakaranlıkta ağır yandan duyulan adım
 @export var isaret_ani: float                 ## akşama bu kadar kala
 
+@export_group("Borular ve komşu")
+@export var kapak_can: int                    ## boru kapağının dayanımı; altına inince cıvatası düşer: `kapak_gevsek`
+@export var kapak_gevsek: int
+@export var kapak_vurus: int                  ## çıkmak isteyen zombi kapağa bu kadar vurur, sonra döner
+@export var boru_haber: float                 ## çıkıştan bu kadar önce borudan üç vuruş duyulur
+@export var boru_ara: float                   ## bir ağızdan çıkanların arası
+@export var boru_dogrul: float                ## çıkan bu kadar sürede doğrulur
+@export var komsu_kisi: int                   ## bir geceliğine gelen silahlı
+@export var komsu_son: float                  ## akşama bu kadar kala kapı kapanır
+@export var komsu_aksam: float                ## yuva yokken komşu akşama bu kadar kala parasız yola çıkar
+
 @export_group("Baskın")
 @export var baskin_en_az: int                 ## bayrak için gereken silahlı
 @export var baskin_kalan: float               ## bayrak için akşama kalması gereken süre

@@ -1,0 +1,80 @@
+class_name Komsu
+extends Figur
+## Selim'in bir geceliğine gelen silahlısı. Köylü değildir (`Oyun.kisiler` içinde yoktur): nüfusa, askıya, koltuğa ve revire sayılmaz.
+## Gündüz araç yanındaki duvarın içinde bekler; gece projektörün bakmadığı yanı tutar, sabah fabrikaya döner. Vurulursa hemen döner.
+
+## Vuruldu: feneri söndü, bu gece artık yok.
+var yarali := false
+var _bekle := 0.0
+var _fener: Sprite2D
+
+
+func dogur(o: Oyun, x: float) -> void:
+	kur(o, &"kisi")
+	cizim.sprite_frames = Resim.karakter("komsu", Resim.SILAHLI)
+	cizim.play(&"idle")
+	position.x = x
+	_fener = Resim.dur("dunya/fener")
+	o.manzara.isiksiz(_fener)
+	add_child(_fener)
+
+
+func gorevde() -> bool:
+	return oyun.komsu_gunu == oyun.gun and not yarali and not oyun.arac.gidiyor
+
+
+func dokunulur() -> bool:
+	return not yarali
+
+
+func vurul() -> void:
+	yarali = true
+	oyun.ses.cal(&"unit_hurt", position.x)
+	bir_kez(&"injured", 0.4)
+	oyun.olay.emit(&"komsu_vuruldu", &"")
+
+
+func adim(dt: float) -> void:
+	_bekle -= dt
+	_fener.visible = gorevde()
+	_fener.position = Vector2(cizim.position.x - yon * 9.0, -14)
+	if _kilit > 0.0 and yarali:
+		return
+	if not gorevde():
+		oynat(&"walk")
+		if git(oyun.B.yoldas_x, oyun.A.kacis_hiz if yarali else oyun.A.koylu_hiz, dt):
+			oyun.komsular.erase(self)
+			queue_free()
+		return
+	if _vur():
+		return
+	if git(_yeri(), oyun.A.kacis_hiz if oyun.gece else oyun.A.koylu_hiz, dt):
+		bak(oyun.komsu_yan)
+		oynat(&"idle")
+	else:
+		oynat(&"walk")
+
+
+func _yeri() -> float:
+	var sira := oyun.komsular.find(self)
+	if oyun.akin_var() and not oyun.gece:                   # baskın günü evi o bekler
+		return -oyun.yy * (60.0 + 24.0 * sira)
+	if not oyun.gece and oyun.gun_kalan() > oyun.A.alaca * 0.7:
+		return -oyun.yy * (250.0 + 24.0 * sira)
+	var yan := oyun.komsu_yan
+	var bizden := oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol == Kisi.SILAH and k.yan == yan and not k.yarali).size()
+	var d := oyun.dis_duvar(yan)
+	return (d.position.x if d != null else yan * 90.0) - yan * (26.0 + 24.0 * (bizden + sira))
+
+
+func _vur() -> bool:
+	var z := oyun.nisan(position.x, oyun.A.silahli_menzil)
+	if z == null:
+		return false
+	bak(signi(int(z.position.x - position.x)))
+	if _bekle <= 0.0:
+		_bekle = oyun.A.silahli_aralik
+		bir_kez(&"attack", 0.5)
+		oyun.ates(position + Vector2(cizim.position.x + yon * 24, -31), z, oyun.A.silahli_isabet, null)
+	oynat(&"idle")
+	return true

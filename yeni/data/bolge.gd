@@ -46,8 +46,14 @@ const YOL := "res://data/bolge%d.tres"
 @export var ogretir: Array[StringName]        ## o kişi eve varınca kurulabilen yapılar; sonraki bölgelerde de kurulur (yeri `yer`de varsa)
 @export var aku: bool                         ## aracın son parçası parasızdır ve yuvadan çıkar
 @export var usta: StringName                  ## aracın parçalarını çekiçliler değil bu yoldaş takar; parçalar art arda ödenebilir
+@export var kart: bool                        ## aracın son parçası parasızdır: bölgenin kişisinin (`yoldas`) kartı; patlamanın ertesi günü kendisi getirir
 @export var fici2_gunu: int                   ## 0 değilse yuva iki fıçı ister, ikincisi (`FI2`) bu günden sonra ödenir
 @export var kapi_isigi: float                 ## baskında yuva uyanınca yanan eski ışıkların ağzın önünde aydınlattığı uzunluk
+## Evin içindeki boru ağızları (`yer`de `KP1` kalın: yürüyen, `KP2` ince: koşan). Gece gece (kalından, inceden) çıkan; sonuncusu sürer.
+@export var borular: Array[Vector2i]
+@export var boru_ilk: Array[float]            ## ilk gecelerin boru anı, saniye; kimse çıkmayacaksa yalnız ses duyulur
+@export var boru_saniye: Vector2              ## sonraki geceler: tek gecede (kalın, ince), çift gecede yer değiştirir
+@export var boru_akin: Vector2i               ## yuva uyanınca açık (kalın, ince) ağızdan çıkan; kapalı ağız başına araç yanından bir yürüyen gelir
 @export var el_ayir: int                      ## çekiçli yokken bu kadar aletsize silah verilmez: yapacak el kalsın
 @export var gunduz_sesi := "amb_forest"
 @export var yagmur: bool                      ## yuva patlayınca diner
@@ -74,7 +80,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var yuva_cizim: String                ## yanında `_goz`, `_uyan` ve `_acik` çizimleri de olur
 
 @export_group("Bedel ve iş")
-## Hurda bedelleri: yapı kimliği, `cekic`, `silah`, `kisi`, `enkaz`, `FI` fıçı, `BA` bayrak, `fitil`, `AR1..` araç parçaları, `yolcu`, `kontak`.
+## Hurda bedelleri: yapı kimliği, `cekic`, `silah`, `kisi`, `enkaz`, `FI` fıçı, `KP1` `KP2` kapak, `KO` bir geceliğine komşu, `BA` bayrak, `fitil`, `AR1..` araç parçaları, `yolcu`, `kontak`.
 @export var bedel: Dictionary[StringName, int]
 ## Kişi-saniye; çekiçli saniyede `cekic_gucu`, eli boş köylü 1 iş yapar.
 @export var is_yuku: Dictionary[StringName, float]
@@ -100,6 +106,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var sert_en_cok: int
 @export var gelen_ek: Vector2                 ## önceki bölgeden gelen her kişi için, 2. geceden sonra her gece yeniden: (yuva, araç) yanına eklenen
 @export var gelen_silahli: bool               ## `gelen_ek` yalnız gelen silahlıları sayar
+@export var yalniz_pay: float                 ## araçla hiç kimse gelmediyse her gece yürüyenlerin bu payı eksilir; 0: eksilmez
 @export var kosan_payi: Vector2               ## (ilk, en çok)
 @export var kosan_artis: float
 @export var tukuren: Vector3i                 ## listeden sonraki gecelerde yuva yanından: (ilk gece kaç, kaç gecede bir artar, en çok)
@@ -153,7 +160,7 @@ func yuvadan(gun: int) -> int:
 ## `gelen`: araçla gelenlerin sayısı (`gelen_silahli` ise yalnız silahlılar); kalabalık gelenin geceleri `gelen_ek` kadar büyür.
 func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 	var l := []
-	var fazla := gelen_ek * gelen * maxi(0, gun - 1)
+	var fazla := gelen_ek * maxi(0, gelen) * maxi(0, gun - 1)
 	if gun <= dalgalar.size():
 		l = dalgalar[gun - 1].duplicate()
 		for yan: int in [yuva_yani, -yuva_yani]:
@@ -162,7 +169,7 @@ func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 				l.append([6.0 + dalga_suresi * 0.8 * i / n, yan, &"yuruyen"])
 		if fazla != Vector2.ZERO:
 			l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-		return l if yuva_var else l.filter(func(d: Array) -> bool: return d[1] != yuva_yani)
+		return _seyrelt(l if yuva_var else l.filter(func(d: Array) -> bool: return d[1] != yuva_yani), gun, gelen)
 	var r := RandomNumberGenerator.new()
 	r.seed = gun * 7
 	var sonra := gun - dalgalar.size() - 1
@@ -183,7 +190,27 @@ func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 		for i in mini(iri.z, iri.x + sonra / iri.y):
 			l.append([iri_saniye[i], (ilk if i % 2 == 0 else -ilk) if yuva_var else -yuva_yani, &"iri"])
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	return l
+	return _seyrelt(l, gun, gelen)
+
+
+## Kimsesiz gelenin geceleri (`gelen` -1): 2. geceden sonra yürüyenler eşit aralıkla eksilir.
+func _seyrelt(l: Array, gun: int, gelen: int) -> Array:
+	if yalniz_pay <= 0.0 or gelen >= 0 or gun < 2:
+		return l
+	var i := [0]
+	return l.filter(func(d: Array) -> bool:
+		if d[2] != &"yuruyen":
+			return true
+		i[0] += 1
+		return floori(i[0] * yalniz_pay) == floori((i[0] - 1) * yalniz_pay))
+
+
+## Bu gece borulardan çıkacaklar: [saniye, kaç]. `ince`: hangi ağız.
+func boru(gun: int, ince: bool) -> Array:
+	var kac: int = borular[mini(gun, borular.size()) - 1][int(ince)]
+	if gun <= boru_ilk.size():
+		return [boru_ilk[gun - 1], kac]
+	return [boru_saniye[int(ince) if gun % 2 == 1 else 1 - int(ince)], kac]
 
 
 ## Gecenin ağır yanı: ilk İri'nin geleceği yan, İri yoksa kalabalık olan. Alacakaranlıktaki işaretler buradan okur.

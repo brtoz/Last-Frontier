@@ -21,6 +21,8 @@ var sira := 0
 var yuvadan := false
 ## Baskın sırasında gündüz yerleşime yürüyen.
 var akin := false
+## Evin içindeki boru ağzından çıktı: duvarı görmez, insan kovalamaz, karargâhın kapısına yürür.
+var borudan := false
 ## Fıçıyla birlikte gitti: hurdası kalmaz.
 var patladi := false
 ## Tüküren hazırlanıyor: kalan süre. Bu sırada isabet alırsa atışı bozulur.
@@ -31,6 +33,8 @@ var _hale: Sprite2D
 var _hirilti: AudioStreamPlayer2D
 ## İri duvarı yıktı: soluklanıyor.
 var _soluk := 0.0
+## Borudan çıkan doğruluyor.
+var _dogrul := 0.0
 var _adim_yolu := 0.0
 ## Gözün yeri: (öne, yukarı).
 ## İri'nin yumrukları kalkıp inene dek geçen süre.
@@ -135,6 +139,13 @@ func belir() -> void:
 	oyun.kirinti(position + Vector2(0, -2), [Color("6b4e38"), Color("523b2b")], 6, 45.0)
 
 
+## Boru ağzından sürünüp doğrulur.
+func borudan_cik() -> void:
+	borudan = true
+	_dogrul = oyun.A.boru_dogrul
+	belir()
+
+
 func kac() -> void:
 	kaciyor = true
 
@@ -155,6 +166,10 @@ func adim(dt: float) -> void:
 		if absf(position.x - oyun.lider.position.x) > 480.0:
 			oyun.zombiler.erase(self)
 			queue_free()
+		return
+	if _dogrul > 0.0:
+		_dogrul -= dt
+		oynat(&"idle" if tur != &"kosan" else &"walk")
 		return
 	if tur == &"tukuren":
 		_tukuren(dt)
@@ -225,7 +240,7 @@ func _gece_hedef() -> float:
 	if (position.x - engel) * yan < -4.0:           # duvarın içinde kaldıysa karargâha yürür
 		engel = yan * 74.0
 		_hedef_yapi = oyun.yapilar[&"K"]
-	var av := _yakin_av(150.0, engel) if tur != &"iri" else NAN      # insan kovalamaz, yolundakine vurur
+	var av := _yakin_av(150.0, engel) if tur != &"iri" and not borudan else NAN      # insan kovalamaz, yolundakine vurur
 	if is_nan(av):
 		return engel
 	_hedef_yapi = null
@@ -327,6 +342,11 @@ func _yakin_av(menzil: float, engel: float) -> float:
 		if m < en and k.dokunulur() and (is_nan(engel) or (k.position.x - engel) * yan > -5.0):
 			en = m
 			iyi = k.position.x
+	for k in oyun.komsular:
+		var m := absf(k.position.x - position.x)
+		if m < en and k.dokunulur() and (is_nan(engel) or (k.position.x - engel) * yan > -5.0):
+			en = m
+			iyi = k.position.x
 	return iyi
 
 
@@ -334,9 +354,14 @@ func _yakin_av(menzil: float, engel: float) -> float:
 func _vur(dt: float) -> bool:
 	var l := oyun.lider
 	var lidere := l.ayakta() and absf(l.position.x - position.x) < 16.0
-	var kisi: Kisi = null
+	var kisi: Figur = null                                  # `Kisi` ya da `Komsu`
 	if not lidere:
 		for k in oyun.kisiler:
+			if k.dokunulur() and absf(k.position.x - position.x) < 14.0:
+				kisi = k
+				break
+	if not lidere and kisi == null:
+		for k in oyun.komsular:
 			if k.dokunulur() and absf(k.position.x - position.x) < 14.0:
 				kisi = k
 				break

@@ -1,13 +1,16 @@
 class_name Yoldas
 extends Figur
-## Bir bölgede bulunup sonra bizimle gelen kişi: Leyla, Kemal, ileride Selim. Nüfusa sayılmaz, vurulmaz, koltuk tutmaz.
+## Bir bölgede bulunup sonra bizimle gelen kişi: Leyla, Kemal, Selim. Nüfusa sayılmaz, vurulmaz, koltuk tutmaz.
 ## Bulunduğu bölgede kilitli bir kapının ardındadır; çıkınca eve yürür ve bildiği yapıyı öğretir (`Bolge.ogretir`).
+## Selim başkadır (`bedel.KO`): kapısı açılmaz, adamlarını bir geceliğine hurdaya verir. Yuva patlayınca akşam kendisi gelir,
+## adamları artık parasızdır; ertesi gün aracın kartını getirir (`Bolge.kart`).
 
 enum {KAPALI, YOLDA, EVDE}
 ## Görünüşü: çizim adı, kareleri ve renk payı.
-static var CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE], &"kemal": ["kemal", Resim.KEMAL, Color.WHITE]}
+static var CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE], &"kemal": ["kemal", Resim.KEMAL, Color.WHITE],
+	&"selim": ["villager", Resim.KOYLU, Color(0.72, 0.74, 0.62)]}
 ## Kampta yanında durduğu yapı ve ondan uzaklığı; yazılmayan ateşin başındadır.
-const YANI := {&"leyla": [&"RE", 72.0], &"kemal": [&"PR", 40.0]}
+const YANI := {&"leyla": [&"RE", 72.0], &"kemal": [&"PR", 40.0], &"selim": [&"ST", -30.0]}
 ## Kapıda, yoldaki durağında ve evde (öğrettiği yapı için). Sırayla söylenir; yalnız oyuncu yanındayken.
 const TANISMA: Array[StringName] = [&"kapi", &"durak", &"yapi"]
 ## Sonraki bölgelerde kendi sözleri: `Bolge.sozler` içinde `leyla`, `leyla2`, `leyla3`... Günde en çok biri.
@@ -50,7 +53,10 @@ func dogur(o: Oyun, kim: StringName, nasil: int, x: float) -> void:
 		o.manzara.lamba(_kapi, Vector2(0, -66), 62, Color("f5b75a"), 0.9)
 	if o.B.uzak_pencere.has_area():
 		o.manzara.uzak_isik_kur(o.B.uzak_pencere)
-	odeme = Odeme.yap(&"LK", o.B.bedel[&"LK"], -122, func() -> bool: return hal == KAPALI and not o.gece, _odendi)
+	if komsulu():
+		odeme = Odeme.yap(&"KO", o.B.bedel[&"KO"], -122, _komsu_acik, _komsu_odendi)
+	else:
+		odeme = Odeme.yap(&"LK", o.B.bedel[&"LK"], -122, func() -> bool: return hal == KAPALI and not o.gece, _odendi)
 	odeme.position.x = o.B.yoldas_x
 	o.add_child(odeme)
 	_kapi_ciz()
@@ -64,6 +70,78 @@ func _kapi_ciz() -> void:
 	if _kapi != null:
 		_kapi.texture = load("res://assets/%s_acik.png" % oyun.B.kapi_cizim)
 		_isik.visible = false
+
+
+## Bu bölgenin kişisi kapısını açmaz, adam verir.
+func komsulu() -> bool:
+	return oyun.B.yoldas == ad and oyun.B.bedel.has(&"KO")
+
+
+## Günde bir kez, eve yetişecek kadar vakit varken.
+func _komsu_acik() -> bool:
+	return hal == KAPALI and not oyun.gece and not oyun.yuva_yok and oyun.komsu_gunu != oyun.gun and oyun.gun_kalan() > oyun.A.komsu_son
+
+
+func _komsu_odendi() -> void:
+	oyun.olay.emit(&"odendi", &"KO")
+	oyun.ses.cal(&"demir_kapi", position.x, 1.15)
+	_kapi.texture = load("res://assets/%s_acik.png" % oyun.B.kapi_cizim)
+	create_tween().tween_callback(func() -> void:
+		if hal == KAPALI:
+			_kapi.texture = load("res://assets/%s.png" % oyun.B.kapi_cizim)
+			oyun.ses.cal(&"demir_kapi", position.x, 0.95)).set_delay(3.0)
+	oyun.komsu_gel()
+
+
+## Yuva patladı: akşam (gece patladıysa hemen) kendisi gelir, adamları her akşam parasız durur.
+func _komsu_isle() -> void:
+	if not oyun.yuva_yok or oyun.arac.gidiyor or not (oyun.gece or oyun.gun_kalan() < oyun.A.komsu_aksam):
+		return
+	if hal == KAPALI:
+		if not oyun.ece.soylenen.has(&"kapi"):              # o söz artık geçersiz
+			oyun.ece.soylenen.append(&"kapi")
+		cik()
+	if oyun.komsu_gunu != oyun.gun:
+		oyun.komsu_gel()
+
+
+## Ertesi gün kartı araca götürür; lider yanında olmasa da. Sözünü lider gelince söyler, sonra biner. true: başka iş yapmaz.
+func _kart_getir(dt: float) -> bool:
+	var arac := oyun.arac
+	if not (oyun.B.kart and komsulu() and oyun.yuva_yok) or oyun.gece or (not arac.kart and oyun.gun_kalan() < oyun.A.komsu_aksam):
+		return false
+	if arac.kart and (oyun.ece.soylenen.has(&"kart2") or oyun.gun_kalan() < oyun.A.alaca):
+		return false
+	if not git(arac.position.x + 40.0 * oyun.yy, 90.0, dt):
+		oynat(&"walk")
+		return true
+	if not arac.kart:
+		arac.kart_tak()
+	bak(signi(int(oyun.lider.position.x - position.x)))
+	oynat(&"idle")
+	if _lider_yakin(260.0):
+		if not oyun.ece.soylenen.has(&"kart"):
+			oyun.ece.soyle(&"kart", self)
+			_bekle = 4.2
+		else:
+			oyun.ece.soyle(&"kart2", self)
+			_bekle = 3.6
+	return true
+
+
+## Fıçıların altından çıkan damgayı Leyla tanır: lider oradayken yanına yürür. true: başka iş yapmaz.
+func _damga(dt: float) -> bool:
+	if ad != &"leyla" or oyun.gece or not oyun.B.sozler.has(&"damga") or oyun.ece.soylenen.has(&"damga"):
+		return false
+	var e := oyun.enkazlar[0]
+	if e.katman == e.tam or absf(oyun.lider.position.x - e.position.x) > 220.0 or oyun.gun_kalan() < 50.0 or oyun.baskin.surer():
+		return false
+	if git(e.position.x - 44.0 * oyun.yy, 105.0, dt):
+		oyun.ece.soyle(&"damga", self)
+		_bekle = 4.0
+	else:
+		oynat(&"walk")
+	return true
 
 
 func _odendi() -> void:
@@ -158,9 +236,9 @@ func _usta(dt: float) -> bool:
 	var hedef := 0.0
 	var hiz := 90.0
 	var b := oyun.baskin
-	if b.evre in [Baskin.TOPLAN, Baskin.YURU, Baskin.AGIZ]:
+	if oyun.B.kapi_isigi > 0.0 and b.evre in [Baskin.TOPLAN, Baskin.YURU, Baskin.AGIZ]:
 		hedef = b.position.x - 74.0 * oyun.yy
-	elif b.evre == Baskin.FITIL:
+	elif oyun.B.kapi_isigi > 0.0 and b.evre == Baskin.FITIL:
 		hedef = oyun.B.yuva_x - 470.0 * oyun.yy
 		hiz = oyun.A.kacis_hiz
 	elif arac.kalan > 0.0 and not oyun.gece and not b.surer() and oyun.gun_kalan() > oyun.A.isaret_ani + (absf(arac.position.x) + absf(position.x - arac.is_x())) / hiz:   # akşam işaretine yetişir
@@ -194,6 +272,10 @@ func _icerde_calis(dt: float) -> void:
 
 func adim(dt: float) -> void:
 	_bekle -= dt
+	if komsulu():
+		_komsu_isle()
+		if hal == KAPALI and not oyun.gece and _lider_yakin(170.0):   # sürgülü gözün ardından
+			oyun.ece.soyle(&"kapi")
 	if hal == KAPALI:
 		if oyun.B.kapi_calisan and oyun.B.yoldas == ad:
 			_icerde_calis(dt)
@@ -202,7 +284,9 @@ func adim(dt: float) -> void:
 	if bindi:
 		position.x = arac.position.x + 11.0 * oyun.yy
 		return
-	if arac.kapida() and oyun.yuva_yok and not oyun.gece:
+	if hal == EVDE and _bekle <= 0.0 and _kart_getir(dt):
+		return
+	if arac.kapida() and oyun.yuva_yok and not oyun.gece and (_bekle <= 0.0 or not komsulu()):
 		if git(arac.position.x + 20.0 * oyun.yy, 105.0, dt):
 			bindi = true
 			visible = false
@@ -213,6 +297,8 @@ func adim(dt: float) -> void:
 	if _bekle > 0.0:
 		return
 	if hal == YOLDA:
+		if komsulu():
+			durdu = true
 		if not durdu and (position.x - oyun.B.yoldas_durak) * signf(oyun.B.yoldas_x - oyun.B.yoldas_durak) <= 0.0:
 			durdu = true
 			if _lider_yakin(330.0) and _tanis(&"durak"):
@@ -227,6 +313,10 @@ func adim(dt: float) -> void:
 		else:
 			oynat(&"walk")
 		return
+	if _damga(dt):
+		return
+	if komsulu() and _lider_yakin(200.0) and (oyun.gece or oyun.gun_kalan() < oyun.A.komsu_aksam):
+		oyun.ece.soyle(&"parasiz", self)
 	if oyun.B.usta == ad and _usta(dt):
 		return
 	if ad == &"kemal" and oyun.isaret_vakti() and absf(position.x - evi()) < 1.0:   # ağır yanı o da duyar

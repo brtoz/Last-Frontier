@@ -42,10 +42,12 @@ func soyle(ad: StringName, kim: Node2D = null) -> void:
 		return
 	soylenen.append(ad)
 	son_soz = oyun.gecen
-	if kim is Yoldas:                                       # kendi sözü: telsizsiz, kendi ağzından
+	if kim is Yoldas and oyun.gorunur_mu(kim.position.x):   # kendi sözü: telsizsiz, kendi ağzından
 		oyun.konus.emit(oyun.B.sozler[ad], kim, false)
 		oyun.ses.cal(&"dialogue_open", kim.position.x, 1.15)
 		return
+	if kim is Yoldas:                                       # ekranda değil: telsizden
+		kim = oyun.lider
 	var y := oyun.yoldasi(oyun.B.yoldas)
 	if oyun.B.yoldasin_sozleri.has(ad) and y != null and oyun.gorunur_mu(y.position.x):
 		oyun.konus.emit(oyun.B.sozler[ad], y, false)
@@ -75,7 +77,7 @@ func _tamam(ad: StringName) -> bool:
 		&"enkaz":                                         # sökülen hurda lidere geçene dek bekler, yoksa duvara parasız gidilir
 			var sokuldu := o.enkazlar[0].katman < o.enkazlar[0].tam and not o.kisiler.any(func(k: Kisi) -> bool: return k.cep > 0)
 			return sokuldu or ((o.enkazlar[0].kalan > 0.0 or o.enkazlar[0].katman < o.enkazlar[0].tam) and o.lider.canta >= o.B.bedel[&"DE"])
-		&"yoldas": return o.yoldasi(o.B.yoldas) == null or o.yoldasi(o.B.yoldas).hal != Yoldas.KAPALI
+		&"yoldas": return o.yoldasi(o.B.yoldas) == null or o.B.bedel.has(&"KO") and (o.ece.soylenen.has(&"kapi") or o.komsu_gunu > 0) or o.yoldasi(o.B.yoldas).hal != Yoldas.KAPALI
 		&"yapi": return o.B.ogretir.all(func(y: StringName) -> bool: return o.yapilar[y].seviye > 0 or o.yapilar[y].kalan > 0.0)
 		&"duvar": return o.yapilar[&"DE"].seviye > 0 or o.yapilar[&"DE"].kalan > 0.0
 	return false

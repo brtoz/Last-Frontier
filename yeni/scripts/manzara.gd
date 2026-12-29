@@ -26,6 +26,7 @@ const KIRP := {
 	"ortam": {gok = -62, bulut = [20, 83], uzak = [40, 136], orman_uzak = [43, 163], orman_orta = [58, 213], sis = [23, 64], orman_yakin = [39, 250], zemin_ot = [5, 15], on_plan = [15, 60]},
 	"ortam_hastane": {gok = -74, bulut = [0, 144], uzak = [34, 138], orman_uzak = [19, 163], orman_orta = [26, 213], sis = [23, 64], orman_yakin = [56, 250], zemin_ot = [6, 12], on_plan = [15, 60]},
 	"ortam_kontrol": {gok = -69, bulut = [20, 83], uzak = [42, 136], orman_uzak = [48, 163], orman_orta = [53, 213], sis = [23, 64], orman_yakin = [38, 250], zemin_ot = [6, 12], on_plan = [15, 60]},
+	"ortam_sanayi": {gok = -64, bulut = [20, 83], uzak = [40, 135], orman_uzak = [7, 163], orman_orta = [69, 213], sis = [23, 64], orman_yakin = [67, 250], zemin_ot = [5, 15], on_plan = [78, 128]},
 }
 const KENAR_RENK := {&"lider": [Color("e09a55"), 0.45], &"kisi": [Color("8babd2"), 0.3], &"zombi": [Color("8fae86"), 0.32], &"tukuren": [Color("d2dc8a"), 0.6], &"iri": [Color("c98a5a"), 0.55]}
 ## Saat -> yer sisinin yoğunluğu: sabah kalın, öğlen ince, gece ayın altında soluk.

@@ -48,7 +48,7 @@ func _bekle(sn: float) -> void:
 
 func _yeni(bolge := 1) -> void:
 	if bolge > 1:
-		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = ["silah"] if bolge > 2 else [], canta = 6.0, gelenler = ["leyla"] if bolge > 2 else [], ogrenilen = ["RE"] if bolge > 2 else []}})
+		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = ["silah"] if bolge > 2 else [], canta = 6.0, gelenler = ["leyla", "kemal"].slice(0, bolge - 2) if bolge > 2 else [], ogrenilen = ["RE", "PR"].slice(0, bolge - 2) if bolge > 2 else []}})
 	ana.basla(bolge > 1)
 	o = ana.oyun
 	ana.arayuz._perde.visible = false
@@ -1168,3 +1168,130 @@ func s_olcu() -> void:
 			_lider(180, 8)
 			await _bekle(1.5)
 			await _cek("olcu_3_projektor")
+
+
+# --- 4. bölge ---
+
+func s_b4_varis() -> void:
+	_yeni(4)
+	await _bekle(0.3)
+	o.arac.position.x = o.B.arac_x + 330.0
+	await _bekle(1.2)
+
+
+func _b4(yapilar: Array, gun := 3) -> void:
+	_yeni(4)
+	await _bekle(0.2)
+	o.arac.atla()
+	await _bekle(1.6)
+	o.gun = gun
+	for a: StringName in yapilar:
+		var y := o.yapilar[a]
+		y.seviye += 1
+		if y.duvar_mi() or y is Boru:
+			y.can = y.en_cok_can()
+	for y: Yapi in o.yapilar.values():
+		y.tazele()
+
+
+func s_b4_kamyon() -> void:
+	await _b4([], 1)
+	_lider(560.0, 8, -1)
+	await _bekle(1.0)
+
+
+func s_b4_selim() -> void:
+	await _b4([&"K"], 2)
+	_lider(1230.0, 12)
+	await _bekle(1.6)
+
+
+func s_b4_agiz() -> void:
+	await _b4([&"K", &"CT", &"ST", &"DE", &"DW"], 2)
+	o._kisi_yap(-120.0, Kisi.CEKIC)
+	_lider(-230.0, 9, -1)
+	await _bekle(1.5)
+
+
+func s_b4_ev() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"KE", &"KP1", &"KP2", &"PR", &"RE"], 3)
+	_lider(200.0, 9)
+	o.komsu_gel()
+	for i in 3:
+		o.komsular[i].position.x = 330.0 - 24.0 * i
+	await _bekle(1.0)
+
+
+func s_b4_boru_gece() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"KP2", &"PR"], 3)
+	_lider(-150.0, 9, -1)
+	o._gece_basla()
+	o.t = 16.0
+	o.borular[0]._sira = [[1.0, &"yuruyen", false], [1.8, &"yuruyen", false]]
+	await _bekle(3.4)
+
+
+func s_b4_kapak_gevsek() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"KP1", &"KP2", &"PR"], 3)
+	o.borular[0].can = 0
+	o.borular[1].can = 6
+	for b in o.borular:
+		b.tazele()
+	_lider(60.0, 9)
+	await _bekle(0.6)
+
+
+func s_b4_kapak_acik() -> void:
+	await s_b4_kapak_gevsek()
+	_lider(-180.0, 0, -1)
+	await _bekle(0.6)
+
+
+func s_b4_ficilar() -> void:
+	await _b4([&"K", &"CT"], 2)
+	o.enkazlar[0].katman -= 1
+	o.enkazlar[0].tazele()
+	_lider(-900.0, 9, -1)
+	o.yoldasi(&"leyla").position.x = -860.0
+	await _bekle(2.0)
+
+
+func s_b4_yuva() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST"], 4)
+	_lider(-1950.0, 9, -1)
+	await _bekle(1.0)
+
+
+func s_b4_yuva_acik() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST"], 4)
+	_lider(-1700.0, 9, -1)
+	o.yuvayi_yik(o.B.yuva_x + 60.0)
+	await _bekle(6.0)
+	_lider(-2000.0, 9, -1)
+	await _bekle(1.0)
+
+
+func s_b4_alev() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"KP2"], 4)
+	_lider(100.0, 9)
+	o.yuvayi_yik(o.B.yuva_x + 60.0)
+	await _bekle(1.5)
+
+
+func s_b4_kart() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW"], 5)
+	o.arac.asama = 3
+	o.arac.odenen = 3
+	o.yuvayi_yik(o.B.yuva_x)
+	var s := o.yoldasi(&"selim")
+	s.cik()
+	s.hal = Yoldas.EVDE
+	s.position.x = 560.0
+	_lider(500.0, 6)
+	await _bekle(3.4)
+
+
+func s_b4_mola() -> void:
+	ana._mola({yolcular = ["silah", "silah", "cekic", "bos"], canta = 12, gelenler = ["leyla", "kemal", "selim"]}, 4)
+	o = ana.oyun
+	await _bekle(1.0)
