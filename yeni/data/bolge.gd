@@ -40,6 +40,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var yoldas_gunu: int                  ## hiç gidilmezse bu günün sabahı kendisi gelir
 @export var kapi_cizim := ""                  ## kapısı `yoldas_x`te; yanında `_isik` ve `_acik` çizimleri olur; boşsa çizilmez
 @export var kapi_calisan: bool                ## kapalıyken içeriden kaynak ışığı çakar, çekiç duyulur
+@export var kapi_baca := Vector2.ZERO         ## o kapının binasında tüten bacanın ağzı (kapıya göre); boşsa tütmez
 @export var kapi_kayma := 0.0                 ## kapı çizimin ortasından ne kadar solda
 @export var durak_sus: Dictionary[float, String]   ## `yoldas_durak` çevresindeki süsler: kayma -> çizim
 @export var uzak_pencere: Rect2               ## o kişi gelene dek yanan uzak pencere: `orman_orta` çizimindeki yeri; boşsa yoktur
@@ -68,6 +69,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var yer_sus := "dunya/sus_yer"        ## yerleşimin çiğnenmiş zemini
 @export var arac_cizim := "dunya/arac"        ## beş kare: bozuk, teker, motor, cam ve yürüyüşün ikinci karesi
 @export var arac_ek := "dunya/arac"           ## aracın içi ve camlarının ışığı: yanında `_ic` ve `_isik`
+@export var arac_parca := "dunya/arac_parca"  ## iş sürerken aracın yanında duran üç parça
 @export var arac_gelen := "dunya/arac"        ## kapıda bozulana kadarki hâli (önceki bölgeden)
 @export var hava := Color(0, 0, 0, 0)         ## uzak katmanların ve göğün ortasının çekildiği renk (açıklığı saatten gelir); saydamlığı payıdır, 0 ise 1. bölgenin havası
 @export var hava_pus := 1.0                   ## katmanların pusu bununla çarpılır: küçükse yakın orman koyu ve keskin durur
@@ -76,6 +78,8 @@ const YOL := "res://data/bolge%d.tres"
 @export var gecis: String                     ## haritanın iki ucunu kapatan sık örtü
 @export var enkaz_cizim: Array[String]        ## üç kare: tam, yarım, bitmiş; enkaz sayısı fazlaysa baştan döner
 @export var yuva_direk := ""                  ## yuvanın çevresindeki sönük ışık direkleri; yanında `_isik`
+@export var gecit_cizim := ""                 ## yıkılan yuvanın ardındaki kapı: ilk karesi kilitli, sonrakiler açılışı; araç yaklaşınca açılır
+@export var ray := ""                         ## yuvadan aracın altına kadar döşenen ray; yanında `_basi`
 @export var fici_cizim := "dunya/fici_araba"  ## iki kare; iki fıçılı bölgede yanında ikinci fıçılı `2` çizimi olur
 @export var yuva_cizim: String                ## yanında `_goz`, `_uyan` ve `_acik` çizimleri de olur
 

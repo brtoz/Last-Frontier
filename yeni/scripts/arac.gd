@@ -50,6 +50,8 @@ var _govde: Sprite2D
 var _far: Sprite2D
 var _isik: Sprite2D
 var _huzme: Sprite2D
+## Ön camdaki kart; sahibi elinden bırakınca görünür.
+var _kart: Sprite2D
 ## İş sürerken yanında duran parça.
 var _parca: Sprite2D
 var _egzoz := CPUParticles2D.new()
@@ -93,6 +95,8 @@ func kur(o: Oyun) -> void:
 	_govde = _katman(o.B.arac_cizim, 5)
 	_isik = _katman(o.B.arac_ek + "_isik")
 	o.manzara.isiksiz(_isik)
+	if o.B.kart:
+		_kart = _katman(o.B.arac_ek + "_kart")
 	_far = o.manzara.lamba(_g, Vector2(72, -18), 84, Color("f5c56a"), 0.85)
 	_huzme = Resim.dur("dunya/far_huzme")
 	_huzme.centered = false
@@ -104,7 +108,7 @@ func kur(o: Oyun) -> void:
 	_g.add_child(_huzme)
 	_gece_isik = o.manzara.lamba(_g, Vector2(-9, -41), 45, Color("f5a942"), 0.75)
 	_gece_isik.visible = false
-	_parca = Resim.dur("dunya/arac_parca", 3)
+	_parca = Resim.dur(o.B.arac_parca, 3)
 	_parca.position = Vector2(-90, 1)                       # öbür yanında sandık durur
 	_parca.z_index = 3
 	_g.add_child(_parca)
@@ -197,6 +201,14 @@ func kart_tak() -> void:
 	if calisir():
 		_hazir()
 	tazele()
+
+
+## Kart sahibinin elinde değil, camda.
+func kart_camda() -> bool:
+	if not kart or geliyor:
+		return false
+	var s := oyun.yoldasi(oyun.B.yoldas)
+	return s == null or s.bindi or absf(s.position.x - position.x) > 60.0 or oyun.ece.soylenen.has(&"kart2")
 
 
 ## Yolcuya yer araç kapıya gelmeden de verilir: araç kapıda bozuksa ya da onu usta getirecekse.
@@ -615,7 +627,10 @@ func _physics_process(dt: float) -> void:
 	position.x = move_toward(position.x, hedef, _hiz * dt)
 	var once := _yol
 	_yol += _hiz * dt
-	if gidiyor and int(_yol / 34.0) != int(once / 34.0):
+	if oyun.B.ray != "":
+		if int(_yol / 64.0) != int(once / 64.0):            # demir teker ek yerinden geçer
+			oyun.ses.cal(&"ray", position.x, oyun.zar.randf_range(0.95, 1.05) if gidiyor else 1.0)
+	elif gidiyor and int(_yol / 34.0) != int(once / 34.0):
 		oyun.kirinti(Vector2(position.x - 50.0 * oyun.yy, -1), [Color("87664a"), Color("6b4e38")], 4, 46.0)
 	_govde.frame = 3 + int(_yol / 7.0) % 2
 	if kapida():
@@ -650,6 +665,11 @@ func _kasa(dt: float) -> void:
 		y = 1.0
 	for s: Sprite2D in [_govde, _ic, _isik]:
 		s.position.y = y
+	if _kart != null:
+		_kart.position.y = y
+		if _kart.visible != kart_camda():
+			_kart.visible = not _kart.visible
+			_sars = 0.12
 	for b in _baslar:
 		b.offset.y = y - 2.0
 

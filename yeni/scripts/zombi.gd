@@ -144,6 +144,11 @@ func borudan_cik() -> void:
 	borudan = true
 	_dogrul = oyun.A.boru_dogrul
 	belir()
+	bak(-signi(int(position.x)))
+	cizim.position = Vector2(-18.0 * yon, -13.0)            # ağızdan başı önde uzanır, yere iner, doğrulur
+	cizim.stop()
+	cizim.animation = &"death"
+	cizim.frame = 5
 
 
 func kac() -> void:
@@ -169,7 +174,12 @@ func adim(dt: float) -> void:
 		return
 	if _dogrul > 0.0:
 		_dogrul -= dt
-		oynat(&"idle" if tur != &"kosan" else &"walk")
+		var pay := 1.0 - _dogrul / oyun.A.boru_dogrul         # yere serilişin tersi: aynı çizimler sondan başa
+		cizim.position.y = -13.0 * maxf(0.0, 1.0 - pay * 3.0)
+		cizim.frame = clampi(5 - int((pay - 0.3) * 8.0), 0, 5)
+		if _dogrul <= 0.0:
+			cizim.position.y = 0.0
+			oynat(&"walk")
 		return
 	if tur == &"tukuren":
 		_tukuren(dt)

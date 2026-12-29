@@ -13,6 +13,9 @@ var _haber := INF
 var _vurus := 0
 var _goz: Sprite2D
 var _sars := 0.0
+var _agiz: Sprite2D
+## Çıkmadan önce borunun içinden gelen sürtünme duyuldu.
+var _surttu := false
 
 
 func kur(o: Oyun, ad: StringName) -> void:
@@ -20,6 +23,7 @@ func kur(o: Oyun, ad: StringName) -> void:
 	var cizim := "dunya/sny_boru_%s" % ("ince" if ince() else "kalin")
 	var bak := -1 if position.x > 0.0 else 1                 # ağzı karargâha bakar
 	var agiz := Resim.dur(cizim)
+	_agiz = agiz
 	_goz = Resim.dur(cizim + "_goz")
 	_goz.visible = false
 	o.manzara.isiksiz(_goz)
@@ -100,7 +104,8 @@ func _physics_process(dt: float) -> void:
 		_vurus += 1
 		_haber = 0.55 if _vurus < 3 else INF
 		_vurus = _vurus % 3
-		_ses(&"demir_kapi", 0.62)
+		_ses(&"boru_vur", 0.8 if not ince() else 1.05)
+		_sars = 0.14
 		oyun.kirinti(position + Vector2(18.0 * -signf(position.x), -34), [Color("a65a33"), Color("7a3f26")], 6, 26.0)
 		oyun.olay.emit(&"boru_ses", kimlik)
 		if oyun.gun == 1:
@@ -113,11 +118,18 @@ func _physics_process(dt: float) -> void:
 				_zorlayan.append([q[1], oyun.A.kapak_vurus, 0.0, q[2]])
 			else:
 				_cikar(q[1], q[2])
-	_goz.visible = not kapali() and _sira.any(func(q: Array) -> bool: return q[0] < 1.2)
+	var geliyor := _sira.any(func(q: Array) -> bool: return q[0] < 1.2)
+	_goz.visible = not kapali() and geliyor
+	if geliyor and not _surttu:                             # içinden sürtünerek gelir: ağız titrer, pas dökülür
+		_ses(&"boru_surt", 0.9 if not ince() else 1.15)
+		oyun.kirinti(position + Vector2(18.0 * -signf(position.x), -34), [Color("6b4e38"), Color("54382a")], 5, 16.0)
+	_surttu = geliyor
+	_agiz.position.x = float(int(oyun.gecen * 24.0) % 2) if geliyor and fmod(oyun.gecen, 0.5) < 0.3 else 0.0
 	_zorla(dt)
 	if _sars > 0.0:
 		_sars -= dt
 		_ana.position.y = 1.0 - (2.0 if _sars > 0.06 else 0.0)
+		_agiz.position.y = 1.0 - (1.0 if _sars > 0.06 else 0.0)
 	if oyun.gun >= 2 and not oyun.gece and absf(oyun.lider.position.x - position.x) < 80.0 and oyun.yapi_acik(self):
 		oyun.ece.soyle(&"iki_agiz", oyun.yoldasi(oyun.B.usta))
 
@@ -135,10 +147,10 @@ func _zorla(dt: float) -> void:
 		z[2] = oyun.A.vurus_ara
 		can -= 1
 		_sars = 0.12
-		_ses(&"melee_hit", 0.7)
+		_ses(&"kapak_vur", 0.9 if not ince() else 1.15)
 		oyun.kirinti(position + Vector2(18.0 * -signf(position.x), -22), [Color("a65a33"), Color("8f8a80")], 3, 40.0)
 		if can == oyun.A.kapak_gevsek - 1 or can == 0:      # cıvata düşer, sonra menteşesinden sarkar
-			_ses(&"parca", 0.8)
+			_ses(&"kapak_kop", 1.0)
 			tazele()
 		if can == 0:
 			oyun.toz(position.x)
@@ -164,10 +176,11 @@ func bitir(k: Kisi) -> void:
 func alevlen() -> void:
 	sus()
 	var agiz := position + Vector2(20.0 * -signf(position.x), -20)
-	oyun.efekt(&"patlama_b", agiz + Vector2(0, -26), 10, 13)
-	oyun.kirinti(agiz, [Color("f5c542"), Color("c4652d")], 18, 190.0, 2.0, 0.9)
-	oyun._duman(agiz, 12, 3.0, 8.0, 2.2, 0.55)
-	oyun.ses.cal(&"patlama", position.x, 1.5).volume_db = -9.0
+	var yan := -signf(position.x)
+	oyun.efekt(&"boru_alev", position + Vector2((10.0 + 50.0) * yan, -28), 9, 11).flip_h = yan > 0.0
+	oyun.kirinti(agiz, [Color("f5c542"), Color("c4652d")], 14, 150.0, 1.0, 0.8)
+	oyun._duman(agiz, 8, 2.6, 8.0, 1.2, 0.45)
+	oyun.ses.cal(&"boru_alev", position.x)
 	if seviye > 0:
 		can = 0
 		var tw := create_tween()

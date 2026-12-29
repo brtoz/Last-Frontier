@@ -27,7 +27,7 @@ Yazıyla değil, görülen bir şeyle ve tek cümleyle.
 | 1 | Hepsi (oyunda) | |
 | 2 | Hepsi (oyunda) | |
 | 3 | Hepsi (oyunda) | |
-| 4 | Oyunda; Selim, adamları ve ev yer tutucudur | Selim ve adamları, ray ve ray tekerleri, kapının açılışı |
+| 4 | Oyunda; görünüş ve sesler tamam, sesler dinlenmedi | - |
 | 5 | Yer altı salonu, tesis girişi, sığınak kapısı, Denek 0, jeneratör | Yayın direği |
 
 Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telleri, çitler ve süs kalabalığı çıkar, boşluk kalır.

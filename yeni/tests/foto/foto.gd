@@ -1142,11 +1142,13 @@ func s_b3_kayip() -> void:
 
 ## Aynı kadro ve aynı yer, üç bölgede: kare süresi karşılaştırması (`olc=1`).
 func s_olcu() -> void:
-	for b in 3:
+	for b in 4:
 		if b == 1:
 			await _b2()
 		elif b == 2:
 			await _b3()
+		elif b == 3:
+			await _b4([])
 		_kur([&"K", &"K", &"CT", &"ST", &"DE", &"DW"])
 		for k: Kisi in o.kisiler.duplicate():
 			o.kisiler.erase(k)
@@ -1154,7 +1156,7 @@ func s_olcu() -> void:
 		for i in 3:
 			_kisi([Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH][i], 60.0 + 40.0 * i)
 		_lider(30, 8)
-		_ece(60, 6 if b == 0 else 3)
+		_ece(60, 6 if b == 0 else mini(3, o.ece.adimlar.size() - 1))
 		_saat(2, 0.4)
 		await _bekle(1.5)
 		await _cek("olcu_%d_gunduz" % (b + 1))
@@ -1168,6 +1170,20 @@ func s_olcu() -> void:
 			_lider(180, 8)
 			await _bekle(1.5)
 			await _cek("olcu_3_projektor")
+		elif b == 3:                                        # dört yenilik bir arada
+			_kur([&"PR"])                                    # önce 3. bölgenin ağır hâliyle aynı takım
+			for x: float in [420.0, 480.0]:
+				o.zombi_yap(x, &"iri")
+			_lider(180, 8)
+			await _bekle(1.5)
+			await _cek("olcu_4_projektor")
+			_kur([&"RE", &"KP2"])
+			o.komsu_gel()
+			for i in 3:
+				o.komsular[i].position.x = 300.0 - 24.0 * i
+			o.borular[1]._zorlayan = [[&"yuruyen", 30, 0.6, false]]
+			await _bekle(1.5)
+			await _cek("olcu_4_hepsi")
 
 
 # --- 4. bölge ---
@@ -1182,6 +1198,7 @@ func s_b4_varis() -> void:
 func _b4(yapilar: Array, gun := 3) -> void:
 	_yeni(4)
 	await _bekle(0.2)
+	o.ece.soylenen.append_array([&"acilis", &"vardik"])
 	o.arac.atla()
 	await _bekle(1.6)
 	o.gun = gun
@@ -1275,7 +1292,9 @@ func s_b4_alev() -> void:
 	await _b4([&"K", &"K", &"CT", &"ST", &"KP2"], 4)
 	_lider(100.0, 9)
 	o.yuvayi_yik(o.B.yuva_x + 60.0)
-	await _bekle(1.5)
+	for i in 4:
+		await _bekle(1.0 if i == 0 else 0.15)
+		await _cek("b4_alev_%d" % i)
 
 
 func s_b4_kart() -> void:
@@ -1294,4 +1313,141 @@ func s_b4_kart() -> void:
 func s_b4_mola() -> void:
 	ana._mola({yolcular = ["silah", "silah", "cekic", "bos"], canta = 12, gelenler = ["leyla", "kemal", "selim"]}, 4)
 	o = ana.oyun
+	await _bekle(1.0)
+
+
+## Adamlar kapıdan çıkarken, sabah dönerken (el sallayan ve kapıya giren).
+func s_b4_komsu_cikis() -> void:
+	await _b4([&"K", &"CT", &"ST", &"DE", &"DW"], 2)
+	_lider(1180.0, 12)
+	o.yoldasi(&"selim")._komsu_odendi()
+	await _bekle(0.75)
+
+
+func s_b4_komsu_veda() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"DE", &"DW", &"PR"], 3)
+	_lider(430.0, 6)
+	o.komsu_gel()
+	o.komsu_gunu = 3
+	for i in 3:
+		o.komsular[i].position.x = 470.0 - 24.0 * i
+	await _bekle(0.3)
+	o.komsu_gunu = 2
+	await _bekle(0.5)
+
+
+func s_b4_komsu_donus() -> void:
+	await _b4([&"K", &"CT", &"ST"], 3)
+	_lider(1150.0, 6)
+	o.komsu_gel()
+	for i in 3:
+		o.komsular[i].position.x = 1235.0 - 24.0 * i
+	o.komsu_gunu = 2
+	await _bekle(0.35)
+
+
+## Dört yenilik bir arada: revirde yatan, projektör batıya bakar, komşular doğuda, bir kapak zorlanıyor.
+func _b4_hepsi() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"DE", &"DW", &"KE", &"KP1", &"KP2", &"PR", &"RE"], 4)
+	for v: Array in [[Kisi.CEKIC, 60.0, 1], [Kisi.SILAH, -370.0, -1], [Kisi.SILAH, 470.0, 1], [Kisi.SILAH, 455.0, 1]]:
+		_kisi(v[0], v[1], v[2])
+	_ece(20, o.ece.adimlar.size() - 1)
+	o.komsu_gel()
+	for i in 3:
+		o.komsular[i].position.x = 420.0 - 24.0 * i
+	_gece(4, 30.0)
+	o.komsu_yan = 1
+	o.projektor.cevir(-1)
+
+
+func s_b4_hepsi_dogu() -> void:
+	await _b4_hepsi()
+	_lider(330.0, 9)
+	for x: float in [560.0, 610.0]:
+		o.zombi_yap(x, &"yuruyen")
+	o.borular[1]._zorlayan = [[&"kosan", 6, 0.6, false]]
+	await _bekle(1.3)
+
+
+func s_b4_hepsi_bati() -> void:
+	await _b4_hepsi()
+	_lider(-130.0, 9, -1)
+	for x: float in [-500.0, -540.0]:
+		o.zombi_yap(x, &"yuruyen")
+	o.borular[0].can = 6
+	o.borular[0].tazele()
+	o.borular[0]._zorlayan = [[&"yuruyen", 9, 0.6, false]]
+	await _bekle(1.3)
+
+
+## Ağızdan sürünerek çıkış: yere inerken ve doğrulurken.
+func s_b4_surunme() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW"], 3)
+	_lider(-120.0, 9, -1)
+	o._gece_basla()
+	o.t = 16.0
+	o.borular[0]._sira = [[0.7, &"yuruyen", false], [1.15, &"yuruyen", false]]
+	await _bekle(1.45)
+
+
+func s_b4_agiz_goz() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW"], 3)
+	_lider(200.0, 9)
+	o._gece_basla()
+	o.t = 16.0
+	o.borular[1]._sira = [[1.0, &"kosan", false]]
+	await _bekle(0.6)
+
+
+## Gidiş: rayda, kapı açılırken ve ışığın önünde.
+func _b4_gidis(x: float) -> void:
+	await _b4([&"K", &"K", &"CT", &"ST", &"DE", &"DW"], 5)
+	o.yuva_yok = true
+	o._yuva_ciz()
+	o.arac.asama = 3
+	o.arac.odenen = 3
+	o.arac.kart = true
+	o.arac.yolcular.assign([&"silah", &"cekic", &"bos"])
+	o.yola_cik()
+	await _bekle(1.3)
+	o.arac.position.x = x
+
+
+func s_b4_gidis_ray() -> void:
+	await _b4_gidis(150.0)
+	await _bekle(0.6)
+
+
+func s_b4_gidis_kapi() -> void:
+	await _b4_gidis(-1400.0)
+	for kare in [1, 3, 5]:                                  # kilit yeşile döner, aralanır, açılır
+		while o._gecit.frame < kare:
+			await get_tree().process_frame
+		await _cek("b4_gidis_kapi_%d" % kare)
+
+
+func s_b4_gidis_isik() -> void:
+	await _b4_gidis(-1740.0)
+	while o.arac.position.x > -2025.0:
+		await get_tree().process_frame
+
+
+func s_b4_onarim() -> void:
+	await _b4([&"K", &"K", &"CT", &"ST"], 3)
+	_lider(500.0, 9)
+	o.arac.asama = 1
+	o.arac.odenen = 2
+	o.arac.siradaki()
+	await _bekle(4.0)
+
+
+func s_b4_kamp() -> void:
+	await _b4([], 1)
+	_lider(-60.0, 6, -1)
+	await _bekle(1.0)
+
+
+func s_b4_kulube() -> void:
+	await _b4([&"K", &"CT"], 2)
+	_lider(20.0, 6)
 	await _bekle(1.0)

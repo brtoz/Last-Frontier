@@ -2565,3 +2565,30 @@ func test_bolge4_sozleri_kisa() -> void:
 	yerler.sort()
 	for i in yerler.size() - 1:
 		dogru(yerler[i + 1] - yerler[i] >= 74.0, "yapılar arası %d" % yerler[i])
+
+
+## Görünüş kuralları etkilemez: kart yalnız elden bırakılınca camda; kapı araç yaklaşınca açılır; adamlar evden birer birer belirir; borudan çıkan yatarak başlar.
+func test_b4_gorunus() -> void:
+	await _bolge4()
+	var s := o.yoldasi(&"selim")
+	dogru(not o.arac.kart_camda(), "kart yokken cam boş")
+	o.arac.kart = true
+	s.position.x = o.arac.position.x + 40.0 * o.yy
+	dogru(not o.arac.kart_camda(), "sözü bitmeden kart Selim'in elinde")
+	o.ece.soylenen.append(&"kart2")
+	dogru(o.arac.kart_camda(), "sözü bitince camda")
+	o.komsu_gel()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	dogru(o.komsular[2].cizim.modulate.a < 0.5, "sonuncu daha kapının karanlığında")
+	dogru(await olana_dek(func() -> bool: return o.komsular.all(func(k: Komsu) -> bool: return k.cizim.modulate.a >= 1.0), 4.0), "üçü de çıkar")
+	var z := o.zombi_yap(-100.0, &"yuruyen")
+	z.borudan_cik()
+	esit(z.cizim.animation, &"death", "yerden doğrulur")
+	dogru(await olana_dek(func() -> bool: return z.cizim.animation == &"walk" and z.cizim.position.y == 0.0, 2.0), "sonra yürür")
+	o.yuva_yok = true
+	o._yuva_ciz()
+	esit(o._gecit.frame, 0, "yer altı kapısı kilitli")
+	o.yola_cik()
+	o.arac.position.x = o.B.yuva_x + 340.0
+	dogru(await olana_dek(func() -> bool: return o._gecit.frame == 6, 4.0), "araç yaklaşınca açılır")

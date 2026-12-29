@@ -98,6 +98,9 @@ var _agir := [0, false, 0]
 var _isaret := 0
 ## Yuvanın çevresindeki eski ışık direklerinin yanan kısmı.
 var _direkler: Array[Sprite2D] = []
+## Yıkılan yuvanın ardındaki kapı (`Bolge.gecit_cizim`) ve ışığı.
+var _gecit: Sprite2D
+var _gecit_isigi: Sprite2D
 
 
 func _ready() -> void:
@@ -256,6 +259,13 @@ func _yerleri_kur() -> void:
 	for x: float in B.kamp:
 		_sus("dunya/kamp_cadir", x - 86.0, -5)
 		_sus("dunya/sus_ates", x + 2.0, -4)
+	if B.ray != "":
+		var ray := _sus(B.ray, (B.yuva_x + B.arac_x) * 0.5 + 40.0 * -yy, -7)
+		ray.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		ray.region_enabled = true
+		ray.region_rect = Rect2(0, 0, absf(B.arac_x - B.yuva_x) + 80.0, ray.texture.get_height())
+		ray.position.y = 2.0 + ray.texture.get_height()
+		_sus(B.ray + "_basi", B.arac_x - 118.0 * yy, -7).flip_h = yy > 0
 	arac.kur(self)
 	add_child(arac)
 	if B.yuva_direk != "":
@@ -1293,7 +1303,30 @@ func _yuva_ciz() -> void:
 	_goz_uyanik.visible = false
 	var iz := _sus("dunya/yanik", B.yuva_x - 24.0 * yy, -8)
 	iz.position.y = 22
+	if B.gecit_cizim != "":
+		_gecit = Resim.dur(B.gecit_cizim, 7)
+		_gecit.position = Vector2(B.yuva_x - 7.0 * yy, 3)
+		_gecit.flip_h = yy < 0
+		_gecit.z_index = -5
+		add_child(_gecit)
+		_gecit_isigi = manzara.lamba(_gecit, Vector2(0, -38), 104, Color("dcebf2"), 0.0)
+		manzara.hep_yak(_gecit_isigi)
 	baskin.bayrak_koy.call_deferred()
+
+
+## Araç yaklaştı: kart okunur, kilidin ışığı yeşile döner, kapı iki yana çekilir; aralıktan soğuk beyaz ışık vurur.
+func _gecidi_ac() -> void:
+	ses.cal(&"gecit", B.yuva_x + 200.0 * -yy)
+	_gecit.frame = 1
+	manzara.isiksiz(_gecit)
+	var tw := create_tween()
+	tw.tween_interval(0.45)
+	for i in 5:
+		tw.tween_callback(func() -> void:
+			_gecit.frame = i + 2
+			manzara.lamba_gucu(_gecit_isigi, 0.3 * (i + 1)))
+		tw.tween_interval(0.22)
+	olay.emit(&"gecit", &"")
 
 
 ## Ateş topu, savrulan toprak ve taş, yerde açılan toz, yükselen duman, bir süre yanan parçalar.
@@ -1436,6 +1469,11 @@ func _gidis() -> void:
 		ece.soyle(&"veda")
 	if arac.position.x * yy > 1300.0:
 		ece.soyle(&"yolda")
+	if _gecit != null:
+		var uzak := absf(B.yuva_x - arac.position.x)
+		if _gecit.frame == 0 and uzak < 370.0:
+			_gecidi_ac()
+		arac.modulate = Color.WHITE.lerp(Color(0.34, 0.38, 0.44), clampf((260.0 - uzak) / 180.0, 0.0, 1.0))   # ışığın önünde karaltı
 	if arac.position.x * yy >= B.cikis_x * yy:
 		bitti = true
 		kapandi.emit()

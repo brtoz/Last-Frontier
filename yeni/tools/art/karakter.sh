@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Köylü, Ece, Leyla, Kemal, Tüküren ve İri şeritlerini üretir (Pixelbolt; ilk çalıştırmada ağ ister). Kök çizim araçları bir geçici kopyada
-# genişletilir, kök dosyalar değişmez. Çıktı: yeni/assets/karakter/{villager,ece,leyla,kemal,spitter,brute}_<anim>.png  (karakter.sh [ad ...]; boşsa hepsi)
+# Köylü, Ece, Leyla, Kemal, Selim, komşu silahlı, Tüküren ve İri şeritlerini üretir (Pixelbolt; ilk çalıştırmada ağ ister). Kök çizim araçları bir geçici kopyada
+# genişletilir, kök dosyalar değişmez. Çıktı: yeni/assets/karakter/{villager,ece,leyla,kemal,selim,komsu,spitter,brute}_<anim>.png  (karakter.sh [ad ...]; boşsa hepsi)
 set -euo pipefail
 BURASI="$(cd "$(dirname "$0")" && pwd)"; KOK="$(cd "$BURASI/../../.." && pwd)"
 IS="$(mktemp -d)"; trap 'rm -rf "$IS"' EXIT
@@ -17,11 +17,11 @@ k = s.index('export function buildAll')
 s = s[:k] + g + open(ek).read() + '\n' + s[k:]
 open(y, 'w').write(s)
 p = d + '/karakter_paketle.mjs'; s = open(p).read()
-s = s.replace('player: "player",', 'player: "player", villager: "villager", ece: "ece", leyla: "leyla", kemal: "kemal", iri: "iri",')
+s = s.replace('player: "player",', 'player: "player", villager: "villager", ece: "ece", leyla: "leyla", kemal: "kemal", iri: "iri", selim: "selim", komsu: "komsu",')
 i = s.index('\tfor (const r of rows) {'); j = s.index('\treturn report;', i)   # önizleme gif'i gerekmez
 open(p, 'w').write(s[:i] + s[j:])
 P
-[ $# -gt 0 ] || set -- villager ece leyla kemal spitter iri
+[ $# -gt 0 ] || set -- villager ece leyla kemal spitter iri selim komsu
 "$IS/tools/art/build_karakter.sh" "$@"
 mkdir -p "$KOK/yeni/assets/karakter"
 for a in "$@"; do
@@ -30,3 +30,4 @@ for a in "$@"; do
 	done
 done
 case " $* " in *" leyla "*|*" spitter "*) python3 "$BURASI/hastane.py" --rotus ;; esac   # önlük, bileklik, kesenin ışığı
+case " $* " in *" selim "*) python3 "$BURASI/sanayi.py" --rotus ;; *" komsu "*) python3 "$BURASI/sanayi.py" ;; esac   # uzattığı kart, el sallama

@@ -690,9 +690,21 @@ Yerleşimin içinde iki boru ağzı vardır: **kalın** (x=-244, batı, yürüye
 Sürüm 3 kalır. Eklenenler: `komsu` (tutulduğu gün, yanı, yerleri), `arac` listesinin sonunda kart, zombi satırının sonunda borudan çıktığı. Kapağın dayanımı öteki yapılarla aynı yerdedir. **2.3.0'ın 3. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Gidişte 5. bölgeye giriş yazılır: `gelenler = ["leyla", "kemal", "selim"]`, `ogrenilen = ["RE", "PR", "KP"]`, `kart = true`. "Devamı gelecek." bu bölgenin sonundadır; mola ufkunda aralık kapının beyaz ışığı vardır.
 
 ### Görünüş ve ses
-Üreten: `tools/art/sanayi.py` (kökteki sanayi çizimlerinden). Uzak katmandan fabrika ve silolar çıkarıldı: Selim'in fabrikası ve yuvanın siloları tektir. Ekranlar: `tests/foto`, `sahne=b4_`.
+Piksel dili 17. bölümdekidir. İlk bakışta ayıran dört şey: **ufku boydan boya kesen boru yolu, testere dişli çatılar, silolar ve doğuya yatan turuncu duman**. Ağaçlar yapraksız ve ince, ot hardal sarısı, tuğla kiremit değil is rengidir; havada kül uçar. Parlak turuncu yalnız insanda, ateşte ve amblemdedir, dumanın turuncusu tozludur.
 
-**Yer tutan çizimler:** Selim köylü bedeninin, adamları silahlı bedeninin boyanmışıdır; ev 3. bölgenin evidir; kamyonun ray tekerleri ve yerdeki ray çizilmedi; giderken kapının açılması canlandırılmadı. Bütün sesler eski seslerden seçildi ve **kulakla dinlenmedi**.
+- **Ev** eski kantar binasıdır: tuğla, arduvaz çatı, alnında ibresi duran kadran; gece kadran yanar.
+- **Selim:** kırklarında, siyah saç ve kısa sakal, haki kazak, koyu yelek. Durur, yürür, oturur, kartı uzatır. Kart sözü bitene dek elindedir, sonra **kamyonun ön camında** beyaz durur ve yolda da görünür.
+- **Selim'in fabrikası** haritadaki tek canlı bacadır; dumanı uzaktan görünür. Kapıda turuncu bez asılıdır, içerisi sıcak ışıktır.
+- **Adamları** siyah bere, toprak rengi kaban ve kolda turuncu bez taşır; bizimkiler mavi ve miğferlidir. Gece küçük fenerleri yanar. Kapının karanlığından birer birer çıkarlar; sabah lider ekrandaysa el sallar, kapı aralanınca içeri girip kaybolurlar.
+- **Boru ağzı:** açıkken kara, haberde sürtünme sesiyle titrer, pas döker ve içinde gözler yanar. Kapak sağlamken sönük kurşun rengidir; yarının altında cıvatası düşer ve yamulur; bitince menteşesinden sarkar. Patlamada ağızdan yatay alev uzanır ve kopar.
+- **Borudan çıkan** karaltı olarak yatarak iner, sonra doğrulur (yere serilişin çizimleri sondan başa). Süresi ve kuralı aynıdır.
+- **Yuva** siloların altındaki tuğla kemerdir; patlayınca beton ve amblemli kapı ortaya çıkar. **Ray** oradan kamyonun altına uzanır.
+- **Kamyon** onarıldıkça takozdan inip ray tekeri, demir burun ve far alır. **Gidişte** kapının kilidi yeşile döner, kapı iki yana çekilir, soğuk beyaz ışık vurur; kamyon ışığın önünde kararır ve ekran orada kapanır (`cikis_x` -2070).
+- **Dördü bir arada** (revir, projektör, kapak, komşu): projektör ve komşu iki ayrı yana baktığı için parlak yer tektir; kapak gece parlamaz.
+- **Sesler:** boruya üç vuruş, içinden sürtünme, kapağa vuruş, kapağın kopması, sürgülü göz, rayın ek yeri, borudan alev, yer altı kapısı; gündüz rüzgârın altında uzak hangar uğultusu. Hepsi `ses.sh` içinde üretilir. Süre ve düzeyleri ölçüldü, **kulakla dinlenmedi**.
+- **Kare süresi** (aynı koşuda, 1280x720, yazılımsal çizim, üç ölçümün en iyisi; bölge 1, 2, 3, 4): gündüz 18,3 / 15,9 / 16,3 / 19,1 ms, gece 20,2 / 21,8 / 21,2 / 25,0 ms; projektör ve iki İri 3. bölgede 24,2, burada 23,6 ms. Bölgelerin sırası değiştirilince gündüz ve gece farkı ölçüm oynamasının (yaklaşık 3 ms) içinde kaldı. Dördü bir arada 26,8 ms; fazlalığın çoğu 2. bölgeden gelen revirin ışığıdır. Telefonda ölçülmedi.
+
+Bölgeye özgü çizim alanları (`gecit_cizim`, `ray`, `kapi_baca`, `arac_parca`) boş ya da varsayılan bırakan bölge değişmez. Üreten: `tools/art/sanayi.py`, `karakter.sh selim komsu`, `ses.sh`. Ekranlar: `tests/foto`, `sahne=b4_`.
 
 ### Ölçüm
 Ölçen `tests/surucu`; girişler 3. bölge ölçümünün 78 gerçek çıkışıdır. Telefonda denenmedi.

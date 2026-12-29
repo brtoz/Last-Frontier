@@ -321,3 +321,97 @@ BUILDERS.iri = () => {
 	zombieDeath(src, rig, A.death, 9, { head: 84 });
 	return { cat: "zombies", src };
 };
+
+// Selim: kırklarında; kısa siyah saç, kısa kara sakal; dik yakalı haki kazak üstünde koyu yelek. Elinde bir şey taşımaz; kartı yalnız uzatırken görünür.
+ANIM.selim = { idle: [4, 5, true], walk: [6, 10, true], point: [4, 6, false], sit: [2, 2, true] };
+UNIT_ROLES.selim = {
+	pal: { i: "#4d4a34", j: "#70694a", l: "#968c66", p: "#2a2a2e", q: "#3e3e43", o: "#56565b", g: "#26282b", h: "#393c40", n: "#54585b", a: "#e6e0cc", A: "#fffbea",
+		D: "#0e0d10", d: "#1d1b1f", e: "#2d2a2e", f: "#403b3e", F: "#5a5355", x: "#6e432c", y: "#a56e4b", z: "#ca946c", Z: "#dfb088" },
+	extraRamps: [["g", "h", "n"], ["a", "A"]], tool: null, height: 31,
+	head: grid([
+		".....DDDDDDD",
+		"...DDeefffeeDD",
+		"..DdeefffFffeeD",
+		".DddeeefffffeedD",
+		".DdddeeeeeffeedD",
+		".DddeeeyyzzzzedD",
+		".DddeyyyzzzzzzX",
+		".DdeyyzzdddzdddX",
+		".DdxyyzzzEzzzEzX",
+		".DdxxyyzzzzzzzZX",
+		".DdddyyzzzzzzzX",
+		"..DdddeyddddddX",
+		"..DddddeddxxddD",
+		"...DddddeddddD",
+		"....DDddddddD",
+		"......DDDDDD",
+	], 16),
+};
+BUILDERS.selim = () => {
+	const { src, rig } = govde("villager", { ...UNIT_ROLES.selim, extraRamps: UNIT_ROLES.selim.extraRamps }, "selim");
+	src.parts.jacket.rows = [                                // önü açık koyu yelek; kollar ve yaka kazağın
+		"...IIjlljljI...",
+		".UUghIjllIhnUU.",
+		"UgghhUjllUhhnnU",
+		"UgghhUjllUhhnnU",
+		"UgghhhUjjUhhnnU",
+		"UgghhhUjjUhhnnU",
+		"UgghhhUjjUhhnnU",
+		"UgghhhUjjUhhnnU",
+		"UggghhUjjUhhhnU",
+		"UggghhUjjUhhhnU",
+		"UggghhUjjUhhhhU",
+		"UUUUUUUjjUUUUUU",
+		".IiiijjjjjjjjI.",
+	];
+	const A = ANIM.selim;
+	motion(src, "idle", A.idle, { template: "idle" });
+	motion(src, "walk", A.walk, { template: "walk", speed: 33, stride: 13, lift: 3, bob: 1 });
+	const uzat = (u, f) => [{ chest: 270, nearUpper: u, nearFore: f }, {}];
+	authored(src, rig, "point", A.point, [uzat(-215, -40), uzat(-252, -26), uzat(-264, -14), uzat(-262, -15)]);
+	const otur = (n) => [{ chest: 278 + n, nearThigh: -28, nearShin: 88, farThigh: -18, farShin: 78, nearBoot: -60, farBoot: -60,
+		nearUpper: -226, nearFore: -30, farUpper: -232, farFore: -30 }, { dy: 9 }];
+	authored(src, rig, "sit", A.sit, [otur(0), otur(2)]);
+	return { cat: "units", src };
+};
+
+// Selim'in silahlısı: bizimkinin duruşu; miğfer yerine koyu bere, mavi yerine toprak rengi uzun kaban, kolunda turuncu bez.
+ANIM.komsu = { idle: [4, 5, true], walk: [6, 10, true], attack: [6, 12, false], injured: [2, 6, false] };
+UNIT_ROLES.komsu = {
+	pal: { i: "#3f2f25", j: "#614836", l: "#84654b", p: "#2b2725", q: "#403935", o: "#594f48", g: "#17181b", h: "#292a2f", n: "#43444a", m: "#3b4650", M: "#7f93a0", s: "#b0501f", t: "#ee8a3a",
+		D: "#1b1210", d: "#33231d", e: "#4b352a", f: "#63483a", F: "#7d5f4d" },
+	extraRamps: [["g", "h", "n"], ["s", "t"]], tool: RIFLE, height: 32,
+	head: grid([
+		"................",
+		"...UUUUUUUU",
+		".UUghhhnnnhUU",
+		"UgghhhhhnnnhhUU",
+		"UggghhhhhhhhhhhU",
+		".UUgggghhhhhhUU",
+		".DUUUUUUUUUUUU",
+		".DdeyyyzzzzzzX",
+		".DdeyyzzdddzdX",
+		".DdxyyzzzEzzzzX",
+		".DdxyyzzzzzzzZX",
+		".DdxyyzzzzzzzX",
+		"..DxyyyddddddX",
+		"..XxxyydxxxdyX",
+		"...XxxydddddX",
+		"....XXXXXXXX",
+	], 16),
+};
+BUILDERS.komsu = () => {
+	const { src, rig } = govde("soldier", { ...UNIT_ROLES.komsu }, "komsu");
+	src.parts.vest.rows = ["IIIIIIIIIIII", "IijjjlljjjlI", "IijjUUUUjjlI", "IiijjjljjjlI", "IiijjjljjjjI", "IiiijjljjjjI", "IIIIIIIIIII."];
+	src.parts.bez = { ...src.parts.vest, rows: ["sttttt", "sttttt", "sssttt"], anchor: [2, 5] };
+	const ekle = (l, n) => l.splice(l.findIndex((q) => q.name === "nearFore") + 1, 0, n);
+	ekle(rig.base, { name: "bez", part: "bez", attach: ["nearUpper", "end"], angle: -92 });
+	for (const q of src.poses) ekle(q.parts, { name: "bez", part: "bez", attach: { part: "nearUpper", point: "end" }, angle: -92 });
+	const A = ANIM.komsu;
+	motion(src, "idle", A.idle, { template: "idle" });
+	motion(src, "walk", A.walk, { template: "walk", speed: 33, stride: 13, lift: 3, bob: 1 });
+	motion(src, "injured", A.injured, { template: "hurt" });
+	const nisan = (u = -258, f = -8, t = -2, ch = 270) => ({ chest: ch, nearUpper: u, nearFore: f, tool: t, farUpper: u - 12, farFore: f - 30 });
+	authored(src, rig, "attack", A.attack, [[nisan(-225, -20, -40), {}], [nisan(), {}], [nisan(), {}], [nisan(-262, -6, -8, 266), { dx: -1 }], [nisan(-260, -8, -4, 268), {}], [nisan(), {}]]);
+	return { cat: "units", src };
+};

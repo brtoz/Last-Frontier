@@ -7,6 +7,9 @@ extends Figur
 var yarali := false
 var _bekle := 0.0
 var _fener: Sprite2D
+## Sabah dönmeden önce bir kez el sallar.
+var _veda := 0.0
+var _gorevdeydi := false
 
 
 func dogur(o: Oyun, x: float) -> void:
@@ -17,6 +20,7 @@ func dogur(o: Oyun, x: float) -> void:
 	_fener = Resim.dur("dunya/fener")
 	o.manzara.isiksiz(_fener)
 	add_child(_fener)
+	o.manzara.lamba(_fener, Vector2(0, -4), 26, Color("f5a942"), 0.9)
 
 
 func gorevde() -> bool:
@@ -37,11 +41,23 @@ func vurul() -> void:
 func adim(dt: float) -> void:
 	_bekle -= dt
 	_fener.visible = gorevde()
+	cizim.modulate = Color(0.12, 0.09, 0.08, 0.0).lerp(Color.WHITE, clampf((oyun.B.yoldas_x - position.x) * signf(oyun.B.yoldas_x) / 16.0, 0.0, 1.0))   # kapının karanlığından çıkar, ona döner
+	_golge.visible = cizim.modulate.a > 0.5
+	if _gorevdeydi and not gorevde() and not yarali and not oyun.arac.gidiyor and oyun.gorunur_mu(position.x):
+		_veda = 1.2
+	_gorevdeydi = gorevde()
 	_fener.position = Vector2(cizim.position.x - yon * 9.0, -14)
 	if _kilit > 0.0 and yarali:
 		return
 	if not gorevde():
+		_veda -= dt
+		if _veda > 0.0:
+			bak(signi(int(oyun.lider.position.x - position.x)))
+			oynat(&"el")
+			return
 		oynat(&"walk")
+		if absf(position.x - oyun.B.yoldas_x) < 60.0:
+			oyun.yoldasi(oyun.B.yoldas).kapi_arala(1.6)
 		if git(oyun.B.yoldas_x, oyun.A.kacis_hiz if yarali else oyun.A.koylu_hiz, dt):
 			oyun.komsular.erase(self)
 			queue_free()

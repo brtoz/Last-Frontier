@@ -8,7 +8,7 @@ extends Figur
 enum {KAPALI, YOLDA, EVDE}
 ## Görünüşü: çizim adı, kareleri ve renk payı.
 static var CIZIM := {&"leyla": ["leyla", Resim.LEYLA, Color.WHITE], &"kemal": ["kemal", Resim.KEMAL, Color.WHITE],
-	&"selim": ["villager", Resim.KOYLU, Color(0.72, 0.74, 0.62)]}
+	&"selim": ["selim", Resim.SELIM, Color.WHITE]}
 ## Kampta yanında durduğu yapı ve ondan uzaklığı; yazılmayan ateşin başındadır.
 const YANI := {&"leyla": [&"RE", 72.0], &"kemal": [&"PR", 40.0], &"selim": [&"ST", -30.0]}
 ## Kapıda, yoldaki durağında ve evde (öğrettiği yapı için). Sırayla söylenir; yalnız oyuncu yanındayken.
@@ -25,6 +25,8 @@ var odeme: Odeme
 var durdu := false
 var _kapi: Sprite2D
 var _isik: Sprite2D
+## Kapısı bir süreliğine aralık.
+var _aralik: Tween
 var _bekle := 0.0
 var _soz_gunu := 0
 ## Lider yanında ne kadardır duruyor: söz hemen değil, bir süre sonra gelir.
@@ -51,6 +53,8 @@ func dogur(o: Oyun, kim: StringName, nasil: int, x: float) -> void:
 		o.manzara.isiksiz(_isik)
 		_kapi.add_child(_isik)
 		o.manzara.lamba(_kapi, Vector2(0, -66), 62, Color("f5b75a"), 0.9)
+	if o.B.kapi_baca != Vector2.ZERO:
+		_baca_kur()
 	if o.B.uzak_pencere.has_area():
 		o.manzara.uzak_isik_kur(o.B.uzak_pencere)
 	if komsulu():
@@ -84,13 +88,57 @@ func _komsu_acik() -> bool:
 
 func _komsu_odendi() -> void:
 	oyun.olay.emit(&"odendi", &"KO")
-	oyun.ses.cal(&"demir_kapi", position.x, 1.15)
-	_kapi.texture = load("res://assets/%s_acik.png" % oyun.B.kapi_cizim)
-	create_tween().tween_callback(func() -> void:
+	kapi_arala(3.0)
+	oyun.komsu_gel()
+
+
+## Kapı bir süre açık kalır: adamları çıkarken ve sabah dönerken.
+func kapi_arala(sure: float) -> void:
+	if hal != KAPALI or _kapi == null:
+		return
+	if _aralik == null or not _aralik.is_valid():
+		oyun.ses.cal(&"demir_kapi", oyun.B.yoldas_x, 1.15)
+		_kapi.texture = load("res://assets/%s_acik.png" % oyun.B.kapi_cizim)
+	else:
+		_aralik.kill()
+	_aralik = create_tween()
+	_aralik.tween_callback(func() -> void:
 		if hal == KAPALI:
 			_kapi.texture = load("res://assets/%s.png" % oyun.B.kapi_cizim)
-			oyun.ses.cal(&"demir_kapi", position.x, 0.95)).set_delay(3.0)
-	oyun.komsu_gel()
+			oyun.ses.cal(&"demir_kapi", oyun.B.yoldas_x, 0.95)).set_delay(sure)
+
+
+## Bacası tüter: orada insan var. Tozlu turuncu, rüzgârla doğuya yatar; Selim gelse de halkı oradadır.
+func _baca_kur() -> void:
+	var d := CPUParticles2D.new()
+	d.position = oyun.B.kapi_baca
+	d.texture = preload("res://assets/efekt/duman.png")
+	var m := CanvasItemMaterial.new()
+	m.particles_animation = true
+	m.particles_anim_h_frames = 3
+	m.particles_anim_v_frames = 1
+	d.material = m
+	d.show_behind_parent = true
+	d.amount = 16
+	d.lifetime = 8.0
+	d.preprocess = 8.0
+	d.anim_offset_max = 1.0
+	d.direction = Vector2(0.6, -1)
+	d.spread = 7.0
+	d.gravity = Vector2(4.5, 1.6)
+	d.initial_velocity_min = 15.0
+	d.initial_velocity_max = 20.0
+	d.scale_amount_min = 0.5
+	d.scale_amount_max = 0.7
+	var boy := Curve.new()
+	boy.add_point(Vector2(0.0, 0.3))
+	boy.add_point(Vector2(1.0, 1.0))
+	d.scale_amount_curve = boy
+	var g := Gradient.new()
+	g.set_color(0, Color(0.52, 0.36, 0.27, 0.75))
+	g.set_color(1, Color(0.72, 0.55, 0.42, 0.0))
+	d.color_ramp = g
+	_kapi.add_child(d)
 
 
 ## Yuva patladı: akşam (gece patladıysa hemen) kendisi gelir, adamları her akşam parasız durur.
@@ -117,8 +165,9 @@ func _kart_getir(dt: float) -> bool:
 		return true
 	if not arac.kart:
 		arac.kart_tak()
+	kayma = 16.0 * oyun.yy                                 # aracın önünde bekleyenlerin üstüne binmesin
 	bak(signi(int(oyun.lider.position.x - position.x)))
-	oynat(&"idle")
+	oynat(&"idle" if arac.kart_camda() else &"point")       # sözü bitene dek kart elinde, uzatır
 	if _lider_yakin(260.0):
 		if not oyun.ece.soylenen.has(&"kart"):
 			oyun.ece.soyle(&"kart", self)
@@ -275,6 +324,8 @@ func adim(dt: float) -> void:
 	if komsulu():
 		_komsu_isle()
 		if hal == KAPALI and not oyun.gece and _lider_yakin(170.0):   # sürgülü gözün ardından
+			if not oyun.ece.soylenen.has(&"kapi"):
+				oyun.ses.cal(&"surgu", position.x)
 			oyun.ece.soyle(&"kapi")
 	if hal == KAPALI:
 		if oyun.B.kapi_calisan and oyun.B.yoldas == ad:
