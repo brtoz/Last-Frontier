@@ -101,6 +101,14 @@ func kisi(r: StringName, x := 0.0) -> Kisi:
 	return o._kisi_yap(x, r)
 
 
+## Sık sesler açılışta çözülür: süre aynı, çalınan düz dalgadır.
+func test_sik_sesler_cozulu() -> void:
+	for ad in Ses.SIK:
+		var w: AudioStreamWAV = Ses._acik[ad]
+		dogru(absf(w.get_length() - (load(Ses.YOL % ad) as AudioStream).get_length()) < 0.02, "%s: süre aynı" % ad)
+	dogru(o.ses.cal(&"step", 0.0).stream is AudioStreamWAV, "adım sesi çözülmüş hâlinden çalar")
+
+
 # --- Kontrol ve ödeme ---
 
 func test_dokunma_yurutur_ve_kosturur() -> void:
@@ -1051,6 +1059,19 @@ func test_menuler() -> void:
 	a.arayuz.secenek(&"surdur").pressed.emit()
 	await bekle(0.1)
 	dogru(not get_tree().paused and a.girdi.acik, "sürdü")
+	bas(Vector2(40, 200), true, 0)                          # yürüyen parmak basılı kalırken öbür parmak menüyü kullanır
+	await bekle(0.1)
+	bas(a.girdi.dur_yeri, true, 1)
+	bas(a.girdi.dur_yeri, false, 1)
+	await bekle(0.1)
+	dogru(get_tree().paused and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT), "duraklayınca basılı parmak bırakılmış sayılır")
+	bas(Vector2(320, 340), true, 1)                         # menü düğmeleri dokunuştan türeyen fareyle basılır
+	await bekle(0.1)
+	dogru(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT), "ikinci parmak menüye ulaşır")
+	bas(Vector2(320, 340), false, 1)
+	bas(Vector2(40, 200), false, 0)
+	a.arayuz.secenek(&"surdur").pressed.emit()
+	await bekle(0.1)
 	a.oyun.lider.position.x = -1200.0                       # ödenecek yer yok: köşe de yürütür
 	await bekle(0.1)
 	bas(a.girdi.ode_yeri, true, 1)
@@ -2083,3 +2104,26 @@ func test_220_kayitlari() -> void:
 		a.queue_free()
 		await bekle(0.1)
 	Kayit.sil()
+
+
+## `Manzara.KIRP` yalnız boş ya da öndeki dolu katmanın örttüğü satırları atar. Çizim değişince burada görünür.
+func test_katman_kirpma() -> void:
+	for klasor: String in Manzara.KIRP:
+		var t: Dictionary = Manzara.KIRP[klasor]
+		var ortu := 999                                     # öndeki katmanların tam opak olmaya başladığı en yüksek y
+		for i in range(Manzara.KATMANLAR.size() - 1, -1, -1):
+			var k: Array = Manzara.KATMANLAR[i]
+			if k[0] == "zemin":
+				continue
+			var yol := "res://assets/%s/%s.png" % [klasor, k[0]]
+			var img := Image.load_from_file(ProjectSettings.globalize_path(yol if FileAccess.file_exists(yol) else "res://assets/ortam/%s.png" % k[0]))
+			var tepe: int = k[2] - img.get_height()
+			var dolu := img.get_used_rect()
+			dogru(t[k[0]][0] <= dolu.position.y, "%s/%s: üstten dolu satır atılmaz" % [klasor, k[0]])
+			dogru(t[k[0]][1] >= mini(dolu.end.y, ortu - tepe), "%s/%s: alttan görünen satır atılmaz" % [klasor, k[0]])
+			if String(k[0]).begins_with("orman") or k[0] == "uzak":
+				var y := img.get_height()
+				while y > 0 and range(img.get_width()).all(func(x: int) -> bool: return img.get_pixel(x, y - 1).a >= 1.0):
+					y -= 1
+				ortu = mini(ortu, tepe + y)
+		dogru(t.gok >= ortu, "%s: gökyüzü dolu dağların arkasında biter" % klasor)

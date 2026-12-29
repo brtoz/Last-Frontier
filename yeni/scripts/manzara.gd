@@ -19,6 +19,14 @@ const KATMANLAR := [
 ]
 ## Saat -> dünyanın karartması.
 const KARARTMA := [[5.4, Color("5f73b5")], [6.0, Color("c8d2e8")], [7.2, Color("ffffff")], [13.0, Color("ffffff")], [16.6, Color("fff0d6")], [19.2, Color("ffc9a0")], [20.6, Color("5f73b5")], [29.4, Color("5f73b5")]]
+## Klasöre göre her katmanın çizilecek satırları [ilk, son): üstündeki boş satırlar ve öndeki dolu katmanın örttükleri
+## telefonda boşuna doldurulmasın. `gok`: gökyüzünün göründüğü son y. Klasörü ya da adı yazılmayan katman bütün çizilir.
+## Çizim değişince yeniden ölçülür; `test_katman_kirpma` denetler.
+const KIRP := {
+	"ortam": {gok = -62, bulut = [20, 83], uzak = [40, 136], orman_uzak = [43, 163], orman_orta = [58, 213], sis = [23, 64], orman_yakin = [39, 250], zemin_ot = [5, 15], on_plan = [15, 60]},
+	"ortam_hastane": {gok = -74, bulut = [0, 144], uzak = [34, 138], orman_uzak = [19, 163], orman_orta = [26, 213], sis = [23, 64], orman_yakin = [56, 250], zemin_ot = [6, 12], on_plan = [15, 60]},
+	"ortam_kontrol": {gok = -69, bulut = [20, 83], uzak = [42, 136], orman_uzak = [48, 163], orman_orta = [53, 213], sis = [23, 64], orman_yakin = [38, 250], zemin_ot = [6, 12], on_plan = [15, 60]},
+}
 const KENAR_RENK := {&"lider": [Color("e09a55"), 0.45], &"kisi": [Color("8babd2"), 0.3], &"zombi": [Color("8fae86"), 0.32], &"tukuren": [Color("d2dc8a"), 0.6], &"iri": [Color("c98a5a"), 0.55]}
 ## Saat -> yer sisinin yoğunluğu: sabah kalın, öğlen ince, gece ayın altında soluk.
 const SIS := [[5.4, 0.62], [6.8, 0.9], [9.5, 0.4], [13.0, 0.2], [17.0, 0.28], [19.0, 0.55], [20.6, 0.62], [29.4, 0.62]]
@@ -65,6 +73,8 @@ var _uzak_yer := Vector2.ZERO
 ## Lambaların yanma payı: karanlıktan ya da ağır havadan.
 var _los := 0.0
 var _katmanlar: Array[Sprite2D] = []
+## Katmanların çizilen satırları: x ilk satır, y satır sayısı.
+var _satir: Array[Vector2i] = []
 var _gok: ShaderMaterial
 var _gok_kutu: ColorRect
 var _karart := CanvasModulate.new()
@@ -108,6 +118,9 @@ func _ready() -> void:
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		s.z_index = k[4]
 		s.position.y = k[2] - s.texture.get_height()
+		var satir: Array = (KIRP.get(ortam, {}) as Dictionary).get(k[0], [0, ZEMIN_BOY if k[0] == "zemin" else s.texture.get_height()])
+		_satir.append(Vector2i(satir[0], int(satir[1]) - int(satir[0])))
+		s.offset.y = satir[0]                               # yer değil kayma: gölgelendirici satırı buradan bilir
 		add_child(s)
 		_katmanlar.append(s)
 		if k[0] == "zemin":                                 # zemin dünyanın ışığını alır: ateş ve kapı feneri yeri aydınlatır
@@ -267,12 +280,12 @@ func _process(dt: float) -> void:
 	for i in _katmanlar.size():
 		var s := _katmanlar[i]
 		s.position.x = sol
-		s.region_rect = Rect2(fposmod(roundf(sol * KATMANLAR[i][1] + _ruzgar * KATMANLAR[i][5]), s.texture.get_width()), 0, gorunum.x + 16.0, ZEMIN_BOY if KATMANLAR[i][0] == "zemin" else s.texture.get_height())
+		s.region_rect = Rect2(fposmod(roundf(sol * KATMANLAR[i][1] + _ruzgar * KATMANLAR[i][5]), s.texture.get_width()), _satir[i].x, gorunum.x + 16.0, _satir[i].y)
 	if _uzak != null:
 		var k := _katmanlar[3]
 		_uzak.visible = uzak_isik
 		_uzak.position = Vector2(k.position.x + fposmod(_uzak_yer.x - k.region_rect.position.x, k.texture.get_width()), k.position.y + _uzak_yer.y)
-	_gok_kutu.size = Vector2(gorunum.x, gorunum.y - 60.0)   # altını zemin kapatır
+	_gok_kutu.size = Vector2(gorunum.x, gorunum.y - 66.0 + float((KIRP.get(ortam, {}) as Dictionary).get("gok", 6)))   # altını katmanlar ve zemin kapatır
 	_gok.set_shader_parameter("size", _gok_kutu.size)
 	_gok.set_shader_parameter("ufuk", gorunum.y - 60.0)
 	_pencereler = _pencereler.filter(func(n: Variant) -> bool: return is_instance_valid(n))

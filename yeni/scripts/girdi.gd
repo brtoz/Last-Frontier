@@ -15,7 +15,14 @@ var ode := false
 var acik := false:
 	set(v):
 		acik = v
+		var basili := _dokunus.keys()
 		_dokunus.clear()
+		_sira.clear()
+		if not v:                                           # menü yalnız "ilk parmağı" dinler: yürüyen parmak basılı kalsa da öbürü düğmeye bassın
+			for i: int in basili:
+				var e := InputEventScreenTouch.new()
+				e.index = i
+				Input.parse_input_event(e)
 		yon = 0
 		kos = false
 		ode = false
