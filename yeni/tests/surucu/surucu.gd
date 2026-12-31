@@ -12,6 +12,7 @@ extends Node
 ##   gun=14      bölgenin bu gününün sabahında durur
 ##   isik=0      projektörü hiç kurmaz (etkisini eşli ölçmek için)
 ##   kapak=0     boru kapağını hiç takmaz; komsu=0 komşuyu hiç tutmaz, komsu=1 her gün tutar (yazılmazsa tipine göre)
+##   lamba=0     jeneratöre hiç ödemez; kapanis=yayin|kapi oyunun sonunu seçer (yazılmazsa tipine göre); oteki=1 bitince "Devam" der, öteki sonu da oynar
 ##   iz=1        her kararı ve olayı yazar
 ##   foto=<klasör> her=<sn>   aralıklı ekran görüntüsü (başsız değilken)
 ## Bölgeleri sonuna kadar oynar: yerleşim, baskın, araç, yolcular, kontak.
@@ -33,6 +34,12 @@ var canta := 0
 var isik := true
 var kapak := true
 var komsu := 2
+var lamba := true
+var kapanis := &""
+var oteki := false
+## Jeneratörde yakılacak lamba sayısı.
+var _lamba_hedef := 0
+var _parmak_siniri := 3.5
 var ana: Ana
 var zar := RandomNumberGenerator.new()
 
@@ -76,9 +83,14 @@ func _ready() -> void:
 			"isik": isik = p[1] != "0"
 			"kapak": kapak = p[1] != "0"
 			"komsu": komsu = int(p[1])
+			"lamba": lamba = p[1] != "0"
+			"kapanis": kapanis = StringName(p[1])
+			"oteki": oteki = p[1] == "1"
 			"iz": iz = p[1] == "1"
 	zar.seed = tohum * 977 + 5
-	Kayit.yol = "user://surucu_%s_%d_%d_%s%d.json" % [tip, tohum, bolge, "".join(giris), canta]
+	if kapanis == &"":
+		kapanis = &"kapi" if tip == "izci" or tip == "acemi" and tohum % 2 == 0 else &"yayin"
+	Kayit.yol = "user://surucu_%s_%d_%d_%s%d%s.json" % [tip, tohum, bolge, "".join(giris), canta, kapanis]
 	Kayit.sil()
 	if bolge > 1:
 		var g := {yolcular = Array(giris), canta = canta, gun = 6, gecen = 1400.0, gelenler = [], ogrenilen = []}
@@ -108,10 +120,13 @@ func _baglan() -> void:
 
 
 ## Araç yolun ucuna vardı: giriş kaydı yerinde mi; ardından sonraki bölge ya da kapanış sahnesi açıldı mı.
-func _gitti() -> void:
+func _gitti(ne: StringName) -> void:
 	_basladi = false
 	_yuru(0, false)
 	_rapor("SON")
+	if ne != &"yol":
+		_oyun_bitti(ne)
+		return
 	var g := ana.oyun.giris
 	var no := ana.oyun.B.no
 	var gun := ana.oyun.gun
@@ -129,6 +144,42 @@ func _gitti() -> void:
 	if not tamam or not surer or no >= son_bolge:
 		_kapat(0 if tamam else 2)
 		return
+	_yeniden()
+
+
+## Oyun bitti: kapanış ve emeği geçenler göründü mü, kayıt seçimden hemen önceye döndü mü; istenirse "Devam" ile öteki son.
+func _oyun_bitti(ne: StringName) -> void:
+	var o := ana.oyun
+	var kim := [o.koylu_sayisi(), o.yoldaslar.size()]
+	var gun := o.gun
+	var soz := o.ece.soylenen
+	var gelis := o.denek_gelis
+	var bedel := o.B.bedel[&"KA"]
+	var eski := o.get_instance_id()
+	var son := 0.0
+	while ana.oyun.get_instance_id() == eski or ana.arayuz.secenek(&"devam") == null:
+		await get_tree().process_frame
+		son += 1.0
+		if son > 60.0 * 40.0:
+			break
+	var d := Kayit.oku()
+	var tamam: bool = ana.oyun.mola.get("son") == String(ne) and ana.arayuz.secenek(&"devam") != null and d.get("bolge") == 5.0 \
+		and (d.get("sonlar", []) as Array).has(String(ne)) and d.has("lider") and d.lider.canta >= bedel and d.tesis.secilen == ""
+	print("SONUÇ %s tohum=%d bölge 5: %s, gün %d, %d sn, son %s, kişi %s, Denek %d geliş, ilkler %s, sözler %s" % [tip, tohum, "BİTTİ" if tamam else "KAPANIŞ EKSİK", gun, roundi(_sure - _bas), ne, kim, gelis, _ilk, soz])
+	if not tamam or not oteki:
+		_kapat(0 if tamam else 2)
+		return
+	oteki = false
+	kapanis = &"kapi" if ne == &"yayin" else &"yayin"
+	_dugmeye_bas(&"devam")
+	await get_tree().create_timer(1.0).timeout
+	if ana.oyun.vitrin or not ana.oyun.tesis.secim_acik() or not ana.oyun.sonlar.has(ne):
+		_bitir("TAKILDI: öteki sona dönülmedi", 2)
+		return
+	_yeniden()
+
+
+func _yeniden() -> void:
 	_bas = _sure
 	_hedef = {}
 	_gorulen = {}
@@ -229,7 +280,7 @@ func _physics_process(dt: float) -> void:
 		_yuru(0, false)
 		return
 	if Engine.get_physics_frames() % 6 == 0:
-		for x: float in o.B.kamp.keys() + o.B.enkaz.keys() + o.B.sandik.keys() + [o.B.arac_x] + ([o.B.yoldas_x] if o.B.yoldas != &"" else []):
+		for x: float in o.B.kamp.keys() + o.B.enkaz.keys() + o.B.sandik.keys() + o.B.pano + [o.B.arac_x, o.B.yayin_x, o.B.son_kapi_x] + ([o.B.yoldas_x] if o.B.yoldas != &"" else []):
 			if absf(x - o.lider.position.x) < 330.0:
 				_gorulen[x] = true
 	if tip == "izci" and o.B.no == 1 and o.gun == 1 and o.gun_kalan() > o.A.alaca and _basili <= 0.0 and _dur <= 0.0:
@@ -301,7 +352,7 @@ func _isigi_cevir() -> bool:
 	if o.gece:
 		var en := 1000.0
 		for z in o.zombiler:
-			if z.tur == &"iri" and not z.kaciyor and absf(z.position.x) < en:
+			if z.buyuk() and not z.kaciyor and absf(z.position.x) < en:
 				en = absf(z.position.x)
 				yan = z.yan
 				ne = "iri%d_%d" % [o.gun, z.yan]
@@ -323,12 +374,16 @@ func _isigi_cevir() -> bool:
 func _ode_bas() -> void:
 	_basili = 0.001
 	_odendi = false
+	var h := ana.oyun.lider.odeme_hedefi()
+	_parmak_siniri = 3.5 if h == null else 3.5 + h.bedel * h.ara
+	if ana.oyun.jenerator != null:                          # basılı tuttukça sürer: iyi oyuncu akşama kadar yeteni atar, acemi birkaç tane
+		_lamba_hedef = ana.oyun.jenerator.isik + zar.randi_range(1, 4) if tip == "acemi" else ana.oyun.B.isik_en_cok
 	_dokun(ODE, ana.girdi.ode_yeri, true)
 
 
 func _odemeyi_surdur(dt: float) -> void:
 	_basili += dt
-	if _odendi or _basili > 3.5:
+	if _odendi or _basili > _parmak_siniri:
 		_dokun(ODE, ana.girdi.ode_yeri, false)
 		if not _odendi:
 			_say["olmayan_odeme"] = _say.get("olmayan_odeme", 0) + 1
@@ -392,7 +447,8 @@ func _secenekler() -> Array:
 	var o := ana.oyun
 	var l := []
 	for q in o.odemeler():
-		if q.bedel > 0 and q.acik.call() and (isik or q.ad != &"PR") and (kapak or not q.ad.begins_with("KP")) and (komsu != 0 or q.ad != &"KO"):
+		if q.bedel > 0 and q.acik.call() and (isik or q.ad != &"PR") and (kapak or not q.ad.begins_with("KP")) and (komsu != 0 or q.ad != &"KO") and (lamba or q.ad != &"JN") \
+			and q.ad != (&"YD" if kapanis == &"kapi" else &"KA"):
 			l.append({ne = "ode", ad = q.ad, x = q.global_position.x, bedel = q.bedel})
 	return l
 
@@ -479,6 +535,17 @@ func _sec() -> Dictionary:
 		sira.append_array(["KE", "silah", "AE1", "AE2", "XE", "DE2", "KW", "AW1", "AW2", "XW", "DW2"])
 		if o.gun >= 4:
 			sira.append_array(["AR1", "AR2", "AR3"])
+	if o.tesis != null:
+		if silah >= 2:
+			for i in 3:
+				sira.insert(sira.find("RE"), "SG%d" % (i + 1))
+		if o.tesis.secim_acik() and tip == "izci" and kapanis == &"kapi" and not _biliyor(o.B.son_kapi_x) and o.lider.canta >= o.B.bedel[&"KA"] and _guvenli(o.B.son_kapi_x):
+			return {ne = "gez", x = o.B.son_kapi_x}          # Kemal söyledi, yeri belli değil: aramaya gider
+		if o.tesis.secim_acik():
+			sira = ["K1", "DE", "DW", "K2", "YD", "KA"] if kapanis == &"kapi" or silah >= 5 or o.gun > o.tesis.takilan_gun + 2 else ["K1", "DE", "DW", "K2", "PR", "kisi", "silah", "DE2", "DW2", "KE", "YD"]
+		if o.jenerator.isik < o.B.isik_en_cok and o.lider.canta >= 5 and absf(o.lider.position.x) < 600.0 and s.any(func(q: Dictionary) -> bool: return q.ad == &"JN") \
+			and (o.gun_kalan() < 60.0 or o.jenerator.isik < 4 and o.lider.canta >= 9):
+			return s.filter(func(q: Dictionary) -> bool: return q.ad == &"JN")[0]
 	for ad: String in sira:
 		var a := s.filter(func(q: Dictionary) -> bool: return String(q.ad) == ad)
 		if a.is_empty():
@@ -516,7 +583,7 @@ func _kesfet() -> Dictionary:
 	var o := ana.oyun
 	if o.gun == 1 and o.ece.adim_adi() != &"bitti" and absf(o.ece.position.x) > 200.0 and absf(o.ece.position.x - o.lider.position.x) > 60.0:
 		return {ne = "gez", x = o.ece.position.x - 24.0 * signf(o.ece.position.x)}
-	var l: Array = (o.B.kamp.keys() + o.B.enkaz.keys() + o.B.sandik.keys()).filter(func(x: float) -> bool: return not _gorulen.has(x) and _guvenli(x))
+	var l: Array = (o.B.kamp.keys() + o.B.enkaz.keys() + o.B.sandik.keys() + o.B.pano).filter(func(x: float) -> bool: return not _gorulen.has(x) and _guvenli(x))
 	return {ne = "gez", x = _yakin(l)} if not l.is_empty() else {}
 
 
@@ -562,6 +629,8 @@ func _sec_acemi(s: Array, g: Array) -> Dictionary:
 		var yerler: Array = [1100.0, -1550.0, -800.0, 1900.0, -2300.0, 600.0, -600.0]
 		if o.B.no > 1:
 			yerler = o.B.kamp.keys() + o.B.enkaz.keys() + [o.B.yoldas_x, 600.0, -600.0]
+		if o.tesis != null:
+			yerler = o.B.kamp.keys() + o.B.enkaz.keys() + o.B.pano + [o.B.kulube_x, 600.0, -600.0]
 		return {ne = "gez", x = yerler[zar.randi() % yerler.size()]}
 	return {}
 
@@ -574,12 +643,15 @@ func _olay(ad: StringName, ne: StringName) -> void:
 	match ad:
 		&"hurda": _gelir += 1
 		&"odendi":
-			_odendi = true
+			_odendi = ne != &"JN" or ana.oyun.jenerator.isik >= _lamba_hedef or ana.oyun.lider.canta <= (0 if tip == "acemi" else 3)
+			_basili = 0.001 if _basili > 0.0 else 0.0
 			_gider[ne] = _gider.get(ne, 0) + ana.oyun.B.bedel[ne]
 			_ilk_kez("ilk ödeme")
 			if ne == &"kisi":
 				_ilk_kez("ilk kişi")
 		&"bitti":
+			if ne in [&"SG1", &"SG2", &"SG3"]:
+				_ilk_kez(String(ne))
 			if ne in [&"DE", &"DW"]:
 				_ilk_kez("ilk duvar")
 		&"cevrildi":
@@ -588,7 +660,7 @@ func _olay(ad: StringName, ne: StringName) -> void:
 		&"baskin":
 			_baskin += 1
 			_ilk_kez("ilk baskın")
-		&"patladi", &"kapida", &"bindi", &"yaralandi", &"tukuruk", &"yoldas", &"komsu", &"borudan", &"kapak_acildi":
+		&"patladi", &"kapida", &"bindi", &"yaralandi", &"tukuruk", &"yoldas", &"komsu", &"borudan", &"kapak_acildi", &"denek", &"secim_acik":
 			_say[ad] = _say.get(ad, 0) + 1
 			_ilk_kez(String(ad))
 		&"alet": _ilk_kez("ilk " + ne)

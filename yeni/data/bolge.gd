@@ -59,13 +59,36 @@ const YOL := "res://data/bolge%d.tres"
 @export var boru_akin: Vector2i               ## yuva uyanınca açık (kalın, ince) ağızdan çıkan; kapalı ağız başına araç yanından bir yürüyen gelir
 @export var el_ayir: int                      ## çekiçli yokken bu kadar aletsize silah verilmez: yapacak el kalsın
 @export var gunduz_sesi := "amb_forest"
+@export var gece_sesi := "amb_night"
 @export var yagmur: bool                      ## yuva patlayınca diner
+
+@export_group("Yer altı")
+## Işık kuralı: gündüzü jeneratör verir. `isik_en_cok` 0 ise bölgede güneş vardır, `gun_suresi` geçerlidir.
+@export var isik_taban: float                 ## hiç ödenmese de süren gündüz
+@export var isik_saniye: float                ## jeneratöre atılan her hurdanın uzattığı
+@export var isik_en_cok: int                  ## bir günde yakılabilen lamba (hurda)
+@export var isik_ilk: int                     ## ilk gün hazır yanan lamba
+@export var jenerator_x: float
+@export var pano: Array[float]                ## sona giden yol: ustanın sırayla taktığı panolar (`SG1`, `SG2`...); boşsa bölge araçla biter
+@export var pano_gunu: Array[int]             ## o pano en erken bu gün ödenir
+@export var pano_cizim: Array[String]         ## her panonun ışığa kavuşan eşyası; iki kare: karanlık, aydınlık
+@export var yayin_x: float                    ## yayın direği (`YD`)
+@export var son_kapi_x: float                 ## kapı (`KA`)
+@export var kulube_x: float                   ## bekçi kulübesi
+@export var secim_aksam: float                ## yayın direği ödenince kalan gündüz en çok bu kadardır
+@export var son_gece_suresi: float            ## yayının süresi; şafak yok, erken bitmez
+@export var son_dalga: Vector2i               ## son gecenin sayıları: (ağır yan, öbür yan)
+@export var son_dalga_gunu: int               ## bu günden sonra kalınan her gün için iki yana birer artar
+@export var son_denek: Array[float]           ## son gecede Denek 0'ın gelişleri, saniye; ilki ağır yandan
+@export var nabiz: Array[float]               ## yayının zombileri durdurduğu anlar
+@export var nabiz_suresi: float
 
 @export_group("Çizimler")
 ## Hepsi `assets/` altında, uzantısız. Yeni bölge kendi çizimlerini burada gösterir; koda dokunulmaz.
 @export var ortam: String                     ## arka plan klasörü: `Manzara.KATMANLAR`daki adlar; olmayan katman 1. bölgeden gelir
 @export var agaclar: Array[String]            ## iki kare: ağaç ve kütüğü; ilk ikisi kesilebilenlerdir
 @export var susler: Array[String]
+@export var sus_ara := Vector2(130, 330)      ## süslerin arası
 @export var agacsiz: Vector2                  ## (batısı, doğusu) arasına ağaç dikilmez
 @export var ev := ""                          ## karargâh çizimlerinin ön eki: `yapi/<ev>kulube` gibi
 @export var yer_sus := "dunya/sus_yer"        ## yerleşimin çiğnenmiş zemini
@@ -86,7 +109,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var yuva_cizim: String                ## yanında `_goz`, `_uyan` ve `_acik` çizimleri de olur
 
 @export_group("Bedel ve iş")
-## Hurda bedelleri: yapı kimliği, `cekic`, `silah`, `kisi`, `enkaz`, `FI` fıçı, `KP1` `KP2` kapak, `KO` bir geceliğine komşu, `BA` bayrak, `fitil`, `AR1..` araç parçaları, `yolcu`, `kontak`.
+## Hurda bedelleri: yapı kimliği, `cekic`, `silah`, `kisi`, `enkaz`, `FI` fıçı, `KP1` `KP2` kapak, `KO` bir geceliğine komşu, `BA` bayrak, `fitil`, `AR1..` araç parçaları, `yolcu`, `kontak`, `JN` bir lamba, `SG1..` panolar, `YD` yayın direği, `KA` kapı.
 @export var bedel: Dictionary[StringName, int]
 ## Kişi-saniye; çekiçli saniyede `cekic_gucu`, eli boş köylü 1 iş yapar.
 @export var is_yuku: Dictionary[StringName, float]
@@ -119,6 +142,13 @@ const YOL := "res://data/bolge%d.tres"
 @export var iri: Vector3i                     ## listeden sonraki gecelerde İri: (ilk gece kaç, kaç gecede bir artar, en çok)
 @export var iri_saniye: Array[float]          ## her İri'nin çıkışı; ilki ağır yandan, sonrakiler sırayla öbür yandan
 @export var agir_yanlar: Array[int]           ## listeden sonraki gecelerde ilk İri'nin yanı, sırayla
+@export var denek_can: Array[int]             ## Denek 0'ın her gelişindeki dayanımı; sonuncusu sürer. Boşsa gelmez
+@export var denek_ara: int                    ## kaç gecede bir gelir; onun gecesinde İri gelmez
+@export var denek_saniye: float
+@export var denek_kapanma: float              ## karanlıkta yarası bu kadar saniyede bir isabet kapanır
+@export var yalniz_buyuk: int                 ## araçla kimse gelmediyse İri ve Denek 0 bu geceden önce gelmez
+@export var gelen_ek_tavan: int               ## `gelen_ek` bu kadar gecelik artışta durur; 0: durmaz
+@export var ganimet_pay := 1.0                ## gece ölen zombinin hurdasının kalma olasılığı
 @export var dalga_suresi: float
 @export var yuvasiz_ek: int                   ## yuva yokken araç yanına eklenen
 @export var yuvasiz_pay: Vector3              ## yuva yokken onun yanından gelecek olanların bu payı araç yanından gelir: (listeden sonraki ilk gece, her gece artışı, en çok)
@@ -166,7 +196,7 @@ func yuvadan(gun: int) -> int:
 ## `gelen`: araçla gelenlerin sayısı (`gelen_silahli` ise yalnız silahlılar); kalabalık gelenin geceleri `gelen_ek` kadar büyür.
 func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 	var l := []
-	var fazla := gelen_ek * maxi(0, gelen) * maxi(0, gun - 1)
+	var fazla := _fazla(gun, gelen)
 	if gun <= dalgalar.size():
 		l = dalgalar[gun - 1].duplicate()
 		for yan: int in [yuva_yani, -yuva_yani]:
@@ -191,7 +221,10 @@ func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 			var kac := mini(tukuren.z, tukuren.x + sonra / tukuren.y)
 			for j in kac:
 				l[l.size() - n + n * (2 * j + 1) / (2 * kac)][2] = &"tukuren"
-	if iri.x > 0:
+	var denekli := denek_ara > 0 and gun % denek_ara == 0
+	if denekli:
+		l.append([denek_saniye, agir_yanlar[sonra % agir_yanlar.size()], &"denek"])
+	if iri.x > 0 and not denekli:
 		var ilk: int = agir_yanlar[sonra % agir_yanlar.size()]
 		for i in mini(iri.z, iri.x + sonra / iri.y):
 			l.append([iri_saniye[i], (ilk if i % 2 == 0 else -ilk) if yuva_var else -yuva_yani, &"iri"])
@@ -199,12 +232,37 @@ func dalga(gun: int, yuva_var := true, motor := false, gelen := 0) -> Array:
 	return _seyrelt(l, gun, gelen)
 
 
-## Kimsesiz gelenin geceleri (`gelen` -1): 2. geceden sonra yürüyenler eşit aralıkla eksilir.
+## Araçla gelenlerin geceye eklediği: (yuva, araç) yanı.
+func _fazla(gun: int, gelen: int) -> Vector2:
+	var kac := maxi(0, gun - 1)
+	return gelen_ek * maxi(0, gelen) * (kac if gelen_ek_tavan <= 0 else mini(kac, gelen_ek_tavan))
+
+
+## Yayın gecesi: iki yan da gecenin sonuna dek dolar, Denek 0 önce ağır yandan, sonra öbür yandan gelir.
+func son_gece(gun: int, gelen := 0) -> Array:
+	var l := []
+	var agir := agir_yan(dalga(gun, true, false, gelen))
+	var fazla := _fazla(gun, gelen)
+	var r := RandomNumberGenerator.new()
+	r.seed = gun * 7 + 1
+	for yan: int in [agir, -agir]:
+		var n := (son_dalga.x if yan == agir else son_dalga.y) + maxi(0, gun - son_dalga_gunu) + int(fazla.x if yan == yuva_yani else fazla.y)
+		for i in n:
+			l.append([3.0 + (son_gece_suresi - 22.0) * (i + r.randf() * 0.6) / n, yan, &"kosan" if i % 3 == 2 else &"yuruyen"])
+	for i in son_denek.size():
+		l.append([son_denek[i], agir if i % 2 == 0 else -agir, &"denek"])
+	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return _seyrelt(l, gun, gelen)
+
+
+## Kimsesiz gelenin geceleri (`gelen` -1): 2. geceden sonra yürüyenler eşit aralıkla eksilir, büyükler geç gelir.
 func _seyrelt(l: Array, gun: int, gelen: int) -> Array:
 	if yalniz_pay <= 0.0 or gelen >= 0 or gun < 2:
 		return l
 	var i := [0]
 	return l.filter(func(d: Array) -> bool:
+		if d[2] in [&"iri", &"denek"]:
+			return gun >= yalniz_buyuk
 		if d[2] != &"yuruyen":
 			return true
 		i[0] += 1
@@ -219,11 +277,11 @@ func boru(gun: int, ince: bool) -> Array:
 	return [boru_saniye[int(ince) if gun % 2 == 1 else 1 - int(ince)], kac]
 
 
-## Gecenin ağır yanı: ilk İri'nin geleceği yan, İri yoksa kalabalık olan. Alacakaranlıktaki işaretler buradan okur.
+## Gecenin ağır yanı: ilk büyüğün (İri ya da Denek 0) geleceği yan, yoksa kalabalık olan. Alacakaranlıktaki işaretler buradan okur.
 func agir_yan(d: Array) -> int:
 	var fark := 0
 	for q: Array in d:
-		if q[2] == &"iri":
+		if q[2] in [&"iri", &"denek"]:
 			return q[1]
 		fark += q[1]
 	return signi(fark) if fark != 0 else yuva_yani

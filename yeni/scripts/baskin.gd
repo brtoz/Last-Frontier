@@ -51,7 +51,12 @@ var _yurur := false
 
 func kur(o: Oyun) -> void:
 	oyun = o
-	_direk = o.yapilar[&"FI"]
+	_direk = o.yapilar.get(&"FI")
+	if _direk == null:                                      # yuvası olmayan bölge: baskın yoktur
+		_araba.free()
+		_aski.free()
+		visible = false
+		return
 	position.x = _direk.position.x
 	z_index = 1
 	_araba.texture = load("res://assets/%s.png" % o.B.fici_cizim)
@@ -91,7 +96,7 @@ func kur(o: Oyun) -> void:
 
 
 func fici_var() -> bool:
-	return _direk.seviye > 0 and not oyun.yuva_yok
+	return _direk != null and _direk.seviye > 0 and not oyun.yuva_yok
 
 
 func surer() -> bool:
@@ -143,6 +148,8 @@ func yakin(x: float) -> bool:
 
 
 func _physics_process(dt: float) -> void:
+	if _direk == null:
+		return
 	visible = fici_var()
 	if oyun.vitrin or oyun.bitti:
 		return
@@ -379,7 +386,7 @@ func _don() -> void:
 ## Sabah araba direğin dibindedir; yuvanın önünde kalan aletleri de o getirir.
 func sabah() -> void:
 	olen = 0
-	if evre not in [YOK, DONUS]:
+	if _direk == null or evre not in [YOK, DONUS]:
 		return
 	position.x = _direk.position.x
 	if not fici_var():

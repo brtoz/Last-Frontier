@@ -68,7 +68,8 @@ zombi_can = Dictionary[StringName, int]({
 &"gezen": 2,
 &"bekci": 4,
 &"tukuren": 4,
-&"iri": 32
+&"iri": 32,
+&"denek": 14
 })
 zombi_hiz = Dictionary[StringName, float]({
 &"yuruyen": 38.0,
@@ -76,7 +77,8 @@ zombi_hiz = Dictionary[StringName, float]({
 &"gezen": 30.0,
 &"bekci": 30.0,
 &"tukuren": 34.0,
-&"iri": 26.0
+&"iri": 26.0,
+&"denek": 24.0
 })
 ganimet = Dictionary[StringName, int]({
 &"yuruyen": 1,
@@ -85,7 +87,8 @@ ganimet = Dictionary[StringName, int]({
 &"bekci": 2,
 &"yuva": 2,
 &"tukuren": 1,
-&"iri": 3
+&"iri": 3,
+&"denek": 3
 })
 vurus_ara = 1.2
 vurus_hazirlik = 0.5
@@ -101,7 +104,8 @@ tukur_ara = 3.5
 tukur_yaricap = 18.0
 isik_hiz = Dictionary[StringName, float]({
 &"": 0.5,
-&"iri": 0.4
+&"iri": 0.4,
+&"denek": 0.4
 })
 iri_isik_hasari = 4
 iri_vurus = 4
@@ -117,6 +121,8 @@ isaret_ani = 26.0
 zombi_en_cok = 30
 kontak_menzili = 20.0
 kontak_ara = 1.3
+lamba_ara = 0.35
+secim_ara = 0.6
 arac_basi = 400.0
 arac_bekleme = 40.0
 cekicli_en_cok = 3

@@ -17,6 +17,17 @@ const KATMANLAR := [
 	["zemin_ot", 1.0, 5, 0.0, 8, 0.0, 1.0],
 	["on_plan", 1.25, 70, 0.0, 20, 0.0, 1.0],
 ]
+## Yer altı: gökyüzü yok; uzakta beton salon, yanında kolonlar, üstte tavan.
+const YER_ALTI := [
+	["uzak", 0.30, 4, 0.30, -58, 0.0, 1.0],
+	["orman_yakin", 0.80, 6, 0.10, -54, 0.0, 1.0],
+	["zemin", 1.0, 117, 0.0, -53, 0.0, 1.0],
+	["tavan", 1.0, -252, 0.05, -50, 0.0, 1.0],
+	["zemin_ot", 1.0, 5, 0.0, 8, 0.0, 1.0],
+	["on_plan", 1.25, 70, 0.0, 20, 0.0, 1.0],
+]
+## Yer altının ışığı: [gündüz, gece] karartmayla çarpılır; gece mavisi çekilir.
+const LAMBA_RENK: Array[Color] = [Color(0.84, 0.86, 0.80), Color(1.0, 1.0, 0.78)]
 ## Saat -> dünyanın karartması.
 const KARARTMA := [[5.4, Color("5f73b5")], [6.0, Color("c8d2e8")], [7.2, Color("ffffff")], [13.0, Color("ffffff")], [16.6, Color("fff0d6")], [19.2, Color("ffc9a0")], [20.6, Color("5f73b5")], [29.4, Color("5f73b5")]]
 ## Klasöre göre her katmanın çizilecek satırları [ilk, son): üstündeki boş satırlar ve öndeki dolu katmanın örttükleri
@@ -27,8 +38,9 @@ const KIRP := {
 	"ortam_hastane": {gok = -74, bulut = [0, 144], uzak = [34, 138], orman_uzak = [19, 163], orman_orta = [26, 213], sis = [23, 64], orman_yakin = [56, 250], zemin_ot = [6, 12], on_plan = [15, 60]},
 	"ortam_kontrol": {gok = -69, bulut = [20, 83], uzak = [42, 136], orman_uzak = [48, 163], orman_orta = [53, 213], sis = [23, 64], orman_yakin = [38, 250], zemin_ot = [6, 12], on_plan = [15, 60]},
 	"ortam_sanayi": {gok = -35, bulut = [26, 83], uzak = [0, 140], orman_uzak = [2, 157], orman_orta = [111, 213], sis = [23, 64], orman_yakin = [88, 250], zemin_ot = [6, 12], on_plan = [15, 60]},
+	"ortam_yeralti": {gok = -296, uzak = [0, 300], orman_yakin = [0, 300], tavan = [0, 42], zemin_ot = [0, 16], on_plan = [14, 60]},
 }
-const KENAR_RENK := {&"lider": [Color("e09a55"), 0.45], &"kisi": [Color("8babd2"), 0.3], &"zombi": [Color("8fae86"), 0.32], &"tukuren": [Color("d2dc8a"), 0.6], &"iri": [Color("c98a5a"), 0.55]}
+const KENAR_RENK := {&"lider": [Color("e09a55"), 0.45], &"kisi": [Color("8babd2"), 0.3], &"zombi": [Color("8fae86"), 0.32], &"tukuren": [Color("d2dc8a"), 0.6], &"iri": [Color("c98a5a"), 0.55], &"denek": [Color("a8d6d0"), 0.7]}
 ## Saat -> yer sisinin yoğunluğu: sabah kalın, öğlen ince, gece ayın altında soluk.
 const SIS := [[5.4, 0.62], [6.8, 0.9], [9.5, 0.4], [13.0, 0.2], [17.0, 0.28], [19.0, 0.55], [20.6, 0.62], [29.4, 0.62]]
 ## Zeminin görünen boyu; altı ön plan otlarının arkasındadır, boşuna çizilmez.
@@ -51,6 +63,7 @@ const YAGMUR_AGIR := 0.3
 
 ## Arka plan çizimlerinin klasörü (bölgeden).
 var ortam := "ortam"
+var yer_alti := false
 ## 0 gündüz .. 1 gece.
 var karanlik := 0.0
 ## Yuvanın çevresindeki soğuk hava, 0..1 (kameranın yerinden).
@@ -74,6 +87,7 @@ var _uzak_yer := Vector2.ZERO
 ## Lambaların yanma payı: karanlıktan ya da ağır havadan.
 var _los := 0.0
 var _katmanlar: Array[Sprite2D] = []
+var _tablo: Array = KATMANLAR
 ## Katmanların çizilen satırları: x ilk satır, y satır sayısı.
 var _satir: Array[Vector2i] = []
 var _gok: ShaderMaterial
@@ -110,7 +124,8 @@ func _ready() -> void:
 	_gok_kutu.material = _gok
 	gok_katman.add_child(_gok_kutu)
 	add_child(_karart)
-	for k: Array in KATMANLAR:
+	_tablo = tablo(ortam)
+	for k: Array in _tablo:
 		var s := Sprite2D.new()
 		var yol := "res://assets/%s/%s.png" % [ortam, k[0]]
 		s.texture = load(yol if ResourceLoader.exists(yol) else "res://assets/ortam/%s.png" % k[0])
@@ -134,6 +149,11 @@ func _ready() -> void:
 		m.set_shader_parameter("dip_pus", 0.25 if float(k[3]) > 0.0 else 0.0)
 		m.set_shader_parameter("boy", s.texture.get_height())
 		s.material = m
+
+
+## O klasörün katmanları.
+static func tablo(klasor: String) -> Array:
+	return YER_ALTI if klasor == "ortam_yeralti" else KATMANLAR
 
 
 ## Uzaktaki binada bir pencere: kapının ardında biri var. `yer`: `orman_orta` çizimindeki yeri (`Bolge.uzak_pencere`).
@@ -245,21 +265,31 @@ func saat_ver(saat: float) -> void:
 	_los = maxf(karanlik, (agir - YAGMUR_AGIR * kapali) * 0.7)   # yağmurun kendi loşluğu lamba yakmaz: gündüz ışık hesabı 1. bölgeyle aynı kalır
 	var ortu := Color.WHITE.lerp(AGIR_RENK, agir * (1.0 - karanlik))
 	c = _ortu(c, 0.6) * ortu
+	if yer_alti:
+		c *= LAMBA_RENK[0].lerp(LAMBA_RENK[1], karanlik)
 	_karart.color = c
 	_gok.set_shader_parameter("top", _ortu(SAATLER.color_at(SAATLER.sky_top, saat), 0.85) * ortu)
 	_gok.set_shader_parameter("mid", _havala(_ortu(SAATLER.color_at(SAATLER.sky_mid, saat), 0.85), 0.5) * ortu)
 	_gok.set_shader_parameter("horizon", _ortu(SAATLER.color_at(SAATLER.sky_horizon, saat), 0.8) * ortu)
 	_gok.set_shader_parameter("sun", SAATLER.value_at(SAATLER.sun, saat) * (1.0 - agir * 0.8) * (1.0 - kapali))
 	_gok.set_shader_parameter("stars", SAATLER.value_at(SAATLER.stars, saat) * (1.0 - kapali))
+	if yer_alti:
+		for ad: String in ["top", "mid", "horizon"]:
+			_gok.set_shader_parameter(ad, Color(0.09, 0.10, 0.10))
+		_gok.set_shader_parameter("sun", 0.0)
+		_gok.set_shader_parameter("stars", 0.0)
 	var isik := _ortu(SAATLER.color_at(SAATLER.light_color, saat), 0.75) * ortu
 	var pus := (_havala(_ortu(SAATLER.color_at(SAATLER.haze_color, saat), 0.85), 1.0) * ortu).lerp(KASVET_RENK * isik, kasvet * 0.75)
+	if yer_alti:                                            # pus yok, katmanlar dünyayla aynı ışığı alır
+		isik = c
+		pus = c * Color(0.42, 0.47, 0.45)
 	for i in _katmanlar.size():
 		var m := _katmanlar[i].material as ShaderMaterial
 		if m == null:
 			continue
 		m.set_shader_parameter("pus_rengi", pus)
 		m.set_shader_parameter("isik", isik)
-		if KATMANLAR[i][0] == "sis":
+		if _tablo[i][0] == "sis":
 			m.set_shader_parameter("alfa", minf(1.0, _egri(SIS, saat) + kasvet * 0.4))
 		elif i == 0 and yagisli:                                   # yağmur bulutu dağılır
 			m.set_shader_parameter("alfa", kapali * lerpf(0.9, 0.45, karanlik))
@@ -281,7 +311,7 @@ func _process(dt: float) -> void:
 	for i in _katmanlar.size():
 		var s := _katmanlar[i]
 		s.position.x = sol
-		s.region_rect = Rect2(fposmod(roundf(sol * KATMANLAR[i][1] + _ruzgar * KATMANLAR[i][5]), s.texture.get_width()), _satir[i].x, gorunum.x + 16.0, _satir[i].y)
+		s.region_rect = Rect2(fposmod(roundf(sol * _tablo[i][1] + _ruzgar * _tablo[i][5]), s.texture.get_width()), _satir[i].x, gorunum.x + 16.0, _satir[i].y)
 	if _uzak != null:
 		var k := _katmanlar[3]
 		_uzak.visible = uzak_isik

@@ -28,13 +28,25 @@ static func varis_yolu() -> String:
 	return yol + ".varis"
 
 
+## Son seçimin hemen öncesi: bir sonu görmüş oyuncu oraya döner.
+static func secim_yaz(d: Dictionary) -> void:
+	_yaz(yol + ".secim", d)
+
+
+static func secim_oku() -> Dictionary:
+	return _oku(yol + ".secim")
+
+
 static func oku() -> Dictionary:
-	var d := _oku(yol)
-	return d if not d.is_empty() else _oku(varis_yolu())
+	for y: String in [yol, varis_yolu()]:
+		var d := _oku(y)
+		if not d.is_empty():
+			return d
+	return {}
 
 
 static func sil() -> void:
-	for y: String in [yol, varis_yolu()]:
+	for y: String in [yol, varis_yolu(), yol + ".secim"]:
 		if FileAccess.file_exists(y):
 			DirAccess.remove_absolute(y)
 

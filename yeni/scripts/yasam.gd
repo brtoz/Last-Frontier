@@ -57,7 +57,7 @@ func _ready() -> void:
 		g.set_color(1, oyun.B.yaprak[1])
 		_yaprak.scale_amount_max = 1.0
 	_yaprak.color_initial_ramp = g
-	_yaprak.emitting = not oyun.B.yagmur                    # yağmurlu bölgenin ağaçları çıplak
+	_yaprak.emitting = not oyun.B.yagmur and oyun.B.isik_en_cok == 0                    # yağmurlu bölgenin ağaçları çıplak
 	_yaprak.visible = _yaprak.emitting
 	add_child(_yaprak)
 	_kivilcim.position = Vector2(oyun.B.ates_x, -14)
@@ -183,6 +183,8 @@ func _urktu(x: float) -> bool:
 
 ## Alacakaranlık başlarken bir sürü geçer: batıdan doğuya; projektörlü bölgede gecenin ağır yanından ürkmüş, hızlı.
 func _suru_isle(dt: float) -> void:
+	if oyun.B.isik_en_cok > 0:                              # yer altında kuş yok
+		return
 	if _suru_t < 0.0:
 		if not oyun.vitrin and not oyun.gece and (oyun.isaret_vakti() if oyun.projektor != null and not oyun.yuva_yok else oyun.gun_kalan() < oyun.A.alaca - 2.0) and _suru_gun != oyun.gun:
 			_suru_gun = oyun.gun

@@ -60,3 +60,5 @@ uret gecit "aevalsrc='(0.4*sin(2*PI*880*t)*lt(t,0.09)+0.4*sin(2*PI*1320*t)*gte(t
 # Sanayinin gündüzü: rüzgârın altında uzak bir hangarın uğultusu, arada tek tük sac ve zincir (döngü)
 ffmpeg -v error -y -i "$G/ambience/amb_wind.ogg" -f lavfi -i "aevalsrc='0.035*(sin(2*PI*110*t)+0.6*sin(2*PI*165*t+0.5)+0.35*sin(2*PI*220*t))*(0.8+0.2*sin(2*PI*0.2*t))+0.075*(sin(2*PI*392*t)+0.6*sin(2*PI*1043*t))*(exp(-3*max(0,t-3.4))*gte(t,3.4)+0.7*exp(-3*max(0,t-12.6))*gte(t,12.6)+0.5*exp(-3.4*max(0,t-13.3))*gte(t,13.3))':d=20" \
 	-filter_complex "[1]lowpass=f=1500,aecho=0.7:0.5:160|290:0.35|0.25,atrim=0:20[a];[0][a]amix=inputs=2:duration=first:normalize=0" -ar 44100 -ac 1 -c:a libvorbis -q:a 4 "$C/amb_sanayi.ogg"
+# 5. bölge: yer altının uğultusu, son gecenin müziği, Denek 0'ın sesi
+cp "$G/ambience/amb_underground.ogg" "$C/amb_yeralti.ogg"; cp "$G/music/music_final.ogg" "$C/"; cp "$G/sfx/sfx_denek0_roar.ogg" "$C/denek.ogg"

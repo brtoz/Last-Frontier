@@ -308,7 +308,7 @@ func tazele() -> void:
 	var kuruluyor := kalan > 0.0
 	if karargah_mi():
 		odeme.position.y = -62.0 if seviye == 0 else -112.0
-		_duman.emitting = seviye >= 1
+		_duman.emitting = seviye >= 1 and oyun.jenerator == null   # yer altında baca tütmez
 		for c in _cadirlar:
 			c.visible = seviye < 2
 		_duman.position = Vector2(38, -98) if seviye == 1 else Vector2(43, -128)

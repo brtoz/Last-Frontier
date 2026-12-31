@@ -79,6 +79,8 @@ func _tamam(ad: StringName) -> bool:
 			return sokuldu or ((o.enkazlar[0].kalan > 0.0 or o.enkazlar[0].katman < o.enkazlar[0].tam) and o.lider.canta >= o.B.bedel[&"DE"])
 		&"yoldas": return o.yoldasi(o.B.yoldas) == null or o.B.bedel.has(&"KO") and (o.ece.soylenen.has(&"kapi") or o.komsu_gunu > 0) or o.yoldasi(o.B.yoldas).hal != Yoldas.KAPALI
 		&"yapi": return o.B.ogretir.all(func(y: StringName) -> bool: return o.yapilar[y].seviye > 0 or o.yapilar[y].kalan > 0.0)
+		&"jenerator": return o.jenerator.isik > o.B.isik_ilk or o.lider.canta == 0 and o.yapilar[&"K"].seviye > 0
+		&"projektor": return not o.ogrenilen.has(&"PR") or o.yapilar[&"PR"].seviye > 0 or o.yapilar[&"PR"].kalan > 0.0
 		&"duvar": return o.yapilar[&"DE"].seviye > 0 or o.yapilar[&"DE"].kalan > 0.0
 	return false
 
@@ -155,9 +157,12 @@ func _cagir(l: Lider) -> bool:
 		&"arac":
 			if not oyun.arac.odeme.acik.call():
 				_cagri = &""
+		&"pano":
+			if oyun.tesis.siradaki() == null:
+				_cagri = &""
 	if _cagri != &"" or absf(l.position.x) > 400.0:
 		return _cagri != &""
-	for ad: StringName in [&"kamp", &"silah", &"direk", &"arac"]:
+	for ad: StringName in [&"kamp", &"silah", &"direk", &"arac", &"pano"]:
 		if _cagri_gun.get(ad, 0) == oyun.gun:
 			continue
 		var x := _cagri_yeri(ad, l)
@@ -188,11 +193,17 @@ func _cagri_yeri(ad: StringName, l: Lider) -> float:
 			var s := oyun.yapilar[&"ST"]
 			return s.position.x - 26.0 * oyun.yy if eksik and kalan > 60.0 and oyun.yapi_acik(s) and l.canta >= oyun.B.bedel[&"silah"] else 0.0
 		&"direk":
-			var y := oyun.yapilar[&"FI"]
+			var y: Yapi = oyun.yapilar.get(&"FI")
+			if y == null:
+				return 0.0
 			return y.position.x + 26.0 * oyun.yy if y.kalan <= 0.0 and oyun.yapi_acik(y) and (l.canta >= y.odeme.bedel or oyun.arac.kapida()) else 0.0
 		&"arac":
 			if not oyun.arac.calisir() and kalan > 100.0 and oyun.arac.odeme.acik.call() and l.canta >= oyun.arac.odeme.bedel:
 				return oyun.B.arac_x - 60.0 * oyun.yy
+		&"pano":
+			var p := oyun.tesis.siradaki() if oyun.tesis != null else null
+			if p != null and l.canta >= p.odeme.bedel and kalan > 45.0 + absf(p.position.x) / 50.0:
+				return p.position.x + 60.0 * signf(p.position.x)
 	return 0.0
 
 

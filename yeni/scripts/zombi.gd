@@ -33,13 +33,20 @@ var _hale: Sprite2D
 var _hirilti: AudioStreamPlayer2D
 ## İri duvarı yıktı: soluklanıyor.
 var _soluk := 0.0
+## Denek 0: geldiğindeki dayanımı ve karanlıkta kapanan yarasının sayacı; diz çöktüyse bir daha kalkmaz.
+var tam := 0
+var _kapanma := 0.0
+var diz := false
+var _cagri := INF
+var _iyi := false
+var _yara: Sprite2D
 ## Borudan çıkan doğruluyor.
 var _dogrul := 0.0
 var _adim_yolu := 0.0
 ## Gözün yeri: (öne, yukarı).
 ## İri'nin yumrukları kalkıp inene dek geçen süre.
 const IRI_KALKIS := 0.33
-const GOZ := {&"yuruyen": Vector2i(9, -38), &"kosan": Vector2i(9, -33), &"tukuren": Vector2i(14, -35), &"iri": Vector2i(18, -52)}
+const GOZ := {&"yuruyen": Vector2i(9, -38), &"kosan": Vector2i(9, -33), &"tukuren": Vector2i(14, -35), &"iri": Vector2i(18, -52), &"denek": Vector2i(6, -56)}
 ## Kesenin ortası, `hazir` karelerinde.
 const KESE: Array[Vector2] = [Vector2(4, -33), Vector2(3, -34), Vector2(0, -34), Vector2(-2, -34)]
 
@@ -69,6 +76,18 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 			cizim.material = o.manzara.kenar(&"iri")
 			cizim.offset.y = -48
 			_golge.scale.x = 1.7
+		&"denek":                                           # Atlas'ın ilk deneği: ölmez, yarası kapanır
+			cizim.sprite_frames = Resim.karakter("denek", Resim.DENEK)
+			cizim.material = o.manzara.kenar(&"denek")
+			cizim.offset.y = -48
+			_golge.scale.x = 1.5
+			tam = can
+			_yara = Sprite2D.new()
+			_yara.texture = Resim.isik(30)
+			_yara.modulate = Color(0.55, 0.95, 0.85, 0.0)
+			o.manzara.parlat(_yara)
+			_yara.position.y = -36
+			add_child(_yara)
 		_: cizim.sprite_frames = Resim.karakter("walker", Resim.YURUYEN)
 	cizim.play(&"walk")
 	_inle = o.zar.randf_range(1.0, 6.0)
@@ -82,7 +101,12 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 
 
 func gececi() -> bool:
-	return tur in [&"yuruyen", &"kosan", &"tukuren", &"iri"] and not yuvadan
+	return tur in [&"yuruyen", &"kosan", &"tukuren", &"iri", &"denek"] and not yuvadan
+
+
+## İri ve Denek 0: insan kovalamaz, duvar kırar, ağır yürür.
+func buyuk() -> bool:
+	return tur in [&"iri", &"denek"]
 
 
 ## Projektörün ışığında mı; İri için gündüz de böyledir.
@@ -95,6 +119,9 @@ func hizi() -> float:
 
 
 func vuruldu(kim: Kisi) -> void:
+	if tur == &"denek":
+		_denek_vuruldu()
+		return
 	if tur == &"iri" and not aydinlikta() and can > 1:     # karanlıkta mermi seker: dört isabetten biri işler
 		can -= 1
 		var s := oyun.efekt(&"sekme", position + Vector2(cizim.position.x - (14.0 + randf_range(-4.0, 4.0)) * yan, -50.0 + randf_range(-6.0, 5.0)), 4, 16)
@@ -119,6 +146,8 @@ func vuruldu(kim: Kisi) -> void:
 	var n: int = 0 if patladi else oyun.A.ganimet[&"yuva" if yuvadan else tur]
 	if yuvadan:
 		oyun.baskin.olen += 1
+	if gececi() and oyun.B.ganimet_pay < 1.0 and oyun.zar.randf() >= oyun.B.ganimet_pay:
+		n = 0
 	if kim != null and not gececi():
 		kim.cep += n
 	else:
@@ -130,6 +159,59 @@ func vuruldu(kim: Kisi) -> void:
 	t.tween_interval(1.6)
 	t.tween_property(cizim, "modulate:a", 0.0, 0.8)
 	t.tween_callback(queue_free)
+
+
+## Denek 0'ı mermi bitirmez: yeterince vurulunca yarasını tutup karanlığa çekilir, ardında birkaç hurda kalır.
+func _denek_vuruldu() -> void:
+	if kaciyor or diz:
+		return
+	can -= 1
+	_kapanma = 0.0
+	oyun.efekt(&"blood_zombie", position + Vector2(cizim.position.x, -36), 4, 14)
+	if can > 0:
+		if _ara > 0.6 and not _kalkti:
+			bir_kez(&"hit", 0.2)
+		return
+	_kilit = 0.0
+	oyun.dusur(position.x, oyun.A.ganimet[tur], 0.2, -30.0)
+	oyun.ses.cal(&"denek", position.x, 1.15)
+	oyun.ece.soyle(&"cekildi", oyun.yoldasi(&"leyla"))
+	kac()
+	oyun.olay.emit(&"denek", &"cekildi")
+
+
+## Yayın bitti: bu kez geri çekilmez.
+func diz_cok() -> void:
+	diz = true
+	_kilit = 0.0
+	cizim.play(&"death")
+	_yara.position.x = cizim.position.x
+	_yara.modulate.a = 0.3
+
+
+## Sesin geldiği yere kendi yürür, orada diz çöker.
+func cagir(x: float) -> void:
+	_cagri = x
+
+
+## Tedavi: yarası bir parlar, sonra ışığı söner.
+func iyiles() -> void:
+	_iyi = true
+	_yara.modulate = Color(1.0, 0.9, 0.62, 1.0)
+	_yara.scale = Vector2(1.6, 1.6)
+
+
+## Yarası karanlıkta kapanır, ışıkta kapanmaz: üstünde soluk bir parıltı dolaşır.
+func _yarasi(dt: float) -> void:
+	var kapanir := can < tam and not oyun.isikta(position.x)
+	_yara.position.x = cizim.position.x
+	_yara.modulate.a = move_toward(_yara.modulate.a, 0.35 + 0.2 * sin(oyun.gecen * 5.0) if kapanir else 0.0, dt * 2.0)
+	if not kapanir:
+		return
+	_kapanma += dt
+	if _kapanma >= oyun.B.denek_kapanma:
+		_kapanma = 0.0
+		can += 1
 
 
 ## Yuvanın ağzından çıkar: karanlıktan ışığa.
@@ -158,6 +240,20 @@ func kac() -> void:
 func adim(dt: float) -> void:
 	if oldu:
 		return
+	if diz:
+		if cizim.frame >= 3:
+			cizim.pause()
+		if _iyi:
+			_yara.modulate.a = move_toward(_yara.modulate.a, 0.0, dt * 0.3)
+		return
+	if not is_inf(_cagri):
+		cizim.play(&"walk")
+		if git(_cagri, 62.0, dt):
+			diz_cok()
+		return
+	if oyun.donuk > 0.0 and gececi() and not kaciyor:       # yayının sesi: durup dinler
+		cizim.pause()
+		return
 	_goz.position.x = cizim.position.x                      # çizim kalabalıkta aralanınca göz de kayar
 	_goz.queue_redraw()
 	_ara -= dt
@@ -167,7 +263,7 @@ func adim(dt: float) -> void:
 		oyun.ses.cal(&"zombie_attack", position.x, oyun.zar.randf_range(0.6, 0.8))
 	if kaciyor:
 		oynat(&"run" if tur == &"kosan" else &"walk")
-		git(yan * 4000.0, 95.0, dt)
+		git(yan * 4000.0, 95.0 if tur != &"denek" else 60.0, dt)
 		if absf(position.x - oyun.lider.position.x) > 480.0:
 			oyun.zombiler.erase(self)
 			queue_free()
@@ -184,14 +280,16 @@ func adim(dt: float) -> void:
 	if tur == &"tukuren":
 		_tukuren(dt)
 		return
-	if tur == &"iri" and _iri(dt):
+	if tur == &"denek":
+		_yarasi(dt)
+	if buyuk() and _iri(dt):
 		return
 	if _vur(dt):
 		return
 	var hiz := hizi()
 	var hedef := _gece_hedef() if gececi() else _gunduz_hedef()
 	if git(hedef, hiz, dt):
-		if tur == &"iri" and gececi() and _hedef_yapi != null and not _kalkti and _ara <= IRI_KALKIS:
+		if buyuk() and gececi() and _hedef_yapi != null and not _kalkti and _ara <= IRI_KALKIS:
 			_kalkti = true                                  # iki yumruğu kalkar; indiği an duvar sarsılır
 			_ara = maxf(_ara, IRI_KALKIS)
 			bak(-yan)
@@ -199,7 +297,7 @@ func adim(dt: float) -> void:
 		elif gececi() and _hedef_yapi != null and _ara <= 0.0:
 			_ara = oyun.A.vurus_ara
 			bak(-yan)
-			if tur == &"iri":
+			if buyuk():
 				_kalkti = false
 				_iri_vurur()
 			else:
@@ -211,7 +309,7 @@ func adim(dt: float) -> void:
 		oynat(&"run" if tur == &"kosan" else &"walk")
 
 
-## İri'nin kendine özgü adımı: soluklanır, yeri titretir, ışıkta gözünü kapatır. Adımı ekranın dışındayken de o yandan duyulur.
+## İri'nin ve Denek 0'ın kendine özgü adımı: soluklanır, yeri titretir, ışıkta gözünü kapatır. Adımı ekranın dışındayken de o yandan duyulur.
 func _iri(dt: float) -> bool:
 	_soluk -= dt
 	if _soluk > 0.0:
@@ -250,7 +348,7 @@ func _gece_hedef() -> float:
 	if (position.x - engel) * yan < -4.0:           # duvarın içinde kaldıysa karargâha yürür
 		engel = yan * 74.0
 		_hedef_yapi = oyun.yapilar[&"K"]
-	var av := _yakin_av(150.0, engel) if tur != &"iri" and not borudan else NAN      # insan kovalamaz, yolundakine vurur
+	var av := _yakin_av(150.0, engel) if not buyuk() and not borudan else NAN      # insan kovalamaz, yolundakine vurur
 	if is_nan(av):
 		return engel
 	_hedef_yapi = null

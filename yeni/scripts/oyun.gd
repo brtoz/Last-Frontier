@@ -10,8 +10,12 @@ signal sabah_oldu
 signal kaybedildi
 ## Kontak ödendi: `giris` hazır, kaydedilebilir.
 signal yola_cikti
-## Araç bölgeden çıktı.
-signal kapandi
+## Bölge bitti: `yol` araçla çıkıldı, `yayin` ve `kapi` oyunun iki sonu.
+signal kapandi(ne: StringName)
+## İki sondan birine ödendi: `d` ödemeden hemen öncesi.
+signal secim(d: Dictionary)
+## Geri dönülmez bir an başladı: kaydedilsin.
+signal kaydet
 
 const A: Ayar = preload("res://data/ayar.tres")
 
@@ -73,6 +77,17 @@ var baskin := Baskin.new()
 var arac := Arac.new()
 ## Yeri olmayan bölgede yoktur.
 var projektor: Projektor
+## Yalnız yer altında vardır (`Bolge.isik_en_cok`, `Bolge.pano`).
+var jenerator: Jenerator
+var tesis: Tesis
+## Denek 0'ın şimdiye kadarki gelişi: her gelişinde daha dayanıklıdır.
+var denek_gelis := 0
+## Yayın gecesi sürüyor: şafak yoktur, süre dolunca kazanılır.
+var son_gece := false
+## Yayının sesiyle zombilerin durduğu kalan süre.
+var donuk := 0.0
+## Görülen sonlar; bir son gören kaybedince bölgenin başına değil seçime döner.
+var sonlar: Array[StringName] = []
 ## Baskında yanan eski ışıklar yuvanın ağzını aydınlatıyor.
 var kapi_isigi := false
 
@@ -93,8 +108,14 @@ var _patladi := 0.0
 var _hava: Tween
 var _ates: AnimatedSprite2D
 var _alarm := -99.0
+## Son gecenin ya da kapanışın kaydı: ortasında kapatılan oyun oranın başından açılır.
+var _sabit := {}
+## Son gecede ilk Denek 0 gitmeden ikincisi gelmez: bekleyenin yanı.
+var _denek_bekler := 0
+var _kapanis: Kapanis
 ## Bu gecenin ağır yanı: [gün, yuva yok mu, yan].
 var _agir := [0, false, 0]
+var _denekli := [0, false]
 var _isaret := 0
 ## Yuvanın çevresindeki eski ışık direklerinin yanan kısmı.
 var _direkler: Array[Sprite2D] = []
@@ -121,6 +142,7 @@ func _ready() -> void:
 	_yerleri_kur()
 	lider.oyun = self
 	lider.position.x = B.baslangic_x
+	manzara.yer_alti = B.isik_en_cok > 0
 	add_child(lider)
 	manzara.lamba(lider, Vector2(0, -24), 46, Color("c9b48f"), 0.4)
 	ece.oyun = self
@@ -140,7 +162,11 @@ func _ready() -> void:
 		for n: Node in [lider, ece]:
 			n.set_physics_process(false)
 		ece.cizim.play(&"point")
-		if not mola.is_empty():
+		if mola.has("son"):
+			_kapanis = Kapanis.new()
+			_kapanis.kur(self)
+			add_child(_kapanis)
+		elif not mola.is_empty():
 			_mola_kur()
 		_isik_ver()
 
@@ -166,6 +192,8 @@ func yeni(gelen := {}) -> void:
 			_kisi_yap(B.baslangic_x - (30.0 + 18.0 * kisiler.size()) * yy, r)
 	lider.canta = mini(int(geldi.get("canta", 0)), A.canta)
 	gecen = geldi.get("gecen", 0.0)
+	if jenerator != null:
+		jenerator.isik = B.isik_ilk
 	for x in B.yol_hurdasi:
 		_yerde_hurda(x)
 	var bekleyen := maxi(2 - yolcular.filter(func(r: StringName) -> bool: return r != Kisi.SILAH).size(), 3 - yolcular.size() if B.no > 1 else 0)
@@ -276,6 +304,21 @@ func _yerleri_kur() -> void:
 			d.visible = false
 			manzara.isiksiz(d)
 			_direkler.append(d)
+	if B.yuva_cizim != "":
+		_yuva_kur()
+	baskin.kur(self)
+	add_child(baskin)
+	if B.isik_en_cok > 0:
+		jenerator = Jenerator.new()
+		jenerator.kur(self)
+		add_child(jenerator)
+	if not B.pano.is_empty():
+		tesis = Tesis.new()
+		tesis.kur(self)
+		add_child(tesis)
+
+
+func _yuva_kur() -> void:
 	_yuva = AnimatedSprite2D.new()
 	_yuva.sprite_frames = Resim.efekt("../" + B.yuva_cizim, 2, 0.8, true)
 	_yuva.offset.y = -75
@@ -292,8 +335,6 @@ func _yerleri_kur() -> void:
 	_goz_uyanik.hframes = 7
 	manzara.isiksiz(_goz_uyanik)
 	_goz_uyanik.visible = false
-	baskin.kur(self)
-	add_child(baskin)
 
 
 func _sus(yol: String, x: float, z: int) -> Sprite2D:
@@ -312,18 +353,20 @@ func _susle() -> void:
 	dolu.append_array(B.enkaz.keys())
 	dolu.append_array(B.kamp.keys())
 	dolu.append_array(B.sandik.keys())
+	if not B.pano.is_empty():
+		dolu.append_array(B.pano + ([B.kulube_x, B.son_kapi_x] as Array[float]))
 	if B.yoldas != &"":
 		dolu.append_array([B.yoldas_x, B.yoldas_durak])
 	var x := B.harita.x - 200.0
 	while x < B.harita.y + 200.0:
-		x += r.randf_range(130, 330)
+		x += r.randf_range(B.sus_ara.x, B.sus_ara.y)
 		var uzak := dolu.all(func(d: float) -> bool: return absf(d - x) > 130.0)
 		if absf(x) > 520.0 and uzak:
 			_sus(B.susler[r.randi() % B.susler.size()], x, -7).flip_h = r.randf() < 0.5
 	x = B.harita.x - 200.0
 	var tur := 0
 	var kume := 0                                           # ağaçlar ikili üçlü durur, aralarında açıklık kalır
-	while x < B.harita.y + 200.0:
+	while x < B.harita.y + 200.0 and not B.agaclar.is_empty():
 		kume = r.randi_range(1, 3) if kume == 0 else kume - 1
 		x += r.randf_range(62, 104) if kume > 0 else r.randf_range(380, 640)
 		if absf(x) > 540.0 and not (x > B.agacsiz.x and x < B.agacsiz.y) and dolu.all(func(d: float) -> bool: return absf(d - x) > 170.0):
@@ -389,7 +432,19 @@ func _bekci_koy() -> void:
 # --- Zaman ---
 
 func gun_kalan() -> float:
-	return 0.0 if gece else B.gun_uzunlugu(gun) - t
+	return 0.0 if gece else gunduz() - t
+
+
+## Bugünün gündüzü: güneşinki bölgeden, yer altınınki jeneratörün yanan lambalarından.
+func gunduz() -> float:
+	return B.gun_uzunlugu(gun) if jenerator == null else B.isik_taban + B.isik_saniye * jenerator.isik
+
+
+## Bu gece Denek 0 geliyor mu.
+func denek_gecesi() -> bool:
+	if _denekli[0] != gun:
+		_denekli = [gun, _dalga_sec().any(func(q: Array) -> bool: return q[2] == &"denek")]
+	return _denekli[1]
 
 
 func _physics_process(dt: float) -> void:
@@ -409,12 +464,15 @@ func _physics_process(dt: float) -> void:
 			ece.soyle(&"arac", lider)
 		if yuva_yok and not baskin.surer() and _patladi < -4.0 and not ece.soylenen.has(&"yol"):
 			ece.soyle(&"yol")                                # fitil yanarken kapatılmıştı
-		if not ece.soylenen.has(&"direk") and yapi_acik(yapilar[&"FI"]) and not gece and absf(lider.position.x) < 320.0:
+		if not ece.soylenen.has(&"direk") and yapilar.has(&"FI") and yapi_acik(yapilar[&"FI"]) and not gece and absf(lider.position.x) < 320.0:
 			ece.soyle(&"direk")
 	if arac.gidiyor:
 		_gidis()
 		return
+	if tesis != null and kapanista:
+		return
 	t += dt
+	donuk = maxf(0.0, donuk - dt)
 	if gece:
 		_gece_isle()
 	else:
@@ -433,12 +491,12 @@ func _gunduz_isle() -> void:
 	_isaret_ver()
 	if gun_kalan() < A.alaca:
 		ses.muzik("")
-		ses.ortam("amb_wind" if not _yagiyor() else "amb_rain", -12.0 if not _yagiyor() else -10.0)
+		ses.ortam(B.gunduz_sesi if jenerator != null else "amb_wind" if not _yagiyor() else "amb_rain", -12.0 if not _yagiyor() else -10.0)
 	elif _yagiyor():                                        # yağmur her yerde aynı duyulur
 		ses.ortam("amb_rain", -10.0)
 	else:                                                   # yuvanın çevresinde kuş susar, rüzgâr kalır
 		ses.ortam("amb_wind" if manzara.kasvet > (0.25 if ses.ortam_ad() == "amb_wind" else 0.5) else _gunduz_sesi(), -10.0)
-	if t >= B.gun_uzunlugu(gun):
+	if t >= gunduz():
 		_gece_basla()
 
 
@@ -454,13 +512,13 @@ func isaret_vakti() -> bool:
 	return projektor != null and not gece and not yuva_yok and gun_kalan() < A.isaret_ani
 
 
-## Karanlıktan yaklaşan ya da içeri giren en yakın İri'nin yanı; yoksa ya da ışık o yandaysa 0. Ekranda olması gerekmez:
+## Karanlıktan yaklaşan ya da içeri giren en yakın İri'nin ya da Denek 0'ın yanı; yoksa ya da ışık o yandaysa 0. Ekranda olması gerekmez:
 ## projektörün başında bekleyen de duvar vurulmadan önce haber alır.
 func iri_yani() -> int:
 	var yan := 0
 	var en := A.iri_haber
 	for z in zombiler if gece else []:
-		if z.tur == &"iri" and not z.kaciyor and absf(z.position.x) < en:
+		if z.buyuk() and not z.kaciyor and absf(z.position.x) < en:
 			en = absf(z.position.x)
 			yan = z.yan
 	return 0 if projektor != null and projektor.kurulu() and projektor.yan == yan else yan
@@ -490,7 +548,7 @@ func _gunduz_sesi() -> String:
 
 
 func _gece_sesi() -> String:
-	return "amb_rain" if _yagiyor() else "amb_night"
+	return "amb_rain" if _yagiyor() else B.gece_sesi
 
 
 func _gece_basla() -> void:
@@ -498,6 +556,8 @@ func _gece_basla() -> void:
 	t = 0.0
 	_dalga = 0
 	_tan = INF
+	son_gece = tesis != null and tesis.secilen == &"yayin"
+	_denek_bekler = 0
 	_dalga_listesi = _dalga_sec()
 	if arac.erken_yer():
 		arac.indir()
@@ -509,16 +569,28 @@ func _gece_basla() -> void:
 			hurdalar.erase(h)
 			h.queue_free()
 	ses.cal(&"nightfall", lider.position.x)
-	ses.muzik("music_night", -13.0)
+	_gece_muzigi()
 	ses.ortam(_gece_sesi(), -10.0)
 	komsu_yan = komsu_yani()
 	for b in borular:
 		b.gece_kur()
+	if son_gece:
+		_sabit = durum()
+		kaydet.emit()
 	olay.emit(&"gece", &"")
+
+
+func _gece_muzigi() -> void:
+	if son_gece:
+		ses.muzik("music_final", -11.0)
+	else:
+		ses.muzik("music_night", -13.0)
 
 
 ## İlk gece savunmasız yerleşime tek zombi gelir. Gündüz yuvanın ağzında ölenler o yanın dalgasından düşer.
 func _dalga_sec() -> Array:
+	if son_gece:
+		return B.son_gece(gun, gelen_sayi)
 	var d := B.dalga(gun, not yuva_yok, arac.kapida(), gelen_sayi)
 	var savunma := rol_var(Kisi.SILAH) or dis_duvar(1) != null or dis_duvar(-1) != null
 	if gun == 1 and not savunma:
@@ -541,9 +613,22 @@ func _gece_isle() -> void:
 		var x := maxf(A.dogus, lider.position.x * yan + A.liderden_uzak)
 		if yan == yy and (B.yuva_x - lider.position.x) * yy < 1000.0:    # lider yuvanın yanındaysa ağzından çıkarlar
 			x = absf(B.yuva_x)
+		if _dalga_listesi[_dalga][2] == &"denek":
+			_denek_bekler = yan
+			_dalga += 1
+			continue
 		zombi_yap(yan * x, _dalga_listesi[_dalga][2])
 		ses.cal(&"hisirti", lider.position.x + yan * 380.0, zar.randf_range(0.85, 1.1))
 		_dalga += 1
+	if _denek_bekler != 0 and not zombiler.any(func(z: Zombi) -> bool: return z.tur == &"denek"):
+		_denek_gelir(_denek_bekler)
+		_denek_bekler = 0
+	if tesis != null:
+		if gun == 1 and denek_gelis == 0 and t - get_physics_process_delta_time() < 40.0 and t >= 40.0:   # henüz görünmez, yalnız duyulur
+			ses.cal(&"denek", lider.position.x + agir_yan() * 420.0, 0.8)
+		if son_gece:
+			_son_gece_isle()
+			return
 	var gelen := zombiler.any(func(z: Zombi) -> bool: return z.gececi() and not z.kaciyor)
 	if gelen or _dalga < _dalga_listesi.size() or borular.any(func(b: Boru) -> bool: return b.bekler()):
 		_tan = INF
@@ -551,6 +636,29 @@ func _gece_isle() -> void:
 		_tan = maxf(A.gece_en_az, t + A.erken_tan)
 	if t >= minf(_tan, B.gece_uzunlugu(gun)):
 		_sabah()
+
+
+## Işığın bittiği yerden, ağır ağır. Kaçıncı gelişiyse o kadar dayanır.
+func _denek_gelir(yan: int) -> void:
+	var z := zombi_yap(yan * maxf(A.dogus, lider.position.x * yan + A.liderden_uzak), &"denek")
+	z.can = B.denek_can[mini(denek_gelis, B.denek_can.size() - 1)]
+	z.tam = z.can
+	denek_gelis += 1
+	ses.cal(&"denek", lider.position.x + yan * 380.0, 0.9)
+	olay.emit(&"denek", &"geldi")
+
+
+## Yayın gecesi: ne erken biter ne şafağı vardır.
+func _son_gece_isle() -> void:
+	for n in B.nabiz:
+		if t >= n and t - get_physics_process_delta_time() < n:
+			tesis.nabiz()
+	if t >= B.son_gece_suresi and not kapanista:
+		kapanista = true
+		lider.hedef_birak()
+		if girdi != null:
+			girdi.acik = false
+		tesis.yayin_bitti()
 
 
 func _sabah() -> void:
@@ -580,6 +688,10 @@ func _sabah() -> void:
 	_yeni_gelen()
 	_bekci_koy()
 	baskin.sabah()
+	if jenerator != null:
+		jenerator.sabah()
+	if tesis != null:
+		tesis.sabah()
 	ses.cal(&"dawn", lider.position.x)
 	ses.muzik("music_day", -11.0)
 	ses.ortam(_gunduz_sesi(), -10.0)
@@ -611,11 +723,15 @@ func _yeni_gelen() -> void:
 
 
 func saat() -> float:
+	if _kapanis != null:
+		return _kapanis.saat
 	if not mola.is_empty():
 		return 19.7
 	if vitrin or gece:
 		return 1.0
 	var kalan := gun_kalan()
+	if jenerator != null:                                   # güneş yok: lambalar yanar, akşam birer birer söner
+		return lerpf(5.4, 13.0, t / 3.0) if t < 3.0 and not varis and gun > 1 else lerpf(20.6, 13.0, clampf(kalan / 38.0, 0.0, 1.0))
 	if kalan < A.alaca:
 		return lerpf(20.6, 16.8, kalan / A.alaca)
 	if gun == 1:
@@ -648,7 +764,7 @@ func _process(dt: float) -> void:
 	if vitrin:
 		_kamera_koy(0.0)
 		return
-	if not kapanista or arac.gidiyor:
+	if not kapanista or arac.gidiyor or tesis != null and tesis.secilen == &"kapi":
 		if girdi == null or not girdi.ode:                  # öderken durur; koşarken biraz daha ileri bakar
 			var ileri := (96.0 if girdi != null and girdi.kos else 70.0) * lider.yon
 			if _yuvaya_bak():                               # yanan fitil ve patlama kaçarken de görünür
@@ -656,6 +772,8 @@ func _process(dt: float) -> void:
 			_bakis = lerpf(_bakis, ileri, 1.0 - exp(-dt * 2.6))
 		var uzak := lider.position.x + _bakis - _kamera_x
 		_kamera_x += uzak * (1.0 - exp(-dt * (9.0 if absf(uzak) < 160.0 else 3.0)))
+	elif tesis != null:                                     # yayından sonra: diz çökene bakar
+		_kamera_x = lerpf(_kamera_x, tesis.bakis(), 1.0 - exp(-dt * 2.0))
 	sarsinti = maxf(0.0, sarsinti - dt)
 	_patladi -= dt
 	_kamera_koy(sin(sarsinti * 80.0) * minf(4.0, 1.5 + sarsinti * 6.0) if sarsinti > 0.0 else 0.0)
@@ -796,13 +914,21 @@ func odemeler() -> Array[Odeme]:
 		l.append(y.odeme)
 	for e in enkazlar:
 		l.append(e.odeme)
-	l.append(baskin.odeme)
+	if baskin.odeme != null:
+		l.append(baskin.odeme)
 	l.append(arac.odeme)
 	for y in yoldaslar:
 		if y.odeme != null:
 			l.append(y.odeme)
 	if projektor != null:
 		l.append(projektor.odeme)
+	if jenerator != null:
+		l.append(jenerator.odeme)
+	if tesis != null:
+		l.append(tesis.yayin)
+		l.append(tesis.kapi)
+		for p in tesis.panolar:
+			l.append(p.odeme)
 	var yolcu := arac.yolcu_alir()
 	for k in kisiler:
 		if k.rol == Kisi.BASIBOS or yolcu:
@@ -822,6 +948,8 @@ func is_bul(kim: Kisi) -> IsYeri:
 				adaylar.append(e)
 		if arac.yetisir(kim):
 			adaylar.append(arac)
+		if tesis != null and tesis.isi() != null and yoldasi(B.usta) == null and gun_kalan() > A.alaca + absf(tesis.isi().position.x - kim.position.x) / A.koylu_hiz + 8.0:
+			adaylar.append(tesis.isi())                       # ustası gelmemişse çekiçli takar
 	for y in adaylar:
 		if not y.is_var() or (kim.rol != Kisi.CEKIC and not y.elle_olur()):
 			continue
@@ -1106,7 +1234,7 @@ func kirinti(yer: Vector2, renkler: Array, n: int, hiz: float, boy := 2.0, omur 
 
 ## Çekicin indiği yer: tahtadan kıymık ve toz, hurdadan kıvılcım.
 func vurus_izi(y: IsYeri, x: float) -> void:
-	if y is Enkaz or y is Arac:
+	if y is Enkaz or y is Arac or y is Pano:
 		kirinti(Vector2(x, -20), [Color("ffe9a0"), Color("e08f42")], 5, 80.0)
 	else:
 		kirinti(Vector2(x, -16), [Color("a68566"), Color("d8c09a")], 7, 70.0)
@@ -1160,6 +1288,8 @@ func _yerinde(f: Figur) -> bool:
 
 
 func kaybet() -> void:
+	if tesis != null and kapanista:                         # son gece dolduysa artık kaybedilmez
+		return
 	bitti = true
 	ses.muzik("")
 	ses.ortam("")
@@ -1494,8 +1624,12 @@ func _gidis() -> void:
 			_gecidi_ac()
 		arac.modulate = Color.WHITE.lerp(Color(0.34, 0.38, 0.44), clampf((260.0 - uzak) / 180.0, 0.0, 1.0))   # ışığın önünde karaltı
 	if arac.position.x * yy >= B.cikis_x * yy:
-		bitti = true
-		kapandi.emit()
+		bolgeyi_bitir(&"yol")
+
+
+func bolgeyi_bitir(ne: StringName) -> void:
+	bitti = true
+	kapandi.emit(ne)
 
 
 ## Yol kenarında akşam: araç, ateş ve gelenler.
@@ -1548,7 +1682,19 @@ func _mola_kur() -> void:
 
 ## Bölgeye varış anı: kaybeden buradan başlar.
 func varis_durumu() -> Dictionary:
-	return {surum = Kayit.SURUM, bolge = B.no, giris = geldi}
+	var d := {surum = Kayit.SURUM, bolge = B.no, giris = geldi}
+	if not sonlar.is_empty():
+		d.sonlar = sonlar.map(func(s: StringName) -> String: return s)
+	return d
+
+
+## İki sondan birine ödendi: hurda çantada sayılarak ödemeden önceki an yazılır; sonu gören buraya döner.
+func secimi_kaydet(bedel: int, hemen := false) -> void:
+	var d := durum()
+	d.lider.canta += bedel
+	if hemen:                                               # kapanış başladı: ortasında kapatılsa da buradan açılır
+		_sabit = d
+	secim.emit(d)
 
 
 ## 2.0.0-2.2.0 ara kayıtlarında varış durumu yazılı değildir. 1. bölge baştan başlar; sonrakinde kaç kişi gelindiyse o kadar kişi
@@ -1575,9 +1721,11 @@ func durum() -> Dictionary:
 		return {surum = Kayit.SURUM, bolge = B.no + 1, giris = giris}
 	if varis:
 		return varis_durumu()
+	if not _sabit.is_empty():
+		return _sabit
 	var patlar := baskin.evre == Baskin.FITIL               # yanan fitil patlamış sayılır
 	var baskinda := baskin.surer() and not patlar and not yuva_yok   # yarıda kapatılan baskın: takım direğin yanında, fıçı yerinde, bayrağın hurdası yerde
-	var evde := yapilar[&"FI"].position.x
+	var evde := yapilar[&"FI"].position.x if yapilar.has(&"FI") else 0.0
 	var d := {
 		surum = Kayit.SURUM, bolge = B.no, gun = gun, t = t, gece = gece, gecen = gecen, gezen = _gezen,
 		yuva_yok = yuva_yok or patlar, gelen = gelen_sayi,
@@ -1598,6 +1746,13 @@ func durum() -> Dictionary:
 		hurda = hurdalar.filter(func(h: Hurda) -> bool: return not h.ucuyor()).map(func(h: Hurda) -> Array: return [h.position.x, h.gun]),
 		alet = aletler.map(func(a: Node2D) -> Array: return [a.position.x, a.get_meta(&"alet")]),
 	}
+	if not sonlar.is_empty():
+		d.sonlar = sonlar.map(func(s: StringName) -> String: return s)
+	if jenerator != null:
+		d.isik = jenerator.isik
+	if tesis != null:
+		d.tesis = tesis.kayit()
+		d.denek = denek_gelis
 	for ad in yapilar:
 		var y := yapilar[ad]
 		d.yapilar[String(ad)] = [y.seviye, y.kalan, y.can, y.raf]
@@ -1700,6 +1855,18 @@ func yukle(d: Dictionary) -> void:
 	arac.usta_surer = arac.ustali() and arac.calisir() and not arac.kapida()   # kamyon kapıya gelirken kapatılmıştı
 	arac._aku_koy()
 	arac.farlar_yolda()
+	if jenerator != null:
+		jenerator.isik = int(d.get("isik", 0))
+	if tesis != null:
+		tesis.kayittan(d.get("tesis", {}))
+		denek_gelis = int(d.get("denek", 0))
+		son_gece = gece and tesis.secilen == &"yayin"
+		for z in zombiler:
+			if z.tur == &"denek":
+				z.tam = B.denek_can[clampi(denek_gelis - 1, 0, B.denek_can.size() - 1)]
+		if not sonlar.is_empty():                            # seçim yeniden: iki bedel yeniden söylenebilir
+			for s: StringName in [&"yayin", &"kapida"]:
+				ece.soylenen.erase(s)
 	if ece.soylenen.has(&"kapanis"):                        # sürüm 1'deki adı
 		ece.soylenen.append(&"telsiz")
 	for y: Yapi in yapilar.values():
@@ -1712,12 +1879,14 @@ func yukle(d: Dictionary) -> void:
 			borular[i].gece_kur(t)
 			if i < br.size() and not yuva_yok:
 				borular[i].kayittan(br[i])
+	if son_gece:
+		_sabit = durum()
 	kamera_atla()
 
 
 func muzik_baslat() -> void:
 	if gece:
-		ses.muzik("music_night", -13.0)
+		_gece_muzigi()
 		ses.ortam(_gece_sesi(), -10.0)
 	else:
 		ses.muzik("music_day", -11.0)

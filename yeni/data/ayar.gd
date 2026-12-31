@@ -141,6 +141,8 @@ extends Resource
 @export var koltuk: int                       ## lider ve Ece dışındaki yer
 @export var arac_hiz: float
 @export var kontak_menzili: float             ## koltuk boşken kontak ancak bu yakınlıkta çıkar
+@export var lamba_ara: float                  ## jeneratöre basılı tutunca hurdaların arası
+@export var secim_ara: float                  ## iki son yerde hurdaların arası
 @export var kontak_ara: float                 ## kontağın hurdaları arası: motor ısınır, vazgeçilebilir
 @export var arac_basi: float                  ## lider bu yakınlıktaysa çekiçliler arabanın başında bekler
 @export var arac_bekleme: float               ## parça takılınca çekiçliler sıradaki için bu kadar bekler

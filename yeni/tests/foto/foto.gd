@@ -48,7 +48,7 @@ func _bekle(sn: float) -> void:
 
 func _yeni(bolge := 1) -> void:
 	if bolge > 1:
-		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = ["silah"] if bolge > 2 else [], canta = 6.0, gelenler = ["leyla", "kemal"].slice(0, bolge - 2) if bolge > 2 else [], ogrenilen = ["RE", "PR"].slice(0, bolge - 2) if bolge > 2 else []}})
+		Kayit.yaz({surum = Kayit.SURUM, bolge = bolge, giris = {yolcular = ["silah"] if bolge > 2 else [], canta = 6.0, gelenler = ["leyla", "kemal", "selim"].slice(0, bolge - 2) if bolge > 2 else [], ogrenilen = ["RE", "PR", "KP1"].slice(0, bolge - 2) if bolge > 2 else []}})
 	ana.basla(bolge > 1)
 	o = ana.oyun
 	ana.arayuz._perde.visible = false
@@ -1461,3 +1461,170 @@ func s_b4_kulube() -> void:
 	await _b4([&"K", &"CT"], 2)
 	_lider(20.0, 6)
 	await _bekle(1.0)
+
+
+# --- 5. bölge ---
+
+func _b5(yapilar: Array, gun := 3, pano := 0) -> void:
+	_yeni(5)
+	await _bekle(0.2)
+	o.ece.soylenen.append_array([&"acilis", &"vardik"])
+	o.arac.atla()
+	await _bekle(1.6)
+	o.gun = gun
+	o.t = 20.0
+	_kur(yapilar)
+	for i in pano:
+		o.tesis.panolar[i].takili = true
+	if pano == 3:
+		o.tesis.takilan_gun = gun - 1
+	for p in o.tesis.panolar:
+		p.tazele()
+
+
+const B5_HEPSI: Array[StringName] = [&"K", &"K", &"CT", &"ST", &"DE", &"DW", &"DE", &"DW", &"KE", &"PR", &"RE"]
+
+
+func s_b5_varis() -> void:
+	_yeni(5)
+	await _bekle(3.0)
+
+
+func s_b5_kamyon() -> void:
+	await _b5([], 1)
+	_lider(-860.0, 4)
+	await _bekle(1.0)
+
+
+func s_b5_ev() -> void:
+	await _b5([&"K"], 1)
+	_lider(-120.0, 8)
+	await _bekle(1.0)
+
+
+func s_b5_jenerator() -> void:
+	await _b5([&"K"], 2)
+	_lider(-186.0, 12)
+	await _bekle(0.3)
+	_ode(true)
+	await _bekle(2.2)
+	_ode(false)
+
+
+func s_b5_makara() -> void:
+	await _b5([&"K", &"K"], 3, 1)
+	_lider(730.0, 9)
+	await _bekle(1.5)
+
+
+func s_b5_hucre() -> void:
+	await _b5([&"K", &"K"], 4, 1)
+	_lider(-1370.0, 14, -1)
+	await _bekle(1.0)
+
+
+func s_b5_dolap() -> void:
+	await _b5([&"K", &"K"], 6, 3)
+	_lider(1540.0, 9)
+	await _bekle(2.5)
+
+
+func s_b5_direk() -> void:
+	await _b5(B5_HEPSI, 6, 3)
+	_lider(92.0, 20)
+	await _bekle(1.5)
+
+
+func s_b5_kapi() -> void:
+	await _b5(B5_HEPSI, 6, 3)
+	_lider(2130.0, 20)
+	await _bekle(1.5)
+
+
+func s_b5_aksam() -> void:
+	await _b5(B5_HEPSI, 3, 1)
+	_lider(250.0, 9)
+	o.t = o.gunduz() - 9.0
+	await _bekle(1.0)
+
+
+func _b5_gece(g: int, sn: float) -> void:
+	await _b5(B5_HEPSI, g, 1)
+	for v: Array in [[Kisi.CEKIC, 60.0, 1], [Kisi.SILAH, -370.0, -1], [Kisi.SILAH, 340.0, 1], [Kisi.SILAH, 360.0, 1]]:
+		_kisi(v[0], v[1], v[2])
+	_gece(g, sn)
+
+
+func s_b5_denek() -> void:
+	await _b5_gece(2, 30.0)
+	_lider(330.0, 9)
+	o._denek_gelir(1)
+	o.zombiler[-1].position.x = 560.0
+	o.zombi_yap(520.0, &"yuruyen")
+	await _bekle(2.0)
+
+
+func s_b5_son_gece() -> void:
+	await _b5(B5_HEPSI, 6, 3)
+	for v: Array in [[Kisi.CEKIC, 60.0, 1], [Kisi.SILAH, -370.0, -1], [Kisi.SILAH, 340.0, 1], [Kisi.SILAH, 360.0, 1]]:
+		_kisi(v[0], v[1], v[2])
+	o.tesis.secilen = &"yayin"
+	_gece(6, 43.5)
+	_lider(180.0, 9)
+	for x: float in [560.0, 610.0, 500.0]:
+		o.zombi_yap(x, &"yuruyen")
+	await _bekle(2.2)
+
+
+func s_b5_yayin_bitti() -> void:
+	await _b5(B5_HEPSI, 6, 3)
+	for v: Array in [[Kisi.CEKIC, 60.0, 1], [Kisi.SILAH, -370.0, -1], [Kisi.SILAH, 340.0, 1]]:
+		_kisi(v[0], v[1], v[2])
+	o.tesis.secilen = &"yayin"
+	_gece(6, 134.9)
+	_lider(180.0, 9)
+	while o.tesis._sise == 0.0:
+		await get_tree().process_frame
+	await _bekle(1.2)
+
+
+func s_b5_oteki_son() -> void:
+	await _b5(B5_HEPSI, 6, 3)
+	o.sonlar.append(&"yayin")
+	_lider(60.0, 20)
+	await _bekle(1.5)
+
+
+func s_b5_kapi_sonu() -> void:
+	await _b5(B5_HEPSI, 6, 3)
+	for r: StringName in [Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH]:
+		_kisi(r, 60.0)
+	_lider(2130.0, 20)
+	o.tesis._kapi_odendi()
+	await _bekle(3.5)
+	await _cek("b5_kapi_sonu_1")
+	await _bekle(4.0)
+	await _cek("b5_kapi_sonu_2")
+	while o.tesis._kapandi < 20.0:
+		await get_tree().process_frame
+	await _bekle(1.0)
+
+
+func _b5_son(ne: String) -> void:
+	ana._son({son = ne, soz = "Ateş yakmışlar." if ne == "yayin" else "Ateşi söndürmezler, değil mi?", gelenler = ["leyla", "kemal", "selim"], kisiler = [["silah", false], ["cekic", false], ["silah", true]]})
+	o = ana.oyun
+	ana.arayuz._perde.visible = false
+	await _bekle(10.6)
+
+
+func s_b5_son_yayin() -> void:
+	await _b5_son("yayin")
+
+
+func s_b5_son_kapi() -> void:
+	await _b5_son("kapi")
+
+
+func s_b5_emek() -> void:
+	await _b5_son("yayin")
+	await _bekle(6.0)

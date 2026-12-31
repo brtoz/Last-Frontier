@@ -1,6 +1,6 @@
-# Son Sınır, yeni oyun: ilk dört bölgenin tasarımı
+# Son Sınır, yeni oyun: beş bölgenin tasarımı
 
-Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126 ve 128-133. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası), 21. bölüm 4. bölgeyi (Sanayi). Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
+Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126 ve 128-134. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası), 21. bölüm 4. bölgeyi (Sanayi), 22. bölüm 5. bölgeyi (Yer altı) ve iki sonu. Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
 Birim: 640x360 görüntüde piksel. x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
 
 ## 0. Bir bakışta
@@ -248,7 +248,8 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüş
 - **Varış durumu** bölge açılırken yazılır ve bölge boyunca değişmez; bölgede biriktirilen hiçbir şey ona girmez, yani kaybederek kaynak çoğaltılamaz. Ana kaydın yanında ayrı dosyadadır (`kayit.json.varis`), her ara kayıt da bir kopyasını taşır (`varis` alanı). Ana kayıt okunamazsa oyun ayrı dosyadan, varıştan açılır.
 - **Kayıp ekranında kapatılırsa:** karargâh yıkıldığı an ana kayda varış durumu yazılır; Devam oradan açar.
 - **Eski kayıtlar (2.0.0-2.2.0)** varış durumu taşımaz. 1. bölgedeyse kaybeden baştan başlar. 2. bölgedeyse kayıttaki "gelen" sayısı kadar kişi (önce silahlılar), 10 hurda (`varis_canta`) ve yalnız önceki bölgelerden gelenler sayılır; Leyla ve revir yeniden bulunur. Bölge başında yazılmış giriş kaydı zaten tamdır.
-- **Kapanış:** 3. günün sabahında oyun durmaz. Bölge araçla biter: bölüm 18.
+- **Bir sonu gören** (5. bölge) artık varıştan değil **seçimden hemen önceden** başlar; o an üçüncü dosyadadır (`kayit.json.secim`). Hiç son görmeden son gecede kaybeden varıştan başlar.
+- **Kapanış:** 3. günün sabahında oyun durmaz. Bölge araçla biter: bölüm 18. Son bölgenin araçsız iki sonu: bölüm 22.
 - **Kayıt:** her sabah ve uygulama arka plana alınınca. Tek kayıt dosyası. Lider düşmüşken kaydedilirse karargâhta kalkar. Ses seçimi ayrı dosyadadır.
 - **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**. Kayıt varken Yeni ilk dokunuşta "Emin misin?" olur; onaylanınca varış durumu dahil her şey silinir.
 
@@ -361,7 +362,7 @@ Koşan payı 4. gece %30, her gece +4 puan, en çok %50. Sahnede aynı anda en �
 - Ece ön koltuğa oturur. **Dört koltuk** liderin seçtiği kişilerindir; dolmadan da gidilebilir. Bineni camda görürsünüz. Akşam olursa binenler araçta kalır, sabah sürer.
 - **Kontak** olağan bir ödemeye benzemez: ilk hurda düşünce motor hırlar, farlar yanar, kalanlar araca döner; ikincisi 1,3 sn sonra düşer. Düğme bırakılırsa motor susar, hurda geri gelir.
 - Kontak ödenince araç yerleşimin içinden doğuya gider, kalanlar el sallar, yol ayrımsız sürer ve ekran kararır. **Geri dönülmez.**
-- **Kapanış:** artık son yapılmış bölgenin (4.) sonundadır; ondan öncekilerin sonu doğrudan sonraki bölgeye bağlanır. Yol kenarında akşam; araç, ateş, lider, Ece ve binenler. "Devamı gelecek." Tek seçenek **Baştan**.
+- **Kapanış:** oyun 5. bölgenin iki sonundan biriyle biter (bölüm 22); öncekilerin sonu doğrudan sonraki bölgeye bağlanır. Bu mola sahnesi yalnız verisi olmayan bir bölgeye geçilirse görünür. Yol kenarında akşam; araç, ateş, lider, Ece ve binenler. "Devamı gelecek." Tek seçenek **Baştan**.
 
 ### Ece'nin öteki cümleleri (4)
 | # | Ne zaman | Cümle |
@@ -688,7 +689,7 @@ Yerleşimin içinde iki boru ağzı vardır: **kalın** (x=-244, batı, yürüye
 | Giderken | Ece | "Telsizdeki ses aşağıdan geliyor." |
 
 ### Kayıt
-Sürüm 3 kalır. Eklenenler: `komsu` (tutulduğu gün, yanı, yerleri), `arac` listesinin sonunda kart, zombi satırının sonunda borudan çıktığı, `borular` (ağız başına vakti gelmemiş ve bekleyenler, kapağı zorlayanlar) ve `dalga_bekler` (ekran kalabalık olduğu için bekleyen dalga). Yani gece kapatıp açmak ne kapağı korur ne zombi eksiltir. Kapağın dayanımı öteki yapılarla aynı yerdedir. **2.3.0'ın 3. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Gidişte 5. bölgeye giriş yazılır: `gelenler = ["leyla", "kemal", "selim"]`, `ogrenilen = ["RE", "PR", "KP"]`, `kart = true`. "Devamı gelecek." bu bölgenin sonundadır; mola ufkunda aralık kapının beyaz ışığı vardır.
+Sürüm 3 kalır. Eklenenler: `komsu` (tutulduğu gün, yanı, yerleri), `arac` listesinin sonunda kart, zombi satırının sonunda borudan çıktığı, `borular` (ağız başına vakti gelmemiş ve bekleyenler, kapağı zorlayanlar) ve `dalga_bekler` (ekran kalabalık olduğu için bekleyen dalga). Yani gece kapatıp açmak ne kapağı korur ne zombi eksiltir. Kapağın dayanımı öteki yapılarla aynı yerdedir. **2.3.0'ın 3. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Gidişte 5. bölgeye giriş yazılır: `gelenler = ["leyla", "kemal", "selim"]`, `ogrenilen = ["RE", "PR", "KP"]`, `kart = true`. 2.4.0'da "Devamı gelecek." bu bölgenin sonundaydı; artık sonu doğrudan 5. bölgeye bağlanır. Mola ufkunda aralık kapının beyaz ışığı vardır.
 
 ### Görünüş ve ses
 Piksel dili 17. bölümdekidir. İlk bakışta ayıran dört şey: **ufku boydan boya kesen boru yolu, testere dişli çatılar, silolar ve doğuya yatan turuncu duman**. Ağaçlar yapraksız ve ince, ot hardal sarısı, tuğla kiremit değil is rengidir; havada kül uçar. Parlak turuncu yalnız insanda, ateşte ve amblemdedir, dumanın turuncusu tozludur.
@@ -727,3 +728,100 @@ Bölgeye özgü çizim alanları (`gecit_cizim`, `ray`, `kapi_baca`, `arac_parca
 - **Hiçbiri şart değil:** iyi oyuncu kapaksız ve komşusuz da 9'da 9 bitirir.
 - **Sayılar nasıl seçildi:** benzetimin sayılarıyla acemi 20'de 20 bitirdi. Geceler ve baskın büyütüldü. İlk ayarda kapak hiçbir işe yaramıyordu (39'a 40): borudan çıkanlar artırıldı, kapağın dayanımı 20'den 36'ya çıktı.
 - Sürücü ekranı görmez; boru sesinin, sarkan kapağın ve komşunun hangi yana geçtiğinin anlaşılıp anlaşılmadığını ancak telefondaki deneme söyler.
+
+## 22. 5. bölge: Yer altı ve iki son
+Yerler, bedeller, geceler ve sözler `data/bolge5.tres`, Denek 0'ın hızı ve ödemenin temposu `data/ayar.tres` içindedir. Yeni düğme, sayı ya da ok yoktur: ışık, panolar ve son seçim de yanına yürüyüp ödenir.
+
+### Bir bakışta
+- **Yuva, baskın ve onarılacak araç yoktur.** Onların yerinde sırayla ödenen **üç pano**, sonunda iki ödeme yeri vardır.
+- Yenilik **ışık**, tehlike **Denek 0**, sonda **yayın direği ya da kapı**.
+- Beton kemerler, tavanda lambalar, soğuk yeşil gri ışık. Gökyüzü, rüzgâr, yaprak ve kuş yoktur.
+
+| x | Ne |
+|---|---|
+| -1810, 1130 | sandıklar (5'er) |
+| -1750 / 1760 / 1070 | boru demetleri (4'er) / dolaplar (5) |
+| -1400 | **2. pano**, hücreler |
+| -900 | gelen kamyon, ilk enkaz (5) |
+| -430 .. 400 | yerleşim: DW, revir, silah tezgâhı, **jeneratör** (-186), projektör (-112), karargâh, **yayın direği** (92), alet tezgâhı, kule, DE |
+| 760 | **1. pano**, makara |
+| 1560 | **3. pano**, soğuk dolap |
+| 1990, 2150 | bekçi kulübesi, **kapı** |
+
+### Varış
+Kamyon batıdan gelir, evin gerisinde (-900) durur, bir daha yürümez ve ilk enkaz olur. Kemal: "Güneş yok burada. Işığı biz yakacağız." Ateşin başında bekleyenin kuralı 2. bölgedekidir.
+
+### Işık
+- Gündüz **120 saniyedir**; jeneratöre atılan her hurda bir lambasını yakar ve gündüzü **10 saniye** uzatır, en çok sekiz (200 saniye). Hiç atılmasa da gündüz olur, yani kilit yoktur.
+- İlk gün dört lamba yanık gelir. Karargâh kurulunca, gece çökene kadar ödenir; basılı tutuldukça sürer. Her sabah lambalar söner, hesap yeniden başlar.
+- **Akşam görünür:** son 30 saniyede tavan lambaları uçlardan eve doğru birer birer söner. O sırada atılan hurda sönenleri geri yakar. Denek 0'ın geleceği akşam onun yanındaki uzak lambalar 18 saniye önce söner.
+
+### Panolar
+Sırayla, en erken 2., 3. ve 4. gün, karargâh ikinci düzeydeyken ödenir (10, 12, 12 hurda). Lider öder, Kemal yürüyüp takar; Kemal yoksa çekiçliler takar. Her pano yanındaki eşyayı aydınlatır ve direkte ile kapıda birer ışık yakar. Üçüncüsü takılınca **ertesi sabah** iki son yer birden açılır.
+
+### Denek 0
+- İki gecede bir, ağır yandan, 22. saniyede **tek başına** gelir (kimsesiz gelene ilk kez 4. gece). İlk gece yalnız sesi duyulur. İri'nin geceleri tek sayılıdır, ikisi aynı gece gelmez.
+- Dayanımı gelişine göre **14, 24, 34, 44**. Karanlıkta 4 saniyede bir yarası kapanır, ışıkta kapanmaz ve hızı 0,4'e iner. İnsan kovalamaz, duvarı kırar.
+- **Ölmez:** dayanımı bitince yarasını tutup karanlığa çekilir, ardında üç hurda kalır. Şafakta da çekilir. Kaçıncı gelişi olduğu kayıttadır.
+
+### Geceler
+| Gece (doğu, batı) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Taban, Denek 0 ve İri dışında | 3, 1 | 5, 3 | 10, 8 | 5, 7 | 12, 14 | 12, 10 | 14, 16 | 14, 12 |
+| Büyük | ses | Denek D | İri D | Denek B | İri B | Denek D | İri B | Denek D |
+
+2. geceden sonra araçla gelen her silahlı için iki yana 0,7 ve 0,6 zombi daha, dört gecede bir büyüyüp durur (`gelen_ek_tavan`). Kimsesiz gelende yürüyenlerin yarısı eksilir. Zombinin bıraktığı hurda bu bölgede yarı yarıyadır (`ganimet_pay`). Boru ağzı olmadığı için kapak burada kurulmaz; revir ve projektör hurdayla kurulur.
+
+### İki son
+İkisi de **16 hurdadır** ve hurda 0,6 saniyede bir girer: ödeme yaklaşık on saniye sürer. İlk hurdada ötekinin ışığı söner ve yeri kapanır; bırakınca hurda da ışık da geri gelir. Yani seçim geri alınabilir bir basıştır, son hurdaya kadar.
+
+- **Yayın direği (zor son).** Jeneratör yalnız direği kaldırır: kalan gündüz en çok 40 saniyedir, ışığa bir daha ödenmez. **Son gece** 135 saniyedir; ağır yandan 22, öbür yandan 16 zombi (silahlılara ve 5. günden sonraki günlere göre artar), Denek 0 iki kez. 45. ve 90. saniyede yayının sesi bütün zombileri 4 saniye durdurur. Şafak yoktur, erken bitmez; süre dolunca karargâh ayaktaysa kazanılır. Denek 0 diz çöker, Leyla yanına gider, yarası kapanır.
+- **Kapı (kolay son).** Gece gelmez. Selim kartı okutur, kapı açılır, herkes birer birer girer, lider en son. Kapı kapanır, lambalar söner; Denek 0 gelip sırtını kapıya verir ve durur.
+- **Kapanış** ikisinde de aynı uzunlukta ve aynı müzikledir; hüküm ya da puan yoktur. Yanımızda kim kaldıysa oradadır, son gece vurulan kolunu tutar.
+  - Yayın: direğin dibinde gün doğumu ve ateş. Ufukta geride bıraktığımız dört yerin ışığı tek tek yanar. Ece: "Ateş yakmışlar."
+  - Kapı: sıcak, tahta kaplı bir oda; ranzalar, masa. Yuvarlak camın ardında Denek 0 bekler. Ece: "Ateşi söndürmezler, değil mi?"
+- **Emeği geçenler**, ardından tek seçenek **Devam**: aynı gün, aynı çanta, liderin ödediği yer. Görülen sonun yerinde küçük bir ışık yanık kalır; öteki son da oynanabilir.
+
+### Sözler (12)
+| Ne zaman | Kim | Cümle |
+|---|---|---|
+| Kamyon durunca | Kemal | "Güneş yok burada. Işığı biz yakacağız." |
+| Makara dönünce | Ece | "Ses kayıtmış. 'Işığı söndürmeyin' diyor." |
+| Hücreler aydınlanınca | Leyla | "Atlas'ta çalıştım. Yaralar kapansın istedik." |
+| Denek 0 ışıksız yandan gelirken | Kemal | "Işıkta ağırlaşıyor. Ona çevir!" |
+| İlk çekilişinde | Leyla | "İlk denek o. Yarası kapanıyor, durmuyor." |
+| Sonra, bekçi kulübesinde | Selim | "Kart onundu. Bu kapıyı beklerdi." |
+| Soğuk dolap aydınlanınca | Leyla | "Tedavi bu. Yarayı kapatıyor, sonra duruyor." |
+| Hemen ardından | Kemal | "Jeneratör birini kaldırır. Direği ya da kapıyı." |
+| Direğe yaklaşınca | Ece | "Herkes duyar. Onlar da." |
+| Kapıya yaklaşınca | Selim | "İçeride hepimize yer var. Kapı bir kez kapanır." |
+| Direğe ödenince | Ece | "Yayın gidiyor. Sabaha kadar susmasın." |
+| Kapanışta | Ece | iki sondan birinin sözü |
+
+Hiçbiri kilit değildir: eşyaya uğramayan yalnız sözü kaçırır.
+
+### Kayıt
+Sürüm 3 kalır. Eklenenler: `isik` (yanan lamba), `tesis` (panolar, takıldığı gün, seçilen son), `denek` (geliş sayısı) ve `sonlar` (görülen sonlar). **2.4.0'ın 4. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Son hurda girince seçim öncesi `.secim` dosyasına yazılır, bedel çantada sayılır. Son gece ortasında kapatılan oyun o gecenin başından, kapı kapanışında kapatılan oyun seçimden açılır.
+
+### Görünüş ve ses
+- Katmanlar: uzakta kemerli salon, yakında kolonlar, üstte tavan (`Manzara.YER_ALTI`). Işık konisi, lambalar ve pano ışıkları karartmadan etkilenmez.
+- Yayın direği aşağıdan yukarı ödendikçe yanar. Kapıda ve direkte pano başına bir ışık vardır.
+- Üreten `tools/art/yeralti.py`; ekranlar `tests/foto`, `sahne=b5_`. Sesler var olanlardandır (yer altı uğultusu, son gece müziği, Denek 0); **kulakla dinlenmedi**.
+
+### Ölçüm
+Sürücüler ışığa da öder; acemi birkaç hurda, iyi oyuncu akşama kadar doldurur. `kapanis=yayin|kapi` sonu seçer, `oteki=1` bitince "Devam" deyip öteki sonu da oynar, `lamba=0` ışığa hiç ödemez.
+
+| Acemi, 4. bölgenin oyundaki gerçek çıkışlarından, 72 koşu (ayarda kullanılmamış tohumlar) | |
+|---|---|
+| Kapı sonu, ilk denemede | **%70** (51) |
+| Yayın sonu, ilk denemede | **%59** (43); son geceye gelen 51 kişinin 43'ü kazandı |
+| İki son yarı yarıya seçilirse | yaklaşık **%65** (hedef) |
+| Seçime kadarki kayıplar, 3-10. gece | 3, 6, 7, 0, 3, 0, 1, 1 |
+| Bitirme | 6-9. gün (bir koşu 11), ortanca 28 dakika, en uzunu 49; yayın gecesi buna yaklaşık 4 dakika ekler |
+
+- 72 koşunun hata payı yaklaşık 5-6 puandır. Hemen önceki, yalnız 3, 5 ve 6. gecesi biraz farklı ayar da 60 koşuda %70 ve %61 verdi; onda kayıpların 8'i 3. gecedeydi, 3. gece bu yüzden hafifledi ve İri'si 24 yerine 30. saniyeye kaydı.
+- **Benzetimin sayıları oyunda ağır geldi** (kapı %60, yayın %31): 3-8. geceler yaklaşık beşte bir, son gece 29 ve 23'ten 22 ve 16'ya indi.
+- 3. geceye projektörle giren 115 acemiden 86'sı, projektörsüz giren 17 kişiden 7'si kapıya vardı (iki ayar birlikte). Projektör burada da en değerli yapıdır; Ece ilk gün yerini gösterir.
+- İyi ve izci: 1-2-3-4-5 kesintisiz ve iki sonla 2'de 2; doğrudan 5. bölgeden kimsesiz ve boş çantayla da 2'de 2 bitirdi. İyi oyuncu 5-6 günde, 21-25 dakikada bitirir.
+- İlk dört bölge değişmedi: aynı tohumlu dört koşu önceki sürümle aynı saniyede, aynı kişi ve yapılarla ilerledi.
+- **Ölçülmeyenler:** telefon, kulakla ses, akşam lambaların sönüşünün ve iki yerin birbirini kapattığının gerçek bir oyuncuya anlaşılır gelip gelmediği.

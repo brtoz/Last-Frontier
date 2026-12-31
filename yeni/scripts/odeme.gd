@@ -18,6 +18,8 @@ var tamam: Callable
 ## 0 değilse kendi ödeme uzaklığı ve hurdalarının arası.
 var menzil := 0.0
 var ara := 0.0
+## Dolunca basılı tutmak sürer: sıradaki hurda kendiliğinden girer (jeneratör).
+var surer := false
 ## 0 değilse hurda istemez: düğme bu kadar basılı tutulunca olur. `tut` tutulan süredir.
 var sure := 0.0
 var tut := 0.0

@@ -203,6 +203,20 @@ func menu_ac(baslik: String, secenekler: Array, koyuluk: float, buyuk := 26) -> 
 		_menu.add_child(d)
 
 
+## Emeği geçenler: başlığın altında küçük satırlar ve tek seçenek.
+func emek_ac(baslik: String, satirlar: String, secenekler: Array) -> void:
+	menu_ac(baslik, secenekler, 0.86, 22)
+	var b := Label.new()
+	b.text = satirlar
+	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_font_size_override("font_size", 11)
+	b.add_theme_constant_override("line_spacing", 1)
+	b.add_theme_color_override("font_color", KREM)
+	_menu.add_child(b)
+	_menu.move_child(b, 2)
+	_menu.offset_bottom = 0
+
+
 ## Tek geçiş yürür: yenisi başlayınca eskisi durur.
 func perde_gec(koyuluk: float, sure: float) -> void:
 	if _perde_tw != null:
@@ -212,6 +226,7 @@ func perde_gec(koyuluk: float, sure: float) -> void:
 
 
 func menu_kapat() -> void:
+	_menu.offset_bottom = -84
 	for c in _menu.get_children():
 		_menu.remove_child(c)
 		c.queue_free()

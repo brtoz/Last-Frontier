@@ -3,6 +3,16 @@ extends Node
 ## Açılış, oyun, duraklatma ve kapanış arasındaki geçiş; kayıt anları.
 
 const EMIN := "Emin misin?"
+## Emeği geçenler: adlar ve izin satırları kök `LICENSE` ile motorun kendi metninden.
+const EMEK := """Copyright (c) 2026 brtoz. Tüm hakları saklıdır.
+
+Godot Engine ile yapıldı.
+Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Yazı tipi: Open Sans SemiBold
+Digitized data copyright © 2011, Google Corporation.
+Apache License 2.0"""
 
 var girdi := Girdi.new()
 var arayuz := Arayuz.new()
@@ -49,6 +59,8 @@ func _oyun_kur(vitrin: bool, bolge := 1, mola := {}) -> void:
 	oyun.kaybedildi.connect(_kaybedildi)
 	oyun.yola_cikti.connect(_kaydet)
 	oyun.kapandi.connect(_bolge_bitti)
+	oyun.secim.connect(Kayit.secim_yaz)
+	oyun.kaydet.connect(_kaydet)
 	oyun.sabah_oldu.connect(_kaydet)
 
 
@@ -59,6 +71,7 @@ func basla(kayittan: bool) -> void:
 		_mola(d.get("giris", {}), no - 1)
 		return
 	_oyun_kur(false, no)
+	oyun.sonlar.assign((d.get("sonlar", []) as Array).map(func(s: String) -> StringName: return StringName(s)))
 	if d.is_empty():
 		Kayit.sil()
 		oyun.yeni()
@@ -79,10 +92,48 @@ func _kaydet() -> void:
 
 
 ## Araç yolun ucunda kayboldu: karart, sonraki bölge varsa oraya geç, yoksa mola sahnesi.
-func _bolge_bitti() -> void:
+func _bolge_bitti(ne: StringName) -> void:
+	if ne != &"yol":
+		_oyun_bitti(ne)
+		return
 	arayuz.perde_gec(1.0, 0.9)
 	await get_tree().create_timer(1.1, false).timeout
 	basla(true)
+
+
+## Oyun bitti: kayıt seçimden hemen önceye döner (görülen son eklenerek), sonra kapanış ve emeği geçenler.
+func _oyun_bitti(ne: StringName) -> void:
+	var d := Kayit.secim_oku()
+	if d.is_empty():
+		d = oyun.varis_durumu()
+	var sonlar: Array = d.get("sonlar", [])
+	if not sonlar.has(String(ne)):
+		sonlar.append(String(ne))
+	d.sonlar = sonlar
+	Kayit.secim_yaz(d)
+	Kayit.yaz(d)
+	var kadro := {
+		son = String(ne), soz = oyun.B.sozler.get(StringName("son_" + ne), ""),
+		gelenler = oyun.yoldaslar.map(func(y: Yoldas) -> String: return y.ad),
+		kisiler = oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol != Kisi.BASIBOS).map(func(k: Kisi) -> Array: return [String(k.rol), k.yarali]),
+	}
+	arayuz.perde_gec(1.0, 1.4)
+	await get_tree().create_timer(1.6, false).timeout
+	_son(kadro)
+
+
+## Kapanış sahnesi: yayının dışarısı ilk bölgenin ormanıdır, kapının ardı yer altıdır.
+func _son(kadro: Dictionary) -> void:
+	_oyun_kur(true, 1 if kadro.son == "yayin" else 5, kadro)
+	var bu := oyun
+	oyun.ses.muzik("music_story", -9.0)
+	girdi.acik = false
+	arayuz.menu_kapat()
+	arayuz.karart()
+	arayuz.perde_gec(0.0, 2.0)
+	await get_tree().create_timer(Kapanis.SURE).timeout
+	if oyun == bu:
+		arayuz.emek_ac("Son Sınır", EMEK, [["Devam", &"devam"]])
 
 
 ## Kısa kapanış: gelenler yol kenarında ateşin başında.
@@ -93,9 +144,10 @@ func _mola(giris: Dictionary, biten: int) -> void:
 	arayuz.menu_ac("Devamı gelecek.", [["Baştan", &"yeni"]], 0.12)
 
 
-## Kayıt hemen bölgeye varış anına döner: oyun şimdi kapatılsa da Devam oradan açılır.
+## Kayıt hemen bölgeye varış anına (bir son gördüyse seçime) döner: oyun şimdi kapatılsa da Devam oradan açılır.
 func _kaybedildi() -> void:
-	Kayit.yaz(oyun.varis_durumu())
+	var d := Kayit.secim_oku() if not oyun.sonlar.is_empty() else {}
+	Kayit.yaz(d if not d.is_empty() else oyun.varis_durumu())
 	girdi.acik = false
 	await get_tree().create_timer(2.2, false).timeout
 	arayuz.menu_ac("Işık söndü.", [["Yeniden", &"devam"]], 0.4)

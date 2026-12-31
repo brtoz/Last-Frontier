@@ -17,6 +17,8 @@ var _ode := 0.0
 var _basili := false
 var _bitti := false
 var _hedef: Odeme
+## Basılı tutarken beslenen yer (`Odeme.surer`): o kapanınca parmak yandakini ödemeye başlamasın.
+var _beslenen: Odeme
 var _isaret := Node2D.new()
 
 
@@ -166,12 +168,15 @@ func _odeme(dt: float, basili: bool) -> void:
 			_hedef.tut = 0.0
 		_basili = false
 		_bitti = false
+		_beslenen = null
 		return
 	if not _basili:
 		_basili = true
 		_ode = oyun.A.odeme_ilk
 		bir_kez(&"interact", 0.4)
 	_ode -= dt
+	if _beslenen != null and _hedef != _beslenen:
+		_bitti = true
 	if _hedef != null and _hedef.sure > 0.0:                # hurdasız iş: basılı tutmak yeter
 		if not _bitti and not _hedef.mesgul.call():
 			_hedef.tut += dt
@@ -191,7 +196,9 @@ func _odeme(dt: float, basili: bool) -> void:
 	var o := _hedef
 	var i := o.dolu + o.yolda
 	o.yolda += 1
-	if i + 1 >= o.bedel:
+	if o.surer:
+		_beslenen = o
+	elif i + 1 >= o.bedel:
 		_bitti = true
 	var h := oyun.hurda_koy(position + Vector2(yon * 6, -22), Vector2.ZERO, 0.0)
 	h.frame = i % 3

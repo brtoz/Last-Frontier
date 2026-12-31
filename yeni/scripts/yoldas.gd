@@ -288,6 +288,8 @@ func _usta(dt: float) -> bool:
 	var hedef := 0.0
 	var hiz := 90.0
 	var b := oyun.baskin
+	var yer: IsYeri = arac
+	var p := oyun.tesis.isi() if oyun.tesis != null else null
 	if oyun.B.kapi_isigi > 0.0 and b.evre in [Baskin.TOPLAN, Baskin.YURU, Baskin.AGIZ]:
 		hedef = b.position.x - 74.0 * oyun.yy
 	elif oyun.B.kapi_isigi > 0.0 and b.evre == Baskin.FITIL:
@@ -295,6 +297,9 @@ func _usta(dt: float) -> bool:
 		hiz = oyun.A.kacis_hiz
 	elif arac.kalan > 0.0 and not oyun.gece and not b.surer() and oyun.gun_kalan() > oyun.A.isaret_ani + (absf(arac.position.x) + absf(position.x - arac.is_x())) / hiz:   # akşam işaretine yetişir
 		hedef = arac.is_x()
+	elif p != null and not oyun.gece and oyun.gun_kalan() > oyun.A.isaret_ani + (absf(p.position.x) + absf(position.x - p.position.x)) / hiz:
+		yer = p
+		hedef = p.position.x - 20.0 * signf(p.position.x)
 	else:
 		return false
 	if not git(hedef, hiz, dt):
@@ -303,13 +308,13 @@ func _usta(dt: float) -> bool:
 		bak(oyun.yy)
 		oynat(&"idle")
 	else:
-		bak(oyun.yy if arac.asama < 2 else -oyun.yy)
+		bak(int(signf(p.position.x)) if yer == p else oyun.yy if arac.asama < 2 else -oyun.yy)
 		oynat(&"work")
 		if int(oyun.gecen / 0.75) != int((oyun.gecen - dt) / 0.75):
 			oyun.ses.cal(&"cekic_a", position.x)
-			oyun.vurus_izi(arac, position.x + 14.0 * yon)
-			arac.vuruldu()
-		arac.calis(dt, null)
+			oyun.vurus_izi(yer, position.x + 14.0 * yon)
+			yer.vuruldu()
+		yer.calis(dt, null)
 	return true
 
 
@@ -380,6 +385,8 @@ func adim(dt: float) -> void:
 	var iri := oyun.iri_yani() if ad == &"kemal" else 0
 	if iri != 0 and absf(position.x - evi()) < 1.0:         # karanlıktan geliyor: seslenir, ışık dönene dek gösterir
 		oyun.ece.soyle(&"iri" if oyun.seviye(&"PR") > 0 else &"isiksiz")
+		if oyun.seviye(&"PR") > 0 and oyun.zombiler.any(func(z: Zombi) -> bool: return z.tur == &"denek" and not z.kaciyor and z.yan == iri):
+			oyun.ece.soyle(&"denek", self)
 		bak(iri)
 		oynat(&"point")
 		return

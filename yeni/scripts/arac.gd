@@ -184,7 +184,7 @@ func vuruldu() -> void:
 
 
 func calisir() -> bool:
-	return asama >= PARCA.size() and (aku == TAKILI or not oyun.B.aku) and (kart or not oyun.B.kart)
+	return onarilir() and asama >= PARCA.size() and (aku == TAKILI or not oyun.B.aku) and (kart or not oyun.B.kart)
 
 
 ## Araç yerleşimin kapısında bozuldu: onarım, binme ve gidiş hep orada.
@@ -226,6 +226,11 @@ func kapida() -> bool:
 
 func bos_koltuk() -> int:
 	return oyun.A.koltuk - yolcular.size() - _yoldaki()
+
+
+## Bu bölgede onarılacak araç var mı; yoksa yalnız varışta görünür.
+func onarilir() -> bool:
+	return oyun.B.bedel.has(&"AR1")
 
 
 func _yoldaki() -> int:
@@ -278,7 +283,7 @@ func isinir() -> bool:
 
 
 func _acik() -> bool:
-	if oyun.gece or geliyor:
+	if oyun.gece or geliyor or not onarilir():
 		return false
 	if ustali() and not calisir():
 		return odenen < PARCA.size() and oyun.seviye(&"K") >= 2 and not oyun.usta_kapali()
@@ -460,7 +465,7 @@ func _gelis(dt: float) -> void:
 	_yol += _hiz * dt
 	_govde.frame = 3 + int(_yol / 7.0) % 2
 	var patlar := oyun.B.varis_durak != 0.0                 # çivili şerit: önce ön, sonra arka lastik
-	if patlar and yol < 60.0 and not _tekledi:
+	if patlar and onarilir() and yol < 60.0 and not _tekledi:
 		_tekledi = true
 		oyun.sarsinti = 0.25
 		for i in 2:
@@ -686,7 +691,7 @@ func _motor(dt: float) -> void:
 
 func tazele() -> void:
 	var yurur := calisir() or geliyor
-	visible = yurur or oyun.vitrin or not oyun.usta_kapali()
+	visible = yurur or oyun.vitrin or onarilir() and not oyun.usta_kapali()
 	_govde.frame = 3 if geliyor else mini(asama, 3)
 	_ic.visible = yurur or asama >= PARCA.size()             # camlar takılınca koltuklar görünür, akü beklenirken de
 	for n: Sprite2D in [_isik, _far, _huzme]:
@@ -698,7 +703,7 @@ func tazele() -> void:
 		_buhar.emitting = not geliyor and asama < 2
 	_parca.visible = kalan > 0.0 and not calisir()
 	_parca.frame = mini(asama, 2)
-	if odeme.dolu + odeme.yolda == 0:
+	if onarilir() and odeme.dolu + odeme.yolda == 0:
 		odeme.ad = &"kontak" if calisir() else PARCA[mini(odenen if ustali() else asama, PARCA.size() - 1)]
 		odeme.bedel = oyun.B.bedel[odeme.ad]
 		odeme.position.x = 34.0 * oyun.yy if calisir() else 0.0      # sürücü kapısı
