@@ -28,7 +28,7 @@ Yazıyla değil, görülen bir şeyle ve tek cümleyle.
 | 2 | Hepsi (oyunda) | |
 | 3 | Hepsi (oyunda) | |
 | 4 | Oyunda; görünüş ve sesler tamam, sesler dinlenmedi | - |
-| 5 | Oyunda; sesler dinlenmedi | - |
+| 5 | Oyunda; görünüş ve sesler tamam, sesler dinlenmedi | - |
 
 Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telleri, çitler ve süs kalabalığı çıkar, boşluk kalır.
 

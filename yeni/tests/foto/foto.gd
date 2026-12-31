@@ -1505,10 +1505,35 @@ func s_b5_ev() -> void:
 func s_b5_jenerator() -> void:
 	await _b5([&"K"], 2)
 	_lider(-186.0, 12)
-	await _bekle(0.3)
+	o.jenerator.isik = 0
+	await _bekle(1.0)
+	await _cek("b5_besle_0")
 	_ode(true)
-	await _bekle(2.2)
+	while o.jenerator.isik < 1:
+		await get_tree().process_frame
+	await _bekle(0.12)
+	await _cek("b5_besle_1")
+	await _bekle(0.3)
+	await _cek("b5_besle_2")
+	await _bekle(0.5)
+	await _cek("b5_besle_3")
+	await _bekle(1.9)
 	_ode(false)
+	await _bekle(1.0)
+
+
+## Sabah lambalar evden dışa doğru yanar.
+func s_b5_sabah() -> void:
+	await _b5(B5_HEPSI, 3, 1)
+	_lider(250.0, 9)
+	_gece(3, 60.0)
+	await _bekle(0.3)
+	o.zombiler.clear()
+	o._sabah()
+	for i in 4:
+		await _bekle([0.4, 0.7, 0.5, 0.6][i])
+		await _cek("b5_sabah_%d" % i)
+	await _bekle(1.5)
 
 
 func s_b5_makara() -> void:
@@ -1541,11 +1566,71 @@ func s_b5_kapi() -> void:
 	await _bekle(1.5)
 
 
+## Akşam uçlardan eve doğru söner: evde ve uzakta.
 func s_b5_aksam() -> void:
 	await _b5(B5_HEPSI, 3, 1)
-	_lider(250.0, 9)
-	o.t = o.gunduz() - 9.0
-	await _bekle(1.0)
+	for v: Array in [[Kisi.CEKIC, 60.0, 1], [Kisi.SILAH, 340.0, 1], [Kisi.SILAH, 360.0, 1]]:
+		_kisi(v[0], v[1], v[2])
+	for k: Array in [[250.0, 60.0], [250.0, 10.0], [250.0, 7.0], [250.0, 4.0], [250.0, 1.2], [1000.0, 60.0], [1000.0, 18.0], [1000.0, 14.0]]:
+		_lider(k[0], 9)
+		o.t = o.gunduz() - k[1] - 1.0
+		await _bekle(1.0)
+		await _cek("b5_aksam_%d_%02d" % [k[0], k[1]])
+
+
+## Yayına ve kapıya öderken: ötekinin ışığı söner, tavan kısılır.
+func s_b5_odeme() -> void:
+	await _b5(B5_HEPSI, 6, 3)
+	o.ece.soylenen.append_array([&"yayin", &"kapida", &"dolap", &"guc"])
+	for x: float in [2130.0, 92.0]:
+		_lider(x, 20)
+		await _bekle(1.0)
+		_ode(true)
+		await _bekle(6.5)
+		await _cek("b5_odeme_%s" % ("direk" if x < 1000.0 else "kapi"))
+		_ode(false)
+		await _bekle(2.0)
+
+
+## Dört boyu yan yana, sonra karanlıkta yaralı, kapanırken, çekilirken.
+func s_b5_boylar() -> void:
+	await _b5_gece(2, 30.0)
+	_lider(700.0, 9)
+	for i in 4:
+		var z := o.zombi_yap(560.0 + 100.0 * i, &"denek")
+		z.boyla(i)
+		z.tam = 20
+		z.can = [20, 14, 8, 1][i]
+		z.set_physics_process(false)
+		z.bak(-1)
+	for i in 30:
+		for z in o.zombiler:
+			z._yarasi(0.05)
+			z._goz.queue_redraw()
+	await _bekle(0.3)
+
+
+func s_b5_karanlik() -> void:
+	await _b5_gece(4, 23.0)
+	o.projektor.yan = 1
+	_lider(-330.0, 9, -1)
+	o.denek_gelis = 1
+	o._denek_gelir(-1)
+	var z: Zombi = o.zombiler[-1]
+	z.position.x = -650.0
+	await _bekle(1.5)
+	await _cek("b5_karanlik_1")
+	for i in 14:
+		z.vuruldu(null)
+	await _bekle(0.1)
+	await _cek("b5_karanlik_2")
+	await _bekle(2.0)
+	await _cek("b5_karanlik_3")
+	while z.can > 0:
+		z.vuruldu(null)
+	await _bekle(1.6)
+	await _cek("b5_karanlik_4")
+	await _bekle(1.6)
 
 
 func _b5_gece(g: int, sn: float) -> void:
@@ -1571,6 +1656,8 @@ func s_b5_son_gece() -> void:
 	o.tesis.secilen = &"yayin"
 	_gece(6, 43.5)
 	_lider(180.0, 9)
+	o.zombiler.map(func(z: Zombi) -> void: z.queue_free())
+	o.zombiler.clear()
 	for x: float in [560.0, 610.0, 500.0]:
 		o.zombi_yap(x, &"yuruyen")
 	await _bekle(2.2)
@@ -1583,9 +1670,18 @@ func s_b5_yayin_bitti() -> void:
 	o.tesis.secilen = &"yayin"
 	_gece(6, 134.9)
 	_lider(180.0, 9)
+	for x: float in [330.0, 480.0, 560.0]:
+		o.zombi_yap(x, &"yuruyen")
+	o._denek_gelir(1)
+	o.zombiler[-1].position.x = 430.0
+	for i in 3:
+		await _bekle(0.8)
+		await _cek("b5_yayildi_%d" % i)
 	while o.tesis._sise == 0.0:
 		await get_tree().process_frame
-	await _bekle(1.2)
+	await _bekle(0.8)
+	await _cek("b5_yayildi_3")
+	await _bekle(2.4)
 
 
 func s_b5_oteki_son() -> void:
@@ -1603,8 +1699,17 @@ func s_b5_kapi_sonu() -> void:
 	o.tesis._kapi_odendi()
 	await _bekle(3.5)
 	await _cek("b5_kapi_sonu_1")
-	await _bekle(4.0)
+	await _bekle(1.4)
 	await _cek("b5_kapi_sonu_2")
+	await _bekle(2.0)
+	await _cek("b5_kapi_sonu_3")
+	while not o.tesis._kapaniyor:
+		await get_tree().process_frame
+	await _bekle(0.7)
+	await _cek("b5_kapi_sonu_4")
+	while o.tesis._kapandi < 1.6:
+		await get_tree().process_frame
+	await _cek("b5_kapi_sonu_5")
 	while o.tesis._kapandi < 20.0:
 		await get_tree().process_frame
 	await _bekle(1.0)

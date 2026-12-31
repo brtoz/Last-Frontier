@@ -643,6 +643,7 @@ func _denek_gelir(yan: int) -> void:
 	var z := zombi_yap(yan * maxf(A.dogus, lider.position.x * yan + A.liderden_uzak), &"denek")
 	z.can = B.denek_can[mini(denek_gelis, B.denek_can.size() - 1)]
 	z.tam = z.can
+	z.boyla(denek_gelis)
 	denek_gelis += 1
 	ses.cal(&"denek", lider.position.x + yan * 380.0, 0.9)
 	olay.emit(&"denek", &"geldi")
@@ -730,8 +731,8 @@ func saat() -> float:
 	if vitrin or gece:
 		return 1.0
 	var kalan := gun_kalan()
-	if jenerator != null:                                   # güneş yok: lambalar yanar, akşam birer birer söner
-		return lerpf(5.4, 13.0, t / 3.0) if t < 3.0 and not varis and gun > 1 else lerpf(20.6, 13.0, clampf(kalan / 38.0, 0.0, 1.0))
+	if jenerator != null:                                   # güneş yok: ışığı `_yer_isigi` verir
+		return 13.0
 	if kalan < A.alaca:
 		return lerpf(20.6, 16.8, kalan / A.alaca)
 	if gun == 1:
@@ -741,7 +742,27 @@ func saat() -> float:
 	return lerpf(7.4, 16.8, (t - 6.0) / (B.gun_uzunlugu(gun) - A.alaca - 6.0))
 
 
+## Yer altında gün: sabah lambalarla açılır, akşam ateş ve fenerler öne geçer, son lamba sönünce gecedir.
+func _yer_isigi() -> void:
+	var kalan := gun_kalan()
+	var k := 1.0
+	manzara.yer_los = 0.0
+	if _kapanis != null:
+		k = 0.0
+	elif not gece and not vitrin:
+		k = 1.0 - clampf((kalan - 0.4) / 2.6, 0.0, 1.0)
+		if gun > 1 and not varis:
+			k = maxf(k, 1.0 - t / 2.4)
+		if not kapanista:
+			manzara.yer_los = 0.8 * smoothstep(26.0, 14.0, kalan)
+	elif tesis != null:
+		k = tesis.gece_payi()
+	manzara.yer_koyu = k
+
+
 func _isik_ver() -> void:
+	if manzara.yer_alti:
+		_yer_isigi()
 	manzara.saat_ver(saat())
 
 
@@ -1014,6 +1035,8 @@ func duvar_yeri(yan: int, sira: int) -> float:
 
 func zombi_yakin(x: float, menzil: float) -> Zombi:
 	var iyi: Zombi = null
+	if tesis != null and kapanista:                         # bitti: kimse ateş etmez
+		return null
 	for z in zombiler:
 		if not z.kaciyor and absf(z.position.x - x) < menzil:
 			menzil = absf(z.position.x - x)
@@ -1024,6 +1047,8 @@ func zombi_yakin(x: float, menzil: float) -> Zombi:
 ## Ateş edilecek zombi: önce atışa hazırlanan Tüküren, yoksa en yakındaki.
 func nisan(x: float, menzil: float) -> Zombi:
 	var iyi: Zombi = null
+	if tesis != null and kapanista:
+		return null
 	var en := menzil
 	for z in zombiler:
 		if z.hazirlik > 0.0 and absf(z.position.x - x) < en:
@@ -1864,6 +1889,7 @@ func yukle(d: Dictionary) -> void:
 		for z in zombiler:
 			if z.tur == &"denek":
 				z.tam = B.denek_can[clampi(denek_gelis - 1, 0, B.denek_can.size() - 1)]
+				z.boyla(denek_gelis - 1)
 		if not sonlar.is_empty():                            # seçim yeniden: iki bedel yeniden söylenebilir
 			for s: StringName in [&"yayin", &"kapida"]:
 				ece.soylenen.erase(s)

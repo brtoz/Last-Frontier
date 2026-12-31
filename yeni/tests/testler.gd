@@ -2944,6 +2944,8 @@ func test_yayin_sonu() -> void:
 	o.kaybet()
 	dogru(not o.bitti, "kazanılan gece kaybedilmez")
 	dogru(await olana_dek(func() -> bool: return o.zombiler.any(func(z: Zombi) -> bool: return z.tur == &"denek" and z.diz), 9.0), "Denek 0 diz çöker")
+	dogru(o.zombiler.all(func(z: Zombi) -> bool: return z.diz or z.sustu or not is_inf(z._cagri)), "ses ulaşan durur, ölmez")
+	dogru(o.zombi_yakin(o.lider.position.x, 900.0) == null and o.nisan(o.lider.position.x, 900.0) == null, "artık ateş edilmez")
 	dogru(await olana_dek(func() -> bool: return son == [&"yayin"], 14.0), "yayın sonu")
 
 
@@ -3038,6 +3040,53 @@ func test_son_gece_kaydi_acilir() -> void:
 	dogru(o.son_gece and o.gece and o.t < 0.5 and o.tesis.secilen == &"yayin", "son gecenin başından açılır")
 	esit(JSON.stringify(o.durum()), JSON.stringify(d), "aynı kayıt")
 	dogru(o._dalga_listesi.size() > 50, "bütün gece önündedir")
+
+
+## Tam yanan kemer jeneratörün yanan lambası kadardır; hurdasız gün kısıktır ama karanlık değildir; akşam uçtan eve söner; ödeme salonu kısar.
+func test_lambalar() -> void:
+	await _bolge5()
+	kur([&"K", &"K", &"DE", &"DW"])
+	var t := o.tesis
+	var tam := func() -> int: return t._lambalar.filter(func(l: Tesis.Lamba) -> bool: return l.x > 0.0 and l.yanan == 2).size()
+	var sonuk := func() -> Array: return t._lambalar.filter(func(l: Tesis.Lamba) -> bool: return l.x > 0.0 and l.yanan == 0).map(func(l: Tesis.Lamba) -> float: return l.x)
+	o.gun = 3
+	o.t = 30.0
+	o.jenerator.isik = 0
+	await bekle(0.6)
+	esit(tam.call(), 0, "ödenmemiş günde hiçbiri tam yanmaz")
+	esit(sonuk.call(), [], "ama hepsi kısık yanar")
+	o.jenerator.isik = 3
+	await bekle(0.6)
+	esit(tam.call(), 3, "üç hurda, üç kemer")
+	o.t = o.gunduz() - 45.0
+	await bekle(0.6)
+	esit(tam.call(), 2, "gün azaldıkça en dıştaki kısılır")
+	o.t = o.gunduz() - 18.0
+	await bekle(0.6)
+	var s: Array = sonuk.call()
+	dogru(not s.is_empty() and s.min() > 900.0, "akşam uçtan söner, ev hâlâ aydınlık (%s)" % [s])
+	o.t = o.gunduz() - 1.5
+	await bekle(0.6)
+	dogru(sonuk.call().size() >= 8, "en son ev söner")
+
+
+## Denek 0 her gelişinde irileşir, yarası isabetle açılır; kayıttan aynı boyda döner.
+func test_denek_buyur() -> void:
+	await _bolge5()
+	kur([&"K", &"K"])
+	_bos_gece(4)
+	o.denek_gelis = 2
+	o._denek_gelir(1)
+	var z: Zombi = o.zombiler[-1]
+	esit(z.boy, 2, "üçüncü gelişin boyu")
+	z.position.x = 650.0
+	for i in 17:
+		z.vuruldu(null)
+	await bekle(1.2)
+	dogru(z._iz > 0.35 and z._catlak.visible, "yarası görünür (%.2f)" % z._iz)
+	dogru(Zombi.CATLAK.all(func(c: Array) -> bool: return c.size() > 3), "çatlakların çizgisi var")
+	_dunyayi_yenile_2(5)
+	esit(o.zombiler[-1].boy, 2, "kayıttan aynı boyda")
 
 
 ## Kısa sözler, aralıklı yapılar, eski bölgelerde yer altının izi yok.

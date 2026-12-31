@@ -40,13 +40,21 @@ var diz := false
 var _cagri := INF
 var _iyi := false
 var _yara: Sprite2D
+## Kaçıncı gelişiyse o kadar büyük; yarasından yayılan çatlaklar aldığı isabeti gösterir.
+var boy := 0
+var _catlak: Node2D
+var _iz := 0.0
+var _parla := 0.0
+var _renk_tw: Tween
+## Yayının sesi ulaştı: gözü söner, olduğu yerde kalır.
+var sustu := false
 ## Borudan çıkan doğruluyor.
 var _dogrul := 0.0
 var _adim_yolu := 0.0
 ## Gözün yeri: (öne, yukarı).
 ## İri'nin yumrukları kalkıp inene dek geçen süre.
 const IRI_KALKIS := 0.33
-const GOZ := {&"yuruyen": Vector2i(9, -38), &"kosan": Vector2i(9, -33), &"tukuren": Vector2i(14, -35), &"iri": Vector2i(18, -52), &"denek": Vector2i(6, -56)}
+const GOZ := {&"yuruyen": Vector2i(9, -38), &"kosan": Vector2i(9, -33), &"tukuren": Vector2i(14, -35), &"iri": Vector2i(18, -52), &"denek": Vector2i(5, -62)}
 ## Kesenin ortası, `hazir` karelerinde.
 const KESE: Array[Vector2] = [Vector2(4, -33), Vector2(3, -34), Vector2(0, -34), Vector2(-2, -34)]
 
@@ -77,27 +85,42 @@ func dogur(o: Oyun, x: float, t: StringName) -> void:
 			cizim.offset.y = -48
 			_golge.scale.x = 1.7
 		&"denek":                                           # Atlas'ın ilk deneği: ölmez, yarası kapanır
-			cizim.sprite_frames = Resim.karakter("denek", Resim.DENEK)
 			cizim.material = o.manzara.kenar(&"denek")
-			cizim.offset.y = -48
-			_golge.scale.x = 1.5
 			tam = can
 			_yara = Sprite2D.new()
 			_yara.texture = Resim.isik(30)
 			_yara.modulate = Color(0.55, 0.95, 0.85, 0.0)
 			o.manzara.parlat(_yara)
-			_yara.position.y = -36
 			add_child(_yara)
+			_catlak = Node2D.new()
+			_catlak.draw.connect(_catlak_ciz)
+			o.manzara.isiksiz(_catlak)
+			add_child(_catlak)
+			boyla(0)
 		_: cizim.sprite_frames = Resim.karakter("walker", Resim.YURUYEN)
 	cizim.play(&"walk")
 	_inle = o.zar.randf_range(1.0, 6.0)
 	_goz = Node2D.new()
 	_goz.draw.connect(func() -> void:
-		if String(cizim.animation) in ["walk", "run", "idle"]:
+		if String(cizim.animation) in ["walk", "run", "idle", "cekil"]:
 			var g: Vector2i = GOZ.get(tur, GOZ[&"yuruyen"])
-			_goz.draw_rect(Rect2(g.x if yon > 0 else -g.x - 2, g.y, 2, 1), Color("ffcf6a")))
+			if tur == &"denek":                               # buz gibi, iri: karanlıkta ondan önce gözü görünür
+				g = Vector2i((Vector2(g) * Resim.BOY[boy]).round())
+				_goz.draw_rect(Rect2(g.x if yon > 0 else -g.x - 4, g.y, 4, 2), Color("d6fff4"))
+			else:
+				_goz.draw_rect(Rect2(g.x if yon > 0 else -g.x - 2, g.y, 2, 1), Color("ffcf6a")))
 	o.manzara.pencere(_goz)
 	add_child(_goz)
+
+
+## Denek 0'ın kaçıncı gelişi (0'dan): her seferinde daha iri, ceketi daha dar.
+func boyla(gelis: int) -> void:
+	boy = clampi(gelis, 0, Resim.BOY.size() - 1)
+	var anim := cizim.animation
+	cizim.sprite_frames = Resim.denek(boy)
+	cizim.offset.y = -48 if boy == 0 else -64
+	_golge.scale.x = 1.5 * Resim.BOY[boy]
+	cizim.play(&"walk" if anim == &"default" else anim)
 
 
 func gececi() -> bool:
@@ -167,14 +190,15 @@ func _denek_vuruldu() -> void:
 		return
 	can -= 1
 	_kapanma = 0.0
-	oyun.efekt(&"blood_zombie", position + Vector2(cizim.position.x, -36), 4, 14)
+	_parla = 1.0
+	oyun.kirinti(position + yara_yeri(), [Color("d6fff4"), Color("7fb8b0")], 5, 85.0, 1.0, 0.45)   # kan değil: kopan kabuk ve ışık
 	if can > 0:
 		if _ara > 0.6 and not _kalkti:
 			bir_kez(&"hit", 0.2)
 		return
 	_kilit = 0.0
 	oyun.dusur(position.x, oyun.A.ganimet[tur], 0.2, -30.0)
-	oyun.ses.cal(&"denek", position.x, 1.15)
+	oyun.ses.cal(&"denek_cekil", position.x, 1.0 - 0.05 * boy)
 	oyun.ece.soyle(&"cekildi", oyun.yoldasi(&"leyla"))
 	kac()
 	oyun.olay.emit(&"denek", &"cekildi")
@@ -183,10 +207,10 @@ func _denek_vuruldu() -> void:
 ## Yayın bitti: bu kez geri çekilmez.
 func diz_cok() -> void:
 	diz = true
+	_goz.visible = false
 	_kilit = 0.0
 	cizim.play(&"death")
-	_yara.position.x = cizim.position.x
-	_yara.modulate.a = 0.3
+	oyun.ses.cal(&"agir_adim", position.x, 0.8)
 
 
 ## Sesin geldiği yere kendi yürür, orada diz çöker.
@@ -194,24 +218,79 @@ func cagir(x: float) -> void:
 	_cagri = x
 
 
-## Tedavi: yarası bir parlar, sonra ışığı söner.
+## Tedavi: yarası bir parlar, çatlakları tek tek kapanır, gözünün ışığı söner.
 func iyiles() -> void:
 	_iyi = true
-	_yara.modulate = Color(1.0, 0.9, 0.62, 1.0)
-	_yara.scale = Vector2(1.6, 1.6)
+	_parla = 1.0
+	_iz = 1.0
 
 
-## Yarası karanlıkta kapanır, ışıkta kapanmaz: üstünde soluk bir parıltı dolaşır.
+## Yayının sesi ona vardı: durur, gözü söner.
+func sus() -> void:
+	sustu = true
+	_goz.visible = false
+	cizim.play(&"idle" if cizim.sprite_frames.has_animation(&"idle") else &"walk")
+	cizim.pause()
+	create_tween().tween_property(cizim, "self_modulate", Color(0.66, 0.72, 0.78), 1.2)
+	oyun.kirinti(position + Vector2(cizim.position.x, -40), [Color("fff0c8"), Color("f5d28a")], 3, 24.0, 1.0, 1.1)
+
+
+## Yaranın o karedeki yeri; görünmüyorsa sıfır.
+func yara_yeri() -> Vector2:
+	var l: Array = Resim.YARA.get(cizim.animation, [])
+	var v: Vector2 = l[mini(cizim.frame, l.size() - 1)] if not l.is_empty() else Vector2.ZERO
+	return Vector2(v.x * yon * Resim.BOY[boy] + cizim.position.x, v.y * Resim.BOY[boy]).round() if v != Vector2.ZERO else Vector2.ZERO
+
+
+## Yarası karanlıkta kapanır, ışıkta kapanmaz. Her isabet bir çatlak daha açar; kapanırken çatlaklar kısalır, üstünde soluk bir parıltı dolaşır.
 func _yarasi(dt: float) -> void:
-	var kapanir := can < tam and not oyun.isikta(position.x)
-	_yara.position.x = cizim.position.x
-	_yara.modulate.a = move_toward(_yara.modulate.a, 0.35 + 0.2 * sin(oyun.gecen * 5.0) if kapanir else 0.0, dt * 2.0)
+	var kapanir := can < tam and not kaciyor and not diz and not oyun.isikta(position.x)
+	_yara_goster(dt, kapanir)
 	if not kapanir:
 		return
 	_kapanma += dt
 	if _kapanma >= oyun.B.denek_kapanma:
 		_kapanma = 0.0
 		can += 1
+		if oyun.gorunur_mu(position.x):
+			oyun.ses.cal(&"yara_kapan", position.x, 1.0 - 0.06 * boy)
+			_parla = maxf(_parla, 0.5)
+
+
+func _yara_goster(dt: float, kapanir: bool) -> void:
+	_parla = move_toward(_parla, 0.0, dt * 2.2)
+	if _iyi:
+		_iz = move_toward(_iz, 0.0, dt * 0.45)
+	else:
+		_iz = move_toward(_iz, clampf(1.0 - float(can) / maxf(tam, 1.0), 0.0, 1.0), dt * 0.8)
+	var yer := yara_yeri()
+	_yara.position = yer + (Vector2(sin(oyun.gecen * 2.6) * 7.0, cos(oyun.gecen * 3.3) * 6.0) if kapanir else Vector2.ZERO)
+	var guc := 0.22 * _iz + 0.6 * _parla + (0.16 + 0.1 * sin(oyun.gecen * 5.0) if kapanir else 0.0)
+	_yara.modulate = Color(Color("fff0c8") if _iyi else Color("8df2dc"), guc if yer != Vector2.ZERO else 0.0)
+	_yara.scale = Vector2.ONE * (0.7 + 0.5 * _iz + 0.5 * _parla)
+	_catlak.position = yer
+	_catlak.visible = yer != Vector2.ZERO and _iz > 0.02
+	if _catlak.visible:
+		_catlak.queue_redraw()
+
+
+## Yaradan dışarı yürüyen beş kırık çizgi, piksel piksel.
+const CATLAK: Array[Array] = [
+	[Vector2(0, 0), Vector2(1, -1), Vector2(1, -2), Vector2(2, -3), Vector2(2, -4)],
+	[Vector2(0, 1), Vector2(-1, 2), Vector2(-1, 3), Vector2(-2, 4), Vector2(-2, 5), Vector2(-3, 6)],
+	[Vector2(1, 1), Vector2(2, 2), Vector2(2, 3), Vector2(1, 4), Vector2(1, 5), Vector2(2, 6), Vector2(2, 7)],
+	[Vector2(-1, 0), Vector2(-2, -1), Vector2(-3, -1), Vector2(-4, -2), Vector2(-5, -3)],
+	[Vector2(-1, 6), Vector2(-2, 7), Vector2(-3, 8), Vector2(-3, 9), Vector2(-4, 10)],
+]
+
+
+func _catlak_ciz() -> void:
+	var parlak := Color("d6fff4") if not _iyi else Color("fff0c8")
+	for i in CATLAK.size():
+		var pay := clampf(_iz * CATLAK.size() - i * 0.8, 0.0, 1.0)
+		var n := ceili(pay * CATLAK[i].size())
+		for q in n:
+			_catlak.draw_rect(Rect2(((CATLAK[i][q] as Vector2) * Vector2(yon, 1) * Resim.BOY[boy]).round(), Vector2.ONE), parlak if q < n - 1 or pay < 1.0 else Color("8df2dc"))
 
 
 ## Yuvanın ağzından çıkar: karanlıktan ışığa.
@@ -235,6 +314,9 @@ func borudan_cik() -> void:
 
 func kac() -> void:
 	kaciyor = true
+	if tur == &"denek" and not oldu:                        # karanlığa karışır, en son gözü ve yarası seçilir
+		_renk_tw = create_tween()
+		_renk_tw.tween_property(cizim, "self_modulate", Color(0.42, 0.52, 0.56), 3.5).set_delay(0.8)
 
 
 func adim(dt: float) -> void:
@@ -244,10 +326,14 @@ func adim(dt: float) -> void:
 		if cizim.frame >= 3:
 			cizim.pause()
 		if _iyi:
-			_yara.modulate.a = move_toward(_yara.modulate.a, 0.0, dt * 0.3)
+			cizim.self_modulate = cizim.self_modulate.lerp(Color(0.62, 0.68, 0.74), dt * 0.7)
+		_yara_goster(dt, false)
+		return
+	if sustu:
 		return
 	if not is_inf(_cagri):
 		cizim.play(&"walk")
+		_yara_goster(dt, false)
 		if git(_cagri, 62.0, dt):
 			diz_cok()
 		return
@@ -260,9 +346,17 @@ func adim(dt: float) -> void:
 	_inle -= dt
 	if _inle <= 0.0:
 		_inle = oyun.zar.randf_range(5.0, 10.0)
-		oyun.ses.cal(&"zombie_attack", position.x, oyun.zar.randf_range(0.6, 0.8))
+		var perde := oyun.zar.randf_range(0.6, 0.8)
+		if tur == &"denek":                                 # hırıltısı değil, soluğu duyulur
+			oyun.ses.cal(&"denek_soluk", position.x, perde + 0.3 - 0.06 * boy)
+		else:
+			oyun.ses.cal(&"zombie_attack", position.x, perde)
 	if kaciyor:
-		oynat(&"run" if tur == &"kosan" else &"walk")
+		if tur == &"denek":
+			_yara_goster(dt, false)
+			_iz = maxf(_iz, 0.6)
+			_agir_bas()
+		oynat(&"run" if tur == &"kosan" else &"cekil" if tur == &"denek" and can <= 0 else &"walk")
 		git(yan * 4000.0, 95.0 if tur != &"denek" else 60.0, dt)
 		if absf(position.x - oyun.lider.position.x) > 480.0:
 			oyun.zombiler.erase(self)
@@ -315,11 +409,21 @@ func _iri(dt: float) -> bool:
 	if _soluk > 0.0:
 		oynat(&"idle")
 		return true
+	_agir_bas()
+	return false
+
+
+func _agir_bas() -> void:
 	if absf(position.x - _adim_yolu) > 24.0:
 		_adim_yolu = position.x
 		var l := oyun.lider.position.x
-		oyun.ses.cal(&"agir_adim", l + clampf(position.x - l, -420.0, 420.0) if absf(position.x) < oyun.A.iri_haber else position.x)
-	return false
+		var x := l + clampf(position.x - l, -420.0, 420.0) if absf(position.x) < oyun.A.iri_haber else position.x
+		if tur == &"denek":                                 # her gelişinde daha kalın basar
+			oyun.ses.cal(&"agir_adim", x, 0.95 - 0.07 * boy)
+			if boy > 0 and not kaciyor and oyun.gorunur_mu(position.x):
+				oyun.kirinti(position + Vector2(cizim.position.x, -1), [Color("7d898c"), Color("4d5659")], 2 + boy, 26.0, 1.0, 0.4)
+		else:
+			oyun.ses.cal(&"agir_adim", x)
 
 
 func _iri_vurur() -> void:

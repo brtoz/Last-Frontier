@@ -26,8 +26,8 @@ const YER_ALTI := [
 	["zemin_ot", 1.0, 5, 0.0, 8, 0.0, 1.0],
 	["on_plan", 1.25, 70, 0.0, 20, 0.0, 1.0],
 ]
-## Yer altının ışığı: [gündüz, gece] karartmayla çarpılır; gece mavisi çekilir.
-const LAMBA_RENK: Array[Color] = [Color(0.84, 0.86, 0.80), Color(1.0, 1.0, 0.78)]
+## Yer altının ışığı: [lambaların altı, gece]. Güneş yoktur, akşam turuncuya dönmez; gölgeyi `Tesis` lamba lamba çeker.
+const YER_ISIK: Array[Color] = [Color(0.95, 0.98, 0.98), Color(0.37, 0.45, 0.56)]
 ## Saat -> dünyanın karartması.
 const KARARTMA := [[5.4, Color("5f73b5")], [6.0, Color("c8d2e8")], [7.2, Color("ffffff")], [13.0, Color("ffffff")], [16.6, Color("fff0d6")], [19.2, Color("ffc9a0")], [20.6, Color("5f73b5")], [29.4, Color("5f73b5")]]
 ## Klasöre göre her katmanın çizilecek satırları [ilk, son): üstündeki boş satırlar ve öndeki dolu katmanın örttükleri
@@ -64,6 +64,10 @@ const YAGMUR_AGIR := 0.3
 ## Arka plan çizimlerinin klasörü (bölgeden).
 var ortam := "ortam"
 var yer_alti := false
+## Yer altında: 0 gündüz .. 1 gece, ateş ve fenerlerin yanma payı, gündüzün rengi (`Oyun` verir).
+var yer_koyu := 0.0
+var yer_los := 0.0
+var yer_gunduz := YER_ISIK[0]
 ## 0 gündüz .. 1 gece.
 var karanlik := 0.0
 ## Yuvanın çevresindeki soğuk hava, 0..1 (kameranın yerinden).
@@ -266,7 +270,9 @@ func saat_ver(saat: float) -> void:
 	var ortu := Color.WHITE.lerp(AGIR_RENK, agir * (1.0 - karanlik))
 	c = _ortu(c, 0.6) * ortu
 	if yer_alti:
-		c *= LAMBA_RENK[0].lerp(LAMBA_RENK[1], karanlik)
+		karanlik = yer_koyu
+		_los = maxf(yer_koyu, yer_los)
+		c = yer_gunduz.lerp(YER_ISIK[1], yer_koyu)
 	_karart.color = c
 	_gok.set_shader_parameter("top", _ortu(SAATLER.color_at(SAATLER.sky_top, saat), 0.85) * ortu)
 	_gok.set_shader_parameter("mid", _havala(_ortu(SAATLER.color_at(SAATLER.sky_mid, saat), 0.85), 0.5) * ortu)
@@ -275,14 +281,14 @@ func saat_ver(saat: float) -> void:
 	_gok.set_shader_parameter("stars", SAATLER.value_at(SAATLER.stars, saat) * (1.0 - kapali))
 	if yer_alti:
 		for ad: String in ["top", "mid", "horizon"]:
-			_gok.set_shader_parameter(ad, Color(0.09, 0.10, 0.10))
+			_gok.set_shader_parameter(ad, Color(0.08, 0.10, 0.11))
 		_gok.set_shader_parameter("sun", 0.0)
 		_gok.set_shader_parameter("stars", 0.0)
 	var isik := _ortu(SAATLER.color_at(SAATLER.light_color, saat), 0.75) * ortu
 	var pus := (_havala(_ortu(SAATLER.color_at(SAATLER.haze_color, saat), 0.85), 1.0) * ortu).lerp(KASVET_RENK * isik, kasvet * 0.75)
 	if yer_alti:                                            # pus yok, katmanlar dünyayla aynı ışığı alır
 		isik = c
-		pus = c * Color(0.42, 0.47, 0.45)
+		pus = c * Color(0.38, 0.46, 0.50)
 	for i in _katmanlar.size():
 		var m := _katmanlar[i].material as ShaderMaterial
 		if m == null:

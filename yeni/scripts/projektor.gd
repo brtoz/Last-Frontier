@@ -101,7 +101,7 @@ func cevir(nereye: int) -> void:
 
 
 func yanar() -> bool:
-	return kurulu() and (_hep or oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.8)
+	return kurulu() and not (oyun.tesis != null and oyun.tesis.aydin()) and (_hep or oyun.gece or oyun.gun_kalan() < oyun.A.alaca * 0.8)
 
 
 ## Baktığı yan, karargâhın kapısından ormanın ağzına kadar: duvarı geçen de ışıktadır.

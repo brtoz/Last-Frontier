@@ -11,6 +11,8 @@ const DUZEY := {hurda = -9.0, step = -20.0, step_b = -20.0, rifle_shot = -9.0, c
 	hirilti = -4.0, sicra = -6.0, demir_kapi = -7.0, bozulma = -4.0, yatak = -14.0,
 	agir_adim = -5.0, sekme = -10.0, disli = -8.0, lamba = -8.0, lastik = -4.0, iri_vurus = -4.0,
 	boru_vur = -4.0, boru_surt = -7.0, kapak_vur = -6.0, kapak_kop = -5.0, surgu = -10.0, ray = -14.0, gecit = -4.0, boru_alev = -7.0,
+	role = -13.0, besle = -8.0, jen_oksur = -7.0, jen_sus = -10.0, yara_kapan = -13.0, denek_soluk = -9.0, denek_cekil = -6.0,
+	yayin_ac = -4.0, nabiz = -4.0, yayildi = -4.0, kapi_kapan = -3.0,
 	denek = -7.0, hisirti = -6.0, kanat = -14.0, melee_hit = -9.0, game_over = -6.0, rescue = -9.0, upgrade = -9.0}
 
 ## Durmadan yinelenen sesler. Sıkıştırılmış sesin her çalınışı çözücüyü baştan kurar (masaüstünde 0,35-0,5 ms); açılışta

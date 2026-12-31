@@ -735,7 +735,7 @@ Yerler, bedeller, geceler ve sözler `data/bolge5.tres`, Denek 0'ın hızı ve �
 ### Bir bakışta
 - **Yuva, baskın ve onarılacak araç yoktur.** Onların yerinde sırayla ödenen **üç pano**, sonunda iki ödeme yeri vardır.
 - Yenilik **ışık**, tehlike **Denek 0**, sonda **yayın direği ya da kapı**.
-- Beton kemerler, tavanda lambalar, soğuk yeşil gri ışık. Gökyüzü, rüzgâr, yaprak ve kuş yoktur.
+- Beton kemerler, tavanda lambalar, soğuk mavi gri ışık. Gökyüzü, rüzgâr, yaprak ve kuş yoktur.
 
 | x | Ne |
 |---|---|
@@ -754,6 +754,7 @@ Kamyon batıdan gelir, evin gerisinde (-900) durur, bir daha yürümez ve ilk en
 ### Işık
 - Gündüz **120 saniyedir**; jeneratöre atılan her hurda bir lambasını yakar ve gündüzü **10 saniye** uzatır, en çok sekiz (200 saniye). Hiç atılmasa da gündüz olur, yani kilit yoktur.
 - İlk gün dört lamba yanık gelir. Karargâh kurulunca, gece çökene kadar ödenir; basılı tutuldukça sürer. Her sabah lambalar söner, hesap yeniden başlar.
+- **Salon da okunur:** yanan her jeneratör lambası iki yanda birer kemeri tam parlatır (sekizincisi kapıya varır), gerisi kısıktır. Hurda düşünce ışık jeneratörden iki yana kemer kemer yürür. Lamba on saniyesini bitirince söner, en dıştaki kemer kısılır.
 - **Akşam görünür:** son 30 saniyede tavan lambaları uçlardan eve doğru birer birer söner. O sırada atılan hurda sönenleri geri yakar. Denek 0'ın geleceği akşam onun yanındaki uzak lambalar 18 saniye önce söner.
 
 ### Panolar
@@ -804,9 +805,20 @@ Hiçbiri kilit değildir: eşyaya uğramayan yalnız sözü kaçırır.
 Sürüm 3 kalır. Eklenenler: `isik` (yanan lamba), `tesis` (panolar, takıldığı gün, seçilen son), `denek` (geliş sayısı) ve `sonlar` (görülen sonlar). **2.4.0'ın 4. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Son hurda girince seçim öncesi `.secim` dosyasına yazılır, bedel çantada sayılır. Son gece ortasında kapatılan oyun o gecenin başından, kapı kapanışında kapatılan oyun seçimden açılır.
 
 ### Görünüş ve ses
-- Katmanlar: uzakta kemerli salon, yakında kolonlar, üstte tavan (`Manzara.YER_ALTI`). Işık konisi, lambalar ve pano ışıkları karartmadan etkilenmez.
-- Yayın direği aşağıdan yukarı ödendikçe yanar. Kapıda ve direkte pano başına bir ışık vardır.
-- Üreten `tools/art/yeralti.py`; ekranlar `tests/foto`, `sahne=b5_`. Sesler var olanlardandır (yer altı uğultusu, son gece müziği, Denek 0); **kulakla dinlenmedi**.
+Piksel dili 17. bölümdekidir. Kural: **beton ve lamba soğuktur; sıcak ışık yalnız ateşimizde, jeneratörde, makarada ve kapının ardındadır.** Akşam turuncuya dönmez, çünkü güneş yoktur.
+
+- **Gölge:** lambanın ulaşamadığı yer tek satırlık bir dokuyla karartılır (`Tesis._golge_isle`); ateşin ve açık kapının çevresinde gölge durmaz. Gece dünyanın kendi rengi kararır, gölge çekilir.
+- **Lamba** iki kez kırpıp yanar, röle sesi çıkar. Sabah jeneratör öksürür, ışık evden dışarı yürür.
+- **Ödeme:** iki son yerden birine öderken salon kısılır, ötekinin ışığı söner. Direğin ışığı **soğuk beyazdır** ve yukarı tırmanır, kapının yuvarlak camı **sıcaktır**.
+- **Denek 0:** kan yoktur. Gözü ve yarası buz rengidir; her isabet göğsünde bir çatlak açar, karanlıkta parıltı dolaşır ve çatlaklar kısalır. Üstünden geçtiği ölü lamba titrer, karaltısı ondan belirir. **Her gelişte irileşir** (dört boy, 1 - 1,36) ve sırtındaki kapıcı ceketi dar gelip yırtılır. Çekilirken elini yarasına basar, karanlığa karışır.
+- **Son gece** direğin ışığı geçen süredir: tepeye varınca biter. Nabız geçerken lambalar çakar.
+- **Tedavi:** sıcak, ağır bir halka yayılır; değdiği zombinin gözü söner, olduğu yerde kalır. Lambalar direkten dışa doğru yanar, kimse ateş etmez.
+- **Kapı** iki yana kayar, sıcak ışık yere dökülür. Kapanınca lambalar uçtan kapıya söner; karanlıkta yalnız cam sıcak kalır, Denek 0 önünde bekler.
+- **Kapanışlar:** dışarıda direğin halkaları, ufukta dumanı, penceresi, ışını ve bacası seçilen dört yer. İçeride tahta oda, duvara dayalı tüfekler, rafta tek şişe, ranzada uyuyan biri.
+- **Sesler** (`ses.sh`, hepsi üretildi): röle, beslenme, öksürük, susuş, kapanan yara, soluk, çekiliş, yayının açılışı, nabız, yayılış, son kapanış. Süre ve düzeyleri ölçüldü, **kulakla dinlenmedi**. Uğultu, son müzik ve Denek 0'ın sesi eldekilerdendir.
+- **Kare süresi:** aynı koşuda, 1280x720, yazılımsal çizim, üç ölçümün en iyisi: 5. bölgede gündüz 19-22 ms, gece 18-23 ms, akşam sönüşü 18-25 ms, kapanışlar 18,5 ve 18,7 ms; 1. bölge gece 22,4, 2. bölge gece 18,4, 4. bölge gece 24,0 ms. Bu görünüşten önceki sürüme göre 5. bölgenin gündüzü 1-5 ms arttı (gölge ve lambalar), kapının ardındaki oda 34,6'dan 18,5'e indi. Telefonda ölçülmedi.
+
+Üreten `tools/art/yeralti.py` ve `ses.sh`; ekranlar `tests/foto`, `sahne=b5_`.
 
 ### Ölçüm
 Sürücüler ışığa da öder; acemi birkaç hurda, iyi oyuncu akşama kadar doldurur. `kapanis=yayin|kapi` sonu seçer, `oteki=1` bitince "Devam" deyip öteki sonu da oynar, `lamba=0` ışığa hiç ödemez.

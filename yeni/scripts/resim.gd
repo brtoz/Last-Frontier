@@ -11,7 +11,11 @@ const TUKUREN := {idle = [4, 5, true], walk = [6, 7, true], hazir = [4, 4, false
 const KEMAL := {idle = [4, 5, true], walk = [6, 10, true], work = [6, 8, true], point = [4, 6, false], sit = [2, 2, true]}
 const SELIM := {idle = [4, 5, true], walk = [6, 10, true], point = [4, 6, false], sit = [2, 2, true]}
 const IRI := {idle = [4, 4, true], walk = [6, 5, true], idle_goz = [4, 4, true], walk_goz = [6, 4, true], attack = [8, 12, false], hit = [2, 10, false], death = [8, 9, false]}
-const DENEK := {idle = [4, 4, true], walk = [6, 5, true], attack = [8, 12, false], hit = [2, 10, false], death = [8, 6, false]}
+const DENEK := {idle = [4, 4, true], walk = [6, 5, true], attack = [8, 12, false], hit = [2, 10, false], death = [8, 6, false], cekil = [6, 4, true]}
+## Denek 0'ın göğsündeki yaranın karelerdeki yeri, ayak ortasından (`yeralti.py` yazar); görünmeyen karede sıfır.
+const YARA := {&"idle": [Vector2(6, -49), Vector2(6, -49), Vector2(6, -49), Vector2(5, -50)], &"walk": [Vector2(6, -48), Vector2(6, -50), Vector2(6, -50), Vector2(6, -49), Vector2(5, -48), Vector2(5, -48)], &"attack": [Vector2(5, -50), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2(16, -44), Vector2(11, -46), Vector2(6, -49)], &"hit": [Vector2(2, -51), Vector2(6, -49)], &"death": [Vector2(-1, -48), Vector2(-4, -46), Vector2(2, -46), Vector2(7, -34)], &"cekil": [Vector2(8, -46), Vector2(8, -48), Vector2(8, -48), Vector2(8, -48), Vector2(8, -48), Vector2(8, -48)]}
+## Her gelişte büyüyen boyu ve çizim adı.
+const BOY: Array[float] = [1.0, 1.12, 1.24, 1.36]
 const YURUYEN := {idle = [4, 5, true], walk = [6, 6, true], attack = [6, 10, false], hit = [2, 10, false], death = [6, 10, false]}
 const KOSAN := {run = [6, 14, true], walk = [6, 8, true], attack = [6, 14, false], hit = [2, 12, false], death = [6, 12, false]}
 
@@ -32,6 +36,10 @@ static func karakter(ad: String, tablo: Dictionary) -> SpriteFrames:
 			_ekle(f, anim, load("res://assets/karakter/%s_%s.png" % [ad, anim]), tablo[anim])
 		_kareler[ad] = f
 	return _kareler[ad]
+
+
+static func denek(boy: int) -> SpriteFrames:
+	return karakter("denek" if boy == 0 else "denek%d" % (boy + 1), DENEK)
 
 
 static func efekt(ad: String, sayi: int, hiz: float, dongu: bool) -> SpriteFrames:

@@ -25,7 +25,7 @@ func kur(o: Oyun, i: int) -> void:
 	_cizim = Resim.dur("dunya/yer_pano", 2)
 	_cizim.position.y = 2
 	add_child(_cizim)
-	_isik = o.manzara.lamba(_esya, Vector2(0, -30), 58, Color("ffe0a0") if i < 2 else Color("bfe8e0"), 0.9)
+	_isik = o.manzara.lamba(_esya, Vector2(0, -30), 58, Color("ffe0a0") if i < 2 else Color("bfe8e0"), 0.9 if i < 2 else 0.55)
 	o.manzara.hep_yak(_isik)
 	if o.B.pano_cizim[i].ends_with("makara"):
 		for x: float in [-8.0, 8.0]:
@@ -70,7 +70,7 @@ func tazele() -> void:
 	_cizim.frame = int(takili)
 	var y := oyun.tesis != null and yanar()
 	_esya.frame = int(y)
-	oyun.manzara.lamba_gucu(_isik, 0.9 if y else 0.0)
+	oyun.manzara.lamba_gucu(_isik, (0.9 if sira < 2 else 0.5) if y else 0.0)
 	if y:
 		oyun.manzara.isiksiz(_esya)
 

@@ -113,7 +113,7 @@ func _oyun_bitti(ne: StringName) -> void:
 	Kayit.secim_yaz(d)
 	Kayit.yaz(d)
 	var kadro := {
-		son = String(ne), soz = oyun.B.sozler.get(StringName("son_" + ne), ""),
+		son = String(ne), boy = clampi(oyun.denek_gelis - 1, 0, Resim.BOY.size() - 1), soz = oyun.B.sozler.get(StringName("son_" + ne), ""),
 		gelenler = oyun.yoldaslar.map(func(y: Yoldas) -> String: return y.ad),
 		kisiler = oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol != Kisi.BASIBOS).map(func(k: Kisi) -> Array: return [String(k.rol), k.yarali]),
 	}
