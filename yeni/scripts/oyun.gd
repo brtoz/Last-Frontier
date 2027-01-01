@@ -1739,14 +1739,18 @@ func varis_durumu() -> Dictionary:
 	return d
 
 
-## İki sondan birine ödendi: hurda çantada sayılarak ödemeden önceki an alınır.
+## İki sondan birine ödendi: hurda çantada sayılarak ödemeden önceki an alınır. Akşamın ucunda ödeyen de dönünce ötekine yürüyecek vakit
+## bulsun diye saat geri alınır, ama günde bir kez (`geri`): kaybedip kaybedip aynı akşam hurda toplanamaz. O gün hakkı biten, saati yine
+## geri almak gerekecek kadar geç öderse eldeki an kalır.
 func secimi_kaydet(bedel: int, hemen := false) -> void:
-	var son_an := gunduz() - B.secim_aksam                  # akşamın ucunda ödeyen de dönünce ötekine yürüyecek vakit bulur
-	if t <= son_an or int(donus.get("gun", 0)) != gun:      # saat günde bir kez geri alınır: kaybedip kaybedip aynı akşam hurda toplanamaz
+	var son_an := gunduz() - B.secim_aksam
+	var geri: bool = int(donus.get("gun", 0)) == gun and donus.get("geri", false)
+	if t <= son_an or not geri:
 		var d := durum()
 		d.erase("donus")
 		d.lider.canta += bedel
 		d.t = minf(t, son_an)
+		d.geri = geri or t > son_an
 		donus = d
 	if hemen:                                               # kapanış başladı: ortasında kapatılsa da buradan açılır
 		_sabit = yedek_durumu()

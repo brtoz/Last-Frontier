@@ -80,9 +80,10 @@ func basla(kayittan: bool) -> void:
 	elif d.has("giris"):
 		oyun.yeni(d.giris)
 	else:
-		if not d.has("donus") and (d.has("sonlar") or d.get("tesis", {}).get("secilen", "") != ""):   # 2.5.0
-			d.donus = Kayit.secim_oku()
 		oyun.yukle(d)
+	# 2.5.0 kaydı; ana kaydı bozuk olup varıştan açılan da burada sayılır
+	if oyun.donus.is_empty() and (not oyun.sonlar.is_empty() or oyun.tesis != null and oyun.tesis.secilen != &""):
+		oyun.donus = Kayit.secim_oku()
 	Kayit.varis_yaz(oyun.yedek_durumu())
 	arayuz.karart()
 	arayuz.menu_kapat()

@@ -3203,7 +3203,7 @@ func test_son_gecede_kaybeden() -> void:
 	u.arac.atla()
 	await olana_dek(func() -> bool: return not u.varis and u.arac._tasinan.is_empty(), 5.0)
 	u.gun = 6
-	u.t = 20.0
+	u.t = u.gunduz() - 20.0                                  # akşama kala öder: o günün geri alma hakkı burada biter
 	for p in u.tesis.panolar:
 		p.takili = true
 	u.tesis.takilan_gun = 5
@@ -3270,6 +3270,75 @@ func test_b5_250_kaydi() -> void:
 			dogru(a.oyun.varis and a.oyun.gun == 1, "seçim dosyası yoksa varışa")
 		a.queue_free()
 		await bekle(0.1)
+	Kayit.sil()
+
+
+## Saat geri alınmadıkça aynı günün her ödemesi yeni andır; geri alma günde birdir ve hak, araya erken bir ödeme ya da kapat-aç girse de geri gelmez.
+func test_ayni_gun_yeniden_odeyen() -> void:
+	var a: Ana = await _ana_ac({surum = 3, bolge = 5, giris = GELEN_5})
+	a.oyun.arac.atla()
+	await olana_dek(func() -> bool: return not a.oyun.varis and a.oyun.arac._tasinan.is_empty(), 5.0)
+	a.oyun.gun = 6
+	a.oyun.t = 30.0
+	a.oyun.lider.canta = 3
+	for p in a.oyun.tesis.panolar:
+		p.takili = true
+	a.oyun.tesis.takilan_gun = 5
+	var ode_kaybet := func(a: Ana) -> void:
+		a.oyun.secimi_kaydet(16)
+		a.oyun.tesis.secilen = &"yayin"
+		a.oyun._gece_basla()
+		a.oyun.kaybet()
+		await _yeniden(a)
+	await ode_kaybet.call(a)
+	dogru(a.oyun.gun == 6 and a.oyun.t < 33.0 and a.oyun.lider.canta == 19, "erken ödeyen o ana döner")
+	# Aynı gün hazırlanır, akşama 20 saniye kala yeniden öder.
+	a.oyun.yapilar[&"K"].seviye = 2
+	a.oyun.lider.canta = 2
+	a.oyun.t = a.oyun.gunduz() - 20.0
+	await ode_kaybet.call(a)
+	var kalan := a.oyun.gunduz() - a.oyun.t
+	dogru(a.oyun.gun == 6 and kalan <= a.oyun.B.secim_aksam and kalan > a.oyun.B.secim_aksam - 3.0, "akşam ödeyen ikinci ödemeye döner, akşama 40 saniye kalır")
+	dogru(a.oyun.yapilar[&"K"].seviye == 2 and a.oyun.lider.canta == 18 and a.oyun.tesis._acik(), "günün hazırlığı durur")
+	a = await _kapat_ac(a)
+	a.oyun.lider.canta = 9
+	a.oyun.t = a.oyun.gunduz() - 5.0
+	await ode_kaybet.call(a)
+	esit(a.oyun.lider.canta, 18, "saat ikinci kez geri alınmaz")
+	a.oyun.jenerator.isik += 3                              # gündüz uzadı: yeniden erken sayılır, saat yerinde kalır
+	a.oyun.lider.canta = 1
+	await ode_kaybet.call(a)
+	esit(a.oyun.lider.canta, 17, "saati geri almayan ödeme yeni andır")
+	a.oyun.lider.canta = 9
+	a.oyun.t = a.oyun.gunduz() - 5.0
+	await ode_kaybet.call(a)
+	esit(a.oyun.lider.canta, 17, "araya erken ödeme girse de hak geri gelmez")
+	a.queue_free()
+	Kayit.sil()
+
+
+## 2.5.0'dan gelen, bir son görmüş oyuncunun ana kaydı bozuksa oyun varıştan açılır ama seçim dosyası sayılır: kaybeden seçime döner.
+func test_b5_250_bozuk_ana() -> void:
+	Kayit.sil()
+	DirAccess.copy_absolute(ProjectSettings.globalize_path("res://tests/kayitlar/250_bolge5_son_goruldu.json.secim"), ProjectSettings.globalize_path(Kayit.yol + ".secim"))
+	var secim := Kayit.secim_oku()
+	Kayit.varis_yaz({surum = 3, bolge = 5, giris = secim.varis, sonlar = ["yayin"]})
+	_kaydi_boz()
+	var a := Ana.new()
+	add_child(a)
+	await bekle(0.2)
+	a.arayuz.secenek(&"devam").pressed.emit()
+	await bekle(0.4)
+	dogru(a.oyun.varis and a.oyun.sonlar.has(&"yayin"), "varıştan açılır")
+	a._kaydet()
+	a = await _kapat_ac(a)                                  # varışta kapatıp açan da seçimi yitirmez
+	a.oyun.arac.atla()
+	await olana_dek(func() -> bool: return not a.oyun.varis and a.oyun.arac._tasinan.is_empty(), 5.0)
+	a.oyun._gece_basla()
+	a.oyun.kaybet()
+	await _yeniden(a)
+	dogru(not a.oyun.varis and a.oyun.gun == int(secim.gun) and a.oyun.lider.canta == int(secim.lider.canta) and a.oyun.tesis._acik() and a.oyun.sonlar.size() == 1, "kaybeden seçime döner")
+	a.queue_free()
 	Kayit.sil()
 
 
