@@ -14,7 +14,7 @@ Her bölgede aynı iskelet var: yeni bir ateş, bir zombi yuvası, onarılacak b
 Yazıyla değil, görülen bir şeyle ve tek cümleyle.
 
 1. **Orman:** aracın kapısında yarısı kazınmış bir amblem. Aynısı patlayan geçidin duvarında da çıkar.
-2. **Hastane:** boş yataklardaki hasta bilekliklerinde aynı amblem. Leyla: "Bunlar hasta değildi. Denekti."
+2. **Hastane:** boş yataklardaki hasta bilekliklerinde aynı amblem. Leyla: "Hasta değillerdi. Atlas'ın denekleriydi."
 3. **Kontrol noktası:** projektörlerin hepsi şehre değil, yerin altındaki kapıya bakıyor. Kemal: "Bizi değil, orayı bekliyorlardı."
 4. **Sanayi:** fabrikanın fıçılarında aynı amblem. Selim kapının kartını yıllardır saklıyormuş. "Sormadım. Para iyiydi."
 5. **Yer altı:** yaraları kapatan bir ilaç, durmayı bilmemiş. Tedavi de aynı odada.
@@ -61,4 +61,4 @@ Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telle
 
 ## Kaybetme ve zorluk (kullanıcı kararı, karar 128)
 - **Kaybeden bölgenin başından başlar:** aynı kişiler, roller, çanta, yoldaşlar ve öğrenilenlerle, varış anından. Yeni bölge bunun için bir şey istemez; giriş durumu (`giris`) yeterlidir. Bölgede bulunan her şey `giris`e ancak yola çıkınca girer.
-- **Orta zorluk:** acemi sürücü ilk denemede 2. bölgeyi yaklaşık %75, 3. bölgeyi yaklaşık %70 bitirir, sonraki bölgeler az az zorlaşıp yaklaşık %65'e iner. 5. bölgede kapı sonu %70, yayın sonu %59'dur. Kayıplar tek geceye yığılmaz: önce artışı (`gece_artis`, `yuvasiz_pay`), sonra ilk gecenin tabanını ayarla. En az 100 koşuyla, önceki bölgenin gerçek çıkışlarından ve ayarda kullanılmamış tohumlarla doğrula.
+- **Orta zorluk:** acemi sürücü ilk denemede 2. bölgeyi yaklaşık %75, 3. bölgeyi yaklaşık %70 bitirir, sonraki bölgeler az az zorlaşıp yaklaşık %65'e iner. 5. bölgede kapı sonu %65, yayın sonu %61'dir (120'şer koşu). Kayıplar tek geceye yığılmaz: önce artışı (`gece_artis`, `yuvasiz_pay`), sonra ilk gecenin tabanını ayarla. En az 100 koşuyla, önceki bölgenin gerçek çıkışlarından ve ayarda kullanılmamış tohumlarla doğrula.

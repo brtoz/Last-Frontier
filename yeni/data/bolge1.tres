@@ -121,7 +121,7 @@ rehber = Dictionary[StringName, float]({
 })
 sozler = Dictionary[StringName, String]({
 &"acilis": "Ateş yakmışlar. Gel.",
-&"iskele": "Üç parça yeter, bırak.",
+&"iskele": "Üç parça yeter. Basılı tut.",
 &"kamp": "Aç bunlar. Biri bile gelse yeter.",
 &"aksam": "Hava kararıyor. Ateşten ayrılma.",
 &"arac": "Bu yürürse buradan çıkarız.",

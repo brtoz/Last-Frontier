@@ -78,6 +78,7 @@ const YOL := "res://data/bolge%d.tres"
 @export var secim_aksam: float                ## yayın direği ödenince kalan gündüz en çok bu kadardır
 @export var son_gece_suresi: float            ## yayının süresi; şafak yok, erken bitmez
 @export var son_dalga: Vector2i               ## son gecenin sayıları: (ağır yan, öbür yan)
+@export var son_kulesiz := 0                  ## ağır yan kulesi olmayan yansa (`KW` yeri yoksa batı) oradan bu kadar eksik gelir
 @export var son_dalga_gunu: int               ## bu günden sonra kalınan her gün için iki yana birer artar
 @export var son_denek: Array[float]           ## son gecede Denek 0'ın gelişleri, saniye; ilki ağır yandan
 @export var nabiz: Array[float]               ## yayının zombileri durdurduğu anlar
@@ -247,6 +248,8 @@ func son_gece(gun: int, gelen := 0) -> Array:
 	r.seed = gun * 7 + 1
 	for yan: int in [agir, -agir]:
 		var n := (son_dalga.x if yan == agir else son_dalga.y) + maxi(0, gun - son_dalga_gunu) + int(fazla.x if yan == yuva_yani else fazla.y)
+		if yan == agir and not yer.has(&"KE" if yan == yuva_yani else &"KW"):
+			n -= son_kulesiz
 		for i in n:
 			l.append([3.0 + (son_gece_suresi - 22.0) * (i + r.randf() * 0.6) / n, yan, &"kosan" if i % 3 == 2 else &"yuruyen"])
 	for i in son_denek.size():

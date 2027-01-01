@@ -2723,6 +2723,7 @@ func _secimde(gun := 6) -> void:
 	for p in o.tesis.panolar:
 		p.takili = true
 	o.tesis.takilan_gun = gun - 1
+	o.ece.soylenen.append_array([&"dolap", &"guc"])
 	o.lider.mermi = 0
 
 
@@ -2822,7 +2823,11 @@ func test_b5_panolar_sirayla() -> void:
 	dogru(not t.secim_acik() and not t.yayin.acik.call(), "o gün daha açılmaz")
 	_bos_gece(4)
 	o._sabah()
-	dogru(t.secim_acik() and t.yayin.acik.call() and t.kapi.acik.call(), "ertesi sabah iki yer birden")
+	dogru(t.secim_acik() and t.kapi.acik.call(), "ertesi sabah açılır")
+	dogru(not t.yayin.acik.call(), "direk sözden önce açılmaz")
+	o.lider.position.x = 60.0
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"guc"), 8.0), "Kemal evde iki yeri söyler")
+	dogru(t.yayin.acik.call() and t.kapi.acik.call(), "iki yer birden")
 	var once := JSON.stringify(o.durum().tesis)
 	_dunyayi_yenile_2(5)
 	esit(JSON.stringify(o.durum().tesis), once, "panolar kayıttadır")
@@ -2923,6 +2928,8 @@ func test_yayin_sonu() -> void:
 	var d := o.B.son_gece(6, 2)
 	esit(d.filter(func(q: Array) -> bool: return q[2] == &"denek").size(), 2, "Denek 0 iki kez")
 	dogru(d.size() > o.B.dalga(6, true, false, 2).size() * 1.5, "en kalabalık gece")
+	var agir := func(g: int, yan: int) -> int: return o.B.son_gece(g, 0).filter(func(q: Array) -> bool: return q[1] == yan and q[2] != &"denek").size()
+	esit([agir.call(6, 1), agir.call(6, -1), agir.call(7, -1), agir.call(7, 1)], [23, 17, 20, 18], "kulesiz batı ağırken dört eksik")
 	o._gece_basla()
 	dogru(o.son_gece, "son gece")
 	var bas_an: Dictionary = o.durum()
@@ -2984,7 +2991,14 @@ func test_sondan_sonra_devam() -> void:
 	esit(a.oyun.yoldaslar.size(), 3, "üç yoldaş oradadır")
 	esit(a.oyun.kisiler.size(), 4, "yaşayanlar rolleriyle")
 	dogru(await olana_dek(func() -> bool: return a.arayuz.secenek(&"devam") != null, 18.0), "emeği geçenler")
-	dogru(a.arayuz.secenek(&"yeni") == null, "tek seçenek")
+	dogru(a.arayuz.secenek(&"yeni") == null, "baştan başlatan yok")
+	a.arayuz.secenek(&"lisans").pressed.emit()
+	await bekle(0.2)
+	var metin := "\n".join(Ana._lisans())
+	dogru(metin.contains("The above copyright notice and this permission notice shall be included") and metin.contains("FreeType") and metin.contains("Apache License"), "izin metinleri tam")
+	dogru(a.arayuz._menu.get_node("metin").get_child(0).get_combined_minimum_size().y > 2000.0, "metin kaydırılır")
+	a.arayuz.secenek(&"emek").pressed.emit()
+	await bekle(0.2)
 	a.arayuz.secenek(&"devam").pressed.emit()
 	await bekle(0.4)
 	u = a.oyun
@@ -3007,6 +3021,158 @@ func test_sondan_sonra_devam() -> void:
 	esit(Kayit.oku().sonlar, ["yayin", "kapi"], "iki son da kayıtta")
 	a.queue_free()
 	Kayit.sil()
+
+
+## Ödemesi akşama rastlayan direk: gece çökmeden biter, son gece baştan ve bütün sürer. Parası yetmeyenin hurdası yere döner.
+func test_yayin_aksam_ucunda() -> void:
+	for kala: float in [9.0, 5.0, 2.0, 0.5]:
+		await _secimde()
+		o.t = o.gunduz() - kala
+		ode(o.B.yayin_x, 18)
+		dogru(await olana_dek(func() -> bool: return o.gece, 20.0), "%.1f sn: gece olur" % kala)
+		dogru(o.son_gece and o.tesis.secilen == &"yayin" and o.t < 0.1 and o.gun == 6, "%.1f sn: son gece baştan (t %.1f)" % [kala, o.t])
+		bas(girdi.ode_yeri, false, 1)
+		await bekle(2.0)
+		dogru(o.t < 2.5 and o.zombiler.size() < 6, "%.1f sn: dalga bir anda gelmez" % kala)
+	await _secimde()
+	o.t = o.gunduz() - 2.0
+	ode(o.B.yayin_x, 9)
+	dogru(await olana_dek(func() -> bool: return o.gece, 4.0), "yetmeyen ödeme geceyi bekletmez")
+	bas(girdi.ode_yeri, false, 1)
+	await bekle(1.0)
+	dogru(not o.son_gece and o.tesis.yayin.dolu + o.tesis.yayin.yolda == 0, "yarım ödeme geceye sarkmaz")
+
+
+## Basıp bırakıp hemen yürüyen: havadaki hurda da yere düşer, öteki yer açık kalır.
+func test_yarim_odeme_kalmaz() -> void:
+	for sure: float in [0.98, 1.02, 1.6, 2.2]:
+		await _secimde()
+		ode(o.B.son_kapi_x - 40.0, 16)
+		await bekle(sure)
+		bas(girdi.ode_yeri, false, 1)
+		bas(Vector2(40, 100), true)
+		await bekle(1.5)
+		bas(Vector2(40, 100), false)
+		var k := o.tesis.kapi
+		dogru(k.dolu + k.yolda == 0 and o.tesis.yayin.acik.call(), "%.2f sn: kapıda hurda kalmaz (%d, %d)" % [sure, k.dolu, k.yolda])
+		esit(o.lider.canta + o.lider.yolda + o.hurdalar.filter(func(h: Hurda) -> bool: return h.position.x > 1900.0 and not h.ucuyor()).size(), 16, "%.2f sn: hurda eksilmez" % sure)
+	await _secimde()
+	ode(o.B.yayin_x, 16)
+	await olana_dek(func() -> bool: return o.tesis.yayin.yolda > 0, 3.0)
+	o.lider.vurul(1)
+	bas(girdi.ode_yeri, false, 1)
+	await bekle(1.0)
+	esit(o.tesis.yayin.dolu + o.tesis.yayin.yolda, 0, "vurulunca da kalmaz")
+	dogru(o.tesis.kapi.acik.call(), "kapı açık")
+
+
+## Kısacık dokunuşta hurda elden kalkar ve geri iner: çanta eksilmez, basılı tutunca dolacağı görülür.
+func test_kisa_dokunus_gorunur() -> void:
+	ode(0.0, 5)
+	await bekle(0.15)
+	dogru(o.lider._kalkan.visible and o.lider._kalkan.position.y < -24.0, "hurda kalkar")
+	bas(girdi.ode_yeri, false, 1)
+	await bekle(0.5)
+	dogru(not o.lider._kalkan.visible and o.lider.canta == 5 and o.yapilar[&"K"].odeme.yolda == 0, "geri iner, çanta eksilmez")
+	ode(0.0, 5)
+	await bekle(0.5)
+	dogru(not o.lider._kalkan.visible and o.lider.canta < 5, "tutunca uçar")
+	bas(girdi.ode_yeri, false, 1)
+
+
+## Seçim sabahı: önce Kemal iki yeri söyler, sonra direğin yuvası açılır; Ece kapıyı bir kez gösterir. Bir seferde tek söz.
+func test_secim_ogretilir() -> void:
+	await _secimde()
+	var soz := []
+	o.konus.connect(func(s: String, _k: Node2D, _t: bool) -> void: soz.append([s, o.gecen]))
+	o.ece.soylenen.erase(&"dolap")
+	o.ece.soylenen.erase(&"guc")
+	o.ece.sira = o.ece.adimlar.size() - 1
+	o.t = 0.0
+	o.lider.position.x = 60.0
+	dogru(not o.tesis.yayin.acik.call() and o.tesis.kapi.acik.call(), "söylenmeden direğe ödenmez")
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"guc"), 6.0), "Kemal evde söyler")
+	dogru(o.tesis.yayin.acik.call(), "direk açılır")
+	dogru(await olana_dek(func() -> bool: return o.ece._cagri == &"secim" and o.ece.position.x > 150.0, 8.0), "Ece kapıya doğru yürür")
+	o.lider.position.x = o.B.kulube_x - 60.0
+	o.denek_gelis = 1
+	o.ece.soylenen.append(&"dolap")
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"kulube"), 6.0), "Selim kulübede konuşur")
+	o.lider.position.x = o.B.son_kapi_x - 60.0
+	dogru(await olana_dek(func() -> bool: return o.ece.soylenen.has(&"kapida"), 8.0), "sonra kapıyı söyler")
+	await bekle(0.2)
+	esit(o.ece._cagri, &"", "kapı görülünce çağrı biter")
+	for i in soz.size() - 1:
+		dogru(soz[i + 1][1] - soz[i][1] > 3.6, "sözler üst üste binmez: %s" % soz[i + 1][0])
+	o.ece.soylenen.erase(&"guc")
+	o.gun += 1
+	dogru(o.tesis.yayin.acik.call(), "söz kaçırılsa da ertesi gün açılır")
+
+
+## Son gece kazanılınca kayıt o an seçime döner: sahne sürerken kapatılan oyun geceyi yeniden oynatmaz.
+func test_kazanilan_gece_kaydi() -> void:
+	await _secimde()
+	o.lider.canta = 18
+	var a: Ana = await _ana_ac(o.durum())
+	var u := a.oyun
+	u.secimi_kaydet(0)
+	u.tesis.secilen = &"yayin"
+	u._gece_basla()
+	u._dalga = 999
+	u.t = u.B.son_gece_suresi - 0.05
+	dogru(await olana_dek(func() -> bool: return u.kapanista, 1.0), "gece dolar")
+	a._kaydet()
+	var d := Kayit.oku()
+	dogru(d.tesis.secilen == "" and not d.gece and d.sonlar == ["yayin"] and d.lider.canta == 18, "seçimden, görülen sonla açılır")
+	a.queue_free()
+	await bekle(0.1)
+	Kayit.sil()
+
+
+## Kuledeki nöbetçi sıraya yerden girer; kimse ekranın içinde belirmez; lider Selim'in önünü kapatmaz.
+func test_kapi_sirasi() -> void:
+	await _secimde()
+	kur([&"KE"])
+	var k := kisi(Kisi.SILAH, 300.0)
+	o.lider.position.x = o.B.son_kapi_x
+	o.ece.position.x = o.B.son_kapi_x - 100.0
+	o.kamera_atla()
+	await get_tree().process_frame
+	o.ece.position.x = o.B.son_kapi_x - 100.0
+	var ekranda := func(f: Figur) -> bool: return o.gorunur_mu(f.position.x)
+	k._kuleye(true)
+	o.tesis._kapi_odendi()
+	dogru(o.tesis._girenler.all(func(f: Figur) -> bool: return f.position.y == 0.0), "herkes yerde")
+	dogru(o.tesis._girenler.filter(ekranda).all(func(f: Figur) -> bool: return f == o.lider or f == o.ece), "ekranda kimse belirmez")
+	esit(o.ece.position.x, o.B.son_kapi_x - 100.0, "ekrandaki yerinden kalkar")
+	dogru(await olana_dek(func() -> bool: return o.tesis._kart > 0.5, 8.0), "Selim kartı okutur")
+	dogru(absf(o.lider.position.x - o.tesis._girenler[0].position.x) > 60.0, "lider yanında, önünde değil")
+	dogru(await olana_dek(func() -> bool: return not o.lider.visible, 25.0), "herkes girer")
+
+
+## Yayın bitince uzaktaki Leyla ekranın dışından yürüyerek gelir, yetişir.
+func test_leyla_yuruyerek_gelir() -> void:
+	await _secimde()
+	o.tesis.secilen = &"yayin"
+	o._gece_basla()
+	o._dalga = 999
+	o.lider.position.x = 480.0
+	o.yoldasi(&"leyla").position.x = -346.0
+	o.kamera_atla()
+	await bekle(0.2)
+	o.yoldasi(&"leyla").position.x = -346.0
+	o.t = o.B.son_gece_suresi
+	await bekle(0.1)
+	dogru(not o.gorunur_mu(o.yoldasi(&"leyla").position.x), "ekranda belirmez")
+	dogru(await olana_dek(func() -> bool: return o.tesis._sise > 0.0, 14.0), "yetişir (%.1f sn)" % o.tesis._sabah)
+
+
+## Yuvasız bölge açılıp kapanınca düğüm sızmaz.
+func test_b5_sizinti_yok() -> void:
+	var once := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	await _bolge5()
+	await bekle(0.2)
+	dogru(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) <= once, "yetim düğüm yok")
 
 
 ## Hiç son görmeden son gecede kaybeden bölgeye varışından başlar.

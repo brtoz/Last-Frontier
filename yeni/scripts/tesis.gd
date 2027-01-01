@@ -28,6 +28,9 @@ const KANAT := 1.5
 ## Kapıya yürüyüşün hızı ve sırada bekleyenlerin arası.
 const SIRA := 26.0
 const KAPI_HIZ := 95.0
+## Kapının önünde liderin beklediği yer (kapıya göre) ve kartın okunma süresi.
+const LIDER_YERI := 62.0
+const KART_SURESI := 1.5
 
 var oyun: Oyun
 var panolar: Array[Pano] = []
@@ -62,6 +65,7 @@ var _soz := 0.0
 ## Kapıdan girenler sırayla; lider en sondadır.
 var _girenler: Array[Figur] = []
 var _kapi_t := -1.0
+var _kart := 0.0
 var _kapandi := -1.0
 var _kapaniyor := false
 var _denek: AnimatedSprite2D
@@ -136,7 +140,7 @@ func kur(o: Oyun) -> void:
 	_isiklar.draw.connect(_ciz)
 	o.manzara.isiksiz(_isiklar)
 	add_child(_isiklar)
-	yayin = _yer(&"YD", o.B.yayin_x, func() -> bool: return _acik() and kapi.dolu + kapi.yolda == 0, _yayin_odendi)
+	yayin = _yer(&"YD", o.B.yayin_x, func() -> bool: return _acik() and _duyuldu() and kapi.dolu + kapi.yolda == 0, _yayin_odendi)
 	kapi = _yer(&"KA", o.B.son_kapi_x, func() -> bool: return _acik() and yayin.dolu + yayin.yolda == 0, _kapi_odendi)
 
 
@@ -341,6 +345,19 @@ func _acik() -> bool:
 	return secim_acik() and secilen == &"" and not oyun.gece
 
 
+## Direk evin dibindedir: iki yer olduğu söylenmeden yuvaları belirmez. Söz bir gün içinde duyulmadıysa yine açılır.
+func _duyuldu() -> bool:
+	return oyun.ece.soylenen.has(&"guc") or oyun.gun > takilan_gun + 1
+
+
+## Son yerlerden birine ödeme sürüyor ve çantadaki hurda bitirmeye yetiyor.
+func odeniyor() -> bool:
+	for o: Odeme in [yayin, kapi]:
+		if o.dolu + o.yolda > 0 and o == oyun.lider.odeme_hedefi() and o.dolu + o.yolda + oyun.lider.canta >= o.bedel:
+			return true
+	return false
+
+
 func _yayin_odendi() -> void:
 	oyun.secimi_kaydet(yayin.bedel)
 	secilen = &"yayin"
@@ -378,7 +395,8 @@ func yayin_bitti() -> void:
 	if _leyla != null:
 		_leyla.set_physics_process(false)
 		_leyla.visible = true
-		_leyla.position.x = clampf(_leyla.position.x, x - 200.0, x + 200.0)
+		var yari := oyun.get_viewport_rect().size.x * 0.5 + 30.0    # uzaktaysa ekranın hemen dışından yürüyerek girer
+		_leyla.position.x = clampf(_leyla.position.x, minf(oyun.kamera.position.x, bakis()) - yari, maxf(oyun.kamera.position.x, bakis()) + yari)
 	oyun.ses.muzik("")
 	oyun.ses.cal(&"yayildi", oyun.lider.position.x)
 
@@ -397,7 +415,7 @@ func _yayin_isle(dt: float) -> void:
 	if _leyla != null and _coken.diz and _sise == 0.0:
 		var yer := _coken.position.x - 24.0 * signf(_coken.position.x - _leyla.position.x)
 		_leyla.oynat(&"walk")
-		if _leyla.git(yer, 80.0, dt):
+		if _leyla.git(yer, 120.0, dt):
 			_leyla.bak(int(signf(_coken.position.x - yer)))
 			_leyla.oynat(&"work")
 			_sise = _sabah
@@ -430,10 +448,15 @@ func _kapi_odendi() -> void:
 	for k in oyun.kisiler:
 		if k.rol != Kisi.BASIBOS:
 			k._ayaga()
+			k._kuleye(false)
+			k.icerde = false
 			_girenler.append(k)
+	# Lider kapının öbür kanadında durur, kart okutan Selim'in önünü kapatmaz; ötekiler ekranın dışından yürüyerek gelir.
+	var kenar := minf(oyun.kamera.position.x * y, x * y + LIDER_YERI - 70.0) - oyun.get_viewport_rect().size.x * 0.5 - 30.0
 	for i in _girenler.size():
 		var f := _girenler[i]
-		f.position.x = x - y * (300.0 + SIRA * i)
+		if not f.visible or not oyun.gorunur_mu(f.position.x):
+			f.position.x = y * (kenar - SIRA * i)
 		f.visible = true
 		f.kayma = 0.0
 		f.cizim.position.x = 0.0
@@ -441,7 +464,8 @@ func _kapi_odendi() -> void:
 	for f in _girenler:
 		f.set_physics_process(false)
 		f.bak(int(y))
-	oyun.lider.position.x = x - y * 46.0
+	oyun.lider.position.x = x + y * LIDER_YERI
+	oyun.lider.bak(-int(y))
 	oyun.lider.oynat(&"idle")
 	_kapi_t = 0.0
 	oyun.ses.muzik("music_story", -10.0)
@@ -494,6 +518,9 @@ func _kapi_isle(dt: float) -> void:
 		var son := x - y * (44.0 + SIRA * i) if not acildi and i < _girenler.size() - 1 else x
 		if f.git(son, KAPI_HIZ, dt):
 			f.oynat(&"point" if i == 0 and not acildi and f is Yoldas else &"idle")
+			if i == 0:
+				f.bak(y)
+				_kart += dt
 			if acildi:
 				f.visible = false
 				oyun.ses.cal(&"step", x, 0.9)
@@ -503,7 +530,7 @@ func _kapi_isle(dt: float) -> void:
 				f.modulate.a = clampf(absf(f.position.x - x) / 24.0, 0.0, 1.0)
 		if f != oyun.lider:
 			kalan = kalan or f.visible
-	if not _aciliyor and _kapi_t > 4.2 and not acildi:
+	if not _aciliyor and _kart > KART_SURESI and not acildi:
 		_aciliyor = true
 		oyun.ses.cal(&"gecit", x)
 		oyun.olay.emit(&"kapi_acildi", &"")
@@ -548,22 +575,31 @@ func _soyle() -> void:
 	var x := oyun.lider.position.x
 	if oyun.gece or secilen != &"" or oyun.gecen < e.son_soz + 4.0:
 		return
-	if panolar[0].takili and absf(x - panolar[0].position.x) < 170.0:
-		e.soyle(&"makara", oyun.lider)
-	if panolar[1].takili and absf(x - panolar[1].position.x) < 190.0:
-		e.soyle(&"hucre", oyun.yoldasi(&"leyla"))
-	if oyun.denek_gelis > 0 and absf(x - oyun.B.kulube_x) < 170.0:
-		e.soyle(&"kulube", oyun.yoldasi(&"selim"))
+	if panolar[0].takili and absf(x - panolar[0].position.x) < 170.0 and _de(&"makara", oyun.lider):
+		return
+	if panolar[1].takili and absf(x - panolar[1].position.x) < 190.0 and _de(&"hucre", oyun.yoldasi(&"leyla")):
+		return
+	if panolar[-1].takili and absf(x - panolar[-1].position.x) < 190.0 and _de(&"dolap", oyun.yoldasi(&"leyla")):
+		return
+	if oyun.denek_gelis > 0 and absf(x - oyun.B.kulube_x) < 170.0 and _de(&"kulube", oyun.yoldasi(&"selim")):
+		return
 	if not secim_acik():
 		return
-	if absf(x - panolar[-1].position.x) < 190.0 and not e.soylenen.has(&"dolap"):
-		e.soyle(&"dolap", oyun.yoldasi(&"leyla"))
-	elif e.soylenen.has(&"dolap") and not e.soylenen.has(&"guc"):
-		e.soyle(&"guc", oyun.yoldasi(&"kemal"))
+	if not e.soylenen.has(&"guc"):                          # seçim sabahı evde; dolabı görmüşse nerede olursa olsun
+		if e.soylenen.has(&"dolap") or absf(x) < 420.0 and oyun.t > 2.0:
+			_de(&"guc", oyun.yoldasi(&"kemal"))
 	elif absf(x - oyun.B.yayin_x) < 60.0:
-		e.soyle(&"yayin")
+		_de(&"yayin", null)
 	elif absf(x - oyun.B.son_kapi_x) < 200.0:
-		e.soyle(&"kapida", oyun.yoldasi(&"selim"))
+		_de(&"kapida", oyun.yoldasi(&"selim"))
+
+
+## Söz şimdi söylendiyse true: bir seferde tek söz, ikincisi birincinin balonunu silmesin.
+func _de(ad: StringName, kim: Node2D) -> bool:
+	if oyun.ece.soylenen.has(ad):
+		return false
+	oyun.ece.soyle(ad, kim)
+	return oyun.ece.soylenen.has(ad)
 
 
 func _process(dt: float) -> void:

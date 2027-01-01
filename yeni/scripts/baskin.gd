@@ -55,6 +55,8 @@ func kur(o: Oyun) -> void:
 	if _direk == null:                                      # yuvası olmayan bölge: baskın yoktur
 		_araba.free()
 		_aski.free()
+		_bayrak.free()
+		_fitil.free()
 		visible = false
 		return
 	position.x = _direk.position.x

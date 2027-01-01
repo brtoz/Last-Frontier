@@ -3,16 +3,18 @@ extends Node
 ## Açılış, oyun, duraklatma ve kapanış arasındaki geçiş; kayıt anları.
 
 const EMIN := "Emin misin?"
-## Emeği geçenler: adlar ve izin satırları kök `LICENSE` ile motorun kendi metninden.
+## Emeği geçenler: adlar kök `LICENSE` ile motorun kendi metninden. Bütün izin metinleri "Lisanslar"dadır (`_lisans`).
 const EMEK := """Copyright (c) 2026 brtoz. Tüm hakları saklıdır.
 
 Godot Engine ile yapıldı.
-Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+Copyright (c) 2014-present Godot Engine contributors.
 Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
 
 Yazı tipi: Open Sans SemiBold
 Digitized data copyright © 2011, Google Corporation.
 Apache License 2.0"""
+
+const EMEK_SECENEK := [["Devam", &"devam"], ["Lisanslar", &"lisans"]]
 
 var girdi := Girdi.new()
 var arayuz := Arayuz.new()
@@ -61,6 +63,7 @@ func _oyun_kur(vitrin: bool, bolge := 1, mola := {}) -> void:
 	oyun.kapandi.connect(_bolge_bitti)
 	oyun.secim.connect(Kayit.secim_yaz)
 	oyun.kaydet.connect(_kaydet)
+	oyun.kazanildi.connect(_son_yaz)
 	oyun.sabah_oldu.connect(_kaydet)
 
 
@@ -101,8 +104,21 @@ func _bolge_bitti(ne: StringName) -> void:
 	basla(true)
 
 
-## Oyun bitti: kayıt seçimden hemen önceye döner (görülen son eklenerek), sonra kapanış ve emeği geçenler.
+## Oyun bitti: kapanış sahnesi ve emeği geçenler.
 func _oyun_bitti(ne: StringName) -> void:
+	_son_yaz(ne)
+	var kadro := {
+		son = String(ne), boy = clampi(oyun.denek_gelis - 1, 0, Resim.BOY.size() - 1), soz = oyun.B.sozler.get(StringName("son_" + ne), ""),
+		gelenler = oyun.yoldaslar.map(func(y: Yoldas) -> String: return y.ad),
+		kisiler = oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol != Kisi.BASIBOS).map(func(k: Kisi) -> Array: return [String(k.rol), k.yarali]),
+	}
+	arayuz.perde_gec(1.0, 1.4)
+	await get_tree().create_timer(1.6, false).timeout
+	_son(kadro)
+
+
+## Kayıt seçimden hemen önceye döner, görülen son eklenir.
+func _son_yaz(ne: StringName) -> void:
 	var d := Kayit.secim_oku()
 	if d.is_empty():
 		d = oyun.varis_durumu()
@@ -112,14 +128,7 @@ func _oyun_bitti(ne: StringName) -> void:
 	d.sonlar = sonlar
 	Kayit.secim_yaz(d)
 	Kayit.yaz(d)
-	var kadro := {
-		son = String(ne), boy = clampi(oyun.denek_gelis - 1, 0, Resim.BOY.size() - 1), soz = oyun.B.sozler.get(StringName("son_" + ne), ""),
-		gelenler = oyun.yoldaslar.map(func(y: Yoldas) -> String: return y.ad),
-		kisiler = oyun.kisiler.filter(func(k: Kisi) -> bool: return k.rol != Kisi.BASIBOS).map(func(k: Kisi) -> Array: return [String(k.rol), k.yarali]),
-	}
-	arayuz.perde_gec(1.0, 1.4)
-	await get_tree().create_timer(1.6, false).timeout
-	_son(kadro)
+	oyun.sabitle(d)
 
 
 ## Kapanış sahnesi: yayının dışarısı ilk bölgenin ormanıdır, kapının ardı yer altıdır.
@@ -133,7 +142,20 @@ func _son(kadro: Dictionary) -> void:
 	arayuz.perde_gec(0.0, 2.0)
 	await get_tree().create_timer(Kapanis.SURE).timeout
 	if oyun == bu:
-		arayuz.emek_ac("Son Sınır", EMEK, [["Devam", &"devam"]])
+		arayuz.emek_ac("Son Sınır", EMEK, EMEK_SECENEK)
+
+
+## Motorun, parçalarının ve yazı tipinin izin metinleri; motor bunları kendi içinde taşır, ekrandan da okunabilsin.
+static func _lisans() -> PackedStringArray:
+	var l: PackedStringArray = ["Godot Engine\n\n" + Engine.get_license_text()]
+	l.append("Open Sans SemiBold\nDigitized data copyright (c) 2011, Google Corporation. Apache-2.0")
+	for p: Dictionary in Engine.get_copyright_info():
+		for b: Dictionary in p.parts:
+			l.append("%s\n%s\n%s" % [p.name, "\n".join((b.copyright as Array).map(func(c: String) -> String: return "Copyright (c) " + c)), b.license])
+	var m := Engine.get_license_info()
+	for ad: String in m:
+		l.append("%s\n\n%s" % [ad, m[ad]])
+	return l
 
 
 ## Kısa kapanış: gelenler yol kenarında ateşin başında.
@@ -178,6 +200,8 @@ func _secildi(ne: StringName) -> void:
 				arayuz.perde_gec(1.0, 0.5)
 				await get_tree().create_timer(0.6).timeout
 			basla(true)
+		&"lisans": arayuz.lisans_ac(_lisans(), [["Geri", &"emek"]])
+		&"emek": arayuz.emek_ac("Son Sınır", EMEK, EMEK_SECENEK)
 		&"surdur":
 			get_tree().paused = false
 			arayuz.menu_kapat()

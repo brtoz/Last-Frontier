@@ -203,7 +203,7 @@ func menu_ac(baslik: String, secenekler: Array, koyuluk: float, buyuk := 26) -> 
 		_menu.add_child(d)
 
 
-## Emeği geçenler: başlığın altında küçük satırlar ve tek seçenek.
+## Emeği geçenler: başlığın altında küçük satırlar ve seçenekler.
 func emek_ac(baslik: String, satirlar: String, secenekler: Array) -> void:
 	menu_ac(baslik, secenekler, 0.86, 22)
 	var b := Label.new()
@@ -215,6 +215,35 @@ func emek_ac(baslik: String, satirlar: String, secenekler: Array) -> void:
 	_menu.add_child(b)
 	_menu.move_child(b, 2)
 	_menu.offset_bottom = 0
+	for s: Array in secenekler.slice(1):                    # ilki büyük, gerisi küçük durur
+		var d := secenek(s[1])
+		d.custom_minimum_size.y = 28
+		d.add_theme_font_size_override("font_size", 12)
+
+
+## Uzun metin: parmakla kaydırılır, altında tek seçenek.
+func lisans_ac(metinler: PackedStringArray, secenekler: Array) -> void:
+	menu_ac("", secenekler, 0.94)
+	_menu.offset_bottom = 0
+	var k := ScrollContainer.new()
+	k.name = "metin"
+	k.custom_minimum_size = Vector2(560, 290)
+	k.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	k.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var l := VBoxContainer.new()
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	l.add_theme_constant_override("separation", 12)
+	for m in metinler:
+		var b := Label.new()
+		b.text = m
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_theme_font_size_override("font_size", 10)
+		b.add_theme_color_override("font_color", KREM)
+		l.add_child(b)
+	k.add_child(l)
+	_menu.add_child(k)
+	_menu.move_child(k, 0)
 
 
 ## Tek geçiş yürür: yenisi başlayınca eskisi durur.

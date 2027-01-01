@@ -8,7 +8,7 @@ extends Node2D
 const SOZ := 9.5
 const SURE := 14.5
 ## Geride bıraktığımız dört yer, yanma sırasıyla: ateş, hastane penceresi, projektör, baca. [x, y, renk, boy]
-const ISIKLAR := [[-236.0, -118.0, Color("f58a3c"), 2], [-96.0, -131.0, Color("ffe3a0"), 2], [150.0, -124.0, Color("e8f0da"), 3], [262.0, -136.0, Color("d9733a"), 2]]
+const ISIKLAR := [[-236.0, -118.0, Color("f58a3c"), 2], [-160.0, -131.0, Color("ffe3a0"), 2], [150.0, -124.0, Color("e8f0da"), 3], [262.0, -136.0, Color("d9733a"), 2]]
 
 var oyun: Oyun
 var saat := 5.5

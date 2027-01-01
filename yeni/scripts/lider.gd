@@ -20,6 +20,10 @@ var _hedef: Odeme
 ## Basılı tutarken beslenen yer (`Odeme.surer`): o kapanınca parmak yandakini ödemeye başlamasın.
 var _beslenen: Odeme
 var _isaret := Node2D.new()
+## Düğmeye basar basmaz elden kalkan ilk hurda. Daha ödenmemiştir: `odeme_ilk` dolunca uçar, erken bırakılınca ele geri iner.
+var _kalkan := Sprite2D.new()
+var _kalk := 0.0
+var _ilk := false
 
 
 func _ready() -> void:
@@ -32,6 +36,12 @@ func _ready() -> void:
 	_isaret.draw.connect(_isaret_ciz)
 	oyun.manzara.isiksiz(_isaret)
 	add_child(_isaret)
+	_kalkan.texture = Odeme.DOLU
+	_kalkan.hframes = 3
+	_kalkan.z_index = 29
+	_kalkan.visible = false
+	oyun.manzara.isiksiz(_kalkan)
+	add_child(_kalkan)
 
 
 func ayakta() -> bool:
@@ -65,6 +75,7 @@ func adim(dt: float) -> void:
 	_topla()
 	_hedef_sec()
 	_odeme(dt, g != null and g.ode)
+	_kalkani_isle(dt, g != null and g.ode)
 	if yurume != 0:
 		var kosuyor := g.kos and soluk > 0.0
 		soluk = maxf(0.0, soluk - dt) if kosuyor else soluk
@@ -172,6 +183,7 @@ func _odeme(dt: float, basili: bool) -> void:
 		return
 	if not _basili:
 		_basili = true
+		_ilk = true
 		_ode = oyun.A.odeme_ilk
 		bir_kez(&"interact", 0.4)
 	_ode -= dt
@@ -193,6 +205,7 @@ func _odeme(dt: float, basili: bool) -> void:
 		_ode = 0.6
 		return
 	canta -= 1
+	_ilk = false
 	var o := _hedef
 	var i := o.dolu + o.yolda
 	o.yolda += 1
@@ -200,14 +213,37 @@ func _odeme(dt: float, basili: bool) -> void:
 		_beslenen = o
 	elif i + 1 >= o.bedel:
 		_bitti = true
-	var h := oyun.hurda_koy(position + Vector2(yon * 6, -22), Vector2.ZERO, 0.0)
+	var h := oyun.hurda_koy(position + (_kalkan.position if _kalk > 0.0 else Vector2(yon * 6, -22)), Vector2.ZERO, 0.0)
 	h.frame = i % 3
 	h.z_index = 31
 	h.uc(func() -> Vector2: return o.yuva_yeri(i) if is_instance_valid(o) else h.position, func() -> void:
 		oyun.hurdalar.erase(h)
 		oyun.ses.cal(&"hurda", position.x, 0.92 + 0.07 * i)
-		if is_instance_valid(o):
+		if not is_instance_valid(o):
+			return
+		if o != _hedef and o.dolu + o.yolda < o.bedel:      # havadayken yürünüp gidildi: yarım ödeme yuvada kalmaz, yere düşer
+			o.yolda -= 1
+			oyun.hurda_koy(o.yuva_yeri(i), Vector2(oyun.zar.randf_range(-14, 14), -20), 0.5)
+		else:
 			o.otur())
+
+
+## İlk hurdanın kalkışı: basılı tutmanın dolduracağı, kısacık dokunuşta bile görülür.
+func _kalkani_isle(dt: float, basili: bool) -> void:
+	var tutar := basili and _ilk and not _bitti and canta > 0 and _hedef != null and _hedef.sure <= 0.0
+	if tutar:
+		_kalk = clampf(1.0 - _ode / oyun.A.odeme_ilk, 0.01, 1.0)
+	elif not _ilk:                                          # uçtu: yerini gerçek hurda aldı
+		_kalk = 0.0
+	elif _kalk > 0.0:
+		_kalk = maxf(0.0, _kalk - dt * 4.0)
+		if _kalk == 0.0:
+			oyun.ses.cal(&"hurda", position.x, 0.7)
+	_kalkan.visible = _kalk > 0.0 and ayakta()
+	if _kalkan.visible:
+		var bas := Vector2(yon * 6, -22)
+		var yuva := _hedef.yuva_yeri(0) - position if _hedef != null else bas + Vector2(0, -50)
+		_kalkan.position = bas.lerp(yuva, 0.5 * (1.0 - (1.0 - _kalk) * (1.0 - _kalk))).round()
 
 
 func vurul(it: int) -> void:

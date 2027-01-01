@@ -132,7 +132,7 @@ sozler = Dictionary[StringName, String]({
 &"acilis": "Buraya kadarmış.",
 &"yoldas": "Hastanede ışık var.",
 &"kapi": "Ateş etmeyin. Doktorum.",
-&"durak": "Bunlar hasta değildi. Denekti.",
+&"durak": "Hasta değillerdi. Atlas'ın denekleriydi.",
 &"yapi": "İki yatak kurun, gerisi bende.",
 &"tukuren": "Boğazı şişiyor, vurun!",
 &"direk": "Rampadan çıkıyorlar. Akü de orada.",

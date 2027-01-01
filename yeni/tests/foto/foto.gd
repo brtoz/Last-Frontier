@@ -1695,8 +1695,13 @@ func s_b5_kapi_sonu() -> void:
 	await _b5(B5_HEPSI, 6, 3)
 	for r: StringName in [Kisi.CEKIC, Kisi.SILAH, Kisi.SILAH]:
 		_kisi(r, 60.0)
+	o.kisiler[-1]._kuleye(true)
 	_lider(2130.0, 20)
+	await _bekle(0.1)
+	await _cek("b5_kapi_sonu_0")
 	o.tesis._kapi_odendi()
+	await _bekle(0.05)
+	await _cek("b5_kapi_sonu_00")
 	await _bekle(3.5)
 	await _cek("b5_kapi_sonu_1")
 	await _bekle(1.4)
@@ -1733,3 +1738,6 @@ func s_b5_son_kapi() -> void:
 func s_b5_emek() -> void:
 	await _b5_son("yayin")
 	await _bekle(6.0)
+	await _cek("b5_emek")
+	ana.arayuz.secenek(&"lisans").pressed.emit()
+	await _bekle(0.8)

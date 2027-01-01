@@ -8,7 +8,7 @@ import os
 import random
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import hastane as hs
 from hastane import C, KOK, ac, soldur, yaz
@@ -606,6 +606,50 @@ def soguk(yol, x0=None, w=None):
     return serin(np.array(soldur(img(a), 0.55, (0.96, 1.0, 0.97), 0.95)), 0.6)
 
 
+def gocuk():
+    """Haritanın iki ucu: tavana kadar yığılmış kırık beton. Kenarı taşların kendisidir, içi koyulaşan tek tondur; yan yana iki kopya boşluksuz kapanır."""
+    w, h = 420, 300
+    r = random.Random(11)
+    m = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(m)
+
+    def sol(y):                                     # yığının kenarı: dalgalı iner, dibe doğru yayılır
+        q = max(0.0, y / h)
+        return 34 - 25 * q ** 1.6 + 6 * np.sin(q * 9 + 1)
+
+    d.polygon([(sol(y) + 16, y) for y in range(0, h + 1, 6)] + [(w - sol(y) - 16, y) for y in range(h, -1, -6)], fill=(25, 28, 28))
+
+    def tas(x, y, b, e, ton):
+        """Kırık blok: üstü ışık alır, altı koyudur. `ton`: 0 derinde, 1 kenarda."""
+        c = [tuple(int(k + (n - k) * ton) for k, n in zip(*v)) for v in (((28, 32, 32), (40, 45, 45)), ((34, 38, 38), (56, 62, 61)), ((41, 46, 45), (76, 84, 82)))]
+        k = [r.uniform(-0.2, 0.2) for _ in range(5)]
+        q = [(x - b * (0.5 + k[0]), y - e * (0.3 + k[4])), (x - b * 0.16, y - e * (0.5 + k[1])), (x + b * (0.42 + k[2]), y - e * (0.36 - k[4])),
+             (x + b * 0.52, y + e * 0.2), (x + b * (0.3 + k[3]), y + e * 0.5), (x - b * 0.44, y + e * 0.46)]
+        d.polygon(q, fill=c[0])
+        d.polygon([q[0], q[1], q[2], (q[2][0] - b * 0.12, q[2][1] + e * 0.24), (q[0][0] + b * 0.14, q[0][1] + e * 0.24)], fill=c[1])
+        d.line([q[0], q[1], q[2]], fill=c[2])
+
+    l = []
+    for i in range(150):                            # iri bloklar bütün yığında; kenara yakın olan aydınlık
+        y = r.uniform(-6, h)
+        x = r.uniform(sol(y) + 14, w - sol(y) - 14)
+        l.append((y, x, r.choice((r.uniform(22, 38), r.uniform(40, 74)))))
+    for yan_ in (0, 1):
+        y = -6.0
+        while y < h:
+            b = r.choice((r.uniform(16, 26), r.uniform(34, 62)))
+            x = sol(y) + b * 0.42
+            l.append((y, w - x if yan_ else x, b))
+            y += b * r.uniform(0.3, 0.5)
+    for y, x, b in sorted(l):
+        uzak = min(x - sol(y), w - sol(y) - x) - b * 0.4
+        tas(x, y, b, b * r.uniform(0.44, 0.66), max(0.12, 1.0 - max(0.0, uzak) / 60.0) * (0.72 + 0.28 * y / h))
+    for i in range(22):                             # dipte saçılan küçükler
+        x = r.uniform(5, 70)
+        tas(w - x if i % 2 else x, h - r.uniform(3, 9), r.uniform(8, 18), r.uniform(6, 11), 0.9)
+    return m
+
+
 def ufuk():
     """Kapanış: uzak tepelerin çizgisi; ışıklarını oyun tek tek yakar."""
     w, h = 640, 60
@@ -711,8 +755,9 @@ def main():
     yaz(kapi_cam(), 'dunya/yer_kapi_cam.png')
     yaz(img(kulube()), 'dunya/yer_kulube.png')
     yaz(kamyon(), 'dunya/yer_kamyon.png')
-    for ad, yeni in (('kaynak_metal_a', 'borular'), ('kaynak_metal_b', 'dolaplar'), ('sus_moloz', 'moloz'), ('sus_varil', 'varil'), ('gecis', 'gecis')):
+    for ad, yeni in (('kaynak_metal_a', 'borular'), ('kaynak_metal_b', 'dolaplar'), ('sus_moloz', 'moloz'), ('sus_varil', 'varil')):
         yaz(img(soguk(f'{Y}/{ad}.png')), f'dunya/yer_{yeni}.png')
+    yaz(gocuk(), 'dunya/yer_gecis.png')
     denek()
     yaz(img(ufuk()), 'dunya/son_ufuk.png')
     for ad, a in zip(('pencere', 'cam', 'ranza', 'masa', 'tufek', 'raf'), ic()):

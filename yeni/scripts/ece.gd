@@ -139,7 +139,8 @@ func adim(dt: float) -> void:
 	_yol_goster(l, _hedef(), dt)
 
 
-## Sonraki günlerde para yetiyorsa her biri için günde bir kez, sözsüz oraya yürür: kampta bekleyen, baskına yetmeyen silah, direk, araç.
+## Sonraki günlerde para yetiyorsa her biri için günde bir kez, sözsüz oraya yürür: kampta bekleyen, baskına yetmeyen silah, direk, araç, pano.
+## Seçim açılınca da, oyuncu kapıyı görene dek, kapıya: ikinci yerin varlığı direğe ödemeden önce bilinsin.
 func _cagir(l: Lider) -> bool:
 	if oyun.gun == 1 or oyun.baskin.surer():
 		_cagri = &""
@@ -160,9 +161,12 @@ func _cagir(l: Lider) -> bool:
 		&"pano":
 			if oyun.tesis.siradaki() == null:
 				_cagri = &""
+		&"secim":
+			if oyun.tesis.secilen != &"" or soylenen.has(&"kapida"):
+				_cagri = &""
 	if _cagri != &"" or absf(l.position.x) > 400.0:
 		return _cagri != &""
-	for ad: StringName in [&"kamp", &"silah", &"direk", &"arac", &"pano"]:
+	for ad: StringName in [&"secim", &"kamp", &"silah", &"direk", &"arac", &"pano"]:
 		if _cagri_gun.get(ad, 0) == oyun.gun:
 			continue
 		var x := _cagri_yeri(ad, l)
@@ -204,6 +208,10 @@ func _cagri_yeri(ad: StringName, l: Lider) -> float:
 			var p := oyun.tesis.siradaki() if oyun.tesis != null else null
 			if p != null and l.canta >= p.odeme.bedel and kalan > 45.0 + absf(p.position.x) / 50.0:
 				return p.position.x + 60.0 * signf(p.position.x)
+		&"secim":
+			var t := oyun.tesis
+			if t != null and t.secim_acik() and t.secilen == &"" and oyun.sonlar.is_empty() and soylenen.has(&"guc") and not soylenen.has(&"kapida") and kalan > 45.0 + absf(oyun.B.son_kapi_x) / 50.0:
+				return oyun.B.son_kapi_x - 76.0 * signf(oyun.B.son_kapi_x)
 	return 0.0
 
 

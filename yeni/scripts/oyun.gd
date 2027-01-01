@@ -14,6 +14,8 @@ signal yola_cikti
 signal kapandi(ne: StringName)
 ## İki sondan birine ödendi: `d` ödemeden hemen öncesi.
 signal secim(d: Dictionary)
+## Son gecenin süresi doldu: son görülmüş sayılır, kapanış sahnesi sürerken kapatılan oyun geceyi yeniden oynatmaz.
+signal kazanildi(ne: StringName)
 ## Geri dönülmez bir an başladı: kaydedilsin.
 signal kaydet
 
@@ -496,7 +498,7 @@ func _gunduz_isle() -> void:
 		ses.ortam("amb_rain", -10.0)
 	else:                                                   # yuvanın çevresinde kuş susar, rüzgâr kalır
 		ses.ortam("amb_wind" if manzara.kasvet > (0.25 if ses.ortam_ad() == "amb_wind" else 0.5) else _gunduz_sesi(), -10.0)
-	if t >= gunduz():
+	if t >= gunduz() and (tesis == null or not tesis.odeniyor()):   # başlanmış son ödeme bitmeden gece çökmez
 		_gece_basla()
 
 
@@ -556,6 +558,8 @@ func _gece_basla() -> void:
 	t = 0.0
 	_dalga = 0
 	_tan = INF
+	if tesis != null and lider.odeme_hedefi() in [tesis.yayin, tesis.kapi]:   # parası yetmeyenin yarım ödemesi geceye sarkmaz
+		lider.hedef_birak()
 	son_gece = tesis != null and tesis.secilen == &"yayin"
 	_denek_bekler = 0
 	_dalga_listesi = _dalga_sec()
@@ -659,6 +663,7 @@ func _son_gece_isle() -> void:
 		lider.hedef_birak()
 		if girdi != null:
 			girdi.acik = false
+		kazanildi.emit(&"yayin")
 		tesis.yayin_bitti()
 
 
@@ -1717,6 +1722,7 @@ func varis_durumu() -> Dictionary:
 func secimi_kaydet(bedel: int, hemen := false) -> void:
 	var d := durum()
 	d.lider.canta += bedel
+	d.t = minf(t, gunduz() - B.secim_aksam)                 # akşamın ucunda ödeyen de dönünce ötekine yürüyecek vakit bulur
 	if hemen:                                               # kapanış başladı: ortasında kapatılsa da buradan açılır
 		_sabit = d
 	secim.emit(d)
@@ -1739,6 +1745,11 @@ func _varis_kestir(d: Dictionary) -> Dictionary:
 		gelenler = yoldaslar.filter(func(y: Yoldas) -> bool: return y.ad != B.yoldas).map(func(y: Yoldas) -> String: return y.ad),
 		ogrenilen = ogrenilen.filter(func(a: StringName) -> bool: return not B.ogretir.has(a)).map(func(a: StringName) -> String: return a),
 	}
+
+
+## Bundan sonra hep bu yazılır: oyun bitti, geriye yalnız kapanış kaldı.
+func sabitle(d: Dictionary) -> void:
+	_sabit = d
 
 
 func durum() -> Dictionary:
