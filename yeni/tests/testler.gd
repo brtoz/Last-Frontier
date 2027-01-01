@@ -948,9 +948,9 @@ func test_kayit_baskin_ve_arac() -> void:
 	dogru(o.rol_sayisi(Kisi.SILAH) == silahli and o.kisiler.all(func(k: Kisi) -> bool: return absf(k.position.x) < 400.0), "takım direğin yanında")
 	dogru(not o.akin_var() and absf(o.lider.position.x) < 200.0, "akın yok, lider evde")
 	dogru(o.arac.asama == 2 and o.arac.kalan == 7.0, "araç kaldığı yerde")
-	var once := JSON.stringify(o.durum())
+	var once: Dictionary = JSON.parse_string(JSON.stringify(o.durum()))
 	_dunyayi_yenile()
-	esit(JSON.stringify(o.durum()), once, "ikinci kayıt aynı")
+	esit(JSON.parse_string(JSON.stringify(o.durum())), once, "ikinci kayıt aynı")
 	o.baskin.evre = Baskin.FITIL
 	_dunyayi_yenile()
 	dogru(o.yuva_yok, "yanan fitil yuvayı yıkmış sayılır")
@@ -2086,9 +2086,9 @@ func test_bolge3_sozleri_kisa() -> void:
 		dogru(absf(x - b.yoldas_x) > 440.0, "hangardan uzak: %d" % x)
 
 
-## 2.2.0, 2.3.0 ve 2.4.0'ın gerçek kayıtları (`tests/kayitlar`): ara kayıtlar ve bölge sonları "Devam" ile açılır ve sürer.
+## 2.2.0-2.5.0'ın gerçek kayıtları (`tests/kayitlar`): ara kayıtlar ve bölge sonları "Devam" ile açılır ve sürer.
 func test_eski_surum_kayitlari() -> void:
-	for v: Array in [["220_bolge1_gun4", 1, false], ["220_bolge1_sonu", 2, true], ["220_bolge2_gun5", 2, false], ["220_bolge2_sonu", 3, true], ["230_bolge3_gun5", 3, false], ["230_bolge3_sonu", 4, true], ["240_bolge4_gun4", 4, false], ["240_bolge4_sonu", 5, true]]:
+	for v: Array in [["220_bolge1_gun4", 1, false], ["220_bolge1_sonu", 2, true], ["220_bolge2_gun5", 2, false], ["220_bolge2_sonu", 3, true], ["230_bolge3_gun5", 3, false], ["230_bolge3_sonu", 4, true], ["240_bolge4_gun4", 4, false], ["240_bolge4_sonu", 5, true], ["250_bolge1_gun5", 1, false]]:
 		Kayit.sil()
 		DirAccess.copy_absolute(ProjectSettings.globalize_path("res://tests/kayitlar/%s.json" % v[0]), ProjectSettings.globalize_path(Kayit.yol))
 		var d := Kayit.oku()
@@ -2916,14 +2916,12 @@ func test_secim_birini_kapatir() -> void:
 
 func test_yayin_sonu() -> void:
 	await _secimde()
-	var kayit := []
 	var son := []
-	o.secim.connect(func(d: Dictionary) -> void: kayit.append(d))
 	o.kapandi.connect(func(ne: StringName) -> void: son.append(ne))
 	ode(o.B.yayin_x, 18)
 	dogru(await olana_dek(func() -> bool: return o.tesis.secilen == &"yayin", 16.0), "on altı hurda direğe")
 	bas(girdi.ode_yeri, false, 1)
-	dogru(kayit.size() == 1 and kayit[0].lider.canta == 18 and kayit[0].tesis.secilen == "" and not kayit[0].gece, "seçim öncesi kayıtta hurda çantadadır")
+	dogru(o.donus.lider.canta == 18 and o.donus.tesis.secilen == "" and not o.donus.gece, "seçim öncesi kayıtta hurda çantadadır")
 	dogru(o.gun_kalan() <= o.B.secim_aksam and not o.jenerator.odeme.acik.call(), "akşam çabuk iner, jeneratör direğe çalışır")
 	var d := o.B.son_gece(6, 2)
 	esit(d.filter(func(q: Array) -> bool: return q[2] == &"denek").size(), 2, "Denek 0 iki kez")
@@ -2958,15 +2956,13 @@ func test_yayin_sonu() -> void:
 
 func test_kapi_sonu() -> void:
 	await _secimde()
-	var kayit := []
 	var son := []
-	o.secim.connect(func(d: Dictionary) -> void: kayit.append(d))
 	o.kapandi.connect(func(ne: StringName) -> void: son.append(ne))
 	ode(o.B.son_kapi_x - 10.0, 16)
 	dogru(await olana_dek(func() -> bool: return o.tesis.secilen == &"kapi", 16.0), "on altı hurda kapıya")
 	bas(girdi.ode_yeri, false, 1)
-	dogru(kayit.size() == 1 and kayit[0].lider.canta == 16, "seçim öncesi yazılır")
-	dogru(o.kapanista and o.durum() == kayit[0], "kapanışta kapatılan oyun seçimden açılır")
+	dogru(o.donus.lider.canta == 16, "seçim öncesi alınır")
+	dogru(o.kapanista and o.durum() == o.yedek_durumu(), "kapanışta kapatılan oyun seçimden açılır")
 	var gun := o.gun
 	dogru(await olana_dek(func() -> bool: return not o.lider.visible, 25.0), "herkes girer, lider en son")
 	dogru(o.kisiler.all(func(k: Kisi) -> bool: return not k.visible or k.rol == Kisi.BASIBOS) and o.yoldaslar.all(func(y: Yoldas) -> bool: return not y.visible), "kimse dışarıda kalmaz")
@@ -3175,23 +3171,186 @@ func test_b5_sizinti_yok() -> void:
 	dogru(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) <= once, "yetim düğüm yok")
 
 
-## Hiç son görmeden son gecede kaybeden bölgeye varışından başlar.
+## Uygulamayı kapatıp açar, Devam'a basar.
+func _kapat_ac(a: Ana) -> Ana:
+	a.queue_free()
+	await bekle(0.1)
+	a = Ana.new()
+	add_child(a)
+	await bekle(0.2)
+	a.arayuz.secenek(&"devam").pressed.emit()
+	await bekle(0.4)
+	return a
+
+
+## Yazılırken yarım kalmış ana kayıt.
+func _kaydi_boz() -> void:
+	var f := FileAccess.open(Kayit.yol, FileAccess.WRITE)
+	f.store_string("{\"surum\": 3, \"bolge\": 1, \"gun")
+	f.close()
+
+
+func _yeniden(a: Ana) -> void:
+	await olana_dek(func() -> bool: return a.arayuz.secenek(&"devam") != null, 4.0)
+	a.arayuz.secenek(&"devam").pressed.emit()
+	await bekle(1.2)
+
+
+## Hiç son görmeden yayın gecesini kaybeden seçimden başlar, öteki sonu da seçebilir; seçimden sonraki sıradan gecede kaybeden varıştan.
 func test_son_gecede_kaybeden() -> void:
 	var a: Ana = await _ana_ac({surum = 3, bolge = 5, giris = GELEN_5})
 	var u := a.oyun
 	u.arac.atla()
 	await olana_dek(func() -> bool: return not u.varis and u.arac._tasinan.is_empty(), 5.0)
 	u.gun = 6
+	u.t = 20.0
+	for p in u.tesis.panolar:
+		p.takili = true
 	u.tesis.takilan_gun = 5
-	u.secimi_kaydet(0)
+	u.lider.canta = 3
+	u.secimi_kaydet(16)
 	u.tesis.secilen = &"yayin"
 	u._gece_basla()
 	esit(Kayit.oku().tesis.secilen, "yayin", "son gecenin başı kaydedilir")
+	a = await _kapat_ac(a)
+	dogru(a.oyun.son_gece, "kapat-aç son gecenin başındadır")
+	var secimde := func(a: Ana) -> bool: return a.oyun.B.no == 5 and not a.oyun.varis and a.oyun.gun == 6 and not a.oyun.gece and a.oyun.lider.canta == 19 and a.oyun.tesis.secilen == &"" and a.oyun.tesis.secim_acik() and a.oyun.sonlar.is_empty()
+	a.oyun.kaybet()
+	a = await _kapat_ac(a)                                  # kayıp ekranında kapatır
+	dogru(secimde.call(a), "kayıp ekranında kapatan seçimden açar")
+	a = await _kapat_ac(a)
+	dogru(secimde.call(a), "hemen kapatan yine seçimden açar")
+	_kaydi_boz()
+	a = await _kapat_ac(a)
+	dogru(secimde.call(a), "ana kayıt bozulsa da seçimden açılır")
+	dogru(a.oyun.tesis._acik() and a.oyun.tesis.kapi.acik.call(), "öteki son da seçilebilir")
+	# Aynı akşam biriktirip yeniden ödeyen saati bir daha geri alamaz: önceki an kalır.
+	u = a.oyun
+	u.t = u.gunduz() - 5.0
+	u.lider.canta = 4
+	u.secimi_kaydet(16)
+	esit(u.donus.lider.canta, 19.0, "aynı akşam kaynak çoğalmaz")
+	u.tesis.secilen = &"yayin"
+	u._gece_basla()
 	u.kaybet()
-	await bekle(2.5)
-	a.arayuz.secenek(&"devam").pressed.emit()
-	await bekle(1.2)
-	dogru(a.oyun.varis and a.oyun.gun == 1 and a.oyun.arac.yolcular.size() == 4 and a.oyun.tesis.takilan_gun == 0, "varıştan başlar")
+	await _yeniden(a)
+	dogru(secimde.call(a), "ikinci kayıp da aynı ana döner")
+	u = a.oyun
+	u.gun = 7                                               # güçlenip ertesi gün ödeyen yeni ana döner
+	u.secimi_kaydet(0)
+	esit(u.donus.gun, 7, "sonraki günün seçimi yenidir")
+	u.gun = 6
+	u.tesis.secilen = &""
+	u._gece_basla()
+	u.kaybet()                                              # yayına ödemeden sıradan gecede
+	dogru(Kayit.oku().has("giris"), "öteki kayıp varışa yazılır")
+	await _yeniden(a)
+	dogru(a.oyun.varis and a.oyun.gun == 1 and a.oyun.arac.yolcular.size() == 4 and a.oyun.tesis.takilan_gun == 0 and a.oyun.donus.is_empty(), "varıştan başlar")
+	a.queue_free()
+	Kayit.sil()
+
+
+## 2.5.0 seçimi ayrı dosyada tutuyordu. Gerçek kayıtları: son gecede ve bir son görülmüşken kaybeden seçime döner; dosyası yoksa varışa.
+func test_b5_250_kaydi() -> void:
+	for v: Array in [["250_bolge5_son_gece", true], ["250_bolge5_son_goruldu", true], ["250_bolge5_son_gece", false]]:
+		Kayit.sil()
+		for ek: String in ["", ".secim"] if v[1] else [""]:
+			DirAccess.copy_absolute(ProjectSettings.globalize_path("res://tests/kayitlar/%s.json%s" % [v[0], ek]), ProjectSettings.globalize_path(Kayit.yol + ek))
+		var d := Kayit.oku()
+		var secim := Kayit.secim_oku()
+		dogru(not d.is_empty() and not d.has("donus") and secim.is_empty() != v[1], "%s okunur" % v[0])
+		var a: Ana = await _ana_ac(d)
+		if not a.oyun.gece:
+			a.oyun._gece_basla()
+		a.oyun.kaybet()
+		await _yeniden(a)
+		if v[1]:
+			dogru(a.oyun.gun == int(secim.gun) and not a.oyun.gece and a.oyun.lider.canta == int(secim.lider.canta) and a.oyun.tesis._acik() and a.oyun.sonlar.size() == (d.get("sonlar", []) as Array).size(), "%s: seçime döner" % v[0])
+		else:
+			dogru(a.oyun.varis and a.oyun.gun == 1, "seçim dosyası yoksa varışa")
+		a.queue_free()
+		await bekle(0.1)
+	Kayit.sil()
+
+
+## 1. bölgede 4. günün sabahından sonra kaybeden o sabahtan, önce kaybeden baştan başlar.
+func test_dorduncu_sabah() -> void:
+	Kayit.sil()
+	var a: Ana = await _ana_ac(o.durum())
+	a.oyun.yapilar[&"K"].seviye = 1
+	a.oyun.lider.canta = 7
+	for g in [2, 3]:
+		a.oyun._sabah()
+		dogru(a.oyun.gun == g and a.oyun.donus.is_empty() and a.oyun.kayip_durumu().get("giris") == {}, "%d. gün: dönüş baştandır" % g)
+	a.oyun._gece_basla()
+	a.oyun.kaybet()
+	a = await _kapat_ac(a)
+	dogru(a.oyun.gun == 1 and a.oyun.lider.canta == 0 and a.oyun.yapilar[&"K"].seviye == 0, "3. gecede kaybeden baştan başlar")
+	a.oyun.yapilar[&"K"].seviye = 1
+	a.oyun.lider.canta = 7
+	for i in 3:
+		a.oyun._sabah()
+	var an: Dictionary = Kayit.oku().donus
+	dogru(an.gun == 4.0 and an.lider.canta == 7.0 and not an.has("donus") and (an.hurda as Array).size() >= 3, "4. sabah bütün, sabah hurdasıyla alınır")
+	var sabahta := func(a: Ana) -> bool: return not a.oyun.vitrin and a.oyun.gun == 4 and a.oyun.t < 3.0 and not a.oyun.gece and a.oyun.lider.canta + a.oyun.lider.yolda <= 10 and a.oyun.yapilar[&"K"].seviye == 1
+	for tur in 3:                                           # biriktirir, 6. gecede kaybeder: hep aynı sabah
+		a.oyun.lider.canta = 20
+		a.oyun.yapilar[&"K"].seviye = 2
+		a.oyun._sabah()
+		a.oyun._sabah()
+		esit(a.oyun.gun, 6, "6. gün")
+		dogru(Kayit.oku().donus == an, "tur %d: sabah kaydı değişmez" % tur)
+		if tur == 1:
+			a = await _kapat_ac(a)                          # ara kayıttan sürerken de bilinir
+		a.oyun._gece_basla()
+		a.oyun.kaybet()
+		if tur == 2:
+			_kaydi_boz()                                    # kayıp anında yazılan da bozulsa yedek aynı sabahtır
+		if tur == 0:
+			await _yeniden(a)
+		else:
+			a = await _kapat_ac(a)
+		dogru(sabahta.call(a), "tur %d: 4. sabah" % tur)
+	a = await _kapat_ac(a)
+	dogru(sabahta.call(a), "dönüp hemen kapatan yine o sabahtadır")
+	dogru(a.oyun.koylu_sayisi() == 2 and a.oyun.hurdalar.size() + a.oyun.lider.yolda + a.oyun.lider.canta == (an.hurda as Array).size() + 7, "aynı kişiler, aynı hurda")
+	a._duraklat()
+	a.arayuz.secenek(&"cikis").pressed.emit()
+	await bekle(0.1)
+	a.arayuz.secenek(&"yeni").pressed.emit()
+	a.arayuz.secenek(&"yeni").pressed.emit()
+	await bekle(0.3)
+	dogru(a.oyun.gun == 1 and a.oyun.donus.is_empty() and not FileAccess.file_exists(Kayit.yol) and Kayit.oku().get("giris") == {}, "Yeni sabahı da siler")
+	a.queue_free()
+	Kayit.sil()
+
+
+## Sabahı kayıtlı olmayan eski kayıt: gündüz açılan açıldığı ana, gece açılan sonraki sabahına döner; o sabaha varmadan kaybeden baştan başlar.
+func test_sabahsiz_eski_kayit() -> void:
+	kur([&"K"])
+	o.gun = 6
+	o.t = 30.0
+	o.lider.canta = 5
+	var gunduz := o.durum()
+	o._gece_basla()
+	var gece := o.durum()
+	dogru(not gunduz.has("donus"), "eski kayıt")
+	var a: Ana = await _ana_ac(gunduz)
+	a.oyun.lider.canta = 20
+	a.oyun._gece_basla()
+	a.oyun.kaybet()
+	await _yeniden(a)
+	dogru(a.oyun.gun == 6 and a.oyun.lider.canta == 5 and a.oyun.t > 29.0 and not a.oyun.gece, "gündüz açılan o ana")
+	a.queue_free()
+	await bekle(0.1)
+	Kayit.sil()
+	a = await _ana_ac(gece)
+	dogru(a.oyun.gece and a.oyun.kayip_durumu().get("giris") == {}, "gece açılan o gece kaybederse baştan")
+	a.oyun._sabah()
+	a.oyun._gece_basla()
+	a.oyun.kaybet()
+	await _yeniden(a)
+	dogru(a.oyun.gun == 7 and not a.oyun.gece, "ilk sabahına")
 	a.queue_free()
 	Kayit.sil()
 

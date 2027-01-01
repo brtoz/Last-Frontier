@@ -131,6 +131,7 @@ sozler = Dictionary[StringName, String]({
 &"koltuk": "Dört kişilik yer var.",
 &"veda": "Ateşi söndürmezler, değil mi?"
 })
+donus_gunu = 4
 telsiz_gunu = 4
 yuva_dalga = 8
 yuva_dalga_artis = 0.5

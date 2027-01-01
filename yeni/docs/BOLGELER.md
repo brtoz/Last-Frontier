@@ -59,6 +59,7 @@ Eski arka planlar 1. bölgede yapıldığı gibi sadeleştirilir: elektrik telle
 - **Bölge sonu tek yerden geçer:** `Oyun.bolgeyi_bitir(ne)`; `yol` araçla gidiş, `yayin` ve `kapi` oyunun iki sonudur.
 - **Yer altı alanları:** `isik_*` ve `jenerator_x` (gündüzü jeneratör verir), `pano*`, `yayin_x`, `son_kapi_x`, `kulube_x`, `son_*`, `nabiz*`, `denek_*`, `ganimet_pay`, `gelen_ek_tavan`, `yalniz_buyuk`, `gece_sesi`, `sus_ara`. Boş ya da varsayılan bırakan bölge değişmez.
 
-## Kaybetme ve zorluk (kullanıcı kararı, karar 128)
+## Kaybetme ve zorluk (kullanıcı kararı, karar 128 ve 137)
 - **Kaybeden bölgenin başından başlar:** aynı kişiler, roller, çanta, yoldaşlar ve öğrenilenlerle, varış anından. Yeni bölge bunun için bir şey istemez; giriş durumu (`giris`) yeterlidir. Bölgede bulunan her şey `giris`e ancak yola çıkınca girer.
+- **İki ayrı yer:** 1. bölgede 4. günün sabahından sonra kaybeden o sabahtan (`donus_gunu = 4`; yazılmayan bölgede hep varıştan), 5. bölgede yayın sonunun son gecesini kaybeden seçimden başlar; bir sonu gören de her kayıptan sonra seçime döner. Öteki bütün kayıplar varıştandır.
 - **Orta zorluk:** acemi sürücü ilk denemede 2. bölgeyi yaklaşık %75, 3. bölgeyi yaklaşık %70 bitirir, sonraki bölgeler az az zorlaşıp yaklaşık %65'e iner. 5. bölgede kapı sonu %65, yayın sonu %61'dir (120'şer koşu). Kayıplar tek geceye yığılmaz: önce artışı (`gece_artis`, `yuvasiz_pay`), sonra ilk gecenin tabanını ayarla. En az 100 koşuyla, önceki bölgenin gerçek çıkışlarından ve ayarda kullanılmamış tohumlarla doğrula.

@@ -12,8 +12,6 @@ signal kaybedildi
 signal yola_cikti
 ## Bölge bitti: `yol` araçla çıkıldı, `yayin` ve `kapi` oyunun iki sonu.
 signal kapandi(ne: StringName)
-## İki sondan birine ödendi: `d` ödemeden hemen öncesi.
-signal secim(d: Dictionary)
 ## Son gecenin süresi doldu: son görülmüş sayılır, kapanış sahnesi sürerken kapatılan oyun geceyi yeniden oynatmaz.
 signal kazanildi(ne: StringName)
 ## Geri dönülmez bir an başladı: kaydedilsin.
@@ -45,6 +43,9 @@ var giris := {}
 var gelen_sayi := 0
 ## Önceki bölgeden gelen giriş durumu (1. bölgede boş); bölge boyunca değişmez. Karargâh yıkılınca bölge bununla yeniden başlar.
 var geldi := {}
+## Varıştan sonraki dönüş anının tam kaydı: 1. bölgede 4. günün sabahı (`Bolge.donus_gunu`), 5. bölgede son ödemenin hemen öncesi. Yoksa boş.
+## Ne zaman kullanılacağını `kayip_durumu` söyler.
+var donus := {}
 ## Araç bölgeye giriyor: oyuncu izler, ilk dokunuş kısaltır.
 var varis := false
 ## Bölgelerde bulunup bizimle gelenler ve onların öğrettiği yapılar.
@@ -88,7 +89,7 @@ var denek_gelis := 0
 var son_gece := false
 ## Yayının sesiyle zombilerin durduğu kalan süre.
 var donuk := 0.0
-## Görülen sonlar; bir son gören kaybedince bölgenin başına değil seçime döner.
+## Görülen sonlar; bir son gören, hangi gece kaybederse kaybetsin seçime döner.
 var sonlar: Array[StringName] = []
 ## Baskında yanan eski ışıklar yuvanın ağzını aydınlatıyor.
 var kapi_isigi := false
@@ -702,6 +703,7 @@ func _sabah() -> void:
 	ses.muzik("music_day", -11.0)
 	ses.ortam(_gunduz_sesi(), -10.0)
 	olay.emit(&"sabah", &"")
+	_sabahi_al()
 	sabah_oldu.emit()
 
 
@@ -1710,7 +1712,26 @@ func _mola_kur() -> void:
 
 # --- Kayıt ---
 
-## Bölgeye varış anı: kaybeden buradan başlar.
+## Kaybeden buradan başlar: 1. bölgede alınmışsa 4. günün sabahı; yayın gecesini kaybeden ve bir son görmüş olan seçimden; öteki herkes varıştan.
+func kayip_durumu() -> Dictionary:
+	if B.donus_gunu > 0 or not sonlar.is_empty() or tesis != null and tesis.secilen != &"":
+		return yedek_durumu()
+	return varis_durumu()
+
+
+## Ana kayıt okunamazsa açılacak an. Dönüş kaydı kendini de taşır: oradan açılıp yeniden kaybeden aynı ana döner.
+func yedek_durumu() -> Dictionary:
+	return donus.merged({donus = donus}) if not donus.is_empty() else varis_durumu()
+
+
+## Dönüş sabahı bir kez alınır, sonra değişmez: kaybederek kaynak çoğaltılamaz. Kaydında o sabah olmayan (2.5.0 ve öncesi) gündüz açıldıysa
+## açıldığı anı, gece açıldıysa ilk sabahını alır.
+func _sabahi_al() -> void:
+	if B.donus_gunu > 0 and gun >= B.donus_gunu and donus.is_empty():
+		donus = durum()
+
+
+## Bölgeye varış anı.
 func varis_durumu() -> Dictionary:
 	var d := {surum = Kayit.SURUM, bolge = B.no, giris = geldi}
 	if not sonlar.is_empty():
@@ -1718,14 +1739,17 @@ func varis_durumu() -> Dictionary:
 	return d
 
 
-## İki sondan birine ödendi: hurda çantada sayılarak ödemeden önceki an yazılır; sonu gören buraya döner.
+## İki sondan birine ödendi: hurda çantada sayılarak ödemeden önceki an alınır.
 func secimi_kaydet(bedel: int, hemen := false) -> void:
-	var d := durum()
-	d.lider.canta += bedel
-	d.t = minf(t, gunduz() - B.secim_aksam)                 # akşamın ucunda ödeyen de dönünce ötekine yürüyecek vakit bulur
+	var son_an := gunduz() - B.secim_aksam                  # akşamın ucunda ödeyen de dönünce ötekine yürüyecek vakit bulur
+	if t <= son_an or int(donus.get("gun", 0)) != gun:      # saat günde bir kez geri alınır: kaybedip kaybedip aynı akşam hurda toplanamaz
+		var d := durum()
+		d.erase("donus")
+		d.lider.canta += bedel
+		d.t = minf(t, son_an)
+		donus = d
 	if hemen:                                               # kapanış başladı: ortasında kapatılsa da buradan açılır
-		_sabit = d
-	secim.emit(d)
+		_sabit = yedek_durumu()
 
 
 ## 2.0.0-2.2.0 ara kayıtlarında varış durumu yazılı değildir. 1. bölge baştan başlar; sonrakinde kaç kişi gelindiyse o kadar kişi
@@ -1782,6 +1806,8 @@ func durum() -> Dictionary:
 		hurda = hurdalar.filter(func(h: Hurda) -> bool: return not h.ucuyor()).map(func(h: Hurda) -> Array: return [h.position.x, h.gun]),
 		alet = aletler.map(func(a: Node2D) -> Array: return [a.position.x, a.get_meta(&"alet")]),
 	}
+	if not donus.is_empty():
+		d.donus = donus
 	if not sonlar.is_empty():
 		d.sonlar = sonlar.map(func(s: StringName) -> String: return s)
 	if jenerator != null:
@@ -1866,6 +1892,7 @@ func yukle(d: Dictionary) -> void:
 	for v: Array in d.alet:
 		alet_dusur(v[0], StringName(v[1]))
 	geldi = d.varis if d.get("varis") is Dictionary else _varis_kestir(d)
+	donus = d.donus if d.get("donus") is Dictionary and Kayit.gecerli(d.donus) else {}
 	var a: Array = d.get("arac", [0, 0.0, B.arac_x, []])
 	arac.asama = int(a[0])
 	arac.kalan = a[1]
@@ -1918,6 +1945,8 @@ func yukle(d: Dictionary) -> void:
 				borular[i].kayittan(br[i])
 	if son_gece:
 		_sabit = durum()
+	if not gece:
+		_sabahi_al()
 	kamera_atla()
 
 

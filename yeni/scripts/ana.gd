@@ -61,7 +61,6 @@ func _oyun_kur(vitrin: bool, bolge := 1, mola := {}) -> void:
 	oyun.kaybedildi.connect(_kaybedildi)
 	oyun.yola_cikti.connect(_kaydet)
 	oyun.kapandi.connect(_bolge_bitti)
-	oyun.secim.connect(Kayit.secim_yaz)
 	oyun.kaydet.connect(_kaydet)
 	oyun.kazanildi.connect(_son_yaz)
 	oyun.sabah_oldu.connect(_kaydet)
@@ -81,8 +80,10 @@ func basla(kayittan: bool) -> void:
 	elif d.has("giris"):
 		oyun.yeni(d.giris)
 	else:
+		if not d.has("donus") and (d.has("sonlar") or d.get("tesis", {}).get("secilen", "") != ""):   # 2.5.0
+			d.donus = Kayit.secim_oku()
 		oyun.yukle(d)
-	Kayit.varis_yaz(oyun.varis_durumu())
+	Kayit.varis_yaz(oyun.yedek_durumu())
 	arayuz.karart()
 	arayuz.menu_kapat()
 	girdi.acik = true
@@ -92,6 +93,7 @@ func basla(kayittan: bool) -> void:
 func _kaydet() -> void:
 	if oyun != null and not oyun.vitrin and not oyun.bitti:
 		Kayit.yaz(oyun.durum())
+		Kayit.varis_yaz(oyun.yedek_durumu())
 
 
 ## Araç yolun ucunda kayboldu: karart, sonraki bölge varsa oraya geç, yoksa mola sahnesi.
@@ -119,15 +121,15 @@ func _oyun_bitti(ne: StringName) -> void:
 
 ## Kayıt seçimden hemen önceye döner, görülen son eklenir.
 func _son_yaz(ne: StringName) -> void:
-	var d := Kayit.secim_oku()
-	if d.is_empty():
-		d = oyun.varis_durumu()
+	var d := oyun.donus if not oyun.donus.is_empty() else oyun.varis_durumu()
 	var sonlar: Array = d.get("sonlar", [])
 	if not sonlar.has(String(ne)):
 		sonlar.append(String(ne))
 	d.sonlar = sonlar
-	Kayit.secim_yaz(d)
+	oyun.donus = d
+	d = oyun.yedek_durumu()
 	Kayit.yaz(d)
+	Kayit.varis_yaz(d)
 	oyun.sabitle(d)
 
 
@@ -166,10 +168,9 @@ func _mola(giris: Dictionary, biten: int) -> void:
 	arayuz.menu_ac("Devamı gelecek.", [["Baştan", &"yeni"]], 0.12)
 
 
-## Kayıt hemen bölgeye varış anına (bir son gördüyse seçime) döner: oyun şimdi kapatılsa da Devam oradan açılır.
+## Kayıt hemen kaybedenin başlayacağı ana döner: oyun şimdi kapatılsa da Devam oradan açılır.
 func _kaybedildi() -> void:
-	var d := Kayit.secim_oku() if not oyun.sonlar.is_empty() else {}
-	Kayit.yaz(d if not d.is_empty() else oyun.varis_durumu())
+	Kayit.yaz(oyun.kayip_durumu())
 	girdi.acik = false
 	await get_tree().create_timer(2.2, false).timeout
 	arayuz.menu_ac("Işık söndü.", [["Yeniden", &"devam"]], 0.4)
@@ -195,7 +196,7 @@ func _secildi(ne: StringName) -> void:
 			else:
 				basla(false)
 		&"devam":
-			if oyun != null and oyun.bitti and not oyun.vitrin:     # kayıptan varışa: önce bütün karanlık, sonra yol
+			if oyun != null and oyun.bitti and not oyun.vitrin:     # kayıptan dönüşe: önce bütün karanlık, sonra yol
 				arayuz.menu_kapat()
 				arayuz.perde_gec(1.0, 0.5)
 				await get_tree().create_timer(0.6).timeout

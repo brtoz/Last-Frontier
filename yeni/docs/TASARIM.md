@@ -1,6 +1,6 @@
 # Son Sınır, yeni oyun: beş bölgenin tasarımı
 
-Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126 ve 128-134. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası), 21. bölüm 4. bölgeyi (Sanayi), 22. bölüm 5. bölgeyi (Yer altı) ve iki sonu. Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
+Kullanıcının seçimleri: `docs/KARARLAR.md`, karar 122, 123, 126 ve 128-137. Beş bölgenin planı: `BOLGELER.md`. İlk 17 bölüm ilk üç günü anlatır, 18. bölüm oradan bölgenin sonuna kadarını, 19. bölüm 2. bölgeyi (Hastane), 20. bölüm 3. bölgeyi (Kontrol noktası), 21. bölüm 4. bölgeyi (Sanayi), 22. bölüm 5. bölgeyi (Yer altı) ve iki sonu. Kuralların sayıları `yeni/data/ayar.tres`, bölgeye özgü olanlar (harita, bedel, iş süresi, geceler, sözler) `yeni/data/bolge1.tres` içindedir; açıklamaları yanlarındaki `.gd` dosyasında. Bu belgeyle çelişirse veri dosyası geçerlidir. 10. ve 11. bölümdeki tablolar oyundan önce yapılan küçük bir Python benzetiminin sonucudur, oyunun kendi ölçümü 16. bölümdedir. Uzunluk: rehberi izleyen oyuncuda ilk üç gün yaklaşık 13, bölgenin tamamı 23 dakika.
 Birim: 640x360 görüntüde piksel. x=0 karargâhın ortası, + doğu (yuva yanı), - batı (araç yanı).
 
 ## 0. Bir bakışta
@@ -246,14 +246,19 @@ Haritadaki tüm işlerin toplamı (yapı 47, 7 kişilik nüfus ve aletleri 24, e
 Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüşte yaklaşık 0,6 sn'de yer değiştirir. Lidere göre tam piksel durur, çizim titremez. Ödeme sırasında durur.
 
 ## 13. Kaybetme, kapanış, kayıt
-- **Kaybetme (karar 128):** karargâh yıkılınca oyuncu o bölgeye **varış anından** yeniden başlar: aynı kişiler ve roller, aynı çanta, aynı yoldaşlar ve öğrenilenler. 1. bölgede bu, oyunun başıdır. Fenerler söner, ekran kararır, "Işık söndü." yazar; tek seçenek **Yeniden**, tek dokunuştur.
-- **Varış durumu** bölge açılırken yazılır ve bölge boyunca değişmez; bölgede biriktirilen hiçbir şey ona girmez, yani kaybederek kaynak çoğaltılamaz. Ana kaydın yanında ayrı dosyadadır (`kayit.json.varis`), her ara kayıt da bir kopyasını taşır (`varis` alanı). Ana kayıt okunamazsa oyun ayrı dosyadan, varıştan açılır.
-- **Kayıp ekranında kapatılırsa:** karargâh yıkıldığı an ana kayda varış durumu yazılır; Devam oradan açar.
-- **Eski kayıtlar (2.0.0-2.2.0)** varış durumu taşımaz. 1. bölgedeyse kaybeden baştan başlar. 2. bölgedeyse kayıttaki "gelen" sayısı kadar kişi (önce silahlılar), 10 hurda (`varis_canta`) ve yalnız önceki bölgelerden gelenler sayılır; Leyla ve revir yeniden bulunur. Bölge başında yazılmış giriş kaydı zaten tamdır.
-- **Bir sonu gören** (5. bölge) artık varıştan değil **seçimden hemen önceden** başlar; o an üçüncü dosyadadır (`kayit.json.secim`). Hiç son görmeden son gecede kaybeden varıştan başlar.
+- **Kaybetme (karar 128 ve 137):** karargâh yıkılınca oyuncu o bölgeye **varış anından** yeniden başlar: aynı kişiler ve roller, aynı çanta, aynı yoldaşlar ve öğrenilenler. 1. bölgede bu, oyunun başıdır. İki yerde daha yakından başlar:
+  - **1. bölgede 4. günün sabahından sonra** kaybeden, **4. günün sabahından** (`Bolge.donus_gunu`). İlk üç gecede kaybeden baştan.
+  - **Yayın sonunun son gecesini** kaybeden, **seçimden hemen önceden**; öteki sonu da seçebilir. Son görmemiş oyuncu 5. bölgenin öteki gecelerinde kaybederse varıştan başlar; bir sonu gören her kayıptan sonra seçime döner.
+  Fenerler söner, ekran kararır, "Işık söndü." yazar; tek seçenek **Yeniden**, tek dokunuştur.
+- **Varış durumu** bölge açılırken belirlenir ve bölge boyunca değişmez (`varis`). **Dönüş anı** (`donus`) 4. sabahın ya da seçimin tam kaydıdır. 4. sabah bir kez alınır, sonra hiç değişmez. Seçim ödeme tamamlanınca alınır, bedel çantada sayılır ve akşama en az 40 saniye bırakılır; saat günde yalnız bir kez geri alınır, aynı akşam ikinci kez ödeyen ilk ana döner. Dönüş anından sonra biriken hiçbir şey ona girmez, yani kaybederek kaynak çoğaltılamaz.
+- **Bozulmaya karşı:** ikisi de ana kaydın içindedir ve yanındaki ayrı dosyaya (`kayit.json.varis`) ana kayıtla birlikte yazılır: dönüş anı varsa o, yoksa varış. Ana kayıt okunamazsa oyun oradan açılır. Dönüş kaydı kendini de taşır; oradan açılıp yeniden kaybeden aynı ana döner.
+- **Kayıp ekranında kapatılırsa:** karargâh yıkıldığı an ana kayda başlanacak an yazılır; Devam oradan açar.
+- **Eski kayıtlar (2.0.0-2.2.0)** varış durumu taşımaz. 1. bölgedeyse varış oyunun başıdır. 2. bölgedeyse kayıttaki "gelen" sayısı kadar kişi (önce silahlılar), 10 hurda (`varis_canta`) ve yalnız önceki bölgelerden gelenler sayılır; Leyla ve revir yeniden bulunur. Bölge başında yazılmış giriş kaydı zaten tamdır.
+- **4. sabahı kayıtlı olmayan 1. bölge kaydı (2.0.0-2.5.0, 4. gün ve sonrası):** o sabah geri kurulamaz. Gündüz açılan kayıtta **açıldığı an** dönüş anı olur (kayıtların çoğu zaten sabah yazılır); gece açılanda sonraki ilk sabah. O sabaha varmadan kaybeden baştan başlar: kaybedilmiş bir gecenin ortası dönüş anı yapılmaz.
+- **2.5.0'ın 5. bölge kaydı** seçimi üçüncü dosyada tutuyordu (`kayit.json.secim`); açılırken oradan alınır, artık yazılmaz. O dosya yoksa kaybeden varıştan başlar.
 - **Kapanış:** 3. günün sabahında oyun durmaz. Bölge araçla biter: bölüm 18. Son bölgenin araçsız iki sonu: bölüm 22.
 - **Kayıt:** her sabah ve uygulama arka plana alınınca. Tek kayıt dosyası. Lider düşmüşken kaydedilirse karargâhta kalkar. Ses seçimi ayrı dosyadadır.
-- **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**. Kayıt varken Yeni ilk dokunuşta "Emin misin?" olur; onaylanınca varış durumu dahil her şey silinir.
+- **Açılış ekranı:** gece ormanı, tek fener. **Devam** (kayıt varsa) ve **Yeni**. Kayıt varken Yeni ilk dokunuşta "Emin misin?" olur; onaylanınca varış ve dönüş anı dahil her şey silinir.
 
 ## 14. Yapım kuralları
 - Yazılar yalnız: bölge başına en çok 10 cümle, açılış, duraklat, kaybetme, kapanış. Başka hiçbir yerde yazı, sayı, ok yok.
@@ -262,7 +267,7 @@ Kamera lideri yumuşak izler, gidilen yöne 70 px (koşarken 96) bakar; dönüş
 - Aynı anda en çok bir ödeme yeri etkindir: lidere en yakın olan.
 
 ## 15. Kararlar ve bekleyenler
-- Karargâh yıkılınca bölge varıştan yeniden başlar: bölüm 13.
+- Karargâh yıkılınca bölge varıştan yeniden başlar; 1. bölgede 4. günden sonra 4. sabahtan, son gecede seçimden: bölüm 13.
 - Vurulan kişi ölmez: aletini düşürür, kampa kaçar, 1 hurdayla geri alınır. Revir varsa ve yatağı boşsa revire gider: bölüm 19.
 
 ## 16. İlk üç günün ölçümü
@@ -434,6 +439,8 @@ Aşağıdaki tablo ve maddeler denetimden önceki sürümündür (yayımlanmadı
 
 Eski sürümde üç silahlı, lider geride kalınca 12'de 1 başarıyordu ve lider gelmeden yuva uyanıyordu; beş silahlı lider gerideyken de 12'de 12 kazanıyordu.
 
+**4. sabahtan yeniden deneme** (karar 137; `yeniden=8`, 4. gün ve sonrasında kaybeden 32 acemi): 32'si de sonunda yola çıktı. 24'ü ilk yeniden denemede, 4'ü ikincide, 2'si üçüncüde, 2'si dördüncüde. En çok kaybettiren dört sabah (silahlısı olmayan, duvarı bitmemiş, karargâhı 26/90'a inmiş olanlar) on ikişer kez daha denendi: 48'de 30, her biri en az 6 kez bitti. Yani 4. sabahın kendisi kurtarılamaz değildir. Tohumların çoğu önceki ölçümlerde kaybettiği bilinenlerden seçildi; bu yüzden bu sayılar ilk denemenin kayıp oranını göstermez.
+
 ## 19. 2. bölge: Hastane
 Sayılar ve yerler `data/bolge2.tres`, revirin yatağı ve Tüküren'in ölçüleri `data/ayar.tres` içindedir. Yeni düğme, sayı ya da ok yoktur.
 
@@ -601,7 +608,7 @@ Dil 17. bölümdekidir: koyu çam yeşili, haki sac, beton. **Turuncu yalnız in
 - **İri** 96 piksellik karededir, insanların bir buçuk katıdır; sırtına ve bileklerine sac kaynamıştır. Karanlıkta kapanık yürür, gözleri parlar, mermi sacdan beyaz çizgilerle seker. Işıkta geri yaslanır, ön koluyla gözünü kapatır, karnı açılır.
 - **Kemal:** kır saç ve bıyık, alnında sarı gözlük, kahverengi gömlek, turuncu askılı tulum, elinde ingiliz anahtarı; durur, yürür, çalışır, gösterir, oturur.
 - **Yer altı kapısı:** betonun üstünde silik amblem; patlayınca ardında ikinci, sağlam kapı ve parlak amblem kalır.
-- **Kayıptan varışa:** "Yeniden" denince yıkıntı 0,5 sn'de bütünüyle kararır, sonra gelinen yol açılır (her bölgede).
+- **Kayıptan varışa:** "Yeniden" denince yıkıntı 0,5 sn'de bütünüyle kararır, sonra başlanacak an açılır (her bölgede).
 - **Mola:** ufukta altı turuncu yanan bacalar (`mola_ufku`) sıradaki bölgenin sessiz işaretidir.
 - **Sesler:** ağır adım, duvara inen yumruk, seken mermi, dişli, yanan lamba, jeneratör, patlayan lastik; gündüz sesi çam rüzgârı ve arada gıcırdayan sac (`gunduz_sesi`). Süreleri ve düzeyleri ölçüldü, **kulakla dinlenmedi**.
 - **Kare süresi** (aynı kadro, 1280x720, yazılımsal çizim, iki ölçümün iyisi; bölge 1, 2, 3): gündüz 16,4 / 16,1 / 15,1 ms, gece 20,1 / 20,3 / 19,8 ms; huzme ve iki İri ekrandayken 21,0 ms. Telefonda ölçülmedi.
@@ -807,7 +814,7 @@ Sırayla, en erken 2., 3. ve 4. gün, karargâh ikinci düzeydeyken ödenir (10,
 Bir seferde tek söz söylenir, ikincisi en az 4 saniye bekler. Hiçbiri kilit değildir: eşyaya uğramayan yalnız sözü kaçırır.
 
 ### Kayıt
-Sürüm 3 kalır. Eklenenler: `isik` (yanan lamba), `tesis` (panolar, takıldığı gün, seçilen son), `denek` (geliş sayısı) ve `sonlar` (görülen sonlar). **2.4.0'ın 4. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Son hurda girince seçim öncesi `.secim` dosyasına yazılır, bedel çantada sayılır. Son gece ortasında kapatılan oyun o gecenin başından, süresi dolduktan sonra kapatılan seçimden (son görülmüş olarak), kapı kapanışında kapatılan oyun seçimden açılır.
+Sürüm 3 kalır. Eklenenler: `isik` (yanan lamba), `tesis` (panolar, takıldığı gün, seçilen son), `denek` (geliş sayısı) ve `sonlar` (görülen sonlar). **2.4.0'ın 4. bölge sonu kaydı "Devam" ile burayı varışından başlatır**; gerçek kayıtlarla sınanır (`tests/kayitlar`). Son hurda girince seçim öncesi `donus` olarak ana kayda girer, bedel çantada sayılır (bölüm 13). Son gece ortasında kapatılan oyun o gecenin başından, süresi dolduktan sonra kapatılan seçimden (son görülmüş olarak), kapı kapanışında kapatılan oyun seçimden açılır.
 
 ### Görünüş ve ses
 Piksel dili 17. bölümdekidir. Kural: **beton ve lamba soğuktur; sıcak ışık yalnız ateşimizde, jeneratörde, makarada ve kapının ardındadır.** Akşam turuncuya dönmez, çünkü güneş yoktur.
@@ -839,6 +846,7 @@ Sürücüler ışığa da öder; acemi birkaç hurda, iyi oyuncu akşama kadar d
 
 - 120 koşunun hata payı yaklaşık 4-5 puandır. Önceki sürümün ölçümü (72 koşu) %70 ve %59, iki denetiminki birlikte %62 ve %54 idi.
 - **Son gecenin iki yanı dengelendi.** Kule yalnız doğudadır: son gece batı ağırken 38 acemiden 27'si, doğu ağırken 22'sinden 20'si kazanıyordu. Batıdan dört zombi eksilince (`son_kulesiz`) yeni tohumlarda 49'da 40 ve 41'de 33 oldu.
+- **Son geceyi kaybeden seçimden yeniden dener** (karar 137; 20 kayıp, `yeniden=8`, hep yayın): 20'si de sonunda kazandı. 16'sı ilk yeniden denemede, 1'i ikincide, 3'ü üçüncüde. En çok kaybettiren üç an on ikişer kez daha denendi: 36'da 22, her biri en az 4 kez kazanıldı. Takılan yine de kapıyı seçebilir: seçimden dönen her kayıtta bedeli vardır.
 - **Direğe ödeyen 90 aceminin hepsi** iki yeri söyleyen sözü duymuştu (önceki sürümde 83'te 15); 43'ü kapının yanına da gitmişti.
 - **Öteki bölgeler** (ödemedeki düzeltme her bölgede çalışır, 60'ar acemi koşusu, bölgeler zincirleme): 1. bölge %85, 2. bölge %70, 3. bölge %82, 4. bölge %68; ortanca 31, 24, 25 ve 25 dakika. Önceki ölçümler %83, %72, %83, %70.
 - **Benzetimin sayıları oyunda ağır geldi** (kapı %60, yayın %31): 3-8. geceler yaklaşık beşte bir, son gece 29 ve 23'ten 22 ve 16'ya indi.

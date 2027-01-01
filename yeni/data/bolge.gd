@@ -118,6 +118,7 @@ const YOL := "res://data/bolge%d.tres"
 @export_group("Söz")
 @export var rehber: Dictionary[StringName, float]   ## Ece'nin ilk gün götürdüğü yerler
 @export var sozler: Dictionary[StringName, String]
+@export var donus_gunu: int                   ## bu günün sabahından sonra kaybeden varıştan değil o sabahtan başlar; 0: hep varıştan
 @export var telsiz_gunu: int                  ## bu günün sabahı telsizden ses gelir
 @export var yoldasin_sozleri: Array[StringName]   ## bunları Ece değil, bölgenin kişisi söyler
 

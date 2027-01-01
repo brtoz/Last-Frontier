@@ -13,6 +13,7 @@ extends Node
 ##   isik=0      projektörü hiç kurmaz (etkisini eşli ölçmek için)
 ##   kapak=0     boru kapağını hiç takmaz; komsu=0 komşuyu hiç tutmaz, komsu=1 her gün tutar (yazılmazsa tipine göre)
 ##   lamba=0     jeneratöre hiç ödemez; kapanis=yayin|kapi oyunun sonunu seçer (yazılmazsa tipine göre); oteki=1 bitince "Devam" der, öteki sonu da oynar
+##   yeniden=5   dönüş anı olan kayıptan (1. bölgede 4. günden sonra, 5. bölgede son gecede) "Yeniden" deyip en çok bu kadar kez sürer; gördüğü yerleri unutmaz
 ##   iz=1        her kararı ve olayı yazar
 ##   foto=<klasör> her=<sn>   aralıklı ekran görüntüsü (başsız değilken)
 ## Bölgeleri sonuna kadar oynar: yerleşim, baskın, araç, yolcular, kontak.
@@ -37,6 +38,9 @@ var komsu := 2
 var lamba := true
 var kapanis := &""
 var oteki := false
+## Kalan ve kullanılan yeniden denemeler.
+var yeniden := 0
+var _deneme := 0
 ## Jeneratörde yakılacak lamba sayısı.
 var _lamba_hedef := 0
 var _parmak_siniri := 3.5
@@ -54,6 +58,8 @@ var _doluyor := false
 var _sure := 0.0
 ## Bu bölgenin başladığı an.
 var _bas := 0.0
+## Son yeniden denemenin başladığı an.
+var _deneme_bas := 0.0
 var _foto_t := 0.0
 var _gorulen := {}
 var _ilk := {}
@@ -85,6 +91,7 @@ func _ready() -> void:
 			"komsu": komsu = int(p[1])
 			"lamba": lamba = p[1] != "0"
 			"kapanis": kapanis = StringName(p[1])
+			"yeniden": yeniden = int(p[1])
 			"oteki": oteki = p[1] == "1"
 			"iz": iz = p[1] == "1"
 	zar.seed = tohum * 977 + 5
@@ -115,8 +122,42 @@ func _ready() -> void:
 func _baglan() -> void:
 	ana.oyun.olay.connect(_olay)
 	ana.oyun.kapandi.connect(_gitti)
-	ana.oyun.kaybedildi.connect(func() -> void: _bitir("KAYBETTİ", 1))
+	ana.oyun.kaybedildi.connect(_kaybetti)
 	_basladi = true
+
+
+## Kaybeden varıştan başlayacaksa koşu biter; dönüş anı varsa düğmeden sürer. Dünyanın zarı her denemede başkadır.
+func _kaybetti() -> void:
+	var d := ana.oyun.kayip_durumu()
+	if yeniden <= 0 or d.has("giris"):
+		_bitir("KAYBETTİ", 1)
+		return
+	yeniden -= 1
+	_deneme += 1
+	_basladi = false
+	_yuru(0, false)
+	if _basili > 0.0:
+		_dokun(ODE, ana.girdi.ode_yeri, false)
+	var kim := {}
+	for k: Array in d.kisiler:
+		kim[k[1]] = kim.get(k[1], 0) + 1
+	print("KAYIP %s tohum=%d bölge %d: %d. kayıp, gün %d, son gece %s; dönüş gün %d, çanta %d, karargâh %s, kişiler %s" % [tip, tohum, ana.oyun.B.no, _deneme, ana.oyun.gun, ana.oyun.son_gece, d.gun, d.lider.canta, d.yapilar["K"], kim])
+	var eski := ana.oyun
+	var donulen := int(d.gun)
+	ana.tohum = tohum + 1000 * _deneme
+	while ana.arayuz.secenek(&"devam") == null:
+		await get_tree().process_frame
+	_dugmeye_bas(&"devam")
+	await get_tree().create_timer(1.2).timeout
+	if ana.oyun == eski or ana.oyun.gun != donulen or ana.oyun.gece or ana.oyun.varis:
+		_bitir("TAKILDI: dönüş anına dönülmedi", 2)
+		return
+	_deneme_bas = _sure
+	_hedef = {}
+	_uydu = {}
+	_basili = 0.0
+	_dur = 0.0
+	_baglan()
 
 
 ## Araç yolun ucuna vardı: giriş kaydı yerinde mi; ardından sonraki bölge ya da kapanış sahnesi açıldı mı.
@@ -273,7 +314,7 @@ func _physics_process(dt: float) -> void:
 	if o.gun > son_gun:
 		_bitir("BİTİREMEDİ", 3)
 		return
-	if _sure - _bas > 4000.0:
+	if _sure - maxf(_bas, _deneme_bas) > 4000.0:
 		_bitir("TAKILDI", 2)
 		return
 	if not ana.girdi.acik or tip == "hic" or o.varis:
