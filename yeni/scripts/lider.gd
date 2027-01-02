@@ -3,6 +3,8 @@ extends Figur
 ## Oyuncunun kişisi. Yürür, koşar, hurda taşır ve öder; yalnız dururken kendiliğinden ateş eder.
 
 var canta := 0
+## Yalnız test paketinde ("Android Test" ön ayarının özelliği): çanta hep dolu kalır.
+static var sinirsiz := OS.has_feature("sinirsiz")
 ## Çantaya doğru uçan hurda (yer hesabı için).
 var yolda := 0
 var mermi := 18
@@ -49,7 +51,7 @@ func ayakta() -> bool:
 
 
 func yer_var() -> bool:
-	return canta + yolda < oyun.A.canta
+	return sinirsiz or canta + yolda < oyun.A.canta
 
 
 func odeme_hedefi() -> Odeme:
@@ -58,6 +60,8 @@ func odeme_hedefi() -> Odeme:
 
 func adim(dt: float) -> void:
 	_isaret.queue_redraw()
+	if sinirsiz:
+		canta = oyun.A.canta
 	if dusuk > 0.0:
 		dusuk -= dt
 		hedef_birak()

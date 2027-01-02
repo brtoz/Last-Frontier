@@ -301,7 +301,7 @@ Komutlar:
 - `yeni/tools/check.sh`: içe aktarma, açılış, birim testleri (dört parça) ve üç sürücü yan yana, dört bölgenin sonuna kadar (4 çekirdekte yaklaşık 2 dakika; aynı makinede ölçülen eski denetimden 10-15 sn uzun). İyi sürücü 1. bölgeden 2.'ye, acemi 2.'den 3.'ye, izci 3.'den 4.'ye kesintisiz geçer; 2. ve 4. bölge tek başına da oynanır.
 - `godot --headless --fixed-fps 60 --path yeni res://tests/surucu/surucu.tscn -- tip=acemi tohum=7 iz=1`: tek koşu, her kararı yazar. `bolge=2 giris=silah,cekic canta=10` doğrudan 2. bölgeden başlatır (`bolge=4` 4.'den, Leyla, Kemal, revir ve projektörle), `son=1` 1. bölgenin sonunda durdurur. `foto=<klasör> her=8` pencereli koşuda ekran görüntüsü alır.
 
-- `yeni/tools/export_apk.sh [çıktı.apk]`: telefonda denemek için debug imzalı APK. Paket adı `com.sonsinir.yeni`, eski oyunun yanına kurulur.
+- `yeni/tools/export_apk.sh [çıktı.apk]`: telefonda denemek için debug imzalı APK. Paket adı `com.sonsinir.yeni`, eski oyunun yanına kurulur. `TEST=1` ile çantası hep dolu test paketi (`com.sonsinir.yeni.test`) çıkar; vurulan lider hurda saçar ama çantası boşalmadığı için düşmez.
 
 ## 17. Görünüş dili
 Çizimleri üreten: `tools/art/cizim.py` ve `tools/art/yerlesim.py`. Bakmak için: `godot --path yeni res://tests/foto/foto.tscn -- cikti=<klasör> [sahne=gece,yuva] [olc=1]` (46 an ve ara kareler; `olc=1` kare süresini de yazar).

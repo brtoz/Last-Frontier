@@ -248,6 +248,20 @@ func test_vurulunca_sacilir_sonra_duser() -> void:
 	dogru(o.lider.ayakta() and absf(o.lider.position.x) < 1.0, "karargâhta kalktı")
 
 
+## Test paketi: çanta hep dolu, ödedikçe ve vuruldukça yenilenir, yerdeki hurda yine toplanır. Asıl pakette kapalıdır.
+func test_sinirsiz_canta() -> void:
+	dogru(not Lider.sinirsiz, "asıl oyunda kapalı")
+	Lider.sinirsiz = true
+	o.lider.canta = 0
+	await bekle(0.1)
+	esit(o.lider.canta, o.A.canta, "çanta doldu")
+	o.lider.vurul(-1)
+	await bekle(3.0)
+	esit(o.lider.canta, o.A.canta, "vurulunca yeniden doldu")
+	dogru(o.lider.ayakta() and o.lider.yer_var(), "ayakta ve hurda alabiliyor")
+	Lider.sinirsiz = false
+
+
 func test_vurulan_kisi_aletini_dusurur() -> void:
 	var k := kisi(Kisi.SILAH, 600.0)
 	k.cep = 2

@@ -14,6 +14,7 @@ extends Node
 ##   kapak=0     boru kapağını hiç takmaz; komsu=0 komşuyu hiç tutmaz, komsu=1 her gün tutar (yazılmazsa tipine göre)
 ##   lamba=0     jeneratöre hiç ödemez; kapanis=yayin|kapi oyunun sonunu seçer (yazılmazsa tipine göre); oteki=1 bitince "Devam" der, öteki sonu da oynar
 ##   yeniden=5   dönüş anı olan kayıptan (1. bölgede 4. günden sonra, 5. bölgede son gecede) "Yeniden" deyip en çok bu kadar kez sürer; gördüğü yerleri unutmaz
+##   sinirsiz=1  test paketindeki gibi çanta hep doludur
 ##   iz=1        her kararı ve olayı yazar
 ##   foto=<klasör> her=<sn>   aralıklı ekran görüntüsü (başsız değilken)
 ## Bölgeleri sonuna kadar oynar: yerleşim, baskın, araç, yolcular, kontak.
@@ -78,6 +79,7 @@ func _ready() -> void:
 		var p := a.split("=")
 		match p[0]:
 			"tip": tip = p[1]
+			"sinirsiz": Lider.sinirsiz = p[1] == "1"
 			"tohum": tohum = int(p[1])
 			"foto": foto = p[1]
 			"her": her = float(p[1])
